@@ -508,6 +508,8 @@
         "leewou#dictionaries/languages",
         "leewou#dictionaries/locations",
         "leewou#dictionaries/topics",
+        "linkup#fetch",
+        "linkup#search",
         "litescrape#apple/app-store/product",
         "litescrape#apple/app-store/reviews",
         "litescrape#apple/app-store/search",
