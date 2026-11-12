@@ -783,6 +783,8 @@
         "suzanne#v1/generations/text-to-3d",
         "suzanne#v1/models/{job_id}/download",
         "suzanne#v1/uploads",
+        "tako#v1/contents",
+        "tako#v3/search",
         "tilion#agent/solve-press-and-hold",
         "tilion#extract",
         "tilion#regions",
