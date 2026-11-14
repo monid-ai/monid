@@ -811,7 +811,14 @@
         "vaquill#us/statutes/section/{act_id}/cross-state",
         "vaquill#us/statutes/section/{act_id}/definitions",
         "vaquill#us/statutes/section/{act_id}/related",
-        "vaquill#us/statutes/sections"
+        "vaquill#us/statutes/sections",
+        "xquik#x/tweets/search",
+        "xquik#x/tweets/{id}",
+        "xquik#x/users/search",
+        "xquik#x/users/{id}",
+        "xquik#x/users/{id}/followers",
+        "xquik#x/users/{id}/following",
+        "xquik#x/users/{id}/tweets"
     ],
     "resources": [
         "heygen/voice",
