@@ -3,12 +3,13 @@ import { z } from "zod";
 
 /**
  * cloro (cloro.com) — structured scrapes of AI assistants and Google
- * and Bing search surfaces. Six JSON endpoints on ONE wire surface:
+ * and Bing search surfaces. Seven JSON endpoints on ONE wire surface:
  * `POST https://api.cloro.dev/v1/monitor/<engine>`, Bearer auth. Each
  * answers `{ success: true, result: {...} }`.
  *
  * RUN MODE BY MEASURED LATENCY. Google Search, Google News and AI Mode
  * answer in seconds and run sync: the lifecycle start below makes the call.
+ * Bing Search runs sync too, as Google Search does (not measured yet).
  * ChatGPT, Gemini and Bing AI Mode take 10 s to minutes and run
  * async on monid's side: their endpoint start acknowledges the run, and
  * the first poll makes the same single call with this relay.
@@ -16,10 +17,10 @@ import { z } from "zod";
  * BILLING. cloro bills one pool of credits per organization. A sync
  * request costs the engine's base credits, plus a flat 2-credit sync
  * surcharge, plus the add-ons the request turns on (state targeting,
- * ChatGPT shopping products, Google AI Overview, extra Google pages). Each
- * endpoint states that card as one `call` line (base + sync surcharge) and
- * one PER_UNIT line per add-on; AI Mode has no add-on, so its one line is
- * the whole model.
+ * ChatGPT shopping products, Google and Bing AI Overview, extra Google
+ * pages). Each endpoint states that card as one `call` line (base + sync
+ * surcharge) and one PER_UNIT line per add-on; AI Mode has no add-on, so
+ * its one line is the whole model.
  * Rate card: https://cloro.com/docs/guides/providers (checked 2026-12-13).
  *
  * The actual charge is the vendor claim (design D27): every 200 carries
@@ -40,15 +41,17 @@ export default defineProvider({
     meta: {
         displayName: "cloro",
         summary:
-            "Structured answers from ChatGPT, Gemini, Google AI Mode, Bing AI Mode and Google Search.",
+            "Structured answers from ChatGPT, Gemini, Google AI Mode, Bing AI Mode, Google Search and Bing Search.",
         description: "cloro runs a prompt or a query on a real AI assistant " +
             "or search surface, in a chosen country, and returns the answer " +
             "as structured JSON: the answer text, its sources, shopping " +
             "cards, entities, places and ads, or the full Google " +
             "SERP with organic results, People Also Ask and the AI " +
-            "Overview. Use it to measure how a brand or a page shows up in " +
-            "AI answers (GEO) and in search results (SEO). It returns what " +
-            "a real user in that country sees, not a model API completion.",
+            "Overview, or the Bing results page with organic results and " +
+            "the AI Overview. Use it to measure how a brand or a page shows " +
+            "up in AI answers (GEO) and in search results (SEO). It returns " +
+            "what a real user in that country sees, not a model API " +
+            "completion.",
         homepageUrl: "https://cloro.com",
         docsUrl: "https://cloro.com/docs",
         categories: ["ai-search", "geo", "seo"],
@@ -61,8 +64,8 @@ export default defineProvider({
             "a canned message from an AI assistant, a Google page with " +
             "nothing on it, a news search with no articles.",
             "Google Search, Google News and AI Mode answer in seconds and " +
-            "run synchronously. ChatGPT, Gemini and Bing AI Mode take from " +
-            "about 10 seconds to a few minutes and run asynchronously: the " +
+            "run synchronously. Bing Search runs synchronously too. " +
+            "ChatGPT, Gemini and Bing AI Mode take from about 10 seconds to a few minutes and run asynchronously: the " +
             "run is acknowledged at once and completes on the first poll.",
         ],
     },
