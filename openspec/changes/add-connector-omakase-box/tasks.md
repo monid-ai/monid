@@ -20,6 +20,7 @@
 - [x] Run deno task check (exit 0) and Omakase connector tests (21 passed, 0 failed); commit locally without pushing. Serialized UTF-8 body size and rendered issue limits remain upstream checks; schema mirrors field/path/count bounds without transforming the request.
 
 ## Payment coverage extension (Omakase PR #58)
+- [x] Reconcile shared agent instructions and compiled-description assertions with final PR #58 source 2a5f5312: default-rail choice, explicit-only fallback, via grammar, no-late-charge, pay-now origin and settled discovery; correct imported plain-approval wording. Local only, no push.
 - [x] Read PR #58 source at 5ee47238 (setup, API, payment facts, comment grammar, llms and initial-approval gating).
 - [x] Add FREE, credential-free poster/solver GET setup endpoints, optional bounty schema, locked ids and synthetic success/unavailable fixtures.
 - [x] Confirm detail has no dropping output schema/transform; add ready/blocked payment-fact fixtures and passthrough tests including nullable/non-null owed_now.

@@ -21,6 +21,8 @@ PF53 extension: add FREE, credential-free `bounties/prepare` → POST `/api/agen
 Connector and OpenSpec files only; no engine, taxonomy, version or shared configuration changes.
 
 ## Payment coverage extension (PR #58 dependency)
+Final source reconciliation at `2a5f5312`: shared instructions now require a human default-rail choice when both methods are saved, fallback off by default, optional trailing via stripe/paypal on approve/pay only, no late automatic charge after a missing payout account, agent-vs-merge origin, and settled-feed exclusion. Plain approval of imports stays manual/agent pay regardless of repository switches. This is source-contract coverage, not a deployed or live-money verification.
+
 Read Omakase `origin/devin/1795374782-listed-pay-on-merge` at `5ee47238fc10f4974e873906b39ba4bdc55cfc5a`: api.ts, payment-setup.ts, payment-agent.ts, payment-comment.ts and llms.ts, plus charge.ts and approval dispatch in refresh.ts. PR #58 is not merged at authoring; this records its source contract, not deployed availability.
 
 Add FREE, credential-free GET identities `payment-setup/poster` and `payment-setup/solver` mapped to `/api/payment-setup/{poster,solver}`, optional `bounty` matching `bt-` plus twelve lowercase hex digits, with no default or transformation. Preserve setup links, role, consent/plain_approval/pay_now/note and all non-2xx response data. Detail already has no output schema or transform, so retain that implementation and prove passthrough of `pay_on_merge` (configured, will_pay, provider, reasons, setup_urls, solvers, pay_now, fallback) and nullable `owed_now` including payees/pay_now/record_payment through synthetic ready/blocked examples. The shared unavailable fixture is hypothetical, not a route-specific observed error.

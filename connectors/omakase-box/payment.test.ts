@@ -175,11 +175,28 @@ Deno.test("omakase-box payment descriptions: human setup, exact GitHub commands 
                 "pay_on_merge.configured, will_pay, provider and reasons",
                 "owed_now",
                 "GitHub comments can authorize or trigger charges",
+                "choose a default rail",
+                "Fallback is off unless explicitly enabled",
+                "a via override never falls back",
+                "Never append via to paid",
+                "a repository switch never authorizes an import",
+                "Connecting payouts later never triggers that old charge",
+                "fresh omakase pay comment",
+                "origin agent means pay-now, not pay on merge",
+                "Settled bounties leave discovery",
                 "No stated reward guarantees",
             ]
         ) assertStringIncludes(description, instruction);
         assertEquals(
             description.includes("this connector does not initiate payment"),
+            false,
+        );
+        assertEquals(
+            description.includes("Stripe is preferred when ready"),
+            false,
+        );
+        assertEquals(
+            description.includes("plain approval requires the switch"),
             false,
         );
     }
