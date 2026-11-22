@@ -17,10 +17,10 @@ import { z } from "zod";
  * BILLING. cloro bills one pool of credits per organization. A sync
  * request costs the engine's base credits, plus a flat 2-credit sync
  * surcharge, plus the add-ons the request turns on (state targeting,
- * ChatGPT shopping products, Google and Bing AI Overview, extra Google
- * pages). Each endpoint states that card as one `call` line (base + sync
- * surcharge) and one PER_UNIT line per add-on; AI Mode has no add-on, so
- * its one line is the whole model.
+ * ChatGPT shopping products, Google and Bing AI Overview, extra Google and
+ * Bing pages). Each endpoint states that card as one `call` line (base +
+ * sync surcharge) and one PER_UNIT line per add-on; AI Mode has no add-on,
+ * so its one line is the whole model.
  * Rate card: https://cloro.com/docs/guides/providers (checked 2026-12-13).
  *
  * The actual charge is the vendor claim (design D27): every 200 carries
@@ -47,8 +47,8 @@ export default defineProvider({
             "as structured JSON: the answer text, its sources, shopping " +
             "cards, entities, places and ads, or the full Google " +
             "SERP with organic results, People Also Ask and the AI " +
-            "Overview, or the Bing results page with organic results and " +
-            "the AI Overview. Use it to measure how a brand or a page shows " +
+            "Overview, or the Bing results page with organic results, ads " +
+            "and the AI Overview. Use it to measure how a brand or a page shows " +
             "up in AI answers (GEO) and in search results (SEO). It returns " +
             "what a real user in that country sees, not a model API " +
             "completion.",
