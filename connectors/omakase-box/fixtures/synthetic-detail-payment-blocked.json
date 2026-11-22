@@ -1,0 +1,42 @@
+{
+    "name": "synthetic-detail-payment-blocked",
+    "description": "Synthetic PR #58 source-shaped payment response from Omakase branch 5ee47238, not a live request, connected account or observed payment.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://omakasebox.dev/bounties/bt-012345abcdef.json"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "bounty": {
+                        "id": "bt-012345abcdef",
+                        "pay_on_merge": {
+                            "configured": false,
+                            "will_pay": false,
+                            "provider": null,
+                            "reasons": [
+                                "The poster has no saved payment method available on this board. A human can save Stripe or PayPal using the setup links.",
+                                "No pay-on-merge consent: approve with the exact on merge comment, or enable the repository before the merge.",
+                                "The reward is outside the authorized limit.",
+                                "No eligible merged pull request with a verified default-branch landing after approval."
+                            ],
+                            "setup_urls": {
+                                "stripe": "https://omakasebox.dev/setup/stripe-card/?bounty=bt-012345abcdef",
+                                "paypal": "https://omakasebox.dev/setup/paypal-vault/?bounty=bt-012345abcdef"
+                            },
+                            "solvers": [],
+                            "pay_now": {
+                                "comment": "omakase pay bt-012345abcdef $25 to @<solver-login>",
+                                "note": "The poster can post this exact case-insensitive comment on the bounty issue to pay a linked PR author without a merge, repository switch or board session. The approved reward must fit the saved method’s default limit, with no self/repository-access payee or prior payment/record/in-flight charge. Stripe is preferred when ready, else PayPal Vault. A refused comment is not retried; after fixing setup, post a new comment. An in-flight charge must be resolved first."
+                            },
+                            "fallback": "The owner may choose a linked author and pay through Checkout or by hand."
+                        },
+                        "owed_now": null
+                    }
+                }
+            }
+        }
+    ]
+}

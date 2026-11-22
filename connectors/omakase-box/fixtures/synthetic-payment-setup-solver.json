@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-payment-setup-solver",
+    "description": "Synthetic PR #58 source-shaped payment response from Omakase branch 5ee47238, not a live request, connected account or observed payment.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "role": "solver",
+                    "links": {
+                        "stripe": "https://omakasebox.dev/setup/stripe-payouts/",
+                        "paypal": "https://omakasebox.dev/setup/paypal-payouts/"
+                    },
+                    "note": "A human connects a payout account once after GitHub sign-in. A ready Stripe account or connected PayPal account can receive pay on merge."
+                }
+            }
+        }
+    ]
+}

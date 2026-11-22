@@ -1,0 +1,26 @@
+{
+    "name": "synthetic-payment-setup-poster",
+    "description": "Synthetic PR #58 source-shaped payment response from Omakase branch 5ee47238, not a live request, connected account or observed payment.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "role": "poster",
+                    "links": {
+                        "stripe": "https://omakasebox.dev/setup/stripe-card/",
+                        "paypal": "https://omakasebox.dev/setup/paypal-vault/"
+                    },
+                    "consent": "omakase approve <id> $<amount> on merge",
+                    "plain_approval": "omakase approve <id> $<amount>",
+                    "pay_now": "omakase pay <id> $<amount> to @<solver-login>",
+                    "note": "A human saves a payment method and a whole-dollar limit once after GitHub sign-in. The exact on merge approval comment authorizes that bounty without a repository switch. Plain approval requires the repository switch before the merge. The poster can instead comment pay_now on the issue to pay a linked PR author from a saved method without a merge or browser. The reward must be within that method’s default limit. Stripe is preferred when ready, else saved PayPal. Manual and Checkout remain available."
+                }
+            }
+        }
+    ]
+}

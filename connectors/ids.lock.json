@@ -511,6 +511,8 @@
         "omakase-box#bounties/import",
         "omakase-box#bounties/prepare",
         "omakase-box#bounties/{id}",
+        "omakase-box#payment-setup/poster",
+        "omakase-box#payment-setup/solver",
         "openai#v1/image/gpt-image-2",
         "openai#v1/image/gpt-image-2-edit",
         "openai#v1/image/gpt-image-2.5-flare",

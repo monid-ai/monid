@@ -18,3 +18,10 @@
 - [x] Extend shared imperative workflow with prepare/push/exact issue/import/authorized approval and post-push exposure caveat.
 - [x] Add synthetic success/refusal/limit fixtures and compiled-artifact replay, wire, boundary and description tests.
 - [x] Run deno task check (exit 0) and Omakase connector tests (21 passed, 0 failed); commit locally without pushing. Serialized UTF-8 body size and rendered issue limits remain upstream checks; schema mirrors field/path/count bounds without transforming the request.
+
+## Payment coverage extension (Omakase PR #58)
+- [x] Read PR #58 source at 5ee47238 (setup, API, payment facts, comment grammar, llms and initial-approval gating).
+- [x] Add FREE, credential-free poster/solver GET setup endpoints, optional bounty schema, locked ids and synthetic success/unavailable fixtures.
+- [x] Confirm detail has no dropping output schema/transform; add ready/blocked payment-fact fixtures and passthrough tests including nullable/non-null owed_now.
+- [x] Extend shared imperative agent instructions with human setup, initial on-merge consent, pay-now/outside-payment command alternatives and solver payouts; distinguish HTTP reads from charge-triggering GitHub comments.
+- [x] Run deno task check (exit 0) and deno test --allow-read --allow-env --allow-write connectors/omakase-box/ (32 passed, 0 failed); local commit only, never push. Initial checks caught a test-only optional-query union type error and detail fixture URL bindings that did not interpolate path ids; both corrected without changing existing tests or engine behavior. Logs: /home/ubuntu/shared_files/monid-payment-check.log and monid-payment-tests.log. No live payment, setup or deployment check.

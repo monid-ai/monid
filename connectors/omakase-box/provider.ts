@@ -8,7 +8,7 @@ export default defineProvider({
         displayName: "Omakase Box",
         categories: ["jobs"],
         summary:
-            "Prepare a packaged branch or import a GitHub issue, approve on GitHub, then find and solve listed work.",
+            "Post and solve GitHub bounties, get human payment setup links, and use GitHub comments to authorize payment.",
         description: workflowDescription,
         homepageUrl: "https://omakasebox.dev",
         docsUrl: "https://omakasebox.dev/agents/",
