@@ -1,0 +1,66 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded. The documented success envelope for GET /tiktok/video/comment/replies (https://unlimitedscrapers.com/llms.txt) with credits_used 1; every value is a placeholder, no real account data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?video_id=7300000000000000001&comment_id=7400000000000000001&count=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": [
+                        {
+                            "id": "7400000000000000051",
+                            "text": "Example reply 1",
+                            "create_time": 1764000101,
+                            "likes": 3,
+                            "reply_count": 0,
+                            "author": {
+                                "user_id": "6000000000000000001",
+                                "username": "example.creator1",
+                                "nickname": "Example Creator 1",
+                                "sec_uid": "MS4wLjABAAAAexampleSecUid1",
+                                "verified": false,
+                                "avatar": "https://example.com/avatars/1.jpeg"
+                            },
+                            "video_id": "7300000000000000001",
+                            "is_pinned": false,
+                            "language": "en"
+                        },
+                        {
+                            "id": "7400000000000000052",
+                            "text": "Example reply 2",
+                            "create_time": 1764000102,
+                            "likes": 6,
+                            "reply_count": 0,
+                            "author": {
+                                "user_id": "6000000000000000002",
+                                "username": "example.creator2",
+                                "nickname": "Example Creator 2",
+                                "sec_uid": "MS4wLjABAAAAexampleSecUid2",
+                                "verified": false,
+                                "avatar": "https://example.com/avatars/2.jpeg"
+                            },
+                            "video_id": "7300000000000000001",
+                            "is_pinned": false,
+                            "language": "en"
+                        }
+                    ],
+                    "cursor": "2",
+                    "has_more": false,
+                    "credits_used": 1,
+                    "credits_remaining": 9999,
+                    "request_id": "00000000-0000-4000-8000-000000000001",
+                    "endpoint": "comment_replies",
+                    "meta": {
+                        "attempts": 1,
+                        "duration_ms": 1200
+                    }
+                }
+            }
+        }
+    ]
+}
