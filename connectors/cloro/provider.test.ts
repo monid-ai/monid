@@ -41,6 +41,7 @@ const GOOGLE = "cloro#monitor/google";
 const GOOGLE_NEWS = "cloro#monitor/google/news";
 const BING_AIMODE = "cloro#monitor/bing/aimode";
 const BING = "cloro#monitor/bing";
+const META_AI = "cloro#monitor/meta-ai";
 const CHATGPT_BODY = {
     prompt: "What is Example Corp?",
     country: "US",
@@ -214,6 +215,18 @@ const cards: {
     },
     {
         id: BING_AIMODE,
+        body: { prompt: "p", country: "US", state: "NY" },
+        credits: 8,
+        evidence: { call: 1, state_targeting: 1 },
+    },
+    {
+        id: META_AI,
+        body: { prompt: "p", country: "DE", include: { markdown: true } },
+        credits: 6,
+        evidence: { call: 1 },
+    },
+    {
+        id: META_AI,
         body: { prompt: "p", country: "US", state: "NY" },
         credits: 8,
         evidence: { call: 1, state_targeting: 1 },
@@ -476,6 +489,14 @@ Deno.test("cloro estimates: holds match the card before the run", async () => {
         { default: 8 },
     );
     assertEquals(
+        await estimate(META_AI, {
+            prompt: "p",
+            country: "US",
+            state: "CA",
+        }),
+        { default: 8 },
+    );
+    assertEquals(
         await estimate(BING, {
             query: "q",
             country: "US",
@@ -528,6 +549,23 @@ Deno.test("cloro input: bodies are strict, like the vendor's", async () => {
     ) {
         await assertRejects(
             () => run(BING_AIMODE, body),
+            Error,
+            "INVALID_INPUT",
+            JSON.stringify(body).slice(0, 80),
+        );
+    }
+    // Meta AI: no rawResponse, a 10,000-character prompt cap, no CN or RU
+    for (
+        const body of <Record<string, Json>[]> [
+            { prompt: "p", country: "US", include: { rawResponse: true } },
+            { prompt: "p".repeat(10_001), country: "US" },
+            { prompt: "p" },
+            { prompt: "p", country: "CN" },
+            { prompt: "p", country: "RU" },
+        ]
+    ) {
+        await assertRejects(
+            () => run(META_AI, body),
             Error,
             "INVALID_INPUT",
             JSON.stringify(body).slice(0, 80),
@@ -594,15 +632,16 @@ Deno.test("cloro input: localization is required before the wire", async () => {
 // Run mode by measured latency (2026-09-22 drill, 2026-09-23 run): the
 // fast engines stay sync, the slow assistants run async on monid's side.
 // Bing Search is not measured yet; it runs sync, as Google Search does.
+// Meta AI is not measured yet; it runs async, as the other AI answers do.
 const SYNC = ["google", "google/news", "aimode", "bing"];
-const ASYNC = ["chatgpt", "gemini", "bing/aimode"];
+const ASYNC = ["chatgpt", "gemini", "bing/aimode", "meta-ai"];
 
 Deno.test("cloro: every endpoint shares the meter relay and the error digest", async () => {
     const bundle = await testBundle();
     const docs = Object.values(bundle.endpoints).filter((doc) =>
         doc.id.startsWith("cloro#")
     );
-    assertEquals(docs.length, 7);
+    assertEquals(docs.length, 8);
     const keys = (pick: (doc: typeof docs[number]) => unknown) =>
         new Set(docs.map(pick)).size;
     const doc = (engine: string) => bundle.endpoints[`cloro#monitor/${engine}`];
@@ -632,6 +671,10 @@ Deno.test("cloro: every endpoint shares the meter relay and the error digest", a
     // the engines whose only add-on is state targeting share one estimate
     assertEquals(
         doc("bing/aimode").usage.estimate.$fn.key,
+        doc("gemini").usage.estimate.$fn.key,
+    );
+    assertEquals(
+        doc("meta-ai").usage.estimate.$fn.key,
         doc("gemini").usage.estimate.$fn.key,
     );
 });
