@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /**
  * cloro (cloro.dev) — structured scrapes of AI assistants and Google
- * and Bing search surfaces. Seven JSON endpoints on ONE wire surface:
+ * and Bing search surfaces. Eight JSON endpoints on ONE wire surface:
  * `POST https://api.cloro.dev/v1/monitor/<engine>`, Bearer auth. Each
  * answers `{ success: true, result: {...} }`.
  *
@@ -12,7 +12,8 @@ import { z } from "zod";
  * Bing Search runs sync too, as Google Search does (not measured yet).
  * ChatGPT, Gemini and Bing AI Mode take 20 s to minutes and run
  * async on monid's side: their endpoint start acknowledges the run, and
- * the first poll makes the same single call with this relay.
+ * the first poll makes the same single call with this relay. Meta AI runs
+ * async too, as the other AI answer engines do (not measured yet).
  *
  * BILLING. cloro bills one pool of credits per organization. A sync
  * request costs the engine's base credits, plus a flat 2-credit sync
@@ -35,7 +36,7 @@ export default defineProvider({
     meta: {
         displayName: "cloro",
         summary:
-            "Structured answers from ChatGPT, Gemini, Google AI Mode, Bing AI Mode, Google Search and Bing Search.",
+            "Structured answers from ChatGPT, Gemini, Google AI Mode, Bing AI Mode, Meta AI, Google Search and Bing Search.",
         description: "cloro runs a prompt or a query on a real AI assistant " +
             "or search surface, in a chosen country, and returns the answer " +
             "as structured JSON: the answer text, the cited sources, " +
@@ -57,7 +58,8 @@ export default defineProvider({
             "Google Search, Google News and AI Mode answer in seconds and " +
             "run synchronously. Bing Search runs synchronously too. " +
             "ChatGPT, Gemini and Bing AI Mode take 20 seconds to a few minutes and run asynchronously: the " +
-            "run is acknowledged at once and completes on the first poll.",
+            "run is acknowledged at once and completes on the first poll. " +
+            "Meta AI runs asynchronously too.",
         ],
     },
     auth: { inject: presets.auth.bearer() },
