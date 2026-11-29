@@ -60,7 +60,8 @@
       submit failing on the vendor's side and its retry, both count
       repeats and their cadence, the stated charge as the claim)
 - [x] 4.4 Run the gated live tests against outbound.dev's production API
-      (2026-11-28): 14 passed, one per endpoint
+      (2026-11-28, and again once the charge claim and the count cadence
+      were in): 14 passed, one per endpoint, both times
 - [ ] 4.5 Record real chains with `deno task record` once the platform's
       key is issued
 

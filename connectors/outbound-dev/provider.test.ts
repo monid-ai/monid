@@ -475,6 +475,53 @@ Deno.test("outbound-dev: a count still pending when its budget ends has made fou
     assertEquals(slept.slice(0, 12), [5_000, ...Array(11).fill(15_000)]);
 });
 
+Deno.test("outbound-dev: a count's refused repeats come back no sooner, so the fourteen calls hold", async () => {
+    const filters = { headquartersCountryCode: ["PRT"] };
+    const refused = { status: 429, body: {}, headers: { "Retry-After": "1" } };
+    for (
+        const id of [
+            "outbound-dev#people/count",
+            "outbound-dev#companies/count",
+        ]
+    ) {
+        const { engine, seen, slept } = fake(
+            [
+                { status: 202, body: { status: "pending", filters } },
+                ...Array<Answer>(40).fill(refused),
+            ],
+            true,
+        );
+        const loaded = await engine.load(await testSealedUnit(id));
+        await assertRejects(
+            () => loaded.run({ body: { filters } }),
+            Error,
+            "exceeded runMs",
+            id,
+        );
+        // outbound.dev asks for one second: the wait is still 15, as after
+        // any other repeat, so a run of refusals makes no more calls.
+        assertEquals(seen.length, 14, id);
+        assertEquals(
+            slept.slice(0, 12),
+            [5_000, ...Array(11).fill(15_000)],
+            id,
+        );
+    }
+    // A longer wait is kept, up to a minute.
+    for (const [asked, waited] of [["45", 45_000], ["600", 60_000]] as const) {
+        const { engine, slept } = fake([
+            { status: 202, body: { status: "pending", filters } },
+            { status: 429, body: {}, headers: { "Retry-After": asked } },
+            { status: 200, body: { status: "ready", total: 812, filters } },
+        ]);
+        const loaded = await engine.load(
+            await testSealedUnit("outbound-dev#people/count"),
+        );
+        await loaded.run({ body: { filters } });
+        assertEquals(slept, [5_000, waited], asked);
+    }
+});
+
 Deno.test("outbound-dev#people/enrich/batch: a start retried after a failed submit sends the same key, fails again while it is held, and follows the job it is then answered", async () => {
     const { engine, seen } = fake([
         { status: 500, body: {} },

@@ -121,8 +121,10 @@ dollar prices published at `docs.outbound.dev/billing` and `GET /v1/prices`.
 - **Counts repeat sparingly (design D4).** Every repeat spends a call of
   the organization's count limit (60 a minute), shared by every caller of
   the key. The first repeat comes after 5 seconds, when most counts are
-  ready, and each later one after 15, so a count still pending when the
-  3-minute budget ends has made at most 14 calls, not 37.
+  ready, and each later one after 15 or more: a repeat outbound.dev
+  refuses waits what `Retry-After` asks, never under 15. A count still
+  unfinished when the 3-minute budget ends has made at most 14 calls, not
+  37.
 - **Inputs mirror the published OpenAPI.** Bodies are strict like the API;
   the four query schemas are stricter than it on one point, refusing an
   unknown key the API would drop unread. Search filters stay the open
@@ -137,7 +139,7 @@ dollar prices published at `docs.outbound.dev/billing` and `GET /v1/prices`.
   `personId` are not exposed, and `personId` is dropped from enrichment
   answers: each names a record in the outbound.dev workspace that holds the
   key, one workspace shared by every caller on a broker.
-- 34 synthetic fixture chains and 84 replay and wire tests, plus a gated
+- 34 synthetic fixture chains and 85 replay and wire tests, plus a gated
   live test per endpoint.
 
 ## Capabilities

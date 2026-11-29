@@ -21,8 +21,9 @@ import { zCountPeopleBody } from "./schema/inputs.ts";
  *
  * Each poll is a call against the count limit of the organization behind
  * the key, which every caller shares, so a `429` holds the run open and
- * waits out `Retry-After` (seconds, clamped to [1s, 60s]) instead of ending
- * a count that is still running. Any other non-2xx ends the run as data.
+ * waits out `Retry-After` (seconds, clamped to [15s, 60s]) instead of
+ * ending a count that is still running. Any other non-2xx ends the run as
+ * data.
  *
  * `start` and `poll` are byte-identical to the company count's, so the two
  * endpoints share one fnTable entry each.
@@ -56,8 +57,9 @@ export default defineEndpoint({
      *  budget. Every poll repeats the count request, and each repeat spends
      *  one call of the organization's count limit (60 a minute, shared by
      *  every caller of the key): the first repeat comes after 5 s, when
-     *  most counts are ready, and each later one after 15 s, so a count
-     *  still pending when the budget ends has made 14 calls at most. */
+     *  most counts are ready, and each later one after 15 s or more (a
+     *  refused one waits what `Retry-After` asks, never less), so a count
+     *  still unfinished when the budget ends has made 14 calls at most. */
     timeouts: { requestMs: 60_000, runMs: 180_000, pollMs: 5_000 },
     lifecycle: {
         state: z.strictObject({
@@ -134,10 +136,13 @@ export default defineEndpoint({
             }
             if (res.status === 429) {
                 // The count keeps running on outbound.dev's side; only this
-                // repeat was refused. `Retry-After` is in SECONDS.
+                // repeat was refused. `Retry-After` is in SECONDS, and never
+                // waited for less than the 15 s of any other repeat: a
+                // refusal must not bring the next call sooner, or a run of
+                // short waits would pass the 14 calls the cadence allows.
                 const after = Number(res.headers["retry-after"]);
                 const pollAfterMs = Number.isFinite(after) && after > 0
-                    ? Math.min(Math.max(after * 1000, 1_000), 60_000)
+                    ? Math.min(Math.max(after * 1000, 15_000), 60_000)
                     : 15_000;
                 logger.warn("outbound.dev count poll rate limited", {
                     pollAfterMs,

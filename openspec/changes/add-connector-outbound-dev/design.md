@@ -105,8 +105,11 @@ Every repeat of a pending count spends one call of the organization's
 count limit (60 a minute), which every caller of the key shares. `pollMs`
 stays 5 s, so a count that is ready on its first repeat, as most are,
 answers in 5 s; each later pending repeat asks for `pollAfterMs: 15_000`
-(orbit's backoff). A count still pending when the 3-minute budget ends
+(orbit's backoff). A repeat outbound.dev refuses (`429`) waits what its
+`Retry-After` asks, clamped to 15 to 60 s: a refusal never brings the next
+call sooner than any other repeat would. So every wait after the first is
+15 s or more, and a count still unfinished when the 3-minute budget ends
 has made at most 14 calls (the first request, the repeat at 5 s, eleven
-more 15 s apart and a last one as the budget ends), not 37. A flat 15 s
-would make 13 and hold every ordinary count 10 s longer. A repeat
-outbound.dev refuses (`429`) comes back when its `Retry-After` says.
+more 15 s apart and a last one as the budget ends), not 37, however its
+repeats were answered. A flat 15 s would make 13 and hold every ordinary
+count 10 s longer.

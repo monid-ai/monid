@@ -10,8 +10,8 @@ import { zCountCompaniesBody } from "./schema/inputs.ts";
  * filters. A `filters` count repeats its own request and keeps no state; a
  * `query` count sends the returned `filters`, never the `query` again, and
  * carries its `unresolvedCriteria` from the first answer to the final one.
- * A `429` on a repeat holds the run open on `Retry-After`; any other
- * non-2xx ends the run as data.
+ * A `429` on a repeat holds the run open on `Retry-After`, for 15 s at
+ * least; any other non-2xx ends the run as data.
  *
  * `start` and `poll` are byte-identical to the people count's, so the two
  * endpoints share one fnTable entry each.
@@ -40,8 +40,9 @@ export default defineEndpoint({
     request: { method: "POST", path: "/companies/count" },
     input: { schema: { body: zCountCompaniesBody } },
     /** 3 minutes is the whole-run budget, as on the people count, and the
-     *  same cadence: the first repeat after 5 s, each later one after 15 s,
-     *  14 calls at most against the organization's shared count limit. */
+     *  same cadence: the first repeat after 5 s, each later one after 15 s
+     *  or more, 14 calls at most against the organization's shared count
+     *  limit. */
     timeouts: { requestMs: 60_000, runMs: 180_000, pollMs: 5_000 },
     lifecycle: {
         state: z.strictObject({
@@ -118,10 +119,13 @@ export default defineEndpoint({
             }
             if (res.status === 429) {
                 // The count keeps running on outbound.dev's side; only this
-                // repeat was refused. `Retry-After` is in SECONDS.
+                // repeat was refused. `Retry-After` is in SECONDS, and never
+                // waited for less than the 15 s of any other repeat: a
+                // refusal must not bring the next call sooner, or a run of
+                // short waits would pass the 14 calls the cadence allows.
                 const after = Number(res.headers["retry-after"]);
                 const pollAfterMs = Number.isFinite(after) && after > 0
-                    ? Math.min(Math.max(after * 1000, 1_000), 60_000)
+                    ? Math.min(Math.max(after * 1000, 15_000), 60_000)
                     : 15_000;
                 logger.warn("outbound.dev count poll rate limited", {
                     pollAfterMs,

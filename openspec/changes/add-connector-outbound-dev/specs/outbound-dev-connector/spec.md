@@ -161,8 +161,9 @@ SHALL repeat its own request and keep no state. A `query` count SHALL
 repeat with the `filters` its first answer returned, never the `query`,
 and SHALL carry that answer's `unresolvedCriteria` and
 `closestCompanyMatches` to the final output. A repeat answering `429` SHALL
-hold the run open; any other non-2xx SHALL end it as data. The first
-repeat SHALL come after 5 seconds and each later one after 15 (design D4),
+hold the run open for what its `Retry-After` asks, at least 15 seconds and
+at most 60; any other non-2xx SHALL end it as data. The first repeat SHALL
+come after 5 seconds and each later one after 15 or more (design D4),
 because every repeat spends a call of the organization's shared count
 limit. Both SHALL be `FREE`, and SHALL share one `start` and one `poll`.
 
@@ -175,6 +176,12 @@ limit. Both SHALL be `FREE`, and SHALL share one `start` and one `poll`.
 #### Scenario: A slow count is repeated sparingly
 - **WHEN** a count answers `202` three times, then `200 ready`
 - **THEN** the waits between the four requests are 5, 15 and 15 seconds
+
+#### Scenario: A refused repeat does not come back sooner
+- **WHEN** a count's repeats answer `429` with `Retry-After: 1` until the
+  3-minute budget ends
+- **THEN** each wait after the first is 15 seconds and the run has made 14
+  requests
 
 ### Requirement: One run returns a finished bulk enrichment
 `outbound-dev#people/enrich/batch` SHALL submit with
