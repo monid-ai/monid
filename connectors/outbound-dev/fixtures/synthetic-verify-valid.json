@@ -9,6 +9,9 @@
             },
             "res": {
                 "status": 200,
+                "headers": {
+                    "x-charged-usd": "0.010000"
+                },
                 "body": {
                     "email": "ana.ruiz@halden-freight.example",
                     "status": "valid"

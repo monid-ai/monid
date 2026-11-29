@@ -38,11 +38,13 @@ import { defineProvider, presets } from "@shared/core";
  *   - counts, filter values, suggestions and the resolver are `FREE`.
  *
  * outbound.dev also states each call's charge in the `X-Charged-Usd`
- * response header. The settle envelope carries no headers, and reading one
- * takes a lifecycle on every endpoint (cloro's posture), so the sync
- * endpoints derive their quantities from the body instead: the rows on the
- * page, the values under `found`, the verdict. The bulk job's body does
- * carry its charge (`chargedUsd`), and that endpoint claims it.
+ * response header. The settle envelope carries no headers, so only an
+ * endpoint with a lifecycle can read one: the two lookups and the
+ * verification, whose single-shot start keeps it for `usage.consolidate`
+ * (cloro's relay), with the fold over `found` or the verdict behind it.
+ * The three searches have no lifecycle and derive their quantities from
+ * the body: the rows on the page. The bulk job's body carries its charge
+ * (`chargedUsd`), and that endpoint claims it.
  *
  * ERRORS: a refusal carries `{error: {code, message, param?, doc_url,
  * request_id}}`; a `429` (with `Retry-After`) and a `5xx` answer an empty

@@ -27,8 +27,11 @@ declarative execution on the eight endpoints that need none.
 - **THEN** the output is `{message: "outbound.dev API error", raw}` and
   usage is `{credits: {}, evidence: {}}`
 
-### Requirement: The hosted listing's ids are kept
-The ten endpoints the hosted catalog already serves SHALL keep their ids:
+### Requirement: The hosted listing's paths are kept under a renamed provider
+The provider SHALL be named `outbound-dev`: the hosted catalog's slug,
+`outbound.dev`, carries a dot a provider name cannot (design D1). The ten
+endpoints the hosted catalog already serves SHALL keep their paths, so each
+hosted id `outbound.dev#<path>` becomes `outbound-dev#<path>`:
 `outbound-dev#people/search`, `outbound-dev#people/count`,
 `outbound-dev#people/filters`, `outbound-dev#people/autocomplete`,
 `outbound-dev#companies/search`, `outbound-dev#companies/count`,
@@ -40,6 +43,12 @@ The ten endpoints the hosted catalog already serves SHALL keep their ids:
 - **THEN** the provider has exactly those ten ids plus
   `outbound-dev#people/enrich/email`, `outbound-dev#people/enrich/phone`,
   `outbound-dev#people/enrich/batch` and `outbound-dev#emails/verify`
+
+#### Scenario: A hosted id is renamed, not kept
+- **WHEN** the hosted listing's `outbound.dev#people/search` is looked up
+  here
+- **THEN** it is `outbound-dev#people/search`: the path is the same and the
+  provider half has changed
 
 ### Requirement: Searches bill the rows they return
 `outbound-dev#people/search`, `outbound-dev#companies/search` and
@@ -106,6 +115,36 @@ package line.
 - **WHEN** a lookup answers an address in `emails` and an empty `found`
 - **THEN** usage carries no credits: the evidence reads `found` alone
 
+### Requirement: A single paid call settles at the charge outbound.dev states
+The single-shot start of `outbound-dev#people/enrich/email`,
+`outbound-dev#people/enrich/phone` and `outbound-dev#emails/verify` SHALL
+keep the answer's `X-Charged-Usd` header in lifecycle state when it is a
+decimal amount, and an endpoint-level `usage.consolidate`, one fn shared by
+the three, SHALL claim it (design D3). A zero, a missing header and a
+malformed one SHALL leave the derived fold to settle.
+
+#### Scenario: The stated charge and the pinned line agree
+- **WHEN** an email lookup answers `found.email.foundBy: "package"` with
+  `X-Charged-Usd: 0.020000`
+- **THEN** usage is `{credits: {default: 0.02}, evidence:
+  {email_found_package: 1, email_found_waterfall: 0}}`, with no mismatch
+
+#### Scenario: The stated charge differs from the pinned line
+- **WHEN** the same answer carries `X-Charged-Usd: 0.030000`
+- **THEN** usage credits are `{default: 0.03}` and
+  `usage.mismatch.derived` is `{default: 0.02}`
+
+#### Scenario: A replayed answer
+- **WHEN** a retried start is answered with the first answer again and
+  `X-Charged-Usd: 0.000000`
+- **THEN** the zero is pruned and usage credits are the fold's,
+  `{default: 0.02}`
+
+#### Scenario: No usable header
+- **WHEN** the answer carries no `X-Charged-Usd`, or one that is not a
+  decimal amount
+- **THEN** usage credits are the fold's
+
 ### Requirement: Verification bills a verdict
 `outbound-dev#emails/verify` SHALL price a leaf `PER_UNIT` in `RESULT`
 units at 0.01 dollars, with evidence counting 1 for `valid`, `invalid` or
@@ -122,8 +161,10 @@ SHALL repeat its own request and keep no state. A `query` count SHALL
 repeat with the `filters` its first answer returned, never the `query`,
 and SHALL carry that answer's `unresolvedCriteria` and
 `closestCompanyMatches` to the final output. A repeat answering `429` SHALL
-hold the run open; any other non-2xx SHALL end it as data. Both SHALL be
-`FREE`, and SHALL share one `start` and one `poll`.
+hold the run open; any other non-2xx SHALL end it as data. The first
+repeat SHALL come after 5 seconds and each later one after 15 (design D4),
+because every repeat spends a call of the organization's shared count
+limit. Both SHALL be `FREE`, and SHALL share one `start` and one `poll`.
 
 #### Scenario: A new query count
 - **WHEN** a `query` count answers `202`, `202`, then `200 ready`
@@ -131,14 +172,18 @@ hold the run open; any other non-2xx SHALL end it as data. Both SHALL be
   `unresolvedCriteria`, and the repeats sent the returned `filters`, never
   the `query`
 
+#### Scenario: A slow count is repeated sparingly
+- **WHEN** a count answers `202` three times, then `200 ready`
+- **THEN** the waits between the four requests are 5, 15 and 15 seconds
+
 ### Requirement: One run returns a finished bulk enrichment
 `outbound-dev#people/enrich/batch` SHALL submit with
 `Idempotency-Key: {runId}:submit`, waiting 125 seconds for the answer, then
 read `GET /v1/jobs/{jobId}` until the job's `status` is no longer
 `running`. A submit answering `409` `idempotency_in_progress`, `408` or any
-`5xx` SHALL fail the attempt, not end the run; any other non-202 SHALL end
-it as data. A read answering `408`, `429` or any `5xx` SHALL hold the run
-open. It SHALL price a `COMPOSITE` of the four lookup
+`5xx` SHALL fail the attempt, not end the run (design D2); any other
+non-202 SHALL end it as data. A read answering `408`, `429` or any `5xx`
+SHALL hold the run open. It SHALL price a `COMPOSITE` of the four lookup
 lines, with evidence reading the job's `units` and `usage.consolidate`
 claiming `chargedUsd` and removing it from the output. Evidence SHALL count
 nothing when `chargedUsd` is zero.
@@ -172,5 +217,13 @@ nothing when `chargedUsd` is zero.
   returns `UNRESOLVED` instead of throwing
 
 #### Scenario: A submit fails on the vendor's side
-- **WHEN** the submit answers `503`
-- **THEN** the attempt fails (retriable), because the job may have started
+- **WHEN** the submit answers `500`
+- **THEN** the attempt fails (retriable): outbound.dev keeps the job before
+  it asks for its start, so the job may run and charge
+
+#### Scenario: The retry of a failed submit
+- **WHEN** the start is sent again for the same run after a submit that
+  answered `500`
+- **THEN** it carries the same `Idempotency-Key`; a `409`
+  `idempotency_in_progress` fails the attempt again, and a `202` is
+  followed as the run's job

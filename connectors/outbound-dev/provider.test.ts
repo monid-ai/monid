@@ -35,12 +35,18 @@ type Sent = { method: string; url: string; headers: Headers; body: unknown };
 
 /** One answer of the fake fetch: a response, or a call that fails in
  *  transit (`"lost"`), as a dropped connection does. */
-type Answer = { status: number; body: unknown } | "lost";
+type Answer =
+    | { status: number; body: unknown; headers?: Record<string, string> }
+    | "lost";
 
 /** An engine whose fetch answers `responses` in order and records every
- *  request it was asked to send. */
-const fake = (responses: Answer[]) => {
+ *  request it was asked to send, and every wait between polls. `timed`
+ *  gives it a clock that only those waits move (and a millisecond a read),
+ *  so a run's budget passes without waiting for it. */
+const fake = (responses: Answer[], timed = false) => {
     const seen: Sent[] = [];
+    const slept: number[] = [];
+    let clock = Date.parse("2026-11-28T10:00:00.000Z");
     const engine = new Engine({
         transport: directTransport({
             params: () => Promise.resolve({ apiKey: KEY }),
@@ -62,14 +68,22 @@ const fake = (responses: Answer[]) => {
                 return Promise.resolve(
                     new Response(JSON.stringify(next.body), {
                         status: next.status,
-                        headers: { "content-type": "application/json" },
+                        headers: {
+                            "content-type": "application/json",
+                            ...next.headers,
+                        },
                     }),
                 );
             },
         }),
-        sleep: () => Promise.resolve(),
+        sleep: (ms) => {
+            slept.push(ms);
+            clock += ms;
+            return Promise.resolve();
+        },
+        ...(timed ? { now: () => new Date(clock += 1) } : {}),
     });
-    return { engine, seen };
+    return { engine, seen, slept };
 };
 
 /** Run one endpoint to its end and return every request the engine sent. */
@@ -288,6 +302,11 @@ Deno.test("outbound-dev: the paid single calls carry a run-stable idempotency ke
     );
     assert(starts[0] !== undefined);
     assertEquals(starts, [starts[0], starts[0], starts[0]]);
+    const claims = paid.map((id) =>
+        bundle.endpoints[id].usage.consolidate?.$fn.key
+    );
+    assert(claims[0] !== undefined);
+    assertEquals(claims, [claims[0], claims[0], claims[0]]);
 
     const [email] = await wire(paid[0], { body: ANA }, [
         { status: 200, body: enriched },
@@ -318,6 +337,175 @@ Deno.test("outbound-dev#companies/count: a filters count repeats its own request
     assertEquals(repeat.method, "POST");
     assertEquals(repeat.url, first.url);
     assertEquals(repeat.body, { filters });
+});
+
+Deno.test("outbound-dev: a paid single call settles at the charge outbound.dev states, and on the fold without one", async () => {
+    const found = {
+        emails: [{ email: "ana.ruiz@halden-freight.example", status: "valid" }],
+        phones: [],
+        primaryEmail: "ana.ruiz@halden-freight.example",
+        found: {
+            email: {
+                email: "ana.ruiz@halden-freight.example",
+                foundBy: "package",
+            },
+        },
+    };
+    const evidence = { email_found_package: 1, email_found_waterfall: 0 };
+    const settle = async (headers?: Record<string, string>) => {
+        const { engine } = fake([{ status: 200, body: found, headers }]);
+        const loaded = await engine.load(
+            await testSealedUnit("outbound-dev#people/enrich/email"),
+        );
+        return (await loaded.run({ body: ANA })).usage;
+    };
+    // The stated charge and the pinned line agree: one figure, no note.
+    assertEquals(await settle({ "X-Charged-Usd": "0.020000" }), {
+        credits: { default: 0.02 },
+        evidence,
+    });
+    // They disagree (a price outbound.dev moved): its charge settles, and
+    // the fold rides out beside it instead of settling silently.
+    assertEquals(await settle({ "X-Charged-Usd": "0.030000" }), {
+        credits: { default: 0.03 },
+        evidence,
+        mismatch: { derived: { default: 0.02 } },
+    });
+    // No header, or one that is not a plain decimal amount (each of these
+    // would read as a number): nothing is claimed and the fold settles.
+    for (const stated of [undefined, "n/a", "1e-2", "-0.030000", "0x1"]) {
+        assertEquals(
+            await settle(
+                stated === undefined ? undefined : { "X-Charged-Usd": stated },
+            ),
+            { credits: { default: 0.02 }, evidence },
+            String(stated),
+        );
+    }
+
+    // A retried start whose first answer was lost in transit: outbound.dev
+    // gives that answer again and states no charge for the repeat. The zero
+    // is pruned, so the fold settles the pinned price of what was found.
+    const replayed = fake([
+        "lost",
+        {
+            status: 200,
+            body: found,
+            headers: {
+                "Idempotent-Replayed": "true",
+                "X-Charged-Usd": "0.000000",
+            },
+        },
+    ]);
+    const lookup = await replayed.engine.load(
+        await testSealedUnit("outbound-dev#people/enrich/email"),
+    );
+    const run = { runId: "run-2b9d" };
+    await assertRejects(() => lookup.start({ body: ANA }, run));
+    const again = await lookup.start({ body: ANA }, run);
+    assert(again.kind === "COMPLETED");
+    assertEquals(again.usage, { credits: { default: 0.02 }, evidence });
+    assertEquals(
+        replayed.seen.map((request) => request.headers.get("idempotency-key")),
+        ["run-2b9d:call", "run-2b9d:call"],
+    );
+
+    const verified = fake([{
+        status: 200,
+        body: { email: "ana.ruiz@halden-freight.example", status: "valid" },
+        headers: { "X-Charged-Usd": "0.010000" },
+    }]);
+    const verify = await verified.engine.load(
+        await testSealedUnit("outbound-dev#emails/verify"),
+    );
+    const verdict = await verify.run({
+        body: { email: "ana.ruiz@halden-freight.example" },
+    });
+    assertEquals(verdict.usage, {
+        credits: { default: 0.01 },
+        evidence: { RESULT: 1 },
+    });
+});
+
+Deno.test("outbound-dev: a count repeats after 5 s, then every 15 s", async () => {
+    const filters = { headquartersCountryCode: ["PRT"] };
+    const pending = { status: 202, body: { status: "pending", filters } };
+    for (
+        const id of [
+            "outbound-dev#people/count",
+            "outbound-dev#companies/count",
+        ]
+    ) {
+        const { engine, seen, slept } = fake([
+            pending,
+            pending,
+            pending,
+            { status: 200, body: { status: "ready", total: 812, filters } },
+        ]);
+        const loaded = await engine.load(await testSealedUnit(id));
+        const result = await loaded.run({ body: { filters } });
+        assertEquals((result.output as Record<string, unknown>).total, 812);
+        assertEquals(seen.length, 4, id);
+        // Each repeat spends a call of the organization's shared count
+        // limit: only the first comes early.
+        assertEquals(slept, [5_000, 15_000, 15_000], id);
+    }
+});
+
+Deno.test("outbound-dev: a count still pending when its budget ends has made fourteen calls", async () => {
+    const filters = { headquartersCountryCode: ["PRT"] };
+    const { engine, seen, slept } = fake(
+        Array<Answer>(40).fill({
+            status: 202,
+            body: { status: "pending", filters },
+        }),
+        true,
+    );
+    const loaded = await engine.load(
+        await testSealedUnit("outbound-dev#people/count"),
+    );
+    await assertRejects(
+        () => loaded.run({ body: { filters } }),
+        Error,
+        "exceeded runMs",
+    );
+    // The first request, the repeat at 5 s, eleven more 15 s apart, and a
+    // last one after the wait the engine cuts to what the budget has left.
+    assertEquals(seen.length, 14);
+    assertEquals(slept.slice(0, 12), [5_000, ...Array(11).fill(15_000)]);
+});
+
+Deno.test("outbound-dev#people/enrich/batch: a start retried after a failed submit sends the same key, fails again while it is held, and follows the job it is then answered", async () => {
+    const { engine, seen } = fake([
+        { status: 500, body: {} },
+        IN_PROGRESS,
+        { status: 202, body: job("running") },
+    ]);
+    const loaded = await engine.load(
+        await testSealedUnit("outbound-dev#people/enrich/batch"),
+    );
+    const input = { body: { people: [ANA] } };
+    const run = { runId: "run-7f3c" };
+    await assertRejects(
+        () => loaded.start(input, run),
+        Error,
+        "may have started",
+    );
+    // outbound.dev holds the key until 5 minutes after the first attempt.
+    await assertRejects(
+        () => loaded.start(input, run),
+        Error,
+        "earlier start",
+    );
+    // Every attempt is the same call, which is what lets outbound.dev
+    // answer the one job (design D2); the run follows the job it names.
+    const retried = await loaded.start(input, run);
+    assert(retried.kind === "RUNNING");
+    assertEquals(retried.state.externalRunId, JOB_ID);
+    assertEquals(
+        seen.map((request) => request.headers.get("idempotency-key")),
+        ["run-7f3c:submit", "run-7f3c:submit", "run-7f3c:submit"],
+    );
 });
 
 const IN_PROGRESS = {
@@ -371,8 +559,9 @@ Deno.test("outbound-dev#people/enrich/batch: a submit that fails on outbound.dev
         const loaded = await engine.load(
             await testSealedUnit("outbound-dev#people/enrich/batch"),
         );
-        // The job may have started: a retry under the same key is answered
-        // with it, so the attempt must not settle at zero.
+        // outbound.dev keeps the job before it asks for its start, so it may
+        // run and charge: the attempt must not settle at zero. A retry is
+        // the same call under the same key (design D2).
         await assertRejects(
             () => loaded.run({ body: { people: [ANA] } }),
             Error,

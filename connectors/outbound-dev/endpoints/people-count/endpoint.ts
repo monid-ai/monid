@@ -53,7 +53,11 @@ export default defineEndpoint({
     request: { method: "POST", path: "/people/count" },
     input: { schema: { body: zCountPeopleBody } },
     /** outbound.dev counts for up to about 90 s; 3 minutes is the whole-run
-     *  budget, and every poll repeats the count request. */
+     *  budget. Every poll repeats the count request, and each repeat spends
+     *  one call of the organization's count limit (60 a minute, shared by
+     *  every caller of the key): the first repeat comes after 5 s, when
+     *  most counts are ready, and each later one after 15 s, so a count
+     *  still pending when the budget ends has made 14 calls at most. */
     timeouts: { requestMs: 60_000, runMs: 180_000, pollMs: 5_000 },
     lifecycle: {
         state: z.strictObject({
@@ -125,7 +129,9 @@ export default defineEndpoint({
                 : await utils.request({
                     body: { filters: JSON.parse(counting.countedFilters) },
                 });
-            if (res.status === 202) return { kind: "RUNNING" };
+            if (res.status === 202) {
+                return { kind: "RUNNING", pollAfterMs: 15_000 };
+            }
             if (res.status === 429) {
                 // The count keeps running on outbound.dev's side; only this
                 // repeat was refused. `Retry-After` is in SECONDS.

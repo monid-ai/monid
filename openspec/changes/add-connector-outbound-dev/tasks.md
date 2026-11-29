@@ -14,6 +14,11 @@
 - [x] 1.3 Establish what each answer says about its charge: the sync
       answers state it only in the `X-Charged-Usd` header; the job carries
       `units` and `chargedUsd` in its body
+- [x] 1.4 Establish the hosted listing's ids (`outbound.dev#<path>`) and
+      record the rename to `outbound-dev#<path>` (design D1)
+- [x] 1.5 Establish, on outbound.dev's side, what a bulk submit answering
+      `5xx` leaves behind and what a retry under the same key is answered
+      with (design D2)
 
 ## 2. Provider
 
@@ -31,11 +36,13 @@
       `companies/autocomplete`, `companies/resolve`: `FREE`
 - [x] 3.3 `people/count`, `companies/count`: `FREE`, one shared lifecycle;
       a `filters` count repeats its own request, a `query` count the
-      returned filters
+      returned filters; the first repeat after 5 s, later ones after 15 s
 - [x] 3.4 `people/enrich/email`, `people/enrich/phone`: one native route,
       two declared endpoints, two-line `COMPOSITE` each, a single-shot
-      start carrying the idempotency key
-- [x] 3.5 `emails/verify`: verdict-counted `PER_UNIT`, the same start
+      start carrying the idempotency key and keeping `X-Charged-Usd`, which
+      `usage.consolidate` claims
+- [x] 3.5 `emails/verify`: verdict-counted `PER_UNIT`, the same start and
+      the same claim
 - [x] 3.6 `people/enrich/batch`: four-line `COMPOSITE`, lifecycle with an
       idempotent two-minute submit, a held read and a cancelling stop,
       `chargedUsd` claimed, nothing counted for a job ended at no charge
@@ -50,7 +57,8 @@
       Bearer key, the phone lookup's `find`, the idempotency keys, the job
       read url, the cancel on stop and its repeat, a stop call lost in
       transit, a start or a paid call meeting its own earlier attempt, a
-      submit failing on the vendor's side, both count repeats)
+      submit failing on the vendor's side and its retry, both count
+      repeats and their cadence, the stated charge as the claim)
 - [x] 4.4 Run the gated live tests against outbound.dev's production API
       (2026-11-28): 14 passed, one per endpoint
 - [ ] 4.5 Record real chains with `deno task record` once the platform's

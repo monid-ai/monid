@@ -1,4 +1,5 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { z } from "zod";
 import { zEnrichPersonBody } from "../../schema/person.ts";
 
 /**
@@ -63,8 +64,16 @@ export default defineEndpoint({
     input: { schema: { body: zEnrichPersonBody } },
     /** ONE REQUEST, under a run-stable `Idempotency-Key` (design D34):
      *  outbound.dev answers a repeat of it with the first answer instead of
-     *  running, and charging, the call again. */
+     *  running, and charging, the call again. The start keeps what
+     *  outbound.dev says the call was charged (`X-Charged-Usd`) for
+     *  `usage.consolidate` (cloro's relay). */
     lifecycle: {
+        state: z.strictObject({
+            chargedUsd: z.number().nonnegative().describe(
+                "What outbound.dev charged for the call, in dollars: its " +
+                    "`X-Charged-Usd` response header.",
+            ).optional(),
+        }),
         start: async ({ data, utils }) => {
             const res = await utils.request({
                 headers: {
@@ -85,10 +94,20 @@ export default defineEndpoint({
                     "outbound.dev is still answering this run's earlier call",
                 );
             }
+            // An exact six-decimal dollar amount on every answer to a key.
+            // Missing or malformed, nothing is kept and the fold settles.
+            const stated = res.headers["x-charged-usd"];
+            const chargedUsd =
+                stated !== undefined && /^\d+(\.\d+)?$/.test(stated.trim())
+                    ? Number(stated)
+                    : undefined;
             return {
                 kind: "COMPLETED",
                 httpStatus: res.status,
                 output: res.body,
+                ...(chargedUsd !== undefined
+                    ? { state: { data: { chargedUsd } } }
+                    : {}),
             };
         },
     },
@@ -128,6 +147,24 @@ export default defineEndpoint({
                 counts: {
                     email_found_package: foundBy === "package" ? 1 : 0,
                     email_found_waterfall: foundBy === "waterfall" ? 1 : 0,
+                },
+            };
+        },
+        /** THE VENDOR'S OWN CLAIM (design D27): the charge outbound.dev
+         *  stated for the call. A zero is pruned, so the fold over `found`
+         *  settles: a miss folds to nothing, and a replayed answer, which
+         *  outbound.dev marks as charging nothing more, to the pinned
+         *  price of what the first answer found. */
+        consolidate: ({ data, utils }) => {
+            const chargedUsd = utils.json.optionalGet(
+                data.lifecycle?.state ?? null,
+                "$.data.chargedUsd",
+            );
+            return {
+                credits: {
+                    ...(typeof chargedUsd === "number"
+                        ? { default: chargedUsd }
+                        : {}),
                 },
             };
         },

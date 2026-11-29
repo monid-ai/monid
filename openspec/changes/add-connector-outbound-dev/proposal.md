@@ -39,12 +39,16 @@ dollar prices published at `docs.outbound.dev/billing` and `GET /v1/prices`.
     with a job and is read back from `GET /v1/jobs/{jobId}` until its
     status leaves `running`. The job read is not a catalog endpoint: the
     engine drives every poll inside the run.
-- **The ten existing ids are unchanged.** Provider `outbound-dev` and the
-  native paths give the same ids the hosted listing serves today
-  (`outbound-dev#people/search`, `#people/count`, `#people/filters`,
-  `#people/autocomplete`, `#companies/search`, `#companies/count`,
-  `#companies/filters`, `#companies/autocomplete`, `#companies/resolve`,
-  `#companies/people`).
+- **The ten existing ids are renamed (design D1).** The hosted catalog
+  serves them under the dotted slug `outbound.dev`
+  (`outbound.dev#people/search`). A provider name here cannot carry a dot,
+  so the provider is `outbound-dev` and each id becomes
+  `outbound-dev#<path>`, with the hosted listing's own path: `people/search`,
+  `people/count`, `people/filters`, `people/autocomplete`,
+  `companies/search`, `companies/count`, `companies/filters`,
+  `companies/autocomplete`, `companies/resolve`, `companies/people`.
+  Whatever the hosted side keys on the old ids is re-keyed when this goes
+  live.
 - **Four new ids.** `#people/enrich/email`, `#people/enrich/phone`,
   `#people/enrich/batch` and `#emails/verify`. The email and phone lookups
   are one native route (`POST /people/enrich`, told apart by `find`), so
@@ -69,13 +73,18 @@ dollar prices published at `docs.outbound.dev/billing` and `GET /v1/prices`.
     still lists: the engine prunes a zero claim, and the fold over those
     units would otherwise bill.
   - counts, filter values, suggestions and the resolver: `FREE`.
-- **No claim on the single-request endpoints.** outbound.dev states each
-  call's charge in the `X-Charged-Usd` response header. The settle envelope
-  carries no headers, and reading one takes a lifecycle on every endpoint
-  (cloro's posture), so those endpoints settle on the derived fold. The
-  line ids are outbound.dev's own price items, so the fold is re-derivable
-  from `GET /v1/prices`. Lifting the header as the claim is a possible
-  follow-up.
+- **The lookups and the verification claim the stated charge (design
+  D3).** outbound.dev states each call's charge in the `X-Charged-Usd`
+  response header. The single-shot start those three endpoints already
+  have keeps it in lifecycle state, and an endpoint-level
+  `usage.consolidate` claims it (cloro's relay). A price outbound.dev
+  moves, or a `foundBy` value the lines do not know, then settles at what
+  was charged with `usage.mismatch.derived` beside it. A zero (a miss, or
+  a replayed answer, which states no charge of its own) is pruned, and a
+  missing or malformed header keeps no state, so the derived fold settles.
+  The three searches have no lifecycle and stay on the fold. The line ids
+  are outbound.dev's own price items, so the fold is re-derivable from
+  `GET /v1/prices`.
 - **Retries converge.** The email lookup, the phone lookup and the
   verification go through a single-shot `lifecycle.start` (one shared fn)
   that sends `Idempotency-Key: {runId}:call`, and the bulk submit sends
@@ -86,9 +95,16 @@ dollar prices published at `docs.outbound.dev/billing` and `GET /v1/prices`.
   attempt still being answered (`409 idempotency_in_progress`), on any of
   the four, fails the attempt instead of settling at zero beside a call
   that may yet charge. So does a bulk submit that fails on outbound.dev's
-  side (`408`, any `5xx`): the job may have started, and a retry under the
-  same key is answered with it. A refusal (any other `4xx`) ends the run as
-  data.
+  side (`408`, any `5xx`; design D2): outbound.dev keeps the job, with its
+  hold, before it asks for the start, so the job may run and charge. A
+  retry is the same call. Its key answers `409` until 5 minutes after the
+  first attempt arrived and then runs the call again, and the start
+  of the job travels under a key made from this one, so the retry follows
+  the one job that start names instead of buying a second. Any other `4xx`
+  ends the run as data: on a first attempt it started nothing. A retry
+  outbound.dev itself refuses (its rate limit, or a second hold the
+  balance cannot cover) ends the run the same way beside the earlier
+  attempt's job, which design D2 records as outbound.dev's to close.
 - **Held runs and a cancelling stop.** A count repeat or a job read
   answering `429` (and, for the job, `408` or any `5xx`) holds the run open
   on `Retry-After`. `lifecycle.stop` posts `/v1/jobs/{jobId}/cancel`, again
@@ -102,6 +118,11 @@ dollar prices published at `docs.outbound.dev/billing` and `GET /v1/prices`.
   the `filters` its first answer returned, never the `query`, and carries
   that answer's `unresolvedCriteria` and `closestCompanyMatches` to the
   last. The two counts share one `start` and one `poll`.
+- **Counts repeat sparingly (design D4).** Every repeat spends a call of
+  the organization's count limit (60 a minute), shared by every caller of
+  the key. The first repeat comes after 5 seconds, when most counts are
+  ready, and each later one after 15, so a count still pending when the
+  3-minute budget ends has made at most 14 calls, not 37.
 - **Inputs mirror the published OpenAPI.** Bodies are strict like the API;
   the four query schemas are stricter than it on one point, refusing an
   unknown key the API would drop unread. Search filters stay the open
@@ -116,7 +137,7 @@ dollar prices published at `docs.outbound.dev/billing` and `GET /v1/prices`.
   `personId` are not exposed, and `personId` is dropped from enrichment
   answers: each names a record in the outbound.dev workspace that holds the
   key, one workspace shared by every caller on a broker.
-- 34 synthetic fixture chains and 80 replay and wire tests, plus a gated
+- 34 synthetic fixture chains and 84 replay and wire tests, plus a gated
   live test per endpoint.
 
 ## Capabilities
@@ -136,11 +157,13 @@ dollar prices published at `docs.outbound.dev/billing` and `GET /v1/prices`.
 
 ## Impact
 
-New connector tree. `connectors/ids.lock.json` gains the 14 ids. Every
+New connector tree. `connectors/ids.lock.json` gains the 14 ids, and
+`RECORDED_RES_HEADERS` in `shared/testing/fixtures.ts` gains
+`x-charged-usd`, so a fixture can carry the charge header. Every
 fixture carries the `synthetic-` prefix: they are shaped on outbound.dev's
 published OpenAPI document and its production request validators, and are
 to be replaced by recordings once the platform's key is used with
 `deno task record`. An enrichment saves the person, with what was found, as
 a contact in the workspace that holds the key. outbound.dev's rate limits
 count per organization, so every caller of the platform's key shares them,
-and each count poll spends one count call.
+and each count repeat spends one count call.

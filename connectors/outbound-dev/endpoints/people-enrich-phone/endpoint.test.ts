@@ -57,10 +57,11 @@ Deno.test("outbound-dev#people/enrich/phone: a miss answers 200 and settles ZERO
     });
 });
 
-Deno.test("outbound-dev#people/enrich/phone: an email found on the same answer is never billed here", async () => {
-    // The email fixture's `found` holds an email only: this endpoint counts
-    // `found.phone`, so nothing is billed.
-    const result = await run("synthetic-enrich-email-found.json", ANA);
+Deno.test("outbound-dev#people/enrich/phone: a number the answer lists but the call did not find is not billed", async () => {
+    // `phones` lists a number while `found` is empty and outbound.dev states
+    // no charge: the evidence reads `found.phone` alone.
+    const result = await run("synthetic-enrich-listed-not-charged.json", ANA);
+    assertEquals(result.httpStatus, 200);
     assertEquals(result.usage, {
         credits: {},
         evidence: { phone_found_package: 0, phone_found_waterfall: 0 },

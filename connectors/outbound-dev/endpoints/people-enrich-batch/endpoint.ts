@@ -13,16 +13,19 @@ import { zEnrichBatchBody } from "./schema/inputs.ts";
  * the poll cadence.
  *
  * THE SUBMIT CARRIES `Idempotency-Key: {runId}:submit` — the host-stable
- * run id (design D34). outbound.dev binds the key to the request body and
- * answers a repeat with the job it already started, so a retried start
- * converges on one job instead of paying for a second. It starts the job
- * inside the submit and can take two minutes over it, so the submit waits
- * that long; a repeat that arrives while the first is still being answered
- * gets `409 idempotency_in_progress`, and a submit that fails on
- * outbound.dev's side (`408`, any `5xx`) may have started the job all the
- * same. Both fail the attempt (retriable) rather than end the run beside a
- * job nobody is watching: a retry under the same key is answered with that
- * job. A refusal (any other `4xx`) started nothing and ends the run as data.
+ * run id (design D34), so a retried start is the same call to outbound.dev
+ * and converges on one job instead of paying for a second (design D2). It
+ * starts the job inside the submit and can take two minutes over it, so the
+ * submit waits that long. A repeat that arrives while the first is still
+ * being answered, or within 5 minutes of a first that failed on
+ * outbound.dev's side, gets `409 idempotency_in_progress`; a submit that
+ * fails on outbound.dev's side (`408`, any `5xx`) may have left a job that
+ * runs and charges. Both fail the attempt (retriable) rather than end the
+ * run beside a job nobody is watching. Any other `4xx` ends the run as
+ * data: on a first attempt it started nothing. A retry outbound.dev itself
+ * refuses (its rate limit, or a balance that cannot hold for the job a
+ * second time) ends the run the same way beside the earlier attempt's job;
+ * the connector cannot tell the two apart, and design D2 records it.
  *
  * ONE READ-RETRY RULE: a read answering `408`, `429` or any `5xx` is a
  * lookup that failed while the job keeps running, so it holds the run open.
@@ -100,19 +103,28 @@ export default defineEndpoint({
                     "idempotency_in_progress"
             ) {
                 // An earlier attempt of this same start is still being
-                // answered and may yet start the job. Fail this attempt, so
-                // a retry meets that answer instead of the run ending
-                // beside a job nobody is watching.
+                // answered, or failed on outbound.dev's side less than 5
+                // minutes ago, and may yet start the job. Fail this
+                // attempt, so a retry meets that answer instead of the run
+                // ending beside a job nobody is watching.
                 throw new Error(
                     "outbound.dev is still answering this run's earlier start",
                 );
             }
             if (res.status === 408 || res.status >= 500) {
-                // A failure on outbound.dev's side can come after it held
-                // for the job and started it. A retry under the same key
-                // is answered with that job, so fail the attempt rather
-                // than settle the run at zero beside it. A refusal (4xx)
-                // started nothing and ends the run as data, below.
+                // outbound.dev keeps the job, running, with its hold before
+                // it asks for the start, so a failure on its own side after
+                // that leaves a job that can run and charge: settling at
+                // zero here would sit beside it. Fail the attempt instead.
+                // A retry is the same call (design D2): its
+                // `Idempotency-Key` answers 409 until 5 minutes after the
+                // first attempt arrived, then runs the call again, and the
+                // start of the job travels under a key made from this one,
+                // so the retry follows the one job that start names instead
+                // of buying a second. outbound.dev never answers 408
+                // itself; one from the path in between says nothing of
+                // whether the submit ran. Any other 4xx ends the run as
+                // data, below: on a first attempt it started nothing.
                 throw new Error(
                     "outbound.dev failed the start (" + res.status +
                         "): the job may have started",

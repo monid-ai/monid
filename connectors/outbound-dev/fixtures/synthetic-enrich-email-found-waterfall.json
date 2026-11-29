@@ -9,6 +9,9 @@
             },
             "res": {
                 "status": 200,
+                "headers": {
+                    "x-charged-usd": "0.050000"
+                },
                 "body": {
                     "personId": "6a1f0c2b9d4e8a7f3c5b2e22",
                     "emails": [
