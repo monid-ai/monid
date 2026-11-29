@@ -114,7 +114,7 @@ for (const role of ["poster", "solver"]) {
     });
 }
 
-for (const shape of ["ready", "blocked"]) {
+for (const shape of ["ready", "blocked", "solver-not-ready"]) {
     Deno.test(`omakase-box detail ${shape}: pay_on_merge reasons and owed_now pass through unchanged`, async () => {
         const unit = await testSealedUnit("omakase-box#bounties/{id}");
         const fixture = await loadFixture(
@@ -132,16 +132,40 @@ for (const shape of ["ready", "blocked"]) {
         assertEquals(result.usage, { credits: {}, evidence: {} });
         const output = result.output as {
             bounty: {
-                pay_on_merge: { will_pay: boolean; reasons: string[] };
+                pay_on_merge: {
+                    will_pay: boolean;
+                    automatic_charge_off: boolean;
+                    rail_choice: { fallback: boolean; choice_url: string };
+                    reasons: string[];
+                };
                 owed_now: Json;
             };
         };
         assertEquals(output.bounty.pay_on_merge.will_pay, shape === "ready");
         assertEquals(
             output.bounty.pay_on_merge.reasons.length > 0,
-            shape === "blocked",
+            shape !== "ready",
         );
         assertEquals(output.bounty.owed_now === null, shape === "blocked");
+        assertEquals(
+            output.bounty.pay_on_merge.automatic_charge_off,
+            shape === "solver-not-ready",
+        );
+        assertEquals(output.bounty.pay_on_merge.rail_choice.fallback, false);
+        assertStringIncludes(
+            output.bounty.pay_on_merge.rail_choice.choice_url,
+            "/setup/payment-rail/",
+        );
+        assertEquals(
+            JSON.stringify(output).includes("Stripe is preferred when ready"),
+            false,
+        );
+        if (shape === "solver-not-ready") {
+            assertStringIncludes(
+                output.bounty.pay_on_merge.reasons.join(" "),
+                "connected and ready by merge time",
+            );
+        }
     });
 }
 
@@ -176,6 +200,8 @@ Deno.test("omakase-box payment descriptions: human setup, exact GitHub commands 
                 "owed_now",
                 "GitHub comments can authorize or trigger charges",
                 "choose a default rail",
+                "ready by merge time",
+                "pay_on_merge.automatic_charge_off",
                 "Fallback is off unless explicitly enabled",
                 "a via override never falls back",
                 "Never append via to paid",

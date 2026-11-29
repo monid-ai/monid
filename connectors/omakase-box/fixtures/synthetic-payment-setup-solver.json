@@ -1,6 +1,6 @@
 {
     "name": "synthetic-payment-setup-solver",
-    "description": "Synthetic PR #58 source-shaped payment response from Omakase branch 5ee47238, not a live request, connected account or observed payment.",
+    "description": "Synthetic payment response shaped from final merged Omakase master 5dd1ebbc; not a live request, connected account or observed payment.",
     "calls": [
         {
             "req": {

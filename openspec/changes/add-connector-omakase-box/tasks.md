@@ -20,6 +20,8 @@
 - [x] Run deno task check (exit 0) and Omakase connector tests (21 passed, 0 failed); commit locally without pushing. Serialized UTF-8 body size and rendered issue limits remain upstream checks; schema mirrors field/path/count bounds without transforming the request.
 
 ## Payment coverage extension (Omakase PR #58)
+- [x] Reconcile final merged master 5dd1ebbc grammar/facts: merge-time readiness (unknown is not ready), deployment cutoff, automatic_charge_off, setup rail_choice/choice_url/via, owed_now payout_setup_urls/rail_choice, and final reasons. Add terminal solver-not-ready fixture and compiled-description/passthrough assertions.
+- [x] Final merged-source checks: deno task check exited 0; connector tests passed 33/33. The new terminal-case reason assertion initially omitted that third shape; corrected the new case without weakening existing ready/blocked assertions. Fetched PR source branch: unchanged at 95eab919, ancestor of local HEAD, so no rebase required. Publish by ordinary fast-forward push; keep PR 284 draft.
 - [x] Reconcile shared agent instructions and compiled-description assertions with final PR #58 source 2a5f5312: default-rail choice, explicit-only fallback, via grammar, no-late-charge, pay-now origin and settled discovery; correct imported plain-approval wording. Local only, no push.
 - [x] Read PR #58 source at 5ee47238 (setup, API, payment facts, comment grammar, llms and initial-approval gating).
 - [x] Add FREE, credential-free poster/solver GET setup endpoints, optional bounty schema, locked ids and synthetic success/unavailable fixtures.

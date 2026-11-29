@@ -21,6 +21,8 @@ PF53 extension: add FREE, credential-free `bounties/prepare` → POST `/api/agen
 Connector and OpenSpec files only; no engine, taxonomy, version or shared configuration changes.
 
 ## Payment coverage extension (PR #58 dependency)
+Merged/deployed contract reviewed at master `5dd1ebbc`: automatic charging requires solver payout readiness by merge time, not by a later board refresh. Expose `automatic_charge_off`, rail-choice/default/fallback facts and payout setup URLs unchanged. Synthetic setup/detail fixtures now use final merged wording and fields, with a terminal solver-not-ready example. Setup links and invalid/refused requests are verified separately against the deployed Worker without creating any bounty or payment.
+
 Final source reconciliation at `2a5f5312`: shared instructions now require a human default-rail choice when both methods are saved, fallback off by default, optional trailing via stripe/paypal on approve/pay only, no late automatic charge after a missing payout account, agent-vs-merge origin, and settled-feed exclusion. Plain approval of imports stays manual/agent pay regardless of repository switches. This is source-contract coverage, not a deployed or live-money verification.
 
 Read Omakase `origin/devin/1795374782-listed-pay-on-merge` at `5ee47238fc10f4974e873906b39ba4bdc55cfc5a`: api.ts, payment-setup.ts, payment-agent.ts, payment-comment.ts and llms.ts, plus charge.ts and approval dispatch in refresh.ts. PR #58 is not merged at authoring; this records its source contract, not deployed availability.

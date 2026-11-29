@@ -1,6 +1,7 @@
 # Omakase Box connector
 
 ## Requirements
+- Final merged payment contract (`5dd1ebbc`): automatic settlement requires known solver payout readiness no later than merge and respects the PF52 deployment cutoff. Descriptions must distinguish readiness at merge from a later refresh, preserve `pay_on_merge.automatic_charge_off` and reasons, and expose `owed_now.payout_setup_urls` and `owed_now.rail_choice` unchanged. Synthetic fixtures cover final setup rail-choice/via fields and terminal solver-not-ready facts.
 - Provider Omakase Box uses https://omakasebox.dev, no credential fields, identity auth injection, and FREE usage.
 - List sends GET /bounties.json with optional language (case-insensitive exact repository language), min_reward (inclusive whole USD), query (literal title/repository substring, at most 100 characters), sort (newest or reward), limit (1–25, upstream default 10).
 - Newest sorts creation descending then id; reward sorts amount descending then creation descending then id.
