@@ -65,8 +65,10 @@
       both count repeats and their cadence, the stated charge as the
       claim, the fields the searches drop)
 - [x] 4.4 Run the gated live tests against outbound.dev's production API
-      (2026-11-28, and again once the charge claim and the count cadence
-      were in): 14 passed, one per endpoint, both times
+      (2026-11-28, again once the charge claim and the count cadence were
+      in, and again on 2026-11-30 once the bulk submit was sent again
+      inside the run and the searches dropped their six fields): 14
+      passed, one per endpoint, each time
 - [ ] 4.5 Record real chains with `deno task record` once the platform's
       key is issued
 
