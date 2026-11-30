@@ -1,0 +1,24 @@
+{
+    "name": "synthetic-transcription-failed",
+    "description": "SYNTHETIC 502 from the published `Error` schema: the audio could not be transcribed this time; Function charges nothing.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "error": {
+                        "code": 502,
+                        "message": "The transcription failed. Try again.",
+                        "metadata": {
+                            "error_type": "transcription_failed"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

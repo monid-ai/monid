@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-transcribe-long",
+    "description": "SYNTHETIC 200 for a 42.37-second clip on Transcribe, shaped from the published `Transcription` schema: cost = 42.37 s at $0.39/h (Function bills by the millisecond). The whole-second fold (43 s) is above the claim, so the claim settles and the fold rides out as usage.mismatch.derived.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "text": "So the first thing on the agenda is the launch date, and then we can go through the budget.",
+                    "usage": {
+                        "seconds": 42.37,
+                        "cost": 0.0045900833
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,25 @@
+{
+    "name": "synthetic-verbose",
+    "description": "SYNTHETIC 200 with response_format verbose_json on Dictate, shaped from the published `Transcription` schema: task, language and duration ride beside text and usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "task": "transcribe",
+                    "language": "en",
+                    "duration": 12,
+                    "text": "Remind me to call the dentist tomorrow morning.",
+                    "usage": {
+                        "seconds": 12,
+                        "cost": 0.0016333333
+                    }
+                }
+            }
+        }
+    ]
+}
