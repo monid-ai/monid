@@ -1,0 +1,31 @@
+{
+    "name": "synthetic-websites-search",
+    "description": "Synthetic: shaped after the vendor's OpenAPI response schema (read 2026-11-26) and v1's drill notes; no live key was available. Website search scoped to one category: records carry `best_commission_rate` and `countries`.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.trychannel3.com/v1/websites/search?query=example&category_ids=sneakers"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "websites": [
+                        {
+                            "id": "web-synthetic-1",
+                            "name": "Example Store",
+                            "url": "https://www.example.com",
+                            "logo_url": null,
+                            "description": "Sporting goods retailer.",
+                            "best_commission_rate": 0.05,
+                            "countries": [
+                                "US",
+                                "CA"
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

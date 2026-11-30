@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-forbidden-post",
+    "description": "Synthetic: shaped after the vendor's OpenAPI response schema (read 2026-11-26) and v1's drill notes; no live key was available. 403 on a POST, the body v1 observed live for a junk or missing key (2026-10-25): zero-billed data.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 403,
+                "body": {
+                    "message": "Forbidden"
+                }
+            }
+        }
+    ]
+}
