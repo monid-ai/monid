@@ -68,4 +68,22 @@ export default defineEndpoint({
             counts: { RESULT: utils.json.len(data.output, "$.data") },
         }),
     },
+    /** Every caller shares the one outbound.dev workspace behind the key,
+     *  and these fields describe that workspace, not the record: what it
+     *  saved, who saved it, which of its LinkedIn accounts reached the
+     *  person. outbound.dev removes the first five from the rows it
+     *  returns; `custom_data` is a field of its data provider's company
+     *  record. None of them leaves here, at any depth, whatever
+     *  outbound.dev sends (design D5). */
+    output: {
+        fromResponse: ({ data, utils }) =>
+            utils.json.omit(data.output, [
+                "savedProfile",
+                "savedBy",
+                "linkedinConnectedAccountIds",
+                "linkedinInvitationSentAccountIds",
+                "isSaved",
+                "custom_data",
+            ]),
+    },
 });

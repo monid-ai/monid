@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertMatch, assertRejects } from "@std/assert";
-import type { RunInput } from "@shared/core";
+import type { Json, RunInput } from "@shared/core";
 import { testBundle, testSealedUnit } from "@shared/testing";
 import { directTransport, Engine } from "@monid/connector-engine";
 
@@ -109,6 +109,17 @@ const job = (status: string, extra: Record<string, unknown> = {}) => ({
     createdAt: "2026-11-28T10:00:00.000Z",
     ...extra,
 });
+
+/** outbound.dev's answer while a key's earlier call is still unsettled. */
+const IN_PROGRESS = {
+    status: 409,
+    body: {
+        error: {
+            code: "idempotency_in_progress",
+            message: "A call with this key is still running.",
+        },
+    },
+};
 
 Deno.test("outbound-dev docs: fourteen ids, one inject and one error digest", async () => {
     const bundle = await testBundle();
@@ -268,26 +279,38 @@ Deno.test("outbound-dev#people/count: a query count is repeated with the filters
     assertEquals(repeat.body, { filters: counted });
 });
 
-Deno.test("outbound-dev#people/enrich/batch: a start that meets its own earlier attempt still in flight fails, never ends the run", async () => {
-    const { engine } = fake([{
-        status: 409,
-        body: {
-            error: {
-                code: "idempotency_in_progress",
-                message: "A call with this key is still running.",
-            },
-        },
-    }]);
-    const loaded = await engine.load(
+Deno.test("outbound-dev#people/enrich/batch: a submit that meets its own earlier attempt still in flight keeps the run open, with no job yet", async () => {
+    const input = { body: { people: [ANA] } };
+    const held = fake([IN_PROGRESS]);
+    const first = await held.engine.load(
         await testSealedUnit("outbound-dev#people/enrich/batch"),
     );
-    // Settling here would end the run beside a job the first attempt may
-    // still start: the attempt throws, so a retry meets that answer.
-    await assertRejects(
-        () => loaded.run({ body: { people: [ANA] } }),
-        Error,
-        "earlier start",
+    // Ending here, as data or with a throw, would leave the run beside a
+    // job the first attempt may still start: the poll sends it again.
+    const started = await first.start(input);
+    assert(started.kind === "RUNNING");
+    assertEquals(started.state.externalRunId, undefined);
+    assertEquals(started.state.stage, "submit");
+    assertEquals(started.pollAfterMs, 60_000);
+
+    // Any other 409 is an answer, on the first submit and on one sent again.
+    const other = {
+        status: 409,
+        body: { error: { code: "idempotency_key_reused", message: "No." } },
+    };
+    const answered = fake([other, { status: 500, body: {} }, other]);
+    const second = await answered.engine.load(
+        await testSealedUnit("outbound-dev#people/enrich/batch"),
     );
+    const refused = await second.start(input);
+    assert(refused.kind === "COMPLETED");
+    assertEquals(refused.httpStatus, 409);
+    const pending = await second.start(input);
+    assert(pending.kind === "RUNNING");
+    const refusedAgain = await second.poll(input, pending.state);
+    assert(refusedAgain.kind === "COMPLETED");
+    assertEquals(refusedAgain.httpStatus, 409);
+    assertEquals(refusedAgain.usage, { credits: {}, evidence: {} });
 });
 
 Deno.test("outbound-dev: the paid single calls carry a run-stable idempotency key, through one shared start", async () => {
@@ -522,7 +545,7 @@ Deno.test("outbound-dev: a count's refused repeats come back no sooner, so the f
     }
 });
 
-Deno.test("outbound-dev#people/enrich/batch: a start retried after a failed submit sends the same key, fails again while it is held, and follows the job it is then answered", async () => {
+Deno.test("outbound-dev#people/enrich/batch: a submit that fails on outbound.dev's side is sent again by the poll under the same key, waits while it is held, and follows the job it is then answered", async () => {
     const { engine, seen } = fake([
         { status: 500, body: {} },
         IN_PROGRESS,
@@ -533,37 +556,102 @@ Deno.test("outbound-dev#people/enrich/batch: a start retried after a failed subm
     );
     const input = { body: { people: [ANA] } };
     const run = { runId: "run-7f3c" };
-    await assertRejects(
-        () => loaded.start(input, run),
-        Error,
-        "may have started",
-    );
+    // outbound.dev keeps the job before it asks for its start, so the job
+    // may run and charge: the run stays open with no job id.
+    const started = await loaded.start(input, run);
+    assert(started.kind === "RUNNING");
+    assertEquals(started.state.externalRunId, undefined);
+    assertEquals(started.pollAfterMs, 60_000);
     // outbound.dev holds the key until 5 minutes after the first attempt.
-    await assertRejects(
-        () => loaded.start(input, run),
-        Error,
-        "earlier start",
-    );
-    // Every attempt is the same call, which is what lets outbound.dev
-    // answer the one job (design D2); the run follows the job it names.
-    const retried = await loaded.start(input, run);
-    assert(retried.kind === "RUNNING");
-    assertEquals(retried.state.externalRunId, JOB_ID);
+    const held = await loaded.poll(input, started.state, run);
+    assert(held.kind === "RUNNING");
+    assertEquals(held.state.externalRunId, undefined);
+    assertEquals(held.state.stage, "submit");
+    assertEquals(held.pollAfterMs, 300_000);
+    // Every one is the same call, which is what lets outbound.dev answer
+    // the one job (design D2); the run follows the job it names, at the
+    // job's own cadence, and is no longer waiting for a submit.
+    const found = await loaded.poll(input, held.state, run);
+    assert(found.kind === "RUNNING");
+    assertEquals(found.state.externalRunId, JOB_ID);
+    assertEquals(found.state.stage, undefined);
+    assertEquals(found.pollAfterMs, 15_000);
     assertEquals(
-        seen.map((request) => request.headers.get("idempotency-key")),
-        ["run-7f3c:submit", "run-7f3c:submit", "run-7f3c:submit"],
+        seen.map((request) =>
+            `${request.method} ${request.url} ${
+                request.headers.get("idempotency-key")
+            }`
+        ),
+        Array(3).fill(`POST ${BASE}/people/enrich/batch run-7f3c:submit`),
+    );
+    assertEquals(seen[2].body, seen[0].body);
+    // A 202 that names no job cannot be followed.
+    const unnamed = fake([{ status: 500, body: {} }, {
+        status: 202,
+        body: {},
+    }]);
+    const second = await unnamed.engine.load(
+        await testSealedUnit("outbound-dev#people/enrich/batch"),
+    );
+    const pending = await second.start(input, run);
+    assert(pending.kind === "RUNNING");
+    await assertRejects(
+        () => second.poll(input, pending.state, run),
+        Error,
+        "did not return a job id",
     );
 });
 
-const IN_PROGRESS = {
-    status: 409,
-    body: {
-        error: {
-            code: "idempotency_in_progress",
-            message: "A call with this key is still running.",
-        },
-    },
-};
+Deno.test("outbound-dev#people/enrich/batch: a submit never answered is sent eight times at most in the 30-minute budget, and the run ends UNRESOLVED", async () => {
+    const { engine, seen, slept } = fake(
+        Array<Answer>(40).fill({ status: 500, body: {} }),
+        true,
+    );
+    const loaded = await engine.load(
+        await testSealedUnit("outbound-dev#people/enrich/batch"),
+    );
+    // No answer ever named a job, so the stop has none to cancel: the run
+    // times out saying so, instead of reading as nothing owed.
+    await assertRejects(
+        () => loaded.run({ body: { people: [ANA] } }),
+        Error,
+        "(stop: UNRESOLVED)",
+    );
+    // The first submit, one a minute later, five more 5 minutes apart, and
+    // a last one after the wait the engine cuts to what the budget has
+    // left. Answers that take their time make it fewer.
+    assertEquals(seen.length, 8);
+    assertEquals(slept.slice(0, 6), [60_000, ...Array(5).fill(300_000)]);
+    const keys = seen.map((request) => request.headers.get("idempotency-key"));
+    assertMatch(keys[0] ?? "", /^.+:submit$/);
+    assertEquals(keys, Array(8).fill(keys[0]));
+});
+
+Deno.test("outbound-dev#people/enrich/batch: a run stopped before any answer named a job is UNRESOLVED, and sends nothing", async () => {
+    const { engine, seen } = fake(["lost"]);
+    const loaded = await engine.load(
+        await testSealedUnit("outbound-dev#people/enrich/batch"),
+    );
+    const input = { body: { people: [ANA] } };
+    const run = { runId: "run-7f3c" };
+    // A submit lost in transit may have arrived, like one answered 500.
+    const started = await loaded.start(input, run);
+    assert(started.kind === "RUNNING");
+    assertEquals(started.state.stage, "submit");
+    const stopped = await loaded.stop(input, started.state, run);
+    assert(stopped.kind === "UNRESOLVED");
+    assertMatch(stopped.reason ?? "", /run-7f3c:submit/);
+    // Sending the submit again here could start a job only to cancel it.
+    assertEquals(seen.length, 1);
+    // A state that names no job and waits for no submit has nothing owed.
+    const idle = await loaded.stop(
+        input,
+        { timing: started.state.timing },
+        run,
+    );
+    assertEquals(idle.kind, "STOPPED_UNSETTLED");
+    assertEquals(seen.length, 1);
+});
 
 Deno.test("outbound-dev: a paid single call that meets its own earlier attempt still in flight fails, never settles at zero", async () => {
     for (
@@ -600,29 +688,111 @@ Deno.test("outbound-dev: a paid single call that meets its own earlier attempt s
     assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 
-Deno.test("outbound-dev#people/enrich/batch: a submit that fails on outbound.dev's side fails the attempt, a refusal ends the run", async () => {
-    for (const status of [500, 503, 408]) {
+Deno.test("outbound-dev#people/enrich/batch: a first submit with no clear answer keeps the run open, a refusal ends it", async () => {
+    const input = { body: { people: [ANA] } };
+    for (
+        const answer of [
+            { status: 500, body: {} },
+            { status: 502, body: {} },
+            { status: 408, body: {} },
+            "lost",
+        ] as Answer[]
+    ) {
+        const { engine } = fake([answer]);
+        const loaded = await engine.load(
+            await testSealedUnit("outbound-dev#people/enrich/batch"),
+        );
+        const started = await loaded.start(input);
+        assert(started.kind === "RUNNING", JSON.stringify(answer));
+        assertEquals(started.state.externalRunId, undefined);
+        assertEquals(started.state.stage, "submit");
+    }
+    // A refusal started nothing, and outbound.dev answers 503 only when it
+    // could not ask for the start at all: the run ends as data.
+    for (const status of [429, 402, 503]) {
         const { engine } = fake([{ status, body: {} }]);
         const loaded = await engine.load(
             await testSealedUnit("outbound-dev#people/enrich/batch"),
         );
-        // outbound.dev keeps the job before it asks for its start, so it may
-        // run and charge: the attempt must not settle at zero. A retry is
-        // the same call under the same key (design D2).
-        await assertRejects(
-            () => loaded.run({ body: { people: [ANA] } }),
-            Error,
-            "may have started",
-            String(status),
-        );
+        const refused = await loaded.start(input);
+        assert(refused.kind === "COMPLETED", String(status));
+        assertEquals(refused.httpStatus, status);
+        assertEquals(refused.isProviderError, true);
+        assertEquals(refused.usage, { credits: {}, evidence: {} });
     }
-    const { engine } = fake([{ status: 429, body: {} }]);
+});
+
+Deno.test("outbound-dev#people/enrich/batch: a submit sent again that still gets no clear answer waits 5 minutes more, a refusal of it ends the run", async () => {
+    const input = { body: { people: [ANA] } };
+    for (
+        const answer of [
+            { status: 429, body: {}, headers: { "Retry-After": "1" } },
+            { status: 429, body: {}, headers: { "Retry-After": "900" } },
+            { status: 408, body: {} },
+            { status: 500, body: {} },
+            // On a submit sent again a 503 still leaves the first one open.
+            { status: 503, body: {} },
+            IN_PROGRESS,
+            "lost",
+        ] as Answer[]
+    ) {
+        const { engine } = fake([{ status: 500, body: {} }, answer]);
+        const loaded = await engine.load(
+            await testSealedUnit("outbound-dev#people/enrich/batch"),
+        );
+        const started = await loaded.start(input);
+        assert(started.kind === "RUNNING");
+        const waiting = await loaded.poll(input, started.state);
+        assert(waiting.kind === "RUNNING", JSON.stringify(answer));
+        assertEquals(waiting.state.externalRunId, undefined);
+        assertEquals(waiting.state.stage, "submit");
+        assertEquals(waiting.pollAfterMs, 300_000, JSON.stringify(answer));
+    }
+    // A balance that cannot hold for the job, on the call outbound.dev ran
+    // again: its answer, and nothing settled.
+    const { engine } = fake([
+        { status: 500, body: {} },
+        {
+            status: 402,
+            body: {
+                error: { code: "insufficient_balance", message: "Top up." },
+            },
+        },
+    ]);
     const loaded = await engine.load(
         await testSealedUnit("outbound-dev#people/enrich/batch"),
     );
-    const refused = await loaded.run({ body: { people: [ANA] } });
-    assertEquals(refused.httpStatus, 429);
+    const started = await loaded.start(input);
+    assert(started.kind === "RUNNING");
+    const refused = await loaded.poll(input, started.state);
+    assert(refused.kind === "COMPLETED");
+    assertEquals(refused.httpStatus, 402);
     assertEquals(refused.isProviderError, true);
+    assertEquals(refused.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("outbound-dev#people/enrich/batch: a job read lost in transit keeps the run open, and the next read settles", async () => {
+    const { engine, seen, slept } = fake([
+        { status: 202, body: job("running") },
+        "lost",
+        {
+            status: 200,
+            body: job("succeeded", {
+                units: [{ item: "email_found_package", units: 1 }],
+                chargedUsd: "0.020000",
+            }),
+        },
+    ]);
+    const loaded = await engine.load(
+        await testSealedUnit("outbound-dev#people/enrich/batch"),
+    );
+    // A throw here would end the run with the job still running and
+    // nobody to settle what it charges.
+    const result = await loaded.run({ body: { people: [ANA] } });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.credits, { default: 0.02 });
+    assertEquals(seen.length, 3);
+    assertEquals(slept, [15_000, 15_000]);
 });
 
 Deno.test("outbound-dev#people/enrich/batch: a stop call lost in transit keeps the watch going, and a job never read ends UNRESOLVED", async () => {
@@ -661,4 +831,87 @@ Deno.test("outbound-dev#people/enrich/batch: a stop call lost in transit keeps t
     assert(begun.kind === "RUNNING");
     const unresolved = await second.stop(input, begun.state);
     assertEquals(unresolved.kind, "UNRESOLVED");
+});
+
+Deno.test("outbound-dev: the three searches drop the workspace's own fields from every row, through one shared hook", async () => {
+    const bundle = await testBundle();
+    const searches = [
+        "outbound-dev#people/search",
+        "outbound-dev#companies/search",
+        "outbound-dev#companies/people",
+    ];
+    const hooks = searches.map((id) =>
+        bundle.endpoints[id].output.fromResponse?.$fn.key
+    );
+    assert(hooks[0] !== undefined);
+    assertEquals(hooks, [hooks[0], hooks[0], hooks[0]]);
+
+    const filters = { headquartersCountryCode: ["PRT"] };
+    const person = {
+        full_name: "Ana Ruiz",
+        job_title: "Operations Director",
+        savedProfile: true,
+        savedBy: ["6a1f0c2b9d4e8a7f3c5b2e15"],
+        linkedinConnectedAccountIds: ["acc_1"],
+        linkedinInvitationSentAccountIds: [],
+        current_company: { preferred_name: "Halden Freight", isSaved: true },
+    };
+    const company = {
+        preferred_name: "Halden Freight",
+        domains: ["halden-freight.example"],
+        isSaved: false,
+        custom_data: null,
+    };
+    const pages: [string, Json, Json, Json][] = [
+        [searches[0], { filters }, person, {
+            full_name: "Ana Ruiz",
+            job_title: "Operations Director",
+            current_company: { preferred_name: "Halden Freight" },
+        }],
+        [searches[1], { filters }, company, {
+            preferred_name: "Halden Freight",
+            domains: ["halden-freight.example"],
+        }],
+        [searches[2], { company: { name: "Halden Freight" } }, person, {
+            full_name: "Ana Ruiz",
+            job_title: "Operations Director",
+            current_company: { preferred_name: "Halden Freight" },
+        }],
+    ];
+    for (const [id, body, row, kept] of pages) {
+        // A search echoes the filters the next page is asked with; a
+        // company's people come with the company they were found at.
+        const rest: Record<string, Json> = id === searches[2]
+            ? { status: "found" }
+            : { filters };
+        const { engine } = fake([{
+            status: 200,
+            body: {
+                ...rest,
+                ...(id === searches[2] ? { company } : {}),
+                data: [row, row],
+                pagination: { nextCursor: "c2", total: 2 },
+            },
+        }]);
+        const loaded = await engine.load(await testSealedUnit(id));
+        const result = await loaded.run({ body });
+        // Still two rows billed, and the page can be asked for again.
+        assertEquals(result.usage, {
+            credits: { default: 0.002 },
+            evidence: { RESULT: 2 },
+        }, id);
+        assertEquals(result.output, {
+            ...rest,
+            ...(id === searches[2]
+                ? {
+                    company: {
+                        preferred_name: "Halden Freight",
+                        domains: ["halden-freight.example"],
+                    },
+                }
+                : {}),
+            data: [kept, kept],
+            pagination: { nextCursor: "c2", total: 2 },
+        }, id);
+    }
 });

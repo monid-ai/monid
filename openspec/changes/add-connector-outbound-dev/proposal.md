@@ -89,25 +89,33 @@ dollar prices published at `docs.outbound.dev/billing` and `GET /v1/prices`.
   verification go through a single-shot `lifecycle.start` (one shared fn)
   that sends `Idempotency-Key: {runId}:call`, and the bulk submit sends
   `{runId}:submit`: outbound.dev binds the key to the body and answers a
-  repeat with the first answer, so a retried start never pays twice.
+  repeat with the first answer, so a call sent twice never pays twice.
   outbound.dev starts a bulk job inside the submit and can take two minutes
-  over it, so the submit waits that long. A call that meets its own earlier
-  attempt still being answered (`409 idempotency_in_progress`), on any of
-  the four, fails the attempt instead of settling at zero beside a call
-  that may yet charge. So does a bulk submit that fails on outbound.dev's
-  side (`408`, any `5xx`; design D2): outbound.dev keeps the job, with its
-  hold, before it asks for the start, so the job may run and charge. A
-  retry is the same call. Its key answers `409` until 5 minutes after the
-  first attempt arrived and then runs the call again, and the start
-  of the job travels under a key made from this one, so the retry follows
-  the one job that start names instead of buying a second. Any other `4xx`
-  ends the run as data: on a first attempt it started nothing. A retry
-  outbound.dev itself refuses (its rate limit, or a second hold the
-  balance cannot cover) ends the run the same way beside the earlier
-  attempt's job, which design D2 records as outbound.dev's to close.
+  over it, so the submit waits that long. A lookup or a verification that
+  meets its own earlier attempt still being answered (`409
+  idempotency_in_progress`) fails the attempt instead of settling at zero
+  beside a call that may yet charge.
+- **An unanswered bulk submit is sent again inside the run (design D2).**
+  outbound.dev keeps the job, with its hold, before it asks for the start,
+  so a submit that fails on its side (`408`, a `5xx` other than `503`), is
+  lost in transit or answers `409 idempotency_in_progress` may have left a
+  job that runs and charges, and `Engine.run()` sends a start once. The
+  run stays open with no job id, and the poll sends the same submit under
+  the same key: a kept `202` is answered again at once, and after a
+  failure the key answers `409` until 5 minutes after the first attempt
+  arrived and then runs the call again, the start of the job travelling
+  under a key made from this one, so the answer names the one job instead
+  of buying a second. The first resend comes after a minute and the rest 5
+  minutes apart, 8 submits at most in the 30-minute budget, since each
+  spends a job start of the organization's limit; a `429` on one waits
+  too. A run stopped, or out of budget, before a job is named is
+  `UNRESOLVED`. Any other answer ends the run as data, a first `503`
+  included: it started nothing. One gap stays outbound.dev's to close: a
+  resend it refuses because the balance cannot hold for the job a second
+  time (`402`) ends the run beside the first job.
 - **Held runs and a cancelling stop.** A count repeat or a job read
-  answering `429` (and, for the job, `408` or any `5xx`) holds the run open
-  on `Retry-After`. `lifecycle.stop` posts `/v1/jobs/{jobId}/cancel`, again
+  answering `429` (and, for the job, `408`, any `5xx` or a read lost in
+  transit) holds the run open, on `Retry-After` when there is one. `lifecycle.stop` posts `/v1/jobs/{jobId}/cancel`, again
   while outbound.dev refuses it, and watches the job wind down for up to
   105 seconds, so the values it found before the stop settle instead of
   being left unaccounted for. A stop call that fails in transit is caught
@@ -138,8 +146,12 @@ dollar prices published at `docs.outbound.dev/billing` and `GET /v1/prices`.
 - **Broker-shaped choices.** `savedSearchId`, `savedSearchName` and
   `personId` are not exposed, and `personId` is dropped from enrichment
   answers: each names a record in the outbound.dev workspace that holds the
-  key, one workspace shared by every caller on a broker.
-- 34 synthetic fixture chains and 85 replay and wire tests, plus a gated
+  key, one workspace shared by every caller on a broker. For the same
+  reason the three searches drop six fields from every row that describe
+  that workspace and not the record (`savedProfile`, `savedBy`,
+  `linkedinConnectedAccountIds`, `linkedinInvitationSentAccountIds`,
+  `isSaved`, `custom_data`; design D5).
+- 34 synthetic fixture chains and 90 replay and wire tests, plus a gated
   live test per endpoint.
 
 ## Capabilities

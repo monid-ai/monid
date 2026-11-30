@@ -17,8 +17,9 @@
 - [x] 1.4 Establish the hosted listing's ids (`outbound.dev#<path>`) and
       record the rename to `outbound-dev#<path>` (design D1)
 - [x] 1.5 Establish, on outbound.dev's side, what a bulk submit answering
-      `5xx` leaves behind and what a retry under the same key is answered
-      with (design D2)
+      `5xx` leaves behind and what the same submit sent again is answered
+      with, and in this repo that `Engine.run()` sends a start once
+      (design D2)
 
 ## 2. Provider
 
@@ -31,7 +32,8 @@
 ## 3. Endpoints (14)
 
 - [x] 3.1 `people/search`, `companies/search`, `companies/people`:
-      row-counted `PER_UNIT`, page-size estimates
+      row-counted `PER_UNIT`, page-size estimates, the workspace's own
+      fields dropped from every row (design D5)
 - [x] 3.2 `people/filters`, `companies/filters`, `people/autocomplete`,
       `companies/autocomplete`, `companies/resolve`: `FREE`
 - [x] 3.3 `people/count`, `companies/count`: `FREE`, one shared lifecycle;
@@ -44,7 +46,8 @@
 - [x] 3.5 `emails/verify`: verdict-counted `PER_UNIT`, the same start and
       the same claim
 - [x] 3.6 `people/enrich/batch`: four-line `COMPOSITE`, lifecycle with an
-      idempotent two-minute submit, a held read and a cancelling stop,
+      idempotent two-minute submit that the poll sends again while it is
+      unanswered, a read held open (a lost one too) and a cancelling stop,
       `chargedUsd` claimed, nothing counted for a job ended at no charge
 
 ## 4. Fixtures and tests
@@ -56,9 +59,11 @@
 - [x] 4.3 Provider test: the id set, the shared hooks, and the wire (the
       Bearer key, the phone lookup's `find`, the idempotency keys, the job
       read url, the cancel on stop and its repeat, a stop call lost in
-      transit, a start or a paid call meeting its own earlier attempt, a
-      submit failing on the vendor's side and its retry, both count
-      repeats and their cadence, the stated charge as the claim)
+      transit, a paid call meeting its own earlier attempt, a submit left
+      unanswered and sent again (its cadence, its refusals, a run stopped
+      or out of budget before a job is named), a job read lost in transit,
+      both count repeats and their cadence, the stated charge as the
+      claim, the fields the searches drop)
 - [x] 4.4 Run the gated live tests against outbound.dev's production API
       (2026-11-28, and again once the charge claim and the count cadence
       were in): 14 passed, one per endpoint, both times

@@ -13,23 +13,33 @@ import { zEnrichBatchBody } from "./schema/inputs.ts";
  * the poll cadence.
  *
  * THE SUBMIT CARRIES `Idempotency-Key: {runId}:submit` — the host-stable
- * run id (design D34), so a retried start is the same call to outbound.dev
+ * run id (design D34), so sending it again is the same call to outbound.dev
  * and converges on one job instead of paying for a second (design D2). It
  * starts the job inside the submit and can take two minutes over it, so the
- * submit waits that long. A repeat that arrives while the first is still
- * being answered, or within 5 minutes of a first that failed on
- * outbound.dev's side, gets `409 idempotency_in_progress`; a submit that
- * fails on outbound.dev's side (`408`, any `5xx`) may have left a job that
- * runs and charges. Both fail the attempt (retriable) rather than end the
- * run beside a job nobody is watching. Any other `4xx` ends the run as
- * data: on a first attempt it started nothing. A retry outbound.dev itself
- * refuses (its rate limit, or a balance that cannot hold for the job a
- * second time) ends the run the same way beside the earlier attempt's job;
- * the connector cannot tell the two apart, and design D2 records it.
+ * submit waits that long.
  *
- * ONE READ-RETRY RULE: a read answering `408`, `429` or any `5xx` is a
- * lookup that failed while the job keeps running, so it holds the run open.
- * `Retry-After` is in SECONDS; it sets the next tick, clamped to [1s, 120s].
+ * A SUBMIT LEFT UNANSWERED IS SENT AGAIN INSIDE THE RUN. One that fails on
+ * outbound.dev's side (`408`, any `5xx` but `503`), is lost in transit, or
+ * meets its own earlier attempt (`409 idempotency_in_progress`) may have
+ * left a job that runs and charges, and `Engine.run()` sends a start once.
+ * So the run stays open with no job id (`stage: "submit"`), and the poll
+ * sends the same submit again until an answer names the job: once after a
+ * minute, for an answer that was only lost on its way, then every 5
+ * minutes, which is how long outbound.dev holds a key after a failure. That
+ * is 8 submits at most in the 30-minute budget, each one spending a job
+ * start of the organization's limit (10 a minute, 200 a day). A `429` on
+ * one sent again waits too. Any other answer ends the run as data: on the
+ * first submit it started nothing, a `503` included (outbound.dev answers
+ * it only when the start could not be asked for, with no job left running);
+ * on one sent again it is the answer to that call alone, and design D2
+ * lists what it can leave behind.
+ * A run stopped, or out of budget, before any answer named the job is
+ * `UNRESOLVED`: a job may be running that it cannot name.
+ *
+ * ONE READ-RETRY RULE: a read answering `408`, `429` or any `5xx`, or lost
+ * in transit, is a lookup that failed while the job keeps running, so it
+ * holds the run open. `Retry-After` is in SECONDS; it sets the next tick,
+ * clamped to [1s, 120s].
  *
  * A STOPPED RUN CANCELS THE JOB (`POST /v1/jobs/{jobId}/cancel`, sent again
  * while outbound.dev refuses it), then watches it wind down for up to 105
@@ -96,39 +106,37 @@ export default defineEndpoint({
                 // outbound.dev holds for the job and starts it inside this
                 // request, waiting up to two minutes for the start.
                 requestMs: 125_000,
+            }).catch((error) => {
+                // Only a call that failed in transit: it may have arrived.
+                if (error?.retriable === true) return undefined;
+                throw error;
             });
             if (
-                res.status === 409 &&
-                utils.json.optionalGet(res.body, "$.error.code") ===
-                    "idempotency_in_progress"
+                res === undefined || res.status === 408 ||
+                (res.status >= 500 && res.status !== 503) ||
+                (res.status === 409 &&
+                    utils.json.optionalGet(res.body, "$.error.code") ===
+                        "idempotency_in_progress")
             ) {
-                // An earlier attempt of this same start is still being
-                // answered, or failed on outbound.dev's side less than 5
-                // minutes ago, and may yet start the job. Fail this
-                // attempt, so a retry meets that answer instead of the run
-                // ending beside a job nobody is watching.
-                throw new Error(
-                    "outbound.dev is still answering this run's earlier start",
-                );
-            }
-            if (res.status === 408 || res.status >= 500) {
                 // outbound.dev keeps the job, running, with its hold before
-                // it asks for the start, so a failure on its own side after
-                // that leaves a job that can run and charge: settling at
-                // zero here would sit beside it. Fail the attempt instead.
-                // A retry is the same call (design D2): its
-                // `Idempotency-Key` answers 409 until 5 minutes after the
-                // first attempt arrived, then runs the call again, and the
-                // start of the job travels under a key made from this one,
-                // so the retry follows the one job that start names instead
-                // of buying a second. outbound.dev never answers 408
-                // itself; one from the path in between says nothing of
-                // whether the submit ran. Any other 4xx ends the run as
-                // data, below: on a first attempt it started nothing.
-                throw new Error(
-                    "outbound.dev failed the start (" + res.status +
-                        "): the job may have started",
-                );
+                // it asks for the start, so a submit with no clear answer
+                // may have left a job that runs and charges: ending the run
+                // here, as data or with a throw, would settle nothing
+                // beside it. `Engine.run()` sends a start once, so the poll
+                // sends this one again (design D2). outbound.dev never
+                // answers 408 itself; one from the path in between says
+                // nothing of whether the submit ran. It answers 503 only
+                // when the start could not be asked for: no job is left
+                // running and the key is freed, so that, like any 4xx,
+                // ends the run as data below.
+                logger.warn("outbound.dev submit unanswered", {
+                    status: res?.status ?? 0,
+                });
+                return {
+                    kind: "RUNNING",
+                    pollAfterMs: 60_000,
+                    state: { stage: "submit" },
+                };
             }
             if (res.status !== 202) {
                 return {
@@ -145,6 +153,59 @@ export default defineEndpoint({
             return { kind: "RUNNING", state: { externalRunId: jobId } };
         },
         poll: async ({ data, utils, logger }) => {
+            if (data.lifecycle.state.stage === "submit") {
+                // The same submit under the same key. A `202` outbound.dev
+                // kept is answered again at once. After a failure on its
+                // side the key answers 409 until 5 minutes after the first
+                // submit arrived; then outbound.dev runs the call again,
+                // and the start of the job travels under a key made from
+                // this one, so the answer names the one job instead of
+                // buying a second.
+                const sent = await utils.request({
+                    headers: {
+                        ...data.request.headers,
+                        "Idempotency-Key": data.run.runId + ":submit",
+                    },
+                    requestMs: 125_000,
+                }).catch((error) => {
+                    if (error?.retriable === true) return undefined;
+                    throw error;
+                });
+                if (sent?.status === 202) {
+                    const found = utils.json.optionalGet(sent.body, "$.id");
+                    if (typeof found !== "string" || found === "") {
+                        throw new Error("outbound.dev did not return a job id");
+                    }
+                    logger.info("outbound.dev enrichment job found", {
+                        jobId: found,
+                    });
+                    return { kind: "RUNNING", state: { externalRunId: found } };
+                }
+                if (
+                    sent === undefined || sent.status === 408 ||
+                    sent.status === 429 || sent.status >= 500 ||
+                    (sent.status === 409 &&
+                        utils.json.optionalGet(sent.body, "$.error.code") ===
+                            "idempotency_in_progress")
+                ) {
+                    // Still no answer that names a job, or says there is
+                    // none to wait for. Every submit spends a job start of
+                    // the organization's limit, so the next one waits out
+                    // the 5 minutes outbound.dev holds a key for.
+                    logger.warn("outbound.dev submit still unanswered", {
+                        status: sent?.status ?? 0,
+                    });
+                    return { kind: "RUNNING", pollAfterMs: 300_000 };
+                }
+                // outbound.dev's answer to this call: it started nothing.
+                // It does not say whether an earlier submit left a job
+                // (design D2, what this does not cover).
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: sent.status,
+                    output: sent.body,
+                };
+            }
             const jobId = data.lifecycle.state.externalRunId;
             if (jobId === undefined) {
                 throw Object.assign(
@@ -155,15 +216,23 @@ export default defineEndpoint({
             const res = await utils.http({
                 method: "GET",
                 path: "/v1/jobs/" + encodeURIComponent(jobId),
+            }).catch((error) => {
+                // A read lost in transit: the job keeps running, and a
+                // throw here would end the run with nobody watching it.
+                if (error?.retriable === true) return undefined;
+                throw error;
             });
-            if (res.status === 408 || res.status === 429 || res.status >= 500) {
-                const after = Number(res.headers["retry-after"]);
+            if (
+                res === undefined || res.status === 408 ||
+                res.status === 429 || res.status >= 500
+            ) {
+                const after = Number(res?.headers["retry-after"]);
                 const pollAfterMs = Number.isFinite(after) && after > 0
                     ? Math.min(Math.max(after * 1000, 1_000), 120_000)
                     : 15_000;
                 logger.warn("outbound.dev job read transient", {
                     jobId,
-                    status: res.status,
+                    status: res?.status ?? 0,
                     pollAfterMs,
                 });
                 return { kind: "RUNNING", pollAfterMs };
@@ -185,7 +254,18 @@ export default defineEndpoint({
         },
         stop: async ({ data, utils, logger }) => {
             const jobId = data.lifecycle.state.externalRunId;
-            if (jobId === undefined) return;
+            if (jobId === undefined) {
+                if (data.lifecycle.state.stage !== "submit") return;
+                // No answer ever named a job, so there is none to cancel or
+                // read, and one may be running: void would read as nothing
+                // owed.
+                return {
+                    kind: "UNRESOLVED",
+                    reason: "outbound.dev never answered the submit sent " +
+                        "with Idempotency-Key " + data.run.runId +
+                        ":submit; a job may be running",
+                };
+            }
             const path = "/v1/jobs/" + encodeURIComponent(jobId);
             // A job still starting refuses its cancel (409 `job_starting`),
             // so the cancel is sent again until it is taken. One that

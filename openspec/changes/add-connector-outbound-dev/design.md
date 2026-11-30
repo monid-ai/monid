@@ -33,48 +33,89 @@ The ids therefore change. Whatever the hosted side keys on the old ids is
 re-keyed when this connector replaces the hosted listing; nothing in this
 repo reads them. The four contact endpoints are new and have no hosted id.
 
-## D2 — A bulk submit that fails on outbound.dev's side fails the attempt
+## D2 — A bulk submit left unanswered is sent again inside the run
 
-What outbound.dev does, read on its side (2026-11-29):
+What outbound.dev does, read on its side (2026-11-30):
 
 - It keeps the job, running, with a hold on the balance, before it asks
   for the job's start. A start that gets no clear answer still answers
-  `202` with the job. Only a failure on outbound.dev's own side after the
-  job is kept answers `5xx`, and that leaves a job that can still run and
-  charge.
-- Its `Idempotency-Key` record remembers only a success. A `4xx`, and a
-  `503`, free the key at once. After any other `5xx` the key answers `409`
-  `idempotency_in_progress` until 5 minutes after the first attempt
-  arrived, and then runs the call again.
+  `202` with the job. A `5xx` can come before the job is kept, after it
+  was ended uncharged, or after it is kept and can still run and charge;
+  the answer does not say which. A `503` is the exception: it is answered
+  only when the start could not be asked for, with no job left running.
+- Its `Idempotency-Key` record remembers only a success, and answers it
+  again at once. A `4xx`, and a `503`, free the key at once. After any
+  other `5xx` the key answers `409` `idempotency_in_progress` until 5
+  minutes after the first attempt arrived, and then runs the call again.
 - Running the call again does not buy a second job. The start of the job
   travels under a second key, made from the organization, the request
   (method, path, body) and the caller's `Idempotency-Key`, and a repeat of
-  that start is answered with the job already taken. The retry follows
+  that start is answered with the job already taken. The call follows
   that one job, and whichever of outbound.dev's two records does not hold
   it ends uncharged.
+- A submit sent again counts against the organization's limit on job
+  starts (10 a minute, 200 a day) like a first one, a `409` included.
 
-So a submit answering `409` `idempotency_in_progress`, `408` or any `5xx`
-fails the attempt (retriable), and the retry, under the same
-`{runId}:submit`, converges on the one job, charged once. Ending the run
-as data there would settle at zero beside a job that may charge.
+So a submit answering `409` `idempotency_in_progress`, `408` or a `5xx`
+other than `503`, or lost in transit, may have left a job that runs and
+charges. Ending the run there, as data or with a throw, settles nothing
+beside it. A host may send a start again (design D34 gives it the run id
+for that), but `Engine.run()` calls `start` once and a throw leaves the
+run, and the hosted runner starts a provider once too. So the submit is
+sent again inside the run, the way a count repeats its request:
+
+- `start` returns `RUNNING` with no job id and `stage: "submit"`.
+- `poll`, on that stage, sends the same submit under the same
+  `{runId}:submit`. A `202` names the job: it becomes the run's
+  `externalRunId`, the stage is dropped, and the poll reads the job from
+  there. Another unanswered one, a `429` or a `503` keeps the run waiting.
+  Any other answer ends the run as data.
+- The first resend comes after a minute, for a `202` that was only lost on
+  its way. The rest come 5 minutes apart, the time outbound.dev holds a
+  key after a failure, since every one spends a job start of the shared
+  limit. That is 8 submits at most in the 30-minute budget, and fewer when
+  answers take their time (6 when each runs out its 125 seconds).
+- `stop`, on that stage, returns `UNRESOLVED`: there is no job to cancel
+  or read, and one may be running. It does not send the submit again,
+  which could start a job only to cancel it. A run whose budget ends this
+  way times out `UNRESOLVED`.
+
 outbound.dev never answers `408` itself; one from the path in between says
-nothing of whether the submit ran, so it is read like a `5xx`. Any other
-`4xx` ends the run as data: on a first attempt it started nothing.
+nothing of whether the submit ran, so it is read like a `5xx`. On the first
+submit a `503` and any other `4xx`, a `429` included, end the run as data:
+it started nothing.
 
-What this does not cover. outbound.dev checks its rate limit (10 job
-starts a minute for the organization) before it reads the key, and a call
-it runs again holds for the job a second time before the start is
-repeated. A retry it refuses for either reason (`429`, `402`) ends the run
-as data while the job the failed submit left still runs and charges. The
-connector cannot tell a retry from a first attempt, so this is
-outbound.dev's to close: answer a key's kept job ahead of the limit and
-the hold.
+A job read lost in transit holds the run open like one answered `5xx`: a
+throw there would end the run with the job running and nobody to settle it.
 
-The single lookups differ: each holds, asks and settles inside its one
-request and keeps no job behind it, and outbound.dev documents a `5xx` as
-charging nothing, so it ends the run as data. The limit is read before the
-key there too: a retry refused with `429` after a first answer lost in
-transit ends the run as data beside that answer's charge.
+What this does not cover:
+
+- A submit sent again and refused ends the run as data, and the refusal
+  says nothing of a job an earlier submit may have left. A call
+  outbound.dev runs again holds for the job a second time before the start
+  is repeated, so a balance, or a key's daily cap, that cannot hold twice
+  answers `402` while the first job runs. This is outbound.dev's to close,
+  by answering a key's kept job ahead of the hold. That change, which also
+  answers a key's kept answer ahead of the rate limit, is merged on its
+  side and not yet released (2026-11-30). A key revoked between the two
+  answers `401`, and no later read could follow the job then either.
+- A submit that fails the same way every time keeps the run open for its
+  whole budget and ends `UNRESOLVED` with no job behind it: the connector
+  cannot tell that from a job it was never told of. Such a run spends up
+  to 8 of the organization's 200 job starts a day.
+- The engine polls once more as the budget ends. A job first named by that
+  last submit is cancelled by the timeout's stop, and settles on what it
+  had found by then.
+
+The single lookups are left as they were. Each holds, asks and settles
+inside its one request and keeps no job behind it, and outbound.dev
+documents a `5xx` as charging nothing, so it ends the run as data. An
+answer lost in transit fails the run, as on any single-request endpoint
+here, and what that call charged (one value at most) is not settled. Their
+key serves a host that does send a start again: the repeat is answered
+with the first answer at no further charge, or `409` while the first is
+still being answered, which fails the attempt. Until the change above is
+released, a repeat the rate limit refuses is answered `429` instead.
 
 ## D3 — The lookups and the verification claim `X-Charged-Usd`
 
@@ -113,3 +154,21 @@ has made at most 14 calls (the first request, the repeat at 5 s, eleven
 more 15 s apart and a last one as the budget ends), not 37, however its
 repeats were answered. A flat 15 s would make 13 and hold every ordinary
 count 10 s longer.
+
+## D5 — Search rows leave the workspace's own fields behind
+
+Every caller on a broker shares the one outbound.dev workspace behind the
+key, and a row could say what that workspace holds: `savedProfile`,
+`savedBy`, `linkedinConnectedAccountIds` and
+`linkedinInvitationSentAccountIds` on a person, `isSaved` on a company.
+outbound.dev removes those five from the rows it returns, at the top level
+of each row. `custom_data` is a field of its data provider's company
+record, passed through, null on the rows seen.
+
+The three searches drop all six in `output.fromResponse` (one
+`utils.json.omit`, interned once across the three). The hosted listing
+strips them today, so the connector keeps that guard instead of leaning on
+outbound.dev's alone. `omit` is deep, which is wanted here: a company
+nested in a person row, and the company a page of its people comes with,
+lose them too. None of the six is a filter name, so the `filters` a search
+returns, which its next page is asked with, pass through whole.

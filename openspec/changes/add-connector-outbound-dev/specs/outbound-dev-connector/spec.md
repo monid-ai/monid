@@ -54,7 +54,11 @@ hosted id `outbound.dev#<path>` becomes `outbound-dev#<path>`:
 `outbound-dev#people/search`, `outbound-dev#companies/search` and
 `outbound-dev#companies/people` SHALL each price a leaf `PER_UNIT` in
 `RESULT` units at 0.001 dollars, with evidence counting the rows in `data`,
-and estimate the page size: `limit`, defaulting to 10, 25 and 10.
+and estimate the page size: `limit`, defaulting to 10, 25 and 10. Each
+SHALL remove `savedProfile`, `savedBy`, `linkedinConnectedAccountIds`,
+`linkedinInvitationSentAccountIds`, `isSaved` and `custom_data` from its
+output, at any depth, in one `output.fromResponse` shared by the three
+(design D5).
 
 #### Scenario: A page of two rows bills two
 - **WHEN** a search page returns two rows
@@ -65,6 +69,13 @@ and estimate the page size: `limit`, defaulting to 10, 25 and 10.
   `status: "not_found"` and an empty `data`
 - **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}` and
   `isProviderError` is false
+
+#### Scenario: A row carries the workspace's own fields
+- **WHEN** a search page returns two rows carrying `isSaved`,
+  `savedProfile` or `custom_data`, on the row or on a company nested in it
+- **THEN** the output carries none of the six fields at any depth, what
+  else the page returned (`filters`, `pagination`, a `company`'s other
+  fields) is unchanged, and two rows are billed
 
 ### Requirement: One enrichment route, two lookup endpoints
 `outbound-dev#people/enrich/email` and `outbound-dev#people/enrich/phone`
@@ -187,10 +198,15 @@ limit. Both SHALL be `FREE`, and SHALL share one `start` and one `poll`.
 `outbound-dev#people/enrich/batch` SHALL submit with
 `Idempotency-Key: {runId}:submit`, waiting 125 seconds for the answer, then
 read `GET /v1/jobs/{jobId}` until the job's `status` is no longer
-`running`. A submit answering `409` `idempotency_in_progress`, `408` or any
-`5xx` SHALL fail the attempt, not end the run (design D2); any other
-non-202 SHALL end it as data. A read answering `408`, `429` or any `5xx`
-SHALL hold the run open. It SHALL price a `COMPOSITE` of the four lookup
+`running`. A submit answering `409` `idempotency_in_progress`, `408` or a
+`5xx` other than `503`, or failing in transit, SHALL keep the run `RUNNING`
+with no job id and `stage: "submit"`, and the poll SHALL send the same
+submit again under the same key, 60 seconds later and then every 300, until
+a `202` names the job (design D2). A `429` or a `503` on a submit sent
+again SHALL wait the same way. Any other non-202 SHALL end the run as data.
+A stop on that stage SHALL return `UNRESOLVED` and send nothing. A read
+answering `408`, `429` or any `5xx`, or failing in transit, SHALL hold the
+run open. It SHALL price a `COMPOSITE` of the four lookup
 lines, with evidence reading the job's `units` and `usage.consolidate`
 claiming `chargedUsd` and removing it from the output. Evidence SHALL count
 nothing when `chargedUsd` is zero.
@@ -224,13 +240,43 @@ nothing when `chargedUsd` is zero.
   returns `UNRESOLVED` instead of throwing
 
 #### Scenario: A submit fails on the vendor's side
-- **WHEN** the submit answers `500`
-- **THEN** the attempt fails (retriable): outbound.dev keeps the job before
-  it asks for its start, so the job may run and charge
+- **WHEN** the submit answers `500`, or is lost in transit
+- **THEN** the run stays `RUNNING` with no `externalRunId` and the next
+  poll comes 60 seconds later: outbound.dev keeps the job before it asks
+  for its start, so the job may run and charge
 
-#### Scenario: The retry of a failed submit
-- **WHEN** the start is sent again for the same run after a submit that
-  answered `500`
-- **THEN** it carries the same `Idempotency-Key`; a `409`
-  `idempotency_in_progress` fails the attempt again, and a `202` is
-  followed as the run's job
+#### Scenario: A first submit is refused
+- **WHEN** the first submit answers `429`, `402` or `503`
+- **THEN** the run ends as zero-billed provider-error data
+
+#### Scenario: The submit is sent again
+- **WHEN** the poll runs on `stage: "submit"`
+- **THEN** it sends the submit with the same `Idempotency-Key` and body; a
+  `409` `idempotency_in_progress` keeps the run open for 300 seconds more,
+  and a `202` is followed as the run's job, at the job's own cadence
+
+#### Scenario: A submit sent again gets no clear answer
+- **WHEN** a submit sent again answers `429`, `408`, `500` or `503`, or is
+  lost in transit
+- **THEN** the run stays on `stage: "submit"` and the next poll comes 300
+  seconds later, whatever `Retry-After` it carried
+
+#### Scenario: A submit sent again is refused
+- **WHEN** a submit sent again answers `402`, or a `409` other than
+  `idempotency_in_progress`
+- **THEN** the run ends as zero-billed provider-error data
+
+#### Scenario: A submit is never answered
+- **WHEN** every submit answers `500` at once until the 30-minute budget
+  ends
+- **THEN** eight submits were sent under one key, and the run times out
+  with its stop `UNRESOLVED`
+
+#### Scenario: A run is stopped before a job is named
+- **WHEN** the run is stopped on `stage: "submit"`
+- **THEN** the stop returns `UNRESOLVED`, naming the submit's
+  `Idempotency-Key`, and sends no request
+
+#### Scenario: A job read is lost in transit
+- **WHEN** a read of the job fails in transit
+- **THEN** the run stays `RUNNING`, and the next read settles the job
