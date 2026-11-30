@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-products-missing",
+    "description": "Synthetic: shaped after the vendor's OpenAPI response schema (read 2026-11-26) and v1's drill notes; no live key was available. A 2xx body with no `products` array at all: records 0 and does not fail the run.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "next_page_token": null
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,516 @@
+{
+    "name": "products-page",
+    "description": "Recorded live 2026-11-30, then hand-minimized: buy links replaced with buy.example.com, account query parameters dropped from image URLs, commission-rate values replaced with 0.01 (the keys stay, so the strip is proven against them). A product page from POST /v1/search (running shoes, limit 2); search, image search, browse and similar share the SearchResponse shape, so the chain binds {{request.url}}.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "products": [
+                        {
+                            "id": "1V6FAZV",
+                            "title": "Adidas Response 2 Running Shoes",
+                            "description": "These adidas Response 2 running shoes offer a comfortable and functional experience for road runners. The lightweight, breathable mesh upper ensures a comfor...",
+                            "brands": [
+                                {
+                                    "id": "MJDR",
+                                    "name": "adidas"
+                                }
+                            ],
+                            "images": [
+                                {
+                                    "url": "https://cdn.trychannel3.com/d23b7f06-b349-484e-ac52-ac86e872d9c8",
+                                    "cleaned_url": "https://cdn.trychannel3.com/ed8df021-0656-4b49-a3e2-bf9865529a3a",
+                                    "is_main_image": true,
+                                    "shot_type": "hero",
+                                    "alt_text": "Side profile view of a white and blue running shoe with neon yellow accents."
+                                }
+                            ],
+                            "category": {
+                                "slug": "athletic-shoes",
+                                "title": "Athletic Shoes",
+                                "path": [
+                                    {
+                                        "slug": "apparel-accessories",
+                                        "title": "Apparel & Accessories"
+                                    },
+                                    {
+                                        "slug": "shoes",
+                                        "title": "Shoes"
+                                    }
+                                ],
+                                "has_children": false
+                            },
+                            "gender": null,
+                            "age": null,
+                            "materials": [
+                                "Textile",
+                                "Synthetic"
+                            ],
+                            "key_features": [
+                                "Regular fit",
+                                "Laces"
+                            ],
+                            "colors": [
+                                {
+                                    "hex": "#dcdada",
+                                    "percentage": 0.6837
+                                },
+                                {
+                                    "hex": "#bfc0af",
+                                    "percentage": 0.1839
+                                }
+                            ],
+                            "sticker_url": "https://cdn.trychannel3.com/stickers/bd15f5f3abc409f349d44204d634cd74b30dbe269e64e747d452e2d5f1fba5be-v2",
+                            "offers": [
+                                {
+                                    "url": "https://buy.example.com/offer-1",
+                                    "domain": "shoebacca.com",
+                                    "price": {
+                                        "price": 74.95,
+                                        "compare_at_price": 75,
+                                        "currency": "USD"
+                                    },
+                                    "availability": "InStock",
+                                    "condition": "new",
+                                    "max_commission_rate": 0.01,
+                                    "dimensions": null,
+                                    "shipping_policy": {
+                                        "free_shipping_minimum": {
+                                            "amount": 0,
+                                            "currency": "USD"
+                                        },
+                                        "shipping_cost": null,
+                                        "delivery_days_max": 8,
+                                        "fastest_delivery_days": 1,
+                                        "options": [
+                                            {
+                                                "name": "Economy",
+                                                "cost": null,
+                                                "free_minimum": {
+                                                    "amount": 0,
+                                                    "currency": "USD"
+                                                },
+                                                "delivery_days_max": 8,
+                                                "delivery_days_min": 5
+                                            },
+                                            {
+                                                "name": "Express",
+                                                "cost": {
+                                                    "amount": 25,
+                                                    "currency": "USD"
+                                                },
+                                                "free_minimum": null,
+                                                "delivery_days_max": 1,
+                                                "delivery_days_min": 1
+                                            }
+                                        ]
+                                    },
+                                    "return_policy": {
+                                        "accepted": true,
+                                        "window_days": 30,
+                                        "window_unlimited": false,
+                                        "free": true,
+                                        "return_fee": null,
+                                        "restocking_fee": false,
+                                        "refund_types": [
+                                            "full_refund",
+                                            "store_credit"
+                                        ],
+                                        "return_methods": [
+                                            "drop_off"
+                                        ],
+                                        "options": [
+                                            {
+                                                "window_days": 30,
+                                                "free": true,
+                                                "return_fee": null,
+                                                "restocking_fee_percent": null,
+                                                "restocking_fee_amount": null,
+                                                "refund_types": [
+                                                    "full_refund",
+                                                    "store_credit"
+                                                ],
+                                                "return_methods": [
+                                                    "drop_off"
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            ],
+                            "variants": {
+                                "options": [
+                                    {
+                                        "name": "Color",
+                                        "values": [
+                                            {
+                                                "label": "Red/White",
+                                                "exists": true,
+                                                "available": null,
+                                                "thumbnail_url": "https://cdn.trychannel3.com/stickers/07b85ecf3dd9005961262b8fccc3a354584f50bd6e01a63b82f157f77ed618e9-v2",
+                                                "product_id": "51upxah"
+                                            },
+                                            {
+                                                "label": "White",
+                                                "exists": true,
+                                                "available": null,
+                                                "thumbnail_url": "https://cdn.trychannel3.com/stickers/bd15f5f3abc409f349d44204d634cd74b30dbe269e64e747d452e2d5f1fba5be-v2",
+                                                "product_id": "1V6FAZV"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "name": "Size",
+                                        "values": [
+                                            {
+                                                "label": "W 10.5 / M 9.5",
+                                                "exists": true,
+                                                "available": null,
+                                                "thumbnail_url": null,
+                                                "product_id": null
+                                            },
+                                            {
+                                                "label": "W 11 / M 10",
+                                                "exists": true,
+                                                "available": null,
+                                                "thumbnail_url": null,
+                                                "product_id": null
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "selected": [
+                                    {
+                                        "name": "Color",
+                                        "label": "White"
+                                    }
+                                ]
+                            },
+                            "structured_attributes": {
+                                "sneaker-style": [
+                                    "Athletic"
+                                ],
+                                "shoe-fit": [
+                                    "Regular"
+                                ],
+                                "heel-height-type": [
+                                    "Flat"
+                                ],
+                                "footwear-material": [
+                                    "Textile",
+                                    "Polyester"
+                                ],
+                                "closure-type": [
+                                    "Straps",
+                                    "Lace-up"
+                                ],
+                                "toe-style": [
+                                    "Round"
+                                ],
+                                "activity": [
+                                    "Running",
+                                    "Walking"
+                                ],
+                                "pattern": [
+                                    "Solid",
+                                    "Striped"
+                                ],
+                                "occasion-style": [
+                                    "Casual"
+                                ],
+                                "shoe-features": [
+                                    "Breathable design",
+                                    "Cushioned"
+                                ]
+                            },
+                            "ratings": {
+                                "value": 4.7,
+                                "count": 137,
+                                "source_count": 1
+                            }
+                        },
+                        {
+                            "id": "sAjLfw7",
+                            "title": "Runfalcon 5 Running Shoes",
+                            "description": "Lightweight Running Shoes Designed For Daily Comfort And Performance. These Sneakers Feature A Breathable Mesh Upper Paired With Cloudfoam Cushioning To Prov...",
+                            "brands": [
+                                {
+                                    "id": "MJDR",
+                                    "name": "adidas"
+                                }
+                            ],
+                            "images": [
+                                {
+                                    "url": "https://cdn.trychannel3.com/48f36d35-4941-4ac2-b4c3-38c2c2e68dd3",
+                                    "cleaned_url": "https://cdn.trychannel3.com/be9210ea-0af8-4286-9846-f6737cf0893c",
+                                    "is_main_image": true,
+                                    "shot_type": "hero",
+                                    "alt_text": "Black Adidas Runfalcon 5 running shoes with white stripes and white sole."
+                                }
+                            ],
+                            "category": {
+                                "slug": "athletic-shoes",
+                                "title": "Athletic Shoes",
+                                "path": [
+                                    {
+                                        "slug": "apparel-accessories",
+                                        "title": "Apparel & Accessories"
+                                    },
+                                    {
+                                        "slug": "shoes",
+                                        "title": "Shoes"
+                                    }
+                                ],
+                                "has_children": false
+                            },
+                            "gender": "male",
+                            "age": "adult",
+                            "materials": [
+                                "Fabric",
+                                "Polyurethane"
+                            ],
+                            "key_features": [
+                                "Mesh panels",
+                                "Signature 3-Stripe logo"
+                            ],
+                            "colors": [
+                                {
+                                    "hex": "#252527",
+                                    "percentage": 0.5567
+                                },
+                                {
+                                    "hex": "#d2d7dd",
+                                    "percentage": 0.4019
+                                }
+                            ],
+                            "sticker_url": "https://cdn.trychannel3.com/stickers/baf1ec5f959a0061a387a0e16f4e536705be85135f7e7b31be4930e084bdd1c3-v2",
+                            "offers": [
+                                {
+                                    "url": "https://buy.example.com/offer-2",
+                                    "domain": "academy.com",
+                                    "price": {
+                                        "price": 45.49,
+                                        "compare_at_price": 64.99,
+                                        "currency": "USD"
+                                    },
+                                    "availability": "InStock",
+                                    "condition": "new",
+                                    "max_commission_rate": 0.01,
+                                    "dimensions": null,
+                                    "shipping_policy": {
+                                        "free_shipping_minimum": {
+                                            "amount": 50,
+                                            "currency": "USD"
+                                        },
+                                        "shipping_cost": null,
+                                        "delivery_days_max": 2,
+                                        "fastest_delivery_days": 1,
+                                        "options": [
+                                            {
+                                                "name": "Free standard shipping on orders $50+",
+                                                "cost": null,
+                                                "free_minimum": {
+                                                    "amount": 50,
+                                                    "currency": "USD"
+                                                },
+                                                "delivery_days_max": null,
+                                                "delivery_days_min": null
+                                            },
+                                            {
+                                                "name": "Expedited 1-day shipping",
+                                                "cost": null,
+                                                "free_minimum": null,
+                                                "delivery_days_max": 1,
+                                                "delivery_days_min": null
+                                            }
+                                        ]
+                                    },
+                                    "return_policy": {
+                                        "accepted": true,
+                                        "window_days": 60,
+                                        "window_unlimited": false,
+                                        "free": null,
+                                        "return_fee": null,
+                                        "restocking_fee": false,
+                                        "refund_types": [
+                                            "full_refund"
+                                        ],
+                                        "return_methods": [],
+                                        "options": [
+                                            {
+                                                "window_days": 60,
+                                                "free": null,
+                                                "return_fee": null,
+                                                "restocking_fee_percent": null,
+                                                "restocking_fee_amount": null,
+                                                "refund_types": [
+                                                    "full_refund",
+                                                    "store_credit"
+                                                ],
+                                                "return_methods": []
+                                            },
+                                            {
+                                                "window_days": 60,
+                                                "free": true,
+                                                "return_fee": null,
+                                                "restocking_fee_percent": null,
+                                                "restocking_fee_amount": null,
+                                                "refund_types": [
+                                                    "full_refund",
+                                                    "store_credit"
+                                                ],
+                                                "return_methods": [
+                                                    "in_store"
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "url": "https://buy.example.com/offer-3",
+                                    "domain": "farfetch.com",
+                                    "price": {
+                                        "price": 63,
+                                        "compare_at_price": null,
+                                        "currency": "USD"
+                                    },
+                                    "availability": "InStock",
+                                    "condition": "new",
+                                    "max_commission_rate": 0.01,
+                                    "dimensions": null,
+                                    "shipping_policy": {
+                                        "free_shipping_minimum": {
+                                            "amount": 400,
+                                            "currency": "USD"
+                                        },
+                                        "shipping_cost": null,
+                                        "delivery_days_max": 6,
+                                        "fastest_delivery_days": 2,
+                                        "options": [
+                                            {
+                                                "name": "Standard delivery",
+                                                "cost": null,
+                                                "free_minimum": {
+                                                    "amount": 400,
+                                                    "currency": "USD"
+                                                },
+                                                "delivery_days_max": 6,
+                                                "delivery_days_min": 2
+                                            },
+                                            {
+                                                "name": "FARFETCH FIRST",
+                                                "cost": null,
+                                                "free_minimum": null,
+                                                "delivery_days_max": 2,
+                                                "delivery_days_min": 1
+                                            }
+                                        ]
+                                    },
+                                    "return_policy": {
+                                        "accepted": true,
+                                        "window_days": 30,
+                                        "window_unlimited": false,
+                                        "free": true,
+                                        "return_fee": null,
+                                        "restocking_fee": false,
+                                        "refund_types": [
+                                            "full_refund",
+                                            "store_credit"
+                                        ],
+                                        "return_methods": [
+                                            "mail",
+                                            "in_store"
+                                        ],
+                                        "options": [
+                                            {
+                                                "window_days": 30,
+                                                "free": true,
+                                                "return_fee": null,
+                                                "restocking_fee_percent": null,
+                                                "restocking_fee_amount": null,
+                                                "refund_types": [
+                                                    "full_refund",
+                                                    "store_credit"
+                                                ],
+                                                "return_methods": [
+                                                    "mail",
+                                                    "in_store"
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            ],
+                            "variants": null,
+                            "structured_attributes": {
+                                "shoe-features": [
+                                    "Breathable design",
+                                    "Cushioned"
+                                ],
+                                "closure-type": [
+                                    "Lace-up"
+                                ],
+                                "shoe-fit": [
+                                    "Wide"
+                                ],
+                                "footwear-material": [
+                                    "Mesh",
+                                    "Synthetic"
+                                ],
+                                "occasion-style": [
+                                    "Casual"
+                                ],
+                                "sneaker-style": [
+                                    "Athletic"
+                                ],
+                                "heel-height-type": [
+                                    "Flat"
+                                ],
+                                "activity": [
+                                    "Running",
+                                    "Walking"
+                                ],
+                                "shoe-collar-height": [
+                                    "Low-top"
+                                ],
+                                "toe-style": [
+                                    "Round"
+                                ],
+                                "upper-material": [
+                                    "Mesh"
+                                ],
+                                "outsole-material": [
+                                    "Rubber"
+                                ],
+                                "footwear-cut": [
+                                    "Low cut"
+                                ],
+                                "pattern": [
+                                    "Solid",
+                                    "Striped"
+                                ],
+                                "lining-material": [
+                                    "Textile"
+                                ],
+                                "insole-material": [
+                                    "Ethylene vinyl acetate (EVA)"
+                                ]
+                            },
+                            "ratings": {
+                                "value": 4.5,
+                                "count": 1135,
+                                "source_count": 2
+                            }
+                        }
+                    ],
+                    "next_page_token": "eyJjYWNoZV9rZXkiOiAic2VhcmNoOmYzZGQ3MGEzOTFjZWM1MTkiLCAib2ZmZXJfcG9saWNpZXMiOiB0cnVlLCAib2Zmc2V0IjogMn0="
+                }
+            }
+        }
+    ]
+}
