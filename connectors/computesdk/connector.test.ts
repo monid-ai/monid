@@ -6,6 +6,7 @@ import {
     liveSkip,
     loadFixture,
     runEndpoint,
+    testBundle,
     testSealedUnit,
 } from "@shared/testing";
 
@@ -40,6 +41,27 @@ const run = async (
     mode: "replay",
     fixture: await fixture(name),
     resources,
+});
+
+Deno.test("computesdk: endpoint docs share the provider auth and error hooks", async () => {
+    const { endpoints, fnTable } = await testBundle();
+    const reference = endpoints["computesdk#get-options"];
+    assert(reference, "expected the Get Options endpoint");
+    const inject = reference.auth.inject;
+    const fromError = reference.output.fromError;
+    assert(fromError, "expected the provider error hook");
+    assertEquals(fnTable[inject.$fn.key].provenance, "presets#auth.bearer");
+    assertEquals(
+        fnTable[fromError.$fn.key].provenance,
+        "connectors/computesdk/provider.ts#output.fromError",
+    );
+
+    for (const [id, doc] of Object.entries(endpoints)) {
+        if (id.startsWith("computesdk#")) {
+            assertEquals(doc.auth.inject, inject, `${id}: auth hook`);
+            assertEquals(doc.output.fromError, fromError, `${id}: error hook`);
+        }
+    }
 });
 
 Deno.test("computesdk get-options: providers and rates, free", async () => {
