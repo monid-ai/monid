@@ -499,34 +499,67 @@ Deno.test("channel3 vocabulary: schema gates with passing near twins", async () 
     }
 });
 
+type LiveShape = [key: string, type: "array" | "string"];
+
+/** Live shape, not amounts: the output is an object whose `key` holds the
+ *  JSON type the fixtures pin. A 200 with `{}` fails here. */
+const assertLiveShape = (
+    id: string,
+    output: Json,
+    [key, type]: LiveShape,
+) => {
+    assert(
+        output !== null && typeof output === "object" &&
+            !Array.isArray(output),
+        `${id}: expected an object, got ${JSON.stringify(output)}`,
+    );
+    const value = (output as Record<string, Json>)[key];
+    assert(
+        type === "array" ? Array.isArray(value) : typeof value === "string",
+        `${id}: expected ${key} as ${type}, got ${JSON.stringify(output)}`,
+    );
+};
+
 Deno.test({
     name: "channel3 vocabulary live (gated on CHANNEL3_CREDENTIALS_API_KEY)",
     ignore: liveSkip("channel3"),
     fn: async () => {
         // free reads: one live call each, shape only
-        const live: Record<string, RunInput> = {
+        const live: Record<string, { input: RunInput; shape: LiveShape }> = {
             "channel3#v1/brands/search": {
-                queryParams: { query: "Nike", limit: 1 },
+                input: { queryParams: { query: "Nike", limit: 1 } },
+                shape: ["brands", "array"],
             },
-            "channel3#v1/brands": { queryParams: { limit: 1 } },
+            "channel3#v1/brands": {
+                input: { queryParams: { limit: 1 } },
+                shape: ["items", "array"],
+            },
             "channel3#v1/categories/search": {
-                queryParams: { query: "sneakers", limit: 1 },
+                input: { queryParams: { query: "sneakers", limit: 1 } },
+                shape: ["categories", "array"],
             },
             "channel3#v1/categories": {
-                queryParams: { roots_only: true, page_size: 1 },
+                input: { queryParams: { roots_only: true, page_size: 1 } },
+                shape: ["items", "array"],
             },
             "channel3#v1/categories/{slug}": {
-                pathParams: { slug: "sneakers" },
+                input: { pathParams: { slug: "sneakers" } },
+                shape: ["slug", "string"],
             },
             "channel3#v1/websites/search": {
-                queryParams: { query: "nike.com", limit: 1 },
+                input: { queryParams: { query: "nike.com", limit: 1 } },
+                shape: ["websites", "array"],
             },
-            "channel3#v1/websites": { queryParams: { limit: 1 } },
+            "channel3#v1/websites": {
+                input: { queryParams: { limit: 1 } },
+                shape: ["items", "array"],
+            },
             "channel3#v1/websites/{website_id}": {
-                pathParams: { website_id: "nike.com" },
+                input: { pathParams: { website_id: "nike.com" } },
+                shape: ["id", "string"],
             },
         };
-        for (const [id, input] of Object.entries(live)) {
+        for (const [id, { input, shape }] of Object.entries(live)) {
             const result = await runEndpoint({
                 unit: await testSealedUnit(id),
                 input,
@@ -548,6 +581,7 @@ Deno.test({
                 `${id}: ${JSON.stringify(result.output)}`,
             );
             assertEquals(result.usage, { credits: {}, evidence: {} }, id);
+            assertLiveShape(id, result.output, shape);
             const text = JSON.stringify(result.output);
             assertEquals(text.includes("_commission_rate"), false, id);
             assertEquals(text.includes("disclosure"), false, id);
@@ -560,8 +594,9 @@ Deno.test({
         });
         const [brand] = (brands.output as Record<string, Json>)
             .brands as Record<string, Json>[];
+        const detailId = "channel3#v1/brands/{brand_id}";
         const detail = await runEndpoint({
-            unit: await testSealedUnit("channel3#v1/brands/{brand_id}"),
+            unit: await testSealedUnit(detailId),
             input: { pathParams: { brand_id: String(brand.id) } },
             mode: "live",
         });
@@ -570,5 +605,10 @@ Deno.test({
             false,
             JSON.stringify(detail.output),
         );
+        assertEquals(detail.usage, { credits: {}, evidence: {} }, detailId);
+        assertLiveShape(detailId, detail.output, ["id", "string"]);
+        const detailText = JSON.stringify(detail.output);
+        assertEquals(detailText.includes("_commission_rate"), false, detailId);
+        assertEquals(detailText.includes("disclosure"), false, detailId);
     },
 });

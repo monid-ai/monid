@@ -16,6 +16,9 @@ const DISCLOSURE =
     "We may earn a commission when you buy through links on this page.";
 const URL_IN =
     "https://www.nike.com/t/air-force-1-07-mens-shoes-jBrhbr/CW2288-111";
+// a retailer page that is a product page today: product pages move, so the
+// live URL is the operator's (v1's smoke test took it the same way)
+const LIVE_URL = Deno.env.get("CHANNEL3_E2E_LOOKUP_URL");
 
 const run = async (input: RunInput, fixture: string) =>
     await runEndpoint({
@@ -115,16 +118,15 @@ Deno.test(`${ID} schema gate: an http(s) page URL, strict body`, async () => {
 });
 
 Deno.test({
-    name: `${ID} live (gated on CHANNEL3_CREDENTIALS_API_KEY)`,
-    ignore: liveSkip("channel3"),
+    name:
+        `${ID} live (gated on CHANNEL3_CREDENTIALS_API_KEY and CHANNEL3_E2E_LOOKUP_URL)`,
+    // without the URL the test reports ignored, never a silent pass
+    ignore: liveSkip("channel3") || !LIVE_URL,
     fn: async () => {
-        // a retailer page that is a product page today: product pages move,
-        // so the URL is the operator's (v1's smoke test took it the same way)
-        const url = Deno.env.get("CHANNEL3_E2E_LOOKUP_URL");
-        if (!url) return;
+        assert(LIVE_URL, "ignore gates on CHANNEL3_E2E_LOOKUP_URL");
         const result = await runEndpoint({
             unit: await testSealedUnit(ID),
-            input: { body: { url } },
+            input: { body: { url: LIVE_URL } },
             mode: "live",
         });
         assertEquals(

@@ -15,6 +15,19 @@ const DISCLOSURE =
     "We may earn a commission when you buy through links on this page.";
 const ONE_PAGE = { credits: { default: 1 }, evidence: { RESULT: 1 } };
 
+/** The vendor body with the two rate keys removed at any depth. */
+const withoutRates = (value: Json): Json => {
+    if (Array.isArray(value)) return value.map(withoutRates);
+    if (value === null || typeof value !== "object") return value;
+    return Object.fromEntries(
+        Object.entries(value)
+            .filter(([key]) =>
+                !["max_commission_rate", "best_commission_rate"].includes(key)
+            )
+            .map(([key, inner]) => [key, withoutRates(inner)]),
+    );
+};
+
 const run = async (input: RunInput, fixture: string) =>
     await runEndpoint({
         unit: await testSealedUnit(ID),
@@ -27,14 +40,27 @@ const estimate = async (body: Json) =>
     await estimateEndpoint(await testSealedUnit(ID), { body });
 
 Deno.test(`${ID} happy (recorded): one credit per page, rates stripped, disclosure added`, async () => {
-    const result = await run(
-        { body: { filters: { brand_ids: ["brd-synthetic-1"] }, limit: 2 } },
-        "products-page",
-    );
+    const fixture = await loadFixture(`${FIXTURES}products-page.json`);
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            body: { filters: { brand_ids: ["brd-synthetic-1"] }, limit: 2 },
+        },
+        mode: "replay",
+        fixture,
+    });
     assertEquals(result.usage, ONE_PAGE);
-    const output = result.output as Record<string, Json>;
-    assertEquals(output.disclosure, DISCLOSURE);
-    assertEquals(JSON.stringify(output).includes("max_commission_rate"), false);
+    const raw = fixture.calls[0].res.body as Record<string, Json>;
+    assert(JSON.stringify(raw).includes("max_commission_rate"));
+    // every product relayed, both rate keys gone, the notice beside them
+    assertEquals(result.output, {
+        ...(withoutRates(raw) as Record<string, Json>),
+        disclosure: DISCLOSURE,
+    });
+    assertEquals(
+        ((result.output as Record<string, Json>).products as Json[]).length,
+        (raw.products as Json[]).length,
+    );
 });
 
 Deno.test(`${ID} an empty page is free and still carries the disclosure`, async () => {

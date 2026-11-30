@@ -12,19 +12,10 @@
                 "body": {
                     "items": [
                         {
-                            "slug": "sneakers",
-                            "title": "Sneakers",
-                            "path": [
-                                {
-                                    "slug": "shoes",
-                                    "title": "Shoes"
-                                },
-                                {
-                                    "slug": "sneakers",
-                                    "title": "Sneakers"
-                                }
-                            ],
-                            "has_children": false
+                            "slug": "apparel-accessories",
+                            "title": "Apparel & Accessories",
+                            "path": [],
+                            "has_children": true
                         }
                     ],
                     "page": 2,
