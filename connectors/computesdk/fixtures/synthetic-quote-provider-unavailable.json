@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-quote-provider-unavailable",
+    "description": "An HTTP 200 quote that could not place a sandbox.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/sandboxes/quote?size=small"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "quote": {
+                        "ok": false,
+                        "reason": "provider_resources_unavailable"
+                    }
+                }
+            }
+        }
+    ]
+}

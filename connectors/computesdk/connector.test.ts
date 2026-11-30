@@ -69,6 +69,27 @@ Deno.test("computesdk get-quote: a placement quote, free", async () => {
     assertEquals("topUpPath" in quote, false);
 });
 
+for (
+    const [name, expectedReason] of [
+        ["synthetic-quote-insufficient-credits", "placement_unavailable"],
+        ["synthetic-quote-spend-limit", "placement_unavailable"],
+        [
+            "synthetic-quote-provider-unavailable",
+            "provider_resources_unavailable",
+        ],
+    ]
+) {
+    Deno.test(`computesdk get-quote: public placement reason for ${name}`, async () => {
+        const result = await run("get-quote", { size: "small" }, name, []);
+        assertEquals(result.httpStatus, 200);
+        assertEquals(result.isProviderError, false);
+        assertEquals(result.usage, FREE);
+        assertEquals(result.output, {
+            quote: { ok: false, reason: expectedReason, placement: {} },
+        });
+    });
+}
+
 Deno.test("computesdk provider error: the shared account's credit and billing path are withheld", async () => {
     const result = await run(
         "create-sandbox",

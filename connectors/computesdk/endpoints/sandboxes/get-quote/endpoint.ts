@@ -50,23 +50,35 @@ export default defineEndpoint({
     },
     usage: { model: { kind: UsageModelKind.FREE } },
     output: {
-        fromResponse: ({ data, utils }) => ({
-            quote: {
-                ...utils.json.pick(data.output, [
-                    "$.quote.ok",
-                    "$.quote.reason",
-                    "$.quote.providerOrder",
-                    "$.quote.rate",
-                    "$.quote.rateUsd",
-                    "$.quote.estimatedCostUsd",
-                    "$.quote.requiredHoldUsd",
-                ]),
-                placement: utils.json.pick(data.output, [
-                    "$.quote.placement.provider",
-                    "$.quote.placement.region",
-                    "$.quote.placement.size",
-                ]),
-            },
-        }),
+        fromResponse: ({ data, utils }) => {
+            const reason = utils.json.optionalGet(
+                data.output,
+                "$.quote.reason",
+            );
+            const sharedAccountFailure = reason === "insufficient_credits" ||
+                reason === "api_key_spend_limit";
+            return {
+                quote: {
+                    ...utils.json.pick(data.output, [
+                        "$.quote.ok",
+                        "$.quote.reason",
+                        "$.quote.providerOrder",
+                        "$.quote.rate",
+                        "$.quote.rateUsd",
+                        "$.quote.estimatedCostUsd",
+                        "$.quote.requiredHoldUsd",
+                    ]),
+                    // Account failures arrive as HTTP 200 quotes, bypassing fromError.
+                    ...(sharedAccountFailure
+                        ? { reason: "placement_unavailable" }
+                        : {}),
+                    placement: utils.json.pick(data.output, [
+                        "$.quote.placement.provider",
+                        "$.quote.placement.region",
+                        "$.quote.placement.size",
+                    ]),
+                },
+            };
+        },
     },
 });

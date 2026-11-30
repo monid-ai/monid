@@ -92,6 +92,11 @@ balance or billing path.
 - **THEN** its `quote` carries the placement and the per-second, per-minute and
   per-hour rate
 
+#### Scenario: a quote withholds a shared-account failure reason
+- **WHEN** `/get-quote` receives HTTP 200 with `ok: false` and reason
+  `insufficient_credits` or `api_key_spend_limit`
+- **THEN** the quote still has `ok: false` and reports `placement_unavailable`
+
 ### Requirement: Shared-account errors are withheld
 Upstream errors SHALL pass only their message, code and request id. A
 message about the shared account's credit, billing, spend limit or
