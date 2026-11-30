@@ -134,7 +134,7 @@ Deno.test("wire: each endpoint pins its own model; the caller's fields go as sen
 
 Deno.test("schema: strict body; model is the endpoint's, never the caller's", async () => {
     const unit = await testSealedUnit(DICTATE);
-    const fixture = await loadFixture(`${FIXTURES}synthetic-dictate-ok.json`);
+    const fixture = await loadFixture(`${FIXTURES}dictate-short.json`);
     const data = wav(1);
     const bad: Json[] = [
         {},

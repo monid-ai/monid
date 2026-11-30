@@ -55,3 +55,14 @@ Function answers every refusal as `{error: {code, message, metadata:
 {error_type}}}`. Non-2xx settles at zero (engine rule) and the envelope
 rides through unchanged; it carries nothing account-specific. No
 `fromError` digest.
+
+## D5: The 200s were recorded against a local worker
+
+The production 402 (`payment_required`) comes after Function has read
+the body, the model and the audio, so the wire is proven against
+production up to billing. The paid path was recorded with Function's
+own API worker run on the recording machine: the same code, with
+billing approved by a local stand-in and the request's origin rewritten
+at the fetch (the doc's url stays `https://functionvoice.ai`). The
+fixtures replay against the doc's url like any other. A production
+recording replaces them once a test account can pay.

@@ -15,13 +15,15 @@
 
 - [x] 3.1 Recorded 401 (unknown key), 402 (no payment method) and 400
       (unsupported audio) on 2026-11-30
-- [x] 3.2 Synthetic 200s (minimum, millisecond mismatch, verbose_json)
-      and 502 from the published schemas
+- [x] 3.2 Recorded 200s (short WAV and PCM at the minimum, an 11-second
+      WAV on both endpoints, verbose_json) against a local worker
+      (design D5); synthetic 502 from the published schema
 - [x] 3.3 Tests: estimate (WAV, padded WAV, stereo 44.1 kHz, PCM, M4A,
       bytes over `format`), wire body and auth, strict schema, four
       error envelopes, interning, live gated on
       FUNCTION_VOICE_CREDENTIALS_API_KEY
-- [ ] 3.4 Replace the synthetic 200s via `deno task record`
+- [ ] 3.4 Re-record the 200s against production once a test account
+      can pay
 
 ## 4. Wiring + docs
 

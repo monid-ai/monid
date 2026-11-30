@@ -12,17 +12,17 @@ removes `$.usage` from the output, an `evidence` counting `SECOND` as
 the audio (design D3).
 
 #### Scenario: A short clip settles at the minimum
-- **WHEN** Dictate answers 200 with `usage: {seconds: 6.07, cost:
+- **WHEN** Dictate answers 200 with `usage: {seconds: 2.37, cost:
   0.0013611111}`
 - **THEN** usage is `{credits: {default: 0.0013611111}, evidence:
   {SECOND: 10}}` with no mismatch
 - **AND** the output is `{text}` without `usage`
 
 #### Scenario: Millisecond billing beside the whole-second fold
-- **WHEN** Transcribe answers 200 with `usage: {seconds: 42.37, cost:
-  0.0045900833}`
-- **THEN** `credits.default` is 0.0045900833 and
-  `mismatch.derived.default` is 43 × 0.39 / 3600
+- **WHEN** Transcribe answers 200 with `usage: {seconds: 11.09, cost:
+  0.00120185}`
+- **THEN** `credits.default` is 0.00120185 and
+  `mismatch.derived.default` is 12 × 0.39 / 3600
 
 #### Scenario: A refusal is data, zero usage
 - **WHEN** either endpoint answers 400, 401, 402 or 502

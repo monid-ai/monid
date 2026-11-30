@@ -28,9 +28,11 @@ change.
   audio itself (design D3).
 - Inputs mirror the published OpenAPI document's JSON request (design
   D1). `sample_rate` gets its documented 16000 default at the binding.
-- Fixtures: the 401, 402 and 400 envelopes are recorded (2026-11-30);
-  the 200 and 502 chains are `synthetic-`, shaped from the published
-  `Transcription` and `Error` schemas.
+- Fixtures: the 401, 402 and 400 envelopes are recorded against
+  production (2026-11-30). The four 200 chains are recorded through
+  Monid's engine with real spoken clips against Function's API worker
+  run locally (design D5), since the test account has no payment method
+  yet. The 502 is `synthetic-`, from the published `Error` schema.
 - `connectors/ids.lock.json`: the two ids.
 
 ## Capabilities
