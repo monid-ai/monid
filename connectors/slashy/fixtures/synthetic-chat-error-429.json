@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-chat-error-429",
+    "description": "Rate-limit failure returns 429 without billing (synthetic).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "error": {
+                        "message": "Rate limit exceeded.",
+                        "type": "rate_limit_error",
+                        "param": null,
+                        "code": "rate_limited"
+                    }
+                }
+            }
+        }
+    ]
+}

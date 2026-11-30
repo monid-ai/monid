@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-chat-error-422",
+    "description": "Unreadable reference URL returns 422 without billing (synthetic).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "error": {
+                        "message": "Could not read reference URL: page requires sign-in.",
+                        "type": "invalid_request_error",
+                        "param": "references",
+                        "code": "reference_unreadable"
+                    }
+                }
+            }
+        }
+    ]
+}

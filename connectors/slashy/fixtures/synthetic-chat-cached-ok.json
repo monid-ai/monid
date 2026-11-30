@@ -1,0 +1,42 @@
+{
+    "name": "synthetic-chat-cached-ok",
+    "description": "Echo chat completion success with cached prompt tokens (synthetic).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "chatcmpl-echo-002",
+                    "object": "chat.completion",
+                    "created": 1796060810,
+                    "model": "echo",
+                    "choices": [
+                        {
+                            "index": 0,
+                            "message": {
+                                "role": "assistant",
+                                "content": "Airline support queues are somehow worse every year.",
+                                "refusal": null
+                            },
+                            "logprobs": null,
+                            "finish_reason": "stop"
+                        }
+                    ],
+                    "usage": {
+                        "prompt_tokens": 1000,
+                        "completion_tokens": 200,
+                        "total_tokens": 1200,
+                        "prompt_tokens_details": {
+                            "cached_tokens": 800
+                        }
+                    },
+                    "system_fingerprint": null
+                }
+            }
+        }
+    ]
+}

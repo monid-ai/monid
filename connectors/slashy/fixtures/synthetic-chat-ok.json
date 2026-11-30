@@ -1,0 +1,39 @@
+{
+    "name": "synthetic-chat-ok",
+    "description": "Echo chat completion success without prompt caching (synthetic).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "chatcmpl-echo-001",
+                    "object": "chat.completion",
+                    "created": 1796060800,
+                    "model": "echo",
+                    "choices": [
+                        {
+                            "index": 0,
+                            "message": {
+                                "role": "assistant",
+                                "content": "Hi Sam,\n\nDoes Thursday morning work for a quick call?\n\nBest,",
+                                "refusal": null
+                            },
+                            "logprobs": null,
+                            "finish_reason": "stop"
+                        }
+                    ],
+                    "usage": {
+                        "prompt_tokens": 1000,
+                        "completion_tokens": 200,
+                        "total_tokens": 1200
+                    },
+                    "system_fingerprint": null
+                }
+            }
+        }
+    ]
+}

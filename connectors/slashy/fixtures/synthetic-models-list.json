@@ -1,0 +1,26 @@
+{
+    "name": "synthetic-models-list",
+    "description": "List available Echo models (synthetic).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "list",
+                    "data": [
+                        {
+                            "id": "echo",
+                            "object": "model",
+                            "created": 1796000000,
+                            "owned_by": "slashy"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

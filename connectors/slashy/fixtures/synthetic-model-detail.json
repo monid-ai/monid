@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-model-detail",
+    "description": "Retrieve echo model metadata (synthetic).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.slashy.com/v1/models/echo"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "echo",
+                    "object": "model",
+                    "created": 1796000000,
+                    "owned_by": "slashy"
+                }
+            }
+        }
+    ]
+}
