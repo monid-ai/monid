@@ -62,6 +62,73 @@ Deno.test("datawebot#product follows next_cursor and joins every variant", async
     assertEquals(output.raw[0].credits_left, 3);
 });
 
+const variantsRun = async (fixture: string) =>
+    runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            body: { url: "https://www.allbirds.com/products/example-runner" },
+        },
+        mode: "replay",
+        fixture: await loadFixture(`${chains}${fixture}`),
+    });
+
+Deno.test("datawebot#product stops when a variant page repeats its cursor", async () => {
+    const result = await variantsRun("synthetic-product-variants-repeat.json");
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 1 },
+        evidence: { CREDIT: 1 },
+    });
+    const output = result.output as Record<string, any>;
+    assertEquals(
+        output.product.details.variants.map((v: { sku: string }) => v.sku),
+        ["SKU-1", "SKU-2", "SKU-3"],
+    );
+    assertEquals(output.next_cursor, null);
+    assertEquals(
+        output.warnings.some((w: string) => w.startsWith("variants_partial")),
+        true,
+    );
+});
+
+Deno.test("datawebot#product keeps the paid answer when a variant page fails", async () => {
+    const result = await variantsRun(
+        "synthetic-product-variants-page-down.json",
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 1 },
+        evidence: { CREDIT: 1 },
+    });
+    const output = result.output as Record<string, any>;
+    assertEquals(
+        output.product.details.variants.map((v: { sku: string }) => v.sku),
+        ["SKU-1", "SKU-2"],
+    );
+    assertEquals(
+        output.warnings.some((w: string) => w.startsWith("variants_partial")),
+        true,
+    );
+});
+
+Deno.test("datawebot#product keeps the paid answer when a variant page read throws", async () => {
+    const result = await variantsRun(
+        "synthetic-product-variants-page-throws.json",
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 1 },
+        evidence: { CREDIT: 1 },
+    });
+    const output = result.output as Record<string, any>;
+    assertEquals(output.product.details.variants.length, 2);
+    assertEquals(
+        output.warnings.some((w: string) => w.startsWith("variants_partial")),
+        true,
+    );
+});
+
 Deno.test("datawebot#product url that is not a URL fails INVALID_INPUT before the wire", async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${chains}synthetic-product-offers.json`);

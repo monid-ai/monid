@@ -30,3 +30,4 @@
 - [x] Validate `url` as a URI, matching the vendor schema.
 - [x] Sites tests: INVALID_INPUT gate, provider-error replay, live shape.
 - [x] Fixtures bind `{{request.origin}}`.
+- [x] Variant pages: a failed or repeated page read ends the loop as a partial answer.

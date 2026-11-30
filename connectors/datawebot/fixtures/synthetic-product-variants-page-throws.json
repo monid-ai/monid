@@ -1,0 +1,58 @@
+{
+    "name": "synthetic-product-variants-page-throws",
+    "description": "SYNTHETIC: not recorded (no datawebot key held by this connector author, 2026-11-23). Shapes follow the public OpenAPI at https://api.datawebot.com/openapi.json; values are placeholders. Product read whose variant page read never answers (no recorded call, so the replay transport throws): the paid first answer still comes back with variants_partial. 1 credit.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/requests"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "request_id": "7c2e9a10-4b3d-4f6a-8e21-9d5b3c1a7f42",
+                    "status": "done",
+                    "product": {
+                        "title": "Example Runner",
+                        "price": 98.0,
+                        "currency": "USD",
+                        "url": "https://www.allbirds.com/products/example-runner",
+                        "details": {
+                            "variant_count": 3,
+                            "variants": [
+                                {
+                                    "sku": "SKU-1",
+                                    "options": {
+                                        "size": "1"
+                                    },
+                                    "price": 49.0,
+                                    "in_stock": true
+                                },
+                                {
+                                    "sku": "SKU-2",
+                                    "options": {
+                                        "size": "2"
+                                    },
+                                    "price": 49.0,
+                                    "in_stock": true
+                                }
+                            ]
+                        }
+                    },
+                    "next_cursor": "variants:2",
+                    "meta": {
+                        "credits_used": 1,
+                        "credits_left": 9999,
+                        "as_of": "2026-11-23T08:00:00Z"
+                    },
+                    "raw": [
+                        {
+                            "sku": "SKU-1",
+                            "credits_left": 3
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -116,13 +116,25 @@ export default defineEndpoint({
                 };
             }
             const variants = first.slice();
+            // The first answer is already paid for, so a page that cannot
+            // be read (a transport failure, an error status, a cursor seen
+            // before) ends the loop with the variants read so far; the
+            // cursor stays set and the answer carries `variants_partial`.
+            const seen: string[] = [];
             for (let pages = 0; pages < 50; pages++) {
                 if (typeof cursor !== "string" || cursor === "") break;
-                const page = await utils.http({
-                    method: "GET",
-                    path: "/v1/requests/" + encodeURIComponent(rid),
-                    queryParams: { cursor },
-                });
+                if (seen.includes(cursor)) break;
+                seen.push(cursor);
+                let page;
+                try {
+                    page = await utils.http({
+                        method: "GET",
+                        path: "/v1/requests/" + encodeURIComponent(rid),
+                        queryParams: { cursor },
+                    });
+                } catch {
+                    break;
+                }
                 const more = page.status >= 200 && page.status < 300
                     ? utils.json.optionalGet(
                         page.body,
@@ -231,13 +243,25 @@ export default defineEndpoint({
                 };
             }
             const variants = first.slice();
+            // The first answer is already paid for, so a page that cannot
+            // be read (a transport failure, an error status, a cursor seen
+            // before) ends the loop with the variants read so far; the
+            // cursor stays set and the answer carries `variants_partial`.
+            const seen: string[] = [];
             for (let pages = 0; pages < 50; pages++) {
                 if (typeof cursor !== "string" || cursor === "") break;
-                const page = await utils.http({
-                    method: "GET",
-                    path: "/v1/requests/" + encodeURIComponent(rid),
-                    queryParams: { cursor },
-                });
+                if (seen.includes(cursor)) break;
+                seen.push(cursor);
+                let page;
+                try {
+                    page = await utils.http({
+                        method: "GET",
+                        path: "/v1/requests/" + encodeURIComponent(rid),
+                        queryParams: { cursor },
+                    });
+                } catch {
+                    break;
+                }
                 const more = page.status >= 200 && page.status < 300
                     ? utils.json.optionalGet(
                         page.body,

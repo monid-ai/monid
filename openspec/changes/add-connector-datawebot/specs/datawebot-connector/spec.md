@@ -60,8 +60,9 @@ SHALL keep any field of the same name.
 When a finished product answer carries a `next_cursor`, the connector SHALL
 read `GET /v1/requests/{id}?cursor=…` until the cursor is null (at most 50
 pages), join `product.details.variants`, and return `next_cursor: null`. If a
-page cannot be read, it SHALL return the variants read so far with a
-`variants_partial` warning.
+page cannot be read (the read throws, answers an error status, or hands back a
+cursor already read), it SHALL stop and return the paid first answer with the
+variants read so far and a `variants_partial` warning, never a failed run.
 
 #### Scenario: Three variants over two pages
 - **WHEN** the first answer has two variants and a cursor, and the next page
