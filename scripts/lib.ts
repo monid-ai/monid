@@ -226,16 +226,13 @@ export async function emitPublish(
     await ensureDir(objectsDir);
     await ensureDir(manifestDir);
 
-    const writeObject = async (hash: string, value: Json) => {
-        await Deno.writeTextFile(
-            join(publishDir, objectRelKey(hash)),
-            stableStringify(value),
-        );
-    };
+    // Key by destination so each batch writes distinct files. Keep the
+    // manifest order independent of the order in which writes finish.
+    const objects = new Map<string, string>();
 
     const docs: Array<Record<string, Json>> = [];
     for (const doc of Object.values(bundle.providers)) {
-        await writeObject(doc.hash, doc as unknown as Json);
+        objects.set(doc.hash, stableStringify(doc as unknown as Json));
         docs.push({
             id: doc.name,
             kind: "provider",
@@ -245,7 +242,7 @@ export async function emitPublish(
         });
     }
     for (const doc of Object.values(bundle.endpoints)) {
-        await writeObject(doc.hash, doc as unknown as Json);
+        objects.set(doc.hash, stableStringify(doc as unknown as Json));
         docs.push({
             id: doc.id,
             kind: "endpoint",
@@ -262,9 +259,25 @@ export async function emitPublish(
     const fns: Array<Record<string, Json>> = [];
     for (const [key, entry] of Object.entries(bundle.fnTable)) {
         const value = entry as unknown as Json;
-        const objectHash = `sha256:${await sha256Hex(stableStringify(value))}`;
-        await writeObject(objectHash, value);
+        const bytes = stableStringify(value);
+        const objectHash = `sha256:${await sha256Hex(bytes)}`;
+        objects.set(objectHash, bytes);
         fns.push({ key, objectKey: objectRelKey(objectHash) });
+    }
+
+    const writes = [...objects];
+    const batchSize = 32;
+    for (let i = 0; i < writes.length; i += batchSize) {
+        // Wait for every active write before propagating an error so a retry
+        // can safely recreate the tree after this call returns.
+        const results = await Promise.allSettled(
+            writes.slice(i, i + batchSize).map(([hash, bytes]) =>
+                Deno.writeTextFile(join(publishDir, objectRelKey(hash)), bytes)
+            ),
+        );
+        for (const result of results) {
+            if (result.status === "rejected") throw result.reason;
+        }
     }
 
     const manifestKey = `publishes/${tag}/manifest.json`;
