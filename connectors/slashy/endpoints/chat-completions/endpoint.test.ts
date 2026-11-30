@@ -1,9 +1,4 @@
-import {
-    assert,
-    assertAlmostEquals,
-    assertEquals,
-    assertRejects,
-} from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { RunInput } from "@shared/core";
 import {
@@ -15,6 +10,13 @@ import {
 } from "@shared/testing";
 import { directTransport, Engine } from "@monid/connector-engine";
 
+/**
+ * Rate table, checked 2026-11-30:
+ * - Input (uncached): $1.00 / 1M tokens — https://labs.slashy.com/docs/guides/limits
+ * - Output:           $2.50 / 1M tokens — https://labs.slashy.com/docs/guides/limits
+ * - Cached input:     $0.10 / 1M tokens (subset of `prompt_tokens` via
+ *   `usage.prompt_tokens_details.cached_tokens`) — confirmed by Slashy Labs (2026-11-30).
+ */
 const FIXTURES = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 const ID = "slashy#v1/chat/completions";
 
@@ -87,12 +89,14 @@ Deno.test(`${ID}: sends OpenAI-compatible JSON with bearer auth, defaults, and r
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.output, response.body);
-    assertEquals(result.usage.evidence, {
-        input_token: 1000,
-        cached_input_token: 0,
-        output_token: 200,
+    assertEquals(result.usage, {
+        credits: { default: 0.0015 },
+        evidence: {
+            input_token: 1000,
+            cached_input_token: 0,
+            output_token: 200,
+        },
     });
-    assertAlmostEquals(result.usage.credits.default, 0.0015, 1e-12);
 });
 
 Deno.test(`${ID}: bills cached prompt tokens at $0.10/1M and uncached at $1.00/1M`, async () => {
@@ -109,12 +113,14 @@ Deno.test(`${ID}: bills cached prompt tokens at $0.10/1M and uncached at $1.00/1
 
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    assertEquals(result.usage.evidence, {
-        input_token: 200,
-        cached_input_token: 800,
-        output_token: 200,
+    assertEquals(result.usage, {
+        credits: { default: 0.00078 },
+        evidence: {
+            input_token: 200,
+            cached_input_token: 800,
+            output_token: 200,
+        },
     });
-    assertAlmostEquals(result.usage.credits.default, 0.00078, 1e-12);
 });
 
 Deno.test(`${ID}: estimates input/output tokens pre-run including references`, async () => {
@@ -173,6 +179,16 @@ Deno.test(`${ID}: rejects invalid or unsupported parameters before IO`, async ()
             "INVALID_INPUT",
         );
     }
+    const accepted = await estimateEndpoint(unit, {
+        body: {
+            ...BASE_BODY,
+            model: "echo",
+            max_tokens: 4096,
+            temperature: 2,
+            references: ["a", "b", "c", "d", "e"],
+        },
+    });
+    assertEquals(accepted.evidence.output_token, 4096);
 });
 
 Deno.test({

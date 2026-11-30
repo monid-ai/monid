@@ -1,5 +1,14 @@
 import { defineProvider, presets } from "@shared/core";
 
+/**
+ * Slashy Labs (Echo) rate card, checked 2026-11-30:
+ * - Published input/output rates: https://labs.slashy.com/docs/guides/limits
+ *   ($1.00 / 1M input prompt tokens, $2.50 / 1M output completion tokens).
+ * - Prompt-cache discount ($0.10 / 1M cached input tokens, with
+ *   `usage.prompt_tokens_details.cached_tokens` included inside
+ *   `usage.prompt_tokens` per OpenAI chat completions semantics): confirmed
+ *   directly by Slashy Labs (2026-11-30).
+ */
 export default defineProvider({
     name: "slashy",
     meta: {
