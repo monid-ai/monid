@@ -1,8 +1,11 @@
-import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zSearchUsersQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/search/users — 1 UnlimitedScrapers credit per successful call
- *  (leaf PER_CALL; the provider's consolidate claims `credits_used`). */
+/** GET /tiktok/search/users — 5 credits ($0.0005) per call that
+ *  returns data; an empty result or an error settles 0. Leaf PER_UNIT so
+ *  the provider evidence can count the call 0 when the vendor's
+ *  `credits_used` meter reports 0 (a zero claim alone would fall back to
+ *  the fold). */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok User Search",
@@ -20,18 +23,18 @@ export default defineEndpoint({
         categories: ["tiktok"],
         notes: [
             "First page only: has_more is always false.",
-            "An empty result (data: []) is a successful call and is " +
-            "billed.",
+            "An empty result (data: []) costs 0.",
         ],
     },
     request: { method: "GET", path: "/tiktok/search/users" },
     input: { schema: { queryParams: zSearchUsersQueryParams } },
     usage: {
         model: {
-            kind: UsageModelKind.PER_CALL,
-            label: "calls",
-            description: "one successful call, $0.0005",
-            consumes: { credit: "default", amount: 1 },
+            kind: UsageModelKind.PER_UNIT,
+            unit: Unit.RESULT,
+            label: "calls with results",
+            description: "one call that returned data, $0.0005",
+            consumes: { credit: "default", amount: 5 },
         },
     },
 });

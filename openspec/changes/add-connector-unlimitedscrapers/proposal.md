@@ -5,26 +5,37 @@
 [UnlimitedScrapers](https://unlimitedscrapers.com) is a TikTok scraper API:
 public profiles, posts, followers, following, videos, comments and
 replies, music, hashtags, search and the For You feed as clean JSON over
-sixteen simple GETs. Flat pricing: 1 credit ($0.0005) per successful call,
-errors never charged (https://unlimitedscrapers.com/llms.txt). Submitted by
-the vendor. It fills the `tiktok` category with a provider that covers the
-whole public TikTok read surface at one flat per-call price.
+sixteen simple GETs. Submitted by the vendor, who runs a deployment
+dedicated to Monid (same paths and envelope as the public
+https://api.unlimitedscrapers.com/v1) priced per endpoint at $0.0005 to
+$0.0009 per call, with empty results and errors free. It fills the
+`tiktok` category with a provider that covers the whole public TikTok read
+surface.
 
 ## What Changes
 
 - **connectors/unlimitedscrapers** — provider
   (`presets.auth.header("x-api-key")` on
-  `https://api.unlimitedscrapers.com/v1`) + 16 endpoints:
+  one `BASE_URL` constant in `provider.ts` — the Monid deployment's
+  origin) + 16 endpoints:
   `tiktok/user/{posts,profile,followers,following}`,
   `tiktok/video`, `tiktok/video/comments`,
   `tiktok/video/comment/replies`, `tiktok/feed`, `tiktok/music`,
   `tiktok/music/videos`, `tiktok/search/{videos,users,suggestions}`,
   `tiktok/hashtag/search`, `tiktok/hashtag`, `tiktok/hashtag/videos`.
-  Every endpoint is leaf `PER_CALL` at 1 credit; one `default` pool
-  ("UnlimitedScrapers credits", $0.0005 each). A provider-level
-  `consolidate` claims the vendor's `credits_used` meter and strips both
-  `credits_used` and `credits_remaining` (the operator's balance) from the
-  payload. Provider-level `output.fromError` digests the vendor's
+  One `default` pool ("UnlimitedScrapers credits", $0.0001 each); every
+  endpoint is leaf `PER_UNIT` (`RESULT`) at its own card: 9 credits
+  (`search/videos`, `search/suggestions`, `hashtag/search`, `hashtag`),
+  8 (`music`, `music/videos`), 7 (`user/followers`, `user/following`,
+  `feed`), 6 (`user/profile`), 5 (`user/posts`, `video`,
+  `video/comments`, `video/comment/replies`, `hashtag/videos`,
+  `search/users`). The vendor's `credits_used` meter is authoritative,
+  0 included: the provider `consolidate` claims it as-is (and strips
+  `credits_used` and `credits_remaining`, the operator's balance), and the
+  provider `evidence` counts the call 1 when the meter is positive, 0 when
+  it reads 0 (an empty result — the engine prunes a zero claim to the
+  fold, so the fold must be 0 too), and 1 when it is missing (the card
+  settles). Provider-level `output.fromError` digests the vendor's
   `{ok: false, error: {code, message, retryable}}` envelope.
 - **Shared schema** — `schema/common.ts` holds the query fragments two or
   more endpoints use (username, user_id, video_id, url, cursor, count,

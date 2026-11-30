@@ -18,7 +18,7 @@ const INPUT = {
     },
 };
 
-Deno.test(`${ID} happy (synthetic): 1 credit claimed, billing fields stripped`, async () => {
+Deno.test(`${ID} happy (synthetic): 5 credits claimed, billing fields stripped`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
     const result = await runEndpoint({
@@ -30,8 +30,8 @@ Deno.test(`${ID} happy (synthetic): 1 credit claimed, billing fields stripped`, 
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 1 },
-        evidence: { CALL: 1 },
+        credits: { default: 5 },
+        evidence: { RESULT: 1 },
     });
     const output = result.output as Record<string, Json>;
     assertEquals("credits_used" in output, false);
@@ -81,6 +81,6 @@ Deno.test({
             false,
             JSON.stringify(result.output).slice(0, 500),
         );
-        assertEquals(result.usage.evidence, { CALL: 1 });
+        assertEquals(Object.keys(result.usage.evidence), ["RESULT"]);
     },
 });

@@ -1,12 +1,19 @@
 import { defineProvider, presets } from "@shared/core";
 
 /**
+ * THE one place the API origin lives. Monid calls a Monid-dedicated
+ * deployment with the same paths and envelope as the public
+ * `https://api.unlimitedscrapers.com/v1`; swap this value to repoint every
+ * endpoint (fixtures bind `{{request.url}}`, so tests need no edit).
+ */
+const BASE_URL = "https://api.unlimitedscrapers.com/v1";
+
+/**
  * UnlimitedScrapers (unlimitedscrapers.com) — public TikTok data as JSON:
  * profiles, posts, followers, following, videos, comments and replies,
- * music, hashtags, search and the For You feed. Sixteen synchronous GETs on
- * `https://api.unlimitedscrapers.com/v1`, key in `x-api-key` (Bearer also
- * works). Vendor docs: https://unlimitedscrapers.com/docs and the
- * machine-readable https://unlimitedscrapers.com/llms.txt (2026-11-28).
+ * music, hashtags, search and the For You feed. Sixteen synchronous GETs,
+ * key in `x-api-key`. Vendor docs: https://unlimitedscrapers.com/docs and
+ * the machine-readable https://unlimitedscrapers.com/llms.txt.
  *
  * ENVELOPE. Every success answers `{ok, data, cursor, has_more,
  * credits_used, credits_remaining, request_id, endpoint, target, meta}` —
@@ -15,26 +22,36 @@ import { defineProvider, presets } from "@shared/core";
  * envelope (the caller needs `cursor` and `has_more` to page) and strips
  * the two billing fields.
  *
- * BILLING (design D26/D27). One pool: UnlimitedScrapers credits, $0.0005
- * each ($0.50 per 1,000, the public card). Every successful TikTok call
- * draws exactly 1 credit — an empty page (`data: []`) is a successful call
- * and draws 1 too; errors (4xx/5xx) draw nothing. Every endpoint is leaf
- * PER_CALL at 1 credit, and the vendor's own meter, `credits_used`, is the
- * claim. Keys on the Unlimited plans report `credits_used: 0`; a zero claim
- * prunes, so the derived fold (1) settles the run.
+ * BILLING (design D26/D27). One pool: UnlimitedScrapers credits at
+ * $0.0001 each ($0.10 per 1,000) — the Monid card, priced per endpoint:
+ * 9 credits (video search, search suggestions, hashtag search, hashtag),
+ * 8 (music, music videos), 7 (followers, following, feed), 6 (profile),
+ * 5 (posts, comments, comment replies, video, hashtag videos, user
+ * search). Errors and empty results (nothing found / an empty list) cost
+ * 0. The Monid deployment reports exactly that on `credits_used`, and the
+ * meter is AUTHORITATIVE, 0 included:
+ *   - `consolidate` claims `credits_used` as-is;
+ *   - a 0 claim prunes to an empty claim, which falls back to the derived
+ *     fold, so every endpoint is leaf PER_UNIT (RESULT) and the provider
+ *     `evidence` counts the call 1 when the meter is positive and 0 when it
+ *     reads 0 — the fold is then 0 too (the Vaquill "empty = 0" posture);
+ *   - only a MISSING meter falls back to the endpoint's fixed amount
+ *     (evidence counts 1, the fold bills the card).
  *
  * ERRORS. `{ok: false, error: {code, message, retryable}}`; 503s
  * (`upstream_failed`, `timeout`, `auth_unavailable`, `lease_unavailable`)
- * are retryable, 429 `concurrency_limit` means wait ~1 s and retry.
+ * are retryable. Non-2xx is zero-billed by the engine.
  */
 export default defineProvider({
     name: "unlimitedscrapers",
     meta: {
         displayName: "UnlimitedScrapers",
         summary: "Public TikTok data as JSON — profiles, posts, followers, " +
-            "videos, comments, music, hashtags, search — $0.0005 per call.",
+            "videos, comments, music, hashtags, search — from $0.0005 per " +
+            "call; empty results free.",
         description: "UnlimitedScrapers is a TikTok scraper API: $0.0005 " +
-            "per successful call (1 credit), errors free. Sixteen GET " +
+            "to $0.0009 per call depending on the endpoint, and empty " +
+            "results and errors cost nothing. Sixteen GET " +
             "endpoints return clean JSON for public TikTok data: a user's " +
             "profile, posts, followers and following; one video, its " +
             "comments and comment replies; the For You / trending feed; a " +
@@ -47,9 +64,10 @@ export default defineProvider({
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
-            "1 credit ($0.0005) per successful call, including a call " +
-            "that returns an empty page (data: []). Errors are never " +
-            "charged.",
+            "Priced per endpoint in credits of $0.0001: 5-9 credits " +
+            "($0.0005-$0.0009) per call that returns data. Empty results " +
+            "(nothing found, data: []) and errors cost 0. The response's " +
+            "own credits_used settles the bill.",
             "List endpoints paginate: while has_more is true and cursor " +
             "is not null, call again with cursor set to the returned " +
             "value, unchanged. Fetch only the pages the task needs; each " +
@@ -57,35 +75,50 @@ export default defineProvider({
             "Ids (user, video, comment, music, hashtag) are strings of " +
             "digits; missing item fields are null.",
             "A 503 (upstream_failed, timeout, auth_unavailable, " +
-            "lease_unavailable) is retryable and not charged; a 429 " +
-            "concurrency_limit means too many parallel calls, retry after " +
-            "about 1 s.",
+            "lease_unavailable) is retryable and not charged.",
             "Typical latency is 1-3 s; a username or short-link lookup " +
             "adds up to a few seconds.",
         ],
     },
     auth: { inject: presets.auth.header("x-api-key") },
-    request: { baseUrl: "https://api.unlimitedscrapers.com/v1" },
+    request: { baseUrl: BASE_URL },
     // The vendor's shared deadline for all upstream attempts is 25 s, plus
     // up to 15 s resolving a username or short link before it starts.
     timeouts: { requestMs: 45_000, runMs: 45_000 },
     usage: {
-        /** THE credit system (design D26): UnlimitedScrapers meters ONE
-         *  pool of prepaid credits — $0.50 per 1,000, i.e. $0.0005 each —
-         *  and every TikTok endpoint draws exactly 1 per success. */
+        /** THE credit system (design D26): ONE pool of UnlimitedScrapers
+         *  credits, $0.0001 each on the Monid card; each endpoint pins its
+         *  own per-call draw (5-9). */
         credits: {
             default: {
                 label: "UnlimitedScrapers credits",
-                description: "prepaid API credits, $0.0005 each ($0.50 " +
-                    "per 1,000); 1 per successful TikTok call",
+                description: "$0.0001 each ($0.10 per 1,000); 5-9 per " +
+                    "call that returns data depending on the endpoint, 0 " +
+                    "for empty results and errors",
             },
         },
-        /** The vendor's OWN claim (design D27): every success envelope
-         *  carries `credits_used` — pluck it (read + strip, one motion) and
-         *  claim it when positive. `credits_remaining` is the operator
-         *  account's balance, not the caller's business: stripped too. A
-         *  0 (Unlimited-plan keys) or absent meter claims nothing, so the
-         *  derived fold settles. */
+        /** A pre-run promise cannot know whether TikTok has a match: every
+         *  endpoint is promised at one billed call (its card amount). */
+        estimate: () => ({ counts: { RESULT: 1 } }),
+        /** The settle-side quantity, read off the vendor's meter on the RAW
+         *  envelope: 1 billed call when `credits_used` is positive, 0 when
+         *  it reads 0 (an empty result), and 1 — the card — only when the
+         *  meter is missing. This is what makes a 0 meter settle 0: the
+         *  engine prunes a zero claim and falls back to this fold. */
+        evidence: ({ data, utils }) => {
+            const used = utils.json.optionalGet(data.output, "$.credits_used");
+            return {
+                counts: {
+                    RESULT: typeof used === "number" ? (used > 0 ? 1 : 0) : 1,
+                },
+            };
+        },
+        /** The vendor's OWN claim (design D27), authoritative: pluck
+         *  `credits_used` (read + strip, one motion) and claim it as-is. A
+         *  0 claim prunes to nothing and the evidence above settles 0; an
+         *  absent meter claims nothing and the card settles.
+         *  `credits_remaining` is the operator account's balance, not the
+         *  caller's business: stripped too. */
         consolidate: ({ data, utils }) => {
             const used = utils.json.pluck(data.output, "$.credits_used");
             const remaining = utils.json.pluck(
@@ -94,7 +127,7 @@ export default defineProvider({
             );
             return {
                 credits: {
-                    ...(typeof used.value === "number" && used.value > 0
+                    ...(typeof used.value === "number"
                         ? { default: used.value }
                         : {}),
                 },

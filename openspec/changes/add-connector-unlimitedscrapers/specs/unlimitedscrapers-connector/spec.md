@@ -4,7 +4,9 @@
 
 ### Requirement: UnlimitedScrapers provider definition
 The unlimitedscrapers provider SHALL declare name `unlimitedscrapers`,
-`request.baseUrl` `https://api.unlimitedscrapers.com/v1`, auth
+`request.baseUrl` from a single `BASE_URL` constant (the Monid
+deployment's origin, same paths as `https://api.unlimitedscrapers.com/v1`),
+auth
 `presets.auth.header("x-api-key")`, category `tiktok`, a single `default`
 credit pool labelled "UnlimitedScrapers credits", and a provider-level
 `output.fromError` that reads `error.message`, `error.code` and
@@ -18,22 +20,33 @@ credit pool labelled "UnlimitedScrapers credits", and a provider-level
   `music/videos`, `search/videos`, `search/users`, `search/suggestions`,
   `hashtag/search`, `hashtag`, `hashtag/videos`
 
-### Requirement: Flat per-call billing with the vendor's meter
-Every endpoint SHALL be leaf PER_CALL consuming 1 `default` credit
-($0.0005, the vendor's public card). The provider `consolidate` SHALL claim
-`credits_used` when it is a positive number and SHALL strip
-`credits_used` and `credits_remaining` from the payload. An empty page
-(`data: []`) is a successful call and SHALL bill like any other.
+### Requirement: Per-endpoint billing from the vendor's meter
+Every endpoint SHALL be leaf PER_UNIT (`RESULT`) at its card in `default`
+credits ($0.0001 each): 9 for `search/videos`, `search/suggestions`,
+`hashtag/search`, `hashtag`; 8 for `music`, `music/videos`; 7 for
+`user/followers`, `user/following`, `feed`; 6 for `user/profile`; 5 for
+`user/posts`, `video`, `video/comments`, `video/comment/replies`,
+`hashtag/videos`, `search/users`. The vendor meter `credits_used` SHALL be
+authoritative including 0: `consolidate` claims it as-is and strips
+`credits_used` and `credits_remaining`; `evidence` counts 1 when the meter
+is positive, 0 when it is 0, and 1 when it is absent. The estimate SHALL
+be one call at the card.
 
 #### Scenario: Happy settle
-- **WHEN** any endpoint returns 200 with `credits_used: 1`
-- **THEN** usage is `{credits: {default: 1}, evidence: {CALL: 1}}` and the
-  output carries neither `credits_used` nor `credits_remaining`
+- **WHEN** `unlimitedscrapers#tiktok/search/videos` returns 200 with
+  `credits_used: 9`
+- **THEN** usage is `{credits: {default: 9}, evidence: {RESULT: 1}}` and
+  the output carries neither `credits_used` nor `credits_remaining`
 
-#### Scenario: Unlimited-plan key
-- **WHEN** a run returns 200 with `credits_used: 0` (or no meter)
-- **THEN** the zero claim prunes and the derived fold settles
-  `{credits: {default: 1}, evidence: {CALL: 1}}`
+#### Scenario: Empty result settles 0
+- **WHEN** any endpoint returns 200 with an empty `data` and
+  `credits_used: 0`
+- **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
+
+#### Scenario: Missing meter settles the card
+- **WHEN** `unlimitedscrapers#tiktok/feed` returns 200 without
+  `credits_used`
+- **THEN** usage is `{credits: {default: 7}, evidence: {RESULT: 1}}`
 
 #### Scenario: Errors are free
 - **WHEN** the vendor answers 400, 401, 402, 403, 404, 429 or 503

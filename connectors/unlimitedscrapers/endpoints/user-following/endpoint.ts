@@ -1,15 +1,18 @@
-import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zUserFollowingQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/user/following — 1 UnlimitedScrapers credit per successful call
- *  (leaf PER_CALL; the provider's consolidate claims `credits_used`). */
+/** GET /tiktok/user/following — 7 credits ($0.0007) per call that
+ *  returns data; an empty result or an error settles 0. Leaf PER_UNIT so
+ *  the provider evidence can count the call 0 when the vendor's
+ *  `credits_used` meter reports 0 (a zero claim alone would fall back to
+ *  the fold). */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok User Following",
-        summary: "$0.0005/call: the accounts a TikTok profile follows, up to " +
+        summary: "$0.0007/call: the accounts a TikTok profile follows, up to " +
             "50 per page, by username or user_id.",
         description:
-            "$0.0005 per call. Returns the accounts a TikTok profile " +
+            "$0.0007 per call. Returns the accounts a TikTok profile " +
             "follows, up to 50 accounts per page. Each account has " +
             "user_id, username, nickname, sec_uid, bio, verified, " +
             "followers, following, likes, videos, avatar and url. Input: " +
@@ -22,18 +25,18 @@ export default defineEndpoint({
         notes: [
             "Send username or user_id; one of them is required (a call " +
             "with neither returns 400, uncharged).",
-            "An empty page (data: []) is a real answer and is billed as a " +
-            "successful call.",
+            "An empty page (data: []) costs 0.",
         ],
     },
     request: { method: "GET", path: "/tiktok/user/following" },
     input: { schema: { queryParams: zUserFollowingQueryParams } },
     usage: {
         model: {
-            kind: UsageModelKind.PER_CALL,
-            label: "calls",
-            description: "one successful call, $0.0005",
-            consumes: { credit: "default", amount: 1 },
+            kind: UsageModelKind.PER_UNIT,
+            unit: Unit.RESULT,
+            label: "calls with results",
+            description: "one call that returned data, $0.0007",
+            consumes: { credit: "default", amount: 7 },
         },
     },
 });

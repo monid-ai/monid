@@ -1,14 +1,17 @@
-import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zSearchSuggestionsQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/search/suggestions — 1 UnlimitedScrapers credit per successful call
- *  (leaf PER_CALL; the provider's consolidate claims `credits_used`). */
+/** GET /tiktok/search/suggestions — 9 credits ($0.0009) per call that
+ *  returns data; an empty result or an error settles 0. Leaf PER_UNIT so
+ *  the provider evidence can count the call 0 when the vendor's
+ *  `credits_used` meter reports 0 (a zero claim alone would fall back to
+ *  the fold). */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Search Suggestions",
-        summary: "$0.0005/call: TikTok search autocomplete suggestions for a " +
+        summary: "$0.0009/call: TikTok search autocomplete suggestions for a " +
             "keyword, about 10.",
-        description: "$0.0005 per call. Returns TikTok's search autocomplete " +
+        description: "$0.0009 per call. Returns TikTok's search autocomplete " +
             "suggestions for a query, about 10, each with text, position, " +
             "language and score. Input: query. Use it to expand a seed " +
             "keyword into what TikTok users actually search, then run " +
@@ -23,10 +26,11 @@ export default defineEndpoint({
     input: { schema: { queryParams: zSearchSuggestionsQueryParams } },
     usage: {
         model: {
-            kind: UsageModelKind.PER_CALL,
-            label: "calls",
-            description: "one successful call, $0.0005",
-            consumes: { credit: "default", amount: 1 },
+            kind: UsageModelKind.PER_UNIT,
+            unit: Unit.RESULT,
+            label: "calls with results",
+            description: "one call that returned data, $0.0009",
+            consumes: { credit: "default", amount: 9 },
         },
     },
 });
