@@ -40,42 +40,45 @@ type Answer =
     | "lost";
 
 /** An engine whose fetch answers `responses` in order and records every
- *  request it was asked to send, and every wait between polls. `timed`
- *  gives it a clock that only those waits move (and a millisecond a read),
- *  so a run's budget passes without waiting for it. */
+ *  request it was asked to send, how long each may take, and every wait
+ *  between polls. `timed` gives it a clock that only those waits move (and
+ *  a millisecond a read), so a run's budget passes without waiting for it. */
 const fake = (responses: Answer[], timed = false) => {
     const seen: Sent[] = [];
     const slept: number[] = [];
+    const allowed: number[] = [];
     let clock = Date.parse("2026-11-28T10:00:00.000Z");
+    const transport = directTransport({
+        params: () => Promise.resolve({ apiKey: KEY }),
+        fetch: (target, init) => {
+            seen.push({
+                method: init?.method ?? "GET",
+                url: target instanceof Request ? target.url : String(target),
+                headers: new Headers(init?.headers),
+                body: init?.body ? JSON.parse(String(init.body)) : undefined,
+            });
+            const next = responses[seen.length - 1];
+            if (next === "lost") {
+                return Promise.reject(new TypeError("connection lost"));
+            }
+            return Promise.resolve(
+                new Response(JSON.stringify(next.body), {
+                    status: next.status,
+                    headers: {
+                        "content-type": "application/json",
+                        ...next.headers,
+                    },
+                }),
+            );
+        },
+    });
     const engine = new Engine({
-        transport: directTransport({
-            params: () => Promise.resolve({ apiKey: KEY }),
-            fetch: (target, init) => {
-                seen.push({
-                    method: init?.method ?? "GET",
-                    url: target instanceof Request
-                        ? target.url
-                        : String(target),
-                    headers: new Headers(init?.headers),
-                    body: init?.body
-                        ? JSON.parse(String(init.body))
-                        : undefined,
-                });
-                const next = responses[seen.length - 1];
-                if (next === "lost") {
-                    return Promise.reject(new TypeError("connection lost"));
-                }
-                return Promise.resolve(
-                    new Response(JSON.stringify(next.body), {
-                        status: next.status,
-                        headers: {
-                            "content-type": "application/json",
-                            ...next.headers,
-                        },
-                    }),
-                );
+        transport: {
+            execute: (request) => {
+                allowed.push(request.timeouts.requestMs);
+                return transport.execute(request);
             },
-        }),
+        },
         sleep: (ms) => {
             slept.push(ms);
             clock += ms;
@@ -83,7 +86,7 @@ const fake = (responses: Answer[], timed = false) => {
         },
         ...(timed ? { now: () => new Date(clock += 1) } : {}),
     });
-    return { engine, seen, slept };
+    return { engine, seen, slept, allowed };
 };
 
 /** Run one endpoint to its end and return every request the engine sent. */
@@ -206,6 +209,36 @@ Deno.test("outbound-dev#people/enrich/batch: the submit carries a run-stable ide
     assertEquals(read.method, "GET");
     assertEquals(read.url, `${BASE}/jobs/${JOB_ID}`);
     assertEquals(read.headers.get("authorization"), `Bearer ${KEY}`);
+});
+
+Deno.test("outbound-dev#people/enrich/batch: the doc's request timeout covers the submit, and each read and cancel asks for 30 s", async () => {
+    // A host that sizes each start and poll from the doc must not cut a
+    // submit short: that would settle nothing beside the job it started.
+    const bundle = await testBundle();
+    const doc = bundle.endpoints["outbound-dev#people/enrich/batch"];
+    assertEquals(doc.timeouts.requestMs, 130_000);
+
+    const { engine, allowed } = fake([
+        { status: 500, body: {} },
+        { status: 202, body: job("running") },
+        { status: 200, body: job("running") },
+        { status: 202, body: job("running") },
+        { status: 200, body: job("cancelled", { chargedUsd: "0.000000" }) },
+    ]);
+    const loaded = await engine.load(
+        await testSealedUnit("outbound-dev#people/enrich/batch"),
+    );
+    const input = { body: { people: [ANA] } };
+    const started = await loaded.start(input);
+    assert(started.kind === "RUNNING");
+    const found = await loaded.poll(input, started.state);
+    assert(found.kind === "RUNNING");
+    const read = await loaded.poll(input, found.state);
+    assert(read.kind === "RUNNING");
+    await loaded.stop(input, read.state);
+    // The submit, the submit sent again, a job read, the cancel, a read.
+    assertEquals(allowed, [125_000, 125_000, 30_000, 30_000, 30_000]);
+    assert(allowed.every((ms) => ms <= doc.timeouts.requestMs));
 });
 
 Deno.test("outbound-dev#people/enrich/batch: a stopped run cancels the job, again if refused, and settles what it had found", async () => {

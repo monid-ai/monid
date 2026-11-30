@@ -47,14 +47,17 @@ What outbound.dev does, read on its side (2026-11-30):
   again at once. A `4xx`, and a `503`, free the key at once. After any
   other `5xx` the key answers `409` `idempotency_in_progress` until 5
   minutes after the first attempt arrived, and then runs the call again.
-- Running the call again does not buy a second job. The start of the job
-  travels under a second key, made from the organization, the request
-  (method, path, body) and the caller's `Idempotency-Key`, and a repeat of
-  that start is answered with the job already taken. The call follows
-  that one job, and whichever of outbound.dev's two records does not hold
-  it ends uncharged.
+- Running the call again does not buy a second job. A job the key
+  already started, still running or taken by the data provider, is
+  answered before outbound.dev holds for another. Past that, the start of
+  the job travels under a second key, made from the organization, the
+  request (method, path, body) and the caller's `Idempotency-Key`, and a
+  repeat of that start is answered with the job already taken; whichever
+  of outbound.dev's two records does not hold it ends uncharged.
 - A submit sent again counts against the organization's limit on job
-  starts (10 a minute, 200 a day) like a first one, a `409` included.
+  starts (10 a minute, 200 a day) like a first one, a `409` included. One
+  the limit refuses is still answered from its key when the key holds an
+  attempt of it: the kept `202`, or `409` while that attempt is unsettled.
 
 So a submit answering `409` `idempotency_in_progress`, `408` or a `5xx`
 other than `503`, or lost in transit, may have left a job that runs and
@@ -88,17 +91,21 @@ it started nothing.
 A job read lost in transit holds the run open like one answered `5xx`: a
 throw there would end the run with the job running and nobody to settle it.
 
+The doc's request timeout is 130 seconds, the submit's 125 and a margin. A
+host may size each start and poll from the doc, since a `requestMs` passed
+inside a hook is not visible to it, and a submit cut short at the 30
+seconds a read needs would be settled as a timeout beside the job it
+started. The job reads and the cancel state their own 30 seconds.
+
 What this does not cover:
 
-- A submit sent again and refused ends the run as data, and the refusal
-  says nothing of a job an earlier submit may have left. A call
-  outbound.dev runs again holds for the job a second time before the start
-  is repeated, so a balance, or a key's daily cap, that cannot hold twice
-  answers `402` while the first job runs. This is outbound.dev's to close,
-  by answering a key's kept job ahead of the hold. That change, which also
-  answers a key's kept answer ahead of the rate limit, is merged on its
-  side and not yet released (2026-11-30). A key revoked between the two
-  answers `401`, and no later read could follow the job then either.
+- A submit sent again and refused ends the run as data. A `402` (the
+  balance, or a key's daily cap) is safe to read that way: outbound.dev
+  answers a kept job before it holds for another, so a `402` there means
+  the key holds no job that can charge. Until 2026-11-30 it held first,
+  and a balance that could not hold twice answered `402` while the first
+  job ran. A key revoked between the two answers `401`, which says nothing
+  of a job, and no later read could follow one then either.
 - A submit that fails the same way every time keeps the run open for its
   whole budget and ends `UNRESOLVED` with no job behind it: the connector
   cannot tell that from a job it was never told of. Such a run spends up
@@ -113,9 +120,9 @@ documents a `5xx` as charging nothing, so it ends the run as data. An
 answer lost in transit fails the run, as on any single-request endpoint
 here, and what that call charged (one value at most) is not settled. Their
 key serves a host that does send a start again: the repeat is answered
-with the first answer at no further charge, or `409` while the first is
-still being answered, which fails the attempt. Until the change above is
-released, a repeat the rate limit refuses is answered `429` instead.
+with the first answer at no further charge, the rate limit
+notwithstanding, or `409` while the first is still being answered, which
+fails the attempt.
 
 ## D3 — The lookups and the verification claim `X-Charged-Usd`
 

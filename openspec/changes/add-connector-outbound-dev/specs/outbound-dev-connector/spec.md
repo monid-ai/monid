@@ -198,7 +198,8 @@ limit. Both SHALL be `FREE`, and SHALL share one `start` and one `poll`.
 `outbound-dev#people/enrich/batch` SHALL submit with
 `Idempotency-Key: {runId}:submit`, waiting 125 seconds for the answer, then
 read `GET /v1/jobs/{jobId}` until the job's `status` is no longer
-`running`. A submit answering `409` `idempotency_in_progress`, `408` or a
+`running`. Its request timeout SHALL be 130 seconds, covering the submit,
+and each job read and cancel SHALL ask for 30 seconds. A submit answering `409` `idempotency_in_progress`, `408` or a
 `5xx` other than `503`, or failing in transit, SHALL keep the run `RUNNING`
 with no job id and `stage: "submit"`, and the poll SHALL send the same
 submit again under the same key, 60 seconds later and then every 300, until
@@ -280,3 +281,8 @@ nothing when `chargedUsd` is zero.
 #### Scenario: A job read is lost in transit
 - **WHEN** a read of the job fails in transit
 - **THEN** the run stays `RUNNING`, and the next read settles the job
+
+#### Scenario: A host sizes its calls from the doc
+- **WHEN** a host limits each start and poll to the doc's request timeout
+- **THEN** that limit is 130 seconds, no call the endpoint makes asks for
+  more, and the submit asks for 125

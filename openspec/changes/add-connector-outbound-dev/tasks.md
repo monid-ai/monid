@@ -63,7 +63,8 @@
       unanswered and sent again (its cadence, its refusals, a run stopped
       or out of budget before a job is named), a job read lost in transit,
       both count repeats and their cadence, the stated charge as the
-      claim, the fields the searches drop)
+      claim, the fields the searches drop, the time each bulk call may
+      take against the doc's request timeout)
 - [x] 4.4 Run the gated live tests against outbound.dev's production API
       (2026-11-28, again once the charge claim and the count cadence were
       in, and again on 2026-11-30 once the bulk submit was sent again

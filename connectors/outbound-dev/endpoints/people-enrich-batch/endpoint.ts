@@ -16,7 +16,10 @@ import { zEnrichBatchBody } from "./schema/inputs.ts";
  * run id (design D34), so sending it again is the same call to outbound.dev
  * and converges on one job instead of paying for a second (design D2). It
  * starts the job inside the submit and can take two minutes over it, so the
- * submit waits that long.
+ * submit waits that long, and the doc's own request timeout covers it: a
+ * host that sizes each start and poll from the doc must not cut a submit
+ * short, which would settle nothing beside the job it started. The reads
+ * and the cancel ask for their own 30 seconds.
  *
  * A SUBMIT LEFT UNANSWERED IS SENT AGAIN INSIDE THE RUN. One that fails on
  * outbound.dev's side (`408`, any `5xx` but `503`), is lost in transit, or
@@ -94,8 +97,11 @@ export default defineEndpoint({
     input: { schema: { body: zEnrichBatchBody } },
     /** A waterfall job of 100 people takes several minutes. 30 minutes is
      *  the whole-run budget; outbound.dev refreshes a job's status at most
-     *  every 15 seconds, so that is the poll cadence. */
-    timeouts: { requestMs: 30_000, runMs: 1_800_000, pollMs: 15_000 },
+     *  every 15 seconds, so that is the poll cadence. The request timeout
+     *  is the submit's 125 seconds and a margin, because the start, and any
+     *  poll that sends the submit again, make that call; every other call
+     *  states its own 30 seconds. */
+    timeouts: { requestMs: 130_000, runMs: 1_800_000, pollMs: 15_000 },
     lifecycle: {
         start: async ({ data, utils, logger }) => {
             const res = await utils.request({
@@ -198,8 +204,9 @@ export default defineEndpoint({
                     return { kind: "RUNNING", pollAfterMs: 300_000 };
                 }
                 // outbound.dev's answer to this call: it started nothing.
-                // It does not say whether an earlier submit left a job
-                // (design D2, what this does not cover).
+                // A 402 also says the key holds no job, since outbound.dev
+                // answers a kept job before it holds for another; a 401
+                // says nothing of one (design D2, what this does not cover).
                 return {
                     kind: "COMPLETED",
                     httpStatus: sent.status,
@@ -216,6 +223,7 @@ export default defineEndpoint({
             const res = await utils.http({
                 method: "GET",
                 path: "/v1/jobs/" + encodeURIComponent(jobId),
+                requestMs: 30_000,
             }).catch((error) => {
                 // A read lost in transit: the job keeps running, and a
                 // throw here would end the run with nobody watching it.
@@ -283,6 +291,7 @@ export default defineEndpoint({
                         const cancel = await utils.http({
                             method: "POST",
                             path: path + "/cancel",
+                            requestMs: 30_000,
                         });
                         isCancelTaken = cancel.status >= 200 &&
                             cancel.status < 300;
@@ -291,7 +300,11 @@ export default defineEndpoint({
                             status: cancel.status,
                         });
                     }
-                    const res = await utils.http({ method: "GET", path });
+                    const res = await utils.http({
+                        method: "GET",
+                        path,
+                        requestMs: 30_000,
+                    });
                     if (
                         res.status === 200 &&
                         utils.json.optionalGet(res.body, "$.status") !==

@@ -110,9 +110,11 @@ dollar prices published at `docs.outbound.dev/billing` and `GET /v1/prices`.
   spends a job start of the organization's limit; a `429` on one waits
   too. A run stopped, or out of budget, before a job is named is
   `UNRESOLVED`. Any other answer ends the run as data, a first `503`
-  included: it started nothing. One gap stays outbound.dev's to close: a
-  resend it refuses because the balance cannot hold for the job a second
-  time (`402`) ends the run beside the first job.
+  included: it started nothing. A resend refused for the balance (`402`)
+  is safe to read that way, since outbound.dev answers a key's kept job
+  before it holds for another. The doc's request timeout is 130 seconds,
+  so a host that sizes each start and poll from the doc does not cut a
+  submit short; the job reads and the cancel ask for 30.
 - **Held runs and a cancelling stop.** A count repeat or a job read
   answering `429` (and, for the job, `408`, any `5xx` or a read lost in
   transit) holds the run open, on `Retry-After` when there is one. `lifecycle.stop` posts `/v1/jobs/{jobId}/cancel`, again
@@ -151,7 +153,7 @@ dollar prices published at `docs.outbound.dev/billing` and `GET /v1/prices`.
   that workspace and not the record (`savedProfile`, `savedBy`,
   `linkedinConnectedAccountIds`, `linkedinInvitationSentAccountIds`,
   `isSaved`, `custom_data`; design D5).
-- 34 synthetic fixture chains and 90 replay and wire tests, plus a gated
+- 34 synthetic fixture chains and 91 replay and wire tests, plus a gated
   live test per endpoint.
 
 ## Capabilities
