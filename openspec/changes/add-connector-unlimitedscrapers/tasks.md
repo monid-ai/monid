@@ -19,4 +19,5 @@
       the missing-meter fallback, mismatch,
       every documented error status, and fn interning
 - [x] 1.6 `deno task check && deno task test` pass with no network
-- [ ] 1.7 One live run per endpoint against the Monid deployment
+- [x] 1.7 One live run per endpoint against the Monid deployment (all 16
+      settle their card; an empty user search and a 404 settle 0)

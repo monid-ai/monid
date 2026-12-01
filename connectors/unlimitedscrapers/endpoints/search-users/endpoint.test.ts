@@ -61,7 +61,7 @@ Deno.test({
         const unit = await testSealedUnit(ID);
         const result = await runEndpoint({
             unit,
-            input: { queryParams: { "query": "example creator" } },
+            input: { queryParams: { "query": "tiktok" } },
             mode: "live",
         });
         assertEquals(

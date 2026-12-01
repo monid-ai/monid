@@ -6,7 +6,7 @@ import { defineProvider, presets } from "@shared/core";
  * `https://api.unlimitedscrapers.com/v1`; swap this value to repoint every
  * endpoint (fixtures bind `{{request.url}}`, so tests need no edit).
  */
-const BASE_URL = "https://api.unlimitedscrapers.com/v1";
+const BASE_URL = "https://worker.unlimitedscrapers.com/v1";
 
 /**
  * UnlimitedScrapers (unlimitedscrapers.com) — public TikTok data as JSON:
@@ -76,8 +76,9 @@ export default defineProvider({
             "digits; missing item fields are null.",
             "A 503 (upstream_failed, timeout, auth_unavailable, " +
             "lease_unavailable) is retryable and not charged.",
-            "Typical latency is 1-3 s; a username or short-link lookup " +
-            "adds up to a few seconds.",
+            "Typical latency is 1.5-4.5 s per call (measured on every " +
+            "endpoint, username and URL lookups included); video, music " +
+            "and feed are the slowest at about 4 s.",
         ],
     },
     auth: { inject: presets.auth.header("x-api-key") },

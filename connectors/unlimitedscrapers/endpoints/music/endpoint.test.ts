@@ -61,7 +61,7 @@ Deno.test({
         const unit = await testSealedUnit(ID);
         const result = await runEndpoint({
             unit,
-            input: { queryParams: { "music_id": "7200000000000000001" } },
+            input: { queryParams: { "music_id": "7710392280766597896" } },
             mode: "live",
         });
         assertEquals(

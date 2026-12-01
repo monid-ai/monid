@@ -69,8 +69,8 @@ Deno.test({
             unit,
             input: {
                 queryParams: {
-                    "video_id": "7300000000000000001",
-                    "comment_id": "7400000000000000001",
+                    "video_id": "7710392228484566290",
+                    "comment_id": "7712133587755647774",
                     "count": 2,
                 },
             },

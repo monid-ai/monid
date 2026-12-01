@@ -21,6 +21,9 @@ export default defineEndpoint({
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
+            "TikTok answers with fuzzy matches, so even an unusual " +
+            "keyword usually returns hashtags and is billed; only an " +
+            "empty list costs 0.",
             "TikTok ends the list at about 300 results (fewer for narrow " +
             "queries). Later pages can repeat a few hashtags; " +
             "de-duplicate by id.",
