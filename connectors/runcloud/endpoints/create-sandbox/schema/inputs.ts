@@ -28,11 +28,11 @@ export const zCreateSandboxBody = z.object({
             "that start with SBX_ are reserved.",
     ).optional(),
     tags: z.record(
-        z.string().min(1).max(64).regex(/^(?!newly\.)[^:]+$/),
+        z.string().min(1).max(64).regex(/^(?!newly\.|monid\.)[^:]+$/),
         z.string().max(256),
     ).describe(
         "Up to 32 key/value labels. Keys are 1-64 characters without ':' " +
-            "and do not start with 'newly.' (reserved); values are at most " +
+            "and do not start with 'newly.' or 'monid.' (reserved); values are at most " +
             "256 characters.",
     ).optional(),
     timeoutSeconds: z.number().int().min(0).max(86_400).describe(

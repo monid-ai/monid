@@ -64,9 +64,15 @@
       out of outputs; exact file offsets, lengths and truncation; status
       mapping; tags stored; reserved tag keys and env names refused; session
       notes moved to the session endpoints
-- [ ] 5.8 Hosted side: a broker rate card row for the sandbox lines (US
-      dollars)
-- [ ] 5.9 Commands longer than 90 s: a streaming-exec endpoint pair is a
+- [x] 5.8 Re-review fixes (2026-12-01): the release tail charges a late
+      endedAt; the run tag finds a retry's sandbox and lets stop clean up
+      without an id; a soft-limit note; paused stays active; window
+      timestamps without seconds; a 30-minute create bound; reads past the
+      end and empty files
+- [ ] 5.9 Hosted side: a broker rate card row for the sandbox lines (US
+      dollars); an alarm on long-deferred settles; a sweep that destroys
+      `monid.run`-tagged sandboxes no workspace owns
+- [ ] 5.10 Commands longer than 90 s: a streaming-exec endpoint pair is a
       later change
 
 ## 6. Verification

@@ -151,9 +151,11 @@ Deno.test(`${ID}: a refused destroy of a running sandbox throws for a retry, and
     await opFailed(() => resource.verify(GONE), "HTTP 502");
 });
 
-Deno.test(`${ID}: verify follows run.cloud: paused, interrupted, stopped and archived hold no VM; an unknown state decides nothing`, async () => {
+Deno.test(`${ID}: verify follows run.cloud: interrupted, stopped and archived are inactive, paused is kept; an unknown state decides nothing`, async () => {
     const resource = await load("synthetic-sandbox-verify-states");
-    for (const state of ["paused", "interrupted", "stopped", "archived"]) {
+    // releasing a paused sandbox would destroy it: it stays active
+    assertEquals(await resource.verify(GONE), { active: true });
+    for (const state of ["interrupted", "stopped", "archived"]) {
         assertEquals(await resource.verify(GONE), {
             active: false,
             inactiveReason: "state:" + state,
@@ -171,29 +173,57 @@ Deno.test(`${ID}: an accruing record with an unreadable sandbox throws, never th
     );
 });
 
-Deno.test(`${ID}: a sandbox that lives into a second period is charged once, in the period that holds its end`, async () => {
-    const recorded = await fixture("synthetic-sandbox-cost-two-periods");
+/** The vcpu total of the two-period record (cpu + cpu_burst). */
+const twoPeriodCpu = async () =>
+    ((await fixture("synthetic-sandbox-cost-two-periods")).calls[0].res
+        .body as { lines: { meter: string; nanodollars: string }[] }).lines
+        .filter((line) => line.meter !== "memory")
+        .reduce((sum, line) => sum + Number(line.nanodollars), 0) / 1e9;
+
+Deno.test(`${ID}: a sandbox that outlives a period is charged once, by the boundary settle of the period that holds its end`, async () => {
     const resource = await load("synthetic-sandbox-cost-two-periods");
-    // provisioned 2026-11-30T10:00:00Z, ended 2026-12-01T13:30:00Z
-    const periods = [
-        "2026-11-30T10:00:00Z",
-        "2026-12-01T10:00:00Z",
-        "2026-12-02T10:00:00Z",
-    ];
+    // provisioned 2026-11-30T10:00:00Z, ended 2026-12-01T13:30:00Z; each
+    // window is a full-period boundary settle
     const readings: number[] = [];
-    for (const startIso of periods) {
+    for (
+        const [startIso, endIso] of [
+            ["2026-11-30T10:00:00Z", "2026-12-01T10:00:00Z"],
+            ["2026-12-01T10:00:00Z", "2026-12-02T10:00:00Z"],
+            ["2026-12-02T10:00:00Z", "2026-12-03T10:00:00Z"],
+        ]
+    ) {
         const reading = await resource.reconcileUsage("vcpu", GONE, {
             startIso,
-            endIso: startIso.replace("T10:", "T23:"),
+            endIso,
         });
         readings.push(reading.consumes.amount);
     }
-    const lines = (recorded.calls[0].res.body as {
-        lines: { meter: string; nanodollars: string }[];
-    }).lines;
-    const cpu = lines.filter((line) => line.meter !== "memory")
-        .reduce((sum, line) => sum + Number(line.nanodollars), 0) / 1e9;
-    assertEquals(readings, [0, cpu, 0]);
+    assertEquals(readings, [0, await twoPeriodCpu(), 0]);
+});
+
+Deno.test(`${ID}: a release tail charges the total even when run.cloud set endedAt after the period end`, async () => {
+    // released shortly before the first period's end; run.cloud confirmed
+    // the destroy (endedAt) only the next day. The host reads this tail and
+    // never a later period, so the tail must charge
+    const resource = await load("synthetic-sandbox-cost-two-periods");
+    assertEquals(
+        await resource.reconcileUsage("vcpu", GONE, {
+            startIso: "2026-11-30T10:00:00Z",
+            endIso: "2026-12-01T09:59:00Z",
+        }),
+        { consumes: { credit: "default", amount: await twoPeriodCpu() } },
+    );
+});
+
+Deno.test(`${ID}: window timestamps without seconds parse`, async () => {
+    const resource = await load("synthetic-sandbox-cost-two-periods");
+    assertEquals(
+        await resource.reconcileUsage("vcpu", GONE, {
+            startIso: "2026-12-01T10:00Z",
+            endIso: "2026-12-02T10:00Z",
+        }),
+        { consumes: { credit: "default", amount: await twoPeriodCpu() } },
+    );
 });
 
 Deno.test({

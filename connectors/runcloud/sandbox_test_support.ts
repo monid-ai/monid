@@ -4,6 +4,7 @@ import type { Json, OwnedResource } from "@shared/core";
 import { Engine, type PreparedRequest } from "@monid/connector-engine";
 import {
     fixtureReader,
+    loadEndpoint,
     loadFixture,
     runEndpoint,
     testSealedUnit,
@@ -97,17 +98,40 @@ export function scripted(
 export const LIVE_TAG = { "monid-connector-test": "live" };
 
 /** Create the smallest sandbox for 5 minutes, run `fn` with its owned
- *  row, and destroy it whatever `fn` does. */
+ *  row, and destroy it whatever `fn` does. The create runs its phases here
+ *  under a known run id, so when anything fails before a sandbox is owned,
+ *  the create's own stop destroys what that run id's tag finds. */
 export async function withLiveSandbox(
     fn: (sandboxId: string, owned: OwnedResource[]) => Promise<void>,
 ): Promise<void> {
-    const created = await runEndpoint({
-        unit: await testSealedUnit("runcloud#create-sandbox"),
-        input: { body: { timeoutSeconds: 300, tags: LIVE_TAG } },
-        mode: "live",
-    });
-    assertEquals(created.httpStatus, 201, JSON.stringify(created.output));
-    const owned = created.resources?.provisions ?? [];
+    const unit = await testSealedUnit("runcloud#create-sandbox");
+    const input = { body: { timeoutSeconds: 300, tags: LIVE_TAG } };
+    const create = await loadEndpoint({ unit, input, mode: "live" });
+    const run = { runId: "monid-live-" + crypto.randomUUID() };
+    let owned: OwnedResource[] = [];
+    try {
+        let tick = await create.start(input, run);
+        while (tick.kind === "RUNNING") {
+            const { pollAfterMs, state } = tick;
+            await new Promise((done) => setTimeout(done, pollAfterMs));
+            tick = await create.poll(input, state, run);
+        }
+        assertEquals(tick.httpStatus, 201, JSON.stringify(tick.output));
+        owned = tick.resources?.provisions ?? [];
+    } finally {
+        if (owned.length === 0) {
+            const now = new Date().toISOString();
+            await create.stop(input, {
+                timing: {
+                    startedAt: now,
+                    startRequestMs: 0,
+                    attempts: 0,
+                    pollMsTotal: 0,
+                    deadlineAt: now,
+                },
+            }, run);
+        }
+    }
     const sandboxId = owned[0].externalId;
     try {
         await fn(sandboxId, owned);

@@ -1,4 +1,4 @@
-import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { defineEndpoint, type Json, UsageModelKind } from "@shared/core";
 import { zSandboxPathParams } from "../../schema/common.ts";
 import { zReadFileBody } from "./schema/inputs.ts";
 
@@ -107,6 +107,63 @@ export default defineEndpoint({
                     httpStatus: status,
                     providerHttpStatus: res.status,
                     output: res.body,
+                };
+            }
+            const offset = utils.json.optionalGet(
+                data.input.body ?? {},
+                "$.offset",
+            );
+            if (
+                content === undefined && res.status === 502 &&
+                typeof offset === "number" && offset > 0 &&
+                String(utils.json.optionalGet(res.body, "$.error"))
+                    .includes("invalid size")
+            ) {
+                // run.cloud answers a read past the end with this 502; read
+                // the size, and answer it as the read AT the end answers:
+                // empty content and eof
+                const probe = await utils.request({
+                    body: utils.json.merge(data.input.body ?? {}, {
+                        op: "read",
+                        offset: 0,
+                        length: 1,
+                    }),
+                });
+                const size = utils.json.optionalGet(probe.body, "$.size");
+                if (
+                    probe.status >= 200 && probe.status < 300 &&
+                    typeof size === "number" && offset >= size
+                ) {
+                    return {
+                        kind: "COMPLETED",
+                        httpStatus: 200,
+                        providerHttpStatus: res.status,
+                        output: {
+                            content: "",
+                            eof: true,
+                            next_offset: offset,
+                            size,
+                        } as Json,
+                    };
+                }
+            }
+            // run.cloud omits a zero size (an empty file); at eof the size
+            // is where the read ended
+            const answered = utils.json.optionalGet(res.body, "$.content");
+            if (
+                res.status >= 200 && res.status < 300 &&
+                typeof answered === "string" &&
+                utils.json.optionalGet(res.body, "$.eof") === true &&
+                utils.json.optionalGet(res.body, "$.size") === undefined
+            ) {
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: res.status,
+                    output: utils.json.merge(res.body, {
+                        size:
+                            utils.json.optionalGet(res.body, "$.next_offset") ??
+                                0,
+                    }),
                 };
             }
             return {

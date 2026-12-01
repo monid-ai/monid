@@ -76,6 +76,7 @@ export default defineProvider({
                 "fleet_group",
                 "image_key",
                 "last_error",
+                "monid.run",
             ]),
         fromError: ({ data, utils }) =>
             utils.json.omit(data.output, [
@@ -89,6 +90,7 @@ export default defineProvider({
                 "fleet_group",
                 "image_key",
                 "last_error",
+                "monid.run",
             ]),
     },
 });

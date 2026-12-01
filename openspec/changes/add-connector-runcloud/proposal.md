@@ -71,22 +71,36 @@ one credential.
   the `cpu` and `cpu_burst` meters, `memory-gib` reads `memory`. The record
   holds one lifetime total, and a sandbox can live into a later period
   (run.cloud's timeout counts only running time, and a paused or interrupted
-  sandbox never times out). So the period whose window holds the final
-  record's `endedAt` reads the whole total and every other period reads zero:
-  each nanodollar is charged once, when the sandbox has ended. A reading
+  sandbox never times out). So a final record is charged once: a period the
+  sandbox ended before reads zero, a full-period boundary settle whose period
+  ends at or before `endedAt` reads zero (the next period charges it, and the
+  host still reads that period because it still holds the sandbox), and every
+  other reading charges the whole total. That includes the release tail
+  whatever its cutoff, because run.cloud sets `endedAt` when it confirms the
+  destroy, which can be after the period end (a release near the boundary,
+  an unreachable host, clock skew). A reading
   throws (the host settles later) on any non-2xx other than the
   ended-sandbox 404, on a record still `accruing` for an ended sandbox (it is
   `final` within about 10 minutes), and on an unknown state.
+  A dead host can hold a record `accruing` until run.cloud reaps the sandbox;
+  the reading throws ("settle late") for that long, so the host should alarm
+  on a long-deferred settle (records stay readable for 30 days).
   `lifecycle.verify` follows run.cloud: pending, starting, building_image,
-  running and resuming are active; pausing, paused, stopped, interrupted,
-  archived, destroying, destroyed and failed are inactive (release then
-  destroys it); 404 is inactive; an unknown state throws.
+  running, resuming, pausing and paused are active (releasing a paused
+  sandbox would destroy it); stopped, interrupted, archived, destroying,
+  destroyed and failed are inactive (release then destroys it); 404 is
+  inactive; an unknown state throws. Window timestamps may omit seconds.
   `lifecycle.release` is an idempotent `DELETE` (2xx or 404 is released,
   anything else is settled by a re-read); a `cost` view reads the record
   live.
 - **7 sandbox endpoints, all FREE** (the reservation is the whole cost):
   - `/create-sandbox` PROVISIONS, asynchronously, so a sandbox that exists
-    always ends up owned or destroyed. The start sends `wait: false` under
+    always ends up owned or destroyed. Every create carries the reserved tag
+    `monid.run=<runId>` (callers cannot use `monid.` keys; outputs and the
+    stored record never show it). The start first lists by that tag, so a
+    retry of an uncertain start continues with the sandbox its earlier
+    attempt made, with no second create and no workspace bound. Otherwise
+    the start sends `wait: false` under
     `Idempotency-Key: {runId}:create`, so run.cloud answers at once and the
     API edge's ~125 s request limit never cuts an admitted create. An
     uncertain answer (408, 409 `sandbox_create_in_progress`, any 5xx such as
@@ -98,16 +112,22 @@ one credential.
     until it runs and completes with that read (it carries the tags). A
     sandbox that ends instead of running, including a key replay of a
     sandbox that has already ended, is destroyed and never provisioned. When
-    the run's time is up, stop destroys the pending sandbox, or answers
-    UNRESOLVED if that cannot be confirmed. A repeated provision of a live
+    the run's time is up (30 minutes, which also bounds an image build),
+    stop destroys the pending sandbox, or with no id from the start destroys
+    what the run tag finds (it never POSTs the key again), or answers
+    UNRESOLVED if that cannot be confirmed. A host or ops sweep can destroy
+    any `monid.run`-tagged sandbox that no workspace owns. A repeated provision of a live
     sandbox is an upsert keyed by `(resource, externalId)` on the host.
-    Before any upstream call the start refuses more than 32 tags and holds
-    each workspace to 10 owned sandboxes and 16 reserved vCPUs (the run.cloud
-    account behind the provider serves every workspace). It fixes
+    Before a create the start refuses more than 32 tags and holds each
+    workspace to 10 owned sandboxes and 16 reserved vCPUs (the run.cloud
+    account behind the provider serves every workspace). This is a soft
+    limit: it counts provisioned rows, so creates sent at the same time can
+    pass it together; strict admission needs the host. It fixes
     `idlePauseSeconds: 0` and `onTimeout: "destroy"` on the wire and requires
     a lifetime of 1 to 82800 s, default 600 s. Tag keys that start with
-    `newly.` and env names that start with `SBX_` (both reserved by
-    run.cloud) are refused at the gate.
+    `newly.` (reserved by run.cloud) or `monid.` (reserved here) and env
+    names that start with `SBX_` (reserved by run.cloud) are refused at the
+    gate.
   - `/destroy-sandbox` RELEASES and issues the `DELETE` itself.
   - `/run-sandbox-command` (`POST .../exec`) and `/write-sandbox-file`
     (`POST .../fs`, `op: "write"`) USE the sandbox. A command waits 60 s by
@@ -125,7 +145,10 @@ one credential.
     is refused before the wire. run.cloud answers a file error with a 2xx
     `{error}` body, which the start maps to 404 (no such file), 403
     (permission denied, operation not permitted) or 422 (anything else, such
-    as not a directory), so it settles as a provider error at zero usage.
+    as not a directory), so it settles as a provider error at zero usage. A
+    read past the end (run.cloud's 502 "invalid size") answers like a read
+    at the end: empty content, eof and the real size. An empty file reads
+    with size 0 (run.cloud omits it).
   - The provider projection also strips `image_key` and `last_error`.
 - **Provider notes** are true of every endpoint. The session-only notes
   (platform and session id, normalized coordinates, interaction

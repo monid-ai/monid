@@ -156,6 +156,58 @@ Deno.test(`${ID}: "not a directory" settles as a 422, not a 404`, async () => {
     assertEquals(result.isProviderError, true);
 });
 
+Deno.test(`${ID}: a read past the end answers like a read at the end: empty, eof, the real size`, async () => {
+    const recorded = await fixture("synthetic-sandbox-read-past-end");
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            pathParams: { sandboxId: "sbx_1" },
+            body: { path: "/tmp/f.txt", offset: 100 },
+        },
+        mode: "replay",
+        fixture: recorded,
+        resources: OWNED,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.output, {
+        content: "",
+        eof: true,
+        next_offset: 100,
+        size: 8,
+    });
+    // the same 502 at offset 0 is an error, passed through
+    const { engine } = capture(502, {
+        error: "filesystem read returned an invalid size",
+    });
+    const atZero = await (await engine.load(await testSealedUnit(ID))).run({
+        pathParams: P,
+        body: { path: "/tmp/f.txt" },
+    });
+    assertEquals(atZero.httpStatus, 502);
+    assertEquals(atZero.isProviderError, true);
+});
+
+Deno.test(`${ID}: an empty file reads with size 0`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            pathParams: { sandboxId: "sbx_1" },
+            body: { path: "/tmp/empty" },
+        },
+        mode: "replay",
+        fixture: await fixture("synthetic-sandbox-read-empty-file"),
+        resources: OWNED,
+    });
+    assertEquals(result.output, {
+        eof: true,
+        content: "",
+        next_offset: 0,
+        size: 0,
+    });
+});
+
 Deno.test({
     name: `${ID} live (gated on RUNCLOUD_API_KEY)`,
     ignore: liveSkip("runcloud"),
@@ -181,6 +233,47 @@ Deno.test({
                 resources: owned,
             });
             assertEquals(missing.httpStatus, 404);
+            const read = async (path: string, offset?: number) =>
+                await runEndpoint({
+                    unit: await testSealedUnit(ID),
+                    input: {
+                        pathParams: { sandboxId },
+                        body: offset === undefined
+                            ? { path }
+                            : { path, offset },
+                    },
+                    mode: "live",
+                    resources: owned,
+                });
+            await runEndpoint({
+                unit: await testSealedUnit("runcloud#run-sandbox-command"),
+                input: {
+                    pathParams: { sandboxId },
+                    body: {
+                        cmd: [
+                            "sh",
+                            "-c",
+                            "printf AAAABBBB > /tmp/f; : > /tmp/e",
+                        ],
+                    },
+                },
+                mode: "live",
+                resources: owned,
+            });
+            const past = await read("/tmp/f", 100);
+            assertEquals(past.httpStatus, 200);
+            assertEquals(past.output, {
+                content: "",
+                eof: true,
+                next_offset: 100,
+                size: 8,
+            });
+            const empty = (await read("/tmp/e")).output as Record<
+                string,
+                unknown
+            >;
+            assertEquals(empty.size, 0);
+            assertEquals(empty.content, "");
         });
     },
 });

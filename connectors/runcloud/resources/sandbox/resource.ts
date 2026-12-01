@@ -21,9 +21,16 @@ import { defineResource } from "@shared/core";
  * There is no fixed line, because a sandbox has no rent.
  *
  * The clock is one DAY. A sandbox can live longer than a day, and the
- * record holds one lifetime total, not a total per window, so the period
- * that holds the record's `endedAt` charges the whole final total and every
- * other period reads zero: each nanodollar is charged exactly once.
+ * record holds one lifetime total, not a total per window. So the total is
+ * charged by the first reading of a final record that is not a full-period
+ * settle of a period the sandbox outlived: a period it ended before reads
+ * zero, a boundary settle with `endedAt` at or after the period end reads
+ * zero (the next period charges it), and every other reading (a tick, or
+ * the release tail whatever its cutoff, even when run.cloud set `endedAt`
+ * late) charges the whole total. A dead host can hold a record `accruing`
+ * until run.cloud reaps the sandbox; the reading then throws ("settle
+ * late") for as long as that takes, so the host should alarm on a long
+ * deferred settle (records stay readable for 30 days).
  */
 export default defineResource({
     slug: "sandbox",
@@ -143,7 +150,7 @@ export default defineResource({
                 // by hand (days-from-civil, proleptic Gregorian).
                 const epoch = (iso: string) => {
                     const m = iso.match(
-                        /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2}(?:\.\d+)?)Z$/,
+                        /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}(?:\.\d+)?))?Z$/,
                     );
                     if (m === null) {
                         throw new Error("unparseable timestamp: " + iso);
@@ -159,17 +166,25 @@ export default defineResource({
                         Math.floor(yoe / 100) + doy;
                     const days = era * 146097 + doe - 719468;
                     return days * 86400 + Number(m[4]) * 3600 +
-                        Number(m[5]) * 60 + Number(m[6]);
+                        Number(m[5]) * 60 + Number(m[6] ?? 0);
                 };
                 const ended = $.get(res.body, "$.endedAt");
                 if (typeof ended !== "string") {
                     throw new Error("run.cloud final cost has no endedAt");
                 }
-                // the period that holds the end carries the whole bill; every
-                // other period reads zero (one DAY per period)
+                // Charged once: a sandbox that ended before this period was
+                // charged in an earlier one; the full-period settle of a
+                // period it outlived leaves the charge to the next period,
+                // which the host still reads because it still holds the
+                // sandbox. Every other reading (ticks, the release tail,
+                // whatever its cutoff) charges the whole total.
                 const start = epoch(data.window.startIso);
+                const windowEnd = epoch(data.window.endIso);
                 const end = epoch(ended);
-                if (end < start || end >= start + 86_400) return zero;
+                if (end < start) return zero;
+                if (windowEnd === start + 86_400 && end >= windowEnd) {
+                    return zero;
+                }
                 const lines = $.get(res.body, "$.lines");
                 const nanodollars = (Array.isArray(lines) ? lines : [])
                     .map((line) =>
@@ -246,7 +261,7 @@ export default defineResource({
                 // by hand (days-from-civil, proleptic Gregorian).
                 const epoch = (iso: string) => {
                     const m = iso.match(
-                        /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2}(?:\.\d+)?)Z$/,
+                        /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}(?:\.\d+)?))?Z$/,
                     );
                     if (m === null) {
                         throw new Error("unparseable timestamp: " + iso);
@@ -262,17 +277,25 @@ export default defineResource({
                         Math.floor(yoe / 100) + doy;
                     const days = era * 146097 + doe - 719468;
                     return days * 86400 + Number(m[4]) * 3600 +
-                        Number(m[5]) * 60 + Number(m[6]);
+                        Number(m[5]) * 60 + Number(m[6] ?? 0);
                 };
                 const ended = $.get(res.body, "$.endedAt");
                 if (typeof ended !== "string") {
                     throw new Error("run.cloud final cost has no endedAt");
                 }
-                // the period that holds the end carries the whole bill; every
-                // other period reads zero (one DAY per period)
+                // Charged once: a sandbox that ended before this period was
+                // charged in an earlier one; the full-period settle of a
+                // period it outlived leaves the charge to the next period,
+                // which the host still reads because it still holds the
+                // sandbox. Every other reading (ticks, the release tail,
+                // whatever its cutoff) charges the whole total.
                 const start = epoch(data.window.startIso);
+                const windowEnd = epoch(data.window.endIso);
                 const end = epoch(ended);
-                if (end < start || end >= start + 86_400) return zero;
+                if (end < start) return zero;
+                if (windowEnd === start + 86_400 && end >= windowEnd) {
+                    return zero;
+                }
                 const lines = $.get(res.body, "$.lines");
                 const nanodollars = (Array.isArray(lines) ? lines : [])
                     .map((line) =>
@@ -293,9 +316,9 @@ export default defineResource({
     lifecycle: {
         /**
          * Aliveness before every charge: 404, an ended state, or a state
-         * run.cloud counts as holding no running VM (paused, stopped,
-         * interrupted, archived) is inactive; an inactive sandbox is then
-         * released, which destroys it. Any other non-2xx, or an unknown
+         * run.cloud counts as inactive (stopped, interrupted, archived) is
+         * inactive; an inactive sandbox is then released, which destroys it.
+         * A paused sandbox stays active (it bills nothing while paused). Any other non-2xx, or an unknown
          * state, THROWS (retriable, never conclude from a flaky read).
          */
         verify: async ({ data, utils }) => {
@@ -316,14 +339,14 @@ export default defineResource({
             if (
                 state === "pending" || state === "starting" ||
                 state === "building_image" || state === "running" ||
-                state === "resuming"
+                state === "resuming" || state === "pausing" ||
+                state === "paused"
             ) {
+                // a paused sandbox is kept: releasing it would destroy it
                 return { active: true };
             }
-            // run.cloud's own inactive set, plus the ended and transitional
-            // states that hold no running VM
+            // run.cloud's own inactive set, plus the ended states
             if (
-                state === "pausing" || state === "paused" ||
                 state === "stopped" || state === "interrupted" ||
                 state === "archived" || state === "destroying" ||
                 state === "destroyed" || state === "failed"

@@ -1,6 +1,6 @@
 {
     "name": "synthetic-sandbox-cost-two-periods",
-    "description": "Synthetic: the final cost record of a sandbox that lived from 2026-11-30T10:00 into the next day (ended 2026-12-01T13:30). Read once per period window: the first, the second and the third day.",
+    "description": "Synthetic: the final cost record of a sandbox provisioned 2026-11-30T10:00 whose endedAt is 2026-12-01T13:30, the next day. Each call answers one reading.",
     "calls": [
         {
             "req": {

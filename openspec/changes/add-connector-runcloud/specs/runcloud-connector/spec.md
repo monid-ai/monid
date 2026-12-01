@@ -100,13 +100,19 @@ creation and two ESTIMATED lines priced per SECOND for one unit, `vcpu` at
 0.00000246 and `memory-gib` at 0.00000083175 `default` credits (US dollars).
 Each reconciler SHALL read `GET /run-cloud/sandboxes/{id}/cost`: `vcpu` is the
 `cpu` plus `cpu_burst` meters' nanodollars, `memory-gib` the `memory` meter's,
-divided by 1e9. A final record SHALL be charged only in the period whose
-window start is at or before its `endedAt` and less than one day before it.
+divided by 1e9. A final record SHALL read zero when its `endedAt` is before
+the window start, zero for a full-period boundary settle whose period end is
+at or before `endedAt`, and the whole total otherwise.
 
 #### Scenario: A sandbox that lives into a second period
 - **GIVEN** a final record that ended 27.5 hours after the provision
-- **WHEN** the first, second and third periods are read
+- **WHEN** the first, second and third period boundary settles are read
 - **THEN** the readings are zero, the whole total, and zero
+
+#### Scenario: A release tail with a late endedAt
+- **GIVEN** a release in the first period, and an `endedAt` the next day
+- **WHEN** the tail window of the first period is read
+- **THEN** the reading is the whole total
 
 #### Scenario: A running sandbox
 - **WHEN** the record is `accruing` and the sandbox has not ended
@@ -119,11 +125,11 @@ window start is at or before its `endedAt` and less than one day before it.
 - **THEN** the reconciler throws, so the host settles later
 
 #### Scenario: Verify follows run.cloud's states
-- **WHEN** the sandbox is pending, starting, building_image, running or
-  resuming
+- **WHEN** the sandbox is pending, starting, building_image, running,
+  resuming, pausing or paused
 - **THEN** verify answers active
-- **WHEN** it is pausing, paused, stopped, interrupted, archived, destroying,
-  destroyed, failed or 404
+- **WHEN** it is stopped, interrupted, archived, destroying, destroyed,
+  failed or 404
 - **THEN** verify answers inactive
 - **WHEN** its state is unknown or the read answers another non-2xx
 - **THEN** verify throws
@@ -131,8 +137,14 @@ window start is at or before its `endedAt` and less than one day before it.
 ### Requirement: Creating a sandbox
 `/create-sandbox` SHALL send `wait: false`, `{runId}:create` as the
 `Idempotency-Key`, `idlePauseSeconds: 0` and `onTimeout: "destroy"`, and SHALL
-require `timeoutSeconds` from 1 to 82800, default 600. It SHALL provision only
-a sandbox it read as `running`.
+require `timeoutSeconds` from 1 to 82800, default 600. It SHALL add the tag
+`monid.run=<runId>` and refuse caller tag keys that start with `monid.`, and
+SHALL first list by that tag and continue with a sandbox it finds. It SHALL
+provision only a sandbox it read as `running`.
+
+#### Scenario: A retry after an uncertain start
+- **WHEN** the list by the run tag finds a sandbox
+- **THEN** the start continues with it: no workspace bound, no second create
 
 #### Scenario: An uncertain answer
 - **WHEN** the create answers 408, 409 `sandbox_create_in_progress`, any 5xx,
@@ -146,8 +158,9 @@ a sandbox it read as `running`.
 
 #### Scenario: The run's time is up
 - **WHEN** stop runs while the sandbox is still starting
-- **THEN** it destroys the sandbox and settles 504, or answers UNRESOLVED if the
-  destroy is not confirmed
+- **THEN** it destroys the sandbox (the one it knows, or what the run tag
+  finds) and settles 504, or answers UNRESOLVED if the destroy is not
+  confirmed; it never sends the create again
 
 #### Scenario: Workspace bound and tags
 - **WHEN** the workspace owns 10 sandboxes, or 16 reserved vCPUs would be
@@ -184,3 +197,9 @@ bytes before the wire. Both SHALL map a 2xx body with a string `error` to 404
 #### Scenario: A read at an offset
 - **WHEN** 3 bytes are read at offset 2 of AAAABBBB
 - **THEN** the content is AAB
+
+#### Scenario: A read past the end, and an empty file
+- **WHEN** a read at offset 100 of an 8-byte file answers 502 "invalid size"
+- **THEN** the output is empty content, eof, next_offset 100 and size 8
+- **WHEN** an empty file is read
+- **THEN** the output has size 0

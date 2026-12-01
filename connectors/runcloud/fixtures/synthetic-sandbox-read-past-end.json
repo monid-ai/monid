@@ -1,0 +1,44 @@
+{
+    "name": "synthetic-sandbox-read-past-end",
+    "description": "Synthetic, answers from the 2026-12-01 live retest: a read at offset 100 of an 8-byte file answers 502 \"filesystem read returned an invalid size\"; the size probe (one byte at offset 0) shows the file is 8 bytes.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1/fs",
+                "body": {
+                    "path": "/tmp/f.txt",
+                    "offset": 100,
+                    "length": 524288,
+                    "op": "read"
+                }
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "error": "filesystem read returned an invalid size"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1/fs",
+                "body": {
+                    "path": "/tmp/f.txt",
+                    "offset": 0,
+                    "length": 1,
+                    "op": "read"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "content": "QQ==",
+                    "next_offset": 1,
+                    "size": 8
+                }
+            }
+        }
+    ]
+}
