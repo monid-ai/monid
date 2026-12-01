@@ -2,6 +2,7 @@ import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json } from "@shared/core";
 import {
+    assertInputAccepted,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -36,22 +37,53 @@ Deno.test(`${ID} happy (synthetic): 9 credits claimed, billing fields stripped`,
     assertEquals(output.has_more, body.has_more);
 });
 
-Deno.test(`${ID}: the query is strict`, async () => {
+Deno.test(`${ID} provider error (isProviderError true, empty usage)`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(
+        `${fixturesDir}../../../fixtures/synthetic-provider-error.json`,
+    );
+    // the shared chain binds only the path; this endpoint's wire URL (with
+    // INPUT's query string) is the one its happy chain records
+    const happy = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    fixture.calls[0].req.url = happy.calls[0].req.url;
+    const result = await runEndpoint({
+        unit,
+        input: INPUT,
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 402);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test(`${ID}: the gate rejects an empty query and unknown keys, and passes the near twin`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
-    await assertRejects(
-        () =>
-            runEndpoint({
-                unit,
-                input: {
-                    queryParams: { ...INPUT.queryParams, not_a_param: "x" },
-                },
-                mode: "replay",
-                fixture,
-            }),
-        Error,
-        "INVALID_INPUT",
-    );
+    for (
+        const queryParams of [
+            { "query": "" },
+            { ...INPUT.queryParams, not_a_param: "x" },
+        ] as Record<string, Json>[]
+    ) {
+        await assertRejects(
+            () =>
+                runEndpoint({
+                    unit,
+                    input: { queryParams },
+                    mode: "replay",
+                    fixture,
+                }),
+            Error,
+            "INVALID_INPUT",
+        );
+    }
+    await assertInputAccepted({
+        unit,
+        input: { queryParams: { "query": "p" } },
+        mode: "replay",
+        fixture,
+    });
 });
 
 Deno.test({

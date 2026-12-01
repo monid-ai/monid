@@ -14,7 +14,9 @@
       PER_UNIT at the per-endpoint card (5-9 credits)
 - [x] 1.4 Synthetic fixtures (one happy chain per endpoint, one shared
       error chain), all well under the 32 KiB warning
-- [x] 1.5 Replay + strict-schema + gated-live tests per endpoint; provider
+- [x] 1.5 Per endpoint: happy replay, provider-error replay, schema gate
+      (a near-valid bad input and unknown keys rejected, the near twin
+      accepted) and gated live test; provider
       test for the rate table, the estimate, empty results settling 0,
       the missing-meter fallback, mismatch,
       every documented error status, and fn interning
