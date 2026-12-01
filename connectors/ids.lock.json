@@ -561,17 +561,24 @@
         "ploid#v1/linkedin/search",
         "ploid#v1/search",
         "ploid#v1/socials",
+        "runcloud#create-sandbox",
+        "runcloud#destroy-sandbox",
         "runcloud#device-logs",
+        "runcloud#get-sandbox",
         "runcloud#get-session",
+        "runcloud#list-sandboxes",
         "runcloud#open-url",
         "runcloud#press-button",
         "runcloud#press-key",
+        "runcloud#read-sandbox-file",
         "runcloud#read-screen",
+        "runcloud#run-sandbox-command",
         "runcloud#start-session",
         "runcloud#stop-session",
         "runcloud#swipe",
         "runcloud#tap",
         "runcloud#type-text",
+        "runcloud#write-sandbox-file",
         "saperly#call-recordings",
         "saperly#call-transcripts",
         "saperly#get-calls",
@@ -702,6 +709,7 @@
         "tinyfish#search"
     ],
     "resources": [
+        "runcloud/sandbox",
         "runcloud/simulator-session",
         "saperly/phone-number"
     ]

@@ -1,0 +1,45 @@
+{
+    "name": "sandbox-create",
+    "description": "Live recording, 2026-11-30: POST /run-cloud/sandboxes answered 201 with a running 0.125 vCPU / 128 MiB sandbox. The request body shows the fixed idlePauseSeconds 0 and onTimeout destroy.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes",
+                "body": {
+                    "timeoutSeconds": 300,
+                    "name": "monid-record",
+                    "tags": {
+                        "monid-connector-test": "2026-11-30"
+                    },
+                    "idlePauseSeconds": 0,
+                    "onTimeout": "destroy"
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "id": "sbx_2c0d14b0f75a75ca0608",
+                    "org_id": "org-1",
+                    "name": "monid-record",
+                    "image": "runcloud/agent-base",
+                    "size_class": "custom",
+                    "milli_cpu": 125,
+                    "mem_mb": 128,
+                    "mem_limit_mb": 140,
+                    "disk_mb": 40960,
+                    "state": "running",
+                    "host_id": "host-1",
+                    "idle_pause_seconds": 0,
+                    "timeout_seconds": 300,
+                    "created_at": "2026-11-30T18:06:51.957483011Z",
+                    "last_active_at": "2026-11-30T18:06:51.957483011Z",
+                    "state_changed_at": "2026-11-30T18:06:54.790048542Z",
+                    "placement_class": "placement-1",
+                    "fleet_group": "group-1",
+                    "on_timeout": "destroy"
+                }
+            }
+        }
+    ]
+}

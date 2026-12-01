@@ -220,6 +220,15 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Hosted multi-step research agents that plan, search, and synthesize.",
     },
     {
+        // A RESOURCE-backed leaf like agentic-phone: the thing is a computer
+        // the workspace owns and pays for while it runs, not data.
+        id: "code-execution",
+        displayName: "Code Execution",
+        description:
+            "Isolated cloud sandboxes where an agent runs commands and code " +
+            "and moves files.",
+    },
+    {
         // The GENERATIVE leaves: every other id above names data that
         // already exists somewhere and is retrieved. These name an artifact
         // the call creates.

@@ -1,0 +1,22 @@
+{
+    "name": "sandbox-read-file-directory",
+    "description": "Live recording: fs read of a directory. run.cloud answers 200 with an {error} body.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_2c0d14b0f75a75ca0608/fs",
+                "body": {
+                    "path": "/tmp/monid",
+                    "op": "read"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "error": "read /tmp/monid: is a directory"
+                }
+            }
+        }
+    ]
+}

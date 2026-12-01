@@ -4,9 +4,11 @@
 
 ### Requirement: run.cloud provider definition
 The provider SHALL declare name `runcloud`, `request.baseUrl`
-`https://api.run.cloud`, auth `presets.auth.bearer()`, category
-`mobile-simulators`, and one projection fn on both `output.fromResponse` and
-`output.fromError` that deep-omits `orgId`, `leaseId`, `device` and `hostId`.
+`https://api.run.cloud`, auth `presets.auth.bearer()`, categories
+`mobile-simulators` and `code-execution`, and one projection fn on both
+`output.fromResponse` and `output.fromError` that deep-omits `orgId`,
+`leaseId`, `device`, `hostId`, `org_id`, `host_id`, `placement_class` and
+`fleet_group`.
 It SHALL NOT declare a lifecycle or a credit pool, because no endpoint bills.
 
 #### Scenario: Pooled internals never reach a workspace
@@ -91,3 +93,60 @@ set when elements were dropped.
 #### Scenario: More than 400 elements
 - **WHEN** a screen has 450 labelled rows
 - **THEN** the output has 400 nodes and `truncated: true`
+
+### Requirement: The sandbox is an owned, reservation-metered resource
+The resource `runcloud/sandbox` SHALL declare a DAY period anchored at
+creation and two ESTIMATED lines, `cpu` at 0.00000246 and `memory` at
+0.00000083175 `default` credits (US dollars) per SECOND. Each reconciler SHALL
+read `GET /run-cloud/sandboxes/{id}/cost`: `cpu` is the `cpu` plus `cpu_burst`
+meters' nanodollars, `memory` the `memory` meter's, divided by 1e9.
+
+#### Scenario: A final record
+- **WHEN** the record is `final`
+- **THEN** each line reads its own meters' amount
+
+#### Scenario: Not final for an ended sandbox
+- **WHEN** the record is `accruing` and the sandbox is destroying, destroyed,
+  failed, deleted or 404
+- **THEN** the reconciler throws, so the host settles later
+
+#### Scenario: A later period
+- **WHEN** the window starts at or after the record's `endedAt`
+- **THEN** the reading is zero
+
+#### Scenario: Verify and release
+- **WHEN** the sandbox reads 404 or an ended state
+- **THEN** verify answers inactive; release answers released for a 2xx or 404
+  `DELETE`, and otherwise re-reads and throws unless the sandbox has ended
+
+### Requirement: Creating a sandbox
+`/create-sandbox` SHALL send `{runId}:create` as the `Idempotency-Key`, SHALL
+send `idlePauseSeconds: 0` and `onTimeout: "destroy"`, and SHALL require
+`timeoutSeconds` from 1 to 82800, default 600. A 2xx without an id SHALL fail
+the run with `PROVISION_CONSTRUCT`.
+
+#### Scenario: The default create
+- **GIVEN** the body `{}` and run id `run-42`
+- **WHEN** the start executes
+- **THEN** the wire body is
+  `{timeoutSeconds: 600, idlePauseSeconds: 0, onTimeout: "destroy"}` and the
+  `Idempotency-Key` is `run-42:create`
+
+### Requirement: Sandbox endpoints are ownership-gated
+`/run-sandbox-command` and `/write-sandbox-file` SHALL use, `/get-sandbox` and
+`/read-sandbox-file` SHALL read, and `/destroy-sandbox` SHALL release the
+sandbox named by the `sandboxId` path parameter. `/list-sandboxes` SHALL
+answer from the ownership window with no upstream call.
+
+#### Scenario: A foreign sandbox never reaches run.cloud
+- **WHEN** a workspace sends a sandboxId it does not own
+- **THEN** the run answers 404 with zero usage and no upstream call
+
+### Requirement: Sandbox file errors are errors
+`/read-sandbox-file` and `/write-sandbox-file` SHALL map a 2xx body with a
+string `error` to 404 (no such file, not a directory), 403 (permission denied)
+or 422 (anything else), with `providerHttpStatus` the vendor's status.
+
+#### Scenario: A missing file
+- **WHEN** run.cloud answers 200 `{error: "open ...: no such file or directory"}`
+- **THEN** the run answers 404, `isProviderError` true, zero usage

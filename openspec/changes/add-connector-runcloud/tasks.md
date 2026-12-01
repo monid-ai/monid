@@ -39,8 +39,31 @@
       omit `hostId` and `queued`, which the projection already drops). The
       recorded start is committed as `fixtures/start-session-ios.json`.
 
-## 5. Verification
+## 5. Sandboxes
 
-- [x] 5.1 `deno fmt --check`, `deno task lint`, `deno task check`
-- [x] 5.2 `deno task test`
-- [x] 5.3 `deno task compiler:compile`
+- [x] 5.1 Map the sandbox routes from https://docs.run.cloud/sandboxes and
+      the SDK (`cloud.sandboxes`); pin the rates from
+      https://run.cloud/pricing (2026-11-30)
+- [x] 5.2 `resources/sandbox`: data, DAY clock, the `cpu` and `memory`
+      estimated lines and their cost-record reconcilers, verify, release, the
+      `cost` view
+- [x] 5.3 Seven endpoints: `create-sandbox` (provisions), `destroy-sandbox`
+      (releases), `run-sandbox-command` and `write-sandbox-file` (uses),
+      `get-sandbox`, `read-sandbox-file`, `list-sandboxes` (reads)
+- [x] 5.4 Category leaf `code-execution`
+- [x] 5.5 Fixtures recorded live on 2026-11-30 (pooled and placement values
+      replaced), plus five `synthetic-sandbox-*` chains
+- [x] 5.6 One `endpoint.test.ts` per sandbox endpoint (happy, provider error,
+      schema gate with a passing near-twin, live; `list-sandboxes` makes no
+      upstream call and has no live test) and `resources/sandbox/resource.test.ts`
+      with a live create-verify-destroy-final-cost run
+- [ ] 5.7 Hosted side: a broker rate card row for the sandbox lines (US
+      dollars)
+- [ ] 5.8 Commands longer than 90 s: a streaming-exec endpoint pair is a
+      later change
+
+## 6. Verification
+
+- [x] 6.1 `deno fmt --check`, `deno task lint`, `deno task check`
+- [x] 6.2 `deno task test`
+- [x] 6.3 `deno task compiler:compile`

@@ -1,0 +1,44 @@
+{
+    "name": "synthetic-sandbox-release-refused",
+    "description": "Synthetic: DELETE answers 409 (the sandbox has a box hostname) and a re-read shows it still running, so release throws for a retry. Then a 502 verify read throws too.",
+    "calls": [
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1"
+            },
+            "res": {
+                "status": 409,
+                "body": {
+                    "error": "sandbox has a box hostname; delete the box instead",
+                    "boxId": "box_1"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "sbx_1",
+                    "state": "running"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1"
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "error": "bad gateway"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,84 @@
+import { assertEquals } from "@std/assert";
+import { fromFileUrl } from "@std/path";
+import type { Json, OwnedResource } from "@shared/core";
+import { Engine, type PreparedRequest } from "@monid/connector-engine";
+import {
+    fixtureReader,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
+
+/**
+ * What the runcloud sandbox tests share: the fixture loader, the owned
+ * row the recorded chains belong to, a capturing transport for wire
+ * assertions (replay matches method + url only), and the live sandbox
+ * wrapper that always destroys what it creates.
+ */
+
+const FIXTURES = fromFileUrl(new URL("./fixtures/", import.meta.url));
+export const fixture = (name: string) => loadFixture(`${FIXTURES}${name}.json`);
+
+/** The sandbox every recorded chain (2026-11-30) talks to. */
+export const RECORDED_ID = "sbx_2c0d14b0f75a75ca0608";
+export const OWNED: OwnedResource[] = [{
+    resource: "runcloud/sandbox",
+    externalId: RECORDED_ID,
+    data: { image: "runcloud/agent-base", milliCpu: 125, memMb: 128 },
+}, {
+    resource: "runcloud/sandbox",
+    externalId: "sbx_1",
+    data: {},
+}];
+
+/** Pooled-account and placement fields no workspace may see. */
+export const HIDDEN = ["org_id", "host_id", "placement_class", "fleet_group"];
+
+/** An engine whose transport records each request and answers `body`. */
+export function capture(status: number, body: Json) {
+    const sent: PreparedRequest[] = [];
+    const engine = new Engine({
+        transport: {
+            execute: (req) => {
+                sent.push(req);
+                return Promise.resolve({
+                    status,
+                    body: JSON.stringify(body),
+                    headers: {},
+                });
+            },
+        },
+        resources: fixtureReader(OWNED),
+    });
+    return { engine, sent };
+}
+
+/** The live tag: every sandbox a live test creates carries it, so a
+ *  list by tag proves none is left. */
+export const LIVE_TAG = { "monid-connector-test": "live" };
+
+/** Create the smallest sandbox for 5 minutes, run `fn` with its owned
+ *  row, and destroy it whatever `fn` does. */
+export async function withLiveSandbox(
+    fn: (sandboxId: string, owned: OwnedResource[]) => Promise<void>,
+): Promise<void> {
+    const created = await runEndpoint({
+        unit: await testSealedUnit("runcloud#create-sandbox"),
+        input: { body: { timeoutSeconds: 300, tags: LIVE_TAG } },
+        mode: "live",
+    });
+    assertEquals(created.httpStatus, 201, JSON.stringify(created.output));
+    const owned = created.resources?.provisions ?? [];
+    const sandboxId = owned[0].externalId;
+    try {
+        await fn(sandboxId, owned);
+    } finally {
+        const destroyed = await runEndpoint({
+            unit: await testSealedUnit("runcloud#destroy-sandbox"),
+            input: { pathParams: { sandboxId } },
+            mode: "live",
+            resources: owned,
+        });
+        assertEquals(destroyed.isProviderError, false);
+    }
+}

@@ -4,7 +4,8 @@ import { z } from "zod";
  * Shared zod pieces for runcloud endpoint inputs. Every session route is
  * `/run-cloud/{platform}/{sessionId}/...` (run-cloud/sdk `SimulatorClient`),
  * so the platform and the session id are path parameters on every
- * session-scoped endpoint.
+ * session-scoped endpoint. Every sandbox route is
+ * `/run-cloud/sandboxes/{sandboxId}/...`.
  */
 
 export const zPlatform = z.enum(["ios", "android"]).describe(
@@ -36,3 +37,10 @@ export const zPoint = z.object({
 export const zPressDurationMs = z.number().int().min(20).max(30_000).describe(
     "How long to hold it, in milliseconds (20-30000, vendor default 50).",
 );
+
+/** Path params of every sandbox-scoped route. */
+export const zSandboxPathParams = z.object({
+    sandboxId: z.string().min(1).max(200).describe(
+        "The sandbox `id` returned by /create-sandbox (a sandbox YOU OWN).",
+    ),
+}).strict();

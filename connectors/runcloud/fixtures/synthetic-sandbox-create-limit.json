@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-sandbox-create-limit",
+    "description": "Synthetic, shape from the run.cloud errors table: 429 when the organization is at a concurrent resource limit.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes",
+                "body": {
+                    "timeoutSeconds": 600,
+                    "idlePauseSeconds": 0,
+                    "onTimeout": "destroy"
+                }
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "error": "sandbox limit reached for this organization"
+                }
+            }
+        }
+    ]
+}

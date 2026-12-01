@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-sandbox-create-no-id",
+    "description": "Synthetic: a 201 create body without an id. The seed must throw (PROVISION_CONSTRUCT), never report nothing provisioned.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes",
+                "body": {
+                    "timeoutSeconds": 600,
+                    "idlePauseSeconds": 0,
+                    "onTimeout": "destroy"
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "state": "running"
+                }
+            }
+        }
+    ]
+}

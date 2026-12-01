@@ -70,17 +70,33 @@ function capture(status: number, body: Json) {
     return { engine, sent };
 }
 
-Deno.test("runcloud: eleven endpoints, all free, bearer auth, one projection fn on both output slots", async () => {
+/** The sandbox half of the provider (its own suites live beside each
+ *  endpoint and in resources/sandbox). */
+const SANDBOX_IDS = [
+    "runcloud#create-sandbox",
+    "runcloud#destroy-sandbox",
+    "runcloud#get-sandbox",
+    "runcloud#list-sandboxes",
+    "runcloud#read-sandbox-file",
+    "runcloud#run-sandbox-command",
+    "runcloud#write-sandbox-file",
+];
+
+Deno.test("runcloud: eighteen endpoints, all free, bearer auth, one projection fn on both output slots", async () => {
     const bundle = await testBundle();
     const ids = Object.keys(bundle.endpoints).filter((id) =>
         id.startsWith("runcloud#")
     ).sort();
-    assertEquals(ids, IDS);
+    assertEquals(ids, [...IDS, ...SANDBOX_IDS].sort());
     const first = bundle.endpoints[IDS[0]];
-    for (const id of IDS) {
+    for (const id of [...IDS, ...SANDBOX_IDS]) {
         const doc = bundle.endpoints[id];
         assertEquals(doc.usage.model.kind, "FREE", id);
-        assertEquals(doc.meta.categories, ["mobile-simulators"], id);
+        assertEquals(
+            doc.meta.categories,
+            IDS.includes(id) ? ["mobile-simulators"] : ["code-execution"],
+            id,
+        );
         assert(doc.request.url.startsWith("https://api.run.cloud/run-cloud/"));
         assertEquals(doc.auth.inject.$fn.key, first.auth.inject.$fn.key, id);
         assertEquals(
@@ -104,8 +120,15 @@ Deno.test("runcloud: eleven endpoints, all free, bearer auth, one projection fn 
         "runcloud#swipe": "uses",
         "runcloud#tap": "uses",
         "runcloud#type-text": "uses",
+        "runcloud#create-sandbox": "provisions",
+        "runcloud#destroy-sandbox": "releases",
+        "runcloud#get-sandbox": "reads",
+        "runcloud#list-sandboxes": "reads",
+        "runcloud#read-sandbox-file": "reads",
+        "runcloud#run-sandbox-command": "uses",
+        "runcloud#write-sandbox-file": "uses",
     };
-    for (const id of IDS) {
+    for (const id of [...IDS, ...SANDBOX_IDS]) {
         const bindings = bundle.endpoints[id].resources ?? {};
         assertEquals(Object.keys(bindings), [purposes[id]], id);
     }
@@ -115,12 +138,20 @@ Deno.test("runcloud: eleven endpoints, all free, bearer auth, one projection fn 
         start.output.fromResponse?.$fn.key,
         start.output.fromError?.$fn.key,
     );
-    // the provider's money line is the resource's, never an endpoint's
+    // the sandbox file error mapping is authored twice and interns to ONE
+    // entry
+    assertEquals(
+        bundle.endpoints["runcloud#read-sandbox-file"].lifecycle?.start?.$fn
+            .key,
+        bundle.endpoints["runcloud#write-sandbox-file"].lifecycle?.start?.$fn
+            .key,
+    );
+    // the provider's money lines are the resources', never an endpoint's
     assertEquals(
         Object.keys(bundle.resources ?? {}).filter((id) =>
             id.startsWith("runcloud/")
-        ),
-        ["runcloud/simulator-session"],
+        ).sort(),
+        ["runcloud/sandbox", "runcloud/simulator-session"],
     );
 });
 
