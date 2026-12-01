@@ -16,27 +16,34 @@ const input = {
     },
 };
 
-Deno.test("GEO Probe acknowledges the run, then one poll returns and meters the answer", async () => {
+Deno.test("GEO Probe reuses the start key while the gateway completes an in-flight search", async () => {
     const unit = await testSealedUnit(endpointId);
     const fixture = await loadFixture(
         `${fixtureDirectory}synthetic-answer.json`,
     );
-    let requests = 0;
+    const requestKeys: (string | null)[] = [];
     const engine = new Engine({
         transport: directTransport({
             params: () => Promise.resolve({ apiKey: "test-credential" }),
             fetch: (url, init) => {
-                requests++;
+                const headers = new Headers(init?.headers);
+                requestKeys.push(headers.get("idempotency-key"));
                 assertEquals(
                     String(url),
                     "https://humanshot.dev/v1/marketplace/chat",
                 );
                 assertEquals(init?.method, "POST");
                 assertEquals(
-                    new Headers(init?.headers).get("x-api-key"),
+                    headers.get("x-api-key"),
                     "test-credential",
                 );
                 assertEquals(init?.body, JSON.stringify(input.body));
+                if (requestKeys.length === 1) {
+                    return Promise.resolve(Response.json(
+                        { code: "search_in_progress", error: "Still running" },
+                        { status: 409, headers: { "Retry-After": "2" } },
+                    ));
+                }
                 return Promise.resolve(
                     Response.json(fixture.calls[0].res.body),
                 );
@@ -45,12 +52,19 @@ Deno.test("GEO Probe acknowledges the run, then one poll returns and meters the 
     });
     const endpoint = await engine.load(unit);
 
-    const started = await endpoint.start(input);
+    const started = await endpoint.start(input, { runId: "geo-probe-test" });
     assert(started.kind === RunKind.RUNNING);
-    assertEquals(requests, 0);
-    const completed = await endpoint.poll(input, started.state);
+    assertEquals(requestKeys, []);
+    const pending = await endpoint.poll(input, started.state);
+    assert(pending.kind === RunKind.RUNNING);
+    assertEquals(pending.pollAfterMs, 2_000);
+    assertEquals(requestKeys, ["geo-probe-test:regional-search"]);
+    const completed = await endpoint.poll(input, pending.state);
     assert(completed.kind === RunKind.COMPLETED);
-    assertEquals(requests, 1);
+    assertEquals(requestKeys, [
+        "geo-probe-test:regional-search",
+        "geo-probe-test:regional-search",
+    ]);
     assertEquals(completed.httpStatus, 200);
     assertEquals(completed.output, fixture.calls[0].res.body);
     assertEquals(completed.usage, {
@@ -69,6 +83,35 @@ Deno.test("GEO Probe forwards unauthorized status without metering a request", a
     assertEquals(result.httpStatus, 401);
     assertEquals(result.isProviderError, true);
     assertEquals(result.output, fixture.calls[0].res.body);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("GEO Probe completes an idempotency conflict without retrying or metering it", async () => {
+    const unit = await testSealedUnit(endpointId);
+    const fixture = await loadFixture(
+        `${fixtureDirectory}synthetic-unauthorized.json`,
+    );
+    const [call] = fixture.calls;
+    const conflict = {
+        code: "idempotency_conflict",
+        error: "Key already used",
+    };
+    const result = await runEndpoint({
+        unit,
+        input,
+        mode: "replay",
+        fixture: {
+            ...fixture,
+            calls: [{
+                ...call,
+                res: { ...call.res, status: 409, body: conflict },
+            }],
+        },
+    });
+
+    assertEquals(result.httpStatus, 409);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.output, conflict);
     assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 

@@ -10,7 +10,14 @@ The `geo-probe#regional-search` operation SHALL send a nonblank `prompt` and a `
 
 - **WHEN** a caller starts a search for `JP` with a nonblank prompt
 - **THEN** the connector immediately acknowledges the run
-- **AND** the first poll sends the POST and returns its response
+- **AND** the first poll sends the POST with an `Idempotency-Key` specific to the run
+- **AND** a terminal upstream response completes the run
+
+#### Scenario: Retry an in-progress search
+
+- **WHEN** a poll returns HTTP 409 with `search_in_progress`
+- **THEN** the connector polls again with the same `Idempotency-Key`
+- **AND** the run is metered only when an upstream success completes it
 
 ### Requirement: Count completed requests
 

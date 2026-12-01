@@ -1,4 +1,5 @@
 import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { z } from "zod";
 import { zRegionalSearchBody } from "./schema/inputs.ts";
 
 export default defineEndpoint({
@@ -19,9 +20,26 @@ export default defineEndpoint({
     // The upstream can spend up to 280 seconds on a single search.
     timeouts: { requestMs: 300_000, runMs: 310_000, pollMs: 1_000 },
     lifecycle: {
-        start: async () => ({ kind: "RUNNING" }),
-        poll: async ({ utils }) => {
-            const response = await utils.request();
+        state: z.strictObject({ idempotencyKey: z.string().min(1) }),
+        start: async ({ data }) => ({
+            kind: "RUNNING",
+            state: {
+                data: { idempotencyKey: data.run.runId + ":regional-search" },
+            },
+        }),
+        poll: async ({ data, utils }) => {
+            const key = data.lifecycle.state.data?.idempotencyKey ??
+                data.run.runId + ":regional-search";
+            const response = await utils.request({
+                headers: { "Idempotency-Key": key },
+            });
+            if (
+                response.status === 409 &&
+                utils.json.optionalGet(response.body, "$.code") ===
+                    "search_in_progress"
+            ) {
+                return { kind: "RUNNING", pollAfterMs: 2_000 };
+            }
             return {
                 kind: "COMPLETED",
                 httpStatus: response.status,
