@@ -53,6 +53,45 @@ export function capture(status: number, body: Json) {
     return { engine, sent };
 }
 
+/** One answer of a scripted transport: a response, or a call lost in
+ *  transit (`"lost"`). */
+export type Answer = { status: number; body: Json } | "lost";
+
+/** An engine whose transport records each request and answers `answers`
+ *  in order (more calls than answers fail the test). Sleeps are instant. */
+export function scripted(
+    answers: Answer[],
+    owned: OwnedResource[] = OWNED,
+) {
+    const sent: PreparedRequest[] = [];
+    const engine = new Engine({
+        transport: {
+            execute: (req) => {
+                sent.push(req);
+                const next = answers.shift();
+                if (next === undefined) {
+                    return Promise.reject(
+                        new Error(`unexpected call ${req.method} ${req.url}`),
+                    );
+                }
+                if (next === "lost") {
+                    return Promise.reject(new TypeError("connection lost"));
+                }
+                return Promise.resolve({
+                    status: next.status,
+                    body: typeof next.body === "string"
+                        ? next.body
+                        : JSON.stringify(next.body),
+                    headers: {},
+                });
+            },
+        },
+        sleep: () => Promise.resolve(),
+        resources: fixtureReader(owned),
+    });
+    return { engine, sent };
+}
+
 /** The live tag: every sandbox a live test creates carries it, so a
  *  list by tag proves none is left. */
 export const LIVE_TAG = { "monid-connector-test": "live" };

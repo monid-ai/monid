@@ -88,6 +88,9 @@ Deno.test(`${ID}: the gate refuses non-base64 content, a caller-set op and a bad
             body: { path: "/tmp/a", content: "YWJj", mode: 4096 },
         },
         { pathParams: P, body: { path: "", content: "YWJj" } },
+        { pathParams: P, body: { path: "tmp/a", content: "YWJj" } },
+        { pathParams: P, body: { path: "/tmp/a", content: "abc" } },
+        { pathParams: P, body: { path: "/tmp/a", content: "YW=j" } },
     ];
     for (const input of inputs) {
         await assertRejects(
@@ -106,6 +109,120 @@ Deno.test(`${ID}: the gate refuses non-base64 content, a caller-set op and a bad
         mode: "replay",
         resources: OWNED,
     });
+});
+
+Deno.test(`${ID}: a chunk at an offset keeps the bytes before it (truncate false on the wire)`, async () => {
+    const recorded = await fixture("sandbox-write-file-offset");
+    // the live chain: AAAA, then BBBB at offset 4 made the file AAAABBBB
+    assertEquals(recorded.calls[0].req.body, {
+        path: "/tmp/monid/f.txt",
+        content: "QkJCQg==",
+        offset: 4,
+        op: "write",
+        truncate: false,
+    });
+    const { engine, sent } = capture(200, { next_offset: 8 });
+    const loaded = await engine.load(await testSealedUnit(ID));
+    const input = (body: Record<string, unknown>) => ({
+        pathParams: P,
+        body: { path: "/tmp/a", content: "QkJCQg==", ...body },
+    });
+    await loaded.run(input({ offset: 4 }));
+    await loaded.run(input({}));
+    await loaded.run(input({ offset: 4, truncate: true }));
+    assertEquals(
+        sent.map((req) => (req.body as Record<string, unknown>).truncate),
+        [
+            false,
+            undefined,
+            true,
+        ],
+    );
+});
+
+Deno.test(`${ID}: "operation not permitted" settles as a 403, zero usage`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            pathParams: { sandboxId: "sbx_1" },
+            body: { path: "/sys/x", content: "YWJj" },
+        },
+        mode: "replay",
+        fixture: await fixture("synthetic-sandbox-write-not-permitted"),
+        resources: OWNED,
+    });
+    assertEquals(result.httpStatus, 403);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test(`${ID}: content that decodes to more than 512 KiB is refused before the wire; exactly 512 KiB goes`, async () => {
+    const full = "A".repeat(699_048) + "AA==";
+    const over = "A".repeat(699_052);
+    const unit = await testSealedUnit(ID);
+    const result = await runEndpoint({
+        unit,
+        input: { pathParams: P, body: { path: "/tmp/a", content: over } },
+        mode: "replay",
+        resources: OWNED,
+    });
+    assertEquals(result.httpStatus, 413);
+    assertEquals(result.timing.attempts, 0);
+    const { engine, sent } = capture(200, { next_offset: 524_288 });
+    const loaded = await engine.load(unit);
+    const ok = await loaded.run({
+        pathParams: P,
+        body: { path: "/tmp/a", content: full },
+    });
+    assertEquals(ok.httpStatus, 200);
+    assertEquals(sent.length, 1);
+});
+
+Deno.test({
+    name:
+        `${ID} live: a chunk at an offset keeps the bytes before it (gated on RUNCLOUD_API_KEY)`,
+    ignore: liveSkip("runcloud"),
+    fn: async () => {
+        await withLiveSandbox(async (sandboxId, owned) => {
+            const write = async (body: Record<string, unknown>) =>
+                await runEndpoint({
+                    unit: await testSealedUnit(ID),
+                    input: {
+                        pathParams: { sandboxId },
+                        body: { path: "/tmp/monid/f.txt", ...body },
+                    },
+                    mode: "live",
+                    resources: owned,
+                });
+            assertEquals((await write({ content: btoa("AAAA") })).output, {
+                next_offset: 4,
+            });
+            assertEquals(
+                (await write({ content: btoa("BBBB"), offset: 4 })).output,
+                { next_offset: 8 },
+            );
+            const read = async (body: Record<string, unknown>) =>
+                await runEndpoint({
+                    unit: await testSealedUnit("runcloud#read-sandbox-file"),
+                    input: {
+                        pathParams: { sandboxId },
+                        body: { path: "/tmp/monid/f.txt", ...body },
+                    },
+                    mode: "live",
+                    resources: owned,
+                });
+            const content = async (body: Record<string, unknown>) =>
+                atob(
+                    String(
+                        ((await read(body)).output as Record<string, unknown>)
+                            .content,
+                    ),
+                );
+            assertEquals(await content({}), "AAAABBBB");
+            assertEquals(await content({ offset: 2, length: 3 }), "AAB");
+            assertEquals(await content({ offset: 6 }), "BB");
+        });
+    },
 });
 
 Deno.test({

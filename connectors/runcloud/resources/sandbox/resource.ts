@@ -7,21 +7,23 @@ import { defineResource } from "@shared/core";
  * through `lifecycle.release`).
  *
  * USAGE: two ESTIMATED lines at run.cloud's published prices
- * (https://run.cloud/pricing, read 2026-11-30): `cpu` at $0.00000246 per
+ * (https://run.cloud/pricing, read 2026-11-30): `vcpu` at $0.00000246 per
  * vCPU-second ($0.00000492 per physical core-second, two vCPUs to a core)
- * and `memory` at $0.00000083175 per GiB-second. Both meter the
+ * and `memory-gib` at $0.00000083175 per GiB-second. Both meter the
  * reservation per second, and use above the reservation bills at the
- * same rate. Unit SECOND is the closest vocabulary entry; the vCPU and
- * GiB factors are in the meta text. The truth is run.cloud's own
- * per-sandbox cost record (`GET .../cost`, nanodollars per meter: `cpu`,
- * `cpu_burst`, `memory`), so the reconcilers read it rather than
- * re-deriving it: `cpu` = cpu + cpu_burst, `memory` = memory. There is no
- * fixed line, because a sandbox has no rent.
+ * same rate. The unit vocabulary has SECOND but no vCPU-second or
+ * GiB-second, so each line is priced per second for ONE vCPU or ONE GiB,
+ * and the line names say so: a 2 vCPU / 4 GiB sandbox draws 2x the `vcpu`
+ * amount and 4x the `memory-gib` amount every second. The truth is
+ * run.cloud's own per-sandbox cost record (`GET .../cost`, nanodollars per
+ * meter: `cpu`, `cpu_burst`, `memory`), so the reconcilers read it rather
+ * than re-deriving it: `vcpu` = cpu + cpu_burst, `memory-gib` = memory.
+ * There is no fixed line, because a sandbox has no rent.
  *
- * The clock is one DAY: /create-sandbox caps the lifetime at 23 hours and
- * destroys the sandbox at its end, so a sandbox's whole life sits inside
- * its first period, and the record's cumulative total IS the first
- * period's reading. A later window reads zero.
+ * The clock is one DAY. A sandbox can live longer than a day, and the
+ * record holds one lifetime total, not a total per window, so the period
+ * that holds the record's `endedAt` charges the whole final total and every
+ * other period reads zero: each nanodollar is charged exactly once.
  */
 export default defineResource({
     slug: "sandbox",
@@ -33,7 +35,8 @@ export default defineResource({
             "$0.00000083175 per reserved GiB-second of memory, from create " +
             "until it is destroyed or its timeout ends it; use above the " +
             "reservation bills at the same rates. Destroying it stops the " +
-            "meter; the sandbox and its files are gone.",
+            "meter; the sandbox and its files are gone. The whole charge " +
+            "settles once the sandbox has ended.",
         docsUrl: "https://docs.run.cloud/sandboxes/run-sandbox",
     },
     /** What create returned, for /list-sandboxes. Every field is optional:
@@ -45,18 +48,22 @@ export default defineResource({
         milliCpu: z.number().optional(),
         memMb: z.number().optional(),
         timeoutSeconds: z.number().optional(),
+        tags: z.record(z.string(), z.string()).optional(),
     }),
     usage: {
         period: { unit: "DAY", count: 1, anchor: "CREATION_TIME" },
         lines: {
-            cpu: {
+            // per SECOND for ONE vCPU: a sandbox reserving n vCPUs draws n
+            // times this per second
+            vcpu: {
                 price: {
                     unit: "SECOND",
                     every: 1,
                     consumes: { credit: "default", amount: 0.00000246 },
                 },
             },
-            memory: {
+            // per SECOND for ONE GiB of memory: n GiB draw n times this
+            "memory-gib": {
                 price: {
                     unit: "SECOND",
                     every: 1,
@@ -66,15 +73,19 @@ export default defineResource({
         },
     },
     reconcileUsage: {
-        cpu: {
+        "vcpu": {
             everyMs: 3_600_000,
             /**
-             * Cumulative reading for `[window.startIso, window.endIso)`:
-             * the vendor's billed `cpu` + `cpu_burst` as of now. A non-2xx
-             * THROWS (settle late, never a silent $0), and so does an
-             * `accruing` record for a sandbox that has already ended: the
-             * record turns `final` within about 10 minutes, and a reading
-             * taken before that would undercount the tail.
+             * The vendor's billed `cpu` + `cpu_burst`, charged ONCE: run.cloud
+             * reports one lifetime total per sandbox, and a sandbox can live
+             * into a later period (its timeout counts only running time, and
+             * a paused or interrupted sandbox never times out). So the
+             * period whose window holds the record's `endedAt` reads the
+             * whole final total, and every other period reads zero. A
+             * reading THROWS (settle late, never a silent $0 or a short
+             * figure) on any non-2xx other than the ended-sandbox 404, on a
+             * record still `accruing` for a sandbox that has ended (it turns
+             * `final` within about 10 minutes), and on an unknown state.
              */
             get: async ({ data, utils }) => {
                 const $ = utils.json;
@@ -90,28 +101,75 @@ export default defineResource({
                     );
                 }
                 const zero = { consumes: { credit: "default", amount: 0 } };
-                // ISO-8601 UTC to the second compares as text
-                const started = String($.get(res.body, "$.startedAt"));
-                if (data.window.startIso.slice(0, 19) > started.slice(0, 19)) {
-                    const ended = $.optionalGet(res.body, "$.endedAt");
-                    if (
-                        typeof ended === "string" &&
-                        data.window.startIso.slice(0, 19) >= ended.slice(0, 19)
-                    ) return zero;
-                }
                 if ($.get(res.body, "$.status") !== "final") {
                     const sbx = await utils.http({ method: "GET", path });
+                    if (sbx.status === 404) {
+                        throw new Error(
+                            "run.cloud cost is not final yet for an ended sandbox",
+                        );
+                    }
+                    if (sbx.status < 200 || sbx.status >= 300) {
+                        throw new Error(
+                            "run.cloud sandbox read failed with HTTP " +
+                                sbx.status,
+                        );
+                    }
                     const state = $.optionalGet(sbx.body, "$.state");
                     if (
-                        sbx.status === 404 || state === "destroying" ||
-                        state === "destroyed" || state === "failed" ||
-                        state === "deleted"
+                        state === "destroying" || state === "destroyed" ||
+                        state === "failed"
                     ) {
                         throw new Error(
                             "run.cloud cost is not final yet for an ended sandbox",
                         );
                     }
+                    if (
+                        state === "pending" || state === "starting" ||
+                        state === "building_image" || state === "running" ||
+                        state === "pausing" || state === "paused" ||
+                        state === "resuming" || state === "stopped" ||
+                        state === "interrupted" || state === "archived"
+                    ) {
+                        // not ended: the whole bill lands in the period
+                        // that holds its end
+                        return zero;
+                    }
+                    throw new Error(
+                        "run.cloud sandbox is in an unknown state: " +
+                            String(state),
+                    );
                 }
+                // No Date in a closed term: ISO-8601 UTC to epoch seconds
+                // by hand (days-from-civil, proleptic Gregorian).
+                const epoch = (iso: string) => {
+                    const m = iso.match(
+                        /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2}(?:\.\d+)?)Z$/,
+                    );
+                    if (m === null) {
+                        throw new Error("unparseable timestamp: " + iso);
+                    }
+                    const month = Number(m[2]);
+                    const year = Number(m[1]) - (month <= 2 ? 1 : 0);
+                    const era = Math.floor(year / 400);
+                    const yoe = year - era * 400;
+                    const doy = Math.floor(
+                        (153 * (month + (month > 2 ? -3 : 9)) + 2) / 5,
+                    ) + Number(m[3]) - 1;
+                    const doe = yoe * 365 + Math.floor(yoe / 4) -
+                        Math.floor(yoe / 100) + doy;
+                    const days = era * 146097 + doe - 719468;
+                    return days * 86400 + Number(m[4]) * 3600 +
+                        Number(m[5]) * 60 + Number(m[6]);
+                };
+                const ended = $.get(res.body, "$.endedAt");
+                if (typeof ended !== "string") {
+                    throw new Error("run.cloud final cost has no endedAt");
+                }
+                // the period that holds the end carries the whole bill; every
+                // other period reads zero (one DAY per period)
+                const start = epoch(data.window.startIso);
+                const end = epoch(ended);
+                if (end < start || end >= start + 86_400) return zero;
                 const lines = $.get(res.body, "$.lines");
                 const nanodollars = (Array.isArray(lines) ? lines : [])
                     .map((line) =>
@@ -129,9 +187,9 @@ export default defineResource({
                 };
             },
         },
-        memory: {
+        "memory-gib": {
             everyMs: 3_600_000,
-            /** The `cpu` reader, summing the `memory` meter instead. */
+            /** The `vcpu` reader, summing the `memory` meter instead. */
             get: async ({ data, utils }) => {
                 const $ = utils.json;
                 const path = "/run-cloud/sandboxes/" +
@@ -146,27 +204,75 @@ export default defineResource({
                     );
                 }
                 const zero = { consumes: { credit: "default", amount: 0 } };
-                const started = String($.get(res.body, "$.startedAt"));
-                if (data.window.startIso.slice(0, 19) > started.slice(0, 19)) {
-                    const ended = $.optionalGet(res.body, "$.endedAt");
-                    if (
-                        typeof ended === "string" &&
-                        data.window.startIso.slice(0, 19) >= ended.slice(0, 19)
-                    ) return zero;
-                }
                 if ($.get(res.body, "$.status") !== "final") {
                     const sbx = await utils.http({ method: "GET", path });
+                    if (sbx.status === 404) {
+                        throw new Error(
+                            "run.cloud cost is not final yet for an ended sandbox",
+                        );
+                    }
+                    if (sbx.status < 200 || sbx.status >= 300) {
+                        throw new Error(
+                            "run.cloud sandbox read failed with HTTP " +
+                                sbx.status,
+                        );
+                    }
                     const state = $.optionalGet(sbx.body, "$.state");
                     if (
-                        sbx.status === 404 || state === "destroying" ||
-                        state === "destroyed" || state === "failed" ||
-                        state === "deleted"
+                        state === "destroying" || state === "destroyed" ||
+                        state === "failed"
                     ) {
                         throw new Error(
                             "run.cloud cost is not final yet for an ended sandbox",
                         );
                     }
+                    if (
+                        state === "pending" || state === "starting" ||
+                        state === "building_image" || state === "running" ||
+                        state === "pausing" || state === "paused" ||
+                        state === "resuming" || state === "stopped" ||
+                        state === "interrupted" || state === "archived"
+                    ) {
+                        // not ended: the whole bill lands in the period
+                        // that holds its end
+                        return zero;
+                    }
+                    throw new Error(
+                        "run.cloud sandbox is in an unknown state: " +
+                            String(state),
+                    );
                 }
+                // No Date in a closed term: ISO-8601 UTC to epoch seconds
+                // by hand (days-from-civil, proleptic Gregorian).
+                const epoch = (iso: string) => {
+                    const m = iso.match(
+                        /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2}(?:\.\d+)?)Z$/,
+                    );
+                    if (m === null) {
+                        throw new Error("unparseable timestamp: " + iso);
+                    }
+                    const month = Number(m[2]);
+                    const year = Number(m[1]) - (month <= 2 ? 1 : 0);
+                    const era = Math.floor(year / 400);
+                    const yoe = year - era * 400;
+                    const doy = Math.floor(
+                        (153 * (month + (month > 2 ? -3 : 9)) + 2) / 5,
+                    ) + Number(m[3]) - 1;
+                    const doe = yoe * 365 + Math.floor(yoe / 4) -
+                        Math.floor(yoe / 100) + doy;
+                    const days = era * 146097 + doe - 719468;
+                    return days * 86400 + Number(m[4]) * 3600 +
+                        Number(m[5]) * 60 + Number(m[6]);
+                };
+                const ended = $.get(res.body, "$.endedAt");
+                if (typeof ended !== "string") {
+                    throw new Error("run.cloud final cost has no endedAt");
+                }
+                // the period that holds the end carries the whole bill; every
+                // other period reads zero (one DAY per period)
+                const start = epoch(data.window.startIso);
+                const end = epoch(ended);
+                if (end < start || end >= start + 86_400) return zero;
                 const lines = $.get(res.body, "$.lines");
                 const nanodollars = (Array.isArray(lines) ? lines : [])
                     .map((line) =>
@@ -186,9 +292,11 @@ export default defineResource({
     },
     lifecycle: {
         /**
-         * Aliveness before every charge: 404 or an ended state
-         * (destroying, destroyed, failed, deleted) is inactive; any other
-         * non-2xx THROWS (retriable, never conclude from a flaky read).
+         * Aliveness before every charge: 404, an ended state, or a state
+         * run.cloud counts as holding no running VM (paused, stopped,
+         * interrupted, archived) is inactive; an inactive sandbox is then
+         * released, which destroys it. Any other non-2xx, or an unknown
+         * state, THROWS (retriable, never conclude from a flaky read).
          */
         verify: async ({ data, utils }) => {
             const res = await utils.http({
@@ -206,12 +314,25 @@ export default defineResource({
             }
             const state = utils.json.optionalGet(res.body, "$.state");
             if (
-                state === "destroying" || state === "destroyed" ||
-                state === "failed" || state === "deleted"
+                state === "pending" || state === "starting" ||
+                state === "building_image" || state === "running" ||
+                state === "resuming"
+            ) {
+                return { active: true };
+            }
+            // run.cloud's own inactive set, plus the ended and transitional
+            // states that hold no running VM
+            if (
+                state === "pausing" || state === "paused" ||
+                state === "stopped" || state === "interrupted" ||
+                state === "archived" || state === "destroying" ||
+                state === "destroyed" || state === "failed"
             ) {
                 return { active: false, inactiveReason: "state:" + state };
             }
-            return { active: true };
+            throw new Error(
+                "run.cloud sandbox is in an unknown state: " + String(state),
+            );
         },
         /**
          * Idempotent teardown: `DELETE` stops the meter (202 while the
@@ -232,7 +353,7 @@ export default defineResource({
                 read.status === 404 ||
                 (read.status >= 200 && read.status < 300 &&
                     (state === "destroying" || state === "destroyed" ||
-                        state === "failed" || state === "deleted"))
+                        state === "failed"))
             ) {
                 return { released: true };
             }

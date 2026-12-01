@@ -110,6 +110,8 @@ Deno.test(`${ID}: the gate refuses an empty argv, a timeout past 90 s and unknow
         { pathParams: P, body: { cmd: ["true"], cwd: "" } },
         { pathParams: P, body: { cmd: "echo hi" } },
         { pathParams: P, body: { cmd: ["true"], shell: true } },
+        { pathParams: P, body: { cmd: ["true"], cwd: "tmp" } },
+        { pathParams: P, body: { cmd: ["true"], env: { SBX_X: "1" } } },
     ];
     for (const input of inputs) {
         await assertRejects(
@@ -121,7 +123,15 @@ Deno.test(`${ID}: the gate refuses an empty argv, a timeout past 90 s and unknow
     }
     await assertInputAccepted({
         unit,
-        input: { pathParams: P, body: { cmd: ["true"], timeout_seconds: 90 } },
+        input: {
+            pathParams: P,
+            body: {
+                cmd: ["true"],
+                timeout_seconds: 90,
+                cwd: "/tmp",
+                env: { MY_SBX: "1" },
+            },
+        },
         mode: "replay",
         resources: OWNED,
     });

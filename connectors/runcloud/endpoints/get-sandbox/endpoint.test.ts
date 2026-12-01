@@ -7,6 +7,7 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 import {
+    capture,
     fixture,
     HIDDEN,
     LIVE_TAG,
@@ -86,6 +87,23 @@ Deno.test(`${ID}: the gate refuses an empty id and unknown path params`, async (
         input: { pathParams: { sandboxId: RECORDED_ID } },
         mode: "replay",
         resources: OWNED,
+    });
+});
+
+Deno.test(`${ID}: run.cloud's internal image key and error text never reach the caller`, async () => {
+    const { engine } = capture(200, {
+        id: RECORDED_ID,
+        state: "failed",
+        image_key: "internal-image-key",
+        last_error: "internal detail",
+        tags: { team: "a" },
+    });
+    const loaded = await engine.load(await testSealedUnit(ID));
+    const result = await loaded.run({ pathParams: { sandboxId: RECORDED_ID } });
+    assertEquals(result.output, {
+        id: RECORDED_ID,
+        state: "failed",
+        tags: { team: "a" },
     });
 });
 

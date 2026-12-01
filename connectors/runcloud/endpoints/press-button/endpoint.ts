@@ -17,6 +17,14 @@ export default defineEndpoint({
             "`unsupported_action`; report it instead of retrying. Hold it " +
             "longer with durationMs. Free.",
         categories: ["mobile-simulators"],
+        notes: [
+            "Every session endpoint takes the `platform` and `sessionId` " +
+            "that /start-session returned, as path parameters; a " +
+            "mismatched platform answers 404.",
+            "An interaction acknowledgement confirms dispatch, not that " +
+            "the screen finished rendering; read the screen again if it " +
+            "is still transitioning.",
+        ],
     },
     endpoint: "/press-button",
     request: {

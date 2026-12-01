@@ -1,0 +1,20 @@
+{
+    "name": "synthetic-sandbox-create-no-capacity",
+    "description": "Synthetic, body from run.cloud sandbox create: 409 sandbox_capacity_unavailable is a refusal; nothing was created.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes"
+            },
+            "res": {
+                "status": 409,
+                "body": {
+                    "error": "no capacity for this sandbox right now",
+                    "code": "sandbox_capacity_unavailable",
+                    "providerStage": "fleet-create"
+                }
+            }
+        }
+    ]
+}

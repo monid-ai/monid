@@ -20,6 +20,11 @@ export default defineEndpoint({
             "still running before driving it, or to find out why it " +
             "stopped. Free.",
         categories: ["mobile-simulators"],
+        notes: [
+            "Every session endpoint takes the `platform` and `sessionId` " +
+            "that /start-session returned, as path parameters; a " +
+            "mismatched platform answers 404.",
+        ],
     },
     endpoint: "/get-session",
     request: { method: "GET", path: "/run-cloud/{platform}/{sessionId}" },

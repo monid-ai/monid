@@ -44,3 +44,13 @@ export const zSandboxPathParams = z.object({
         "The sandbox `id` returned by /create-sandbox (a sandbox YOU OWN).",
     ),
 }).strict();
+
+/** Environment variables for a sandbox or a command. run.cloud reserves
+ *  names that start with `SBX_` (400 upstream). */
+export const zSandboxEnv = z.record(
+    z.string().min(1).regex(/^(?!SBX_)/),
+    z.string(),
+);
+
+/** An absolute path inside a sandbox. */
+export const zSandboxPath = z.string().min(1).max(4096).regex(/^\//);

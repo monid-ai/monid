@@ -55,14 +55,14 @@ Deno.test(`${ID}: the rate card pins run.cloud's published per-second prices`, a
     assertEquals(unit.doc.usage, {
         period: { unit: "DAY", count: 1, anchor: "CREATION_TIME" },
         lines: {
-            cpu: {
+            vcpu: {
                 price: {
                     unit: "SECOND",
                     every: 1,
                     consumes: { credit: "default", amount: 0.00000246 },
                 },
             },
-            memory: {
+            "memory-gib": {
                 price: {
                     unit: "SECOND",
                     every: 1,
@@ -79,7 +79,7 @@ Deno.test(`${ID}: a running sandbox is alive, its cost view is live, and an accr
     const cost = await resource.view("cost", ROW) as Record<string, Json>;
     assertEquals(cost.status, "accruing");
     assertEquals(cost.sandboxId, RECORDED_ID);
-    assertEquals(await resource.reconcileUsage("cpu", ROW, WINDOW), {
+    assertEquals(await resource.reconcileUsage("vcpu", ROW, WINDOW), {
         consumes: { credit: "default", amount: 0 },
     });
 });
@@ -92,7 +92,7 @@ Deno.test(`${ID}: right after destroy: inactive, a not-yet-final reading throws,
     });
     // settling now would undercount the tail: settle late instead
     await opFailed(
-        () => resource.reconcileUsage("cpu", ROW, WINDOW),
+        () => resource.reconcileUsage("vcpu", ROW, WINDOW),
         "not final yet",
     );
     assertEquals(await resource.release(ROW), { released: true });
@@ -107,13 +107,13 @@ Deno.test(`${ID}: the final record settles each line from its own meters`, async
         Number(record.lines.find((line) => line.meter === meter)?.nanodollars);
     const resource = await load("sandbox-resource-final");
     // cpu = the reservation + the burst above it; memory alone
-    assertEquals(await resource.reconcileUsage("cpu", ROW, WINDOW), {
+    assertEquals(await resource.reconcileUsage("vcpu", ROW, WINDOW), {
         consumes: {
             credit: "default",
             amount: (nano("cpu") + nano("cpu_burst")) / 1e9,
         },
     });
-    assertEquals(await resource.reconcileUsage("memory", ROW, WINDOW), {
+    assertEquals(await resource.reconcileUsage("memory-gib", ROW, WINDOW), {
         consumes: { credit: "default", amount: nano("memory") / 1e9 },
     });
     assertEquals(nano("cpu") + nano("cpu_burst") + nano("memory"), 5662);
@@ -124,7 +124,7 @@ Deno.test(`${ID}: the final record settles each line from its own meters`, async
 Deno.test(`${ID}: a later period of an ended sandbox reads zero`, async () => {
     const resource = await load("sandbox-resource-final");
     assertEquals(
-        await resource.reconcileUsage("cpu", ROW, {
+        await resource.reconcileUsage("vcpu", ROW, {
             startIso: "2026-12-01T18:06:51Z",
             endIso: "2026-12-02T18:06:51Z",
         }),
@@ -140,7 +140,7 @@ Deno.test(`${ID}: a sandbox run.cloud no longer knows: inactive, released, and i
     });
     assertEquals(await resource.release(GONE), { released: true });
     await opFailed(
-        () => resource.reconcileUsage("cpu", GONE, WINDOW),
+        () => resource.reconcileUsage("vcpu", GONE, WINDOW),
         "HTTP 404",
     );
 });
@@ -149,6 +149,51 @@ Deno.test(`${ID}: a refused destroy of a running sandbox throws for a retry, and
     const resource = await load("synthetic-sandbox-release-refused");
     await opFailed(() => resource.release(GONE), "HTTP 409");
     await opFailed(() => resource.verify(GONE), "HTTP 502");
+});
+
+Deno.test(`${ID}: verify follows run.cloud: paused, interrupted, stopped and archived hold no VM; an unknown state decides nothing`, async () => {
+    const resource = await load("synthetic-sandbox-verify-states");
+    for (const state of ["paused", "interrupted", "stopped", "archived"]) {
+        assertEquals(await resource.verify(GONE), {
+            active: false,
+            inactiveReason: "state:" + state,
+        });
+    }
+    assertEquals(await resource.verify(GONE), { active: true });
+    await opFailed(() => resource.verify(GONE), "unknown state");
+});
+
+Deno.test(`${ID}: an accruing record with an unreadable sandbox throws, never the short accruing figure`, async () => {
+    const resource = await load("synthetic-sandbox-cost-state-unreadable");
+    await opFailed(
+        () => resource.reconcileUsage("vcpu", GONE, WINDOW),
+        "HTTP 502",
+    );
+});
+
+Deno.test(`${ID}: a sandbox that lives into a second period is charged once, in the period that holds its end`, async () => {
+    const recorded = await fixture("synthetic-sandbox-cost-two-periods");
+    const resource = await load("synthetic-sandbox-cost-two-periods");
+    // provisioned 2026-11-30T10:00:00Z, ended 2026-12-01T13:30:00Z
+    const periods = [
+        "2026-11-30T10:00:00Z",
+        "2026-12-01T10:00:00Z",
+        "2026-12-02T10:00:00Z",
+    ];
+    const readings: number[] = [];
+    for (const startIso of periods) {
+        const reading = await resource.reconcileUsage("vcpu", GONE, {
+            startIso,
+            endIso: startIso.replace("T10:", "T23:"),
+        });
+        readings.push(reading.consumes.amount);
+    }
+    const lines = (recorded.calls[0].res.body as {
+        lines: { meter: string; nanodollars: string }[];
+    }).lines;
+    const cpu = lines.filter((line) => line.meter !== "memory")
+        .reduce((sum, line) => sum + Number(line.nanodollars), 0) / 1e9;
+    assertEquals(readings, [0, cpu, 0]);
 });
 
 Deno.test({
@@ -182,9 +227,9 @@ Deno.test({
         };
         for (let attempt = 0; attempt < 40; attempt++) {
             try {
-                const cpu = await resource.reconcileUsage("cpu", row, window);
+                const cpu = await resource.reconcileUsage("vcpu", row, window);
                 const memory = await resource.reconcileUsage(
-                    "memory",
+                    "memory-gib",
                     row,
                     window,
                 );

@@ -1,0 +1,138 @@
+{
+    "name": "synthetic-sandbox-verify-states",
+    "description": "Synthetic: six reads of the same sandbox, in order paused, interrupted, stopped, archived, resuming and an unknown state.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "sbx_1",
+                    "name": "n",
+                    "image": "runcloud/agent-base",
+                    "milli_cpu": 125,
+                    "mem_mb": 128,
+                    "state": "paused",
+                    "timeout_seconds": 600,
+                    "created_at": "2026-12-01T10:00:00.000000Z",
+                    "tags": {
+                        "team": "a"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "sbx_1",
+                    "name": "n",
+                    "image": "runcloud/agent-base",
+                    "milli_cpu": 125,
+                    "mem_mb": 128,
+                    "state": "interrupted",
+                    "timeout_seconds": 600,
+                    "created_at": "2026-12-01T10:00:00.000000Z",
+                    "tags": {
+                        "team": "a"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "sbx_1",
+                    "name": "n",
+                    "image": "runcloud/agent-base",
+                    "milli_cpu": 125,
+                    "mem_mb": 128,
+                    "state": "stopped",
+                    "timeout_seconds": 600,
+                    "created_at": "2026-12-01T10:00:00.000000Z",
+                    "tags": {
+                        "team": "a"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "sbx_1",
+                    "name": "n",
+                    "image": "runcloud/agent-base",
+                    "milli_cpu": 125,
+                    "mem_mb": 128,
+                    "state": "archived",
+                    "timeout_seconds": 600,
+                    "created_at": "2026-12-01T10:00:00.000000Z",
+                    "tags": {
+                        "team": "a"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "sbx_1",
+                    "name": "n",
+                    "image": "runcloud/agent-base",
+                    "milli_cpu": 125,
+                    "mem_mb": 128,
+                    "state": "resuming",
+                    "timeout_seconds": 600,
+                    "created_at": "2026-12-01T10:00:00.000000Z",
+                    "tags": {
+                        "team": "a"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "sbx_1",
+                    "name": "n",
+                    "image": "runcloud/agent-base",
+                    "milli_cpu": 125,
+                    "mem_mb": 128,
+                    "state": "teleporting",
+                    "timeout_seconds": 600,
+                    "created_at": "2026-12-01T10:00:00.000000Z",
+                    "tags": {
+                        "team": "a"
+                    }
+                }
+            }
+        }
+    ]
+}

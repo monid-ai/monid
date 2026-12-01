@@ -1,0 +1,53 @@
+{
+    "name": "synthetic-sandbox-cost-state-unreadable",
+    "description": "Synthetic: the cost record is accruing and the sandbox read answers 502. The reconciler must throw, not return the short accruing figure.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1/cost"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "sandboxId": "sbx_1",
+                    "status": "accruing",
+                    "currency": "USD",
+                    "totalNanodollars": "5000",
+                    "totalUsd": "0.000005",
+                    "lines": [
+                        {
+                            "meter": "cpu",
+                            "nanodollars": "4000",
+                            "quantity": "1.6",
+                            "unit": "vcpu_second"
+                        },
+                        {
+                            "meter": "memory",
+                            "nanodollars": "1000",
+                            "quantity": "1.2",
+                            "unit": "gib_second"
+                        }
+                    ],
+                    "startedAt": "2026-12-01T10:00:01.000Z",
+                    "endedAt": null,
+                    "meteredThrough": null,
+                    "asOf": "2026-12-01T10:30:00.000Z",
+                    "availableUntil": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1"
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "error": "bad gateway"
+                }
+            }
+        }
+    ]
+}

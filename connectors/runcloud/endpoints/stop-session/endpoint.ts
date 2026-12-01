@@ -26,6 +26,9 @@ export default defineEndpoint({
             "on their own at their idle and hard timeouts.",
         categories: ["mobile-simulators"],
         notes: [
+            "Every session endpoint takes the `platform` and `sessionId` " +
+            "that /start-session returned, as path parameters; a " +
+            "mismatched platform answers 404.",
             "A 503 `simulator_release_pending` means run.cloud already " +
             "stopped billing but is still returning the device; retrying " +
             "is safe.",

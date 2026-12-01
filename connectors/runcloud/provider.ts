@@ -56,23 +56,14 @@ export default defineProvider({
             "sandbox-scoped endpoints only operate on ones this workspace " +
             "started; a foreign or unknown sessionId or sandboxId is a " +
             "uniform 404.",
-            "Every session endpoint takes the `platform` and `sessionId` " +
-            "that /start-session returned, as path parameters; a " +
-            "mismatched platform answers 404.",
-            "Session screen coordinates are normalized: x and y run from 0 " +
-            "(left/top) to 1 (right/bottom). /read-screen returns each " +
-            "element's normalized `center`, ready for /tap.",
-            "A session interaction acknowledgement confirms dispatch, not that " +
-            "the screen finished rendering; read the screen again if it " +
-            "is still transitioning.",
         ],
     },
     auth: { inject: presets.auth.bearer() },
     request: { baseUrl: "https://api.run.cloud" },
     output: {
         // Monid's pooled org id, the session lease plumbing and the
-        // sandbox placement fields never reach a workspace, on success or
-        // error (deep omit).
+        // sandbox placement and internal error fields never reach a
+        // workspace, on success or error (deep omit).
         fromResponse: ({ data, utils }) =>
             utils.json.omit(data.output, [
                 "orgId",
@@ -83,6 +74,8 @@ export default defineProvider({
                 "host_id",
                 "placement_class",
                 "fleet_group",
+                "image_key",
+                "last_error",
             ]),
         fromError: ({ data, utils }) =>
             utils.json.omit(data.output, [
@@ -94,6 +87,8 @@ export default defineProvider({
                 "host_id",
                 "placement_class",
                 "fleet_group",
+                "image_key",
+                "last_error",
             ]),
     },
 });

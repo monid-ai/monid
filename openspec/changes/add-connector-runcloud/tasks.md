@@ -44,7 +44,7 @@
 - [x] 5.1 Map the sandbox routes from https://docs.run.cloud/sandboxes and
       the SDK (`cloud.sandboxes`); pin the rates from
       https://run.cloud/pricing (2026-11-30)
-- [x] 5.2 `resources/sandbox`: data, DAY clock, the `cpu` and `memory`
+- [x] 5.2 `resources/sandbox`: data, DAY clock, the `vcpu` and `memory-gib`
       estimated lines and their cost-record reconcilers, verify, release, the
       `cost` view
 - [x] 5.3 Seven endpoints: `create-sandbox` (provisions), `destroy-sandbox`
@@ -57,9 +57,16 @@
       schema gate with a passing near-twin, live; `list-sandboxes` makes no
       upstream call and has no live test) and `resources/sandbox/resource.test.ts`
       with a live create-verify-destroy-final-cost run
-- [ ] 5.7 Hosted side: a broker rate card row for the sandbox lines (US
+- [x] 5.7 Review and live-test fixes (2026-12-01): asynchronous create that
+      owns or destroys every sandbox it makes; once-only billing across
+      periods; verify follows run.cloud's states; unreadable states throw; a
+      per-workspace bound of 10 sandboxes and 16 vCPUs; account limits kept
+      out of outputs; exact file offsets, lengths and truncation; status
+      mapping; tags stored; reserved tag keys and env names refused; session
+      notes moved to the session endpoints
+- [ ] 5.8 Hosted side: a broker rate card row for the sandbox lines (US
       dollars)
-- [ ] 5.8 Commands longer than 90 s: a streaming-exec endpoint pair is a
+- [ ] 5.9 Commands longer than 90 s: a streaming-exec endpoint pair is a
       later change
 
 ## 6. Verification

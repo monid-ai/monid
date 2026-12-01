@@ -15,6 +15,17 @@ export default defineEndpoint({
             "Use it to scroll lists, page through onboarding, or dismiss " +
             "sheets. Free.",
         categories: ["mobile-simulators"],
+        notes: [
+            "Every session endpoint takes the `platform` and `sessionId` " +
+            "that /start-session returned, as path parameters; a " +
+            "mismatched platform answers 404.",
+            "Screen coordinates are normalized: x and y run from 0 " +
+            "(left/top) to 1 (right/bottom). /read-screen returns each " +
+            "element's normalized `center`, ready for /tap.",
+            "An interaction acknowledgement confirms dispatch, not that " +
+            "the screen finished rendering; read the screen again if it " +
+            "is still transitioning.",
+        ],
     },
     endpoint: "/swipe",
     request: {

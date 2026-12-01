@@ -13,8 +13,8 @@ export default defineEndpoint({
         description: "List YOUR sandboxes, served from your workspace's " +
             "owned resources, never run.cloud's pooled list. Each item " +
             "carries the `sandboxId` and what create returned: `image`, " +
-            "`name`, `createdAt`, reserved `milliCpu` and `memMb`, and " +
-            "`timeoutSeconds`. A destroyed sandbox leaves the list once " +
+            "`name`, `createdAt`, reserved `milliCpu` and `memMb`, " +
+            "`timeoutSeconds` and `tags`. A destroyed sandbox leaves the list once " +
             "its release settles; call /get-sandbox for the live state.",
         docsUrl: "https://docs.run.cloud/sandboxes/run-sandbox",
         categories: ["code-execution"],
@@ -39,6 +39,7 @@ export default defineEndpoint({
                     "$.milliCpu",
                     "$.memMb",
                     "$.timeoutSeconds",
+                    "$.tags",
                 ]) as Record<string, never>,
             }));
             return { kind: "COMPLETED", httpStatus: 200, output: items };

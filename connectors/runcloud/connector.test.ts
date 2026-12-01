@@ -146,6 +146,22 @@ Deno.test("runcloud: eighteen endpoints, all free, bearer auth, one projection f
         bundle.endpoints["runcloud#write-sandbox-file"].lifecycle?.start?.$fn
             .key,
     );
+    // provider notes are true of every endpoint: the session-only notes
+    // live on the session endpoints, and no sandbox doc carries them
+    const sessionOnly = [
+        "`platform` and `sessionId`",
+        "Screen coordinates",
+        "interaction acknowledgement",
+    ];
+    for (const id of SANDBOX_IDS) {
+        const notes = (bundle.endpoints[id].meta.notes ?? []).join(" ");
+        for (const text of sessionOnly) {
+            assert(!notes.includes(text), id + ": " + text);
+        }
+    }
+    const tapNotes = (bundle.endpoints["runcloud#tap"].meta.notes ?? [])
+        .join(" ");
+    for (const text of sessionOnly) assert(tapNotes.includes(text), text);
     // the provider's money lines are the resources', never an endpoint's
     assertEquals(
         Object.keys(bundle.resources ?? {}).filter((id) =>

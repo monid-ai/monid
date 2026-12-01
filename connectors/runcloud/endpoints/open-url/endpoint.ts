@@ -16,6 +16,14 @@ export default defineEndpoint({
             "handles the scheme, or for about:, data: and file: URLs. The " +
             "device may load content from the internet. Free.",
         categories: ["mobile-simulators"],
+        notes: [
+            "Every session endpoint takes the `platform` and `sessionId` " +
+            "that /start-session returned, as path parameters; a " +
+            "mismatched platform answers 404.",
+            "An interaction acknowledgement confirms dispatch, not that " +
+            "the screen finished rendering; read the screen again if it " +
+            "is still transitioning.",
+        ],
     },
     endpoint: "/open-url",
     request: {

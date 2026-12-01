@@ -1,0 +1,26 @@
+{
+    "name": "sandbox-read-file-offset",
+    "description": "Live recording, 2026-12-01: a read of 3 bytes at offset 2 of the 8-byte file AAAABBBB returns AAB (QUFC) and next_offset 5, without eof.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_352745d4b89a3dcad6c9/fs",
+                "body": {
+                    "path": "/tmp/monid/f.txt",
+                    "offset": 2,
+                    "length": 3,
+                    "op": "read"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "content": "QUFC",
+                    "next_offset": 5,
+                    "size": 8
+                }
+            }
+        }
+    ]
+}

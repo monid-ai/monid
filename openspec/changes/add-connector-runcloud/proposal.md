@@ -57,38 +57,79 @@ one credential.
     `center`, ready for `/tap`.
 - **Category leaf `mobile-simulators`**: no existing leaf names devices;
   `agentic-phone` is telephony.
-- **Resource `runcloud/sandbox`**: data is what create returned (`image`,
-  `name`, `createdAt`, `milliCpu`, `memMb`, `timeoutSeconds`, each optional);
-  a DAY clock; two ESTIMATED lines, `cpu` at $0.00000246 per vCPU-second and
-  `memory` at $0.00000083175 per GiB-second (https://run.cloud/pricing, read
-  2026-11-30: $0.00000492 per physical core-second, two vCPUs to a core, and
-  $0.00000083175 per GiB-second; use above the reservation bills at the same
-  rates). Each line's `reconcileUsage` reads run.cloud's own per-sandbox cost
-  record (`GET /run-cloud/sandboxes/{id}/cost`, nanodollars per meter): `cpu`
-  sums the `cpu` and `cpu_burst` meters, `memory` reads `memory`. While the
-  record is `accruing` for a sandbox that has already ended, the reading
-  throws, so the host settles late and never undercounts (the record is
-  `final` within about 10 minutes). A window that starts after the record's
-  end reads zero. `lifecycle.verify` reads the sandbox (404 or an ended state
-  is inactive); `lifecycle.release` is an idempotent `DELETE` (2xx or 404 is
-  released, anything else is settled by a re-read); a `cost` view reads the
-  record live.
+- **Resource `runcloud/sandbox`**: data is what the running sandbox read
+  returned (`image`, `name`, `createdAt`, `milliCpu`, `memMb`,
+  `timeoutSeconds`, `tags`, each optional); a DAY clock; two ESTIMATED lines,
+  each priced per SECOND for ONE unit and named for it: `vcpu` at $0.00000246
+  (per vCPU-second) and `memory-gib` at $0.00000083175 (per GiB-second)
+  (https://run.cloud/pricing, read 2026-11-30: $0.00000492 per physical
+  core-second, two vCPUs to a core, and $0.00000083175 per GiB-second; use
+  above the reservation bills at the same rates). A sandbox reserving n vCPUs
+  and m GiB draws n and m times those amounts. Each line's `reconcileUsage`
+  reads run.cloud's own per-sandbox cost record
+  (`GET /run-cloud/sandboxes/{id}/cost`, nanodollars per meter): `vcpu` sums
+  the `cpu` and `cpu_burst` meters, `memory-gib` reads `memory`. The record
+  holds one lifetime total, and a sandbox can live into a later period
+  (run.cloud's timeout counts only running time, and a paused or interrupted
+  sandbox never times out). So the period whose window holds the final
+  record's `endedAt` reads the whole total and every other period reads zero:
+  each nanodollar is charged once, when the sandbox has ended. A reading
+  throws (the host settles later) on any non-2xx other than the
+  ended-sandbox 404, on a record still `accruing` for an ended sandbox (it is
+  `final` within about 10 minutes), and on an unknown state.
+  `lifecycle.verify` follows run.cloud: pending, starting, building_image,
+  running and resuming are active; pausing, paused, stopped, interrupted,
+  archived, destroying, destroyed and failed are inactive (release then
+  destroys it); 404 is inactive; an unknown state throws.
+  `lifecycle.release` is an idempotent `DELETE` (2xx or 404 is released,
+  anything else is settled by a re-read); a `cost` view reads the record
+  live.
 - **7 sandbox endpoints, all FREE** (the reservation is the whole cost):
-  - `/create-sandbox` PROVISIONS: sends `Idempotency-Key: {runId}:create`;
-    fixes `idlePauseSeconds: 0` and `onTimeout: "destroy"` on the wire;
-    requires a lifetime of 1 to 82800 s, default 600 s, so a sandbox's whole
-    life and its final cost record fall in the first DAY period.
+  - `/create-sandbox` PROVISIONS, asynchronously, so a sandbox that exists
+    always ends up owned or destroyed. The start sends `wait: false` under
+    `Idempotency-Key: {runId}:create`, so run.cloud answers at once and the
+    API edge's ~125 s request limit never cuts an admitted create. An
+    uncertain answer (408, 409 `sandbox_create_in_progress`, any 5xx such as
+    the edge's 524, a lost call, or a 2xx without an id) fails the attempt;
+    the host's retry under the same key is answered with that same sandbox.
+    A refusal (any other 4xx) created nothing and ends the run as data, with
+    only `error` and `code`; a 402 or 429 about the shared account's own
+    limits is reported without those limits. The poll reads the sandbox
+    until it runs and completes with that read (it carries the tags). A
+    sandbox that ends instead of running, including a key replay of a
+    sandbox that has already ended, is destroyed and never provisioned. When
+    the run's time is up, stop destroys the pending sandbox, or answers
+    UNRESOLVED if that cannot be confirmed. A repeated provision of a live
+    sandbox is an upsert keyed by `(resource, externalId)` on the host.
+    Before any upstream call the start refuses more than 32 tags and holds
+    each workspace to 10 owned sandboxes and 16 reserved vCPUs (the run.cloud
+    account behind the provider serves every workspace). It fixes
+    `idlePauseSeconds: 0` and `onTimeout: "destroy"` on the wire and requires
+    a lifetime of 1 to 82800 s, default 600 s. Tag keys that start with
+    `newly.` and env names that start with `SBX_` (both reserved by
+    run.cloud) are refused at the gate.
   - `/destroy-sandbox` RELEASES and issues the `DELETE` itself.
   - `/run-sandbox-command` (`POST .../exec`) and `/write-sandbox-file`
     (`POST .../fs`, `op: "write"`) USE the sandbox. A command waits 60 s by
     default and 90 s at most: one request holds the command, and the API edge
-    ends a request near 100 s.
+    ends a request near 100 s. `cwd` must be absolute.
   - `/get-sandbox`, `/read-sandbox-file` (`POST .../fs`, `op: "read"`) and
     `/list-sandboxes` READ it. `/list-sandboxes` reads the ownership window
-    only, never the pooled account's list. The file endpoints move one
-    512 KiB base64 chunk per call; run.cloud answers a file error with a 2xx
-    `{error}` body, which the start maps to 404, 403 or 422 so it settles as
-    a provider error at zero usage.
+    only, never the pooled account's list.
+  - The file endpoints take absolute paths and move one 512 KiB base64 chunk
+    per call. A read always sends `length` (default 524288): without it
+    run.cloud ignores `offset` and returns the whole file. run.cloud empties
+    a file before every write unless told not to, so a write with `offset`
+    sends `truncate: false` unless the caller sets `truncate`. Content must
+    be well-formed base64 and decode to at most 524288 bytes; a larger chunk
+    is refused before the wire. run.cloud answers a file error with a 2xx
+    `{error}` body, which the start maps to 404 (no such file), 403
+    (permission denied, operation not permitted) or 422 (anything else, such
+    as not a directory), so it settles as a provider error at zero usage.
+  - The provider projection also strips `image_key` and `last_error`.
+- **Provider notes** are true of every endpoint. The session-only notes
+  (platform and session id, normalized coordinates, interaction
+  acknowledgements) sit on the session endpoints they describe.
 - **Category leaf `code-execution`** for the sandbox endpoints.
 - 16 synthetic fixture chains and 23 replay tests.
 

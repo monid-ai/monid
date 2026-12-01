@@ -30,6 +30,14 @@ export default defineEndpoint({
             "find the control by its label, tap its center, read again to " +
             "confirm. Secure text fields never expose their value. Free.",
         categories: ["mobile-simulators"],
+        notes: [
+            "Every session endpoint takes the `platform` and `sessionId` " +
+            "that /start-session returned, as path parameters; a " +
+            "mismatched platform answers 404.",
+            "Screen coordinates are normalized: x and y run from 0 " +
+            "(left/top) to 1 (right/bottom). /read-screen returns each " +
+            "element's normalized `center`, ready for /tap.",
+        ],
     },
     endpoint: "/read-screen",
     request: {

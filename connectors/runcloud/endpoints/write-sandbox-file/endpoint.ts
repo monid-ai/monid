@@ -41,7 +41,21 @@ export default defineEndpoint({
         schema: { pathParams: zSandboxPathParams, body: zWriteFileBody },
         toRequest: ({ data, utils }) => ({
             ...data.input,
-            body: utils.json.merge(data.input.body ?? {}, { op: "write" }),
+            // run.cloud empties the file before every write unless told
+            // not to, offset or not: a chunk at an offset keeps the bytes
+            // before it unless the caller asks otherwise
+            body: utils.json.merge(
+                data.input.body ?? {},
+                utils.json.optionalGet(data.input.body ?? {}, "$.offset") !==
+                        undefined &&
+                    utils.json.optionalGet(
+                            data.input.body ?? {},
+                            "$.truncate",
+                        ) ===
+                        undefined
+                    ? { op: "write", truncate: false }
+                    : { op: "write" },
+            ),
         }),
     },
     timeouts: { requestMs: 60_000, runMs: 70_000 },
@@ -53,7 +67,30 @@ export default defineEndpoint({
     },
     usage: { model: { kind: UsageModelKind.FREE } },
     lifecycle: {
-        start: async ({ utils }) => {
+        start: async ({ data, utils }) => {
+            // run.cloud takes at most 512 KiB per write chunk (413
+            // upstream): refuse a larger decoded payload before the wire
+            const content = utils.json.optionalGet(
+                data.input.body ?? {},
+                "$.content",
+            );
+            if (typeof content === "string") {
+                const padding = content.endsWith("==")
+                    ? 2
+                    : content.endsWith("=")
+                    ? 1
+                    : 0;
+                if (content.length / 4 * 3 - padding > 524_288) {
+                    return {
+                        kind: "COMPLETED",
+                        httpStatus: 413,
+                        output: {
+                            error: "content decodes to more than 524288 " +
+                                "bytes; write it in 512 KiB chunks",
+                        },
+                    };
+                }
+            }
             const res = await utils.request();
             // run.cloud answers a file error with a 2xx `{error}` body;
             // give it the status it means so it settles as an error
@@ -63,10 +100,10 @@ export default defineEndpoint({
                 typeof error === "string"
             ) {
                 const text = error.toLowerCase();
-                const status = text.includes("no such file") ||
-                        text.includes("not a directory")
+                const status = text.includes("no such file")
                     ? 404
-                    : text.includes("permission denied")
+                    : text.includes("permission denied") ||
+                            text.includes("operation not permitted")
                     ? 403
                     : 422;
                 return {

@@ -39,6 +39,22 @@ Deno.test(`${ID}: lists exactly the owned sandboxes from the window, free, no up
     assertEquals(result.timing.attempts, 0);
 });
 
+Deno.test(`${ID}: each item carries the tags create stored`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {},
+        mode: "replay",
+        resources: [{
+            resource: "runcloud/sandbox",
+            externalId: "sbx_t",
+            data: { tags: { team: "a" }, milliCpu: 125 },
+        }],
+    });
+    assertEquals(result.output, [
+        { sandboxId: "sbx_t", milliCpu: 125, tags: { team: "a" } },
+    ]);
+});
+
 Deno.test(`${ID}: a workspace that owns none gets an empty list`, async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),

@@ -96,57 +96,91 @@ set when elements were dropped.
 
 ### Requirement: The sandbox is an owned, reservation-metered resource
 The resource `runcloud/sandbox` SHALL declare a DAY period anchored at
-creation and two ESTIMATED lines, `cpu` at 0.00000246 and `memory` at
-0.00000083175 `default` credits (US dollars) per SECOND. Each reconciler SHALL
-read `GET /run-cloud/sandboxes/{id}/cost`: `cpu` is the `cpu` plus `cpu_burst`
-meters' nanodollars, `memory` the `memory` meter's, divided by 1e9.
+creation and two ESTIMATED lines priced per SECOND for one unit, `vcpu` at
+0.00000246 and `memory-gib` at 0.00000083175 `default` credits (US dollars).
+Each reconciler SHALL read `GET /run-cloud/sandboxes/{id}/cost`: `vcpu` is the
+`cpu` plus `cpu_burst` meters' nanodollars, `memory-gib` the `memory` meter's,
+divided by 1e9. A final record SHALL be charged only in the period whose
+window start is at or before its `endedAt` and less than one day before it.
 
-#### Scenario: A final record
-- **WHEN** the record is `final`
-- **THEN** each line reads its own meters' amount
+#### Scenario: A sandbox that lives into a second period
+- **GIVEN** a final record that ended 27.5 hours after the provision
+- **WHEN** the first, second and third periods are read
+- **THEN** the readings are zero, the whole total, and zero
 
-#### Scenario: Not final for an ended sandbox
-- **WHEN** the record is `accruing` and the sandbox is destroying, destroyed,
-  failed, deleted or 404
-- **THEN** the reconciler throws, so the host settles later
-
-#### Scenario: A later period
-- **WHEN** the window starts at or after the record's `endedAt`
+#### Scenario: A running sandbox
+- **WHEN** the record is `accruing` and the sandbox has not ended
 - **THEN** the reading is zero
 
-#### Scenario: Verify and release
-- **WHEN** the sandbox reads 404 or an ended state
-- **THEN** verify answers inactive; release answers released for a 2xx or 404
-  `DELETE`, and otherwise re-reads and throws unless the sandbox has ended
+#### Scenario: Not final for an ended sandbox, or unreadable
+- **WHEN** the record is `accruing` and the sandbox is destroying, destroyed,
+  failed or 404, or its read answers any other non-2xx, or its state is
+  unknown
+- **THEN** the reconciler throws, so the host settles later
+
+#### Scenario: Verify follows run.cloud's states
+- **WHEN** the sandbox is pending, starting, building_image, running or
+  resuming
+- **THEN** verify answers active
+- **WHEN** it is pausing, paused, stopped, interrupted, archived, destroying,
+  destroyed, failed or 404
+- **THEN** verify answers inactive
+- **WHEN** its state is unknown or the read answers another non-2xx
+- **THEN** verify throws
 
 ### Requirement: Creating a sandbox
-`/create-sandbox` SHALL send `{runId}:create` as the `Idempotency-Key`, SHALL
-send `idlePauseSeconds: 0` and `onTimeout: "destroy"`, and SHALL require
-`timeoutSeconds` from 1 to 82800, default 600. A 2xx without an id SHALL fail
-the run with `PROVISION_CONSTRUCT`.
+`/create-sandbox` SHALL send `wait: false`, `{runId}:create` as the
+`Idempotency-Key`, `idlePauseSeconds: 0` and `onTimeout: "destroy"`, and SHALL
+require `timeoutSeconds` from 1 to 82800, default 600. It SHALL provision only
+a sandbox it read as `running`.
 
-#### Scenario: The default create
-- **GIVEN** the body `{}` and run id `run-42`
-- **WHEN** the start executes
-- **THEN** the wire body is
-  `{timeoutSeconds: 600, idlePauseSeconds: 0, onTimeout: "destroy"}` and the
-  `Idempotency-Key` is `run-42:create`
+#### Scenario: An uncertain answer
+- **WHEN** the create answers 408, 409 `sandbox_create_in_progress`, any 5xx,
+  is lost, or answers 2xx without an id
+- **THEN** the attempt fails (retriable), and nothing settles
+
+#### Scenario: A sandbox that does not run
+- **WHEN** the poll reads the sandbox in any state other than pending,
+  starting, building_image or running, or the key replays an ended sandbox
+- **THEN** the poll destroys it, settles an error, and provisions nothing
+
+#### Scenario: The run's time is up
+- **WHEN** stop runs while the sandbox is still starting
+- **THEN** it destroys the sandbox and settles 504, or answers UNRESOLVED if the
+  destroy is not confirmed
+
+#### Scenario: Workspace bound and tags
+- **WHEN** the workspace owns 10 sandboxes, or 16 reserved vCPUs would be
+  exceeded, or the body has more than 32 tags
+- **THEN** the run answers 429 or 400 with no upstream call
+
+#### Scenario: The shared account's limits stay home
+- **WHEN** run.cloud refuses with 402 or 429
+- **THEN** the output is `{code: "capacity_unavailable", error}` without the
+  account's limits
 
 ### Requirement: Sandbox endpoints are ownership-gated
 `/run-sandbox-command` and `/write-sandbox-file` SHALL use, `/get-sandbox` and
 `/read-sandbox-file` SHALL read, and `/destroy-sandbox` SHALL release the
 sandbox named by the `sandboxId` path parameter. `/list-sandboxes` SHALL
-answer from the ownership window with no upstream call.
+answer from the ownership window, tags included, with no upstream call.
 
 #### Scenario: A foreign sandbox never reaches run.cloud
 - **WHEN** a workspace sends a sandboxId it does not own
 - **THEN** the run answers 404 with zero usage and no upstream call
 
-### Requirement: Sandbox file errors are errors
-`/read-sandbox-file` and `/write-sandbox-file` SHALL map a 2xx body with a
-string `error` to 404 (no such file, not a directory), 403 (permission denied)
-or 422 (anything else), with `providerHttpStatus` the vendor's status.
+### Requirement: Sandbox file transfers are exact
+`/read-sandbox-file` SHALL always send `length` (default 524288).
+`/write-sandbox-file` SHALL send `truncate: false` when `offset` is set and
+`truncate` is not, and SHALL refuse content that decodes to more than 524288
+bytes before the wire. Both SHALL map a 2xx body with a string `error` to 404
+(no such file), 403 (permission denied, operation not permitted) or 422
+(anything else).
 
-#### Scenario: A missing file
-- **WHEN** run.cloud answers 200 `{error: "open ...: no such file or directory"}`
-- **THEN** the run answers 404, `isProviderError` true, zero usage
+#### Scenario: A chunk at an offset
+- **WHEN** AAAA is written, then BBBB at offset 4
+- **THEN** the file holds AAAABBBB
+
+#### Scenario: A read at an offset
+- **WHEN** 3 bytes are read at offset 2 of AAAABBBB
+- **THEN** the content is AAB

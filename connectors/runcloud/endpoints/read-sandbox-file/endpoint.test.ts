@@ -15,6 +15,13 @@ import {
 } from "../../sandbox_test_support.ts";
 
 const ID = "runcloud#read-sandbox-file";
+/** The sandbox the 2026-12-01 chains were recorded on. */
+const LATER = "sbx_352745d4b89a3dcad6c9";
+const LATER_OWNED = [{
+    resource: "runcloud/sandbox",
+    externalId: LATER,
+    data: {},
+}];
 const P = { sandboxId: RECORDED_ID };
 
 const read = async (path: string, name: string) => {
@@ -86,6 +93,7 @@ Deno.test(`${ID}: the gate refuses a chunk over 512 KiB and a negative offset`, 
         { pathParams: P, body: { path: "/tmp/a", offset: -1 } },
         { pathParams: P, body: { path: "/tmp/a", op: "write" } },
         { pathParams: P, body: {} },
+        { pathParams: P, body: { path: "tmp/a" } },
     ];
     for (const input of inputs) {
         await assertRejects(
@@ -101,6 +109,51 @@ Deno.test(`${ID}: the gate refuses a chunk over 512 KiB and a negative offset`, 
         mode: "replay",
         resources: OWNED,
     });
+});
+
+Deno.test(`${ID}: every read sends a length, so offset is honoured and a chunk is at most 512 KiB`, async () => {
+    const { engine, sent } = capture(200, { content: "", eof: true });
+    const loaded = await engine.load(await testSealedUnit(ID));
+    await loaded.run({ pathParams: P, body: { path: "/tmp/a" } });
+    await loaded.run({
+        pathParams: P,
+        body: { path: "/tmp/a", offset: 700_000 },
+    });
+    assertEquals(sent.map((req) => req.body), [
+        { path: "/tmp/a", length: 524_288, op: "read" },
+        { path: "/tmp/a", offset: 700_000, length: 524_288, op: "read" },
+    ]);
+    // the live chain: 3 bytes at offset 2 of AAAABBBB are AAB, not the file
+    const recorded = await fixture("sandbox-read-file-offset");
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            pathParams: { sandboxId: LATER },
+            body: { path: "/tmp/monid/f.txt", offset: 2, length: 3 },
+        },
+        mode: "replay",
+        fixture: recorded,
+        resources: LATER_OWNED,
+    });
+    assertEquals(
+        atob(String((result.output as Record<string, string>).content)),
+        "AAB",
+    );
+});
+
+Deno.test(`${ID}: "not a directory" settles as a 422, not a 404`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            pathParams: { sandboxId: LATER },
+            body: { path: "/tmp/monid/f.txt/x" },
+        },
+        mode: "replay",
+        fixture: await fixture("sandbox-read-file-not-a-directory"),
+        resources: LATER_OWNED,
+    });
+    assertEquals(result.httpStatus, 422);
+    assertEquals(result.isProviderError, true);
 });
 
 Deno.test({

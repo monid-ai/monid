@@ -1,0 +1,40 @@
+{
+    "name": "synthetic-sandbox-stop-pending",
+    "description": "Synthetic: the run is out of time while the sandbox is still starting. Stop destroys it (202), then a second stop meets a destroy that answers 500.",
+    "calls": [
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "id": "sbx_1",
+                    "name": "n",
+                    "image": "runcloud/agent-base",
+                    "milli_cpu": 125,
+                    "mem_mb": 128,
+                    "state": "destroying",
+                    "timeout_seconds": 600,
+                    "created_at": "2026-12-01T10:00:00.000000Z",
+                    "tags": {
+                        "team": "a"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1"
+            },
+            "res": {
+                "status": 500,
+                "body": {
+                    "error": "internal"
+                }
+            }
+        }
+    ]
+}

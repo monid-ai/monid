@@ -17,6 +17,14 @@ export default defineEndpoint({
             "key. For ordinary text use /type-text; for Home, Back or " +
             "volume use /press-button. Free.",
         categories: ["mobile-simulators"],
+        notes: [
+            "Every session endpoint takes the `platform` and `sessionId` " +
+            "that /start-session returned, as path parameters; a " +
+            "mismatched platform answers 404.",
+            "An interaction acknowledgement confirms dispatch, not that " +
+            "the screen finished rendering; read the screen again if it " +
+            "is still transitioning.",
+        ],
     },
     endpoint: "/press-key",
     request: {

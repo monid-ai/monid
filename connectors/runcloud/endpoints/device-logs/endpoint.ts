@@ -19,6 +19,11 @@ export default defineEndpoint({
             "how many recent lines (default 200, max 1000); `truncated` " +
             "says when older lines were cut. Free.",
         categories: ["mobile-simulators"],
+        notes: [
+            "Every session endpoint takes the `platform` and `sessionId` " +
+            "that /start-session returned, as path parameters; a " +
+            "mismatched platform answers 404.",
+        ],
     },
     endpoint: "/device-logs",
     request: { method: "GET", path: "/run-cloud/{platform}/{sessionId}/logs" },

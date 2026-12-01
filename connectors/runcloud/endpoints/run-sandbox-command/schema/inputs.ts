@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { zSandboxEnv, zSandboxPath } from "../../../schema/common.ts";
 
 /** POST /run-cloud/sandboxes/{id}/exec body. */
 export const zRunCommandBody = z.object({
@@ -7,11 +8,12 @@ export const zRunCommandBody = z.object({
             "pipes, `&&` or redirects, run a shell: " +
             '["bash", "-lc", "npm ci && npm test"].',
     ),
-    cwd: z.string().min(1).describe(
+    cwd: zSandboxPath.describe(
         "The working directory, an absolute path. Default /.",
     ).optional(),
-    env: z.record(z.string(), z.string()).describe(
-        "Extra environment variables for this command only.",
+    env: zSandboxEnv.describe(
+        "Extra environment variables for this command only. Names that " +
+            "start with SBX_ are reserved.",
     ).optional(),
     timeout_seconds: z.number().int().min(1).max(86_400).describe(
         "Kill the command after this many seconds.",

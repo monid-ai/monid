@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { zSandboxEnv } from "../../../schema/common.ts";
 
 /**
  * POST /run-cloud/sandboxes body — the fields this connector sends
@@ -22,15 +23,17 @@ export const zCreateSandboxBody = z.object({
     name: z.string().max(128).describe(
         "A label you choose (at most 128 characters). Names are not unique.",
     ).optional(),
-    env: z.record(z.string(), z.string()).describe(
-        "Environment variables for every command in the sandbox.",
+    env: zSandboxEnv.describe(
+        "Environment variables for every command in the sandbox. Names " +
+            "that start with SBX_ are reserved.",
     ).optional(),
     tags: z.record(
-        z.string().min(1).max(64).regex(/^[^:]+$/),
+        z.string().min(1).max(64).regex(/^(?!newly\.)[^:]+$/),
         z.string().max(256),
     ).describe(
-        "Up to 32 key/value labels. Keys are 1-64 characters without ':'; " +
-            "values are at most 256 characters.",
+        "Up to 32 key/value labels. Keys are 1-64 characters without ':' " +
+            "and do not start with 'newly.' (reserved); values are at most " +
+            "256 characters.",
     ).optional(),
     timeoutSeconds: z.number().int().min(0).max(86_400).describe(
         "The sandbox lifetime in seconds. The sandbox is destroyed when it " +
