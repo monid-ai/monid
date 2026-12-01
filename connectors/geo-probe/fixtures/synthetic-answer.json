@@ -1,0 +1,22 @@
+{
+    "name": "GEO Probe regional search success (synthetic)",
+    "description": "Illustrative regional search response with a source link.",
+    "calls": [
+        {
+            "req": { "method": "POST", "url": "{{request.url}}" },
+            "res": {
+                "status": 200,
+                "body": {
+                    "region": "JP",
+                    "answer": "See GO TOKYO for public transit trip planning.",
+                    "sources": [
+                        {
+                            "title": "GO TOKYO",
+                            "url": "https://www.gotokyo.org/en/"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

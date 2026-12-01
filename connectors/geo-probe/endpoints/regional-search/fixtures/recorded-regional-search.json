@@ -1,0 +1,29 @@
+{
+    "name": "GEO Probe regional search success (recorded)",
+    "description": "Recorded Japan search for official public transit trip-planning information, reduced to its first sentence and one public source. Source tracking parameters were removed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "prompt": "Which official sources explain how to plan a public transit trip in Tokyo? Cite one public official source.",
+                    "region": "JP"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "region": "JP",
+                    "answer": "The best starting point is **GO TOKYO**, the official Tokyo tourism website.",
+                    "sources": [
+                        {
+                            "title": "https://www.gotokyo.org/en/plan/getting-around/index.html",
+                            "url": "https://www.gotokyo.org/en/plan/getting-around/index.html"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
