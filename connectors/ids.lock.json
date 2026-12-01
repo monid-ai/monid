@@ -441,6 +441,7 @@
         "fundable#person",
         "fundable#person/deals",
         "fundable#person/search",
+        "geo-probe#regional-search",
         "keenable#v1/fetch",
         "keenable#v1/fetch-answer",
         "keenable#v1/search",

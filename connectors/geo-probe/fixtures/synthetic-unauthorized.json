@@ -1,0 +1,16 @@
+{
+    "name": "GEO Probe unauthorized (synthetic)",
+    "description": "Illustrative response to a request with an invalid upstream API key.",
+    "calls": [
+        {
+            "req": { "method": "POST", "url": "{{request.url}}" },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "A valid marketplace API key is required.",
+                    "code": "invalid_api_key"
+                }
+            }
+        }
+    ]
+}
