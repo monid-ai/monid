@@ -441,6 +441,16 @@
         "fundable#person",
         "fundable#person/deals",
         "fundable#person/search",
+        "heygen#speech-to-speech",
+        "heygen#text-to-speech",
+        "heygen#v1/decision/heygen-decision-1",
+        "heygen#v1/video/heygen-video-1-i2v",
+        "heygen#v1/video/heygen-video-1-r2v",
+        "heygen#v1/video/heygen-video-1-t2v",
+        "heygen#voices",
+        "heygen#voices/clone",
+        "heygen#voices/delete",
+        "heygen#voices/get",
         "keenable#v1/fetch",
         "keenable#v1/fetch-answer",
         "keenable#v1/search",
@@ -691,6 +701,7 @@
         "tinyfish#search"
     ],
     "resources": [
+        "heygen/voice",
         "saperly/phone-number"
     ]
 }
