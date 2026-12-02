@@ -39,12 +39,17 @@ The three video endpoints SHALL share one `lifecycle.start` and one
 no `stop`. Each binding SHALL default the vendor constants `model`
 (`heygen-video-1`) and `mode`, require `resolution`, and default
 `duration` to 5. The start SHALL send the validated body with
-`Idempotency-Key: {runId}:submit`, relay a non-2xx as data, and keep
-HeyGen's `video_id` as `externalRunId`. The poll SHALL read
+`Idempotency-Key: {runId}:submit`, relay a non-2xx as data unless the
+submit is left unanswered (see "A keyed request left unanswered"), and
+keep HeyGen's `video_id` as `externalRunId`. The poll SHALL read
 `GET /v3/models/videos/{video_id}` and: settle 200 with HeyGen's envelope
 on `completed`; settle a synthesized 500 with `providerHttpStatus: 200`
 and the job on `failed` or `cancelled`; keep polling on any other status
 and on a 408, 429 or 5xx of the read; relay any other non-2xx as data.
+After a 408, 429 or 5xx read that carries a `Retry-After` of a positive
+number of seconds, the next poll SHALL wait that long, no less than 1
+second and no more than 120. A 429 without a usable `Retry-After` SHALL
+wait 30 seconds; a 408 or 5xx without one keeps the 10-second cadence.
 
 #### Scenario: The wire body names the constants
 - **WHEN** `heygen#v1/video/heygen-video-1-t2v` starts with `{prompt, resolution: "480p"}` under run id `run-7f3c`
@@ -57,6 +62,64 @@ and on a 408, 429 or 5xx of the read; relay any other non-2xx as data.
 #### Scenario: A failed read does not end the run
 - **WHEN** the job read answers 503, then 200 `completed` with `duration: 8`
 - **THEN** the run settles 200 with evidence for 8 seconds
+
+#### Scenario: A rate-limited read waits out the stated cooldown
+- **WHEN** the job read answers 429 with `Retry-After: 45`, then 429 with `Retry-After: 600`, then 429 with no `Retry-After`
+- **THEN** the next polls are due after 45, 120 and 30 seconds, and the run still follows the same `video_id`
+
+### Requirement: A keyed request left unanswered
+A request sent with an `Idempotency-Key` may run, and be billed, without
+its answer arriving. The connector SHALL NOT settle such a run while the
+request may still be running.
+
+The video start SHALL treat a submit that fails in transit, or that
+answers 409 with `error.code: "request_in_progress"`, as unanswered: it
+SHALL return `RUNNING` with `state.stage: "submit"` and no
+`externalRunId`. While the state says so, the poll SHALL send the same
+submit again with the same `Idempotency-Key` instead of reading a job. A
+2xx naming a `video_id` SHALL replace the state with that `externalRunId`
+(and no `stage`); a 2xx naming none SHALL throw non-retriably. A repeat
+that fails in transit or answers 408, 429, any 5xx, or that 409 SHALL
+keep waiting. Any other answer, to the first submit or to a repeat, SHALL
+settle the run with it as data.
+
+The voice gate's start SHALL treat a `speech-to-speech` request that
+fails in transit, answers 504, or answers 409 `request_in_progress` the
+same way: `RUNNING` with `state.stage: "submit"`. `speech-to-speech` SHALL
+declare a `lifecycle.poll` that, in that state, sends the same request
+again with `Idempotency-Key: {runId}:sts` and no second voice read; a
+repeat that fails in transit or answers 408, 429, any 5xx, or that 409
+SHALL keep waiting, and any other answer SHALL settle the run (a 2xx on
+its `data.duration`). The poll SHALL throw non-retriably in any other
+state. `text-to-speech`, which has no key, SHALL NOT be left open: a
+request that fails in transit fails the attempt.
+
+Every wait above SHALL be the answer's `Retry-After` in seconds, bounded
+to 1-120 seconds, and 30 seconds when there is none.
+
+`voices/clone` has no poll. Its start SHALL throw on a 409
+`request_in_progress`, so that a retry under the same key meets the first
+answer, and SHALL relay any other answer.
+
+#### Scenario: An in-flight video submit is sent again, not settled
+- **WHEN** a video submit under run id `run-7f3c` answers 409 `request_in_progress` with `Retry-After: 5`, the repeat is lost in transit, and the next repeat answers 202 with a `video_id`
+- **THEN** the start returns `RUNNING` with `stage: "submit"` due in 5 seconds, the first poll returns `RUNNING` due in 30 seconds, the second returns `RUNNING` with that `externalRunId` and no `stage`, and all three requests are `POST /v3/models/videos` with `Idempotency-Key: run-7f3c:submit` and the same body
+
+#### Scenario: Any other answer to a submit ends the run
+- **WHEN** a video submit, first or repeated, answers 400 or a 409 whose code is not `request_in_progress`
+- **THEN** the run settles that status as provider data with zero usage
+
+#### Scenario: A timed-out conversion is asked for again and billed once
+- **WHEN** `speech-to-speech` answers 504, the repeat answers 409 `request_in_progress` with `Retry-After: 20`, and the next repeat answers 200 with `data.duration: 40.98`
+- **THEN** the start returns `RUNNING` due in 30 seconds, the first poll `RUNNING` due in 20 seconds, the second settles 200 with `{credits: {default: 0.082}, evidence: {SECOND: 41}}`, every conversion request carries `Idempotency-Key: {runId}:sts`, and the voice is read at most once
+
+#### Scenario: A conversion never answered ends at the run budget
+- **WHEN** every `speech-to-speech` request answers 409 `request_in_progress` with no `Retry-After`
+- **THEN** at most 21 requests are sent, 30 seconds apart, and the run fails `TIMEOUT` after 600 seconds
+
+#### Scenario: A clone still being accepted is not settled
+- **WHEN** `voices/clone` answers 409 `request_in_progress`
+- **THEN** the start throws and nothing is provisioned; a 409 with any other code settles 409 as data
 
 ### Requirement: Video billing per second by resolution
 `text-to-video` and `image-to-video` SHALL share one COMPOSITE model of
@@ -113,8 +176,10 @@ empty string or not a string SHALL settle that same 404, with no further
 request. Any other name is a public voice: `voices/get` SHALL
 answer with that read, and the two speech endpoints SHALL execute their
 request and relay the answer, `speech-to-speech` with
-`Idempotency-Key: {runId}:sts`, `text-to-speech` with no key. An owned
-voice skips the read: the endpoint's request is executed directly.
+`Idempotency-Key: {runId}:sts`, `text-to-speech` with no key. A
+`speech-to-speech` request left unanswered is not relayed (see "A keyed
+request left unanswered"). An owned voice skips the read: the endpoint's
+request is executed directly.
 
 #### Scenario: An owned voice costs no extra read
 - **WHEN** a gated endpoint runs with a `voice_id` the workspace owns
@@ -152,15 +217,20 @@ voice skips the read: the endpoint's request is executed directly.
 `text-to-speech` SHALL bind `model` with default `heygen-voice-1`, time
 out at 180 s request / 240 s run, and declare a COMPOSITE of
 `voice_1_character` 0.000015 and `voice_1_turbo_character` 0.000004
-(CHARACTER, `every` 1). Estimate and evidence SHALL both count
-`text.length` on the line of the selected model. `speech-to-speech` SHALL
-use the same timeouts and declare PER_UNIT SECOND 0.002, `every` 1, with
-estimate 300 and evidence `data.duration` rounded up, 0 when it is not a
-positive number.
+(CHARACTER, `every` 1). Estimate and evidence SHALL both count the
+Unicode code points of `text`, the unit the schema's 5,000 limit counts,
+on the line of the selected model. `speech-to-speech` SHALL time out at
+180 s request / 600 s run / 30 s poll and declare PER_UNIT SECOND 0.002,
+`every` 1, with estimate 300 and evidence `data.duration` rounded up, 0
+when it is not a positive number.
 
 #### Scenario: Characters on the selected model
 - **WHEN** `text-to-speech` runs 22 characters with `model: "heygen-voice-1-turbo"`
 - **THEN** usage is `{credits: {default: 0.000088}, evidence: {voice_1_turbo_character: 22}}`
+
+#### Scenario: A character outside the basic plane counts once
+- **WHEN** `text-to-speech` is estimated with 5,000 repetitions of U+20BB7, each two UTF-16 units
+- **THEN** the input is accepted and the estimate counts 5,000 characters; 5,001 repetitions fail `INVALID_INPUT`
 
 #### Scenario: Seconds, not minutes
 - **WHEN** `speech-to-speech` settles `data.duration: 40.98`
@@ -191,7 +261,9 @@ throws).
 without `mode` and `name`, plus a required `name` of 1-100 characters at
 the binding. Its start SHALL send the body without that `name`, with
 `mode: "instant"`, `name` set to `monid-` followed by the run id, and
-`Idempotency-Key: {runId}:clone`. On a 2xx it SHALL provision
+`Idempotency-Key: {runId}:clone`, and throw on a 409
+`request_in_progress` (see "A keyed request left unanswered"). On a 2xx
+it SHALL provision
 `{resource: "heygen/voice", externalId: <voice_id>, identifier: <name>,
 data: {name}}`, throw when the 2xx carries no voice id, and output
 `{voice_id, name}` with the caller's name.

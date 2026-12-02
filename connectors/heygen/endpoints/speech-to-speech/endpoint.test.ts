@@ -131,19 +131,42 @@ Deno.test("heygen#sts: the schema gate, with passing near twins", async () => {
     await rejects({ ...BODY, audio: { type: "asset_id", asset_id: "abc" } });
     await rejects({ ...BODY, seed: -1 });
     await rejects({ ...BODY, model_id: "heygen-voice-sts-0" });
+    // a media URL names a host and holds no whitespace
+    for (
+        const url of [
+            "https://",
+            "https:///take.wav",
+            "https://bad host/take.wav",
+            "https://cdn.example.com/my take.wav",
+            "https://cdn.example.com/take.wav\n",
+        ]
+    ) {
+        await rejects({ ...BODY, audio: { type: "url", url } });
+    }
 
     const unit = await testSealedUnit(ID);
     for (
         const body of [
             BODY,
             { ...BODY, seed: 0, remove_background_noise: true },
+            {
+                ...BODY,
+                audio: {
+                    type: "url",
+                    url: "https://h/my%20take.wav?v=2#t=1",
+                },
+            },
         ]
     ) {
+        // with a fixture: a conversion that cannot be sent is left
+        // unanswered and asked for again, so an accepted input needs a
+        // wire to reach
         await assertInputAccepted({
             unit,
             input: { body },
             mode: "replay",
             resources: OWNED,
+            fixture: await loadFixture(`${FIXTURES}synthetic-speech-ok.json`),
         });
     }
 });

@@ -316,9 +316,17 @@ notes say so.
   has charged for it. Every vendor read that may be `null` uses
   `optionalGet` and a type test, and an unreadable basis bills zero with
   a warning.
-- **Text-to-speech counts `text.length`** at estimate and at settle.
-  HeyGen's response reports no character count, and v1's paid runs showed
-  it bills characters, not bytes.
+- **Text-to-speech counts Unicode code points** at estimate and at
+  settle. HeyGen's response reports no character count, and v1's paid
+  runs showed it bills characters, not bytes. The unit is the one the
+  input schema's 5,000 limit counts (the compiled `maxLength`, which the
+  engine's validator counts in code points). `text.length` counts UTF-16
+  units, so a character outside the basic plane (an emoji, a rare CJK
+  ideograph) would be let in as one and billed as two: 5,000 of them
+  passed the limit and held 10,000 (review of PR #309). HeyGen's
+  documentation says "characters" and no more. If its own bill counts
+  UTF-16 units, such text is now under-collected by up to half; a
+  receipt settles it (tasks 11.3).
 
 ## D7 - Output: one unwrap, no billing stamps
 
@@ -354,12 +362,62 @@ descriptions and notes.
   polling (firecrawl D2), as it does on a status it does not recognise;
   v1 threw a retriable error on the former. Any other non-2xx read is
   relayed as data, bounded like everything else by `runMs`.
+- **A rate-limited read waits out `Retry-After`** (outbound-dev's job
+  read; review of PR #309). HeyGen's 429 states its cooldown in seconds,
+  and one key carries every caller's polls against one limit, so a read
+  sent inside the cooldown is refused again and counts again. The next
+  poll waits the stated seconds, bounded to 1-120. A 429 that states
+  none waits 30 seconds; a 408 or 5xx that states none keeps the cadence.
+- **A keyed request left unanswered keeps the run open** (review of PR
+  #309; this closes tasks 9.7). HeyGen keeps a key for 24 hours: a
+  repeat of a request it finished is answered with the first response,
+  and a repeat that arrives while the first is still running is answered
+  `409 request_in_progress`. So a request can run, and be billed, with
+  no answer in hand: when it is lost in transit, when a retried start
+  meets the first attempt still in flight, and, for speech-to-speech,
+  when HeyGen's own 150-second limit passes (`504 gateway_timeout`; its
+  documentation says the conversion goes on and can still be charged,
+  and to ask again with the same key). Relaying that as data settles
+  zero beside a charge, and for a video ends the run without the video.
+  What each keyed request does:
+
+  | request | left unanswered when | then |
+  | --- | --- | --- |
+  | video submit | lost in transit, `409 request_in_progress` | `RUNNING`, `stage: "submit"`; the poll sends the same submit again until an answer names the job (outbound-dev `people/enrich/batch`) |
+  | speech-to-speech | lost in transit, `504`, `409 request_in_progress` | `RUNNING`, `stage: "submit"`; its poll, which exists only for this, sends the same request again until it is answered |
+  | voice clone | `409 request_in_progress` | the start throws, so a retry under the same key meets the first answer (outbound-dev `emails/verify`). It has no poll: HeyGen answers a clone with a 202 and prepares the voice afterwards |
+
+  A repeat that is itself lost, or answers 408, 429, a 5xx or that 409,
+  waits `Retry-After` (1-120 seconds) or 30 seconds and is sent again.
+  Any other answer, to the first request or to a repeat, is HeyGen's
+  answer to that request and ends the run as data: on the first request
+  a 5xx other than speech-to-speech's 504 still does, as before, because
+  nothing documents a job behind it.
+  Limits, stated: the repeats are bounded only by the run budget (a
+  video submit by 30 minutes at 30 seconds apart; speech-to-speech by 21
+  requests, tested). Neither has a `stop`, so a run that reaches its
+  budget unanswered times out exactly as one whose named job outlasts
+  the budget does, and is not flagged apart from it. The clone's throw
+  relies on the host retrying a failed start under the same run id. Each
+  speech-to-speech repeat counts against the 30-a-minute limit every
+  caller shares. A 504 cannot be told apart by cause: HeyGen's error
+  reference also gives `gateway_timeout` for a media URL that does not
+  respond in time. If speech-to-speech answers that way for a recording
+  it cannot fetch, the request is repeated until the budget ends and the
+  caller waits 10 minutes for a timeout instead of receiving the 504.
+  What a repeat answers after a first 504 has not been observed live
+  (tasks 12.9).
 - **No stop.** HeyGen has no cancel for model videos (v1
   `stoppable: false`).
-- **Speech** is one blocking call inside `lifecycle.start`, with 180 s
-  request and 240 s run windows (v1's values; 5,000 characters took 63
-  seconds, and speech-to-speech may take 150). Speech-to-speech sends
-  `{runId}:sts`; HeyGen deduplicates no text-to-speech request.
+- **Speech** is one blocking call inside `lifecycle.start`, with a 180 s
+  request window (v1's value; 5,000 characters took 63 seconds, and
+  speech-to-speech may take 150). Speech-to-speech sends `{runId}:sts`;
+  HeyGen deduplicates no text-to-speech request. Text-to-speech keeps
+  v1's 240 s run window. Speech-to-speech has 600 s and a 30-second
+  cadence, for the case above only: the first call, the waits, and one
+  more full conversion. A run that is answered never reaches its poll.
+  Whether a host treats a doc with a poll as asynchronous is the host's
+  (tasks 9.8).
 - **Timeouts** otherwise mirror v1's endpoint-execution config: 60 s
   request, 120 s run.
 

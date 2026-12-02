@@ -94,6 +94,12 @@ Deno.test("heygen#i2v: the schema gate, with passing near twins", async () => {
     await rejects({ ...BODY, aspect_ratio: "16:9" });
     await rejects({ ...BODY, mode: "text_to_video" });
 
+    // With a fixture: a submit that cannot be sent is left unanswered and
+    // sent again (schema/video.ts), so an accepted input needs a wire to
+    // reach, as it does in outbound-dev's batch suite.
+    const accepted = await loadFixture(
+        `${FIXTURES}synthetic-video-completed.json`,
+    );
     const unit = await testSealedUnit(ID);
     for (
         const body of [
@@ -102,6 +108,11 @@ Deno.test("heygen#i2v: the schema gate, with passing near twins", async () => {
             { ...BODY, mode: "image_to_video", duration: "auto" },
         ]
     ) {
-        await assertInputAccepted({ unit, input: { body }, mode: "replay" });
+        await assertInputAccepted({
+            unit,
+            input: { body },
+            mode: "replay",
+            fixture: accepted,
+        });
     }
 });

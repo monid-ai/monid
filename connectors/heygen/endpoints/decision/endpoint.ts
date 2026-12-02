@@ -17,7 +17,9 @@ export default defineEndpoint({
             "Returns, per question, the probability that a yes/no " +
             "statement is true (noul), the chosen option with a " +
             "probability per option (choice), or a weighted score with a " +
-            "level legend (score), plus confidence and usage.input_tokens. " +
+            "level legend (score). Choice and score answers also carry a " +
+            "confidence; a noul answer has none, its value is the " +
+            "probability itself. The output reports usage.input_tokens. " +
             "Supports up to 400 questions, text or JSON state, and direct " +
             "image, video and audio links. Suited for triage and routing, " +
             "moderation, brand and product checks against reference " +

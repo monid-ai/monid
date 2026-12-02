@@ -198,10 +198,11 @@ proposal, the design and the spec in the same commit.
 - [ ] 9.5b How long a signed `video_url` stays valid
 - [ ] 9.6 Whether text-to-speech audio tags (`[laughs]`) and IPA markup
       count as billed characters. A caller can write them today
-- [ ] 9.7 A keyed video submit that is retried while the first attempt
-      is still in flight answers 409 `request_in_progress`, which is
-      relayed as data and ends the run while the job goes on. v1 behaves
-      the same. Decide whether the start should retry instead
+- [x] 9.7 A keyed video submit that is retried while the first attempt
+      is still in flight answers 409 `request_in_progress`, which was
+      relayed as data and ended the run while the job went on. v1 behaves
+      the same. Decided in the review of PR #309: the run stays open and
+      the poll sends the submit again (12.1)
 - [ ] 9.8 Hosted, before this connector carries traffic: a broker rate
       card row for HeyGen; the mapping of existing v1 voices to
       `heygen/voice` (design D9); when a released voice is deleted
@@ -287,7 +288,10 @@ proposal, the design and the spec in the same commit.
       reference run with one video and three images (this also settles
       the reference image rate), heygen-voice-1 and Turbo each with text
       long enough to clear HeyGen's 1/60 rounding, speech-to-speech.
-      Compare each `charge` with the fold
+      Compare each `charge` with the fold. Also the character unit
+      (12.4): 1,200 repetitions of U+20BB7 on heygen-voice-1 cost 2/60
+      of a dollar if HeyGen counts code points ($0.018) and 3/60 if it
+      counts UTF-16 units ($0.036)
 - [ ] 11.4 Reference-to-video 16 to 30 seconds. No rate blocks it any
       more; it needs the reserve (30 plus the 15-second reference
       budget) and a timing check. Its own change
@@ -300,3 +304,37 @@ proposal, the design and the spec in the same commit.
 - [ ] 11.6b Open for discussion: a `MILLISECOND` unit in the engine (an
       engine minor bump) so that a vendor billing fractional seconds can
       be billed exactly. Not this change's
+
+## 12. Review of PR #309 (2026-12-02)
+
+- [x] 12.1 A keyed request left unanswered (design D8). The video submit
+      lost in transit or answered 409 `request_in_progress` leaves the
+      run `RUNNING` with `stage: "submit"`, and the poll sends the same
+      submit again under the same key. Speech-to-speech does the same on
+      a request lost in transit, a 504 or that 409, and gains a poll
+      that only repeats the request; its run window is 600 s with a
+      30-second cadence. `voices/clone` throws on that 409
+- [x] 12.2 The video read waits out `Retry-After` (1-120 seconds) on a
+      408, 429 or 5xx; a 429 that states none waits 30 seconds
+- [x] 12.3 Speech-to-speech warns when a 2xx carries no readable
+      duration, as the video and Decision settles do
+- [x] 12.4 Text-to-speech counts Unicode code points, the unit the
+      schema's limit counts, at estimate and at settle (design D6).
+      HeyGen's own unit is confirmed by the receipt in 11.3
+- [x] 12.5 A media URL names a host and holds no whitespace
+- [x] 12.6 Decision's copy says which answers carry `confidence`; its
+      live test asserts HeyGen's own positive `usage.input_tokens` and
+      that the evidence equals it
+- [x] 12.7 Tests: the wire suite's fetch can lose a request, answer with
+      headers, and moves the engine's clock when it sleeps. New cases
+      for each of 12.1 to 12.5. The video and speech-to-speech
+      acceptance cases now carry a fixture, since a request that cannot
+      be sent is left unanswered and sent again
+- [ ] 12.8 Not done here. A speech-to-speech live test needs a hosted
+      public recording (7.6). The per-request rounding of a short
+      text-to-speech call stays with 11.5
+- [ ] 12.9 With a key: what a repeat under the same key answers after a
+      speech-to-speech 504 (the finished result, the 409, or the 504
+      again), and whether a recording HeyGen cannot fetch answers 504 or
+      400. If a repeat can answer 504 for good, bound the repeats by
+      that (design D8, limits)

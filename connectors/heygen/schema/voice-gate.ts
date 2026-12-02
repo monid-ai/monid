@@ -49,6 +49,16 @@ import type {
  * request that would bill. That body is the gate's own and is not
  * byte-for-byte HeyGen's 404 for an unknown id, so a caller can tell the
  * two apart; design D3 says why that is accepted.
+ *
+ * AFTER THE GATE the request goes out once and its answer ends the run,
+ * with one exception. Speech-to-speech is keyed, and HeyGen goes on with
+ * a keyed conversion, and charges it, after the connection is lost or its
+ * 150-second limit passes. So a speech-to-speech request left unanswered
+ * (lost in transit, `504 gateway_timeout`, or `409 request_in_progress`
+ * from this run's own earlier attempt) leaves the run `RUNNING` with
+ * `stage: "submit"`, and that endpoint's poll asks again under the same
+ * key (design D8). Text-to-speech has no key and voices/get bills
+ * nothing, so neither is ever left open.
  */
 export const startWithVoiceGate = async (
     { data, utils, logger }: {
@@ -120,10 +130,39 @@ export const startWithVoiceGate = async (
     }
     // speech-to-speech is the one request HeyGen deduplicates, so only it
     // sends a key.
-    const res = await utils.request(
-        data.request.url.slice(-10) === "/audio/sts"
-            ? { headers: { "Idempotency-Key": data.run.runId + ":sts" } }
-            : {},
-    );
-    return { kind: "COMPLETED", httpStatus: res.status, output: res.body };
+    if (data.request.url.slice(-10) !== "/audio/sts") {
+        const res = await utils.request({});
+        return { kind: "COMPLETED", httpStatus: res.status, output: res.body };
+    }
+    const sent = await utils.request({
+        headers: { "Idempotency-Key": data.run.runId + ":sts" },
+    }).catch((error) => {
+        // Only a call that failed in transit: it may have arrived.
+        if (error?.retriable === true) return undefined;
+        throw error;
+    });
+    if (
+        sent === undefined || sent.status === 504 ||
+        (sent.status === 409 &&
+            $.optionalGet(sent.body, "$.error.code") === "request_in_progress")
+    ) {
+        // A keyed conversion goes on after the connection is lost and
+        // after HeyGen's own 150-second limit (`504 gateway_timeout`),
+        // and can still be charged; a 409 `request_in_progress` is this
+        // run's earlier attempt, still converting. Ending the run here
+        // would settle nothing beside it, so the run stays open and
+        // speech-to-speech's poll asks again under the same key.
+        const after = Number(sent?.headers["retry-after"]);
+        logger.warn("heygen speech-to-speech unanswered", {
+            status: sent?.status ?? 0,
+        });
+        return {
+            kind: "RUNNING",
+            state: { stage: "submit" },
+            pollAfterMs: Number.isFinite(after) && after > 0
+                ? Math.min(Math.max(Math.ceil(after * 1000), 1_000), 120_000)
+                : 30_000,
+        };
+    }
+    return { kind: "COMPLETED", httpStatus: sent.status, output: sent.body };
 };

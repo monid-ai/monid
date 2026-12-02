@@ -79,18 +79,29 @@ export default defineEndpoint({
                 },
             },
         },
-        estimate: ({ data }) => ({
-            counts: data.input.body.model === "heygen-voice-1-turbo"
-                ? { "voice_1_turbo_character": data.input.body.text.length }
-                : { "voice_1_character": data.input.body.text.length },
-        }),
+        /** A character is a Unicode code point, which is what the input
+         *  schema's 5,000 limit counts: `text.length` would count a
+         *  character outside the basic plane (an emoji, a rare CJK
+         *  ideograph) twice, and bill 5,000 of them as 10,000. Which
+         *  unit HeyGen's own bill uses is not documented (tasks 11.3). */
+        estimate: ({ data }) => {
+            const characters = [...data.input.body.text].length;
+            return {
+                counts: data.input.body.model === "heygen-voice-1-turbo"
+                    ? { "voice_1_turbo_character": characters }
+                    : { "voice_1_character": characters },
+            };
+        },
         /** HeyGen's response reports no character count, and it bills the
          *  characters submitted, so the settle counts what the estimate
-         *  counted. It runs on a 2xx only. */
-        evidence: ({ data }) => ({
-            counts: data.input.body.model === "heygen-voice-1-turbo"
-                ? { "voice_1_turbo_character": data.input.body.text.length }
-                : { "voice_1_character": data.input.body.text.length },
-        }),
+         *  counted, in the same unit. It runs on a 2xx only. */
+        evidence: ({ data }) => {
+            const characters = [...data.input.body.text].length;
+            return {
+                counts: data.input.body.model === "heygen-voice-1-turbo"
+                    ? { "voice_1_turbo_character": characters }
+                    : { "voice_1_character": characters },
+            };
+        },
     },
 });

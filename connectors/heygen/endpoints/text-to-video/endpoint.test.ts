@@ -5,6 +5,7 @@ import {
     assertInputAccepted,
     estimateEndpoint,
     liveSkip,
+    loadEndpoint,
     loadFixture,
     runEndpoint,
     testSealedUnit,
@@ -161,6 +162,85 @@ Deno.test("heygen#t2v: a failed read, or a status it does not know, keeps pollin
     assertEquals(result.usage.evidence, { "480p_second": 8 });
 });
 
+Deno.test("heygen#t2v: a rate-limited read waits out HeyGen's Retry-After before the next poll", async () => {
+    const unit = await testSealedUnit(ID);
+    const origin = new URL(unit.doc.request.url).origin;
+    const read = (
+        status: number,
+        body: Json,
+        headers?: Record<string, string>,
+    ) => ({
+        req: { method: "GET", url: `${origin}/v3/models/videos/${VIDEO_ID}` },
+        res: { status, body, ...(headers ? { headers } : {}) },
+    });
+    const limited = { error: { code: "rate_limit_exceeded" } };
+    // [the read's answer, the wait before the next poll]
+    const reads: [ReturnType<typeof read>, number][] = [
+        // the stated cooldown, in seconds
+        [read(429, limited, { "retry-after": "45" }), 45_000],
+        // never longer than two minutes, never shorter than one second
+        [read(429, limited, { "retry-after": "600" }), 120_000],
+        [read(429, limited, { "retry-after": "0.2" }), 1_000],
+        // a fraction of a second is still a whole number of milliseconds
+        [read(429, limited, { "retry-after": "1.2345" }), 1_235],
+        // a 429 that states none, or states nonsense, backs off anyway
+        [read(429, limited), 30_000],
+        [read(429, limited, { "retry-after": "soon" }), 30_000],
+        [read(429, limited, { "retry-after": "-5" }), 30_000],
+        // a failed read that states a wait is believed too
+        [read(503, {}, { "retry-after": "20" }), 20_000],
+        // and one that states none keeps the doc's cadence
+        [read(503, {}), 10_000],
+        [
+            read(200, { data: { video_id: VIDEO_ID, status: "processing" } }),
+            10_000,
+        ],
+    ];
+    const input = { body: BODY };
+    const loaded = await loadEndpoint({
+        unit,
+        input,
+        mode: "replay",
+        fixture: {
+            name: "rate-limited-reads",
+            description:
+                "the job read is rate limited with and without a usable " +
+                "Retry-After, then fails, before the job completes: each " +
+                "answer sets how long the next poll waits",
+            calls: [
+                {
+                    req: { method: "POST", url: unit.doc.request.url },
+                    res: {
+                        status: 202,
+                        body: { data: { video_id: VIDEO_ID } },
+                    },
+                },
+                ...reads.map(([call]) => call),
+                read(200, {
+                    data: {
+                        video_id: VIDEO_ID,
+                        status: "completed",
+                        duration: 5,
+                    },
+                }),
+            ],
+        },
+    });
+    let tick = await loaded.start(input);
+    assert(tick.kind === "RUNNING");
+    assertEquals(tick.pollAfterMs, 10_000);
+    for (const [call, wait] of reads) {
+        tick = await loaded.poll(input, tick.state);
+        assert(tick.kind === "RUNNING", JSON.stringify(call.res));
+        assertEquals(tick.pollAfterMs, wait, JSON.stringify(call.res));
+        // the job is still the one being followed
+        assertEquals(tick.state.externalRunId, VIDEO_ID);
+    }
+    const done = await loaded.poll(input, tick.state);
+    assert(done.kind === "COMPLETED");
+    assertEquals(done.usage.evidence, { "480p_second": 5 });
+});
+
 Deno.test("heygen#t2v: a completed job reporting no duration bills zero", async () => {
     const unit = await testSealedUnit(ID);
     const origin = new URL(unit.doc.request.url).origin;
@@ -222,6 +302,12 @@ Deno.test("heygen#t2v: the schema gate, with passing near twins", async () => {
     // not offered: HeyGen would post the result to a caller-chosen url
     await rejects({ ...BODY, callback_url: "https://example.com/hook" });
 
+    // With a fixture: a submit that cannot be sent is left unanswered and
+    // sent again (schema/video.ts), so an accepted input needs a wire to
+    // reach, as it does in outbound-dev's batch suite.
+    const accepted = await loadFixture(
+        `${FIXTURES}synthetic-video-completed.json`,
+    );
     const unit = await testSealedUnit(ID);
     for (
         const body of [
@@ -232,7 +318,12 @@ Deno.test("heygen#t2v: the schema gate, with passing near twins", async () => {
             { ...BODY, mode: "text_to_video", model: "heygen-video-1" },
         ]
     ) {
-        await assertInputAccepted({ unit, input: { body }, mode: "replay" });
+        await assertInputAccepted({
+            unit,
+            input: { body },
+            mode: "replay",
+            fixture: accepted,
+        });
     }
 });
 

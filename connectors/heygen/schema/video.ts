@@ -171,16 +171,50 @@ export const clipEvidence = (
  * materialized `model` and `mode`. `Idempotency-Key` is the run id, so a
  * retried start replays HeyGen's first answer instead of creating, and
  * billing, a second generation.
+ *
+ * A SUBMIT LEFT UNANSWERED KEEPS THE RUN OPEN (outbound-dev
+ * `people/enrich/batch`). One lost in transit may have arrived, and one
+ * that meets its own earlier attempt still being accepted answers
+ * `409 request_in_progress`: either way a generation may be running, and
+ * billed, that no answer has named. Ending the run there, as data or with
+ * a throw, would settle nothing beside it. So the run stays `RUNNING` with
+ * no video id (`stage: "submit"`) and the poll sends the same submit again
+ * under the same key, which HeyGen answers with the first response for 24
+ * hours. Any other answer to the first submit is HeyGen's answer to it and
+ * ends the run as data.
  */
 export const submitVideoJob = async (
-    { data, utils }: {
+    { data, utils, logger }: {
         data: LifecycleStartData;
         utils: LifecycleUtils;
+        logger: HookLogger;
     },
 ): Promise<LifecycleOutcome> => {
     const res = await utils.request({
         headers: { "Idempotency-Key": data.run.runId + ":submit" },
+    }).catch((error) => {
+        // Only a call that failed in transit: it may have arrived.
+        if (error?.retriable === true) return undefined;
+        throw error;
     });
+    if (
+        res === undefined ||
+        (res.status === 409 &&
+            utils.json.optionalGet(res.body, "$.error.code") ===
+                "request_in_progress")
+    ) {
+        const after = Number(res?.headers["retry-after"]);
+        logger.warn("heygen video submit unanswered", {
+            status: res?.status ?? 0,
+        });
+        return {
+            kind: "RUNNING",
+            state: { stage: "submit" },
+            pollAfterMs: Number.isFinite(after) && after > 0
+                ? Math.min(Math.max(Math.ceil(after * 1000), 1_000), 120_000)
+                : 30_000,
+        };
+    }
     if (res.status < 200 || res.status >= 300) {
         return { kind: "COMPLETED", httpStatus: res.status, output: res.body };
     }
@@ -204,8 +238,21 @@ export const submitVideoJob = async (
  *     HeyGen runs a submitted job to completion, so ending the run early
  *     would abandon a generation that is still billed.
  *   - A 408, 429 or 5xx on the read says nothing about the job, so it
- *     keeps polling too. Any other non-2xx is relayed as data.
- * No stop: HeyGen has no cancel for model videos.
+ *     keeps polling too. HeyGen states its cooldown in `Retry-After`: a
+ *     read sent inside it is refused again and counts against the limit
+ *     every caller shares, so the next poll waits that long (1 to 120
+ *     seconds). A 429 that states none waits 30 seconds; a 408 or 5xx
+ *     that states none keeps the 10-second cadence. Any other non-2xx is
+ *     relayed as data.
+ *   - While the submit is unanswered (`stage: "submit"`, see the submit)
+ *     there is no job to read: the tick sends the same submit again under
+ *     the same key. A 202 names the job and the run follows it. One still
+ *     unanswered (lost in transit, 408, 429, 5xx, or
+ *     `409 request_in_progress`) waits `Retry-After`, or 30 seconds. Any
+ *     other answer is HeyGen's to that submit and ends the run as data.
+ * No stop: HeyGen has no cancel for model videos. A run that reaches its
+ * 30-minute budget ends the same way whether or not an answer ever named
+ * its job.
  */
 export const pollVideoJob = async (
     { data, utils, logger }: {
@@ -214,6 +261,51 @@ export const pollVideoJob = async (
         logger: HookLogger;
     },
 ): Promise<LifecycleOutcome> => {
+    if (data.lifecycle.state.stage === "submit") {
+        const sent = await utils.request({
+            headers: { "Idempotency-Key": data.run.runId + ":submit" },
+        }).catch((error) => {
+            if (error?.retriable === true) return undefined;
+            throw error;
+        });
+        if (
+            sent === undefined || sent.status === 408 ||
+            sent.status === 429 || sent.status >= 500 ||
+            (sent.status === 409 &&
+                utils.json.optionalGet(sent.body, "$.error.code") ===
+                    "request_in_progress")
+        ) {
+            const after = Number(sent?.headers["retry-after"]);
+            logger.warn("heygen video submit still unanswered", {
+                status: sent?.status ?? 0,
+            });
+            return {
+                kind: "RUNNING",
+                pollAfterMs: Number.isFinite(after) && after > 0
+                    ? Math.min(
+                        Math.max(Math.ceil(after * 1000), 1_000),
+                        120_000,
+                    )
+                    : 30_000,
+            };
+        }
+        if (sent.status < 200 || sent.status >= 300) {
+            return {
+                kind: "COMPLETED",
+                httpStatus: sent.status,
+                output: sent.body,
+            };
+        }
+        const found = utils.json.optionalGet(sent.body, "$.data.video_id");
+        if (typeof found !== "string" || found === "") {
+            throw Object.assign(
+                new Error("HeyGen video submit returned no video_id"),
+                { retriable: false },
+            );
+        }
+        // The whole next state: the job is named, no submit is waited for.
+        return { kind: "RUNNING", state: { externalRunId: found } };
+    }
     const videoId = data.lifecycle.state.externalRunId;
     if (videoId === undefined) {
         throw Object.assign(
@@ -226,10 +318,20 @@ export const pollVideoJob = async (
         path: "/v3/models/videos/" + encodeURIComponent(videoId),
     });
     if (res.status === 408 || res.status === 429 || res.status >= 500) {
+        const after = Number(res.headers["retry-after"]);
+        const pollAfterMs = Number.isFinite(after) && after > 0
+            ? Math.min(Math.max(Math.ceil(after * 1000), 1_000), 120_000)
+            : res.status === 429
+            ? 30_000
+            : undefined;
         logger.warn("heygen video read transient, polling on", {
             status: res.status,
+            ...(pollAfterMs !== undefined ? { pollAfterMs } : {}),
         });
-        return { kind: "RUNNING" };
+        return {
+            kind: "RUNNING",
+            ...(pollAfterMs !== undefined ? { pollAfterMs } : {}),
+        };
     }
     if (res.status < 200 || res.status >= 300) {
         return { kind: "COMPLETED", httpStatus: res.status, output: res.body };

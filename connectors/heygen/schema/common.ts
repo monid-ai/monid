@@ -10,9 +10,11 @@ import { z } from "zod";
  */
 
 /** A media URL HeyGen fetches server side. It does not follow redirects,
- *  so the URL has to serve the file itself. */
+ *  so the URL has to serve the file itself. The pattern asks for a host
+ *  and no whitespace: a URL that cannot be one is refused here instead of
+ *  spending a request of the limit every caller shares. */
 export const zMediaUrl = z.string().max(2000).regex(
-    /^https:\/\//,
+    /^https:\/\/[^\s\/?#]\S*$/,
     "must be a public https:// URL",
 );
 

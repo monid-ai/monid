@@ -1,4 +1,4 @@
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertMatch, assertRejects } from "@std/assert";
 import type { Json, OwnedResource, RunInput } from "@shared/core";
 import { fixtureReader, testBundle, testSealedUnit } from "@shared/testing";
 import { directTransport, Engine } from "@monid/connector-engine";
@@ -6,8 +6,9 @@ import { directTransport, Engine } from "@monid/connector-engine";
 /**
  * Provider-wide facts, once: the identity set and the rate table, which
  * docs share which fn, what goes on the wire (replay never records request
- * headers and never compares request bodies), and the voice gate, which
- * three endpoints share as one fn. Each endpoint's own behaviour is in its
+ * headers and never compares request bodies), what happens to a keyed
+ * request no answer came back for, and the voice gate, which three
+ * endpoints share as one fn. Each endpoint's own behaviour is in its
  * `endpoint.test.ts`.
  *
  * HeyGen reports no charge, so there is no `consolidate`: the derived fold
@@ -124,12 +125,22 @@ const heygenIds = async (): Promise<string[]> =>
         .sort();
 
 type Sent = { method: string; url: string; headers: Headers; body: unknown };
-type Answer = { status: number; body: unknown };
+type Answered = {
+    status: number;
+    body: unknown;
+    headers?: Record<string, string>;
+};
+type Answer = Answered | "lost";
 
 /** An engine whose fetch answers `responses` in order and records every
- *  request it was asked to send. `owned` seeds the ownership window. */
+ *  request it was asked to send; `"lost"` is a request that fails in
+ *  transit. `owned` seeds the ownership window. Sleeping moves the
+ *  engine's clock and is recorded in `slept`, so a run that waits ends at
+ *  its budget instead of spinning. */
 const fake = (responses: Answer[], owned: OwnedResource[] = []) => {
     const seen: Sent[] = [];
+    const slept: number[] = [];
+    let clock = Date.parse("2026-12-02T10:00:00.000Z");
     const engine = new Engine({
         transport: directTransport({
             params: () => Promise.resolve({ apiKey: KEY }),
@@ -150,18 +161,29 @@ const fake = (responses: Answer[], owned: OwnedResource[] = []) => {
                         new Error(`unexpected request ${seen.length}`),
                     );
                 }
+                if (next === "lost") {
+                    return Promise.reject(new TypeError("connection lost"));
+                }
                 return Promise.resolve(
                     new Response(JSON.stringify(next.body), {
                         status: next.status,
-                        headers: { "content-type": "application/json" },
+                        headers: {
+                            "content-type": "application/json",
+                            ...next.headers,
+                        },
                     }),
                 );
             },
         }),
-        sleep: () => Promise.resolve(),
+        sleep: (ms) => {
+            slept.push(ms);
+            clock += ms;
+            return Promise.resolve();
+        },
+        now: () => new Date(clock += 1),
         resources: fixtureReader(owned),
     });
-    return { engine, seen };
+    return { engine, seen, slept };
 };
 
 /** Start one endpoint under a fixed run id; return the outcome and every
@@ -180,7 +202,7 @@ const started = async (
 const voicePage = (
     ids: string[],
     next?: string,
-): Answer => ({
+): Answered => ({
     status: 200,
     body: {
         data: ids.map((voice_id) => ({ voice_id, status: "ACTIVE" })),
@@ -189,7 +211,7 @@ const voicePage = (
     },
 });
 /** HeyGen's answer to `GET voices/{id}` for a voice it has, named `name`. */
-const voiceRead = (voice_id: string, name: string): Answer => ({
+const voiceRead = (voice_id: string, name: string): Answered => ({
     status: 200,
     body: {
         data: {
@@ -207,7 +229,7 @@ const PUBLIC_NAME = "Nadine - Calm & Gentle";
 const NOT_FOUND = {
     error: { code: "voice_not_found", message: "Voice not found." },
 };
-const SPOKEN: Answer = {
+const SPOKEN: Answered = {
     status: 200,
     body: { data: { audio_url: "https://files.example.com/a.wav" } },
 };
@@ -277,7 +299,7 @@ Deno.test("heygen docs: one host, one header, no meter, and every rate as stated
     }
 });
 
-Deno.test("heygen docs: v1's time budgets, and only the video docs poll", async () => {
+Deno.test("heygen docs: the time budgets, and only the keyed generations poll", async () => {
     const bundle = await testBundle();
     for (const id of await heygenIds()) {
         const doc = bundle.endpoints[id];
@@ -285,12 +307,22 @@ Deno.test("heygen docs: v1's time budgets, and only the video docs poll", async 
             doc.timeouts,
             VIDEO.includes(id)
                 ? { requestMs: 30_000, runMs: 1_800_000, pollMs: 10_000 }
-                : SPEECH.includes(id)
+                // v1's 180-second call; the budget and the cadence are for
+                // asking again for a conversion left unanswered
+                : id === "heygen#speech-to-speech"
+                ? { requestMs: 180_000, runMs: 600_000, pollMs: 30_000 }
+                : id === "heygen#text-to-speech"
                 ? { requestMs: 180_000, runMs: 240_000 }
                 : { requestMs: 60_000, runMs: 120_000 },
             id,
         );
-        assertEquals(doc.lifecycle?.poll !== undefined, VIDEO.includes(id), id);
+        // a poll exists where a keyed request can be sent again: the
+        // video submit, and the speech-to-speech conversion
+        assertEquals(
+            doc.lifecycle?.poll !== undefined,
+            VIDEO.includes(id) || id === "heygen#speech-to-speech",
+            id,
+        );
         // HeyGen has no cancel for model videos
         assertEquals(doc.lifecycle?.stop, undefined, id);
     }
@@ -540,6 +572,314 @@ Deno.test("heygen wire: Decision always names its model, and deleting a voice se
         OWNED,
     );
     assertEquals(deleted.seen.length, 0);
+});
+
+// ---------------------------------------------------------------------------
+// a keyed request left unanswered
+// ---------------------------------------------------------------------------
+
+/** HeyGen's answer while a key's earlier request is still running. */
+const IN_PROGRESS: Answered = {
+    status: 409,
+    body: {
+        error: {
+            code: "request_in_progress",
+            message: "A request with this Idempotency-Key is still running.",
+        },
+    },
+};
+/** Any other 409: an answer, never a reason to wait. */
+const CONFLICT: Answered = {
+    status: 409,
+    body: { error: { code: "conflict", message: "Key reused." } },
+};
+const sentAs = (seen: Sent[]) =>
+    seen.map((request) =>
+        `${request.method} ${request.url} ${
+            request.headers.get("idempotency-key")
+        }`
+    );
+
+Deno.test("heygen video: a submit left unanswered is sent again by the poll under the same key, then the job it names is followed", async () => {
+    const videoId = "5ce1e0de000000000000000000000001";
+    const body = { prompt: "a harbour at dawn", resolution: "480p" };
+    for (const id of VIDEO) {
+        const input = {
+            body: id.endsWith("i2v")
+                ? {
+                    ...body,
+                    image: {
+                        type: "url",
+                        url: "https://cdn.example.com/first.png",
+                    },
+                }
+                : id.endsWith("r2v")
+                ? {
+                    ...body,
+                    reference_images: [{
+                        type: "url",
+                        url: "https://cdn.example.com/a.jpg",
+                    }],
+                }
+                : body,
+        };
+        const { engine, seen } = fake([
+            // the first attempt is still being accepted; then one is lost
+            { ...IN_PROGRESS, headers: { "Retry-After": "5" } },
+            "lost",
+            { status: 503, body: {} },
+            { status: 202, body: { data: { video_id: videoId } } },
+            {
+                status: 200,
+                body: {
+                    data: {
+                        video_id: videoId,
+                        status: "completed",
+                        duration: 5,
+                    },
+                },
+            },
+        ]);
+        const loaded = await engine.load(await testSealedUnit(id));
+        // Ending here, as data or with a throw, would leave the run
+        // beside a generation the first attempt may still start.
+        const first = await loaded.start(input, RUN);
+        assert(first.kind === "RUNNING", id);
+        assertEquals(first.state.externalRunId, undefined, id);
+        assertEquals(first.state.stage, "submit", id);
+        assertEquals(first.pollAfterMs, 5_000, id);
+        const lost = await loaded.poll(input, first.state, RUN);
+        assert(lost.kind === "RUNNING", id);
+        assertEquals(lost.state.stage, "submit", id);
+        assertEquals(lost.pollAfterMs, 30_000, id);
+        const busy = await loaded.poll(input, lost.state, RUN);
+        assert(busy.kind === "RUNNING", id);
+        assertEquals(busy.state.stage, "submit", id);
+        // the answer names the job: the run follows it at its own cadence
+        // and no longer waits for a submit
+        const found = await loaded.poll(input, busy.state, RUN);
+        assert(found.kind === "RUNNING", id);
+        assertEquals(found.state.externalRunId, videoId, id);
+        assertEquals(found.state.stage, undefined, id);
+        assertEquals(found.pollAfterMs, 10_000, id);
+        const done = await loaded.poll(input, found.state, RUN);
+        assert(done.kind === "COMPLETED", id);
+        assertEquals(done.httpStatus, 200, id);
+        assertEquals(
+            sentAs(seen),
+            [
+                ...Array(4).fill(
+                    `POST ${BASE}/v3/models/videos run-7f3c:submit`,
+                ),
+                `GET ${BASE}/v3/models/videos/${videoId} null`,
+            ],
+            id,
+        );
+        // every one is the same call, which is what lets HeyGen answer
+        // with the one job
+        for (const again of seen.slice(1, 4)) {
+            assertEquals(again.body, seen[0].body, id);
+        }
+    }
+});
+
+Deno.test("heygen video: any other answer to a submit, first or sent again, ends the run as data", async () => {
+    const id = "heygen#v1/video/heygen-video-1-t2v";
+    const input = { body: { prompt: "a harbour", resolution: "480p" } };
+    const refused: Answered = {
+        status: 400,
+        body: { error: { code: "invalid_parameter", message: "No." } },
+    };
+    // on the first submit only a lost request and the in-flight 409 wait:
+    // a 5xx there is HeyGen's answer, as it was before
+    for (const answer of [CONFLICT, refused, { status: 503, body: {} }]) {
+        const { result, seen } = await started(id, input, [answer]);
+        assert(result.kind === "COMPLETED", JSON.stringify(answer));
+        assertEquals(result.httpStatus, answer.status);
+        assertEquals(result.usage, { credits: {}, evidence: {} });
+        assertEquals(seen.length, 1);
+    }
+    // on one sent again, an answer is the answer to that submit
+    for (const answer of [CONFLICT, refused]) {
+        const { engine, seen } = fake(["lost", answer]);
+        const loaded = await engine.load(await testSealedUnit(id));
+        const result = await loaded.run(input);
+        assertEquals(result.httpStatus, answer.status);
+        assertEquals(result.usage, { credits: {}, evidence: {} });
+        assertEquals(seen.length, 2);
+    }
+    // a 202 that names no job cannot be followed
+    const { engine } = fake(["lost", { status: 202, body: { data: {} } }]);
+    const loaded = await engine.load(await testSealedUnit(id));
+    await assertRejects(
+        () => loaded.run(input),
+        Error,
+        "returned no video_id",
+    );
+});
+
+Deno.test("heygen speech-to-speech: a conversion left unanswered is asked for again under the same key, and bills once it is answered", async () => {
+    const id = "heygen#speech-to-speech";
+    const input = gatedInput(id, PUBLIC_VOICE);
+    const timedOut: Answered = {
+        status: 504,
+        body: {
+            error: {
+                code: "gateway_timeout",
+                message: "The conversion did not finish within 150 seconds.",
+            },
+        },
+    };
+    const converted: Answered = {
+        status: 200,
+        body: {
+            data: {
+                audio_url: "https://files.example.com/a.wav",
+                duration: 40.98,
+            },
+        },
+    };
+    const { engine, seen } = fake([
+        voiceRead(PUBLIC_VOICE, PUBLIC_NAME),
+        timedOut,
+        { ...IN_PROGRESS, headers: { "Retry-After": "20" } },
+        "lost",
+        { status: 429, body: {}, headers: { "Retry-After": "600" } },
+        converted,
+    ]);
+    const loaded = await engine.load(await testSealedUnit(id));
+    // HeyGen goes on with a keyed conversion after its 150-second limit
+    // and can still charge it: a 504 relayed as data would settle zero
+    // beside it.
+    const first = await loaded.start(input, RUN);
+    assert(first.kind === "RUNNING");
+    assertEquals(first.state.stage, "submit");
+    assertEquals(first.state.externalRunId, undefined);
+    assertEquals(first.pollAfterMs, 30_000);
+    const held = await loaded.poll(input, first.state, RUN);
+    assert(held.kind === "RUNNING");
+    assertEquals(held.state.stage, "submit");
+    assertEquals(held.pollAfterMs, 20_000);
+    const lost = await loaded.poll(input, held.state, RUN);
+    assert(lost.kind === "RUNNING");
+    assertEquals(lost.pollAfterMs, 30_000);
+    // a stated wait is kept, up to two minutes
+    const limited = await loaded.poll(input, lost.state, RUN);
+    assert(limited.kind === "RUNNING");
+    assertEquals(limited.pollAfterMs, 120_000);
+    const done = await loaded.poll(input, limited.state, RUN);
+    assert(done.kind === "COMPLETED");
+    assertEquals(done.httpStatus, 200);
+    // 40.98 seconds -> 41 x $0.002
+    assertEquals(done.usage, {
+        credits: { default: 0.082 },
+        evidence: { "SECOND": 41 },
+    });
+    // the gate is asked once, in the start; every conversion request is
+    // the same call
+    assertEquals(sentAs(seen), [
+        `GET ${VOICES}/${PUBLIC_VOICE} null`,
+        ...Array(5).fill(`POST ${BASE}/v3/models/audio/sts run-7f3c:sts`),
+    ]);
+    for (const again of seen.slice(2)) {
+        assertEquals(again.body, seen[1].body);
+    }
+});
+
+Deno.test("heygen speech-to-speech: only no answer waits; a refusal ends the run, first or asked again", async () => {
+    const id = "heygen#speech-to-speech";
+    const input = gatedInput(id, CLONE);
+    const notReady: Answered = {
+        status: 409,
+        body: { error: { code: "voice_not_ready", message: "Pending." } },
+    };
+    for (const answer of [notReady, CONFLICT, { status: 503, body: {} }]) {
+        const { result, seen } = await started(id, input, [answer], OWNED);
+        assert(result.kind === "COMPLETED", JSON.stringify(answer));
+        assertEquals(result.httpStatus, answer.status);
+        assertEquals(result.usage, { credits: {}, evidence: {} });
+        assertEquals(seen.length, 1);
+    }
+    for (const answer of [notReady, CONFLICT]) {
+        const { engine, seen, slept } = fake(["lost", answer], OWNED);
+        const loaded = await engine.load(await testSealedUnit(id));
+        const result = await loaded.run(input);
+        assertEquals(result.httpStatus, answer.status);
+        assertEquals(result.isProviderError, true);
+        assertEquals(result.usage, { credits: {}, evidence: {} });
+        assertEquals(seen.length, 2);
+        assertEquals(slept, [30_000]);
+    }
+    // text-to-speech has no key: a request lost in transit fails the
+    // attempt, as it always did, and nothing is sent again
+    const tts = fake(["lost"], OWNED);
+    const spoken = await tts.engine.load(
+        await testSealedUnit("heygen#text-to-speech"),
+    );
+    await assertRejects(
+        () => spoken.run(gatedInput("heygen#text-to-speech", CLONE)),
+        Error,
+        "EXECUTION_FAILED",
+    );
+    assertEquals(tts.seen.length, 1);
+});
+
+Deno.test("heygen speech-to-speech: a conversion never answered is asked for 21 times at most in the 10-minute budget, then the run times out", async () => {
+    const id = "heygen#speech-to-speech";
+    const { engine, seen, slept } = fake(
+        Array<Answer>(40).fill(IN_PROGRESS),
+        OWNED,
+    );
+    const loaded = await engine.load(await testSealedUnit(id));
+    await assertRejects(
+        () => loaded.run(gatedInput(id, CLONE)),
+        Error,
+        "exceeded runMs 600000",
+    );
+    // the first request and one every 30 seconds while the budget lasts,
+    // the last after a wait the engine cuts to what the budget has left;
+    // answers that take their time make it fewer
+    assertEquals(seen.length, 21);
+    assertEquals(slept.length, 20);
+    assertEquals(slept.slice(0, 19), Array(19).fill(30_000));
+    assert(slept[19] <= 30_000);
+    const keys = seen.map((request) => request.headers.get("idempotency-key"));
+    assertMatch(keys[0] ?? "", /^.+:sts$/);
+    assertEquals(keys, Array(21).fill(keys[0]));
+});
+
+Deno.test("heygen voices/clone: a start that meets its own earlier attempt still being accepted fails, never settles with nothing provisioned", async () => {
+    const id = "heygen#voices/clone";
+    const input = {
+        body: {
+            name: "Brand narrator (English)",
+            audio: [{ type: "url", url: "https://cdn.example.com/me.wav" }],
+        },
+    };
+    // Relayed as data, the 409 would end the run beside a voice the first
+    // attempt may still create: owned by nobody, and not deletable.
+    const held = fake([IN_PROGRESS]);
+    const first = await held.engine.load(await testSealedUnit(id));
+    await assertRejects(
+        () => first.start(input, RUN),
+        Error,
+        "earlier clone request",
+    );
+    // the retry under the same key meets the first answer, and provisions
+    const again = fake([{ status: 202, body: { data: { voice_id: CLONE } } }]);
+    const second = await again.engine.load(await testSealedUnit(id));
+    const result = await second.start(input, RUN);
+    assert(result.kind === "COMPLETED");
+    assertEquals(result.resources?.provisions?.[0].externalId, CLONE);
+    assertEquals(
+        again.seen[0].headers.get("idempotency-key"),
+        held.seen[0].headers.get("idempotency-key"),
+    );
+    // any other 409 is an answer
+    const other = await started(id, input, [CONFLICT]);
+    assert(other.result.kind === "COMPLETED");
+    assertEquals(other.result.httpStatus, 409);
+    assertEquals(other.result.resources, undefined);
 });
 
 // ---------------------------------------------------------------------------

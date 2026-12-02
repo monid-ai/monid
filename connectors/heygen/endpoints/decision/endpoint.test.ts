@@ -296,6 +296,17 @@ Deno.test({
             .blocked as Record<string, Json>;
         assertEquals(answer.type, "noul");
         assert(typeof answer.noul === "number");
-        assert(typeof result.usage.evidence.turbo_token === "number");
+        // The settle reads zero for a count it cannot find, so a number
+        // in the evidence proves nothing. This question is read by the
+        // model, so HeyGen's own count is positive, and it is what bills.
+        const reported = (data.usage as Record<string, Json> | undefined)
+            ?.input_tokens;
+        assert(
+            typeof reported === "number" && reported > 0,
+            JSON.stringify(data.usage),
+        );
+        assertEquals(result.usage.evidence, {
+            "turbo_token": Math.ceil(reported),
+        });
     },
 });

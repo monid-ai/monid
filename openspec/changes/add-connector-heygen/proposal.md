@@ -29,7 +29,7 @@ No engine, schema or compiler change.
   | `v1/video/heygen-video-1-i2v` | same | same | same card |
   | `v1/video/heygen-video-1-r2v` | same | same | COMPOSITE, 4 SECOND lines + 1 RESULT line (reference images past two) |
   | `text-to-speech` | `POST /v3/models/audio/tts` | blocking start, voice gate | COMPOSITE, 2 CHARACTER lines by model |
-  | `speech-to-speech` | `POST /v3/models/audio/sts` | blocking start, voice gate | PER_UNIT SECOND |
+  | `speech-to-speech` | `POST /v3/models/audio/sts` | blocking start, voice gate; a poll that only repeats a request left unanswered | PER_UNIT SECOND |
   | `voices` | `GET /v3/models/audio/voices?type=public` | declarative | FREE |
   | `voices/get` | `GET /v3/models/audio/voices/{voice_id}` | start, voice gate | FREE |
   | `voices/clone` | `POST /v3/models/audio/voices` | start, provisions | FREE |
@@ -95,7 +95,10 @@ No engine, schema or compiler change.
 - firecrawl: a transient failure of the status read keeps the run
   polling (D2 there).
 - outbound-dev: the wire suite in `provider.test.ts`, a fetch that
-  records what the engine sends.
+  records what the engine sends; `people/enrich/batch` for a keyed
+  submit left unanswered that the poll sends again, `emails/verify` for
+  a start that fails on its own earlier attempt still in flight, and the
+  job read's `Retry-After` (design D8).
 - channel3: `limit` and a cursor in `queryParams`, an id in `pathParams`
   with its "goes in pathParams" note, and the empty strict
   `queryParams`.

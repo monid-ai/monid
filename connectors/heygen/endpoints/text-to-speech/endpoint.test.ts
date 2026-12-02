@@ -100,6 +100,29 @@ Deno.test("heygen#tts: characters, not bytes", async () => {
     );
 });
 
+Deno.test("heygen#tts: a character outside the basic plane is one character, in the limit and on the bill", async () => {
+    // U+20BB7 is one character and two UTF-16 units. The schema's limit
+    // counts characters, so 5,000 of them pass and 5,001 do not, and the
+    // estimate and the settle count the same 5,000, never 10,000.
+    const rare = "\u{20BB7}";
+    assertEquals(rare.length, 2);
+    const full = { voice_id: CLONE, text: rare.repeat(MAX_TTS_CHARS) };
+    assertEquals((await promise(full)).evidence, {
+        "voice_1_character": MAX_TTS_CHARS,
+    });
+    await rejects({ ...full, text: rare.repeat(MAX_TTS_CHARS + 1) });
+
+    // an emoji beside plain text, on both lines and at the settle
+    const mixed = { voice_id: CLONE, text: "ok \u{1F600}!" };
+    assertEquals((await promise(mixed)).evidence, { "voice_1_character": 5 });
+    assertEquals(
+        (await promise({ ...mixed, model: "heygen-voice-1-turbo" })).evidence,
+        { "voice_1_turbo_character": 5 },
+    );
+    const settled = await speak(mixed, "synthetic-speech-ok");
+    assertEquals(settled.usage.evidence, { "voice_1_character": 5 });
+});
+
 Deno.test("heygen#tts: EVERY accepted model has its own line", async () => {
     // the fns name the turbo model as a literal (a closed term cannot
     // import the enum), so a model added to the schema without a line

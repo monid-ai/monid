@@ -78,7 +78,15 @@ export default defineEndpoint({
          *  returns the same voice instead of a second one. The upstream
          *  name `monid-<run id>` is how the voice gate tells a Monid clone
          *  from a public voice (schema/voice-gate.ts); it must keep that
-         *  prefix. */
+         *  prefix.
+         *
+         *  A start that meets its own earlier attempt still being accepted
+         *  answers `409 request_in_progress`. That attempt may yet create
+         *  the voice, and relaying the 409 would end the run with nothing
+         *  provisioned: a clone nobody owns, that counts against the limit
+         *  every caller shares and that no caller can delete. So this
+         *  attempt fails instead, and a retry under the same key meets the
+         *  first answer (outbound-dev `emails/verify`). */
         start: async ({ data, utils }) => {
             const { name: _label, ...recording } = data.input.body;
             const res = await utils.request({
@@ -89,6 +97,16 @@ export default defineEndpoint({
                     name: "monid-" + data.run.runId,
                 },
             });
+            if (
+                res.status === 409 &&
+                utils.json.optionalGet(res.body, "$.error.code") ===
+                    "request_in_progress"
+            ) {
+                throw new Error(
+                    "HeyGen is still accepting this run's earlier clone " +
+                        "request",
+                );
+            }
             return {
                 kind: "COMPLETED",
                 httpStatus: res.status,
