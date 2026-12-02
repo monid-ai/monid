@@ -180,8 +180,12 @@ export const clipEvidence = (
  * a throw, would settle nothing beside it. So the run stays `RUNNING` with
  * no video id (`stage: "submit"`) and the poll sends the same submit again
  * under the same key, which HeyGen answers with the first response for 24
- * hours. Any other answer to the first submit is HeyGen's answer to it and
- * ends the run as data.
+ * hours, after `Retry-After` (at least a second, no longer than the
+ * 30-minute budget) or 30 seconds. The wait is kept in
+ * `state.data.waitedMs`, so the poll can tell a wait the budget cut short.
+ * Any other answer to the first submit is HeyGen's answer to it and ends
+ * the run as data. The three video docs share `runMs: 1_800_000`, which
+ * the submit and the poll repeat: change them together.
  */
 export const submitVideoJob = async (
     { data, utils, logger }: {
@@ -204,15 +208,16 @@ export const submitVideoJob = async (
                 "request_in_progress")
     ) {
         const after = Number(res?.headers["retry-after"]);
+        const waitMs = Number.isFinite(after) && after > 0
+            ? Math.min(Math.max(Math.ceil(after * 1000), 1_000), 1_800_000)
+            : 30_000;
         logger.warn("heygen video submit unanswered", {
             status: res?.status ?? 0,
         });
         return {
             kind: "RUNNING",
-            state: { stage: "submit" },
-            pollAfterMs: Number.isFinite(after) && after > 0
-                ? Math.min(Math.max(Math.ceil(after * 1000), 1_000), 120_000)
-                : 30_000,
+            state: { stage: "submit", data: { waitedMs: waitMs } },
+            pollAfterMs: waitMs,
         };
     }
     if (res.status < 200 || res.status >= 300) {
@@ -248,8 +253,18 @@ export const submitVideoJob = async (
  *     there is no job to read: the tick sends the same submit again under
  *     the same key. A 202 names the job and the run follows it. One still
  *     unanswered (lost in transit, 408, 429, 5xx, or
- *     `409 request_in_progress`) waits `Retry-After`, or 30 seconds. Any
- *     other answer is HeyGen's to that submit and ends the run as data.
+ *     `409 request_in_progress`) waits `Retry-After` (at least a second,
+ *     no longer than the budget), or 30 seconds. Any other answer is
+ *     HeyGen's to that submit and ends the run as data.
+ *   - A submit is never sent before its wait ends. The engine cuts a wait
+ *     to what the budget has left and polls anyway, and a fn has no
+ *     clock, so the time since the start is summed from the engine's
+ *     timing (the start's duration, every poll's duration) and the waits
+ *     asked for (`state.data.waitedMs`). Within a second of the 30-minute
+ *     budget the last wait was cut, and nothing is sent. At most 59
+ *     repeats, whatever `Retry-After` says: as many as the 30-second wait
+ *     fits in the budget (`timing.attempts` counts them, since every
+ *     earlier poll sent one). Either way the run waits out its budget.
  * No stop: HeyGen has no cancel for model videos. A run that reaches its
  * 30-minute budget ends the same way whether or not an answer ever named
  * its job.
@@ -261,7 +276,22 @@ export const pollVideoJob = async (
         logger: HookLogger;
     },
 ): Promise<LifecycleOutcome> => {
-    if (data.lifecycle.state.stage === "submit") {
+    const state = data.lifecycle.state;
+    if (state.stage === "submit") {
+        const waited = utils.json.optionalGet(state.data ?? {}, "$.waitedMs");
+        const waitedMs = typeof waited === "number" ? waited : 0;
+        const elapsedMs = state.timing.startRequestMs +
+            state.timing.pollMsTotal + waitedMs;
+        if (state.timing.attempts >= 59 || elapsedMs + 1_000 >= 1_800_000) {
+            logger.warn("heygen video submit not sent again", {
+                repeats: state.timing.attempts,
+                elapsedMs,
+            });
+            return {
+                kind: "RUNNING",
+                pollAfterMs: Math.max(1_800_000 - elapsedMs, 1_000),
+            };
+        }
         const sent = await utils.request({
             headers: { "Idempotency-Key": data.run.runId + ":submit" },
         }).catch((error) => {
@@ -276,17 +306,22 @@ export const pollVideoJob = async (
                     "request_in_progress")
         ) {
             const after = Number(sent?.headers["retry-after"]);
+            const waitMs = Number.isFinite(after) && after > 0
+                ? Math.min(
+                    Math.max(Math.ceil(after * 1000), 1_000),
+                    1_800_000,
+                )
+                : 30_000;
             logger.warn("heygen video submit still unanswered", {
                 status: sent?.status ?? 0,
             });
             return {
                 kind: "RUNNING",
-                pollAfterMs: Number.isFinite(after) && after > 0
-                    ? Math.min(
-                        Math.max(Math.ceil(after * 1000), 1_000),
-                        120_000,
-                    )
-                    : 30_000,
+                state: {
+                    stage: "submit",
+                    data: { waitedMs: waitedMs + waitMs },
+                },
+                pollAfterMs: waitMs,
             };
         }
         if (sent.status < 200 || sent.status >= 300) {

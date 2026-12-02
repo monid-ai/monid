@@ -10,11 +10,14 @@ import { z } from "zod";
  */
 
 /** A media URL HeyGen fetches server side. It does not follow redirects,
- *  so the URL has to serve the file itself. The pattern asks for a host
- *  and no whitespace: a URL that cannot be one is refused here instead of
- *  spending a request of the limit every caller shares. */
+ *  so the URL has to serve the file itself. The pattern reads the
+ *  authority as RFC 3986 does: optional `userinfo@`, then a host that is
+ *  not empty (a name, or an IPv6 literal in brackets), then an optional
+ *  `:port` of digits, and no whitespace anywhere. So `https://:8080/x`,
+ *  `https://@/x` and `https://user@/x`, which name no host, are refused
+ *  here instead of spending a request of the limit every caller shares. */
 export const zMediaUrl = z.string().max(2000).regex(
-    /^https:\/\/[^\s\/?#]\S*$/,
+    /^https:\/\/(?:[^\s\/?#@]*@)?(?:\[[0-9A-Fa-f:.]+\]|[^\s\/?#@:\[\]]+)(?::\d*)?(?:[\/?#]\S*)?$/,
     "must be a public https:// URL",
 );
 

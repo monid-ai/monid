@@ -32,7 +32,7 @@ No engine, schema or compiler change.
   | `speech-to-speech` | `POST /v3/models/audio/sts` | blocking start, voice gate; a poll that only repeats a request left unanswered | PER_UNIT SECOND |
   | `voices` | `GET /v3/models/audio/voices?type=public` | declarative | FREE |
   | `voices/get` | `GET /v3/models/audio/voices/{voice_id}` | start, voice gate | FREE |
-  | `voices/clone` | `POST /v3/models/audio/voices` | start, provisions | FREE |
+  | `voices/clone` | `POST /v3/models/audio/voices` | start, provisions; a poll that only repeats a request left unanswered | FREE |
   | `voices/delete` | none at run time | local start, releases | FREE |
   | `v1/decision/heygen-decision-1` | `POST /v3/models/decisions` | declarative | COMPOSITE, 2 TOKEN lines by model |
 
@@ -96,9 +96,10 @@ No engine, schema or compiler change.
   polling (D2 there).
 - outbound-dev: the wire suite in `provider.test.ts`, a fetch that
   records what the engine sends; `people/enrich/batch` for a keyed
-  submit left unanswered that the poll sends again, `emails/verify` for
-  a start that fails on its own earlier attempt still in flight, and the
-  job read's `Retry-After` (design D8).
+  submit left unanswered that the poll sends again, and the job read's
+  `Retry-After` (design D8).
+- orbit: a poll that reads the engine's own `timing` (`attempts`), here
+  also to tell a wait the run budget cut short (design D8).
 - channel3: `limit` and a cursor in `queryParams`, an id in `pathParams`
   with its "goes in pathParams" note, and the empty strict
   `queryParams`.

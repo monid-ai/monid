@@ -313,15 +313,18 @@ proposal, the design and the spec in the same commit.
       submit again under the same key. Speech-to-speech does the same on
       a request lost in transit, a 504 or that 409, and gains a poll
       that only repeats the request; its run window is 600 s with a
-      30-second cadence. `voices/clone` throws on that 409
+      30-second cadence. `voices/clone` threw on that 409 (replaced by
+      13.3)
 - [x] 12.2 The video read waits out `Retry-After` (1-120 seconds) on a
       408, 429 or 5xx; a 429 that states none waits 30 seconds
 - [x] 12.3 Speech-to-speech warns when a 2xx carries no readable
       duration, as the video and Decision settles do
 - [x] 12.4 Text-to-speech counts Unicode code points, the unit the
       schema's limit counts, at estimate and at settle (design D6).
-      HeyGen's own unit is confirmed by the receipt in 11.3
-- [x] 12.5 A media URL names a host and holds no whitespace
+      HeyGen's own unit is not confirmed: it is pending the receipt in
+      11.3, which lists the charge each unit would give
+- [x] 12.5 A media URL names a host and holds no whitespace (an
+      authority with no host still passed; 13.4)
 - [x] 12.6 Decision's copy says which answers carry `confidence`; its
       live test asserts HeyGen's own positive `usage.input_tokens` and
       that the evidence equals it
@@ -338,3 +341,34 @@ proposal, the design and the spec in the same commit.
       again), and whether a recording HeyGen cannot fetch answers 504 or
       400. If a repeat can answer 504 for good, bound the repeats by
       that (design D8, limits)
+
+## 13. Second review of PR #309 (2026-12-02)
+
+- [x] 13.1 Speech-to-speech's first 503 keeps the run open, as a 504
+      does: HeyGen asks for the same request after `Retry-After`
+- [x] 13.2 A repeat is never sent before its wait ends (design D8). The
+      start records each wait in `state.data.waitedMs`; the poll sums
+      the engine's `timing.startRequestMs` and `timing.pollMsTotal` with
+      it, and within a second of the budget sends nothing, so the run
+      times out instead. `Retry-After` is no longer cut to 120 seconds
+      for a repeat, only to the budget. The repeats are capped at what
+      the fallback wait fits in the budget: 59 for the video submit, 19
+      for speech-to-speech (20 requests, previously 21), 11 for the clone.
+      Connector-only: the engine still cuts a wait and polls; changing
+      that is not this change's
+- [x] 13.3 `voices/clone` recovers within one run: a request lost in
+      transit or answered 409 `request_in_progress` keeps the run open,
+      and a new poll repeats the same request, body and key every 10
+      seconds or `Retry-After`. The recovered 202 provisions one voice.
+      The doc gains `pollMs: 10_000` beside the provider's 60 s / 120 s
+- [x] 13.4 A media URL's authority needs a host: `https://:8080/x`,
+      `https://@/x` and `https://user@/x` are refused; userinfo, a port of
+      digits and a bracketed IPv6 host still pass
+- [x] 13.5 12.4 no longer says the receipt confirmed HeyGen's unit
+- [x] 13.6 Tests: a first 503 waits; a wait the budget cuts short sends
+      nothing (speech-to-speech and video submit); `Retry-After: 1`
+      cannot raise the count (speech-to-speech, video submit, clone);
+      one `run()` recovers a lost and in-progress clone into one
+      provisioned voice; the URL near twins
+- [ ] 13.7 Whether a host treats `voices/clone`, now with a poll, as
+      asynchronous joins 9.8

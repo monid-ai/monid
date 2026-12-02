@@ -313,14 +313,19 @@ Deno.test("heygen docs: the time budgets, and only the keyed generations poll", 
                 ? { requestMs: 180_000, runMs: 600_000, pollMs: 30_000 }
                 : id === "heygen#text-to-speech"
                 ? { requestMs: 180_000, runMs: 240_000 }
+                // the provider's window; the cadence is for asking again
+                // for a clone left unanswered
+                : id === "heygen#voices/clone"
+                ? { requestMs: 60_000, runMs: 120_000, pollMs: 10_000 }
                 : { requestMs: 60_000, runMs: 120_000 },
             id,
         );
         // a poll exists where a keyed request can be sent again: the
-        // video submit, and the speech-to-speech conversion
+        // video submit, the speech-to-speech conversion, and the clone
         assertEquals(
             doc.lifecycle?.poll !== undefined,
-            VIDEO.includes(id) || id === "heygen#speech-to-speech",
+            VIDEO.includes(id) || id === "heygen#speech-to-speech" ||
+                id === "heygen#voices/clone",
             id,
         );
         // HeyGen has no cancel for model videos
@@ -661,6 +666,7 @@ Deno.test("heygen video: a submit left unanswered is sent again by the poll unde
         assert(found.kind === "RUNNING", id);
         assertEquals(found.state.externalRunId, videoId, id);
         assertEquals(found.state.stage, undefined, id);
+        assertEquals(found.state.data, undefined, id);
         assertEquals(found.pollAfterMs, 10_000, id);
         const done = await loaded.poll(input, found.state, RUN);
         assert(done.kind === "COMPLETED", id);
@@ -681,6 +687,43 @@ Deno.test("heygen video: a submit left unanswered is sent again by the poll unde
             assertEquals(again.body, seen[0].body, id);
         }
     }
+});
+
+Deno.test("heygen video: a submit is never sent before its wait ends, and 60 at most", async () => {
+    const id = "heygen#v1/video/heygen-video-1-t2v";
+    const input = { body: { prompt: "a harbour", resolution: "480p" } };
+    // 1,790 seconds fit the 30-minute budget with ten to spare; the next
+    // 30 do not, and the poll the engine calls at the budget's end sends
+    // nothing
+    const cut = fake([
+        { ...IN_PROGRESS, headers: { "Retry-After": "1790" } },
+        { ...IN_PROGRESS, headers: { "Retry-After": "30" } },
+    ]);
+    const cutRun = await cut.engine.load(await testSealedUnit(id));
+    await assertRejects(
+        () => cutRun.run(input),
+        Error,
+        "exceeded runMs 1800000",
+    );
+    assertEquals(cut.seen.length, 2);
+    assertEquals(cut.slept[0], 1_790_000);
+    assert(cut.slept[1] < 30_000);
+    // a second apart, the first submit and 59 repeats, then nothing
+    const quick = fake(
+        Array<Answer>(80).fill({
+            ...IN_PROGRESS,
+            headers: { "Retry-After": "1" },
+        }),
+    );
+    const quickRun = await quick.engine.load(await testSealedUnit(id));
+    await assertRejects(
+        () => quickRun.run(input),
+        Error,
+        "exceeded runMs 1800000",
+    );
+    assertEquals(quick.seen.length, 60);
+    assertEquals(quick.slept.slice(0, 60), Array(60).fill(1_000));
+    assert(quick.slept[60] > 1_000_000);
 });
 
 Deno.test("heygen video: any other answer to a submit, first or sent again, ends the run as data", async () => {
@@ -744,7 +787,7 @@ Deno.test("heygen speech-to-speech: a conversion left unanswered is asked for ag
         timedOut,
         { ...IN_PROGRESS, headers: { "Retry-After": "20" } },
         "lost",
-        { status: 429, body: {}, headers: { "Retry-After": "600" } },
+        { status: 429, body: {}, headers: { "Retry-After": "180" } },
         converted,
     ]);
     const loaded = await engine.load(await testSealedUnit(id));
@@ -756,6 +799,7 @@ Deno.test("heygen speech-to-speech: a conversion left unanswered is asked for ag
     assertEquals(first.state.stage, "submit");
     assertEquals(first.state.externalRunId, undefined);
     assertEquals(first.pollAfterMs, 30_000);
+    assertEquals(first.state.data, { waitedMs: 30_000 });
     const held = await loaded.poll(input, first.state, RUN);
     assert(held.kind === "RUNNING");
     assertEquals(held.state.stage, "submit");
@@ -763,10 +807,12 @@ Deno.test("heygen speech-to-speech: a conversion left unanswered is asked for ag
     const lost = await loaded.poll(input, held.state, RUN);
     assert(lost.kind === "RUNNING");
     assertEquals(lost.pollAfterMs, 30_000);
-    // a stated wait is kept, up to two minutes
+    // a stated wait is kept in full, past two minutes, while it fits the
+    // budget; every wait asked for is summed in the state
     const limited = await loaded.poll(input, lost.state, RUN);
     assert(limited.kind === "RUNNING");
-    assertEquals(limited.pollAfterMs, 120_000);
+    assertEquals(limited.pollAfterMs, 180_000);
+    assertEquals(limited.state.data, { waitedMs: 260_000 });
     const done = await loaded.poll(input, limited.state, RUN);
     assert(done.kind === "COMPLETED");
     assertEquals(done.httpStatus, 200);
@@ -793,11 +839,25 @@ Deno.test("heygen speech-to-speech: only no answer waits; a refusal ends the run
         status: 409,
         body: { error: { code: "voice_not_ready", message: "Pending." } },
     };
-    for (const answer of [notReady, CONFLICT, { status: 503, body: {} }]) {
+    for (const answer of [notReady, CONFLICT, { status: 400, body: {} }]) {
         const { result, seen } = await started(id, input, [answer], OWNED);
         assert(result.kind === "COMPLETED", JSON.stringify(answer));
         assertEquals(result.httpStatus, answer.status);
         assertEquals(result.usage, { credits: {}, evidence: {} });
+        assertEquals(seen.length, 1);
+    }
+    // a first 503 is HeyGen asking for the same request after
+    // `Retry-After`, as a 504 is: the run stays open
+    for (
+        const [answer, wait] of [
+            [{ status: 503, body: {}, headers: { "Retry-After": "7" } }, 7_000],
+            [{ status: 503, body: {} }, 30_000],
+        ] as const
+    ) {
+        const { result, seen } = await started(id, input, [answer], OWNED);
+        assert(result.kind === "RUNNING", JSON.stringify(answer));
+        assertEquals(result.state.stage, "submit");
+        assertEquals(result.pollAfterMs, wait);
         assertEquals(seen.length, 1);
     }
     for (const answer of [notReady, CONFLICT]) {
@@ -824,7 +884,7 @@ Deno.test("heygen speech-to-speech: only no answer waits; a refusal ends the run
     assertEquals(tts.seen.length, 1);
 });
 
-Deno.test("heygen speech-to-speech: a conversion never answered is asked for 21 times at most in the 10-minute budget, then the run times out", async () => {
+Deno.test("heygen speech-to-speech: a conversion never answered is asked for 20 times at most in the 10-minute budget, then the run times out", async () => {
     const id = "heygen#speech-to-speech";
     const { engine, seen, slept } = fake(
         Array<Answer>(40).fill(IN_PROGRESS),
@@ -836,19 +896,75 @@ Deno.test("heygen speech-to-speech: a conversion never answered is asked for 21 
         Error,
         "exceeded runMs 600000",
     );
-    // the first request and one every 30 seconds while the budget lasts,
-    // the last after a wait the engine cuts to what the budget has left;
-    // answers that take their time make it fewer
-    assertEquals(seen.length, 21);
+    // the first request and one every 30 seconds while the budget lasts.
+    // The engine cuts the last wait to what the budget has left and polls
+    // anyway; that poll sends nothing, since its wait never ended
+    assertEquals(seen.length, 20);
     assertEquals(slept.length, 20);
     assertEquals(slept.slice(0, 19), Array(19).fill(30_000));
-    assert(slept[19] <= 30_000);
+    assert(slept[19] < 30_000);
     const keys = seen.map((request) => request.headers.get("idempotency-key"));
     assertMatch(keys[0] ?? "", /^.+:sts$/);
-    assertEquals(keys, Array(21).fill(keys[0]));
+    assertEquals(keys, Array(20).fill(keys[0]));
 });
 
-Deno.test("heygen voices/clone: a start that meets its own earlier attempt still being accepted fails, never settles with nothing provisioned", async () => {
+Deno.test("heygen speech-to-speech: a short Retry-After cannot raise the count; 20 requests at most", async () => {
+    const id = "heygen#speech-to-speech";
+    const { engine, seen, slept } = fake(
+        Array<Answer>(40).fill({
+            ...IN_PROGRESS,
+            headers: { "Retry-After": "1" },
+        }),
+        OWNED,
+    );
+    const loaded = await engine.load(await testSealedUnit(id));
+    await assertRejects(
+        () => loaded.run(gatedInput(id, CLONE)),
+        Error,
+        "exceeded runMs 600000",
+    );
+    // a second apart, 19 repeats; the poll after the last one sends
+    // nothing and waits for the budget to end
+    assertEquals(seen.length, 20);
+    assertEquals(slept.length, 21);
+    assertEquals(slept.slice(0, 20), Array(20).fill(1_000));
+    assert(slept[20] > 500_000);
+});
+
+Deno.test("heygen speech-to-speech: a wait the budget cuts short is never ended by a request", async () => {
+    const id = "heygen#speech-to-speech";
+    const { engine, seen, slept } = fake([
+        // 590 seconds fit the budget with ten to spare: the repeat goes
+        { ...IN_PROGRESS, headers: { "Retry-After": "590" } },
+        // 30 do not: the engine wakes the run when the budget ends, and
+        // the poll it calls sends nothing
+        { ...IN_PROGRESS, headers: { "Retry-After": "30" } },
+    ], OWNED);
+    const loaded = await engine.load(await testSealedUnit(id));
+    await assertRejects(
+        () => loaded.run(gatedInput(id, CLONE)),
+        Error,
+        "exceeded runMs 600000",
+    );
+    assertEquals(seen.length, 2);
+    assertEquals(slept[0], 590_000);
+    assert(slept[1] < 30_000);
+    // a wait that ends inside the budget's last second counts as cut: the
+    // engine's own time between ticks is not in the sum
+    const edge = fake(
+        [{ ...IN_PROGRESS, headers: { "Retry-After": "599" } }],
+        OWNED,
+    );
+    const edgeRun = await edge.engine.load(await testSealedUnit(id));
+    await assertRejects(
+        () => edgeRun.run(gatedInput(id, CLONE)),
+        Error,
+        "exceeded runMs 600000",
+    );
+    assertEquals(edge.seen.length, 1);
+});
+
+Deno.test("heygen voices/clone: a clone left unanswered is asked for again within the run, and the voice it names is provisioned once", async () => {
     const id = "heygen#voices/clone";
     const input = {
         body: {
@@ -856,30 +972,76 @@ Deno.test("heygen voices/clone: a start that meets its own earlier attempt still
             audio: [{ type: "url", url: "https://cdn.example.com/me.wav" }],
         },
     };
-    // Relayed as data, the 409 would end the run beside a voice the first
-    // attempt may still create: owned by nobody, and not deletable.
-    const held = fake([IN_PROGRESS]);
-    const first = await held.engine.load(await testSealedUnit(id));
-    await assertRejects(
-        () => first.start(input, RUN),
-        Error,
-        "earlier clone request",
-    );
-    // the retry under the same key meets the first answer, and provisions
-    const again = fake([{ status: 202, body: { data: { voice_id: CLONE } } }]);
-    const second = await again.engine.load(await testSealedUnit(id));
-    const result = await second.start(input, RUN);
-    assert(result.kind === "COMPLETED");
-    assertEquals(result.resources?.provisions?.[0].externalId, CLONE);
-    assertEquals(
-        again.seen[0].headers.get("idempotency-key"),
-        held.seen[0].headers.get("idempotency-key"),
-    );
-    // any other 409 is an answer
+    // Relayed as data, or failed, the run would end beside a voice the
+    // first attempt may still create: owned by nobody, and not deletable.
+    // One run() recovers it: lost, then still being accepted, then the
+    // first attempt's 202.
+    const { engine, seen, slept } = fake([
+        "lost",
+        { ...IN_PROGRESS, headers: { "Retry-After": "2" } },
+        { status: 202, body: { data: { voice_id: CLONE } } },
+    ]);
+    const loaded = await engine.load(await testSealedUnit(id));
+    const result = await loaded.run(input);
+    assertEquals(result.httpStatus, 202);
+    assertEquals(result.output, {
+        voice_id: CLONE,
+        name: "Brand narrator (English)",
+    });
+    assertEquals(result.resources?.provisions, [{
+        resource: "heygen/voice",
+        externalId: CLONE,
+        identifier: "Brand narrator (English)",
+        data: { name: "Brand narrator (English)" },
+    }]);
+    assertEquals(slept, [10_000, 2_000]);
+    // the same request, body and key every time; the key is the run's
+    const keys = seen.map((request) => request.headers.get("idempotency-key"));
+    assertMatch(keys[0] ?? "", /^.+:clone$/);
+    assertEquals(keys, Array(3).fill(keys[0]));
+    for (const again of seen.slice(1)) {
+        assertEquals(again.method, "POST");
+        assertEquals(again.url, `${BASE}/v3/models/audio/voices`);
+        assertEquals(again.body, seen[0].body);
+    }
+    // any other 409 is an answer, first or asked again
     const other = await started(id, input, [CONFLICT]);
     assert(other.result.kind === "COMPLETED");
     assertEquals(other.result.httpStatus, 409);
     assertEquals(other.result.resources, undefined);
+    const later = fake(["lost", CONFLICT]);
+    const laterRun = await later.engine.load(await testSealedUnit(id));
+    const refused = await laterRun.run(input);
+    assertEquals(refused.httpStatus, 409);
+    assertEquals(refused.resources, undefined);
+    assertEquals(later.seen.length, 2);
+});
+
+Deno.test("heygen voices/clone: a clone never answered is asked for 12 times at most, then times out with nothing provisioned", async () => {
+    const id = "heygen#voices/clone";
+    const input = {
+        body: {
+            name: "Brand narrator (English)",
+            audio: [{ type: "url", url: "https://cdn.example.com/me.wav" }],
+        },
+    };
+    for (
+        const [answer, requests] of [
+            // ten seconds apart: the budget ends the repeats
+            [IN_PROGRESS, 12],
+            // a second apart: the count does
+            [{ ...IN_PROGRESS, headers: { "Retry-After": "1" } }, 12],
+        ] as const
+    ) {
+        const { engine, seen } = fake(Array<Answer>(40).fill(answer));
+        const loaded = await engine.load(await testSealedUnit(id));
+        await assertRejects(
+            () => loaded.run(input),
+            Error,
+            "exceeded runMs 120000",
+        );
+        assertEquals(seen.length, requests, JSON.stringify(answer));
+    }
 });
 
 // ---------------------------------------------------------------------------

@@ -57,8 +57,12 @@ import type {
  * (lost in transit, `504 gateway_timeout`, or `409 request_in_progress`
  * from this run's own earlier attempt) leaves the run `RUNNING` with
  * `stage: "submit"`, and that endpoint's poll asks again under the same
- * key (design D8). Text-to-speech has no key and voices/get bills
- * nothing, so neither is ever left open.
+ * key (design D8). A `503 service_unavailable` does too: HeyGen answers
+ * it when the service is busy or the recording did not download in time,
+ * and asks for the same request after `Retry-After`. The wait is kept in
+ * `state.data.waitedMs`, so the poll can tell a wait the run budget cut
+ * short and not send early. Text-to-speech has no key and voices/get
+ * bills nothing, so neither is ever left open.
  */
 export const startWithVoiceGate = async (
     { data, utils, logger }: {
@@ -142,26 +146,30 @@ export const startWithVoiceGate = async (
         throw error;
     });
     if (
-        sent === undefined || sent.status === 504 ||
+        sent === undefined || sent.status === 503 || sent.status === 504 ||
         (sent.status === 409 &&
             $.optionalGet(sent.body, "$.error.code") === "request_in_progress")
     ) {
         // A keyed conversion goes on after the connection is lost and
         // after HeyGen's own 150-second limit (`504 gateway_timeout`),
         // and can still be charged; a 409 `request_in_progress` is this
-        // run's earlier attempt, still converting. Ending the run here
-        // would settle nothing beside it, so the run stays open and
-        // speech-to-speech's poll asks again under the same key.
+        // run's earlier attempt, still converting; a 503 is HeyGen asking
+        // for the same request later. Ending the run here would settle
+        // nothing beside it, so the run stays open and speech-to-speech's
+        // poll asks again under the same key, after `Retry-After` (at
+        // least a second; no longer than the 600-second run budget) or
+        // 30 seconds.
         const after = Number(sent?.headers["retry-after"]);
+        const waitMs = Number.isFinite(after) && after > 0
+            ? Math.min(Math.max(Math.ceil(after * 1000), 1_000), 600_000)
+            : 30_000;
         logger.warn("heygen speech-to-speech unanswered", {
             status: sent?.status ?? 0,
         });
         return {
             kind: "RUNNING",
-            state: { stage: "submit" },
-            pollAfterMs: Number.isFinite(after) && after > 0
-                ? Math.min(Math.max(Math.ceil(after * 1000), 1_000), 120_000)
-                : 30_000,
+            state: { stage: "submit", data: { waitedMs: waitMs } },
+            pollAfterMs: waitMs,
         };
     }
     return { kind: "COMPLETED", httpStatus: sent.status, output: sent.body };

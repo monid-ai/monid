@@ -131,7 +131,8 @@ Deno.test("heygen#sts: the schema gate, with passing near twins", async () => {
     await rejects({ ...BODY, audio: { type: "asset_id", asset_id: "abc" } });
     await rejects({ ...BODY, seed: -1 });
     await rejects({ ...BODY, model_id: "heygen-voice-sts-0" });
-    // a media URL names a host and holds no whitespace
+    // a media URL names a host and holds no whitespace: an authority of
+    // only a port, only userinfo, or both names none
     for (
         const url of [
             "https://",
@@ -139,6 +140,11 @@ Deno.test("heygen#sts: the schema gate, with passing near twins", async () => {
             "https://bad host/take.wav",
             "https://cdn.example.com/my take.wav",
             "https://cdn.example.com/take.wav\n",
+            "https://:8080/take.wav",
+            "https://@/take.wav",
+            "https://user@/take.wav",
+            "https://user@:8080/take.wav",
+            "https://cdn.example.com:80a/take.wav",
         ]
     ) {
         await rejects({ ...BODY, audio: { type: "url", url } });
@@ -156,6 +162,11 @@ Deno.test("heygen#sts: the schema gate, with passing near twins", async () => {
                     url: "https://h/my%20take.wav?v=2#t=1",
                 },
             },
+            ...[
+                "https://user@cdn.example.com:8443/take.wav",
+                "https://[2001:db8::1]/take.wav",
+                "https://cdn.example.com?v=2",
+            ].map((url) => ({ ...BODY, audio: { type: "url", url } })),
         ]
     ) {
         // with a fixture: a conversion that cannot be sent is left

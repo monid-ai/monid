@@ -48,7 +48,9 @@ export default defineEndpoint({
     // timeout of 160, and v1 allowed 180. The run budget is 10 minutes
     // (v1: 240 seconds) so that a conversion left unanswered can be asked
     // for again: the first call, the waits, and one more full conversion.
-    // The cadence only paces those repeats; nothing else is polled.
+    // The cadence only paces those repeats; nothing else is polled. The
+    // start and the poll repeat `600_000` (a fn reads no doc field): change
+    // all three together; the 20-request test fails on any mismatch.
     timeouts: { requestMs: 180_000, runMs: 600_000, pollMs: 30_000 },
     lifecycle: {
         start: startWithVoiceGate,
@@ -60,14 +62,29 @@ export default defineEndpoint({
          * for 24 hours; one still converting answers
          * `409 request_in_progress`; one it never received starts now.
          * A repeat that is itself unanswered (lost in transit, 408, 429,
-         * 5xx, or that 409) waits `Retry-After`, or 30 seconds, and the
-         * run budget bounds the repeats: 20 at most. Any other answer is
+         * 5xx, or that 409) waits `Retry-After` (at least a second, no
+         * longer than the budget), or 30 seconds. Any other answer is
          * HeyGen's to this conversion and settles the run, a 2xx on its
          * duration. The voice gate already passed in the start and is
          * not asked again.
+         *
+         * NEVER BEFORE THE WAIT ENDS. The engine cuts a wait to what the
+         * run budget has left and polls anyway, and a fn has no clock.
+         * So the time since the start is summed from what the engine
+         * records (the start's duration, every poll's duration) and the
+         * waits this run asked for (`state.data.waitedMs`). When that
+         * comes within a second of the 600-second budget, the last wait
+         * was cut: nothing is sent, and the run times out at its budget.
+         * At most 19 repeats, 20 requests in all, whatever `Retry-After`
+         * says: as many as the 30-second wait fits in the budget, so a
+         * short `Retry-After` cannot spend more of the limit every caller
+         * shares. `timing.attempts` counts them, since every poll before
+         * this one sent one. Either way the run then waits out its budget
+         * and times out like any conversion never answered.
          */
         poll: async ({ data, utils, logger }) => {
-            if (data.lifecycle.state.stage !== "submit") {
+            const state = data.lifecycle.state;
+            if (state.stage !== "submit") {
                 throw Object.assign(
                     new Error(
                         "heygen speech-to-speech poll without an " +
@@ -75,6 +92,25 @@ export default defineEndpoint({
                     ),
                     { retriable: false },
                 );
+            }
+            const waited = utils.json.optionalGet(
+                state.data ?? {},
+                "$.waitedMs",
+            );
+            const waitedMs = typeof waited === "number" ? waited : 0;
+            const elapsedMs = state.timing.startRequestMs +
+                state.timing.pollMsTotal + waitedMs;
+            if (
+                state.timing.attempts >= 19 || elapsedMs + 1_000 >= 600_000
+            ) {
+                logger.warn("heygen speech-to-speech not asked again", {
+                    repeats: state.timing.attempts,
+                    elapsedMs,
+                });
+                return {
+                    kind: "RUNNING",
+                    pollAfterMs: Math.max(600_000 - elapsedMs, 1_000),
+                };
             }
             const sent = await utils.request({
                 headers: { "Idempotency-Key": data.run.runId + ":sts" },
@@ -90,17 +126,22 @@ export default defineEndpoint({
                         "request_in_progress")
             ) {
                 const after = Number(sent?.headers["retry-after"]);
+                const waitMs = Number.isFinite(after) && after > 0
+                    ? Math.min(
+                        Math.max(Math.ceil(after * 1000), 1_000),
+                        600_000,
+                    )
+                    : 30_000;
                 logger.warn("heygen speech-to-speech still unanswered", {
                     status: sent?.status ?? 0,
                 });
                 return {
                     kind: "RUNNING",
-                    pollAfterMs: Number.isFinite(after) && after > 0
-                        ? Math.min(
-                            Math.max(Math.ceil(after * 1000), 1_000),
-                            120_000,
-                        )
-                        : 30_000,
+                    state: {
+                        stage: "submit",
+                        data: { waitedMs: waitedMs + waitMs },
+                    },
+                    pollAfterMs: waitMs,
                 };
             }
             return {

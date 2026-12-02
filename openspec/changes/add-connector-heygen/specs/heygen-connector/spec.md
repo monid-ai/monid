@@ -84,22 +84,36 @@ keep waiting. Any other answer, to the first submit or to a repeat, SHALL
 settle the run with it as data.
 
 The voice gate's start SHALL treat a `speech-to-speech` request that
-fails in transit, answers 504, or answers 409 `request_in_progress` the
-same way: `RUNNING` with `state.stage: "submit"`. `speech-to-speech` SHALL
-declare a `lifecycle.poll` that, in that state, sends the same request
-again with `Idempotency-Key: {runId}:sts` and no second voice read; a
-repeat that fails in transit or answers 408, 429, any 5xx, or that 409
-SHALL keep waiting, and any other answer SHALL settle the run (a 2xx on
-its `data.duration`). The poll SHALL throw non-retriably in any other
-state. `text-to-speech`, which has no key, SHALL NOT be left open: a
-request that fails in transit fails the attempt.
+fails in transit, answers 503, answers 504, or answers 409
+`request_in_progress` the same way: `RUNNING` with `state.stage:
+"submit"`. `speech-to-speech` SHALL declare a `lifecycle.poll` that, in
+that state, sends the same request again with `Idempotency-Key:
+{runId}:sts` and no second voice read; a repeat that fails in transit or
+answers 408, 429, any 5xx, or that 409 SHALL keep waiting, and any other
+answer SHALL settle the run (a 2xx on its `data.duration`). The poll
+SHALL throw non-retriably in any other state. `text-to-speech`, which has
+no key, SHALL NOT be left open: a request that fails in transit fails the
+attempt.
 
-Every wait above SHALL be the answer's `Retry-After` in seconds, bounded
-to 1-120 seconds, and 30 seconds when there is none.
+`voices/clone` SHALL treat a clone request that fails in transit, or that
+answers 409 `request_in_progress`, the same way, and SHALL declare a
+`lifecycle.poll` that, in that state, sends the same request with the
+same body and `Idempotency-Key: {runId}:clone`; a repeat that fails in
+transit or answers 408, 429, any 5xx, or that 409 SHALL keep waiting, and
+any other answer SHALL settle the run, a 2xx provisioning the voice it
+names. The poll SHALL throw non-retriably in any other state.
 
-`voices/clone` has no poll. Its start SHALL throw on a 409
-`request_in_progress`, so that a retry under the same key meets the first
-answer, and SHALL relay any other answer.
+Every wait above SHALL be the answer's `Retry-After` in seconds, at least
+one second and at most the run budget; without one it SHALL be 30
+seconds for the video submit and `speech-to-speech`, and 10 seconds for
+`voices/clone`. Each such start SHALL record the wait in
+`state.data.waitedMs`, and each repeat SHALL add its own. A poll SHALL
+NOT send a repeat when `timing.startRequestMs + timing.pollMsTotal +
+state.data.waitedMs` comes within one second of the run budget (the
+engine cut the wait short), nor when `timing.attempts` has reached the
+cap (59 for the video submit, 19 for `speech-to-speech`, 11 for
+`voices/clone`); it SHALL return `RUNNING` without a request instead, so
+that the run ends at its budget.
 
 #### Scenario: An in-flight video submit is sent again, not settled
 - **WHEN** a video submit under run id `run-7f3c` answers 409 `request_in_progress` with `Retry-After: 5`, the repeat is lost in transit, and the next repeat answers 202 with a `video_id`
@@ -113,13 +127,25 @@ answer, and SHALL relay any other answer.
 - **WHEN** `speech-to-speech` answers 504, the repeat answers 409 `request_in_progress` with `Retry-After: 20`, and the next repeat answers 200 with `data.duration: 40.98`
 - **THEN** the start returns `RUNNING` due in 30 seconds, the first poll `RUNNING` due in 20 seconds, the second settles 200 with `{credits: {default: 0.082}, evidence: {SECOND: 41}}`, every conversion request carries `Idempotency-Key: {runId}:sts`, and the voice is read at most once
 
+#### Scenario: A first busy answer to a conversion waits
+- **WHEN** `speech-to-speech` first answers 503 with `Retry-After: 7`
+- **THEN** the start returns `RUNNING` with `stage: "submit"` due in 7 seconds
+
 #### Scenario: A conversion never answered ends at the run budget
 - **WHEN** every `speech-to-speech` request answers 409 `request_in_progress` with no `Retry-After`
-- **THEN** at most 21 requests are sent, 30 seconds apart, and the run fails `TIMEOUT` after 600 seconds
+- **THEN** 20 requests are sent, 30 seconds apart; the poll the engine calls after cutting the last wait sends nothing, and the run fails `TIMEOUT` after 600 seconds
 
-#### Scenario: A clone still being accepted is not settled
-- **WHEN** `voices/clone` answers 409 `request_in_progress`
-- **THEN** the start throws and nothing is provisioned; a 409 with any other code settles 409 as data
+#### Scenario: A short Retry-After does not raise the count
+- **WHEN** every `speech-to-speech` request answers 409 `request_in_progress` with `Retry-After: 1`
+- **THEN** 20 requests are sent, a second apart, and the run fails `TIMEOUT` after 600 seconds without another
+
+#### Scenario: A wait the budget cuts short is not ended by a request
+- **WHEN** a video submit answers 409 `request_in_progress` with `Retry-After: 1790`, and its repeat answers the same with `Retry-After: 30`
+- **THEN** exactly two submits are sent and the run fails `TIMEOUT` after 30 minutes
+
+#### Scenario: A clone left unanswered is recovered within the run
+- **WHEN** a `voices/clone` request is lost in transit, the repeat answers 409 `request_in_progress` with `Retry-After: 2`, and the next repeat answers 202 with a `voice_id`
+- **THEN** one `run()` settles 202 and provisions that voice once, after waits of 10 and 2 seconds, and all three requests carry the same body and `Idempotency-Key: {runId}:clone`; a 409 with any other code, first or repeated, settles 409 as data with nothing provisioned
 
 ### Requirement: Video billing per second by resolution
 `text-to-video` and `image-to-video` SHALL share one COMPOSITE model of
@@ -261,9 +287,9 @@ throws).
 without `mode` and `name`, plus a required `name` of 1-100 characters at
 the binding. Its start SHALL send the body without that `name`, with
 `mode: "instant"`, `name` set to `monid-` followed by the run id, and
-`Idempotency-Key: {runId}:clone`, and throw on a 409
-`request_in_progress` (see "A keyed request left unanswered"). On a 2xx
-it SHALL provision
+`Idempotency-Key: {runId}:clone`, and keep the run open on a request lost
+in transit or a 409 `request_in_progress` (see "A keyed request left
+unanswered"). On a 2xx, first or repeated, it SHALL provision
 `{resource: "heygen/voice", externalId: <voice_id>, identifier: <name>,
 data: {name}}`, throw when the 2xx carries no voice id, and output
 `{voice_id, name}` with the caller's name.

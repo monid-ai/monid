@@ -378,35 +378,56 @@ descriptions and notes.
   when HeyGen's own 150-second limit passes (`504 gateway_timeout`; its
   documentation says the conversion goes on and can still be charged,
   and to ask again with the same key). Relaying that as data settles
-  zero beside a charge, and for a video ends the run without the video.
-  What each keyed request does:
+  zero beside a charge, and for a video ends the run without the video;
+  for a clone it leaves a voice nobody owns. Failing the run instead is
+  no better: `run()` mints a new run id, so a new run sends a new key
+  (second review of PR #309). What each keyed request does:
 
-  | request | left unanswered when | then |
-  | --- | --- | --- |
-  | video submit | lost in transit, `409 request_in_progress` | `RUNNING`, `stage: "submit"`; the poll sends the same submit again until an answer names the job (outbound-dev `people/enrich/batch`) |
-  | speech-to-speech | lost in transit, `504`, `409 request_in_progress` | `RUNNING`, `stage: "submit"`; its poll, which exists only for this, sends the same request again until it is answered |
-  | voice clone | `409 request_in_progress` | the start throws, so a retry under the same key meets the first answer (outbound-dev `emails/verify`). It has no poll: HeyGen answers a clone with a 202 and prepares the voice afterwards |
+  | request | left unanswered when | then | wait when none is stated | repeats at most |
+  | --- | --- | --- | --- | --- |
+  | video submit | lost in transit, `409 request_in_progress` | `RUNNING`, `stage: "submit"`; the poll sends the same submit again until an answer names the job (outbound-dev `people/enrich/batch`) | 30 s | 59 in 30 min |
+  | speech-to-speech | lost in transit, `503`, `504`, `409 request_in_progress` | `RUNNING`, `stage: "submit"`; its poll, which exists only for this, sends the same request again until it is answered | 30 s | 19 in 600 s |
+  | voice clone | lost in transit, `409 request_in_progress` | `RUNNING`, `stage: "submit"`; its poll, which exists only for this, sends the same request, body and key again until it is answered; a 2xx provisions the voice it names, once | 10 s (HeyGen: "retry with backoff") | 11 in 120 s |
 
-  A repeat that is itself lost, or answers 408, 429, a 5xx or that 409,
-  waits `Retry-After` (1-120 seconds) or 30 seconds and is sent again.
-  Any other answer, to the first request or to a repeat, is HeyGen's
-  answer to that request and ends the run as data: on the first request
-  a 5xx other than speech-to-speech's 504 still does, as before, because
-  nothing documents a job behind it.
-  Limits, stated: the repeats are bounded only by the run budget (a
-  video submit by 30 minutes at 30 seconds apart; speech-to-speech by 21
-  requests, tested). Neither has a `stop`, so a run that reaches its
-  budget unanswered times out exactly as one whose named job outlasts
-  the budget does, and is not flagged apart from it. The clone's throw
-  relies on the host retrying a failed start under the same run id. Each
+  Speech-to-speech's `503 service_unavailable` is HeyGen asking for the
+  same request after `Retry-After` (busy, or the recording did not
+  download in time), so its first one waits too, as a repeat's always
+  did. A repeat that is itself lost, or answers 408, 429, a 5xx or that
+  409, waits and is sent again. Any other answer, to the first request or
+  to a repeat, is HeyGen's answer to that request and ends the run as
+  data: on the first video submit or clone a 5xx still does, as before,
+  because nothing documents a job behind it.
+
+  Every wait is the answer's `Retry-After`, at least a second and at most
+  the run budget, or the fallback above. A repeat is never sent before
+  its wait ends. The engine cuts a wait to what the budget has left and
+  then polls anyway, and a fn has no clock, so the poll sums the time
+  since the start from what the engine records (`timing.startRequestMs`,
+  `timing.pollMsTotal`) and the waits the run asked for
+  (`state.data.waitedMs`). When that comes within a second of the budget
+  the last wait was cut: the poll sends nothing and returns `RUNNING`,
+  and the engine ends the run with its usual `TIMEOUT`. The second keeps
+  the engine's own overhead between ticks, which the sum leaves out, on
+  the safe side. The repeat count is capped at what the fallback wait
+  fits in the budget (`timing.attempts` counts them: every earlier poll
+  sent one), so a short `Retry-After` cannot spend more of the limit
+  every caller shares than the fallback would. A run past its cap sends
+  nothing more and times out at its budget. The budgets are literals in
+  the fns, which read no doc field; each doc's comment says so, and the
+  count tests fail on a mismatch.
+
+  Limits, stated: none of the three has a `stop`, so a run that reaches
+  its budget unanswered times out exactly as one whose named job
+  outlasts the budget does, and is not flagged apart from it. Each
   speech-to-speech repeat counts against the 30-a-minute limit every
-  caller shares. A 504 cannot be told apart by cause: HeyGen's error
-  reference also gives `gateway_timeout` for a media URL that does not
-  respond in time. If speech-to-speech answers that way for a recording
-  it cannot fetch, the request is repeated until the budget ends and the
-  caller waits 10 minutes for a timeout instead of receiving the 504.
-  What a repeat answers after a first 504 has not been observed live
-  (tasks 12.9).
+  caller shares. A 503 or 504 cannot be told apart by cause: HeyGen's
+  error reference also gives `gateway_timeout` for a media URL that does
+  not respond in time, and its 503 covers a recording that did not
+  download in time. If speech-to-speech answers that way for a recording
+  it cannot fetch, the request is repeated until the cap or the budget
+  ends it, and the caller waits up to 10 minutes for a timeout instead of
+  receiving the 503 or 504. What a repeat answers after a first 504 has
+  not been observed live (tasks 12.9).
 - **No stop.** HeyGen has no cancel for model videos (v1
   `stoppable: false`).
 - **Speech** is one blocking call inside `lifecycle.start`, with a 180 s
@@ -417,9 +438,10 @@ descriptions and notes.
   cadence, for the case above only: the first call, the waits, and one
   more full conversion. A run that is answered never reaches its poll.
   Whether a host treats a doc with a poll as asynchronous is the host's
-  (tasks 9.8).
+  (tasks 9.8); since the second review that includes `voices/clone`.
 - **Timeouts** otherwise mirror v1's endpoint-execution config: 60 s
-  request, 120 s run.
+  request, 120 s run. `voices/clone` keeps them and adds a 10-second
+  cadence for the case above.
 
 ## D9 - The voice resource
 
