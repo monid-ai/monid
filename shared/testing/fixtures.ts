@@ -40,6 +40,7 @@ export const RECORDED_RES_HEADERS = [
     "x-api-cache",
     "x-credits-charged",
     "x-request-credits",
+    "x-charged-usd",
 ] as const;
 
 export const zRecordedCall = z.object({
