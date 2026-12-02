@@ -1,0 +1,57 @@
+{
+    "name": "business-discovery",
+    "description": "Minimized from a real production run on 2026-12-02: 100 coffee shops requested in Berlin, 100 returned and charged, with contact enrichment disabled.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "lead_list_id": "a21fbda1-2c21-466c-ba42-afacc87fe734",
+                    "job_id": "a21fbda1-2c21-466c-ba42-afacc87fe734",
+                    "status": "queued",
+                    "credits_reserved": 0,
+                    "discoveries_committed": 100,
+                    "message": "Lead list accepted. It is visible in your Mapsdata dashboard."
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.mapsdata.io/api/v1/lead-lists/a21fbda1-2c21-466c-ba42-afacc87fe734"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "a21fbda1-2c21-466c-ba42-afacc87fe734",
+                    "name": "Monid connector validation",
+                    "status": "completed",
+                    "actor_input": {
+                        "query": "coffee shops",
+                        "language": "en",
+                        "location": "Berlin, Germany",
+                        "maxResults": 100,
+                        "countryCode": "DE",
+                        "expandNearby": false
+                    },
+                    "source": "custom",
+                    "origin": "api",
+                    "run_id": "custom:a21fbda1-2c21-466c-ba42-afacc87fe734",
+                    "error": null,
+                    "lead_count": 100,
+                    "credits_charged": 0,
+                    "discoveries_charged": 100,
+                    "enrich_contacts": false,
+                    "enriched_count": 0,
+                    "delete_requested": false,
+                    "created_at": "2026-12-02T14:56:55.825478Z",
+                    "finished_at": "2026-12-02T14:57:57.970848Z"
+                }
+            }
+        }
+    ]
+}
