@@ -1,0 +1,36 @@
+{
+    "name": "list",
+    "description": "Recorded live 2026-12-02, then hand-minimized to a few models. GET /w/{workspace}/v1/schema.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.postware.ai/w/ws-3f9c1b7a2d4e6f8091a2b3c4/v1/schema"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "name": "identity",
+                            "urn": "urn:postware:system:identity",
+                            "title": "Identity",
+                            "version": 1,
+                            "group": "system",
+                            "description": "How a principal authenticates: a provider's stable subject bound to a Member (an operator) or a Person (an end user), with the asserted email and the kinds of factor used. Credential material lives in the auth store, never here."
+                        },
+                        {
+                            "name": "import_run",
+                            "urn": "urn:postware:system:import_run",
+                            "title": "Import run",
+                            "version": 1,
+                            "group": "system",
+                            "description": "One execution of an importer: which importer, in which mode, with what outcome and per-model counts. Every record it wrote carries its id in source.import_run."
+                        }
+                    ],
+                    "version": "0.5.0"
+                }
+            }
+        }
+    ]
+}
