@@ -116,8 +116,11 @@ one credential.
     transaction as its ownership row, so a list during an earlier
     attempt's in-flight create can miss it; that case is left to the
     stop, the sandbox's own lifetime, and the host or ops sweep below.
-    The refusal output has only `error` and `code`, and a 402 or 429 about
-    the shared account's limits is reported without those limits. The
+    Only an input error (400, 413, 422) passes run.cloud's `error` and
+    `code` through. A 402 or 429 about the shared account's limits, and a
+    full fleet's 409 (its message names hosts and their health), answer
+    `capacity_unavailable`; any other refusal answers a generic
+    `create_refused`. The
     poll reads the sandbox until it runs and completes with that read (it
     carries the tags). A read without a state (any non-2xx, a 404, a body
     with no `state`, a lost call) decides nothing and is read again. A
@@ -173,7 +176,10 @@ one credential.
   cutoff is always strictly before the period end, so a tail is never read
   as a full-period boundary settle (that one rule defers the charge to the
   next period); (b) successive readings in a period replace each other,
-  never add up: the reconciler returns the cumulative total on every read.
+  never add up: the reconciler returns the cumulative total on every read. (c)
+  the host caps start attempts: a permanently refused key (401) fails every
+  attempt after one cheap list call, so an unlimited retry policy would
+  never end such a run.
 - **Provider notes** are true of every endpoint. The session-only notes
   (platform and session id, normalized coordinates, interaction
   acknowledgements) sit on the session endpoints they describe.

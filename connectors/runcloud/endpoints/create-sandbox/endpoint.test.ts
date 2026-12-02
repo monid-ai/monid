@@ -169,13 +169,40 @@ Deno.test(`${ID}: a refusal settles only after a second list finds nothing of th
     ]);
     const refused = await capacity.loaded.run({ body: {} });
     assertEquals(methods(capacity.sent), ["GET", "POST", "GET"]);
-    assertEquals(refused.httpStatus, 409);
+    // a full fleet: run.cloud's message names hosts and their health
+    assertEquals(refused.httpStatus, 503);
     assertEquals(refused.isProviderError, true);
     assertEquals(refused.usage, { credits: {}, evidence: {} });
     assertEquals(refused.resources, undefined);
     assertEquals(refused.output, {
-        error: "no capacity for this sandbox right now",
-        code: "sandbox_capacity_unavailable",
+        code: "capacity_unavailable",
+        error: "run.cloud cannot start another sandbox right now; try " +
+            "again later",
+    });
+    const shown = JSON.stringify(refused.output);
+    for (const text of ["host-ex", "excluded by health", "scheduler"]) {
+        assert(!shown.includes(text), text);
+    }
+    // only input errors pass run.cloud's text through
+    const other = await load([
+        await LIST_EMPTY(),
+        { status: 409, body: { error: "excluded by health: host-ex3 (oom)" } },
+        await LIST_EMPTY(),
+    ]);
+    const refusedOther = await other.loaded.run({ body: {} });
+    assertEquals(refusedOther.httpStatus, 409);
+    assertEquals(refusedOther.output, {
+        code: "create_refused",
+        error: "run.cloud refused the sandbox create (HTTP 409)",
+    });
+    const input = await load([
+        await LIST_EMPTY(),
+        { status: 422, body: { error: "unknown image", code: "bad_image" } },
+        await LIST_EMPTY(),
+    ]);
+    assertEquals((await input.loaded.run({ body: {} })).output, {
+        error: "unknown image",
+        code: "bad_image",
     });
     const limit = await load([
         await LIST_EMPTY(),

@@ -22,13 +22,16 @@ import { zCreateSandboxBody } from "./schema/inputs.ts";
  *   `sandbox_create_in_progress`, any 5xx such as the edge's 524, a lost
  *   call, or a 2xx without an id) THROWS: the attempt fails retriably, and
  *   the retry finds the sandbox by its run tag or replays the key.
- * - A refusal (402, the account-limit 429, any other 4xx, the workspace
- *   bound) settles only after a second list by the run tag shows nothing of
+ * - A refusal (402, the account-limit 429, a full fleet's 409, any other
+ *   4xx, the workspace bound) settles only after a second list by the run tag shows nothing of
  *   this run left: what it finds is destroyed and confirmed by a fresh
  *   read first, else the attempt fails. run.cloud writes the tag with its
  *   ownership row, so a list during an earlier attempt's in-flight create
  *   can miss it; the stop, the sandbox's own lifetime and an ops sweep
- *   cover that case.
+ *   cover that case. Only an input error (400, 413, 422) passes run.cloud's
+ *   text through; the account's limits and a full fleet (whose message
+ *   names hosts and their health) answer `capacity_unavailable`, and any
+ *   other refusal a generic `create_refused`.
  * - poll reads the sandbox until it runs, then COMPLETES with the GET body
  *   (it carries the tags, which the create answer omits); the seed
  *   provisions it from that body. A read without a state (a 404, any other
@@ -345,10 +348,15 @@ export default defineEndpoint({
                         ": the sandbox may exist; retry under the same key",
                 );
             }
-            if (res.status === 402 || accountLimit) {
-                // the shared account's own limits are not the caller's
+            // a full fleet: run.cloud's message names hosts and their health
+            const noCapacity = res.status === 409 &&
+                (code === "sandbox_capacity_unavailable" ||
+                    message.includes("scheduler: no host with capacity"));
+            if (res.status === 402 || accountLimit || noCapacity) {
+                // the shared account's own limits, and the fleet's state,
+                // are not the caller's
                 return await refuse(
-                    res.status === 402 ? 503 : 429,
+                    res.status === 429 ? 429 : 503,
                     {
                         code: "capacity_unavailable",
                         error: "run.cloud cannot start another sandbox " +
@@ -358,12 +366,21 @@ export default defineEndpoint({
                 );
             }
             if (res.status < 200 || res.status >= 300) {
+                // only input errors carry run.cloud's text: it is about the
+                // caller's request; any other refusal gets a generic answer
                 return await refuse(
                     res.status,
-                    $.pick(answered, ["$.error", "$.code"]) as {
-                        code?: string;
-                        error?: string;
-                    },
+                    res.status === 400 || res.status === 413 ||
+                        res.status === 422
+                        ? $.pick(answered, ["$.error", "$.code"]) as {
+                            code?: string;
+                            error?: string;
+                        }
+                        : {
+                            code: "create_refused",
+                            error: "run.cloud refused the sandbox create " +
+                                "(HTTP " + res.status + ")",
+                        },
                 );
             }
             return {

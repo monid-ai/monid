@@ -179,10 +179,13 @@ provision only a sandbox it read as `running`.
   exceeded, or the body has more than 32 tags
 - **THEN** the run answers 429 or 400 with no upstream call
 
-#### Scenario: The shared account's limits stay home
-- **WHEN** run.cloud refuses with 402 or 429
-- **THEN** the output is `{code: "capacity_unavailable", error}` without the
-  account's limits
+#### Scenario: The shared account's limits and the fleet stay home
+- **WHEN** run.cloud refuses with 402, the account-limit 429, or a full
+  fleet's 409 (`scheduler: no host with capacity`)
+- **THEN** the output is `{code: "capacity_unavailable", error}`, without the
+  account's limits, host ids or health reasons
+- **WHEN** it refuses with any other status than 400, 413 or 422
+- **THEN** the output is `{code: "create_refused", error}`
 
 ### Requirement: Sandbox endpoints are ownership-gated
 `/run-sandbox-command` and `/write-sandbox-file` SHALL use, `/get-sandbox` and
