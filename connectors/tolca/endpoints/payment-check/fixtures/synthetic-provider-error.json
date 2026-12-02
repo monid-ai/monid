@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "synthetic chain for tolca#v1/payment-check: an invalid partner key answers 401 with the same body the recorded sanctions-check chain shows (one shared partner middleware for every route); replace with a recording when a key is at hand",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://tolca.tonbot.ca/partner/v1/payment-check",
+                "body": {}
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "invalid or expired partner key"
+                }
+            }
+        }
+    ]
+}

@@ -69,7 +69,13 @@ contract).
   a clear for sanctions-check, one happy chain each for the other three,
   and the 401 an invalid key returns. Bodies trimmed and scrubbed with
   the recorder's own `trimJson` / `scrubJson`; the one published phone
-  number left by the scrub was replaced by hand.
+  number left by the scrub was replaced by hand. The 401 of the other
+  three endpoints is a `synthetic-` chain: the partner key middleware is
+  one function shared by every route, so its body is the recorded one.
+- **Tests:** one `endpoint.test.ts` per endpoint (happy with a whole-usage
+  and whole-body assertion, provider error, schema gate with a passing
+  near-twin, live gated on `TOLCA_API_KEY`); `connector.test.ts` pins the
+  provider (four PER_CALL docs on the partner route, one auth fn).
 
 ## Capabilities
 
@@ -96,6 +102,7 @@ contract).
 ## Impact
 
 - New: `connectors/tolca/**` (provider, 4 endpoints with their mirrors,
-  6 recorded fixtures, one provider test suite), this change.
+  6 recorded and 3 synthetic fixtures, a provider suite and one test file
+  per endpoint), this change.
 - `connectors/categories.ts`: one new leaf.
 - No schema, compiler, or engine change; `ENGINE_VERSION` untouched.

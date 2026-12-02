@@ -20,9 +20,12 @@
 
 - [x] 3.1 Record 6 chains against the live partner route (2026-12-02),
       trimmed and scrubbed
-- [x] 3.2 `connectors/tolca/connector.test.ts`: catalog shape, list-price
-      settle on every happy chain, block vs allow, 401 zero usage,
-      INVALID_INPUT gates, live test gated on `TOLCA_API_KEY`
+- [x] 3.2 `connectors/tolca/connector.test.ts` pins the provider; one
+      `endpoint.test.ts` per endpoint: happy (whole usage, whole body),
+      401 zero usage, INVALID_INPUT gate with a passing near-twin, live
+      gated on `TOLCA_API_KEY`
+- [ ] 3.4 Replace the three `synthetic-provider-error` chains with
+      recordings once a reseller key is issued
 - [x] 3.3 `deno task check && deno task test` clean
 
 ## 4. Hosted (Monid side)
