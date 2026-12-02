@@ -1,4 +1,5 @@
 import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { z } from "zod";
 import { zCompanyEnrichBody } from "./schema/inputs.ts";
 
 /**
@@ -25,7 +26,16 @@ export default defineEndpoint({
     },
     endpoint: "/v1/company-enrich",
     request: { method: "POST", path: "/partner/v1/company-enrich" },
-    input: { schema: { body: zCompanyEnrichBody } },
+    input: {
+        schema: {
+            // Tolca answers 400 without `domain` or `name`: at least one is
+            // required at the binding, both together stay valid.
+            body: z.union([
+                zCompanyEnrichBody.required({ domain: true }),
+                zCompanyEnrichBody.required({ name: true }),
+            ]).describe("Provide `domain`, `name`, or both."),
+        },
+    },
     usage: {
         /** $0.02 per call — Tolca's published list price. */
         model: {

@@ -1,4 +1,5 @@
 import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { z } from "zod";
 import { zPaymentCheckBody } from "./schema/inputs.ts";
 
 /** POST /v1/payment-check — check one x402 payment request, flat per call. */
@@ -23,7 +24,30 @@ export default defineEndpoint({
     },
     endpoint: "/v1/payment-check",
     request: { method: "POST", path: "/partner/v1/payment-check" },
-    input: { schema: { body: zPaymentCheckBody } },
+    input: {
+        schema: {
+            // Tolca answers 400 unless exactly one of `requirements`,
+            // `payment_required` or `url` is sent: one strict arm per
+            // selector, each omitting the other two.
+            body: z.union([
+                zPaymentCheckBody.required({ requirements: true }).omit({
+                    payment_required: true,
+                    url: true,
+                }).strict(),
+                zPaymentCheckBody.required({ payment_required: true }).omit({
+                    requirements: true,
+                    url: true,
+                }).strict(),
+                zPaymentCheckBody.required({ url: true }).omit({
+                    requirements: true,
+                    payment_required: true,
+                }).strict(),
+            ]).describe(
+                "Provide exactly one of `requirements`, `payment_required` " +
+                    "or `url`.",
+            ),
+        },
+    },
     usage: {
         /** $0.01 per call — Tolca's published list price. */
         model: {

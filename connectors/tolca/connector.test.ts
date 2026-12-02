@@ -87,11 +87,12 @@ const happy: [string, string, string, Json][] = [
 for (const [id, service, name, body] of happy) {
     Deno.test(`${id} ${name} (recorded): flat list price, output untouched`, async () => {
         const unit = await testSealedUnit(id);
+        const loaded = await fixture(service, name);
         const result = await runEndpoint({
             unit,
             input: { body },
             mode: "replay",
-            fixture: await fixture(service, name),
+            fixture: loaded,
         });
         assertEquals(result.httpStatus, 200);
         assertEquals(result.isProviderError, false);
@@ -101,9 +102,11 @@ for (const [id, service, name, body] of happy) {
             credits: { default: PRICES[id] },
             evidence: { CALL: 1 },
         });
-        const output = result.output as Record<string, unknown>;
+        // the vendor body passes through untouched
+        assertEquals(result.output, loaded.calls[0].res.body);
         // every verdict-bearing answer carries a signed receipt
         if (service !== "company-enrich") {
+            const output = result.output as Record<string, unknown>;
             const receipt = output.receipt as Record<string, unknown>;
             assertEquals(receipt.alg, "Ed25519");
         }
@@ -156,6 +159,23 @@ Deno.test("tolca: invalid input is rejected before any call", async () => {
         ["tolca#v1/company-enrich", "company-enrich", "happy", {
             domain: "stripe.com",
             lang: "de",
+        }],
+        // company-enrich needs domain or name
+        ["tolca#v1/company-enrich", "company-enrich", "happy", {
+            lang: "en",
+        }],
+        // payment-check needs exactly one selector: none ...
+        ["tolca#v1/payment-check", "payment-check", "happy", {
+            seller_name: "Tolca",
+        }],
+        // ... or two
+        ["tolca#v1/payment-check", "payment-check", "happy", {
+            url: "https://tolca.tonbot.ca/v1/sanctions-check",
+            requirements: {
+                network: "eip155:8453",
+                payTo: "0x35F0B86a7E33F561faf7cfa5654CAd9162C4A17d",
+                asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+            },
         }],
         // an accepts entry needs its network
         ["tolca#v1/payment-check", "payment-check", "happy", {

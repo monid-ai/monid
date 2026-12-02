@@ -48,10 +48,15 @@ requires `name` (optional ISO alpha-2 `country`); verify-business requires
 `official_checks`; payment-check takes optional `requirements`,
 `payment_required`, `url`, `method`, `network`, `seller_name`,
 `seller_country`, `first_payment_check`, `live_seller_check`, `exposure`,
-where an `accepts` entry requires `network`, `payTo` and `asset`.
+where an `accepts` entry requires `network`, `payTo` and `asset`. The
+company-enrich binding SHALL require `domain` or `name` (both allowed); the
+payment-check binding SHALL require exactly one of `requirements`,
+`payment_required` or `url`.
 
 #### Scenario: Invalid input never reaches the wire
 
 - **WHEN** a body breaks its mirror (no `name`, a three-letter `country`,
-  `lang: "de"`, an `accepts` entry without `network`)
+  `lang: "de"`, an `accepts` entry without `network`, a company-enrich
+  body with neither `domain` nor `name`, a payment-check body with no
+  selector or with two)
 - **THEN** the run fails with INVALID_INPUT before any request

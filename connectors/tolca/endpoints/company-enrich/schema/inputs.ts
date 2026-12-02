@@ -6,13 +6,13 @@ import { z } from "zod";
  * OpenAPI marks neither as required, so the mirror keeps both optional.
  */
 export const zCompanyEnrichBody = z.object({
-    domain: z.string().min(3).max(300).describe(
+    domain: z.string().min(1).describe(
         "Company website or domain (e.g. stripe.com).",
     ).optional(),
-    name: z.string().min(1).max(200).describe(
+    name: z.string().min(1).describe(
         "Company name, used to find the website when no domain is given.",
     ).optional(),
-    city: z.string().max(120).describe(
+    city: z.string().describe(
         "Optional city, helps find the right website from a name.",
     ).optional(),
     country: z.string().length(2).describe(

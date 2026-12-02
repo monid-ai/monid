@@ -53,9 +53,14 @@ contract).
 - **Input mirrors** follow the published OpenAPI and, for payment-check,
   Tolca's own validator (the `accepts` entry shape, v1 and v2 amount
   fields, the three opt-in checks `first_payment_check`,
-  `live_seller_check`, `exposure`). Cross-field "one of" rules
-  (`domain` or `name`; `requirements`, `payment_required` or `url`) are
-  left to the vendor's 400, which is zero-billed.
+  `live_seller_check`, `exposure`). Length bounds appear only where the
+  vendor states one (`name` on sanctions-check: `maxLength: 160` in
+  Tolca's MCP tool schema).
+- **Cross-field rules are bound, not left to the vendor's 400.**
+  company-enrich binds a union of `.required` arms (`domain` or `name`,
+  both allowed); payment-check binds three strict arms, one per selector,
+  each `.omit()`-ing the other two (exactly one of `requirements`,
+  `payment_required`, `url`), the litescrape D7 form.
 - **New leaf `compliance-screening`** in `connectors/categories.ts`:
   "Sanctions screening, KYB and counterparty checks before paying,
   onboarding or contracting." No existing leaf describes these checks.
