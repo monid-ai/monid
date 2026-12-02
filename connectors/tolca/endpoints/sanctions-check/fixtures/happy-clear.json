@@ -1,0 +1,62 @@
+{
+    "name": "happy-clear",
+    "description": "recorded chain for tolca#v1/sanctions-check, scenario 'happy-clear' (no match: allow), recorded 2026-12-02 against the partner route",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://tolca.tonbot.ca/partner/v1/sanctions-check",
+                "body": {
+                    "name": "Shopify Inc.",
+                    "country": "CA"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "name": "Shopify Inc.",
+                    "action": "allow",
+                    "risk_score": 5,
+                    "action_meaning": "No match on the sanctions lists checked: proceed with normal controls.",
+                    "status": "clear",
+                    "matches": [],
+                    "lists": "US Consolidated Screening List (incl. OFAC SDN, Entity List, Denied Persons) + UK Sanctions List (FCDO) + EU Consolidated Financial Sanctions List + Consolidated Canadian Autonomous Sanctions List (Global Affairs Canada; contains information licensed under the Open Government Licence - Canada: https://open.canada.ca/en/open-government-licence-canada). UN designations included as implemented by the UK and the EU.",
+                    "lists_as_of": {
+                        "us": "2026-12-01T17:44:36.248Z",
+                        "uk": "2026-12-01T19:34:37.877Z",
+                        "eu": "2026-12-02T02:24:08.191Z",
+                        "ca": "2026-12-01T12:50:15.207Z"
+                    },
+                    "sources": [
+                        "US Consolidated Screening List (trade.gov, incl. OFAC SDN)",
+                        "UK Sanctions List (FCDO, Open Government Licence v3.0)"
+                    ],
+                    "checked_at": "2026-12-02T02:55:50.244Z",
+                    "disclaimer": "Automated name-based screening of company names against official sanctions lists (US, UK, EU, Canada; UN designations as implemented by the UK and the EU). Companies only, not individuals. A possible match is not a confirmed match; confirm identity before acting. Not legal advice.",
+                    "receipt": {
+                        "payload": {
+                            "v": 1,
+                            "id": "rcpt_ba79ed54141613d6590f1b00",
+                            "issuer": "Tolca (https://tolca.tonbot.ca)",
+                            "key_id": "ea2ef79acf833551",
+                            "service": "sanctions-check",
+                            "issued_at": "2026-12-02T02:55:50.247Z",
+                            "input_sha256": "d64a1398131b0590b0c7970ecc2d8d24396f35d7101534747968061b0080275b",
+                            "result_sha256": "73868886acc39284a811b35d01fecd17c5f225c2c28f0594f40781d971033865",
+                            "action": "allow",
+                            "verdict": null,
+                            "risk_score": 5,
+                            "checked_at": "2026-12-02T02:55:50.244Z",
+                            "sources": []
+                        },
+                        "alg": "Ed25519",
+                        "key_id": "ea2ef79acf833551",
+                        "signature": "Ovoc4c8Ya_c1pjG4AoxzDZRtKID9N3_38z0QNylQKDJiur0oCs5Lo4q7dh2m0rY4VHrMLajp92BMJZp7Yts-Dg",
+                        "verify_url": "https://tolca.tonbot.ca/receipts/rcpt_ba79ed54141613d6590f1b00",
+                        "public_key_url": "https://tolca.tonbot.ca/.well-known/tolca-receipt-key.json"
+                    }
+                }
+            }
+        }
+    ]
+}

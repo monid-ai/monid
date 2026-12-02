@@ -1,0 +1,82 @@
+{
+    "name": "happy-block",
+    "description": "recorded chain for tolca#v1/sanctions-check, scenario 'happy-block' (exact match on the UK and EU lists: block), recorded 2026-12-02 against the partner route",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://tolca.tonbot.ca/partner/v1/sanctions-check",
+                "body": {
+                    "name": "Abu Nidal Organisation"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "name": "Abu Nidal Organisation",
+                    "action": "block",
+                    "risk_score": 95,
+                    "action_meaning": "Exact name match on an official sanctions list: do not pay or onboard before a compliance review.",
+                    "status": "match",
+                    "matches": [
+                        {
+                            "matched_name": "Abu Nidal Organisation",
+                            "listed_name": "Abu Nidal Organisation",
+                            "list": "UK Sanctions List (FCDO)",
+                            "programs": "The Counter-Terrorism (International Sanctions) (EU Exit) Regulations 2019 (UK ref CTI0022)",
+                            "country": null,
+                            "score": 1,
+                            "exact": true,
+                            "same_country": null
+                        },
+                        {
+                            "matched_name": "Abu Nidal Organisation",
+                            "listed_name": "Abu Nidal Organisation",
+                            "list": "EU Consolidated Financial Sanctions List (European Commission)",
+                            "programs": "TERR (EU ref EU.3502.46)",
+                            "country": null,
+                            "score": 1,
+                            "exact": true,
+                            "same_country": null
+                        }
+                    ],
+                    "lists": "US Consolidated Screening List (incl. OFAC SDN, Entity List, Denied Persons) + UK Sanctions List (FCDO) + EU Consolidated Financial Sanctions List + Consolidated Canadian Autonomous Sanctions List (Global Affairs Canada; contains information licensed under the Open Government Licence - Canada: https://open.canada.ca/en/open-government-licence-canada). UN designations included as implemented by the UK and the EU.",
+                    "lists_as_of": {
+                        "us": "2026-12-01T17:44:36.248Z",
+                        "uk": "2026-12-01T19:34:37.877Z",
+                        "eu": "2026-12-02T02:24:08.191Z",
+                        "ca": "2026-12-01T12:50:15.207Z"
+                    },
+                    "sources": [
+                        "US Consolidated Screening List (trade.gov, incl. OFAC SDN)",
+                        "UK Sanctions List (FCDO, Open Government Licence v3.0)"
+                    ],
+                    "checked_at": "2026-12-02T02:55:50.185Z",
+                    "disclaimer": "Automated name-based screening of company names against official sanctions lists (US, UK, EU, Canada; UN designations as implemented by the UK and the EU). Companies only, not individuals. A possible match is not a confirmed match; confirm identity before acting. Not legal advice.",
+                    "receipt": {
+                        "payload": {
+                            "v": 1,
+                            "id": "rcpt_4dd12889ceacdb3b2e308ccf",
+                            "issuer": "Tolca (https://tolca.tonbot.ca)",
+                            "key_id": "ea2ef79acf833551",
+                            "service": "sanctions-check",
+                            "issued_at": "2026-12-02T02:55:50.189Z",
+                            "input_sha256": "a9d661b14e3fa480a38f924146f3c4cdc8e703502607fe779e55322ebf29528b",
+                            "result_sha256": "3f4e5879d315bfc0389e7efcc15de1e4de857baf2da02c227b0a0bfb1a5373a9",
+                            "action": "block",
+                            "verdict": null,
+                            "risk_score": 95,
+                            "checked_at": "2026-12-02T02:55:50.185Z",
+                            "sources": []
+                        },
+                        "alg": "Ed25519",
+                        "key_id": "ea2ef79acf833551",
+                        "signature": "iUi69tie9j8PVOPV5Vp5_Ds6aeU9QulAfVKNhvJwbapBPARy7j-GBm9jZe_BCueivM3zYGqWZZZR9ZnlexeBBg",
+                        "verify_url": "https://tolca.tonbot.ca/receipts/rcpt_4dd12889ceacdb3b2e308ccf",
+                        "public_key_url": "https://tolca.tonbot.ca/.well-known/tolca-receipt-key.json"
+                    }
+                }
+            }
+        }
+    ]
+}

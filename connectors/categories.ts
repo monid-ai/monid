@@ -385,4 +385,11 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to pull public government records, including financial " +
             "disclosures, filings, registries, and more.",
     },
+    {
+        id: "compliance-screening",
+        displayName: "Compliance Screening",
+        description:
+            "Sanctions screening, KYB and counterparty checks before " +
+            "paying, onboarding or contracting.",
+    },
 ]);

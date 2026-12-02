@@ -1,0 +1,137 @@
+{
+    "name": "happy",
+    "description": "recorded chain for tolca#v1/payment-check, scenario 'happy' (official USDC on Base, clean wallet: allow), recorded 2026-12-02 against the partner route",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://tolca.tonbot.ca/partner/v1/payment-check",
+                "body": {
+                    "requirements": {
+                        "scheme": "exact",
+                        "network": "eip155:8453",
+                        "amount": "5000",
+                        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                        "payTo": "0x35F0B86a7E33F561faf7cfa5654CAd9162C4A17d",
+                        "resource": "https://tolca.tonbot.ca/partner/v1/sanctions-check"
+                    },
+                    "seller_name": "Tolca"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "action": "allow",
+                    "risk_score": 5,
+                    "action_meaning": "No blocking signal in the checks below: you may pay this exact invoice before valid_until.",
+                    "reasons": [
+                        "Resource not listed in the Coinbase x402 Bazaar or the PayAI catalogue: price and wallet could not be compared (common for new or private sellers).",
+                        "Issuer check: this wallet is not frozen by Circle on Base."
+                    ],
+                    "checks": {
+                        "address": {
+                            "status": "pass",
+                            "matches": []
+                        },
+                        "asset": {
+                            "status": "pass",
+                            "expected": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                            "got": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+                        },
+                        "network": {
+                            "status": "pass",
+                            "value": "eip155:8453",
+                            "name": "Base"
+                        },
+                        "catalogue": {
+                            "status": "skipped",
+                            "source": null,
+                            "listed": false,
+                            "listed_price_usd": null,
+                            "invoice_price_usd": 0.005,
+                            "wallet": {
+                                "status": "skipped",
+                                "listed_pay_to": null
+                            }
+                        },
+                        "seller": {
+                            "status": "pass",
+                            "result": {
+                                "name": "Tolca",
+                                "action": "allow",
+                                "status": "clear",
+                                "matches": []
+                            }
+                        },
+                        "history": {
+                            "status": "skipped",
+                            "resource_first_seen": null,
+                            "wallet_first_seen": null,
+                            "wallet_days_on_record": null,
+                            "previous_wallets": [],
+                            "other_wallets_on_record": []
+                        },
+                        "issuer_freeze": {
+                            "status": "pass",
+                            "issuer": "Circle",
+                            "frozen": false,
+                            "checked_via": "mainnet.base.org"
+                        },
+                        "exposure": {
+                            "status": "skipped",
+                            "requested": false
+                        },
+                        "scam_lists": {
+                            "status": "pass",
+                            "source": "ScamSniffer scam-database (GPL-3.0)",
+                            "domain": "tolca.tonbot.ca",
+                            "domain_listed": false,
+                            "wallet_listed": false,
+                            "domains": 348324,
+                            "addresses": 2530,
+                            "refreshed_at": "2026-12-01T21:49:26.250Z"
+                        }
+                    },
+                    "invoice": {
+                        "network": "eip155:8453",
+                        "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+                        "payTo": "0x35f0b86a7e33f561faf7cfa5654cad9162c4a17d",
+                        "amount_atomic": "5000",
+                        "resource": "https://tolca.tonbot.ca/partner/v1/sanctions-check",
+                        "amount_usd": 0.005
+                    },
+                    "invoice_sha256": "382546a0845474fb0bd2121a7592e80536170ce471d57fdc5cd215757198b036",
+                    "nonce": "56992bc5-7894-4abe-94fc-99b2d0b8a661",
+                    "checked_at": "2026-12-02T02:56:04.445Z",
+                    "valid_until": "2026-12-02T03:06:04.445Z",
+                    "lists": "OFAC SDN digital currency addresses from the US Consolidated Screening List, refreshed daily; USDC issuer freeze (Circle isBlacklisted, read live on Base, Polygon, Arbitrum, Avalanche and Ethereum); seller domain and wallet against the ScamSniffer crypto phishing lists, refreshed daily; seller name screened against US, UK, EU and Canadian sanctions lists",
+                    "notice": "First line of defence before an x402 payment: only addresses and companies already on official lists are detected. Not a full blockchain analytics or AML screening. Pay only the exact invoice whose hash is invoice_sha256, before valid_until. By using the service offered by Tolca, clients assume all responsibility and risk associated with the information they rely on.",
+                    "receipt": {
+                        "payload": {
+                            "v": 1,
+                            "id": "rcpt_079075a076b1190df3ea912f",
+                            "issuer": "Tolca (https://tolca.tonbot.ca)",
+                            "key_id": "ea2ef79acf833551",
+                            "service": "payment-check",
+                            "issued_at": "2026-12-02T02:56:04.445Z",
+                            "input_sha256": "fb1d51feafdd342fbfd35973bcdc1f267663cc70375d45919affeccb1b964375",
+                            "result_sha256": "a336ed17ddfc358efabbe2a36c48b079c8b5b71664f621592182efada67cb3cd",
+                            "action": "allow",
+                            "verdict": null,
+                            "risk_score": 5,
+                            "checked_at": "2026-12-02T02:56:04.445Z",
+                            "sources": [
+                                "ScamSniffer scam-database (GPL-3.0)"
+                            ]
+                        },
+                        "alg": "Ed25519",
+                        "key_id": "ea2ef79acf833551",
+                        "signature": "t24YfWTzOGkELcajx174Ba72ht_4rxvelnJI-gbiwaakvD8Ik9KthGXEW59nnZYfKAF2bUVDEF-lNJ2u0vSmDQ",
+                        "verify_url": "https://tolca.tonbot.ca/receipts/rcpt_079075a076b1190df3ea912f",
+                        "public_key_url": "https://tolca.tonbot.ca/.well-known/tolca-receipt-key.json"
+                    }
+                }
+            }
+        }
+    ]
+}
