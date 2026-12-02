@@ -97,27 +97,42 @@ one credential.
   - `/create-sandbox` PROVISIONS, asynchronously, so a sandbox that exists
     always ends up owned or destroyed. Every create carries the reserved tag
     `monid.run=<runId>` (callers cannot use `monid.` keys; outputs and the
-    stored record never show it). The start first lists by that tag, so a
-    retry of an uncertain start continues with the sandbox its earlier
-    attempt made, with no second create and no workspace bound. Otherwise
-    the start sends `wait: false` under
+    stored record never show it; a run id over 256 characters, which
+    run.cloud cannot tag, fails before any call). The start first lists by
+    that tag, so a retry of an uncertain start continues with the sandbox
+    its earlier attempt made, with no second create and no workspace
+    bound. A list that is not a 2xx with an `items` array decides nothing
+    and fails the attempt. Otherwise the start sends `wait: false` under
     `Idempotency-Key: {runId}:create`, so run.cloud answers at once and the
     API edge's ~125 s request limit never cuts an admitted create. An
-    uncertain answer (408, 409 `sandbox_create_in_progress`, any 5xx such as
-    the edge's 524, a lost call, or a 2xx without an id) fails the attempt;
-    the host's retry under the same key is answered with that same sandbox.
-    A refusal (any other 4xx) created nothing and ends the run as data, with
-    only `error` and `code`; a 402 or 429 about the shared account's own
-    limits is reported without those limits. The poll reads the sandbox
-    until it runs and completes with that read (it carries the tags). A
+    uncertain answer (401, 403, 408, a rate-limit 429, 409
+    `sandbox_create_in_progress`, any 5xx such as the edge's 524, a lost
+    call, or a 2xx without an id) fails the attempt; the retry finds the
+    sandbox by its run tag or the key. A refusal (402, the account-limit
+    429, any other 4xx, and the workspace bound) settles only after a
+    second list by the run tag finds nothing of this run left, or after
+    every sandbox it finds is destroyed and a fresh read confirms it;
+    otherwise the attempt fails. run.cloud writes the tag in the same
+    transaction as its ownership row, so a list during an earlier
+    attempt's in-flight create can miss it; that case is left to the
+    stop, the sandbox's own lifetime, and the host or ops sweep below.
+    The refusal output has only `error` and `code`, and a 402 or 429 about
+    the shared account's limits is reported without those limits. The
+    poll reads the sandbox until it runs and completes with that read (it
+    carries the tags). A read without a state (any non-2xx, a 404, a body
+    with no `state`, a lost call) decides nothing and is read again. A
     sandbox that ends instead of running, including a key replay of a
-    sandbox that has already ended, is destroyed and never provisioned. When
-    the run's time is up (30 minutes, which also bounds an image build),
-    stop destroys the pending sandbox, or with no id from the start destroys
-    what the run tag finds (it never POSTs the key again), or answers
-    UNRESOLVED if that cannot be confirmed. A host or ops sweep can destroy
-    any `monid.run`-tagged sandbox that no workspace owns. A repeated provision of a live
-    sandbox is an upsert keyed by `(resource, externalId)` on the host.
+    sandbox that has already ended, is destroyed, and the run settles only
+    when a fresh read shows it destroying, destroyed or failed; a DELETE
+    answer alone is no confirmation. When the run's time is up (30
+    minutes, which also bounds an image build), stop destroys the pending
+    sandbox, or with no id from the start destroys what the run tag finds
+    (it never POSTs the key again), confirming each by a fresh read, or
+    answers UNRESOLVED. An UNRESOLVED stop (including a run-tag list it
+    cannot read) can leave a sandbox, so the host must alarm on it. A host
+    or ops sweep can destroy any `monid.run`-tagged sandbox that no
+    workspace owns. A repeated provision of a live sandbox is an upsert
+    keyed by `(resource, externalId)` on the host.
     Before a create the start refuses more than 32 tags and holds each
     workspace to 10 owned sandboxes and 16 reserved vCPUs (the run.cloud
     account behind the provider serves every workspace). This is a soft
@@ -150,6 +165,15 @@ one credential.
     at the end: empty content, eof and the real size. An empty file reads
     with size 0 (run.cloud omits it).
   - The provider projection also strips `image_key` and `last_error`.
+- **Host conditions** for Monid to confirm (the host is not in this repo;
+  the contract in `shared/core/schema/resource/usage.ts` and
+  add-resource-lifecycle-saperly's design says readings are cumulative from
+  the period start and the host never differences or adds two readings, the
+  period boundary being the only settle moment): (a) a release tail's
+  cutoff is always strictly before the period end, so a tail is never read
+  as a full-period boundary settle (that one rule defers the charge to the
+  next period); (b) successive readings in a period replace each other,
+  never add up: the reconciler returns the cumulative total on every read.
 - **Provider notes** are true of every endpoint. The session-only notes
   (platform and session id, normalized coordinates, interaction
   acknowledgements) sit on the session endpoints they describe.

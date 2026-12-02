@@ -9,29 +9,41 @@ import { zCreateSandboxBody } from "./schema/inputs.ts";
  * ASYNC, so a sandbox that exists always ends up owned or destroyed:
  * - Every create carries the reserved tag `monid.run=<runId>` (callers
  *   cannot set `monid.` keys; outputs and the stored record never show
- *   it). The start first lists by that tag: a retry of an uncertain start
- *   finds the sandbox its earlier attempt made and continues with it,
- *   without the workspace bound and without a second create.
+ *   it; a run id over 256 characters, which run.cloud cannot tag, fails
+ *   before any call). The start first lists by that tag: a retry of an
+ *   uncertain start finds the sandbox its earlier attempt made and
+ *   continues with it, without the workspace bound and without a second
+ *   create. A list that is not a 2xx with an `items` array decides
+ *   nothing: the attempt fails.
  * - Otherwise start sends `wait: false` under
- *   `Idempotency-Key: {runId}:create`, so run.cloud answers at once (202,
- *   or 200 with the same sandbox when the key replays) and the edge's
- *   ~125 s request limit never cuts a create that run.cloud has admitted.
- *   An uncertain answer (408, 409 `sandbox_create_in_progress`, any 5xx
- *   such as the edge's 524, a lost call, or a 2xx without an id) THROWS:
- *   the attempt fails retriably, and the retry finds the sandbox by its
- *   run tag or replays the key. A refusal (any other 4xx) created nothing
- *   and ends the run as data.
+ *   `Idempotency-Key: {runId}:create`, so run.cloud answers at once and the
+ *   edge's ~125 s request limit never cuts an admitted create. An
+ *   uncertain answer (401, 403, 408, a rate-limit 429, 409
+ *   `sandbox_create_in_progress`, any 5xx such as the edge's 524, a lost
+ *   call, or a 2xx without an id) THROWS: the attempt fails retriably, and
+ *   the retry finds the sandbox by its run tag or replays the key.
+ * - A refusal (402, the account-limit 429, any other 4xx, the workspace
+ *   bound) settles only after a second list by the run tag shows nothing of
+ *   this run left: what it finds is destroyed and confirmed by a fresh
+ *   read first, else the attempt fails. run.cloud writes the tag with its
+ *   ownership row, so a list during an earlier attempt's in-flight create
+ *   can miss it; the stop, the sandbox's own lifetime and an ops sweep
+ *   cover that case.
  * - poll reads the sandbox until it runs, then COMPLETES with the GET body
  *   (it carries the tags, which the create answer omits); the seed
- *   provisions it from that body. A sandbox that ends instead of running
- *   (including a key replay of a sandbox that has already ended) is
- *   destroyed and settles as an error: nothing is provisioned, so an ended
- *   sandbox is never owned again.
+ *   provisions it from that body. A read without a state (a 404, any other
+ *   non-2xx, a body with no `state`, a lost call) decides nothing. A
+ *   sandbox that ends instead of running (including a key replay of a
+ *   sandbox that has already ended) is destroyed, and the run settles as an
+ *   error only when a fresh read shows it destroying, destroyed or failed:
+ *   a DELETE answer alone is no confirmation. Nothing is provisioned, so an
+ *   ended sandbox is never owned again.
  * - stop (the run's time is up, at most 30 minutes, which also bounds an
  *   image build) destroys the pending sandbox; with no id from the start it
- *   destroys what the run tag finds, and never POSTs the key again. If the
- *   destroy cannot be confirmed it answers UNRESOLVED, so the host goes to
- *   look. A host or ops sweep can also destroy any `monid.run`-tagged
+ *   destroys what the run tag finds, and never POSTs the key again. Each
+ *   destroy is confirmed by a fresh read; otherwise, or when the run-tag
+ *   list cannot be read, it answers UNRESOLVED, and the host must alarm on
+ *   that. A host or ops sweep can also destroy any `monid.run`-tagged
  *   sandbox that no workspace owns.
  * A repeat provision of the same sandbox is an upsert keyed by
  * `(resource, externalId)` on the host, so it never owns it twice.
@@ -157,6 +169,21 @@ export default defineEndpoint({
         start: async ({ data, utils }) => {
             const $ = utils.json;
             const body = data.input.body ?? {};
+            const runTag = data.run.runId;
+            if (runTag.length > 256) {
+                // run.cloud refuses a tag value over 256 characters, so no
+                // attempt could ever tag (or find) its sandbox: fail clearly,
+                // before any call
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: 500,
+                    output: {
+                        code: "run_id_too_long",
+                        error: "the host run id is longer than 256 " +
+                            "characters; run.cloud cannot tag the sandbox",
+                    },
+                };
+            }
             const tags = $.optionalGet(body, "$.tags");
             if (
                 typeof tags === "object" && tags !== null &&
@@ -168,27 +195,89 @@ export default defineEndpoint({
                     output: { error: "tags may contain at most 32 entries" },
                 };
             }
+            const base = "/run-cloud/sandboxes";
+            // Every sandbox this run made carries the run tag. A list that is
+            // not a 2xx with an `items` array decides nothing: throw.
+            const listByTag = async () => {
+                const res = await utils.http({
+                    method: "GET",
+                    path: base,
+                    queryParams: { tag: "monid.run:" + runTag, limit: "10" },
+                });
+                const items = typeof res.body === "object" &&
+                        res.body !== null && !Array.isArray(res.body)
+                    ? $.optionalGet(res.body, "$.items")
+                    : undefined;
+                if (
+                    res.status < 200 || res.status >= 300 ||
+                    !Array.isArray(items)
+                ) {
+                    throw new Error(
+                        "run.cloud list by run tag answered " + res.status +
+                            " without an items list: cannot tell whether " +
+                            "this run made a sandbox",
+                    );
+                }
+                return items.map((item) => ({
+                    id: String($.optionalGet(item, "$.id") ?? ""),
+                    state: $.optionalGet(item, "$.state"),
+                }));
+            };
+            // A destroy counts only when a fresh read shows the sandbox
+            // ending; a DELETE answer alone (or a 404) proves nothing.
+            const destroyConfirmed = async (id: string) => {
+                const path = base + "/" + encodeURIComponent(id);
+                await utils.http({ method: "DELETE", path }).catch(() => null);
+                const read = await utils.http({ method: "GET", path })
+                    .catch(() => ({ status: 0, body: null }));
+                const state = read.status >= 200 && read.status < 300 &&
+                        typeof read.body === "object" && read.body !== null &&
+                        !Array.isArray(read.body)
+                    ? $.optionalGet(read.body, "$.state")
+                    : undefined;
+                return state === "destroying" || state === "destroyed" ||
+                    state === "failed";
+            };
+            // A refusal settles only once nothing this run made is left: an
+            // earlier attempt's create may have gone through.
+            const refuse = async (
+                httpStatus: number,
+                output: { code?: string; error?: string },
+                providerHttpStatus?: number,
+            ) => {
+                const left = (await listByTag())
+                    .filter((item) => item.state !== "destroyed");
+                for (const item of left) {
+                    if (!(await destroyConfirmed(item.id))) {
+                        throw new Error(
+                            "run.cloud sandbox " + item.id + " of this run " +
+                                "is not confirmed destroyed yet",
+                        );
+                    }
+                }
+                return {
+                    kind: "COMPLETED" as const,
+                    httpStatus,
+                    ...(providerHttpStatus !== undefined
+                        ? { providerHttpStatus }
+                        : {}),
+                    output,
+                };
+            };
             // A retry of an uncertain start finds the sandbox its earlier
-            // attempt made by the run tag, and continues with it: the
-            // workspace bound below is for a create that has not happened.
-            const runTag = data.run.runId;
-            const found = await utils.http({
-                method: "GET",
-                path: "/run-cloud/sandboxes",
-                queryParams: { tag: "monid.run:" + runTag, limit: "10" },
-            });
-            if (found.status < 200 || found.status >= 300) {
-                throw new Error(
-                    "run.cloud list by run tag answered " + found.status +
-                        ": cannot tell whether this run made a sandbox",
-                );
-            }
-            const earlier = $.optionalGet(found.body, "$.items[0].id");
-            if (typeof earlier === "string" && earlier !== "") {
+            // attempt made and continues with it: the workspace bound below
+            // is for a create that has not happened.
+            const earlier = (await listByTag())
+                .filter((item) => item.id !== "")
+                .sort((a, b) =>
+                    (a.state === "destroyed" ? 1 : 0) -
+                    (b.state === "destroyed" ? 1 : 0)
+                )[0];
+            if (earlier !== undefined) {
                 return {
                     kind: "RUNNING",
                     pollAfterMs: 1_000,
-                    state: { externalRunId: earlier, stage: "starting" },
+                    state: { externalRunId: earlier.id, stage: "starting" },
                 };
             }
             const sizes = [
@@ -212,17 +301,13 @@ export default defineEndpoint({
                 owned.length >= 10 ||
                 heldMilliCpu + (sizes[0] ?? 125) > 16_000
             ) {
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: 429,
-                    output: {
-                        code: "workspace_sandbox_limit",
-                        error: "this workspace already holds " +
-                            owned.length + " sandboxes and " +
-                            heldMilliCpu / 1000 + " vCPUs; the limit is " +
-                            "10 sandboxes and 16 vCPUs. Destroy one first.",
-                    },
-                };
+                return await refuse(429, {
+                    code: "workspace_sandbox_limit",
+                    error: "this workspace already holds " + owned.length +
+                        " sandboxes and " + heldMilliCpu / 1000 +
+                        " vCPUs; the soft limit is 10 sandboxes and 16 " +
+                        "vCPUs. Destroy one first.",
+                });
             }
             const res = await utils.request({
                 headers: { "Idempotency-Key": data.run.runId + ":create" },
@@ -235,40 +320,51 @@ export default defineEndpoint({
                     tags: { "monid.run": runTag },
                 }),
             });
-            const id = $.optionalGet(res.body, "$.id");
-            const code = $.optionalGet(res.body, "$.code");
+            const answered = typeof res.body === "object" &&
+                    res.body !== null && !Array.isArray(res.body)
+                ? res.body
+                : {};
+            const id = $.optionalGet(answered, "$.id");
+            const code = $.optionalGet(answered, "$.code");
+            const message = String($.optionalGet(answered, "$.error") ?? "");
+            const accountLimit = res.status === 429 &&
+                message.includes("concurrent sandbox resource limit");
             if (
+                res.status === 401 || res.status === 403 ||
                 res.status === 408 || res.status >= 500 ||
+                (res.status === 429 && !accountLimit) ||
                 (res.status === 409 && code === "sandbox_create_in_progress") ||
                 (res.status >= 200 && res.status < 300 &&
                     (typeof id !== "string" || id === ""))
             ) {
-                // run.cloud may have admitted the sandbox: fail the attempt
-                // so the retry, under the same key, is answered with it
+                // run.cloud may have admitted the sandbox, or may yet answer
+                // (auth and rate limits are retried too): fail the attempt so
+                // the retry finds it by the run tag or the same key
                 throw new Error(
                     "run.cloud create answered " + res.status +
                         ": the sandbox may exist; retry under the same key",
                 );
             }
-            if (res.status === 402 || res.status === 429) {
+            if (res.status === 402 || accountLimit) {
                 // the shared account's own limits are not the caller's
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: res.status === 402 ? 503 : 429,
-                    providerHttpStatus: res.status,
-                    output: {
+                return await refuse(
+                    res.status === 402 ? 503 : 429,
+                    {
                         code: "capacity_unavailable",
                         error: "run.cloud cannot start another sandbox " +
                             "right now; try again later",
                     },
-                };
+                    res.status,
+                );
             }
             if (res.status < 200 || res.status >= 300) {
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: res.status,
-                    output: $.pick(res.body, ["$.error", "$.code"]),
-                };
+                return await refuse(
+                    res.status,
+                    $.pick(answered, ["$.error", "$.code"]) as {
+                        code?: string;
+                        error?: string;
+                    },
+                );
             }
             return {
                 kind: "RUNNING",
@@ -280,19 +376,28 @@ export default defineEndpoint({
             const $ = utils.json;
             const id = String(data.lifecycle.state.externalRunId);
             const path = "/run-cloud/sandboxes/" + encodeURIComponent(id);
-            const res = await utils.http({ method: "GET", path })
-                .catch(() => ({ status: 0, body: null }));
-            // a 404 for a sandbox this run created may be a passing fault
-            // of the read: never settle on it; the destroy below decides
-            if (res.status !== 404 && (res.status < 200 || res.status >= 300)) {
-                // a flaky or lost read decides nothing: read again
+            const readState = async () => {
+                const read = await utils.http({ method: "GET", path })
+                    .catch(() => ({ status: 0, body: null }));
+                const state = read.status >= 200 && read.status < 300 &&
+                        typeof read.body === "object" && read.body !== null &&
+                        !Array.isArray(read.body)
+                    ? $.optionalGet(read.body, "$.state")
+                    : undefined;
+                return { read, state };
+            };
+            const { read, state } = await readState();
+            // a read without a state (any non-2xx, a 404, a lost call, a
+            // body without `state`) decides nothing: read again
+            if (typeof state !== "string") {
                 return { kind: "RUNNING", pollAfterMs: 2_000 };
             }
-            const state = res.status === 404
-                ? "not found"
-                : $.optionalGet(res.body, "$.state");
             if (state === "running") {
-                return { kind: "COMPLETED", httpStatus: 201, output: res.body };
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: 201,
+                    output: read.body,
+                };
             }
             if (
                 state === "pending" || state === "starting" ||
@@ -300,45 +405,63 @@ export default defineEndpoint({
             ) {
                 return { kind: "RUNNING", pollAfterMs: 2_000 };
             }
-            // it ended (or a replay found it ended) instead of running:
-            // never own it, and make sure it is gone before settling; a
-            // destroy that does not confirm is tried again on the next tick
-            // (and by stop when the run's time is up)
-            const gone = await utils.http({ method: "DELETE", path })
-                .then((del) =>
-                    (del.status >= 200 && del.status < 300) ||
-                    del.status === 404
-                )
-                .catch(() => false);
-            if (!gone) return { kind: "RUNNING", pollAfterMs: 2_000 };
-            return {
-                kind: "COMPLETED",
-                httpStatus: 502,
-                output: {
-                    code: "sandbox_start_failed",
-                    error: "the sandbox did not start (state " +
-                        String(state) + ")",
-                },
-            };
+            if (
+                state === "destroying" || state === "destroyed" ||
+                state === "failed" || state === "stopped" ||
+                state === "interrupted" || state === "archived" ||
+                state === "pausing" || state === "paused" ||
+                state === "resuming"
+            ) {
+                // it ended (or a replay found it ended) instead of running:
+                // never own it. Destroy it, and settle only when a fresh
+                // read shows it ending; otherwise try again next tick (and
+                // stop does the same when the run's time is up)
+                await utils.http({ method: "DELETE", path }).catch(() => null);
+                const after = await readState();
+                if (
+                    after.state === "destroying" ||
+                    after.state === "destroyed" || after.state === "failed"
+                ) {
+                    return {
+                        kind: "COMPLETED",
+                        httpStatus: 502,
+                        output: {
+                            code: "sandbox_start_failed",
+                            error: "the sandbox did not start (state " +
+                                state + ")",
+                        },
+                    };
+                }
+            }
+            // an unknown state, or an end not yet confirmed: read again
+            return { kind: "RUNNING", pollAfterMs: 2_000 };
         },
         stop: async ({ data, utils }) => {
             const $ = utils.json;
+            const base = "/run-cloud/sandboxes";
             const known = data.lifecycle.state.externalRunId;
             // Without an id from the start, the run tag finds what this run
             // made. Never a second POST under the idempotency key: that
             // could create the sandbox this stop is cleaning up.
             const found = known !== undefined ? undefined : await utils.http({
                 method: "GET",
-                path: "/run-cloud/sandboxes",
+                path: base,
                 queryParams: {
                     tag: "monid.run:" + data.run.runId,
                     limit: "10",
                 },
             }).catch(() => ({ status: 0, body: null }));
+            const items = found === undefined ||
+                    typeof found.body !== "object" || found.body === null ||
+                    Array.isArray(found.body)
+                ? undefined
+                : $.optionalGet(found.body, "$.items");
             if (
                 found !== undefined &&
-                (found.status < 200 || found.status >= 300)
+                (found.status < 200 || found.status >= 300 ||
+                    !Array.isArray(items))
             ) {
+                // the host must alarm on this: a sandbox may be left
                 return {
                     kind: "UNRESOLVED",
                     reason: "run.cloud list by run tag answered " +
@@ -346,27 +469,30 @@ export default defineEndpoint({
                         data.run.runId + " may exist",
                 };
             }
-            const items = found === undefined
-                ? []
-                : $.optionalGet(found.body, "$.items");
             const ids = known !== undefined
                 ? [known]
                 : (Array.isArray(items) ? items : [])
                     .filter((item) =>
                         $.optionalGet(item, "$.state") !== "destroyed"
                     )
-                    .map((item) => String($.get(item, "$.id")));
+                    .map((item) => String($.optionalGet(item, "$.id") ?? ""))
+                    .filter((one) => one !== "");
             if (ids.length === 0) return undefined;
-            const statuses = await Promise.all(ids.map((id) =>
-                utils.http({
-                    method: "DELETE",
-                    path: "/run-cloud/sandboxes/" + encodeURIComponent(id),
-                }).then((res) => res.status).catch(() => 0)
-            ));
-            const refused = statuses.filter((status) =>
-                !((status >= 200 && status < 300) || status === 404)
-            );
-            if (refused.length === 0) {
+            // a destroy counts only when a fresh read shows it ending
+            const confirmed = await Promise.all(ids.map(async (id) => {
+                const path = base + "/" + encodeURIComponent(id);
+                await utils.http({ method: "DELETE", path }).catch(() => null);
+                const read = await utils.http({ method: "GET", path })
+                    .catch(() => ({ status: 0, body: null }));
+                const state = read.status >= 200 && read.status < 300 &&
+                        typeof read.body === "object" && read.body !== null &&
+                        !Array.isArray(read.body)
+                    ? $.optionalGet(read.body, "$.state")
+                    : undefined;
+                return state === "destroying" || state === "destroyed" ||
+                    state === "failed";
+            }));
+            if (confirmed.every((one) => one)) {
                 return {
                     kind: "COMPLETED",
                     httpStatus: 504,
@@ -379,11 +505,9 @@ export default defineEndpoint({
             }
             return {
                 kind: "UNRESOLVED",
-                reason: "run.cloud sandbox " + ids.join(", ") +
-                    " may still exist: destroy answered " +
-                    refused.map((status) =>
-                        status === 0 ? "nothing" : String(status)
-                    ).join(", "),
+                reason: "run.cloud sandbox " +
+                    ids.filter((_, n) => !confirmed[n]).join(", ") +
+                    " of run " + data.run.runId + " is not confirmed destroyed",
             };
         },
     },

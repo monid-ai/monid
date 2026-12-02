@@ -69,10 +69,15 @@
       without an id; a soft-limit note; paused stays active; window
       timestamps without seconds; a 30-minute create bound; reads past the
       end and empty files
-- [ ] 5.9 Hosted side: a broker rate card row for the sandbox lines (US
+- [x] 5.9 Final leak-hunt fixes (2026-12-02): refusals settle only after the
+      run tag finds nothing left; 401, 403 and rate-limit 429 are retried; a
+      strict run-tag list; ends and destroys confirmed by a fresh read; a
+      read without a state is read again; a run id guard
+- [ ] 5.10 Hosted side: a broker rate card row for the sandbox lines (US
       dollars); an alarm on long-deferred settles; a sweep that destroys
-      `monid.run`-tagged sandboxes no workspace owns
-- [ ] 5.10 Commands longer than 90 s: a streaming-exec endpoint pair is a
+      `monid.run`-tagged sandboxes no workspace owns; an alarm on an
+      UNRESOLVED stop; confirm the two host conditions in the proposal
+- [ ] 5.11 Commands longer than 90 s: a streaming-exec endpoint pair is a
       later change
 
 ## 6. Verification

@@ -147,14 +147,26 @@ provision only a sandbox it read as `running`.
 - **THEN** the start continues with it: no workspace bound, no second create
 
 #### Scenario: An uncertain answer
-- **WHEN** the create answers 408, 409 `sandbox_create_in_progress`, any 5xx,
-  is lost, or answers 2xx without an id
+- **WHEN** the create answers 401, 403, 408, a rate-limit 429, 409
+  `sandbox_create_in_progress`, any 5xx, is lost, or answers 2xx without an
+  id, or the run-tag list is not a 2xx with an `items` array
 - **THEN** the attempt fails (retriable), and nothing settles
+
+#### Scenario: A refusal
+- **WHEN** the create is refused (402, the account-limit 429, another 4xx,
+  or the workspace bound)
+- **THEN** the start lists by the run tag again, destroys what it finds and
+  confirms each by a fresh read, and settles only then; otherwise it fails
+
+#### Scenario: A read without a state
+- **WHEN** the poll reads a 404, any other non-2xx, or a 2xx with no `state`
+- **THEN** it polls again; it never settles or destroys on that read
 
 #### Scenario: A sandbox that does not run
 - **WHEN** the poll reads the sandbox in any state other than pending,
   starting, building_image or running, or the key replays an ended sandbox
-- **THEN** the poll destroys it, settles an error, and provisions nothing
+- **THEN** the poll destroys it, settles an error once a fresh read shows it
+  destroying, destroyed or failed, and provisions nothing
 
 #### Scenario: The run's time is up
 - **WHEN** stop runs while the sandbox is still starting

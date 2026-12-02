@@ -65,12 +65,16 @@ export function scripted(
     owned: OwnedResource[] = OWNED,
 ) {
     const sent: PreparedRequest[] = [];
+    // a call past the script ends the run at its next sleep, so a fn that
+    // swallows the failed call and polls on cannot spin for the whole runMs
+    let exhausted = false;
     const engine = new Engine({
         transport: {
             execute: (req) => {
                 sent.push(req);
                 const next = answers.shift();
                 if (next === undefined) {
+                    exhausted = true;
                     return Promise.reject(
                         new Error(`unexpected call ${req.method} ${req.url}`),
                     );
@@ -87,7 +91,10 @@ export function scripted(
                 });
             },
         },
-        sleep: () => Promise.resolve(),
+        sleep: () =>
+            exhausted
+                ? Promise.reject(new Error("the scripted answers ran out"))
+                : Promise.resolve(),
         resources: fixtureReader(owned),
     });
     return { engine, sent };
