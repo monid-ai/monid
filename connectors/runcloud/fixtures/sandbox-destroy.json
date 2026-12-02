@@ -1,0 +1,36 @@
+{
+    "name": "sandbox-destroy",
+    "description": "Live recording: DELETE of a running sandbox answers 202 with state destroying.",
+    "calls": [
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_2c0d14b0f75a75ca0608"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "id": "sbx_2c0d14b0f75a75ca0608",
+                    "org_id": "org-1",
+                    "name": "monid-record",
+                    "image": "runcloud/agent-base",
+                    "size_class": "custom",
+                    "milli_cpu": 125,
+                    "mem_mb": 128,
+                    "mem_limit_mb": 140,
+                    "disk_mb": 40960,
+                    "state": "destroying",
+                    "host_id": "host-1",
+                    "idle_pause_seconds": 0,
+                    "timeout_seconds": 300,
+                    "created_at": "2026-11-30T18:06:51.957483Z",
+                    "last_active_at": "2026-11-30T18:06:55.164814Z",
+                    "state_changed_at": "2026-11-30T18:06:58.870052242Z",
+                    "placement_class": "placement-1",
+                    "fleet_group": "group-1",
+                    "on_timeout": "destroy"
+                }
+            }
+        }
+    ]
+}

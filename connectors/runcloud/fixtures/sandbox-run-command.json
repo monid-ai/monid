@@ -1,0 +1,28 @@
+{
+    "name": "sandbox-run-command",
+    "description": "Live recording: exec of a shell line that writes to stdout and stderr and exits 3. A non-zero exit is a 200.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_2c0d14b0f75a75ca0608/exec",
+                "body": {
+                    "cmd": [
+                        "bash",
+                        "-lc",
+                        "echo hello; echo oops >&2; exit 3"
+                    ],
+                    "timeout_seconds": 60
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "exit_code": 3,
+                    "stdout": "hello\n",
+                    "stderr": "oops\n"
+                }
+            }
+        }
+    ]
+}

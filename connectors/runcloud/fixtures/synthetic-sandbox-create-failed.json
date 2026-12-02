@@ -1,0 +1,61 @@
+{
+    "name": "synthetic-sandbox-create-failed",
+    "description": "Synthetic: the create is accepted (202), then the sandbox reads failed (with a last_error) instead of running. The poll destroys it and settles an error; nothing is provisioned.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "id": "sbx_1",
+                    "name": "n",
+                    "image": "runcloud/agent-base",
+                    "milli_cpu": 125,
+                    "mem_mb": 128,
+                    "state": "pending",
+                    "timeout_seconds": 600,
+                    "created_at": "2026-12-01T10:00:00.000000Z",
+                    "tags": {
+                        "team": "a"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "sbx_1",
+                    "name": "n",
+                    "image": "runcloud/agent-base",
+                    "milli_cpu": 125,
+                    "mem_mb": 128,
+                    "state": "failed",
+                    "timeout_seconds": 600,
+                    "created_at": "2026-12-01T10:00:00.000000Z",
+                    "tags": {
+                        "team": "a"
+                    },
+                    "last_error": "image pull failed: internal detail"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1"
+            },
+            "res": {
+                "status": 204,
+                "body": ""
+            }
+        }
+    ]
+}

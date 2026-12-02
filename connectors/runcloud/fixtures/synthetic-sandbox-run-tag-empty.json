@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-sandbox-run-tag-empty",
+    "description": "Synthetic, list shape from run.cloud: the list by this run's tag (monid.run) finds nothing, so the run has not created a sandbox yet.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes?tag=monid.run%3Arun-1&limit=10"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "items": [],
+                    "nextCursor": null
+                }
+            }
+        }
+    ]
+}

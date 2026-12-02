@@ -1,0 +1,22 @@
+{
+    "name": "sandbox-read-file-missing",
+    "description": "Live recording: fs read of a missing file. run.cloud answers 200 with an {error} body.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_2c0d14b0f75a75ca0608/fs",
+                "body": {
+                    "path": "/tmp/monid/missing.txt",
+                    "op": "read"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "error": "open /tmp/monid/missing.txt: no such file or directory"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,20 @@
+{
+    "name": "synthetic-sandbox-create-no-capacity",
+    "description": "Synthetic, shape from run.cloud sandbox create (FLEET_NO_CAPACITY): a full fleet answers 409 sandbox_capacity_unavailable with the fleet scheduler's raw message, which names hosts and their health. Host ids here are placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes"
+            },
+            "res": {
+                "status": 409,
+                "body": {
+                    "error": "no healthy host can take this sandbox: scheduler: no host with capacity; excluded by health: host-ex1 (disk pressure, stale heartbeat), host-ex2 (cordoned)",
+                    "code": "sandbox_capacity_unavailable",
+                    "providerStage": "fleet-create"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,129 @@
+{
+    "name": "synthetic-sandbox-cost-two-periods",
+    "description": "Synthetic: the final cost record of a sandbox provisioned 2026-11-30T10:00 whose endedAt is 2026-12-01T13:30, the next day. Each call answers one reading.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1/cost"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "sandboxId": "sbx_1",
+                    "status": "final",
+                    "currency": "USD",
+                    "totalNanodollars": "9000000",
+                    "totalUsd": "0.009",
+                    "lines": [
+                        {
+                            "meter": "cpu",
+                            "nanodollars": "6000000",
+                            "quantity": "2439.02",
+                            "unit": "vcpu_second"
+                        },
+                        {
+                            "meter": "memory",
+                            "nanodollars": "2000000",
+                            "quantity": "2404.6",
+                            "unit": "gib_second"
+                        },
+                        {
+                            "meter": "cpu_burst",
+                            "nanodollars": "1000000",
+                            "quantity": "406.5",
+                            "unit": "vcpu_second"
+                        }
+                    ],
+                    "startedAt": "2026-11-30T10:00:01.000Z",
+                    "endedAt": "2026-12-01T13:30:00.000Z",
+                    "meteredThrough": "2026-12-01T13:30:00.000Z",
+                    "asOf": "2026-12-01T13:31:00.000Z",
+                    "availableUntil": "2026-12-31T13:31:00.000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1/cost"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "sandboxId": "sbx_1",
+                    "status": "final",
+                    "currency": "USD",
+                    "totalNanodollars": "9000000",
+                    "totalUsd": "0.009",
+                    "lines": [
+                        {
+                            "meter": "cpu",
+                            "nanodollars": "6000000",
+                            "quantity": "2439.02",
+                            "unit": "vcpu_second"
+                        },
+                        {
+                            "meter": "memory",
+                            "nanodollars": "2000000",
+                            "quantity": "2404.6",
+                            "unit": "gib_second"
+                        },
+                        {
+                            "meter": "cpu_burst",
+                            "nanodollars": "1000000",
+                            "quantity": "406.5",
+                            "unit": "vcpu_second"
+                        }
+                    ],
+                    "startedAt": "2026-11-30T10:00:01.000Z",
+                    "endedAt": "2026-12-01T13:30:00.000Z",
+                    "meteredThrough": "2026-12-01T13:30:00.000Z",
+                    "asOf": "2026-12-01T13:31:00.000Z",
+                    "availableUntil": "2026-12-31T13:31:00.000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1/cost"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "sandboxId": "sbx_1",
+                    "status": "final",
+                    "currency": "USD",
+                    "totalNanodollars": "9000000",
+                    "totalUsd": "0.009",
+                    "lines": [
+                        {
+                            "meter": "cpu",
+                            "nanodollars": "6000000",
+                            "quantity": "2439.02",
+                            "unit": "vcpu_second"
+                        },
+                        {
+                            "meter": "memory",
+                            "nanodollars": "2000000",
+                            "quantity": "2404.6",
+                            "unit": "gib_second"
+                        },
+                        {
+                            "meter": "cpu_burst",
+                            "nanodollars": "1000000",
+                            "quantity": "406.5",
+                            "unit": "vcpu_second"
+                        }
+                    ],
+                    "startedAt": "2026-11-30T10:00:01.000Z",
+                    "endedAt": "2026-12-01T13:30:00.000Z",
+                    "meteredThrough": "2026-12-01T13:30:00.000Z",
+                    "asOf": "2026-12-01T13:31:00.000Z",
+                    "availableUntil": "2026-12-31T13:31:00.000Z"
+                }
+            }
+        }
+    ]
+}

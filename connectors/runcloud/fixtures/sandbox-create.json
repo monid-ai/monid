@@ -1,0 +1,113 @@
+{
+    "name": "sandbox-create",
+    "description": "Live recording, 2026-12-01: the async create. POST /run-cloud/sandboxes with wait false answers 202 pending; the poll reads the sandbox starting, then running. The running read carries the tags, which the create answer omits.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes",
+                "body": {
+                    "timeoutSeconds": 300,
+                    "name": "monid-record-2",
+                    "tags": {
+                        "monid-connector-test": "fix-2026-12-01",
+                        "team": "a"
+                    },
+                    "idlePauseSeconds": 0,
+                    "onTimeout": "destroy",
+                    "wait": false
+                }
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "id": "sbx_352745d4b89a3dcad6c9",
+                    "org_id": "org-1",
+                    "name": "monid-record-2",
+                    "image": "runcloud/agent-base",
+                    "size_class": "custom",
+                    "milli_cpu": 125,
+                    "mem_mb": 128,
+                    "mem_limit_mb": 140,
+                    "disk_mb": 40960,
+                    "state": "pending",
+                    "idle_pause_seconds": 0,
+                    "timeout_seconds": 300,
+                    "created_at": "2026-12-01T11:44:43.549375465Z",
+                    "last_active_at": "2026-12-01T11:44:43.549375465Z",
+                    "state_changed_at": "2026-12-01T11:44:43.549375465Z",
+                    "placement_class": "placement-1",
+                    "on_timeout": "destroy"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_352745d4b89a3dcad6c9"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "sbx_352745d4b89a3dcad6c9",
+                    "org_id": "org-1",
+                    "name": "monid-record-2",
+                    "image": "runcloud/agent-base",
+                    "size_class": "custom",
+                    "milli_cpu": 125,
+                    "mem_mb": 128,
+                    "mem_limit_mb": 140,
+                    "disk_mb": 40960,
+                    "state": "starting",
+                    "host_id": "host-1",
+                    "idle_pause_seconds": 0,
+                    "timeout_seconds": 300,
+                    "created_at": "2026-12-01T11:44:43.549375Z",
+                    "last_active_at": "2026-12-01T11:44:43.549375Z",
+                    "state_changed_at": "2026-12-01T11:44:43.573163Z",
+                    "placement_class": "placement-1",
+                    "fleet_group": "group-1",
+                    "on_timeout": "destroy",
+                    "tags": {
+                        "monid-connector-test": "fix-2026-12-01",
+                        "team": "a"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_352745d4b89a3dcad6c9"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "sbx_352745d4b89a3dcad6c9",
+                    "org_id": "org-1",
+                    "name": "monid-record-2",
+                    "image": "runcloud/agent-base",
+                    "size_class": "custom",
+                    "milli_cpu": 125,
+                    "mem_mb": 128,
+                    "mem_limit_mb": 140,
+                    "disk_mb": 40960,
+                    "state": "running",
+                    "host_id": "host-1",
+                    "idle_pause_seconds": 0,
+                    "timeout_seconds": 300,
+                    "created_at": "2026-12-01T11:44:43.549375Z",
+                    "last_active_at": "2026-12-01T11:44:43.549375Z",
+                    "state_changed_at": "2026-12-01T11:44:46.604193Z",
+                    "placement_class": "placement-1",
+                    "fleet_group": "group-1",
+                    "on_timeout": "destroy",
+                    "tags": {
+                        "monid-connector-test": "fix-2026-12-01",
+                        "team": "a"
+                    }
+                }
+            }
+        }
+    ]
+}

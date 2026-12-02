@@ -1,0 +1,25 @@
+{
+    "name": "synthetic-sandbox-read-empty-file",
+    "description": "Synthetic, answer from the 2026-12-01 live retest: a read of an empty file. run.cloud omits the zero size.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1/fs",
+                "body": {
+                    "path": "/tmp/empty",
+                    "length": 524288,
+                    "op": "read"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "eof": true,
+                    "content": "",
+                    "next_offset": 0
+                }
+            }
+        }
+    ]
+}
