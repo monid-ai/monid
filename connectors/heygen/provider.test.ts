@@ -40,8 +40,9 @@ const CLIP_LINES = {
 /**
  * HeyGen's list rates in US dollars. The video, reference-to-video and
  * text-to-speech rates are HeyGen's notice of the rates in force from
- * 2026-12-02 (Linear MON-773); Voice's $15 per million characters is also
- * confirmed by a receipt of 2026-12-01. The reference image,
+ * 2026-12-02 (Linear MON-773). Text-to-speech bills per minute of speech,
+ * the unit HeyGen's Billing page counts (2026-12-03, design D10), written
+ * per second. The reference image,
  * speech-to-speech and Decision rates are not in that notice: the first
  * two are as the v1 adaptor carried them on 2026-11-20, Decision is the
  * rate in force from 2026-12-01 and has no receipt. Literals on purpose:
@@ -72,10 +73,10 @@ const RATE: Record<
     },
     "heygen#text-to-speech": {
         kind: "COMPOSITE",
-        // $0.015 and $0.004 per 1,000 characters
+        // $0.015 and $0.004 per minute of speech
         lines: {
-            "voice_1_character": 0.000015,
-            "voice_1_turbo_character": 0.000004,
+            "voice_1_second": 0.00025,
+            "voice_1_turbo_second": 0.004 / 60,
         },
     },
     // $0.12 per minute

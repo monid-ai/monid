@@ -90,7 +90,8 @@ proposal, the design and the spec in the same commit.
       defaulted, `resolution` required, `duration` defaulted
 - [x] 4.2 reference-to-video: its own card, estimate (the 15-second
       shared reference budget) and evidence
-- [x] 4.3 text-to-speech: two CHARACTER lines by model; keyless `uses`
+- [x] 4.3 text-to-speech: two SECOND lines by model (CHARACTER until
+      14.2); keyless `uses`
 - [x] 4.4 speech-to-speech: PER_UNIT SECOND; keyless `uses`
 - [x] 4.5 voices: declarative, `limit` and `token` in `queryParams`,
       `type=public` added in `toRequest`
@@ -271,7 +272,8 @@ proposal, the design and the spec in the same commit.
 - [x] 11.1 Text-to-video and image-to-video at 0.02 / 0.035 / 0.075 /
       0.075 per second, at any length: the four long-clip lines and the
       selection over 15 seconds removed. Reference-to-video at 0.025 /
-      0.05 / 0.08 / 0.095. HeyGen Voice at 0.000015 per character. The
+      0.05 / 0.08 / 0.095. HeyGen Voice at 0.000015 per character (per
+      second of speech since 14.2). The
       reference image, speech-to-speech and Decision rates are not in
       HeyGen's notice and are unchanged (design D6, D10)
 - [x] 11.2 Reference-to-video adds the read seconds unrounded and the
@@ -283,21 +285,18 @@ proposal, the design and the spec in the same commit.
       seconds rounded up again, the Voice rate) each turn the suite red.
       fmt, lint, check, the HeyGen tests (73 passed, 5 live ignored),
       double compile, `version:check`
-- [ ] 11.3 After 2026-12-02 08:01 UTC, with the key: one receipt per card
-      from `GET /v3/requests`: a 480p 5-second clip, a 16-second clip, a
-      reference run with one video and three images (this also settles
-      the reference image rate), heygen-voice-1 and Turbo each with text
-      long enough to clear HeyGen's 1/60 rounding, speech-to-speech.
-      Compare each `charge` with the fold. Also the character unit
-      (12.4): 1,200 repetitions of U+20BB7 on heygen-voice-1 cost 2/60
-      of a dollar if HeyGen counts code points ($0.018) and 3/60 if it
-      counts UTF-16 units ($0.036)
+- [ ] 11.3 After 2026-12-02 08:01 UTC, with the key: the video cards at
+      the new rates, read on HeyGen's Billing page (the invoice, design
+      D10) rather than in `GET /v3/requests`: a 480p 5-second clip, a
+      16-second clip, a reference run with one video and three images
+      (this also settles the reference image rate). Text-to-speech,
+      speech-to-speech and the character unit are settled (14.1, 14.2)
 - [ ] 11.4 Reference-to-video 16 to 30 seconds. No rate blocks it any
       more; it needs the reserve (30 plus the 15-second reference
       budget) and a timing check. Its own change
-- [ ] 11.5 Owner: whether text-to-speech carries a per-call line for
-      HeyGen's 1/60 rounding, which is the whole cost of a short call
-      (design D10)
+- [x] 11.5 Owner: whether text-to-speech carries a per-call line for
+      HeyGen's 1/60 rounding. Not needed: HeyGen's invoice does not
+      round per call (design D10, 14.1)
 - [x] 11.6a Owner decision (2026-12-02): reference-to-video keeps billing
       whole seconds in this change, over-collecting less than one
       second's rate on a run with a reference video (design D6)
@@ -320,9 +319,8 @@ proposal, the design and the spec in the same commit.
 - [x] 12.3 Speech-to-speech warns when a 2xx carries no readable
       duration, as the video and Decision settles do
 - [x] 12.4 Text-to-speech counts Unicode code points, the unit the
-      schema's limit counts, at estimate and at settle (design D6).
-      HeyGen's own unit is not confirmed: it is pending the receipt in
-      11.3, which lists the charge each unit would give
+      schema's limit counts (design D6). Since 14.2 that count only sizes
+      the estimate: the bill is seconds of speech
 - [x] 12.5 A media URL names a host and holds no whitespace (an
       authority with no host still passed; 13.4)
 - [x] 12.6 Decision's copy says which answers carry `confidence`; its
@@ -372,3 +370,21 @@ proposal, the design and the spec in the same commit.
       provisioned voice; the URL near twins
 - [ ] 13.7 Whether a host treats `voices/clone`, now with a poll, as
       asynchronous joins 9.8
+
+## 14. Third review of PR #309 (2026-12-03)
+
+- [x] 14.1 HeyGen's invoice does not round per call. Its Billing page
+      bills each product line as quantity times unit price, in seconds
+      or minutes of output. The 1/60 steps appear only in the request
+      log (`GET /v3/requests`), so no per-call line (design D10, closes
+      11.5)
+- [x] 14.2 Text-to-speech bills whole seconds of speech, by model:
+      `voice_1_second` 0.00025 and `voice_1_turbo_second` 0.004/60
+      ($0.015 and $0.004 a minute). The evidence is `data.duration`
+      rounded up, 0 with a warning when unreadable. The estimate reads
+      the text at 3 characters a second. The Billing page counts HeyGen
+      Voice in minutes, and the test key's 3.95 minutes are its two
+      calls of 17.08 and 218.44 seconds each rounded up (design D6, D10)
+- [x] 14.3 Tests: seconds on each model's line, a 200 without a
+      readable duration bills zero, the estimate at 3 characters a
+      second (code points, not bytes or UTF-16 units), the rate table

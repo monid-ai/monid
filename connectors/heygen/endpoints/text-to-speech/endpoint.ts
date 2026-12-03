@@ -13,17 +13,17 @@ export default defineEndpoint({
             "with HeyGen Voice 1. Speak with any public voice from /voices " +
             "or a voice you cloned with /voices/clone; the language is " +
             "detected from the text or set explicitly. heygen-voice-1 " +
-            "gives the best quality at $0.015 per 1,000 characters; " +
+            "gives the best quality at $0.015 per minute of speech; " +
             "heygen-voice-1-turbo is several times faster at $0.004 per " +
-            "1,000. Returns a 44.1 kHz WAV link, the audio duration and, " +
+            "minute. Returns a 44.1 kHz WAV link, the audio duration and, " +
             "on request, per-character and per-word timings for captions.",
         docsUrl:
             "https://developers.heygen.com/docs/voices/heygen-voice-speech",
         categories: ["speech"],
         notes: [
-            "Billed per character of text, spaces and punctuation " +
-            "included (not per byte: Chinese and English cost the same " +
-            "per character).",
+            "Billed per second of generated speech, rounded up. The same " +
+            "text costs more in a language that reads slower, such as " +
+            "Chinese.",
             "Up to about a minute for 5,000 characters on heygen-voice-1; " +
             "heygen-voice-1-turbo takes about 20 seconds.",
             "The completed run returns `audio_url`, a WAV file. Download " +
@@ -55,52 +55,71 @@ export default defineEndpoint({
     timeouts: { requestMs: 180_000, runMs: 240_000 },
     lifecycle: { start: startWithVoiceGate },
     usage: {
-        /** $15 and $4 per 1,000,000 characters (HeyGen's list rates, Linear
-         *  MON-773; the $15 confirmed by a receipt on 2026-12-01), written
-         *  per character so the fold is exact. */
+        /** HeyGen bills the speech it generates by its length, each call
+         *  rounded up to a whole second: its Billing page counts HeyGen
+         *  Voice in minutes, and one test key's 3.95 minutes are exactly
+         *  its two calls of 17.08 and 218.44 seconds, each rounded up
+         *  (2026-12-03, design D10). $0.015 and $0.004 per minute (HeyGen's
+         *  list rates, Linear MON-773), written per second so the fold is
+         *  exact. */
         model: {
             kind: UsageModelKind.COMPOSITE,
             components: {
-                "voice_1_character": {
+                "voice_1_second": {
                     kind: UsageModelKind.PER_UNIT,
-                    unit: Unit.CHARACTER,
-                    consumes: { credit: "default", amount: 0.000015 },
-                    label: "Voice 1 characters",
+                    unit: Unit.SECOND,
+                    consumes: { credit: "default", amount: 0.00025 },
+                    label: "Voice 1 seconds",
                     description:
-                        "characters spoken on heygen-voice-1 ($0.015 / 1,000)",
+                        "seconds of speech on heygen-voice-1 ($0.015 / minute)",
                 },
-                "voice_1_turbo_character": {
+                "voice_1_turbo_second": {
                     kind: UsageModelKind.PER_UNIT,
-                    unit: Unit.CHARACTER,
-                    consumes: { credit: "default", amount: 0.000004 },
-                    label: "Voice 1 Turbo characters",
+                    unit: Unit.SECOND,
+                    consumes: { credit: "default", amount: 0.004 / 60 },
+                    label: "Voice 1 Turbo seconds",
                     description:
-                        "characters spoken on heygen-voice-1-turbo ($0.004 / 1,000)",
+                        "seconds of speech on heygen-voice-1-turbo ($0.004 / minute)",
                 },
             },
         },
-        /** A character is a Unicode code point, which is what the input
-         *  schema's 5,000 limit counts: `text.length` would count a
-         *  character outside the basic plane (an emoji, a rare CJK
-         *  ideograph) twice, and bill 5,000 of them as 10,000. Which
-         *  unit HeyGen's own bill uses is not documented (tasks 11.3). */
+        /** The speech's length is unknown before the run, so the promise
+         *  reads the text at 3 characters a second, below spoken Chinese
+         *  (one syllable a character, about 4 to 5 a second), so that the
+         *  hold covers the slowest text (design D6). A character is a
+         *  Unicode code point, which is what the input schema's 5,000
+         *  limit counts: `text.length` would count a character outside
+         *  the basic plane (an emoji, a rare CJK ideograph) twice. */
         estimate: ({ data }) => {
-            const characters = [...data.input.body.text].length;
+            const seconds = Math.ceil([...data.input.body.text].length / 3);
             return {
                 counts: data.input.body.model === "heygen-voice-1-turbo"
-                    ? { "voice_1_turbo_character": characters }
-                    : { "voice_1_character": characters },
+                    ? { "voice_1_turbo_second": seconds }
+                    : { "voice_1_second": seconds },
             };
         },
-        /** HeyGen's response reports no character count, and it bills the
-         *  characters submitted, so the settle counts what the estimate
-         *  counted, in the same unit. It runs on a 2xx only. */
-        evidence: ({ data }) => {
-            const characters = [...data.input.body.text].length;
+        /** `duration` is the generated speech's length in seconds. An
+         *  unreadable one bills zero, never a guess, and says so: the
+         *  response's shape has changed. It runs on a 2xx only. */
+        evidence: ({ data, utils, logger }) => {
+            const duration = utils.json.optionalGet(
+                data.output,
+                "$.data.duration",
+            );
+            const seconds = typeof duration === "number" && duration > 0
+                ? Math.ceil(duration)
+                : 0;
+            if (seconds === 0) {
+                logger.warn(
+                    "heygen text-to-speech answered without a duration, " +
+                        "billing zero",
+                    {},
+                );
+            }
             return {
                 counts: data.input.body.model === "heygen-voice-1-turbo"
-                    ? { "voice_1_turbo_character": characters }
-                    : { "voice_1_character": characters },
+                    ? { "voice_1_turbo_second": seconds }
+                    : { "voice_1_second": seconds },
             };
         },
     },

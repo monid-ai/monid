@@ -27,13 +27,13 @@ export const zTextToSpeechBody = z.strictObject({
             "you cloned via /voices/clone.",
     ),
     text: z.string().min(1).max(MAX_TTS_CHARS).describe(
-        `Text to speak, 1-${MAX_TTS_CHARS} characters. Billed per character.`,
+        `Text to speak, 1-${MAX_TTS_CHARS} characters.`,
     ),
     model: z.enum(TTS_MODELS)
         .describe(
-            "heygen-voice-1 (the default; best quality, $0.015 per 1,000 " +
-                "characters) or heygen-voice-1-turbo (faster, $0.004 per " +
-                "1,000 characters).",
+            "heygen-voice-1 (the default; best quality, $0.015 per " +
+                "minute of speech) or heygen-voice-1-turbo (faster, $0.004 " +
+                "per minute of speech).",
         )
         .optional(),
     language: z.string().min(1)

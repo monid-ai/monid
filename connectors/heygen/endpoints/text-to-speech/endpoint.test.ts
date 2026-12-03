@@ -12,7 +12,7 @@ import {
 import { MAX_TTS_CHARS, TTS_MODELS } from "./schema/inputs.ts";
 
 /**
- * Text-to-speech: the per-character card, the model as its selector, and
+ * Text-to-speech: the per-second card, the model as its selector, and
  * the gate as this endpoint meets it. The gate's own cases, on all three
  * endpoints that share it, are in provider.test.ts.
  */
@@ -58,17 +58,17 @@ const rejects = async (body: RunInput["body"]) =>
         JSON.stringify(body),
     );
 
-Deno.test("heygen#tts: bills the characters sent, on the default model's line", async () => {
+Deno.test("heygen#tts: bills the seconds of speech, rounded up, on the default model's line", async () => {
     const result = await speak(
         { voice_id: CLONE, text: TEXT },
         "synthetic-speech-ok",
     );
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    // 22 characters x $0.000015
+    // 40.98 seconds of speech bill 41, x $0.00025 ($0.015 a minute)
     assertEquals(result.usage, {
-        credits: { default: 0.00033 },
-        evidence: { "voice_1_character": 22 },
+        credits: { default: 0.01025 },
+        evidence: { "voice_1_second": 41 },
     });
     // the caller gets the speech itself, not HeyGen's envelope
     assertEquals(result.output, {
@@ -77,50 +77,85 @@ Deno.test("heygen#tts: bills the characters sent, on the default model's line", 
     });
 });
 
-Deno.test("heygen#tts: the model routes the count, and the unselected line is absent", async () => {
+Deno.test("heygen#tts: the model routes the seconds, and the unselected line is absent", async () => {
     const result = await speak(
         { voice_id: CLONE, text: TEXT, model: "heygen-voice-1-turbo" },
         "synthetic-speech-ok",
     );
-    // 22 characters x $0.000004
+    // 41 seconds x $0.004 a minute
     assertEquals(result.usage, {
-        credits: { default: 0.000088 },
-        evidence: { "voice_1_turbo_character": 22 },
+        credits: { default: 41 * (0.004 / 60) },
+        evidence: { "voice_1_turbo_second": 41 },
     });
 });
 
-Deno.test("heygen#tts: characters, not bytes", async () => {
-    // 4 CJK characters and 4 ASCII: 16 UTF-8 bytes, 8 characters
+Deno.test("heygen#tts: a 200 with no readable duration bills zero", async () => {
+    const unit = await testSealedUnit(ID);
+    const result = await runEndpoint({
+        unit,
+        input: { body: { voice_id: CLONE, text: TEXT } },
+        mode: "replay",
+        resources: OWNED,
+        fixture: {
+            name: "no-duration",
+            description:
+                "a 200 whose duration is null: the basis is unreadable, " +
+                "so nothing is billed",
+            calls: [{
+                req: { method: "POST", url: unit.doc.request.url },
+                res: {
+                    status: 200,
+                    body: {
+                        data: {
+                            audio_url: "https://files.example.com/a.wav",
+                            duration: null,
+                        },
+                    },
+                },
+            }],
+        },
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: {},
+        evidence: { "voice_1_second": 0 },
+    });
+});
+
+Deno.test("heygen#tts: the estimate reads the text at 3 characters a second", async () => {
+    // 22 characters promise 8 seconds; 4 CJK characters and 4 ASCII are
+    // 16 UTF-8 bytes but 8 characters, so 3 seconds, not 6
+    assertEquals((await promise({ voice_id: CLONE, text: TEXT })).evidence, {
+        "voice_1_second": 8,
+    });
     assertEquals(
         (await promise({
             voice_id: CLONE,
             text: "\u4f60\u597d\u4e16\u754cabcd",
         })).evidence,
-        { "voice_1_character": 8 },
+        { "voice_1_second": 3 },
     );
 });
 
-Deno.test("heygen#tts: a character outside the basic plane is one character, in the limit and on the bill", async () => {
+Deno.test("heygen#tts: a character outside the basic plane is one character, in the limit and in the estimate", async () => {
     // U+20BB7 is one character and two UTF-16 units. The schema's limit
     // counts characters, so 5,000 of them pass and 5,001 do not, and the
-    // estimate and the settle count the same 5,000, never 10,000.
+    // estimate reads 5,000 characters (1,667 seconds), never 10,000.
     const rare = "\u{20BB7}";
     assertEquals(rare.length, 2);
     const full = { voice_id: CLONE, text: rare.repeat(MAX_TTS_CHARS) };
     assertEquals((await promise(full)).evidence, {
-        "voice_1_character": MAX_TTS_CHARS,
+        "voice_1_second": Math.ceil(MAX_TTS_CHARS / 3),
     });
     await rejects({ ...full, text: rare.repeat(MAX_TTS_CHARS + 1) });
 
-    // an emoji beside plain text, on both lines and at the settle
+    // an emoji beside plain text: 5 characters, 2 seconds, on both lines
     const mixed = { voice_id: CLONE, text: "ok \u{1F600}!" };
-    assertEquals((await promise(mixed)).evidence, { "voice_1_character": 5 });
+    assertEquals((await promise(mixed)).evidence, { "voice_1_second": 2 });
     assertEquals(
         (await promise({ ...mixed, model: "heygen-voice-1-turbo" })).evidence,
-        { "voice_1_turbo_character": 5 },
+        { "voice_1_turbo_second": 2 },
     );
-    const settled = await speak(mixed, "synthetic-speech-ok");
-    assertEquals(settled.usage.evidence, { "voice_1_character": 5 });
 });
 
 Deno.test("heygen#tts: EVERY accepted model has its own line", async () => {
@@ -137,7 +172,7 @@ Deno.test("heygen#tts: EVERY accepted model has its own line", async () => {
         });
         lines.push(Object.keys(evidence)[0]);
     }
-    assertEquals(lines, ["voice_1_character", "voice_1_turbo_character"]);
+    assertEquals(lines, ["voice_1_second", "voice_1_turbo_second"]);
 });
 
 Deno.test("heygen#tts: a public voice is read once by id, then spoken with", async () => {
@@ -147,7 +182,7 @@ Deno.test("heygen#tts: a public voice is read once by id, then spoken with", asy
         [],
     );
     assertEquals(result.httpStatus, 200);
-    assertEquals(result.usage.evidence, { "voice_1_character": 22 });
+    assertEquals(result.usage.evidence, { "voice_1_second": 41 });
 });
 
 Deno.test("heygen#tts: another workspace's clone is a 404, uncharged", async () => {
@@ -210,8 +245,8 @@ Deno.test({
     name: "heygen#tts live (gated on HEYGEN_API_KEY)",
     ignore: liveSkip("heygen"),
     fn: async () => {
-        // a public voice on the cheaper model: 22 characters, well under
-        // a cent
+        // a public voice on the cheaper model: 22 characters, about two
+        // seconds of speech, well under a cent
         const result = await runEndpoint({
             unit: await testSealedUnit(ID),
             input: {
@@ -231,6 +266,8 @@ Deno.test({
         const speech = result.output as Record<string, Json>;
         assert(typeof speech.audio_url === "string");
         assert(typeof speech.duration === "number");
-        assertEquals(result.usage.evidence, { "voice_1_turbo_character": 22 });
+        assertEquals(result.usage.evidence, {
+            "voice_1_turbo_second": Math.ceil(speech.duration),
+        });
     },
 });

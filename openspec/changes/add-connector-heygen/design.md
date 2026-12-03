@@ -253,7 +253,8 @@ notes say so.
 - **Pool.** The key draws US dollars, so the pool is `default`, "US
   dollars", declared once on the provider (minimax D2). The account is
   `usage_based` since at least 2026-12-01: HeyGen's request log labels
-  each charge `credits`, and the amounts are the US dollar rates (D10).
+  each charge `credits` at the US dollar list rates, and the invoice is
+  HeyGen's Billing page (D10).
 - **List rates only.** The doc carries what HeyGen charges at list. Any
   negotiated rate and any markup are hosted concerns and belong on the
   broker's rate card.
@@ -261,8 +262,9 @@ notes say so.
   "$0.03 per 1,000 characters", "$0.09 per 1,000,000 tokens" and were
   folded proportionally. `every` here is a block rate
   (`ceil(quantity / every) x amount`), which would bill 41 seconds as a
-  minute. Each is written per unit: 0.002 per second, 0.000015 and
-  0.000004 per character, 0.00000009 and 0.00000014 per token.
+  minute. Each is written per unit: 0.002 per second of
+  speech-to-speech, 0.00025 and 0.004/60 per second of text-to-speech
+  ($0.015 and $0.004 a minute), 0.00000009 and 0.00000014 per token.
 - **Whole seconds, a known limit of the engine contract.** The fold
   bills whole increments: `every` is an integer of at least 1
   (`shared/core/schema/usage/model/per-unit.ts`) and the fold is
@@ -278,8 +280,7 @@ notes say so.
   by less than one second's rate on a run with a reference video, and
   never under-collects. Example: 5 output seconds and 5.258 read bill
   11 seconds, 0.742 more than HeyGen charges: about $0.019 at 480p and
-  $0.070 at 2k, roughly 7% of that run, less on longer runs. The same
-  order as HeyGen's own rounding of each charge to 1/60 of a dollar.
+  $0.070 at 2k, roughly 7% of that run, less on longer runs.
   Owner decision (2026-12-02): this change leaves it. The way to bill
   exactly is an engine change, appending `MILLISECOND` to the unit
   vocabulary (an engine minor bump, per `unit.ts`) and counting
@@ -316,17 +317,23 @@ notes say so.
   has charged for it. Every vendor read that may be `null` uses
   `optionalGet` and a type test, and an unreadable basis bills zero with
   a warning.
-- **Text-to-speech counts Unicode code points** at estimate and at
-  settle. HeyGen's response reports no character count, and v1's paid
-  runs showed it bills characters, not bytes. The unit is the one the
+- **Text-to-speech bills seconds of speech.** HeyGen bills the speech it
+  generates by its length, each call rounded up to a whole second, at
+  its per-minute list rates (D10). The response's `data.duration` is
+  that length, so the evidence is `data.duration` rounded up, and 0 with
+  a warning when it is not a positive number, as speech-to-speech does.
+  The length is unknown before the run, so the estimate reads the text
+  at 3 characters a second. Spoken Chinese, one syllable a character,
+  runs at about 4 to 5 a second, and the test key's English calls ran
+  at 16 to 18, so the hold covers the slowest text and the settle
+  returns the rest. The characters are Unicode code points, the unit the
   input schema's 5,000 limit counts (the compiled `maxLength`, which the
   engine's validator counts in code points). `text.length` counts UTF-16
   units, so a character outside the basic plane (an emoji, a rare CJK
-  ideograph) would be let in as one and billed as two: 5,000 of them
-  passed the limit and held 10,000 (review of PR #309). HeyGen's
-  documentation says "characters" and no more. If its own bill counts
-  UTF-16 units, such text is now under-collected by up to half; a
-  receipt settles it (tasks 11.3).
+  ideograph) would be let in as one and held as two (review of PR
+  #309). Until 2026-12-03 text-to-speech billed per character, which
+  matched HeyGen only for text read at about 16 characters a second
+  (tasks 14.2).
 
 ## D7 - Output: one unwrap, no billing stamps
 
@@ -465,7 +472,7 @@ gate's mark, so HeyGen needs no rename.
 ## D10 - Rate provenance, and what is not verified
 
 HeyGen's public documentation publishes no unit price. The rates come
-from two places (2026-12-02):
+from three places (2026-12-03):
 
 - **HeyGen's notice of the rates in force from 2026-12-02 00:01 Pacific
   (08:01 UTC)**, relayed in Linear MON-773: video and
@@ -475,21 +482,28 @@ from two places (2026-12-02):
 - **The v1 adaptor as of 2026-11-20**, taken from HeyGen's platform price
   table (`platform.heygen.com/pricing`, sign-in required), for what the
   notice does not cover.
+- **HeyGen's Billing page** (`platform.heygen.com/billing`, sign-in
+  required, read 2026-12-03), which is the invoice. Each product line
+  is quantity times unit price, net of the negotiated rate, a hosted
+  concern (D6). The quantities are seconds or minutes of output, and a
+  per-key view lists each API key's own. It counts HeyGen Voice and
+  Voice Turbo in minutes of speech, which sets text-to-speech's unit.
 
 | card | rate | source | receipt |
 | --- | --- | --- | --- |
 | text-to-video, image-to-video | 0.02 / 0.035 / 0.075 / 0.075 per second at 480p / 768p / 1080p / 2k | notice | none at these rates yet (tasks 11.3). On 2026-12-01 the launch rate, 0.01 at 480p, matched to the cent |
 | reference-to-video | 0.025 / 0.05 / 0.08 / 0.095 per second | notice | none at these rates yet. On 2026-12-01 the launch rate, 0.035 at 480p, matched, with the read seconds unrounded |
 | reference image past the first two | 0.04 | v1 | not in the notice. The 2026-12-01 receipt implies about 0.02 at the launch rate |
-| text-to-speech | 0.000015 (Voice), 0.000004 (Turbo) per character | notice | Voice: 4,000 characters billed 4/60 on 2026-12-01, which is 0.000015 and not v1's 0.00003 |
-| speech-to-speech | 0.002 per second | v1 | 17.08 seconds billed 3/60 on 2026-12-01, consistent |
+| text-to-speech | 0.015 (Voice), 0.004 (Turbo) per minute of speech, written per second | the notice's figures, the Billing page's unit | the test key's HeyGen Voice quantity is 3.95 minutes: its two heygen-voice-1 calls, 17.08 and 218.44 seconds, each rounded up to a whole second (237 seconds). Per 1,000 characters it would be 4.282 |
+| speech-to-speech | 0.002 per second | v1 | 17.08 seconds billed 3/60 in the request log on 2026-12-01, consistent. On the Billing page the test key's 0.3 minutes are that call rounded up to 18 seconds |
 | Decision | 0.00000009 / 0.00000014 per token | v1, rates from 2026-12-01 (owner decision, tasks 1.6) | none: HeyGen logs `charge: null` |
 
-HeyGen rounds each charge up to 1/60 of a dollar, so a run's fold and
-HeyGen's charge can differ by up to $0.0167. For a short text-to-speech
-call that difference is the whole charge (22 Turbo characters fold to
-$0.000088 and cost $0.0167). Recorded, not modelled; whether to add a
-per-call line is the owner's (tasks 11.5).
+HeyGen's request log (`GET /v3/requests`) shows each charge rounded up
+to 1/60 of a dollar, but the request log is not the invoice. The Billing
+page bills each product line as quantity times unit price, with the
+quantities in seconds or minutes of output and no per-call rounding
+(read 2026-12-03). The fold follows the Billing page, so there is no
+per-call line (tasks 11.5, 14.1).
 
 The Video guide's sentence that 1080p and 2k bill at three times the
 768p rate does not match the notice either (0.075 is not 3 x 0.035). The

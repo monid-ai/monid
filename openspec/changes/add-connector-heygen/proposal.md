@@ -28,7 +28,7 @@ No engine, schema or compiler change.
   | `v1/video/heygen-video-1-t2v` | `POST /v3/models/videos` | start + poll | COMPOSITE, 4 SECOND lines (one per resolution) |
   | `v1/video/heygen-video-1-i2v` | same | same | same card |
   | `v1/video/heygen-video-1-r2v` | same | same | COMPOSITE, 4 SECOND lines + 1 RESULT line (reference images past two) |
-  | `text-to-speech` | `POST /v3/models/audio/tts` | blocking start, voice gate | COMPOSITE, 2 CHARACTER lines by model |
+  | `text-to-speech` | `POST /v3/models/audio/tts` | blocking start, voice gate | COMPOSITE, 2 SECOND lines by model |
   | `speech-to-speech` | `POST /v3/models/audio/sts` | blocking start, voice gate; a poll that only repeats a request left unanswered | PER_UNIT SECOND |
   | `voices` | `GET /v3/models/audio/voices?type=public` | declarative | FREE |
   | `voices/get` | `GET /v3/models/audio/voices/{voice_id}` | start, voice gate | FREE |

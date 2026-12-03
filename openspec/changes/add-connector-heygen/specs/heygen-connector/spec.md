@@ -242,21 +242,27 @@ request is executed directly.
 ### Requirement: Speech billing
 `text-to-speech` SHALL bind `model` with default `heygen-voice-1`, time
 out at 180 s request / 240 s run, and declare a COMPOSITE of
-`voice_1_character` 0.000015 and `voice_1_turbo_character` 0.000004
-(CHARACTER, `every` 1). Estimate and evidence SHALL both count the
-Unicode code points of `text`, the unit the schema's 5,000 limit counts,
-on the line of the selected model. `speech-to-speech` SHALL time out at
+`voice_1_second` 0.00025 and `voice_1_turbo_second` 0.004/60 (SECOND,
+`every` 1). The estimate SHALL count the Unicode code points of `text`,
+the unit the schema's 5,000 limit counts, divided by 3 and rounded up,
+and the evidence SHALL be `data.duration` rounded up, 0 when it is not a
+positive number, each on the line of the selected model.
+`speech-to-speech` SHALL time out at
 180 s request / 600 s run / 30 s poll and declare PER_UNIT SECOND 0.002,
 `every` 1, with estimate 300 and evidence `data.duration` rounded up, 0
 when it is not a positive number.
 
-#### Scenario: Characters on the selected model
-- **WHEN** `text-to-speech` runs 22 characters with `model: "heygen-voice-1-turbo"`
-- **THEN** usage is `{credits: {default: 0.000088}, evidence: {voice_1_turbo_character: 22}}`
+#### Scenario: Seconds of speech on the selected model
+- **WHEN** `text-to-speech` runs with `model: "heygen-voice-1-turbo"` and HeyGen answers `data.duration: 40.98`
+- **THEN** usage is `{credits: {default: 41 x 0.004/60}, evidence: {voice_1_turbo_second: 41}}`
+
+#### Scenario: Speech without a readable duration
+- **WHEN** `text-to-speech` answers 200 with `data.duration: null`
+- **THEN** usage is `{credits: {}, evidence: {voice_1_second: 0}}`
 
 #### Scenario: A character outside the basic plane counts once
 - **WHEN** `text-to-speech` is estimated with 5,000 repetitions of U+20BB7, each two UTF-16 units
-- **THEN** the input is accepted and the estimate counts 5,000 characters; 5,001 repetitions fail `INVALID_INPUT`
+- **THEN** the input is accepted and the estimate counts 5,000 characters, 1,667 seconds; 5,001 repetitions fail `INVALID_INPUT`
 
 #### Scenario: Seconds, not minutes
 - **WHEN** `speech-to-speech` settles `data.duration: 40.98`
