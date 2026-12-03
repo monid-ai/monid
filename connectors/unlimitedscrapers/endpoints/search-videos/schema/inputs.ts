@@ -1,0 +1,25 @@
+import { z } from "zod";
+import { zCursor, zQuery, zRaw } from "../../../schema/common.ts";
+
+/** GET /tiktok/search/videos query params — the vendor mirror
+ *  (https://unlimitedscrapers.com/llms.txt, 2026-11-28). */
+export const zSearchVideosQueryParams = z.object({
+    query: zQuery,
+    cursor: zCursor.optional(),
+    sort_by: z.enum(["relevance", "most-liked", "date-posted"]).describe(
+        "Result order (default relevance). Send the same value on every " +
+            "page; the cursor does not carry it.",
+    ).optional(),
+    date_posted: z.enum([
+        "all-time",
+        "yesterday",
+        "this-week",
+        "this-month",
+        "last-3-months",
+        "last-6-months",
+    ]).describe(
+        "Upload-date filter (default all-time). Send the same value on " +
+            "every page.",
+    ).optional(),
+    raw: zRaw.optional(),
+}).strict();

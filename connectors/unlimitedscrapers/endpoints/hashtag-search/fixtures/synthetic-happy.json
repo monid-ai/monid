@@ -1,0 +1,46 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded. The documented success envelope for GET /tiktok/hashtag/search (https://unlimitedscrapers.com/llms.txt) with credits_used 9 (the Monid card); every value is a placeholder, no real account data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?query=pasta&count=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": [
+                        {
+                            "id": "1000001",
+                            "name": "example",
+                            "desc": "",
+                            "view_count": 1000000,
+                            "user_count": 0,
+                            "use_count": 1000
+                        },
+                        {
+                            "id": "2000001",
+                            "name": "example2",
+                            "desc": "",
+                            "view_count": 2000000,
+                            "user_count": 0,
+                            "use_count": 2000
+                        }
+                    ],
+                    "cursor": "eyJvZmZzZXQiOiIyIn0",
+                    "has_more": true,
+                    "credits_used": 9,
+                    "credits_remaining": 99999,
+                    "request_id": "00000000-0000-4000-8000-000000000001",
+                    "endpoint": "hashtag_search",
+                    "meta": {
+                        "attempts": 1,
+                        "duration_ms": 1200
+                    }
+                }
+            }
+        }
+    ]
+}

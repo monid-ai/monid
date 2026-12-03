@@ -1,0 +1,108 @@
+import { assertEquals, assertRejects } from "@std/assert";
+import { fromFileUrl } from "@std/path";
+import type { Json } from "@shared/core";
+import {
+    assertInputAccepted,
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
+
+const ID = "unlimitedscrapers#tiktok/music/videos";
+const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+const INPUT = { queryParams: { "music_id": "7200000000000000001" } };
+
+Deno.test(`${ID} happy (synthetic): 8 credits claimed, billing fields stripped`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    const result = await runEndpoint({
+        unit,
+        input: INPUT,
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 8 },
+        evidence: { RESULT: 1 },
+    });
+    const output = result.output as Record<string, Json>;
+    assertEquals("credits_used" in output, false);
+    assertEquals("credits_remaining" in output, false);
+    const body = fixture.calls[0].res.body as Record<string, Json>;
+    assertEquals(output.data, body.data);
+    assertEquals(output.cursor, body.cursor);
+    assertEquals(output.has_more, body.has_more);
+});
+
+Deno.test(`${ID} provider error (isProviderError true, empty usage)`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(
+        `${fixturesDir}../../../fixtures/synthetic-provider-error.json`,
+    );
+    // the shared chain binds only the path; this endpoint's wire URL (with
+    // INPUT's query string) is the one its happy chain records
+    const happy = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    fixture.calls[0].req.url = happy.calls[0].req.url;
+    const result = await runEndpoint({
+        unit,
+        input: INPUT,
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 402);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test(`${ID}: the gate rejects count above 50 and unknown keys, and passes the near twin`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    for (
+        const queryParams of [
+            { "music_id": "7200000000000000001", "count": 51 },
+            { ...INPUT.queryParams, not_a_param: "x" },
+        ] as Record<string, Json>[]
+    ) {
+        await assertRejects(
+            () =>
+                runEndpoint({
+                    unit,
+                    input: { queryParams },
+                    mode: "replay",
+                    fixture,
+                }),
+            Error,
+            "INVALID_INPUT",
+        );
+    }
+    await assertInputAccepted({
+        unit,
+        input: {
+            queryParams: { "music_id": "7200000000000000001", "count": 50 },
+        },
+        mode: "replay",
+        fixture,
+    });
+});
+
+Deno.test({
+    name: `${ID} live (gated on UNLIMITEDSCRAPERS_API_KEY)`,
+    ignore: liveSkip("unlimitedscrapers"),
+    fn: async () => {
+        const unit = await testSealedUnit(ID);
+        const result = await runEndpoint({
+            unit,
+            input: { queryParams: { "music_id": "7710392280766597896" } },
+            mode: "live",
+        });
+        assertEquals(
+            result.isProviderError,
+            false,
+            JSON.stringify(result.output).slice(0, 500),
+        );
+        assertEquals(Object.keys(result.usage.evidence), ["RESULT"]);
+    },
+});

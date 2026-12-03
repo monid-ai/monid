@@ -1,0 +1,49 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded. The documented success envelope for GET /tiktok/user/profile (https://unlimitedscrapers.com/llms.txt) with credits_used 6 (the Monid card); every value is a placeholder, no real account data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?username=tiktok"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": {
+                        "user_id": "6000000000000000001",
+                        "username": "example.creator1",
+                        "nickname": "Example Creator 1",
+                        "sec_uid": "MS4wLjABAAAAexampleSecUid1",
+                        "bio": "Example bio",
+                        "avatar": "https://example.com/avatars/1.jpeg",
+                        "private": false,
+                        "stats": {
+                            "followers": 1000,
+                            "following": 10,
+                            "likes": 50000,
+                            "videos": 42
+                        },
+                        "url": "https://www.tiktok.com/@example.creator1"
+                    },
+                    "cursor": null,
+                    "has_more": false,
+                    "credits_used": 6,
+                    "credits_remaining": 99999,
+                    "request_id": "00000000-0000-4000-8000-000000000001",
+                    "endpoint": "profile",
+                    "target": {
+                        "username": "example.creator1",
+                        "user_id": "6000000000000000001",
+                        "sec_uid": "MS4wLjABAAAAexampleSecUid1"
+                    },
+                    "meta": {
+                        "attempts": 1,
+                        "duration_ms": 1200
+                    }
+                }
+            }
+        }
+    ]
+}

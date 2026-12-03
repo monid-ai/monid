@@ -1,0 +1,63 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded. The documented success envelope for GET /tiktok/user/followers (https://unlimitedscrapers.com/llms.txt) with credits_used 7 (the Monid card); every value is a placeholder, no real account data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?username=tiktok&count=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": [
+                        {
+                            "user_id": "6000000000000000001",
+                            "username": "example.user1",
+                            "nickname": "Example User 1",
+                            "sec_uid": "MS4wLjABAAAAexampleSecUid1",
+                            "bio": "Example bio",
+                            "verified": false,
+                            "followers": 100,
+                            "following": 10,
+                            "likes": 1000,
+                            "videos": 5,
+                            "avatar": "https://example.com/avatars/1.jpeg",
+                            "url": "https://www.tiktok.com/@example.user1"
+                        },
+                        {
+                            "user_id": "6000000000000000002",
+                            "username": "example.user2",
+                            "nickname": "Example User 2",
+                            "sec_uid": "MS4wLjABAAAAexampleSecUid2",
+                            "bio": "Example bio",
+                            "verified": false,
+                            "followers": 200,
+                            "following": 20,
+                            "likes": 2000,
+                            "videos": 10,
+                            "avatar": "https://example.com/avatars/2.jpeg",
+                            "url": "https://www.tiktok.com/@example.user2"
+                        }
+                    ],
+                    "cursor": "eyJleGFtcGxlIjoiY3Vyc29yIn0",
+                    "has_more": true,
+                    "credits_used": 7,
+                    "credits_remaining": 99999,
+                    "request_id": "00000000-0000-4000-8000-000000000001",
+                    "endpoint": "followers",
+                    "target": {
+                        "username": "example.creator1",
+                        "user_id": "6000000000000000001",
+                        "sec_uid": "MS4wLjABAAAAexampleSecUid1"
+                    },
+                    "meta": {
+                        "attempts": 1,
+                        "duration_ms": 1200
+                    }
+                }
+            }
+        }
+    ]
+}
