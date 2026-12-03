@@ -336,6 +336,13 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to measure visibility in AI answers, including brand mentions, cited pages, prompts, and more.",
     },
     {
+        id: "content-analysis",
+        displayName: "Content Analysis",
+        description:
+            "Tools to analyze written content, including authorship, style, " +
+            "readability, and more.",
+    },
+    {
         id: "legal-research",
         displayName: "Legal Research",
         description:
