@@ -41,8 +41,15 @@ export async function inputsKey(versions: string[]): Promise<string> {
         }
     }
     files.sort();
-    for (const file of files) {
-        parts.push(`${file}:${await sha256Hex(await Deno.readTextFile(file))}`);
+    // Bound concurrent reads while preserving the original sorted hash input.
+    const batchSize = 32;
+    for (let i = 0; i < files.length; i += batchSize) {
+        const hashes = await Promise.all(
+            files.slice(i, i + batchSize).map(async (file) =>
+                `${file}:${await sha256Hex(await Deno.readTextFile(file))}`
+            ),
+        );
+        parts.push(...hashes);
     }
     return await sha256Hex(parts.join("\n"));
 }
