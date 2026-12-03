@@ -1,0 +1,21 @@
+{
+    "name": "provider-error",
+    "description": "recorded chain for tolca#v1/sanctions-check, scenario 'provider-error' (invalid partner key: 401), recorded 2026-12-02 against the partner route",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://tolca.tonbot.ca/partner/v1/sanctions-check",
+                "body": {
+                    "name": "Shopify Inc."
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "invalid or expired partner key"
+                }
+            }
+        }
+    ]
+}

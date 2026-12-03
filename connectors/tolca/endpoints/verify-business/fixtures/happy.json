@@ -1,0 +1,103 @@
+{
+    "name": "happy",
+    "description": "recorded chain for tolca#v1/verify-business, scenario 'happy' (GLEIF record found, sanctions clear: allow), recorded 2026-12-02 against the partner route",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://tolca.tonbot.ca/partner/v1/verify-business",
+                "body": {
+                    "name": "Apple Inc.",
+                    "country": "US"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "query": {
+                        "name": "Apple Inc.",
+                        "country": "US",
+                        "region": null
+                    },
+                    "action": "allow",
+                    "risk_score": 15,
+                    "action_meaning": "No blocking signal in the sources checked: proceed with normal controls.",
+                    "corroborated_by": [
+                        "GLEIF (LEI)"
+                    ],
+                    "verdict": "ok",
+                    "reasons": [
+                        "Found in at least one official registry, no restricted-party match."
+                    ],
+                    "sanctions": {
+                        "status": "clear",
+                        "lists": "US Consolidated Screening List (incl. OFAC SDN, Entity List, Denied Persons) + UK Sanctions List (FCDO) + EU Consolidated Financial Sanctions List + Consolidated Canadian Autonomous Sanctions List (Global Affairs Canada; contains information licensed under the Open Government Licence - Canada: https://open.canada.ca/en/open-government-licence-canada). UN designations included as implemented by the UK and the EU.",
+                        "as_of": "2026-12-01T17:44:36.248Z",
+                        "uk_as_of": "2026-12-01T19:34:37.877Z",
+                        "eu_as_of": "2026-12-02T02:24:08.191Z",
+                        "ca_as_of": "2026-12-01T12:50:15.207Z",
+                        "matches": []
+                    },
+                    "legal_entity": {
+                        "source": "GLEIF LEI (CC0)",
+                        "status": "ok",
+                        "records": [
+                            {
+                                "lei": "HWUPKR0MPOU8FGXBT394",
+                                "legal_name": "Apple Inc.",
+                                "entity_status": "ACTIVE",
+                                "registration_status": "ISSUED",
+                                "country": "US",
+                                "city": "Glendale",
+                                "jurisdiction": "US-CA",
+                                "score": 1
+                            }
+                        ]
+                    },
+                    "company_registries": [],
+                    "contractor_licences": [
+                        {
+                            "jurisdiction": "US-WA",
+                            "source": "Washington L&I contractor licenses (public domain)",
+                            "status": "ok",
+                            "licences": []
+                        },
+                        {
+                            "jurisdiction": "US-OR",
+                            "source": "Oregon CCB active contractor licenses",
+                            "status": "ok",
+                            "licences": []
+                        }
+                    ],
+                    "checked_at": "2026-12-02T02:55:54.640Z",
+                    "disclaimer": "Automated name-based screening of official public sources. A possible match is not a confirmed match; confirm identity before acting. Not legal advice. Coverage: US, UK, EU and Canadian sanctions lists, GLEIF (entities with an LEI), UK Companies House, Canadian federal corporations, contractor licences in Québec, Washington and Oregon.",
+                    "receipt": {
+                        "payload": {
+                            "v": 1,
+                            "id": "rcpt_3ea7efb91683b0879b9275eb",
+                            "issuer": "Tolca (https://tolca.tonbot.ca)",
+                            "key_id": "ea2ef79acf833551",
+                            "service": "verify-business",
+                            "issued_at": "2026-12-02T02:55:54.640Z",
+                            "input_sha256": "bbb29c1ca63467048d6ce4b025e87675cb5dc2036d4798dbad735f6e1a964853",
+                            "result_sha256": "6042bf2b5f1eaf3dcfd806f757de35b62ad7ef60d608adc1cc0eec2bf680d5be",
+                            "action": "allow",
+                            "verdict": "ok",
+                            "risk_score": 15,
+                            "checked_at": "2026-12-02T02:55:54.640Z",
+                            "sources": [
+                                "GLEIF LEI (CC0)",
+                                "Washington L&I contractor licenses (public domain)"
+                            ]
+                        },
+                        "alg": "Ed25519",
+                        "key_id": "ea2ef79acf833551",
+                        "signature": "TT8eKDDOtCDzC6jFBO7Yo3FS5G2uch0_5KZIsbY7Da0_eIuiZiBGWpwoPGzRWShoz0IvB-f2BxMIU7mIRz0bBA",
+                        "verify_url": "https://tolca.tonbot.ca/receipts/rcpt_3ea7efb91683b0879b9275eb",
+                        "public_key_url": "https://tolca.tonbot.ca/.well-known/tolca-receipt-key.json"
+                    }
+                }
+            }
+        }
+    ]
+}
