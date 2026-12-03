@@ -391,4 +391,10 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to pull public government records, including financial " +
             "disclosures, filings, registries, and more.",
     },
+    {
+        id: "utility",
+        displayName: "Utilities",
+        description:
+            "Deterministic everyday calculations and data transformations.",
+    },
 ]);
