@@ -172,6 +172,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description: "Watsons data: products, category listings, and prices.",
     },
     {
+        id: "zalando",
+        displayName: "Zalando",
+        description:
+            "Zalando data: fashion products, prices, and availability.",
+    },
+    {
         id: "zepto",
         displayName: "Zepto",
         description: "Zepto data: products, prices, and availability.",

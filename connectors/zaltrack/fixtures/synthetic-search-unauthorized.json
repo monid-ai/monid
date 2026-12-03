@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-search-unauthorized",
+    "description": "SYNTHETIC 401 for zaltrack#search: ZalTrack's error envelope for an invalid key sent upstream, as the API returns it.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.zaltrack.dev/api/v1/search?query=sneakers&marketplace=de"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "unauthorized",
+                        "message": "Missing or invalid API key."
+                    }
+                }
+            }
+        }
+    ]
+}

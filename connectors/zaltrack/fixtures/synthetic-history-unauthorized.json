@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-history-unauthorized",
+    "description": "SYNTHETIC 401 for zaltrack#history: ZalTrack's error envelope for an invalid key sent upstream, as the API returns it.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.zaltrack.dev/api/v1/history?article_id=NI112N022-A11&marketplace=de"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "unauthorized",
+                        "message": "Missing or invalid API key."
+                    }
+                }
+            }
+        }
+    ]
+}
