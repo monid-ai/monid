@@ -1,0 +1,20 @@
+{
+    "linkedin/profile": {
+        "input": "https://www.linkedin.com/in/williamhgates"
+    },
+    "linkedin/company": {
+        "input": "https://www.linkedin.com/company/stripe"
+    },
+    "email/find": {
+        "firstName": "Satya",
+        "lastName": "Nadella",
+        "domain": "microsoft.com"
+    },
+    "email/find-from-linkedin": {
+        "input": "https://www.linkedin.com/in/satyanadella"
+    },
+    "phone/find": {
+        "input": "https://www.linkedin.com/in/treg-verify-nonexistent-0000",
+        "options": { "region": "include" }
+    }
+}

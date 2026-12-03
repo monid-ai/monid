@@ -1,0 +1,147 @@
+{
+    "name": "hit",
+    "description": "Recorded live on production 2026-12-04 against boomerang#linkedin/company, /company/stripe with Boomerang's Monid account: submit 201 with a queued id, 2 still-queued poll tick(s), then Completed with found 1 and creditsUsed at the list price. Normalized after recording: request id -> REQ1, urls bound to {{request.url}}/{{request.origin}}, the account's storage download links replaced with placeholders. The record keeps Boomerang's internal bookkeeping fields so the strip is exercised; deno task record scrubbed emails.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "input": "https://www.linkedin.com/company/stripe",
+                    "type": "enrichment.profiles.single",
+                    "options": {
+                        "entity": "profiles",
+                        "profilesUrlKind": "companies"
+                    }
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.profiles.single",
+                    "status": "In queue",
+                    "creditsReserved": 0.005,
+                    "createdAt": "2026-12-03T20:53:13.757599+00:00"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/requests/REQ1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.profiles",
+                    "status": "In queue",
+                    "rows": 1,
+                    "found": null,
+                    "emailFound": null,
+                    "phoneFound": null,
+                    "creditsUsed": 0,
+                    "createdAt": "2026-12-03T20:53:13.757599+00:00",
+                    "completedAt": null,
+                    "outputUrl": null,
+                    "outputUrlExpiresAt": null,
+                    "outputJsonUrl": null,
+                    "outputJson": null,
+                    "errorMessage": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/requests/REQ1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.profiles",
+                    "status": "In queue",
+                    "rows": 1,
+                    "found": null,
+                    "emailFound": null,
+                    "phoneFound": null,
+                    "creditsUsed": 0,
+                    "createdAt": "2026-12-03T20:53:13.757599+00:00",
+                    "completedAt": null,
+                    "outputUrl": null,
+                    "outputUrlExpiresAt": null,
+                    "outputJsonUrl": null,
+                    "outputJson": null,
+                    "errorMessage": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/requests/REQ1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.profiles",
+                    "status": "Completed",
+                    "rows": 1,
+                    "found": 1,
+                    "emailFound": null,
+                    "phoneFound": null,
+                    "creditsUsed": 0.005,
+                    "createdAt": "2026-12-03T20:53:13.757599+00:00",
+                    "completedAt": "2026-12-03T20:53:41.58618+00:00",
+                    "outputUrl": "https://storage.example/signed/output.csv",
+                    "outputUrlExpiresAt": null,
+                    "outputJsonUrl": null,
+                    "outputJson": [
+                        {
+                            "input_url": "https://www.linkedin.com/company/stripe",
+                            "normalized_url": "https://www.linkedin.com/company/stripe",
+                            "correct_url": "https://www.linkedin.com/company/stripe",
+                            "data_status": "found",
+                            "url_status": "200",
+                            "url_source": "",
+                            "company_id": "2135371",
+                            "company_slug": "stripe",
+                            "name": "Stripe",
+                            "slogan": "Help increase the GDP of the internet.",
+                            "about": "Stripe builds programmable financial services. Millions of companies—from the world’s largest enterprises to the most ambitious startups—use Stripe to accept payments, grow their revenue, and accelerate new business opportunities. Headquartered in San Francisco and Dublin, the company aims to increase the GDP of the internet.",
+                            "specialties": "",
+                            "industries": "Technology, Information and Internet",
+                            "organization_type": "Privately Held",
+                            "company_size": "5,001-10,000 employees",
+                            "type": "Privately Held",
+                            "sphere": "",
+                            "website": "https://stripe.com",
+                            "website_simplified": "stripe.com",
+                            "company_url": "https://www.linkedin.com/company/stripe",
+                            "crunchbase_url": "",
+                            "headquarters": "South San Francisco, California",
+                            "country_code": "US",
+                            "followers": "1846672",
+                            "employees_in_linkedin": "17012",
+                            "founded": "2010",
+                            "locations": "[{\"street\":\"354 Oyster Point Blvd\",\"address\":\"354 Oyster Point Blvd, South San Francisco, California 94080, US\",\"locality\":\"South San Francisco, California 94080, US\",\"is_primary\":true,\"get_directions_url\":\"https://www.bing.com/maps?where=354+Oyster+Point+Blvd+South+San+Francisco+94080+California+US&trk=org-locations_url\"},{\"street\":\"1 Wilton Park, Wilton Terrace\",\"address\":\"1 Wilton Park, Wilton Terrace, Dublin, County Dublin D02 FX04, IE\",\"locality\":\"Dublin, County Dublin D02 FX04, IE\",\"is_pri",
+                            "formatted_locations": "[\"354 Oyster Point Blvd, South San Francisco, California 94080, US\",\"1 Wilton Park, Wilton Terrace, Dublin, County Dublin D02 FX04, IE\",\"920 5th Ave, Seattle, Washington 98104, US\",\"201 Bishopsgate, London, England EC2M 3NS, GB\",\"10, Boulevard Haussmann, Paris, Ile-de-France 75009, FR\",\"89 Neil Rd, Central Business District, Singapore 088894, SG\",\"1-5-8 Jingumae, Tokyo, Shibuya-ku 150-0001, JP\",\"515 N State St, Chicago, Illinois 60610, US\",\"28 Liberty Street, New York, NY 10005, US\",\"Singel 542,",
+                            "description": "Stripe builds programmable financial services. Millions of companies—from the world’s largest enterprises to the most ambitious startups—use Stripe to accept payments, grow their revenue, and accelerate new business opportunities. Headquartered in San Francisco and Dublin, the company aims to increase the GDP of the internet.",
+                            "logo": "https://media.licdn.com/dms/image/v2/D560BAQE2ZfJyfn-VCg/company-logo_200_200/B56ZlyKwpUKIAI-/0/1758557047806/stripe_logo?e=2147483647&v=beta&t=En4Hm6NDGbDTYCoOQ0Ko5Ne2gylx0WRb0yL2GlOeXBQ",
+                            "image": "https://media.licdn.com/dms/image/v2/D560BAQE2ZfJyfn-VCg/company-logo_200_200/B56ZlyKwpUKIAI-/0/1758557047806/stripe_logo?e=2147483647&v=beta&t=En4Hm6NDGbDTYCoOQ0Ko5Ne2gylx0WRb0yL2GlOeXBQ",
+                            "is_school": "false",
+                            "request_id": "616991",
+                            "child_request_id": "616992",
+                            "order_id": "REQ1",
+                            "processed_at": "2026-12-03T20:53:23.555Z"
+                        }
+                    ],
+                    "errorMessage": null
+                }
+            }
+        }
+    ]
+}

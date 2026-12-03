@@ -1,0 +1,31 @@
+{
+    "name": "issue",
+    "description": "A lookup that FAILED upstream: Boomerang marks it status Issue (final) with an errorMessage and charges nothing. The lifecycle synthesizes a 502 so the engine zero-bills it. Synthetic shape built from Boomerang's documented GET /api/v1/requests/{id} response (status enum In queue | Completed | Issue). Minimal shared chain (fixture strategy v2).",
+    "calls": [
+        {
+            "req": { "method": "POST", "url": "{{request.url}}" },
+            "res": {
+                "status": 201,
+                "body": { "id": "REQ1", "status": "In queue", "rows": 1 }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/requests/REQ1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "REQ1",
+                    "status": "Issue",
+                    "rows": 1,
+                    "found": 0,
+                    "creditsUsed": 0,
+                    "outputJson": null,
+                    "errorMessage": "The lookup could not be completed."
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,18 @@
+{
+    "name": "start-rejected",
+    "description": "Boomerang rejects the SUBMIT (401, an unknown key). Vendor non-2xx is DATA: the run completes as a 401 provider error with zero usage, and nothing is polled. Response body observed live on production, 2026-11-20, with a well-formed but unknown bm_ key. Minimal shared chain (fixture strategy v2).",
+    "calls": [
+        {
+            "req": { "method": "POST", "url": "{{request.url}}" },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "INVALID_API_KEY",
+                        "message": "API key not found or revoked."
+                    }
+                }
+            }
+        }
+    ]
+}
