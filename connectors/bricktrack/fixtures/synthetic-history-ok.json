@@ -1,0 +1,48 @@
+{
+    "name": "synthetic-history-ok",
+    "description": "SYNTHETIC happy chain for bricktrack#history. Body from BrickTrack's OpenAPI example (the shape a live call returned on 2026-12-01); the URL is the query string the engine emits. Replace via `deno task record` when BRICKTRACK_API_KEY exists.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.bricktrack.dev/api/v1/history?set_number=75192&marketplace=com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "set_number": "75192",
+                    "marketplace": "com",
+                    "currency": "USD",
+                    "lowest_price": 764.99,
+                    "highest_price": 849.99,
+                    "average_price": 804.99,
+                    "history_days": 90,
+                    "history_limited": false,
+                    "history": [
+                        {
+                            "price": 849.99,
+                            "in_stock": true,
+                            "coupon": null,
+                            "seller": "LEGO",
+                            "checked_at": "2026-10-01T09:30:35.002Z"
+                        },
+                        {
+                            "price": 764.99,
+                            "in_stock": true,
+                            "coupon": null,
+                            "seller": "LEGO",
+                            "checked_at": "2026-10-24T08:00:10.913Z"
+                        },
+                        {
+                            "price": 799.99,
+                            "in_stock": true,
+                            "coupon": null,
+                            "seller": "LEGO",
+                            "checked_at": "2026-11-03T08:00:12.441Z"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

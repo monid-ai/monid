@@ -1,0 +1,28 @@
+{
+    "name": "synthetic-search-ok",
+    "description": "SYNTHETIC happy chain for bricktrack#search. Body from BrickTrack's OpenAPI example (the shape a live call returned on 2026-12-01); the URL is the query string the engine emits. Replace via `deno task record` when BRICKTRACK_API_KEY exists.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.bricktrack.dev/api/v1/search?query=falcon&marketplace=com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "set_number": "75192",
+                            "title": "LEGO Star Wars Millennium Falcon 75192",
+                            "image": "https://www.lego.com/cdn/cs/set/assets/blt75192main/75192.jpg",
+                            "price": 799.99,
+                            "currency": "USD",
+                            "rating": 4.4,
+                            "reviews_count": 12873
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
