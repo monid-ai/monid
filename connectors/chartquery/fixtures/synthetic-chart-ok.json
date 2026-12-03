@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-chart-ok",
+    "description": "SYNTHETIC happy chain for chartquery#v1/chart. Body shape from ChartQuery's share=true answer (id, render_url, view_url, embed_url, expires_in), as the Hermes plugin's live calls returned it; the URL is the query string the engine emits. Replace via `deno task record` when CHARTQUERY_API_KEY exists.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.chartquery.com/v1/chart?query=%7B%22type%22%3A%22bar%22%2C%22data%22%3A%7B%22labels%22%3A%5B%22Q1%22%2C%22Q2%22%5D%2C%22datasets%22%3A%5B%7B%22data%22%3A%5B3%2C5%5D%7D%5D%7D%7D&share=true"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "cq-3f6c2a1e-8b4d-4c2a-9e7f-1a2b3c4d5e6f",
+                    "render_url": "https://api.chartquery.com/v1/chart/render/cq-3f6c2a1e-8b4d-4c2a-9e7f-1a2b3c4d5e6f",
+                    "view_url": "https://api.chartquery.com/v1/chart/view/cq-3f6c2a1e-8b4d-4c2a-9e7f-1a2b3c4d5e6f",
+                    "embed_url": "<iframe src=\"https://api.chartquery.com/v1/chart/view/cq-3f6c2a1e-8b4d-4c2a-9e7f-1a2b3c4d5e6f\" width=\"600\" height=\"400\"></iframe>",
+                    "expires_in": "3 days"
+                }
+            }
+        }
+    ]
+}

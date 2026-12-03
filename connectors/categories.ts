@@ -236,6 +236,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Generate production 3D meshes from text prompts and photos.",
     },
     {
+        id: "charts",
+        displayName: "Charts & Codes",
+        description:
+            "Data visualization and codes: charts, diagrams, QR codes, and barcodes as images.",
+    },
+    {
         id: "image-generation",
         displayName: "Image Generation",
         description:
