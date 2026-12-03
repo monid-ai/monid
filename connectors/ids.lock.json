@@ -424,6 +424,8 @@
         "firecrawl#map",
         "firecrawl#scrape",
         "firecrawl#search",
+        "function-voice#v1/audio/dictate",
+        "function-voice#v1/audio/transcribe",
         "fundable#companies",
         "fundable#company",
         "fundable#company/deals",

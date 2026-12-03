@@ -1,0 +1,24 @@
+{
+    "name": "unauthorized",
+    "description": "Recorded 2026-11-30 against POST https://functionvoice.ai/api/v1/audio/transcriptions with a key that does not exist (a 6-second WAV, body dropped). Shared by both endpoints; the url binds to the endpoint's own.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": 401,
+                        "message": "Invalid or revoked API key.",
+                        "metadata": {
+                            "error_type": "invalid_api_key"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
