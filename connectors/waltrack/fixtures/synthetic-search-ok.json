@@ -1,0 +1,28 @@
+{
+    "name": "synthetic-search-ok",
+    "description": "SYNTHETIC happy chain for waltrack#search. Body from Waltrack's OpenAPI example (the shape a live call returned on 2026-12-01); the URL is the query string the engine emits. Replace via `deno task record` when WALTRACK_API_KEY exists.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.waltrack.dev/api/v1/search?query=airpods&marketplace=com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "item_id": "17835006350",
+                            "title": "Wireless Earbuds, Bluetooth 5.3, Noise Cancelling",
+                            "image": "https://i5.walmartimages.com/seo/AirPods-Pro-3.jpeg",
+                            "price": 79.99,
+                            "currency": "USD",
+                            "rating": 4.4,
+                            "reviews_count": 12873
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-history-unauthorized",
+    "description": "SYNTHETIC 401 for waltrack#history: Waltrack's error envelope for an invalid key sent upstream, as the API returns it.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.waltrack.dev/api/v1/history?item_id=17835006350&marketplace=com"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "unauthorized",
+                        "message": "Missing or invalid API key."
+                    }
+                }
+            }
+        }
+    ]
+}
