@@ -1,0 +1,48 @@
+{
+    "name": "synthetic-history-ok",
+    "description": "SYNTHETIC happy chain for zaltrack#history. Body from ZalTrack's OpenAPI example (the shape a live call returned on 2026-12-01); the URL is the query string the engine emits. Replace via `deno task record` when ZALTRACK_API_KEY exists.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.zaltrack.dev/api/v1/history?article_id=NI112N022-A11&marketplace=de"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "article_id": "NI112N022-A11",
+                    "marketplace": "de",
+                    "currency": "EUR",
+                    "lowest_price": 89.95,
+                    "highest_price": 119.95,
+                    "average_price": 103.28,
+                    "history_days": 90,
+                    "history_limited": false,
+                    "history": [
+                        {
+                            "price": 119.95,
+                            "in_stock": true,
+                            "coupon": null,
+                            "seller": "Zalando",
+                            "checked_at": "2026-10-01T09:30:35.002Z"
+                        },
+                        {
+                            "price": 89.95,
+                            "in_stock": true,
+                            "coupon": null,
+                            "seller": "Zalando",
+                            "checked_at": "2026-10-24T08:00:10.913Z"
+                        },
+                        {
+                            "price": 99.95,
+                            "in_stock": true,
+                            "coupon": null,
+                            "seller": "Zalando",
+                            "checked_at": "2026-11-03T08:00:12.441Z"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
