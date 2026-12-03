@@ -1,0 +1,37 @@
+{
+    "name": "synthetic-search-ok",
+    "description": "SYNTHETIC happy chain for watchlog#search. Body from Watchlog's OpenAPI example (the shape a live call returned on 2026-12-01); the URL is the query string the engine emits. Replace via `deno task record` when WATCHLOG_API_KEY exists.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.watchlog.dev/api/v1/search?query=submariner&marketplace=com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "watch_id": "126610LN",
+                            "title": "Rolex Submariner Date 126610LN",
+                            "image": null,
+                            "price": 14100,
+                            "currency": "USD",
+                            "rating": null,
+                            "reviews_count": null
+                        },
+                        {
+                            "watch_id": "id49860660",
+                            "title": "Rolex Submariner Date 41mm Ceramic 126610LN",
+                            "image": null,
+                            "price": 14450,
+                            "currency": "USD",
+                            "rating": null,
+                            "reviews_count": null
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

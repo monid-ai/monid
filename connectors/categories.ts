@@ -167,6 +167,11 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description: "Walmart data: products, reviews, and prices.",
     },
     {
+        id: "watches",
+        displayName: "Watches",
+        description: "Watch market data: models, listings, and prices.",
+    },
+    {
         id: "watsons",
         displayName: "Watsons",
         description: "Watsons data: products, category listings, and prices.",
