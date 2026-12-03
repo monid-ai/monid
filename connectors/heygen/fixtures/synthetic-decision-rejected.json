@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-decision-rejected",
+    "description": "HeyGen refuses a Decision request that does not fit the model's context window, with its standard error envelope. Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "code": "context_length_exceeded",
+                        "message": "This request is too long for the context window of heygen-decision-1-turbo. Shorten the text or audio, or send fewer or shorter images and videos, then try again.",
+                        "request_id": "00000000000000000000000000000402"
+                    }
+                }
+            }
+        }
+    ]
+}

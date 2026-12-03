@@ -1,0 +1,24 @@
+{
+    "name": "synthetic-speech-voice-not-ready",
+    "description": "HeyGen refuses a speech call because the voice is still being prepared: 409 voice_not_ready in its standard error envelope. Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 409,
+                "body": {
+                    "error": {
+                        "code": "voice_not_ready",
+                        "message": "The voice is not ready yet.",
+                        "param": "voice_id",
+                        "doc_url": null,
+                        "request_id": "00000000000000000000000000000409"
+                    }
+                }
+            }
+        }
+    ]
+}

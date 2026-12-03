@@ -1,0 +1,51 @@
+{
+    "name": "synthetic-video-long",
+    "description": "A completed HeyGen Video job of 16 seconds, one second past 15. Until 2026-12-02 that moved every second to a long-clip rate; since then it bills at the same per-second rate. Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "data": {
+                        "video_id": "5ce1e0de000000000000000000000001",
+                        "status": "pending",
+                        "input_video_duration": null
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v3/models/videos/5ce1e0de000000000000000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "video_id": "5ce1e0de000000000000000000000001",
+                        "status": "completed",
+                        "model": "heygen-video-1",
+                        "created_at": 1796090000,
+                        "video_url": "https://files.example.com/synthetic/5ce1e0de000000000000000000000001.mp4",
+                        "duration": 16,
+                        "input_video_duration": 0.0,
+                        "aspect_ratio": "16:9",
+                        "width": 832,
+                        "height": 480,
+                        "seed": 1206550531,
+                        "timings": {
+                            "inference": 0.491
+                        },
+                        "failure_code": null,
+                        "failure_message": null
+                    }
+                }
+            }
+        }
+    ]
+}
