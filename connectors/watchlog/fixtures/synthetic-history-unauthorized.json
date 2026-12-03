@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-history-unauthorized",
+    "description": "SYNTHETIC 401 for watchlog#history: Watchlog's error envelope for an invalid key sent upstream, as the API returns it.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.watchlog.dev/api/v1/history?watch_id=126610LN&marketplace=com"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "unauthorized",
+                        "message": "Missing or invalid API key."
+                    }
+                }
+            }
+        }
+    ]
+}
