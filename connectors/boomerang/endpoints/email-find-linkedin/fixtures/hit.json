@@ -1,0 +1,132 @@
+{
+    "name": "hit",
+    "description": "Recorded live on production 2026-12-04 against boomerang#email/find-from-linkedin, /in/satyanadella with Boomerang's Monid account: submit 201 with a queued id, 2 still-queued poll tick(s), then Completed with found 1 and creditsUsed at the list price. Normalized after recording: request id -> REQ1, urls bound to {{request.url}}/{{request.origin}}, the account's storage download links replaced with placeholders. The record keeps Boomerang's internal bookkeeping fields so the strip is exercised; deno task record scrubbed emails.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "input": "https://www.linkedin.com/in/satyanadella",
+                    "type": "enrichment.email-finder.single",
+                    "options": {
+                        "tier": "essential",
+                        "inputKind": "linkedin-url"
+                    }
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.email-finder.single",
+                    "status": "In queue",
+                    "creditsReserved": 0.01,
+                    "createdAt": "2026-12-03T20:55:12.366523+00:00"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/requests/REQ1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.email-finder",
+                    "status": "In queue",
+                    "rows": 1,
+                    "found": null,
+                    "emailFound": null,
+                    "phoneFound": null,
+                    "creditsUsed": 0,
+                    "createdAt": "2026-12-03T20:55:12.366523+00:00",
+                    "completedAt": null,
+                    "outputUrl": null,
+                    "outputUrlExpiresAt": null,
+                    "outputJsonUrl": null,
+                    "outputJson": null,
+                    "errorMessage": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/requests/REQ1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.email-finder",
+                    "status": "In queue",
+                    "rows": 1,
+                    "found": null,
+                    "emailFound": null,
+                    "phoneFound": null,
+                    "creditsUsed": 0,
+                    "createdAt": "2026-12-03T20:55:12.366523+00:00",
+                    "completedAt": null,
+                    "outputUrl": null,
+                    "outputUrlExpiresAt": null,
+                    "outputJsonUrl": null,
+                    "outputJson": null,
+                    "errorMessage": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/requests/REQ1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.email-finder",
+                    "status": "Completed",
+                    "rows": 1,
+                    "found": 1,
+                    "emailFound": 1,
+                    "phoneFound": null,
+                    "creditsUsed": 0.01,
+                    "createdAt": "2026-12-03T20:55:12.366523+00:00",
+                    "completedAt": "2026-12-03T20:56:31.591261+00:00",
+                    "outputUrl": "https://storage.example/signed/output.csv",
+                    "outputUrlExpiresAt": null,
+                    "outputJsonUrl": "https://storage.example/signed/output.json",
+                    "outputJson": [
+                        {
+                            "order_request_id": "REQ1",
+                            "request_id": null,
+                            "api_id": 3653,
+                            "status": "Completed",
+                            "tier": "Essential",
+                            "input_kind": "linkedin-url",
+                            "first_name": "Satya",
+                            "last_name": "Nadella",
+                            "domain": "microsoft.com",
+                            "linkedin_url": "https://www.linkedin.com/in/satyanadella",
+                            "email": "user@example.com",
+                            "email_status": "found",
+                            "email_source": null,
+                            "email_found": 1,
+                            "sources": null,
+                            "reason": null,
+                            "error": null,
+                            "lookup_status": "completed",
+                            "request_total_time": null,
+                            "queue_wait_time": null,
+                            "completed_at": "2026-12-03T20:56:26.615Z"
+                        }
+                    ],
+                    "errorMessage": null
+                }
+            }
+        }
+    ]
+}

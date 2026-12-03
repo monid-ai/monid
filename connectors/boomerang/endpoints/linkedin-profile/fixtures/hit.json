@@ -1,0 +1,167 @@
+{
+    "name": "hit",
+    "description": "Recorded live on production 2026-12-04 against boomerang#linkedin/profile, /in/williamhgates with Boomerang's Monid account: submit 201 with a queued id, 3 still-queued poll tick(s), then Completed with found 1 and creditsUsed at the list price. Normalized after recording: request id -> REQ1, urls bound to {{request.url}}/{{request.origin}}, the account's storage download links replaced with placeholders. The record keeps Boomerang's internal bookkeeping fields so the strip is exercised; deno task record scrubbed emails.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "input": "https://www.linkedin.com/in/williamhgates",
+                    "type": "enrichment.profiles.single",
+                    "options": {
+                        "entity": "profiles"
+                    }
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.profiles.single",
+                    "status": "In queue",
+                    "creditsReserved": 0.005,
+                    "createdAt": "2026-12-03T20:52:17.721101+00:00"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/requests/REQ1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.profiles",
+                    "status": "In queue",
+                    "rows": 1,
+                    "found": null,
+                    "emailFound": null,
+                    "phoneFound": null,
+                    "creditsUsed": 0,
+                    "createdAt": "2026-12-03T20:52:17.721101+00:00",
+                    "completedAt": null,
+                    "outputUrl": null,
+                    "outputUrlExpiresAt": null,
+                    "outputJsonUrl": null,
+                    "outputJson": null,
+                    "errorMessage": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/requests/REQ1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.profiles",
+                    "status": "In queue",
+                    "rows": 1,
+                    "found": null,
+                    "emailFound": null,
+                    "phoneFound": null,
+                    "creditsUsed": 0,
+                    "createdAt": "2026-12-03T20:52:17.721101+00:00",
+                    "completedAt": null,
+                    "outputUrl": null,
+                    "outputUrlExpiresAt": null,
+                    "outputJsonUrl": null,
+                    "outputJson": null,
+                    "errorMessage": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/requests/REQ1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.profiles",
+                    "status": "In queue",
+                    "rows": 1,
+                    "found": 1,
+                    "emailFound": null,
+                    "phoneFound": null,
+                    "creditsUsed": 0,
+                    "createdAt": "2026-12-03T20:52:17.721101+00:00",
+                    "completedAt": null,
+                    "outputUrl": null,
+                    "outputUrlExpiresAt": null,
+                    "outputJsonUrl": null,
+                    "outputJson": null,
+                    "errorMessage": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/requests/REQ1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.profiles",
+                    "status": "Completed",
+                    "rows": 1,
+                    "found": 1,
+                    "emailFound": null,
+                    "phoneFound": null,
+                    "creditsUsed": 0.005,
+                    "createdAt": "2026-12-03T20:52:17.721101+00:00",
+                    "completedAt": "2026-12-03T20:52:52.857749+00:00",
+                    "outputUrl": "https://storage.example/signed/output.csv",
+                    "outputUrlExpiresAt": null,
+                    "outputJsonUrl": null,
+                    "outputJson": [
+                        {
+                            "publicIdentifier": "williamhgates",
+                            "linkedInIdentifier": "ACoAAA8BYqEBCGLg_vT_ca6mMEqkpp9nVffJ3hc",
+                            "memberIdentifier": "251749025",
+                            "linkedInUrl": "https://www.linkedin.com/in/williamhgates\n",
+                            "firstName": "Bill",
+                            "lastName": "Gates",
+                            "headline": "Chair, Gates Foundation and Founder, Breakthrough Energy",
+                            "summary": "Chair of the Gates Foundation. Founder of Breakthrough Energy. Co-founder of Microsoft. Voracious reader. Avid traveler. Active blogger.",
+                            "email": "",
+                            "location": "Seattle, Washington, United States",
+                            "followerCount": "40887060",
+                            "premium": "true",
+                            "is_open_profile": "false",
+                            "is_creator": "true",
+                            "is_influencer": "true",
+                            "is_self": "false",
+                            "is_relationship": "false",
+                            "is_hiring": "false",
+                            "is_open_to_work": "false",
+                            "websites": "\"[\\\"https://gatesnot.es/sourcecode-li\\\"]\"",
+                            "connections_count": "8",
+                            "birthdate": "",
+                            "positions": "{\"positionsCount\": 3, \"positionHistory\": [{\"end\": null, \"start\": \"1/1/2000\", \"skills\": [], \"company\": \"Gates Foundation\", \"position\": \"Co-chair\", \"company_id\": \"8736\", \"company_picture_url\": \"https://media.licdn.com/dms/image/v2/D560BAQEgMqqFTd40Tg/company-logo_200_200/company-logo_200_200/0/1736784969376/bill__melinda_gates_foundation_logo?e=1798070400&v=beta&t=i8Sa63GHhLn8-qJDgewrmZg2hnglrCKl4wSyC9Wx5Lk\", \"company_linkedin_url\": \"\"}, {\"end\": null, \"start\": \"1/1/2015\", \"skills\": [], \"company\": ",
+                            "schools": "{\"educationsCount\": 2, \"educationHistory\": [{\"end\": \"1/1/1975\", \"start\": \"1/1/1973\", \"school\": \"Harvard University\", \"school_id\": \"1646\", \"school_picture_url\": \"https://media.licdn.com/dms/image/v2/C4E0BAQF5t62bcL0e9g/company-logo_200_200/company-logo_200_200/0/1631318058235?e=1798070400&v=beta&t=BaAjUC_vDS6zhItDdGMS95LGlztcnVeLJO5nUhSEJh8\"}, {\"end\": null, \"start\": null, \"school\": \"Lakeside School\", \"school_id\": \"30288\", \"school_picture_url\": \"https://media.licdn.com/dms/image/v2/D560BAQGFmOQmzp",
+                            "skills": "{\"Skills\": []}",
+                            "languages": "{\"Languages\": []}",
+                            "recommendations": "",
+                            "volunteering_experience": "{\"VolunteeringCount\": 0, \"volunteeringHistory\": []}",
+                            "photoUrl": "https://media.licdn.com/dms/image/v2/D5603AQF-RYZP55jmXA/profile-displayphoto-shrink_800_800/B56ZRi8g.aGsAc-/0/1736826818808?e=1798070400&v=beta&t=6dDfMNB_LM08DdcSEJNrLmdKxne_IcL3xQJJgz57-cU",
+                            "backgroundUrl": "https://media.licdn.com/dms/image/v2/D5616AQEjhPbTCeblYg/profile-displaybackgroundimage-shrink_200_800/B56ZcytR5SGsAc-/0/1748902420393?e=1798070400&v=beta&t=PjBCVhWMVsjkmST3CuCS0zRW_cbmzLP5w4imtVVn6kk",
+                            "request_type": "Social Enrichment"
+                        }
+                    ],
+                    "errorMessage": null
+                }
+            }
+        }
+    ]
+}
