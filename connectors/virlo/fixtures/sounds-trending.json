@@ -1,0 +1,60 @@
+{
+    "name": "sounds-trending",
+    "description": "Recorded live 2026-12-04: GET /v1/sounds/trending platform tiktok, limit 3. 25 credits. Binds {{request.url}} plus the recorded query.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?platform=tiktok&limit=3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "43e416b1-efd0-4f4c-a87f-d554184ef182",
+                            "external_id": "7712455678362716950",
+                            "title": "Originalton - PlayThisAnimation",
+                            "platform": "tiktok",
+                            "duration": 8,
+                            "cover_url": "https://media.virlo.ai/sound-covers/3a53c9bac6e4bb9673312a4e72d3ed79cf3520cc7b675a6d2266084ab2ca2c18.jpg",
+                            "owner_handle": "playthisanimation",
+                            "owner_nickname": "PlayThisAnimation",
+                            "is_original": true,
+                            "is_commerce_music": true,
+                            "usage_count": 166200,
+                            "video_count": 491,
+                            "avg_views": 144822,
+                            "videos_in_window": 429
+                        },
+                        {
+                            "id": "0c88d4a4-8077-4209-979c-2eee4dfd4d84",
+                            "external_id": "7684150368565250075",
+                            "title": "Paper Moon Static",
+                            "platform": "tiktok",
+                            "duration": 55,
+                            "cover_url": "https://media.virlo.ai/sound-covers/27918fef66056ff5f6db5911358eafadc5d0c74a63ba94b2cf71256393321fe5.jpg",
+                            "owner_handle": null,
+                            "owner_nickname": "Marnie Cusk",
+                            "is_original": false,
+                            "is_commerce_music": false,
+                            "usage_count": 3599543,
+                            "video_count": 4813,
+                            "avg_views": 176978,
+                            "videos_in_window": 293
+                        }
+                    ],
+                    "pagination": {
+                        "page": 1,
+                        "limit": 3,
+                        "total": null,
+                        "total_pages": null,
+                        "has_next_page": true,
+                        "has_prev_page": false
+                    },
+                    "sort": "videos_7d"
+                }
+            }
+        }
+    ]
+}

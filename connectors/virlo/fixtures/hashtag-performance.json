@@ -1,0 +1,27 @@
+{
+    "name": "hashtag-performance",
+    "description": "Recorded live 2026-12-04: GET /v1/hashtags/gymtok/performance for November 2026. 5 credits. Binds {{request.origin}}.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/hashtags/gymtok/performance?start_date=2026-11-01&end_date=2026-11-30"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "hashtag": "gymtok",
+                        "video_count": 3917,
+                        "total_views": 332070566,
+                        "avg_views": 84776.76,
+                        "total_likes": 30800650,
+                        "avg_likes": 7863.33,
+                        "total_comments": 181949,
+                        "avg_comments": 46.45
+                    }
+                }
+            }
+        }
+    ]
+}
