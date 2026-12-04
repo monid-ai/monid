@@ -1,0 +1,31 @@
+{
+    "name": "invalid",
+    "description": "Recorded live 2026-12-02. 400 validation_failed for a field of the wrong type: free.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.postware.ai/w/ws-3f9c1b7a2d4e6f8091a2b3c4/v1/person/upsert",
+                "body": {
+                    "name": 5
+                }
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "code": "validation_failed",
+                        "message": "name: expected an object",
+                        "details": [
+                            {
+                                "path": "name",
+                                "code": "invalid_type",
+                                "message": "expected an object"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}
