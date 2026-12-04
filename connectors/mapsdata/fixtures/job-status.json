@@ -1,0 +1,37 @@
+{
+    "name": "job-status",
+    "description": "Real completed discovery status from production, retaining its original usage meters to prove that a direct status read does not rebill them.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.mapsdata.io/api/v1/lead-lists/a21fbda1-2c21-466c-ba42-afacc87fe734"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "a21fbda1-2c21-466c-ba42-afacc87fe734",
+                    "name": "Monid connector validation",
+                    "status": "completed",
+                    "actor_input": {
+                        "query": "coffee shops",
+                        "location": "Berlin, Germany",
+                        "maxResults": 100
+                    },
+                    "source": "custom",
+                    "origin": "api",
+                    "run_id": "custom:a21fbda1-2c21-466c-ba42-afacc87fe734",
+                    "error": null,
+                    "lead_count": 100,
+                    "credits_charged": 0,
+                    "discoveries_charged": 100,
+                    "enrich_contacts": false,
+                    "enriched_count": 0,
+                    "delete_requested": false,
+                    "created_at": "2026-12-02T14:56:55.825478Z",
+                    "finished_at": "2026-12-02T14:57:57.970848Z"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,43 @@
+{
+    "name": "job-results",
+    "description": "One non-contact business row trimmed from the real 2026-12-02 Berlin discovery result page.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.mapsdata.io/api/v1/lead-lists/a21fbda1-2c21-466c-ba42-afacc87fe734/results?page=1&page_size=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "lead_list_id": "a21fbda1-2c21-466c-ba42-afacc87fe734",
+                    "job_id": "a21fbda1-2c21-466c-ba42-afacc87fe734",
+                    "status": "completed",
+                    "total": 100,
+                    "page": 1,
+                    "page_size": 1,
+                    "has_more": true,
+                    "items": [
+                        {
+                            "id": "ed1ff3c4-57f5-448a-adea-b484e3cfdfee",
+                            "title": "North Andes Coffee",
+                            "category": "Coffee shop",
+                            "city": "Berlin",
+                            "country_code": "DE",
+                            "website": "http://www.northandescoffee.de/",
+                            "google_maps_url": "https://maps.google.com/?cid=607398809241735620",
+                            "rating": 4.7,
+                            "review_count": 264,
+                            "categories": [
+                                "Coffee shop",
+                                "Cafe",
+                                "Coffee roastery"
+                            ],
+                            "place_id": "ChIJ136fF5BTqEcRxFHZtf_pbQg"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

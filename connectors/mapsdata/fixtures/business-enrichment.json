@@ -1,0 +1,69 @@
+{
+    "name": "business-enrichment",
+    "description": "Minimized from a real production Mapsdata business-email enrichment completed on 2026-11-28: one supplied business, one business email found, one enrichment credit charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "lead_list_id": "590fda76-45e9-4397-adef-2798ac891292",
+                    "job_id": "590fda76-45e9-4397-adef-2798ac891292",
+                    "status": "queued",
+                    "businesses_submitted": 1,
+                    "credits_reserved": 1,
+                    "message": "Enrichment accepted. It is visible in your Mapsdata dashboard."
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.mapsdata.io/api/v1/lead-lists/590fda76-45e9-4397-adef-2798ac891292"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "590fda76-45e9-4397-adef-2798ac891292",
+                    "name": "Treg catalog verification",
+                    "status": "completed",
+                    "actor_input": {
+                        "query": "Standalone enrichment",
+                        "language": "en",
+                        "location": "Provided businesses",
+                        "businesses": [
+                            {
+                                "place_id": null,
+                                "website_url": "https://www.mapsdata.io",
+                                "business_name": "Mapsdata",
+                                "google_maps_url": null
+                            }
+                        ],
+                        "maxResults": 1,
+                        "countryCode": "DE",
+                        "enrichmentOptions": {
+                            "owner_emails": false,
+                            "owner_phones": false,
+                            "business_emails": true
+                        }
+                    },
+                    "source": "provided",
+                    "origin": "api",
+                    "run_id": null,
+                    "error": null,
+                    "lead_count": 1,
+                    "credits_charged": 1,
+                    "discoveries_charged": 0,
+                    "enrich_contacts": true,
+                    "enriched_count": 1,
+                    "delete_requested": false,
+                    "created_at": "2026-11-28T13:44:26.136322Z",
+                    "finished_at": "2026-11-28T16:14:31.429285Z"
+                }
+            }
+        }
+    ]
+}

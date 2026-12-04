@@ -1,0 +1,31 @@
+{
+    "name": "locations",
+    "description": "Real production location-catalog response for Berlin, Germany, recorded 2026-12-02.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=Berlin&country=DE"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "locations": [
+                        {
+                            "location_code": 1003854,
+                            "name": "Berlin",
+                            "full_name": "Berlin, Berlin, Germany",
+                            "country_code": "DE",
+                            "location_name": "Berlin,Berlin,Germany",
+                            "city": "Berlin",
+                            "region": "Berlin",
+                            "country": "DE",
+                            "location_type": "City",
+                            "label": "Berlin, Berlin"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
