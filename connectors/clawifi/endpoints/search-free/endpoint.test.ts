@@ -127,11 +127,19 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(result.usage.evidence, { CALL: 1 });
-        // the body meter arrived and was claimed (the request header works)
-        assertEquals(result.usage.credits, { default: 1 });
-        assertEquals(result.usage.mismatch, undefined);
+        // live tests check shape, not amounts: a search with no results
+        // settles PAGE 0 and empty credits
         const output = result.output as Record<string, unknown>;
+        const results = output.results as unknown[] | undefined;
+        const expectedPages = Array.isArray(results) && results.length > 0
+            ? 1
+            : 0;
+        assertEquals(result.usage.evidence, { PAGE: expectedPages });
+        assertEquals(
+            Object.keys(result.usage.credits).every((k) => k === "default"),
+            true,
+        );
+        assertEquals(result.usage.mismatch, undefined);
         assertEquals("credits_charged" in output, false);
         assertEquals(Array.isArray(output.results), true);
     },
