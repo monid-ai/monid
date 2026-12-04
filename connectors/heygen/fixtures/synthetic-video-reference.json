@@ -1,0 +1,51 @@
+{
+    "name": "synthetic-video-reference",
+    "description": "A completed reference-to-video job: 5 seconds of output and 4.2 seconds of reference video read, which HeyGen reports as a fraction in input_video_duration. Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "data": {
+                        "video_id": "5ce1e0de000000000000000000000001",
+                        "status": "pending",
+                        "input_video_duration": null
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v3/models/videos/5ce1e0de000000000000000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "video_id": "5ce1e0de000000000000000000000001",
+                        "status": "completed",
+                        "model": "heygen-video-1",
+                        "created_at": 1796090000,
+                        "video_url": "https://files.example.com/synthetic/5ce1e0de000000000000000000000001.mp4",
+                        "duration": 5,
+                        "input_video_duration": 4.2,
+                        "aspect_ratio": "23:15",
+                        "width": 736,
+                        "height": 480,
+                        "seed": 1206550531,
+                        "timings": {
+                            "inference": 0.491
+                        },
+                        "failure_code": null,
+                        "failure_message": null
+                    }
+                }
+            }
+        }
+    ]
+}

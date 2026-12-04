@@ -1,0 +1,26 @@
+{
+    "name": "synthetic-voice-not-public",
+    "description": "The voice gate reads a voice the caller does not own, and HeyGen has it: a clone another workspace made, named monid- and that workspace's run id. No further call follows. Synthetic; the field set is the one HeyGen returned for a public voice on 2026-12-01 (a clone's read has not been recorded).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v3/models/audio/voices/c10e0000000000000000000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "created_at": 1796000000,
+                        "language": "en",
+                        "mode": "instant",
+                        "name": "monid-run-0002",
+                        "preview_audio_url": "https://files.example.com/synthetic/preview-c10e.wav",
+                        "status": "ACTIVE",
+                        "voice_id": "c10e0000000000000000000000000001"
+                    }
+                }
+            }
+        }
+    ]
+}

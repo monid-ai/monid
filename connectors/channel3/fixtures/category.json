@@ -1,0 +1,56 @@
+{
+    "name": "category",
+    "description": "Recorded live 2026-11-30: GET /v1/categories/sneakers, with an enum and a numeric attribute.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.trychannel3.com/v1/categories/sneakers"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "slug": "sneakers",
+                    "title": "Sneakers",
+                    "path": [
+                        {
+                            "slug": "apparel-accessories",
+                            "title": "Apparel & Accessories"
+                        },
+                        {
+                            "slug": "shoes",
+                            "title": "Shoes"
+                        }
+                    ],
+                    "has_children": false,
+                    "description": null,
+                    "children": [],
+                    "attributes": [
+                        {
+                            "slug": "care-instructions",
+                            "name": "Care instructions",
+                            "values": [
+                                "Dry clean only",
+                                "Dryer safe"
+                            ],
+                            "type": "enum",
+                            "subtype": null,
+                            "units": null
+                        },
+                        {
+                            "slug": "closure-type",
+                            "name": "Closure type",
+                            "values": [
+                                "Adjustable straps",
+                                "Adjustable/Pull"
+                            ],
+                            "type": "enum",
+                            "subtype": null,
+                            "units": null
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
