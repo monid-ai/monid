@@ -1,7 +1,5 @@
 import { z } from "zod";
-
-const CATEGORIES = "entertainment, memes, sports, fashion_beauty, " +
-    "gaming_tech, lifestyle, politics, news";
+import { TOPIC_CATEGORIES } from "../../../schema/common.ts";
 
 /** GET /v1/topic-trends/today query, mirrored from the vendor OpenAPI. */
 export const zTopicTrendsTodayQuery = z.object({
@@ -11,7 +9,8 @@ export const zTopicTrendsTodayQuery = z.object({
             "400 listing the available regions, not charged.",
     ),
     category: z.string().min(1).optional().describe(
-        "Only topics in these categories, comma-separated: " + CATEGORIES +
+        "Only topics in these categories, comma-separated: " +
+            TOPIC_CATEGORIES +
             ".",
     ),
     exclude_category: z.string().min(1).optional().describe(

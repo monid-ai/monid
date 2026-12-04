@@ -4,25 +4,30 @@
 
 - [x] 1.1 Read the published OpenAPI (https://api.virlo.ai/openapi.json,
       2026-12-04) and the credit table (https://dev.virlo.ai/docs/credits)
-- [x] 1.2 Pick seven synchronous, shared-data endpoints; leave out every
-      per-account route (proposal Non-goals)
+- [x] 1.2 Pick fourteen synchronous, shared-data endpoints and the
+      one-time research agent; leave out every per-account route
+      (proposal Non-goals)
 
 ## 2. Author
 
 - [x] 2.1 `connectors/virlo/provider.ts`: bearer auth, one credit pool
-- [x] 2.2 Seven endpoints with strict input mirrors
-- [x] 2.3 Search: `scope` fixed to `virlo_library` in `input.toRequest`;
-      one-page estimate, 0|1 evidence on videos or slideshows
-- [x] 2.4 Add the seven ids to `connectors/ids.lock.json`
+- [x] 2.2 Fifteen endpoints with strict input mirrors
+- [x] 2.3 Both searches: `scope` fixed to `virlo_library` in
+      `input.toRequest`; one-page estimate, 0|1 evidence on results
+- [x] 2.4 Research agent: `is_recurring: false` fixed in
+      `input.toRequest`; lifecycle start / poll / stop; composite usage
+      (50 per run, 100 for Data Intelligence)
+- [x] 2.5 Add the fifteen ids to `connectors/ids.lock.json`
 
 ## 3. Fixtures and tests
 
-- [x] 3.1 Record nine live calls with a Virlo key
-      (`VIRLO_CREDENTIALS_API_KEY`), trimmed by the recorder; balance
-      checked before and after (135 credits, matching the rate table)
-- [x] 3.2 `provider.test.ts`: rate table literals, one host and header,
-      fn provenance, six flat replays, a zero-billed vendor 400, strict
-      input refusals
-- [x] 3.3 `endpoints/search-videos/endpoint.test.ts`: a charged page, a
-      free empty page, the one-page estimate, refused account scopes
-- [x] 3.4 `deno task check && deno task test` pass with no network
+- [x] 3.1 Record live calls with a Virlo key
+      (`VIRLO_CREDENTIALS_API_KEY`); charges checked against the vendor's
+      ledger (flat reads and searches to the credit; the agent run 50)
+- [x] 3.2 Shape synthetic agent chains from the recording: a failed run,
+      a 402 at creation, a transient status lookup
+- [x] 3.3 `provider.test.ts`: rate table literals, one host and header,
+      fn provenance, twelve flat replays, a zero-billed vendor 400,
+      strict input refusals
+- [x] 3.4 `endpoint.test.ts` for both searches and the agent job
+- [x] 3.5 `deno task check && deno task test` pass with no network

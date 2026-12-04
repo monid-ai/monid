@@ -10,11 +10,12 @@ import {
 } from "@shared/testing";
 
 /**
- * The virlo provider suite. It holds what is true across the seven docs
+ * The virlo provider suite. It holds what is true across the fifteen docs
  * (the rate table, one host and one header, the fn provenance) and replays
- * the six flat reads, which share one shape (PER_CALL, pass-through output,
- * a GET) and are tested here rather than in six near-identical endpoint
- * files. Library search carries its own `endpoint.test.ts`.
+ * the twelve flat reads, which share one shape (PER_CALL, pass-through
+ * output, a GET) and are tested here rather than in twelve near-identical
+ * endpoint files. The two library searches and the research-agent job carry
+ * their own `endpoint.test.ts`.
  *
  * Virlo reports its charge only in response headers, so there is no
  * `consolidate`: the derived fold is the bill, and the rate table below is
@@ -38,9 +39,35 @@ const RATE: Record<string, { kind: string; amount: number }> = {
     "virlo#v1/sounds/trending": { kind: "PER_CALL", amount: 25 },
     "virlo#v1/videos/digest": { kind: "PER_CALL", amount: 25 },
     "virlo#v1/hashtags/{hashtag}/performance": { kind: "PER_CALL", amount: 5 },
+    "virlo#v1/search/creators": { kind: "PER_UNIT", amount: 5 },
+    "virlo#v1/content-trends/{id}": { kind: "PER_CALL", amount: 5 },
+    "virlo#v1/topic-trends/emerging": { kind: "PER_CALL", amount: 25 },
+    "virlo#v1/sounds/breakout": { kind: "PER_CALL", amount: 25 },
+    "virlo#v1/sounds/search": { kind: "PER_CALL", amount: 10 },
+    "virlo#v1/hooks/trending": { kind: "PER_CALL", amount: 25 },
+    "virlo#v1/hashtags": { kind: "PER_CALL", amount: 5 },
+    // 50 per run, plus 100 with Data Intelligence (the composite's lines)
+    "virlo#v1/agents": { kind: "COMPOSITE", amount: 50 },
 };
 
-/** The six flat reads: the recorded input and the fixture it replays. */
+/** The research-agent job's composite lines, as literals. */
+const AGENT_LINES = {
+    run: { kind: "PER_CALL", consumes: { credit: "default", amount: 50 } },
+    data_intelligence: {
+        kind: "PER_UNIT",
+        unit: "RESULT",
+        consumes: { credit: "default", amount: 100 },
+    },
+};
+
+/** The endpoints that own their estimate and evidence. */
+const METERED = [
+    "virlo#v1/search/videos",
+    "virlo#v1/search/creators",
+    "virlo#v1/agents",
+];
+
+/** The twelve flat reads: the recorded input and the fixture it replays. */
 const FLAT: Record<string, { input: RunInput; fixture: string }> = {
     "virlo#v1/topic-trends/today": {
         input: {
@@ -76,6 +103,36 @@ const FLAT: Record<string, { input: RunInput; fixture: string }> = {
         },
         fixture: "hashtag-performance",
     },
+    "virlo#v1/content-trends/{id}": {
+        input: { pathParams: { id: "205" } },
+        fixture: "content-trend",
+    },
+    "virlo#v1/topic-trends/emerging": {
+        input: { queryParams: { region: "us", limit: 3, top_exemplars: 1 } },
+        fixture: "topic-trends-emerging",
+    },
+    "virlo#v1/sounds/breakout": {
+        input: { queryParams: { platform: "tiktok", limit: 3 } },
+        fixture: "sounds-breakout",
+    },
+    "virlo#v1/sounds/search": {
+        input: { queryParams: { q: "espresso", limit: 3 } },
+        fixture: "sounds-search",
+    },
+    "virlo#v1/hooks/trending": {
+        input: { queryParams: { limit: 3 } },
+        fixture: "hooks-trending",
+    },
+    "virlo#v1/hashtags": {
+        input: {
+            queryParams: {
+                start_date: "2026-11-01",
+                end_date: "2026-11-30",
+                limit: 3,
+            },
+        },
+        fixture: "hashtags-top",
+    },
 };
 
 const virloIds = async (): Promise<string[]> =>
@@ -95,7 +152,7 @@ const rejects = async (id: string, input: RunInput) =>
 // the catalog
 // ---------------------------------------------------------------------------
 
-Deno.test("virlo docs: the seven ids are exactly the rate table", async () => {
+Deno.test("virlo docs: the fifteen ids are exactly the rate table", async () => {
     assertEquals(await virloIds(), Object.keys(RATE).sort());
 });
 
@@ -115,15 +172,42 @@ Deno.test("virlo docs: one host, one bearer header, one budget, no meter", async
             id,
         );
         injectKeys.add(doc.auth.inject.$fn.key);
-        assertEquals(doc.timeouts, { requestMs: 60_000, runMs: 75_000 }, id);
         assertEquals(doc.usage.consolidate, undefined, id);
-        assertEquals(doc.lifecycle, undefined, id);
         assertEquals(doc.usage.model.kind, RATE[id].kind, id);
-        assertEquals(
-            (doc.usage.model as { consumes: Json }).consumes,
-            { credit: "default", amount: RATE[id].amount },
-            id,
-        );
+        if (id === "virlo#v1/agents") {
+            // the one async job: a lifecycle, and a run budget sized to it
+            assert(doc.lifecycle?.start && doc.lifecycle.poll, id);
+            assert(doc.lifecycle.stop, id);
+            assertEquals(doc.timeouts, {
+                requestMs: 60_000,
+                runMs: 3_600_000,
+                pollMs: 30_000,
+            }, id);
+            const components =
+                (doc.usage.model as { components: Record<string, Json> })
+                    .components;
+            for (const [line, want] of Object.entries(AGENT_LINES)) {
+                const got = components[line] as Record<string, Json>;
+                assertEquals(got.kind, want.kind, `${id} ${line}`);
+                assertEquals(got.consumes, want.consumes, `${id} ${line}`);
+            }
+            assertEquals(Object.keys(components).sort(), [
+                "data_intelligence",
+                "run",
+            ]);
+        } else {
+            assertEquals(doc.lifecycle, undefined, id);
+            assertEquals(
+                doc.timeouts,
+                { requestMs: 60_000, runMs: 75_000 },
+                id,
+            );
+            assertEquals(
+                (doc.usage.model as { consumes: Json }).consumes,
+                { credit: "default", amount: RATE[id].amount },
+                id,
+            );
+        }
         assertEquals(doc.usage.credits, {
             default: { label: "Virlo credits" },
         }, id);
@@ -131,25 +215,24 @@ Deno.test("virlo docs: one host, one bearer header, one budget, no meter", async
     assertEquals(injectKeys.size, 1);
 });
 
-Deno.test("virlo fns: search owns its estimate, evidence and request hook; the flat reads are synthesized", async () => {
+Deno.test("virlo fns: the searches and the agent job own their estimate, evidence and request hook; the flat reads are synthesized", async () => {
     const bundle = await testBundle();
     for (const id of await virloIds()) {
         const doc = bundle.endpoints[id];
         for (const fn of ["estimate", "evidence"] as const) {
             const provenance = bundle.fnTable[doc.usage[fn].$fn.key].provenance;
-            if (id === "virlo#v1/search/videos") {
-                // The one-page estimate is byte-identical to other
-                // connectors' and interns to their entry; the evidence is
-                // Virlo's own.
+            if (METERED.includes(id)) {
+                // The one-page estimate is byte-identical across the two
+                // searches (and other connectors') and interns to one
+                // entry; each evidence is the endpoint's own.
                 assert(
                     provenance !== "core#usage.synthesizedEmpty",
                     `${id} ${fn}`,
                 );
+                assert(doc.input.toRequest, `${id} pins its request`);
                 if (fn === "evidence") {
                     assert(
-                        provenance.startsWith(
-                            "connectors/virlo/endpoints/search-videos/",
-                        ),
+                        provenance.startsWith("connectors/virlo/endpoints/"),
                         `${id} evidence: authored on the endpoint`,
                     );
                 }
@@ -171,14 +254,22 @@ Deno.test("virlo meta: every doc names a live docs page and no per-account surfa
         const meta = bundle.endpoints[id].meta;
         assert(meta.docsUrl?.startsWith("https://dev.virlo.ai/docs/"), id);
         const text = JSON.stringify(meta);
-        for (const word of ["my_research", "agent_id", "webhook", "top-up"]) {
+        for (
+            const word of [
+                "my_research",
+                "agent_id",
+                "webhook",
+                "top-up",
+                "cadence",
+            ]
+        ) {
             assert(!text.includes(word), `${id} mentions ${word}`);
         }
     }
 });
 
 // ---------------------------------------------------------------------------
-// the six flat reads
+// the twelve flat reads
 // ---------------------------------------------------------------------------
 
 for (const [id, { input, fixture }] of Object.entries(FLAT)) {
@@ -247,5 +338,27 @@ Deno.test("virlo inputs: strict mirrors refuse what the vendor would 400", async
     await rejects("virlo#v1/hashtags/{hashtag}/performance", {
         pathParams: { hashtag: "gymtok" },
         queryParams: { start_date: "Nov 1" },
+    });
+    await rejects("virlo#v1/content-trends/{id}", {
+        pathParams: { id: "abc" },
+    });
+    await rejects("virlo#v1/topic-trends/emerging", {
+        queryParams: { limit: 51 },
+    });
+    await rejects("virlo#v1/sounds/search", { queryParams: { q: "ab" } });
+    await rejects("virlo#v1/sounds/search", { queryParams: {} });
+    await rejects("virlo#v1/sounds/breakout", {
+        queryParams: { min_recent: 0 },
+    });
+    await rejects("virlo#v1/hooks/trending", { queryParams: { days: 10 } });
+    await rejects("virlo#v1/hashtags", {
+        queryParams: { start_date: "2026-11-01" },
+    });
+    await rejects("virlo#v1/hashtags", {
+        queryParams: {
+            start_date: "2026-11-01",
+            end_date: "2026-11-30",
+            order_by: "likes",
+        },
     });
 });

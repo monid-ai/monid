@@ -1,0 +1,89 @@
+{
+    "name": "topic-trends-emerging",
+    "description": "Recorded live 2026-12-04: GET /v1/topic-trends/emerging for the US, 3 topics, 1 exemplar each. 25 credits.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?region=us&limit=3&top_exemplars=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "region": "us",
+                    "generated_at": "2026-12-04T20:11:05.834Z",
+                    "data": [
+                        {
+                            "ranking": 2,
+                            "trend": {
+                                "id": "cb9024c0-2172-4a7f-9318-b0686aa9b350",
+                                "name": "Zendaya and Tom Holland relationship chatter",
+                                "description": "In a recent Vogue interview published on December 3, 2026, Zendaya referred to Tom Holland as her 'husband' for the first time publicly, confirming their secret marriage earlier this year. The couple, who met while filming 'Spider-Man: Homecoming' in 2017, have kept their relationship relatively private, but Holland had hinted at their marriage during a podcast appearance in July 2026.",
+                                "created_at": "2026-12-04T00:04:29.14403+00:00",
+                                "category": "entertainment"
+                            },
+                            "status": "rising",
+                            "momentum_score": 1,
+                            "views_per_hour": 293342,
+                            "region": "us",
+                            "detected_at": "2026-12-04T00:04:29.191+00:00",
+                            "last_seen_at": "2026-12-04T12:03:26.841+00:00",
+                            "exemplar_count": 8,
+                            "id": "4e6068da-fa7d-40b7-96e8-dbff4ab8bdc4",
+                            "trend_id": "cb9024c0-2172-4a7f-9318-b0686aa9b350",
+                            "top_exemplars": [
+                                {
+                                    "video_id": "0ad04917-b028-4877-9662-363033c45353",
+                                    "url": "https://www.tiktok.com/@voguemagazine/video/7715127313570073870",
+                                    "platform": "tiktok",
+                                    "views": 2900000,
+                                    "thumbnail_url": "https://media.virlo.ai/thumbnails/91e7b9d483e3256e42dbff994ade4ce1a05619d2952924f33b5965d6e15f1ec0.jpg",
+                                    "publish_date": "2026-12-03T17:14:35",
+                                    "author": {
+                                        "username": "voguemagazine",
+                                        "avatar_url": "https://media.virlo.ai/avatars/caa6aecd52a62ecf023c7e157b84ddc597372fb3f0b92e4df4a5a6a00116ab8b.heic",
+                                        "verified": false
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "ranking": 6,
+                            "trend": {
+                                "id": "4ac39a9e-dec6-4796-85bb-57c46c8f6a0a",
+                                "name": "Kylie Jenner and Timothée Chalamet at Dune Part Three premiere",
+                                "description": "On December 3, 2026, Kylie Jenner attended the Los Angeles premiere of 'Dune: Part Three' to support her boyfriend, Timothée Chalamet, who stars in the film. Although Jenner did not walk the red carpet, she later joined Chalamet at the afterparty, where they were seen taking selfies and sharing a kiss, sparking significant media attention and social media buzz about their relationship and fashion choices.",
+                                "created_at": "2026-12-04T12:03:26.701371+00:00",
+                                "category": "entertainment"
+                            },
+                            "status": "new",
+                            "momentum_score": 0.8391,
+                            "views_per_hour": 15683,
+                            "region": "us",
+                            "detected_at": "2026-12-04T12:03:26.841+00:00",
+                            "last_seen_at": "2026-12-04T18:04:07.825+00:00",
+                            "exemplar_count": 17,
+                            "id": "14d12d3a-5a39-4c92-a78b-606abd285bce",
+                            "trend_id": "4ac39a9e-dec6-4796-85bb-57c46c8f6a0a",
+                            "top_exemplars": [
+                                {
+                                    "video_id": "d6afa548-42d2-4142-8746-fd73a4e81b42",
+                                    "url": "https://www.tiktok.com/@entertainmenttonight/video/7715135463459163422",
+                                    "platform": "tiktok",
+                                    "views": 1200000,
+                                    "thumbnail_url": "https://media.virlo.ai/thumbnails/f7c5d31f142f108d454cf692ad46d5acb936cb14275fcce1791af6402a50b784.jpg",
+                                    "publish_date": "2026-12-03T17:46:06",
+                                    "author": {
+                                        "username": "entertainmenttonight",
+                                        "avatar_url": "https://media.virlo.ai/avatars/e7787d8f287afb5499f4b9b50a23b281124d677d5a626ade6b2ea64cb17f1970.heic",
+                                        "verified": false
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

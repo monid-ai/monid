@@ -1,0 +1,79 @@
+{
+    "name": "search-creators-page",
+    "description": "Recorded live 2026-12-04: POST /v1/search/creators, individual skincare creators with 1k-100k followers. One page with results, 5 credits.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "topics": [
+                        "skincare|skin care"
+                    ],
+                    "creator_type": "individual",
+                    "creator_followers_min": 1000,
+                    "creator_followers_max": 100000,
+                    "scope": "virlo_library"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "creators": [
+                            {
+                                "author_id": "67c7abb2-e979-4ab6-81df-4a3ac8ed6c47",
+                                "username": "xizyyy_9",
+                                "display_name": "ugc_hzl",
+                                "platform": "tiktok",
+                                "profile_url": "https://www.tiktok.com/@xizyyy_9",
+                                "avatar_url": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/47a03723aef4e2a9fe2844248d1fc973~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=1737609b&x-expires=1795575600&x-signature=8KW9Ud6h5vhTIWX0pxM7Iu1Qm3Q%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                                "verified": false,
+                                "followers": 3587,
+                                "bio": "open for collaboration!\n\n📧: user@example.com\nig: ugc_hzl\nfb: haicele manlapaz",
+                                "account_type": "individual",
+                                "videos_in_virlo": 3,
+                                "recent_videos": 0,
+                                "median_views": 854760,
+                                "top_video_views": 7071667,
+                                "last_posted_at": "2026-08-08T08:55:08+00:00",
+                                "breakout_videos": 3,
+                                "main_category": "beauty",
+                                "on_topic_videos": 3
+                            },
+                            {
+                                "author_id": "7ec0c929-f06a-4dde-926d-65f0794a9796",
+                                "username": "anna873055",
+                                "display_name": "Anna loves shopping",
+                                "platform": "tiktok",
+                                "profile_url": "https://www.tiktok.com/@anna873055",
+                                "avatar_url": "21efbbb810f214d34a7f374ceffd2c3ded9bb959e3d16c9bde76510683d0fe52.heic",
+                                "verified": false,
+                                "followers": 7206,
+                                "bio": "All of my favorites",
+                                "account_type": "individual",
+                                "videos_in_virlo": 6,
+                                "recent_videos": 6,
+                                "median_views": 1022346,
+                                "top_video_views": 8094772,
+                                "last_posted_at": "2026-09-12T03:08:41+00:00",
+                                "breakout_videos": 3,
+                                "main_category": "beauty",
+                                "on_topic_videos": 3
+                            }
+                        ],
+                        "total": 1179,
+                        "page": 1,
+                        "has_more": true,
+                        "applied": [
+                            "about: skincare / skin care",
+                            "at least 1,000 followers"
+                        ],
+                        "not_applied": [],
+                        "thin": false
+                    }
+                }
+            }
+        }
+    ]
+}

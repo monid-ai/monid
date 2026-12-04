@@ -1,0 +1,53 @@
+{
+    "name": "sounds-search",
+    "description": "Recorded live 2026-12-04: GET /v1/sounds/search for \"espresso\", 3 sounds. 10 credits.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=espresso&limit=3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "dcf4bd1c-b023-490a-883d-044ba2df7518",
+                            "external_id": "7356946351021771537",
+                            "title": "espresso sabrina",
+                            "platform": "tiktok",
+                            "duration": 52,
+                            "cover_url": "https://p16-common-sign.tiktokcdn-eu.com/tos-alisg-avt-0068/66d4c15d0e3b20a4452628569df24b7f~tplv-tiktokx-cropcenter-q:1080:1080:q70.heic?dr=9608&refresh_token=v3_aef75531&x-expires=1796295600&x-signature=mWzRbWre9VMQqINOPHCDIR%2FrH2c%3D&t=223449c4&ps=87d6e48a&shp=d05b14bd&shcp=c0f880ed&idc=no1a&sc=avatar&s=CHALLENGE_AWEME",
+                            "owner_handle": "celebsmedia",
+                            "owner_nickname": "celebs media",
+                            "is_original": true,
+                            "is_commerce_music": false,
+                            "usage_count": 926682
+                        },
+                        {
+                            "id": "3ec48bfe-896a-419d-9a53-f34dd3a796af",
+                            "external_id": "7364498342501435408",
+                            "title": "Espresso",
+                            "platform": "tiktok",
+                            "duration": 60,
+                            "cover_url": "https://media.virlo.ai/sound-covers/82afa95f94df97deb190dd1cebe1f7296660d326a8f171b22892287c479240e5.jpg",
+                            "owner_handle": null,
+                            "owner_nickname": "Sabrina Carpenter",
+                            "is_original": false,
+                            "is_commerce_music": true,
+                            "usage_count": 545039
+                        }
+                    ],
+                    "pagination": {
+                        "page": 1,
+                        "limit": 3,
+                        "total": 317,
+                        "total_pages": 106,
+                        "has_next_page": true,
+                        "has_prev_page": false
+                    }
+                }
+            }
+        }
+    ]
+}

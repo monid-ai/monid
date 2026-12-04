@@ -1,0 +1,21 @@
+{
+    "name": "agent-no-credits",
+    "description": "Synthetic: POST /v1/agents answers 402 (the shared key is out of credits). Zero-billed vendor data, no job.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "error": {
+                        "code": "insufficient_credits",
+                        "message": "Not enough credits: this request costs 50 credits."
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,636 @@
+{
+    "name": "agent-transient",
+    "description": "Synthetic, shaped from agent-run: a 503 on one status lookup keeps the run alive; the run then finalizes and bills 50.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "intent": "Viral high-protein breakfast recipe videos for a fitness brand",
+                    "keywords": [
+                        "protein breakfast",
+                        "high protein breakfast recipe"
+                    ],
+                    "platforms": [
+                        "tiktok"
+                    ],
+                    "is_recurring": false
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "data": {
+                        "id": "20c40549-64b3-4cda-834c-aec6aaeb0ae6",
+                        "name": null,
+                        "is_recurring": false,
+                        "active": true,
+                        "team_id": "7d788832-cdc7-4b50-b602-bbef28d5c1fe",
+                        "source": "api",
+                        "keywords": [
+                            "protein breakfast",
+                            "high protein breakfast recipe"
+                        ],
+                        "platforms": [
+                            "tiktok"
+                        ],
+                        "exclude_keywords": [],
+                        "exclude_keywords_strict": false,
+                        "meta_ads_enabled": false,
+                        "meta_ads_count": 0,
+                        "data_intelligence_enabled": false,
+                        "english_only": true,
+                        "intent": "Viral high-protein breakfast recipe videos for a fitness brand",
+                        "intent_keywords": null,
+                        "autopilot": true,
+                        "autonomy_level": "autopilot",
+                        "autopilot_unlocked": true,
+                        "cognition_enabled": true,
+                        "pinned_keywords": [
+                            "protein breakfast",
+                            "high protein breakfast recipe"
+                        ],
+                        "cadence": null,
+                        "refresh_mode": "fixed",
+                        "next_run_at": null,
+                        "last_run_at": null,
+                        "is_processing": false,
+                        "created_at": "2026-12-04T20:16:41.052Z",
+                        "updated_at": "2026-12-04T20:16:41.052Z",
+                        "job_id": "414c1f6a-3d18-425c-a0db-83cc5024955d",
+                        "latest_run": {
+                            "id": "177b6dec-c40b-4354-86e3-f051362eeffd",
+                            "agent_id": "20c40549-64b3-4cda-834c-aec6aaeb0ae6",
+                            "status": "pending",
+                            "total_videos_inserted": 0,
+                            "total_videos_updated": 0,
+                            "total_videos_failed": 0,
+                            "videos_linked": 0,
+                            "meta_ads_linked": 0,
+                            "slideshows_linked": 0,
+                            "youtube_count": 0,
+                            "tiktok_count": 0,
+                            "instagram_count": 0,
+                            "exclude_keywords_filtered": 0,
+                            "intent_filtered": 0,
+                            "language_filtered_count": 0,
+                            "duplicates_dropped": 0,
+                            "outliers_identified": 0,
+                            "trends_detected": null,
+                            "execution_time_ms": 0,
+                            "created_at": "2026-12-04T20:16:41.105Z",
+                            "started_at": null,
+                            "completed_at": null,
+                            "keyword_breakdown": null
+                        }
+                    },
+                    "message": "Agent created"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/20c40549-64b3-4cda-834c-aec6aaeb0ae6"
+            },
+            "res": {
+                "status": 503,
+                "body": {
+                    "error": {
+                        "code": "service_unavailable",
+                        "message": "Service unavailable"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/20c40549-64b3-4cda-834c-aec6aaeb0ae6"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "20c40549-64b3-4cda-834c-aec6aaeb0ae6",
+                        "name": null,
+                        "is_recurring": false,
+                        "active": true,
+                        "team_id": "7d788832-cdc7-4b50-b602-bbef28d5c1fe",
+                        "source": "api",
+                        "keywords": [
+                            "protein breakfast",
+                            "high protein breakfast recipe"
+                        ],
+                        "platforms": [
+                            "tiktok"
+                        ],
+                        "exclude_keywords": [],
+                        "exclude_keywords_strict": false,
+                        "meta_ads_enabled": false,
+                        "meta_ads_count": 0,
+                        "data_intelligence_enabled": false,
+                        "english_only": true,
+                        "intent": "Viral high-protein breakfast recipe videos for a fitness brand",
+                        "intent_keywords": [
+                            "protein breakfast",
+                            "high protein breakfast recipe"
+                        ],
+                        "autopilot": true,
+                        "autonomy_level": "autopilot",
+                        "autopilot_unlocked": true,
+                        "cognition_enabled": true,
+                        "pinned_keywords": [
+                            "protein breakfast",
+                            "high protein breakfast recipe"
+                        ],
+                        "cadence": null,
+                        "refresh_mode": "fixed",
+                        "next_run_at": null,
+                        "last_run_at": null,
+                        "is_processing": false,
+                        "created_at": "2026-12-04T20:16:41.052Z",
+                        "updated_at": "2026-12-04T20:16:43.184Z",
+                        "analysis": null,
+                        "analysis_data": {},
+                        "analysis_batch_start": null,
+                        "analysis_batch_end": null,
+                        "pending_jobs": [],
+                        "finalized": false,
+                        "progress_pct": 40,
+                        "stage": "collecting",
+                        "eta_seconds": null,
+                        "latest_run": {
+                            "id": "177b6dec-c40b-4354-86e3-f051362eeffd",
+                            "agent_id": "20c40549-64b3-4cda-834c-aec6aaeb0ae6",
+                            "status": "processing",
+                            "total_videos_inserted": 0,
+                            "total_videos_updated": 0,
+                            "total_videos_failed": 0,
+                            "videos_linked": 0,
+                            "meta_ads_linked": 0,
+                            "slideshows_linked": 0,
+                            "youtube_count": 0,
+                            "tiktok_count": 0,
+                            "instagram_count": 0,
+                            "exclude_keywords_filtered": 0,
+                            "intent_filtered": 0,
+                            "language_filtered_count": 0,
+                            "duplicates_dropped": 0,
+                            "outliers_identified": 0,
+                            "trends_detected": null,
+                            "execution_time_ms": 0,
+                            "created_at": "2026-12-04T20:16:41.105Z",
+                            "started_at": "2026-12-04T20:16:41.205Z",
+                            "completed_at": null,
+                            "keyword_breakdown": null
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/20c40549-64b3-4cda-834c-aec6aaeb0ae6"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "20c40549-64b3-4cda-834c-aec6aaeb0ae6",
+                        "name": null,
+                        "is_recurring": false,
+                        "active": true,
+                        "team_id": "7d788832-cdc7-4b50-b602-bbef28d5c1fe",
+                        "source": "api",
+                        "keywords": [
+                            "protein breakfast",
+                            "high protein breakfast recipe"
+                        ],
+                        "platforms": [
+                            "tiktok"
+                        ],
+                        "exclude_keywords": [],
+                        "exclude_keywords_strict": false,
+                        "meta_ads_enabled": false,
+                        "meta_ads_count": 0,
+                        "data_intelligence_enabled": false,
+                        "english_only": true,
+                        "intent": "Viral high-protein breakfast recipe videos for a fitness brand",
+                        "intent_keywords": [
+                            "protein breakfast",
+                            "high protein breakfast recipe"
+                        ],
+                        "autopilot": true,
+                        "autonomy_level": "autopilot",
+                        "autopilot_unlocked": true,
+                        "cognition_enabled": true,
+                        "pinned_keywords": [
+                            "protein breakfast",
+                            "high protein breakfast recipe"
+                        ],
+                        "cadence": null,
+                        "refresh_mode": "fixed",
+                        "next_run_at": null,
+                        "last_run_at": null,
+                        "is_processing": false,
+                        "created_at": "2026-12-04T20:16:41.052Z",
+                        "updated_at": "2026-12-04T20:16:43.184Z",
+                        "analysis": null,
+                        "analysis_data": {},
+                        "analysis_batch_start": null,
+                        "analysis_batch_end": null,
+                        "pending_jobs": [],
+                        "finalized": false,
+                        "progress_pct": 40,
+                        "stage": "collecting",
+                        "eta_seconds": null,
+                        "latest_run": {
+                            "id": "177b6dec-c40b-4354-86e3-f051362eeffd",
+                            "agent_id": "20c40549-64b3-4cda-834c-aec6aaeb0ae6",
+                            "status": "processing",
+                            "total_videos_inserted": 0,
+                            "total_videos_updated": 0,
+                            "total_videos_failed": 0,
+                            "videos_linked": 0,
+                            "meta_ads_linked": 0,
+                            "slideshows_linked": 0,
+                            "youtube_count": 0,
+                            "tiktok_count": 0,
+                            "instagram_count": 0,
+                            "exclude_keywords_filtered": 0,
+                            "intent_filtered": 0,
+                            "language_filtered_count": 0,
+                            "duplicates_dropped": 0,
+                            "outliers_identified": 0,
+                            "trends_detected": null,
+                            "execution_time_ms": 0,
+                            "created_at": "2026-12-04T20:16:41.105Z",
+                            "started_at": "2026-12-04T20:16:41.205Z",
+                            "completed_at": null,
+                            "keyword_breakdown": null
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/20c40549-64b3-4cda-834c-aec6aaeb0ae6"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "20c40549-64b3-4cda-834c-aec6aaeb0ae6",
+                        "name": null,
+                        "is_recurring": false,
+                        "active": true,
+                        "team_id": "7d788832-cdc7-4b50-b602-bbef28d5c1fe",
+                        "source": "api",
+                        "keywords": [
+                            "protein breakfast",
+                            "high protein breakfast recipe"
+                        ],
+                        "platforms": [
+                            "tiktok"
+                        ],
+                        "exclude_keywords": [],
+                        "exclude_keywords_strict": false,
+                        "meta_ads_enabled": false,
+                        "meta_ads_count": 0,
+                        "data_intelligence_enabled": false,
+                        "english_only": true,
+                        "intent": "Viral high-protein breakfast recipe videos for a fitness brand",
+                        "intent_keywords": [
+                            "protein breakfast",
+                            "high protein breakfast recipe"
+                        ],
+                        "autopilot": true,
+                        "autonomy_level": "autopilot",
+                        "autopilot_unlocked": true,
+                        "cognition_enabled": true,
+                        "pinned_keywords": [
+                            "protein breakfast",
+                            "high protein breakfast recipe"
+                        ],
+                        "cadence": null,
+                        "refresh_mode": "fixed",
+                        "next_run_at": null,
+                        "last_run_at": null,
+                        "is_processing": false,
+                        "created_at": "2026-12-04T20:16:41.052Z",
+                        "updated_at": "2026-12-04T20:16:43.184Z",
+                        "analysis": null,
+                        "analysis_data": {},
+                        "analysis_batch_start": null,
+                        "analysis_batch_end": null,
+                        "pending_jobs": [
+                            {
+                                "type": "viral_analysis",
+                                "status": "processing",
+                                "poll_url": "/v1/agents/20c40549-64b3-4cda-834c-aec6aaeb0ae6",
+                                "result_path": "data",
+                                "webhook_event": "content_research_agent.run.completed",
+                                "retry_after_seconds": 15
+                            }
+                        ],
+                        "finalized": false,
+                        "progress_pct": 75,
+                        "stage": "analyzing",
+                        "eta_seconds": 883,
+                        "latest_run": {
+                            "id": "177b6dec-c40b-4354-86e3-f051362eeffd",
+                            "agent_id": "20c40549-64b3-4cda-834c-aec6aaeb0ae6",
+                            "status": "completed",
+                            "total_videos_inserted": 10,
+                            "total_videos_updated": 153,
+                            "total_videos_failed": 0,
+                            "videos_linked": 163,
+                            "meta_ads_linked": 0,
+                            "slideshows_linked": 120,
+                            "youtube_count": 0,
+                            "tiktok_count": 214,
+                            "instagram_count": 0,
+                            "exclude_keywords_filtered": 0,
+                            "intent_filtered": 27,
+                            "language_filtered_count": 3,
+                            "duplicates_dropped": 0,
+                            "outliers_identified": 0,
+                            "trends_detected": null,
+                            "execution_time_ms": 74641,
+                            "created_at": "2026-12-04T20:16:41.105Z",
+                            "started_at": "2026-12-04T20:16:41.205Z",
+                            "completed_at": "2026-12-04T20:17:55.819Z",
+                            "keyword_breakdown": [
+                                {
+                                    "keyword": "high protein breakfast recipe",
+                                    "tiktok_count": 98,
+                                    "videos_linked": 79,
+                                    "youtube_count": 0,
+                                    "videos_updated": 75,
+                                    "instagram_count": 0,
+                                    "videos_inserted": 4
+                                },
+                                {
+                                    "keyword": "protein breakfast",
+                                    "tiktok_count": 116,
+                                    "videos_linked": 84,
+                                    "youtube_count": 0,
+                                    "videos_updated": 78,
+                                    "instagram_count": 0,
+                                    "videos_inserted": 6
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/20c40549-64b3-4cda-834c-aec6aaeb0ae6"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "20c40549-64b3-4cda-834c-aec6aaeb0ae6",
+                        "name": null,
+                        "is_recurring": false,
+                        "active": true,
+                        "team_id": "7d788832-cdc7-4b50-b602-bbef28d5c1fe",
+                        "source": "api",
+                        "keywords": [
+                            "protein breakfast",
+                            "high protein breakfast recipe"
+                        ],
+                        "platforms": [
+                            "tiktok"
+                        ],
+                        "exclude_keywords": [],
+                        "exclude_keywords_strict": false,
+                        "meta_ads_enabled": false,
+                        "meta_ads_count": 0,
+                        "data_intelligence_enabled": false,
+                        "english_only": true,
+                        "intent": "Viral high-protein breakfast recipe videos for a fitness brand",
+                        "intent_keywords": [
+                            "protein breakfast",
+                            "high protein breakfast recipe"
+                        ],
+                        "autopilot": true,
+                        "autonomy_level": "autopilot",
+                        "autopilot_unlocked": true,
+                        "cognition_enabled": true,
+                        "pinned_keywords": [
+                            "protein breakfast",
+                            "high protein breakfast recipe"
+                        ],
+                        "cadence": null,
+                        "refresh_mode": "fixed",
+                        "next_run_at": null,
+                        "last_run_at": null,
+                        "is_processing": false,
+                        "created_at": "2026-12-04T20:16:41.052Z",
+                        "updated_at": "2026-12-04T20:16:43.184Z",
+                        "analysis": "High-protein breakfast content is currently dominating feeds through rapid-fire meal prep tutorials, macro-breakdown hoo",
+                        "analysis_data": {},
+                        "analysis_batch_start": "2026-12-04T20:16:41.178+00:00",
+                        "analysis_batch_end": "2026-12-04T20:17:55.861+00:00",
+                        "pending_jobs": [],
+                        "finalized": true,
+                        "progress_pct": 100,
+                        "stage": "completed",
+                        "eta_seconds": 0,
+                        "latest_run": {
+                            "id": "177b6dec-c40b-4354-86e3-f051362eeffd",
+                            "agent_id": "20c40549-64b3-4cda-834c-aec6aaeb0ae6",
+                            "status": "completed",
+                            "total_videos_inserted": 10,
+                            "total_videos_updated": 153,
+                            "total_videos_failed": 0,
+                            "videos_linked": 163,
+                            "meta_ads_linked": 0,
+                            "slideshows_linked": 120,
+                            "youtube_count": 0,
+                            "tiktok_count": 214,
+                            "instagram_count": 0,
+                            "exclude_keywords_filtered": 0,
+                            "intent_filtered": 27,
+                            "language_filtered_count": 3,
+                            "duplicates_dropped": 0,
+                            "outliers_identified": 0,
+                            "trends_detected": null,
+                            "execution_time_ms": 74641,
+                            "created_at": "2026-12-04T20:16:41.105Z",
+                            "started_at": "2026-12-04T20:16:41.205Z",
+                            "completed_at": "2026-12-04T20:17:55.819Z",
+                            "keyword_breakdown": [
+                                {
+                                    "keyword": "high protein breakfast recipe",
+                                    "tiktok_count": 98,
+                                    "videos_linked": 79,
+                                    "youtube_count": 0,
+                                    "videos_updated": 75,
+                                    "instagram_count": 0,
+                                    "videos_inserted": 4
+                                },
+                                {
+                                    "keyword": "protein breakfast",
+                                    "tiktok_count": 116,
+                                    "videos_linked": 84,
+                                    "youtube_count": 0,
+                                    "videos_updated": 78,
+                                    "instagram_count": 0,
+                                    "videos_inserted": 6
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/20c40549-64b3-4cda-834c-aec6aaeb0ae6/summary"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "agent_id": "20c40549-64b3-4cda-834c-aec6aaeb0ae6",
+                        "agent_name": null,
+                        "is_recurring": false,
+                        "finalized": true,
+                        "progress_pct": 100,
+                        "stage": "completed",
+                        "eta_seconds": 0,
+                        "run": {
+                            "status": "completed",
+                            "started_at": "2026-12-04T20:16:41.205Z",
+                            "completed_at": "2026-12-04T20:17:55.819Z",
+                            "total_videos": 163,
+                            "videos_linked": 163,
+                            "platform_counts": {
+                                "youtube": 0,
+                                "tiktok": 214,
+                                "instagram": 0
+                            },
+                            "outliers_identified": null
+                        },
+                        "counts": {
+                            "videos": null,
+                            "platform_counts": null,
+                            "slideshows": 120,
+                            "sounds": null,
+                            "creators": 0
+                        },
+                        "top_creators": [],
+                        "top_trends": [
+                            {
+                                "name": "Macro-Focused Breakfast Meal Prep",
+                                "stable_key": "macro-focused-breakfast-prep",
+                                "status": "new"
+                            },
+                            {
+                                "name": "Cottage Cheese & Egg White Blending Hacks",
+                                "stable_key": "cottage-cheese-blend-hacks",
+                                "status": "new"
+                            },
+                            {
+                                "name": "Savory Egg & Avocado Toast Variations",
+                                "stable_key": "savory-egg-avocado-toast",
+                                "status": "new"
+                            },
+                            {
+                                "name": "Sweet Protein Oat & Yogurt Bowls",
+                                "stable_key": "sweet-protein-oat-bowls",
+                                "status": "new"
+                            }
+                        ],
+                        "analysis_summary": "High-protein breakfast content is currently dominating feeds through rapid-fire meal prep tutorials, macro-breakdown hooks, and simple one-pan cooking formulas that emphasize high protein content and effortless morning routines.",
+                        "generated_at": "2026-12-04T20:18:44.076Z"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/20c40549-64b3-4cda-834c-aec6aaeb0ae6/videos?limit=50&order_by=views&sort=desc"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "agent_id": "20c40549-64b3-4cda-834c-aec6aaeb0ae6",
+                        "agent_name": null,
+                        "total": 122,
+                        "limit": 50,
+                        "offset": 0,
+                        "videos": [
+                            {
+                                "id": "e00853ba-f724-4295-951c-98052b1e4b31",
+                                "url": "https://www.tiktok.com/@the.daily.balance/video/7688748063917215007",
+                                "description": "Literally keeps me full for hours.. HOT HONEY EGG SALAD (makes 2-3 servings) — 4 hard boiled eggs  — 1/2 cup cottage che",
+                                "platform": "tiktok",
+                                "views": 7005064,
+                                "likes": 370766,
+                                "shares": 22923,
+                                "comments": 2119,
+                                "bookmarks": 90691,
+                                "publish_date": "2026-09-23T15:09:31",
+                                "duration": 19,
+                                "author": {
+                                    "country": null,
+                                    "username": "the.daily.balance",
+                                    "verified": false,
+                                    "followers": 54072,
+                                    "avatar_url": "https://media.virlo.ai/avatars/897b080d8f64aa57a5fe04da6dfecc230f0dd5781f4c47f445642b877cdf9a9c.heic"
+                                },
+                                "hashtags": [
+                                    "breakfast",
+                                    "healthy",
+                                    "eggsalad",
+                                    "easyrecipe",
+                                    "protein"
+                                ],
+                                "thumbnail_url": "https://media.virlo.ai/thumbnails/9e285acc6fe604a1d2454296ac644ae3a8ab14beeaf3dfb14667d62f190ffb45.jpg",
+                                "keyword_found_by": "protein breakfast",
+                                "is_duet": false,
+                                "is_stitch": false,
+                                "is_paid": false,
+                                "paid_signals": [],
+                                "upload_region": "US",
+                                "upload_region_source": "tiktok_region",
+                                "intelligence": null,
+                                "intelligence_skip_reason": null,
+                                "intent_match": null,
+                                "sound": {
+                                    "id": "e539ce98-b6a5-474f-b492-a4e5cf140b61",
+                                    "title": "Stop The Wedding!",
+                                    "duration": 60,
+                                    "cover_url": "https://media.virlo.ai/sound-covers/17234d58fbbe48b960791549a91fc2696e02b881cd4a0973b9d27eb3a2012da5.jpg",
+                                    "owner_handle": null,
+                                    "owner_nickname": "Ashe",
+                                    "is_original": false,
+                                    "is_commerce_music": true,
+                                    "usage_count": 455718,
+                                    "platform": "tiktok"
+                                },
+                                "location": null,
+                                "intelligence_status": "ready"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}
