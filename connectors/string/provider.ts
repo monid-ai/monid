@@ -4,10 +4,10 @@ import { defineProvider, presets } from "@shared/core";
  * String Web Access — web search, page reads and requests to a URL,
  * returned as clean, LLM-ready content. JSON-over-HTTP against
  * `https://request.usestring.ai/v1` with `Authorization: Bearer <key>`
- * (portal.usestring.ai/docs/get-started/authentication).
+ * (docs.usestring.ai/get-started/authentication).
  *
  * The endpoints follow String's `/v3` tool surface
- * (portal.usestring.ai/docs/mcp/v3): each one does one kind of thing, so
+ * (docs.usestring.ai/mcp/v3): each one does one kind of thing, so
  * what a call can change is plain from which endpoint it is.
  * `string#search` and `string#fetch` only read; `string#request` sends a
  * POST, PUT or PATCH and is the one endpoint that can change data on
@@ -19,9 +19,9 @@ import { defineProvider, presets } from "@shared/core";
  * reverse engineering — String is our own product, so the docs are
  * authoritative here.
  *
- * Priced at the Growth-tier rate — $1.00/1,000 searches, $0.20-$4.00/1,000
- * fetches by billed class — per portal.usestring.ai/docs/get-started/
- * pricing (retrieved 2026-10-24); see each endpoint file for the per-unit
+ * Priced at the Growth-tier rate — $0.70/1,000 searches, $0.16-$3.25/1,000
+ * fetches by billed class — per docs.usestring.ai/get-started/pricing
+ * (retrieved 2026-12-04); see each endpoint file for the per-unit
  * breakdown.
  */
 export default defineProvider({
@@ -39,7 +39,7 @@ export default defineProvider({
             "with a body, and is the only endpoint here that can change " +
             "data on another site.",
         homepageUrl: "https://usestring.ai",
-        docsUrl: "https://portal.usestring.ai/docs/api-reference/overview",
+        docsUrl: "https://docs.usestring.ai/api-reference/overview",
         categories: ["web-search", "web-scraping"],
     },
     auth: { inject: presets.auth.bearer() },

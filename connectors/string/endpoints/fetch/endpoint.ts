@@ -61,7 +61,7 @@ export default defineEndpoint({
             "and changes nothing on the destination. To send a body (a " +
             "POST, PUT or PATCH), use `string#request`; to find pages " +
             "when you have no URL, use `string#search`.",
-        docsUrl: "https://portal.usestring.ai/docs/api-reference/fetch",
+        docsUrl: "https://docs.usestring.ai/api-reference/fetch",
         categories: ["web-scraping", "web-extraction"],
         notes: [
             "`headers` cannot be combined with `executeJS`.",
@@ -132,7 +132,7 @@ export default defineEndpoint({
                     unit: Unit.RESULT,
                     label: "request-based, standard proxy",
                     description: "a plain fetch on a standard proxy",
-                    consumes: { credit: "default", amount: 0.0002 },
+                    consumes: { credit: "default", amount: 0.00016 },
                 },
                 request_premium: {
                     kind: UsageModelKind.PER_UNIT,
@@ -140,7 +140,7 @@ export default defineEndpoint({
                     label: "request-based, premium proxy",
                     description: "a plain fetch on a premium " +
                         "(residential) proxy",
-                    consumes: { credit: "default", amount: 0.002 },
+                    consumes: { credit: "default", amount: 0.0009 },
                 },
                 browser_standard: {
                     kind: UsageModelKind.PER_UNIT,
@@ -148,7 +148,7 @@ export default defineEndpoint({
                     label: "browser-based, standard proxy",
                     description: "a browser-rendered fetch on a " +
                         "standard proxy",
-                    consumes: { credit: "default", amount: 0.001 },
+                    consumes: { credit: "default", amount: 0.0008 },
                 },
                 browser_premium: {
                     kind: UsageModelKind.PER_UNIT,
@@ -156,7 +156,7 @@ export default defineEndpoint({
                     label: "browser-based, premium proxy",
                     description: "a browser-rendered fetch on a " +
                         "premium (residential) proxy",
-                    consumes: { credit: "default", amount: 0.004 },
+                    consumes: { credit: "default", amount: 0.00325 },
                 },
                 search: {
                     kind: UsageModelKind.PER_UNIT,
@@ -164,7 +164,7 @@ export default defineEndpoint({
                     label: "search",
                     description: "a Google results URL answered through " +
                         "Search, at the search rate",
-                    consumes: { credit: "default", amount: 0.001 },
+                    consumes: { credit: "default", amount: 0.0007 },
                 },
             },
         },

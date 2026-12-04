@@ -8,7 +8,7 @@ const zSearchDate = z.string().regex(
 
 /**
  * `POST /v1/search` request body — the vendor mirror (String's own docs,
- * portal.usestring.ai/docs/api-reference/search, read 2026-10-24).
+ * docs.usestring.ai/api-reference/search, read 2026-10-24).
  * Optionality only, per the mirror convention: String rejects any other
  * field with a 400, so the mirror is strict; defaults documented as vendor
  * behavior are applied at the endpoint binding, not here.

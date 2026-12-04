@@ -1,6 +1,6 @@
 {
     "name": "synthetic-search-ai-mode",
-    "description": "SYNTHETIC, not recorded against a live key. An `engine: \"google_ai_mode\"` search: one generated answer and the pages it cites, with an empty `results` (\"Google AI Mode\" on portal.usestring.ai/docs/api-reference/search), trimmed to one source. Replace via `deno task record` with a real capture.",
+    "description": "SYNTHETIC, not recorded against a live key. An `engine: \"google_ai_mode\"` search: one generated answer and the pages it cites, with an empty `results` (\"Google AI Mode\" on docs.usestring.ai/api-reference/search), trimmed to one source. Replace via `deno task record` with a real capture.",
     "calls": [
         {
             "req": {

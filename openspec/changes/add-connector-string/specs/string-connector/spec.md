@@ -14,7 +14,7 @@ endpoint carries a settle-time cost receipt on the response body.
 
 `POST /search` SHALL offer `engine` `google` and `google_ai_mode` at the
 binding, defaulting to `google`. It SHALL model usage as a `COMPOSITE` of
-two `PER_UNIT`·`PAGE` lines at the Growth-tier search rate ($0.001):
+two `PER_UNIT`·`PAGE` lines at the Growth-tier search rate ($0.0007):
 `search` and `ai_overview`. The estimate SHALL hold 1 `search` page when
 `searchCount` is absent or the engine is not `google`, else the documented
 36-page cap (an admission hold that settlement can never exceed), and 1
@@ -30,7 +30,7 @@ with nothing SHALL settle both lines at 0: a response with
 - **WHEN** `POST /search` with `{query: "..."}` (no `searchCount`) returns a
   results body with no `paging` field
 - **THEN** usage is
-  `{credits: {default: 0.001}, evidence: {search: 1, ai_overview: 0}}`
+  `{credits: {default: 0.0007}, evidence: {search: 1, ai_overview: 0}}`
 
 #### Scenario: A paged search settles at the pages that answered
 
@@ -43,7 +43,7 @@ with nothing SHALL settle both lines at 0: a response with
 - **WHEN** `POST /search` with `{query: "...", aiOverview: true}` returns
   one results page
 - **THEN** usage is
-  `{credits: {default: 0.002}, evidence: {search: 1, ai_overview: 1}}`
+  `{credits: {default: 0.0014}, evidence: {search: 1, ai_overview: 1}}`
 
 #### Scenario: A search that comes back with nothing settles at zero
 
@@ -74,9 +74,9 @@ It SHALL declare a single-tick `lifecycle.start` (no `poll`) that performs
 the request, stashes the response header `x-billed-request-type` on
 `state.data.billedRequestType`, and completes with the raw response body as
 output. `usage.model` SHALL be a `COMPOSITE` of five `PER_UNIT`·`RESULT`
-components — `request_standard` ($0.0002), `request_premium` ($0.002),
-`browser_standard` ($0.001), `browser_premium` ($0.004) and `search`
-($0.001) — each the Growth-tier rate for that billed type.
+components — `request_standard` ($0.00016), `request_premium` ($0.0009),
+`browser_standard` ($0.0008), `browser_premium` ($0.00325) and `search`
+($0.0007) — each the Growth-tier rate for that billed type.
 `usage.estimate` SHALL promise the standard-proxy component on whichever
 strategy the request itself forces (`browser_standard` when `executeJS` is
 set, `request_standard` otherwise). `usage.evidence` SHALL settle the one
@@ -94,7 +94,7 @@ or no component when the value is absent or names none of them.
 - **WHEN** `string#fetch` with `{url: "https://example.com"}` returns 200
   with response header `x-billed-request-type: request_standard`
 - **THEN** usage is
-  `{credits: {default: 0.0002}, evidence: {request_standard: 1}}`
+  `{credits: {default: 0.00016}, evidence: {request_standard: 1}}`
 
 #### Scenario: A browser-rendered fetch settles at the browser-premium rate, not the cheap-floor estimate
 
@@ -103,13 +103,13 @@ or no component when the value is absent or names none of them.
   `x-billed-request-type: browser_premium`
 - **THEN** the pre-call estimate names `browser_standard` (the honest
   floor) but the settled usage is
-  `{credits: {default: 0.004}, evidence: {browser_premium: 1}}`
+  `{credits: {default: 0.00325}, evidence: {browser_premium: 1}}`
 
 #### Scenario: A Google results URL settles at the search rate
 
 - **WHEN** `string#fetch` returns 200 with response header
   `x-billed-request-type: search`
-- **THEN** usage is `{credits: {default: 0.001}, evidence: {search: 1}}`
+- **THEN** usage is `{credits: {default: 0.0007}, evidence: {search: 1}}`
 
 #### Scenario: A missing billed-type header settles zero rather than guessing
 
@@ -127,7 +127,7 @@ default `format` to `json` and `solveCaptcha` to `false`. Its
 `lifecycle.start` and `usage.evidence` SHALL be byte-identical to
 `string#fetch`'s, interning to the same fnTable entries. `usage.model`
 SHALL be a `COMPOSITE` of the two request-based components,
-`request_standard` ($0.0002) and `request_premium` ($0.002), and
+`request_standard` ($0.00016) and `request_premium` ($0.0009), and
 `usage.estimate` SHALL promise `request_standard`.
 
 #### Scenario: A POST settles at the billed request-based rate
@@ -135,7 +135,7 @@ SHALL be a `COMPOSITE` of the two request-based components,
 - **WHEN** `string#request` with `{url, method: "POST", body}` returns 200
   with response header `x-billed-request-type: request_premium`
 - **THEN** usage is
-  `{credits: {default: 0.002}, evidence: {request_premium: 1}}`
+  `{credits: {default: 0.0009}, evidence: {request_premium: 1}}`
 
 #### Scenario: A GET is refused before anything is sent
 

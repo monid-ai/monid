@@ -13,11 +13,11 @@ every Monid-integrated agent.
 
 - **connectors/string** — 3 endpoints against
   `https://request.usestring.ai/v1`, bearer auth, laid out the way String's
-  own `/v3` tool surface is (portal.usestring.ai/docs/mcp/v3): each endpoint
+  own `/v3` tool surface is (docs.usestring.ai/mcp/v3): each endpoint
   does one kind of thing, so what a call can change is plain from which
   endpoint it is.
   - `string#search` (`POST /search`, reads only): `COMPOSITE` of two
-    `PER_UNIT`·`PAGE` lines at the Growth-tier search rate ($0.001):
+    `PER_UNIT`·`PAGE` lines at the Growth-tier search rate ($0.0007):
     `search`, one per results page that answered, and `ai_overview`, one
     when `aiOverview: true` fills the overview Google streams in. Without
     `searchCount` (1-300), always 1 page; with it, Google pages further
@@ -34,7 +34,7 @@ every Monid-integrated agent.
     `PER_UNIT`·`RESULT` lines (`request_standard`, `request_premium`,
     `browser_standard`, `browser_premium`, and `search` for a Google results
     URL answered through Search), each the Growth-tier rate for that billed
-    type ($0.0002–$0.004). The billed type is OUTPUT-determined — named by
+    type ($0.00016–$0.00325). The billed type is OUTPUT-determined — named by
     the response header `x-billed-request-type`, not knowable from the
     request alone (the proxy class is picked per destination). `jsonSchema`
     extraction is not exposed: its surcharge scales with page/schema size

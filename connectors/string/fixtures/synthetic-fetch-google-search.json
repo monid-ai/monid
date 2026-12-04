@@ -1,6 +1,6 @@
 {
     "name": "synthetic-fetch-google-search",
-    "description": "SYNTHETIC, not recorded against a live key. A Google results URL sent to /fetch, which String answers through Search: the `x-billed-request-type: search` case from portal.usestring.ai/docs/api-reference/overview (\"bills at the search rate\"), with a structured results body trimmed to one result. Replace via `deno task record` with a real capture.",
+    "description": "SYNTHETIC, not recorded against a live key. A Google results URL sent to /fetch, which String answers through Search: the `x-billed-request-type: search` case from docs.usestring.ai/api-reference/overview (\"bills at the search rate\"), with a structured results body trimmed to one result. Replace via `deno task record` with a real capture.",
     "calls": [
         {
             "req": {

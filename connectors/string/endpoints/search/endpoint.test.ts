@@ -29,7 +29,7 @@ Deno.test("string#search happy: no searchCount, evidence settles at one page", a
     // no paging.pages on the response (request omitted searchCount) ⇒
     // evidence falls back to the documented single-page default.
     assertEquals(result.usage, {
-        credits: { default: 0.001 },
+        credits: { default: 0.0007 },
         evidence: { search: 1, ai_overview: 0 },
     });
     const output = result.output as Record<string, unknown>;
@@ -50,7 +50,7 @@ Deno.test("string#search happy: a searchCount search settles at the pages that a
     });
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage.evidence, { search: 3, ai_overview: 0 });
-    assertAlmostEquals(result.usage.credits.default, 0.003, 1e-9);
+    assertAlmostEquals(result.usage.credits.default, 0.0021, 1e-9);
 });
 
 Deno.test("string#search happy: aiOverview bills one search more", async () => {
@@ -66,7 +66,7 @@ Deno.test("string#search happy: aiOverview bills one search more", async () => {
     });
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 0.002 },
+        credits: { default: 0.0014 },
         evidence: { search: 1, ai_overview: 1 },
     });
 });
@@ -85,7 +85,7 @@ Deno.test("string#search happy: a raw HTML page settles at one page", async () =
     assertEquals(result.isProviderError, false);
     assertEquals(typeof result.output, "string");
     assertEquals(result.usage, {
-        credits: { default: 0.001 },
+        credits: { default: 0.0007 },
         evidence: { search: 1, ai_overview: 0 },
     });
 });
@@ -108,7 +108,7 @@ Deno.test("string#search happy: an AI Mode answer settles at one search", async 
     });
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 0.001 },
+        credits: { default: 0.0007 },
         evidence: { search: 1, ai_overview: 0 },
     });
     const output = result.output as Record<string, unknown>;
@@ -244,24 +244,24 @@ const estimateFor = async (body: RunInput["body"]) =>
 
 Deno.test("string#search: the estimate holds one page, or the 36-page cap when google pages", async () => {
     assertEquals(await estimateFor({ query: "shoes" }), {
-        credits: { default: 0.001 },
+        credits: { default: 0.0007 },
         evidence: { search: 1, ai_overview: 0 },
     });
-    // 36 × 0.001 is not exact in floating point
+    // 36 × 0.0007 is not exact in floating point
     const hold = await estimateFor({ query: "shoes", searchCount: 5 });
     assertEquals(hold.evidence, { search: 36, ai_overview: 0 });
-    assertAlmostEquals(hold.credits.default, 0.036, 1e-9);
+    assertAlmostEquals(hold.credits.default, 0.0252, 1e-9);
     assertEquals(
         await estimateFor({ query: "shoes", engine: "google_ai_mode" }),
         {
-            credits: { default: 0.001 },
+            credits: { default: 0.0007 },
             evidence: { search: 1, ai_overview: 0 },
         },
     );
     assertEquals(
         await estimateFor({ query: "shoes", aiOverview: true }),
         {
-            credits: { default: 0.002 },
+            credits: { default: 0.0014 },
             evidence: { search: 1, ai_overview: 1 },
         },
     );

@@ -1,6 +1,6 @@
 {
     "name": "synthetic-search-paged",
-    "description": "SYNTHETIC, not recorded against a live key. A `searchCount: 30` Google search that collected its results from three pages, built from the `paging` example in \"Result count and paging\" on portal.usestring.ai/docs/api-reference/search ({ pages: 3, complete: true, stoppedBy: \"search_count\" }); results trimmed to two. Replace via `deno task record` with a real capture.",
+    "description": "SYNTHETIC, not recorded against a live key. A `searchCount: 30` Google search that collected its results from three pages, built from the `paging` example in \"Result count and paging\" on docs.usestring.ai/api-reference/search ({ pages: 3, complete: true, stoppedBy: \"search_count\" }); results trimmed to two. Replace via `deno task record` with a real capture.",
     "calls": [
         {
             "req": {

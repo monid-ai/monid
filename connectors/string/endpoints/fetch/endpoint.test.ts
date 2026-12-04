@@ -25,7 +25,7 @@ Deno.test("string#fetch happy: a Markdown read settles at the request-standard l
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 0.0002 },
+        credits: { default: 0.00016 },
         evidence: { request_standard: 1 },
     });
     assertEquals(typeof result.output, "string");
@@ -51,7 +51,7 @@ Deno.test("string#fetch happy: browser_premium settles at the browser-premium li
     // settle reflects the ACTUAL billed type from the response header, not
     // the estimate's cheaper-standard-proxy floor for a browser-forced call
     assertEquals(result.usage, {
-        credits: { default: 0.004 },
+        credits: { default: 0.00325 },
         evidence: { browser_premium: 1 },
     });
 });
@@ -73,7 +73,7 @@ Deno.test("string#fetch happy: a Google results URL answered through Search sett
     });
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 0.001 },
+        credits: { default: 0.0007 },
         evidence: { search: 1 },
     });
 });

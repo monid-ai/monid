@@ -47,7 +47,7 @@ export default defineEndpoint({
             "calls only read, but a call can create, change or delete " +
             "data on the destination, so treat every call as one that " +
             "can. To read a page, use `string#fetch`.",
-        docsUrl: "https://portal.usestring.ai/docs/api-reference/fetch",
+        docsUrl: "https://docs.usestring.ai/api-reference/fetch",
         categories: ["web-scraping"],
         notes: [
             "A call reaches the destination at most once and is never " +
@@ -115,7 +115,7 @@ export default defineEndpoint({
                     unit: Unit.RESULT,
                     label: "request-based, standard proxy",
                     description: "a request on a standard proxy",
-                    consumes: { credit: "default", amount: 0.0002 },
+                    consumes: { credit: "default", amount: 0.00016 },
                 },
                 request_premium: {
                     kind: UsageModelKind.PER_UNIT,
@@ -123,7 +123,7 @@ export default defineEndpoint({
                     label: "request-based, premium proxy",
                     description: "a request on a premium (residential) " +
                         "proxy",
-                    consumes: { credit: "default", amount: 0.002 },
+                    consumes: { credit: "default", amount: 0.0009 },
                 },
             },
         },

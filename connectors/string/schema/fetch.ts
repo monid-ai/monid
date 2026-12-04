@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * `POST /v1/fetch` request body — the vendor mirror (String's own docs,
- * portal.usestring.ai/docs/api-reference/fetch, read 2026-10-24), shared
+ * docs.usestring.ai/api-reference/fetch, read 2026-10-24), shared
  * by the two endpoints that call it: `string#fetch` reads a page with a
  * GET and `string#request` sends a POST, PUT or PATCH, the split String's
  * `/v3` tools make. Optionality only, per the mirror convention: String

@@ -10,7 +10,7 @@ import { zSearchBody } from "./schema/inputs.ts";
  *
  * BILLING, from String's own published docs (not third-party reverse
  * engineering — get-started/pricing and api-reference/search on
- * portal.usestring.ai/docs, read 2026-10-24). Two lines at the search
+ * docs.usestring.ai, read 2026-10-24). Two lines at the search
  * rate:
  *   - `search`: each results page that answered is one search. Without
  *     `searchCount`, a call is exactly one page, and so is every AI Mode
@@ -45,11 +45,11 @@ import { zSearchBody } from "./schema/inputs.ts";
  * other part of the page are empty — an AI Mode answer, a local pack or
  * an images tab with empty `results` still answered, and still bills.
  *
- * PRICING: String's rate is plan-tier USD ($1.50/1,000 on Starter, $1.00/
- * 1,000 on Growth — portal.usestring.ai/docs/get-started/pricing
- * "Search", retrieved 2026-10-24), not a vendor "credits" abstraction, and
+ * PRICING: String's rate is plan-tier USD ($1.20/1,000 on Starter, $0.70/
+ * 1,000 on Growth — docs.usestring.ai/get-started/pricing
+ * "Search", retrieved 2026-12-04), not a vendor "credits" abstraction, and
  * the response carries no billing receipt to read at settle time. Quoted
- * here at the Growth-tier rate ($0.001/search) — a deliberate choice, not
+ * here at the Growth-tier rate ($0.0007/search) — a deliberate choice, not
  * a guess.
  */
 export default defineEndpoint({
@@ -71,7 +71,7 @@ export default defineEndpoint({
             "nothing. A snippet is not the page: to read a result, call " +
             "`string#fetch` on its `url`, and start there if you already " +
             "have the URL.",
-        docsUrl: "https://portal.usestring.ai/docs/api-reference/search",
+        docsUrl: "https://docs.usestring.ai/api-reference/search",
         categories: ["web-search", "ai-search", "image-search", "video-search"],
         notes: [
             '`searchCount` is rejected with `format: "raw"` and with ' +
@@ -120,8 +120,8 @@ export default defineEndpoint({
                     label: "search pages",
                     description: "each results page that answered, billed " +
                         "as one search, at the Growth-tier rate " +
-                        "($1.00/1,000)",
-                    consumes: { credit: "default", amount: 0.001 },
+                        "($0.70/1,000)",
+                    consumes: { credit: "default", amount: 0.0007 },
                 },
                 ai_overview: {
                     kind: UsageModelKind.PER_UNIT,
@@ -130,7 +130,7 @@ export default defineEndpoint({
                     description: "the second fetch `aiOverview: true` " +
                         "makes on the first results page, billed as one " +
                         "more search",
-                    consumes: { credit: "default", amount: 0.001 },
+                    consumes: { credit: "default", amount: 0.0007 },
                 },
             },
         },

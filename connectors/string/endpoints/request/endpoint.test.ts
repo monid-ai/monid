@@ -34,7 +34,7 @@ Deno.test("string#request happy: a POST settles at the request-standard line", a
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 0.0002 },
+        credits: { default: 0.00016 },
         evidence: { request_standard: 1 },
     });
     // the destination's own status rides inside String's 200 envelope
@@ -56,12 +56,12 @@ Deno.test("string#request happy: request_premium settles at the premium line, no
     });
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 0.002 },
+        credits: { default: 0.0009 },
         evidence: { request_premium: 1 },
     });
     assertEquals(
         await estimateEndpoint(unit, { body: post }),
-        { credits: { default: 0.0002 }, evidence: { request_standard: 1 } },
+        { credits: { default: 0.00016 }, evidence: { request_standard: 1 } },
     );
 });
 
