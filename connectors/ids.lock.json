@@ -455,6 +455,16 @@
         "fundable#person",
         "fundable#person/deals",
         "fundable#person/search",
+        "heygen#speech-to-speech",
+        "heygen#text-to-speech",
+        "heygen#v1/decision/heygen-decision-1",
+        "heygen#v1/video/heygen-video-1-i2v",
+        "heygen#v1/video/heygen-video-1-r2v",
+        "heygen#v1/video/heygen-video-1-t2v",
+        "heygen#voices",
+        "heygen#voices/clone",
+        "heygen#voices/delete",
+        "heygen#voices/get",
         "hunterio#combined/find",
         "hunterio#companies/find",
         "hunterio#discover",
@@ -775,6 +785,7 @@
     ],
     "resources": [
         "computesdk/sandbox",
+        "heygen/voice",
         "saperly/phone-number"
     ]
 }
