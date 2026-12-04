@@ -1,0 +1,16 @@
+{
+    "name": "synthetic-analyze-unknown-market",
+    "description": "SYNTHETIC trendiq#v1/analyze 404: Hyperliquid does not list the market. Vendor non-2xx is DATA: zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 404,
+                "body": { "detail": "DOGEX is not listed on Hyperliquid" }
+            }
+        }
+    ]
+}
