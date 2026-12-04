@@ -1,0 +1,83 @@
+{
+    "name": "synthetic-analyze-ok",
+    "description": "SYNTHETIC trendiq#v1/analyze 200: a BTC 1h swing plan in the shape Trend IQ's AnalysisResponse returns, including the bookkeeping and drawing fields (analysisMeta, chartFigure, tradeHistoryId) the endpoint's fromResponse leaves out.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "symbol": "BTC",
+                    "displayName": "BTC",
+                    "exchange": "",
+                    "marketType": "crypto",
+                    "currency": "USD",
+                    "timeframe": "1h",
+                    "tradeType": "swing",
+                    "strategy": "classic",
+                    "signal": "buy_pullback",
+                    "trend": "Uptrend",
+                    "entry": 91850.0,
+                    "currentPrice": 92640.0,
+                    "stopLoss": 90720.0,
+                    "takeProfit": 94980.0,
+                    "partialTakeProfit": 93400.0,
+                    "planBarrier": null,
+                    "chartFigure": {
+                        "lines": [],
+                        "zones": [],
+                        "path": []
+                    },
+                    "holding": null,
+                    "rewardRatio": "2.77:1",
+                    "riskPercent": "1.2%",
+                    "summary": "Higher lows above the rising trendline; buy a pullback into the 91.8k support.",
+                    "reasons": [
+                        "Price holds above the rising trendline from 88.2k.",
+                        "91.8k was resistance twice and is now support.",
+                        "The next resistance is 95.0k, the November high."
+                    ],
+                    "priceLines": [
+                        {
+                            "price": 91850.0,
+                            "title": "Entry",
+                            "color": "#f5f3ef",
+                            "lineStyle": "solid"
+                        },
+                        {
+                            "price": 90720.0,
+                            "title": "Stop",
+                            "color": "#f45f4f",
+                            "lineStyle": "dashed"
+                        },
+                        {
+                            "price": 93400.0,
+                            "title": "Target 1",
+                            "color": "#27c99b",
+                            "lineStyle": "dotted"
+                        },
+                        {
+                            "price": 94980.0,
+                            "title": "Target 2",
+                            "color": "#27c99b",
+                            "lineStyle": "dashed"
+                        }
+                    ],
+                    "analysisMeta": {
+                        "provider": "anthropic",
+                        "dataSource": "hyperliquid",
+                        "requestSymbol": "BTC"
+                    },
+                    "patternEngine": null,
+                    "ictStructures": null,
+                    "executionPlan": null,
+                    "analysisRequestId": null,
+                    "tradeHistoryId": null
+                }
+            }
+        }
+    ]
+}

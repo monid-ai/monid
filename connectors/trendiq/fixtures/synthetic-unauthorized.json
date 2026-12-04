@@ -1,0 +1,16 @@
+{
+    "name": "synthetic-unauthorized",
+    "description": "SYNTHETIC trendiq#v1/analyze 401: the partner secret is wrong or missing (Trend IQ's response body). Vendor non-2xx is DATA: zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 401,
+                "body": { "detail": "Invalid partner token" }
+            }
+        }
+    ]
+}
