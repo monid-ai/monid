@@ -1,0 +1,36 @@
+{
+    "name": "search-creators-empty",
+    "description": "Recorded live 2026-12-04: POST /v1/search/creators for a nonsense topic and bio word. An empty page, not charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "topics": [
+                        "zqxjv quorble flimtastic"
+                    ],
+                    "bio_keywords": "zqxjvquorble",
+                    "scope": "virlo_library"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "creators": [],
+                        "total": 0,
+                        "page": 1,
+                        "has_more": false,
+                        "applied": [
+                            "about: zqxjv quorble flimtastic",
+                            "bio mentions: zqxjvquorble"
+                        ],
+                        "not_applied": [],
+                        "thin": true
+                    }
+                }
+            }
+        }
+    ]
+}

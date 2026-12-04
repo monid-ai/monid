@@ -1,0 +1,211 @@
+{
+    "name": "content-trends",
+    "description": "Recorded live 2026-12-04: GET /v1/content-trends limit 2, one example each. 25 credits. Binds {{request.url}} plus the recorded query.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?limit=2&examples=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": 205,
+                            "name": "My moon my man couple montage",
+                            "recipe": "Share a montage of romantic or aesthetic clips of your partner or yourself as a couple to the song 'My Moon My Man', often with on-screen text repeating the lyrics.",
+                            "constant_part": "The song 'My Moon My Man' by Feist (often a specific remix or cover) and the theme of showing a romantic partner.",
+                            "swapped_part": "The specific person or couple being shown and the setting of the clips.",
+                            "lifecycle": "peaking",
+                            "lifecycle_since": "2026-12-02T13:07:00.024431+00:00",
+                            "spotted_on": "2026-11-12",
+                            "first_seen_on": "2026-10-15",
+                            "last_seen_on": "2026-12-04",
+                            "peak_on": "2026-11-17",
+                            "peak_creators": 299.7,
+                            "creators_3d_avg": 62.3,
+                            "creators_7d": 733,
+                            "creators_prev_7d": 620,
+                            "creators_total": 3484,
+                            "videos_total": 3667,
+                            "videos_verified": 300,
+                            "views_total": 805661511,
+                            "top_views": 23496103,
+                            "platforms": {
+                                "tiktok": 3667,
+                                "instagram": 0,
+                                "youtube": 0
+                            },
+                            "made_with_ai_tool": false,
+                            "tool_name": null,
+                            "is_sound_meme": true,
+                            "sound_title": "original sound - hazel gray",
+                            "language": "en",
+                            "region": "MIXED",
+                            "audience_tags": [
+                                "couples"
+                            ],
+                            "brand_safety": "safe",
+                            "effort": "low",
+                            "tone": "romantic",
+                            "people": "two",
+                            "client_fit": {
+                                "b2b_saas": {
+                                    "fit": "no",
+                                    "how": "This trend is too personal and romantic for a B2B software context, making it difficult to align with business value propositions."
+                                },
+                                "consumer_brand": {
+                                    "fit": "maybe",
+                                    "how": "A brand could use the 'My Moon My Man' sound to show a 'love story' between a loyal customer and their favorite product."
+                                },
+                                "local_business": {
+                                    "fit": "maybe",
+                                    "how": "A local business owner could use the sound to show a montage of their partner helping out at the shop or supporting their dream."
+                                },
+                                "clinic_healthcare": {
+                                    "fit": "no",
+                                    "how": "The romantic and personal nature of the trend is unprofessional for a healthcare setting and does not relate to clinical services."
+                                }
+                            },
+                            "series": [
+                                {
+                                    "date": "2026-11-05",
+                                    "creators": 1,
+                                    "partial": false
+                                },
+                                {
+                                    "date": "2026-11-06",
+                                    "creators": 3,
+                                    "partial": false
+                                }
+                            ],
+                            "examples": [
+                                {
+                                    "video_id": "c318c7ad-81df-44e1-953e-6e67ba8a453d",
+                                    "url": "https://www.tiktok.com/@mesac_mai/photo/7713311388545977620",
+                                    "platform": "tiktok",
+                                    "views": 5747582,
+                                    "likes": 1281640,
+                                    "comments": 1360,
+                                    "thumbnail_url": "https://media.virlo.ai/thumbnails/56b0ba146e2915c1a23de2b8b57b36eac52ad0e99d9d071383d10fb2a526b15b.heic",
+                                    "publish_date": "2026-11-28T19:47:46",
+                                    "author": {
+                                        "username": "mesac_mai",
+                                        "avatar_url": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/b76ce259a6cd7a6e2286abb9ce37f7e1~tplv-tiktokx-cropcenter-q:720:720:q70.heic?dr=8836&refresh_token=68741621&x-expires=1796158800&x-signature=1vv0wJXVZ%2BUZy4kXX6SMQw2A64o%3D&t=223449c4&ps=87d6e48a&shp=d05b14bd&shcp=c1333099&idc=useast5&sc=avatar&s=SEARCH",
+                                        "verified": false,
+                                        "followers": 1238
+                                    },
+                                    "is_paid": false,
+                                    "verified_fit": true
+                                }
+                            ]
+                        },
+                        {
+                            "id": 266,
+                            "name": "My moon my meow cat trend",
+                            "recipe": "Show a video or montage of your cat to a specific audio featuring a high-pitched meowing cover of 'My Moon My Man'.",
+                            "constant_part": "Audio: high-pitched meowing cover of 'My Moon My Man'",
+                            "swapped_part": "The cat being shown",
+                            "lifecycle": "new",
+                            "lifecycle_since": "2026-11-29T14:07:00.022415+00:00",
+                            "spotted_on": "2026-11-29",
+                            "first_seen_on": "2026-11-14",
+                            "last_seen_on": "2026-12-04",
+                            "peak_on": "2026-11-26",
+                            "peak_creators": 4.3,
+                            "creators_3d_avg": 38,
+                            "creators_7d": 474,
+                            "creators_prev_7d": 0,
+                            "creators_total": 495,
+                            "videos_total": 498,
+                            "videos_verified": 110,
+                            "views_total": 70419312,
+                            "top_views": 6099357,
+                            "platforms": {
+                                "tiktok": 498,
+                                "instagram": 0,
+                                "youtube": 0
+                            },
+                            "made_with_ai_tool": false,
+                            "tool_name": null,
+                            "is_sound_meme": true,
+                            "sound_title": "original sound - playthisanimation",
+                            "language": "en",
+                            "region": "MIXED",
+                            "audience_tags": [
+                                "general",
+                                "business_friendly"
+                            ],
+                            "brand_safety": "safe",
+                            "effort": "low",
+                            "tone": "wholesome",
+                            "people": "one",
+                            "client_fit": {
+                                "b2b_saas": {
+                                    "fit": "no",
+                                    "how": "This pet-centric trend is too informal and irrelevant for a software company's professional audience."
+                                },
+                                "consumer_brand": {
+                                    "fit": "yes",
+                                    "how": "Showcase a 'brand cat' or an office pet interacting with products to the 'My Moon My Meow' audio."
+                                },
+                                "local_business": {
+                                    "fit": "yes",
+                                    "how": "A cafe or shop with a resident cat can use the audio to highlight their pet's personality to attract customers."
+                                },
+                                "clinic_healthcare": {
+                                    "fit": "maybe",
+                                    "how": "A veterinary clinic can use this to show off a particularly cute patient or a clinic cat to appear more approachable."
+                                }
+                            },
+                            "series": [
+                                {
+                                    "date": "2026-11-14",
+                                    "creators": 1,
+                                    "partial": false
+                                },
+                                {
+                                    "date": "2026-11-15",
+                                    "creators": 0,
+                                    "partial": false
+                                }
+                            ],
+                            "examples": [
+                                {
+                                    "video_id": "07ce8734-23a1-48fd-949b-34933af60d4e",
+                                    "url": "https://www.tiktok.com/@koshka_missi/photo/7713178912699862290",
+                                    "platform": "tiktok",
+                                    "views": 2385588,
+                                    "likes": 456426,
+                                    "comments": 2107,
+                                    "thumbnail_url": "https://media.virlo.ai/thumbnails/307a343ddfd170d5a6238745e1af9b2b6d92fd2a77552b493f797b52f373fe81.heic",
+                                    "publish_date": "2026-11-28T11:13:39",
+                                    "author": {
+                                        "username": "koshka_missi",
+                                        "avatar_url": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/b015fb53d093ee2829736d35aef52fdc~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=f2689d64&x-expires=1796202000&x-signature=tOtv3TP7ey%2BkJP%2Bbvzb6xwE7l%2Fg%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                                        "verified": false,
+                                        "followers": 168
+                                    },
+                                    "is_paid": false,
+                                    "verified_fit": true
+                                }
+                            ]
+                        }
+                    ],
+                    "pagination": {
+                        "page": 1,
+                        "limit": 2,
+                        "total": 41,
+                        "total_pages": 21,
+                        "has_next_page": true,
+                        "has_prev_page": false
+                    },
+                    "meta": {
+                        "updated_at": "2026-12-04T10:09:24.785548+00:00"
+                    }
+                }
+            }
+        }
+    ]
+}

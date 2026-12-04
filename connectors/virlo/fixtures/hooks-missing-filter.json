@@ -1,0 +1,21 @@
+{
+    "name": "hooks-missing-filter",
+    "description": "Recorded live 2026-12-04: GET /v1/hooks/search with no q, hook_type or visual_hook_type is a vendor 400 (validation_error). Not charged. Binds {{request.url}} plus the recorded query.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?limit=3"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "message": "Provide at least one of: q, hook_type, visual_hook_type",
+                    "error": "Bad Request",
+                    "statusCode": 400,
+                    "code": "validation_error"
+                }
+            }
+        }
+    ]
+}

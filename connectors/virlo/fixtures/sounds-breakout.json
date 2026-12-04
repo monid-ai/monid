@@ -1,0 +1,67 @@
+{
+    "name": "sounds-breakout",
+    "description": "Recorded live 2026-12-04: GET /v1/sounds/breakout on TikTok, 3 sounds. 25 credits.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?platform=tiktok&limit=3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "9739c08c-a739-4e5f-8eb3-8ab661ee28ff",
+                            "external_id": "7712561761840384798",
+                            "title": "original sound - editscc446",
+                            "platform": "tiktok",
+                            "duration": 10,
+                            "cover_url": "https://media.virlo.ai/sound-covers/cff324a285ee6ed93d329c3aec462f9f7b341cda5a1c76693e5d3b0e4f4c38c9.heic",
+                            "owner_handle": "editscc446",
+                            "owner_nickname": "editsCc",
+                            "is_original": true,
+                            "is_commerce_music": true,
+                            "usage_count": 1288,
+                            "videos_7d": 271,
+                            "videos_30d": 282,
+                            "videos_90d": 282,
+                            "burst_ratio": 0.961,
+                            "breakout_score": 260.4291,
+                            "prior_weekly": 2.75,
+                            "acceleration": 72.533
+                        },
+                        {
+                            "id": "63b0d506-c37e-465c-99e2-fad65af5d7f9",
+                            "external_id": "7709463665174481695",
+                            "title": "original sound",
+                            "platform": "tiktok",
+                            "duration": 65,
+                            "cover_url": "https://media.virlo.ai/sound-covers/f387990ba0bd088d64f909480e07434c745cbe8dfbca6da990ef530a4a74d55d.jpg",
+                            "owner_handle": "quizdetective1",
+                            "owner_nickname": "Daily life hacks😴",
+                            "is_original": true,
+                            "is_commerce_music": false,
+                            "usage_count": 7660,
+                            "videos_7d": 211,
+                            "videos_30d": 223,
+                            "videos_90d": 223,
+                            "burst_ratio": 0.9462,
+                            "breakout_score": 199.6457,
+                            "prior_weekly": 3,
+                            "acceleration": 53
+                        }
+                    ],
+                    "pagination": {
+                        "page": 1,
+                        "limit": 3,
+                        "total": null,
+                        "total_pages": null,
+                        "has_next_page": true,
+                        "has_prev_page": false
+                    }
+                }
+            }
+        }
+    ]
+}

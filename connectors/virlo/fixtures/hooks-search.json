@@ -1,0 +1,85 @@
+{
+    "name": "hooks-search",
+    "description": "Recorded live 2026-12-04: GET /v1/hooks/search q \"nobody tells you\", limit 3. 25 credits. Binds {{request.url}} plus the recorded query.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=nobody+tells+you&limit=3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "hook_text": "NOBODY TELLS YOU",
+                            "hook_type": "bold_claim",
+                            "visual_hook_type": "text_hook",
+                            "content_type": "video",
+                            "platform": "youtube",
+                            "category": "beauty",
+                            "language": "en",
+                            "brand_safety_tier": "safe",
+                            "outlier_ratio": 2.89,
+                            "weighted_score": 11.05,
+                            "usage_count": 1,
+                            "video": {
+                                "video_id": "7f9d6b52-e06a-424a-a246-c80e144e5adc",
+                                "url": "https://www.youtube.com/shorts/L7rx9ZTSiXQ",
+                                "thumbnail_url": "https://auth.virlo.ai/storage/v1/object/public/thumbnails/6aeea127f8c0d59d9bbf1c085678e7318568fb83de4bddb6ca21e6d0a898ff39.jpg",
+                                "views": 96462,
+                                "likes": 354,
+                                "comments": 31,
+                                "shares": null,
+                                "duration": 25,
+                                "publish_date": "2025-08-13T13:45:02+00:00",
+                                "author_handle": "@Freraa",
+                                "author_followers": 33400,
+                                "is_paid": false
+                            },
+                            "match_type": "exact",
+                            "match_score": 1
+                        },
+                        {
+                            "hook_text": "It's Canadian Tire's early Black Friday and here are the things that nobody tells you to buy but you'll be glad you have them",
+                            "hook_type": "story_tease",
+                            "visual_hook_type": "text_hook",
+                            "content_type": "video",
+                            "platform": "tiktok",
+                            "category": "home_garden",
+                            "language": "en",
+                            "brand_safety_tier": "safe",
+                            "outlier_ratio": 3467.49,
+                            "weighted_score": 52.38,
+                            "usage_count": 1,
+                            "video": {
+                                "video_id": "018fb611-df55-427a-b960-2b59b884eccb",
+                                "url": "https://www.tiktok.com/@angelenees.ugc/video/7704367696116256052",
+                                "thumbnail_url": "https://auth.virlo.ai/storage/v1/object/public/thumbnails/1302bc2e0754ccc1e069e1339d8f535c0586841ffcbd81ef17c69a72d208921c.jpg",
+                                "views": 2142910,
+                                "likes": 551,
+                                "comments": 4,
+                                "shares": 29,
+                                "duration": 33,
+                                "publish_date": "2026-11-04T17:21:37+00:00",
+                                "author_handle": "angelenees.ugc",
+                                "author_followers": 618,
+                                "is_paid": true
+                            },
+                            "match_type": "contains",
+                            "match_score": 0.173469
+                        }
+                    ],
+                    "pagination": {
+                        "page": 1,
+                        "limit": 3,
+                        "total": null,
+                        "total_pages": null,
+                        "has_next_page": true,
+                        "has_prev_page": false
+                    }
+                }
+            }
+        }
+    ]
+}
