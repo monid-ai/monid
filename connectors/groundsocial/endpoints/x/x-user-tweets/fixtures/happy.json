@@ -1,0 +1,310 @@
+{
+    "name": "happy",
+    "description": "raw recording (groundsocial#x/users/{username}/tweets, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.groundsocial.dev/v1/x/users/firecrawl/tweets"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "id": "2128651331728797935",
+                            "text": "RT @firecrawl: Introducing the fastest file parsing for agents\n\nAgents can now read any file in under 5ms.\n\n→ 100x faster Rust-based parser…",
+                            "created_at": "2026-12-04T00:43:20.000Z",
+                            "author_id": "1796642877172551682",
+                            "conversation_id": "2128651331728797935",
+                            "lang": "en",
+                            "source": "Twitter Web App",
+                            "edit_history_tweet_ids": [
+                                "2128651331728797935"
+                            ],
+                            "public_metrics": {
+                                "like_count": 0,
+                                "retweet_count": 50,
+                                "reply_count": 0,
+                                "quote_count": 0,
+                                "bookmark_count": 0
+                            },
+                            "entities": {
+                                "mentions": [
+                                    {
+                                        "start": 3,
+                                        "end": 13,
+                                        "username": "firecrawl",
+                                        "id": "1796642877172551682"
+                                    }
+                                ]
+                            },
+                            "referenced_tweets": [
+                                {
+                                    "type": "retweeted",
+                                    "id": "2128537034008461805"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "2128537034008461805",
+                            "text": "Introducing the fastest file parsing for agents\n\nAgents can now read any file in under 5ms.\n\n→ 100x faster Rust-based parser (vs open source alts)\n→ 42x cheaper on the avg PDF\n→ PDFs, Word, Excel &amp; decks\n\nLive in any harness with the Firecrawl plugin\n\nhttps://t.co/P1ILsu6XqQ https://t.co/ZB0OKOAA1h",
+                            "created_at": "2026-12-03T17:09:09.000Z",
+                            "author_id": "1796642877172551682",
+                            "conversation_id": "2128537034008461805",
+                            "lang": "en",
+                            "possibly_sensitive": false,
+                            "edit_history_tweet_ids": [
+                                "2128537034008461805"
+                            ],
+                            "public_metrics": {
+                                "like_count": 1191,
+                                "retweet_count": 50,
+                                "reply_count": 50,
+                                "quote_count": 35,
+                                "bookmark_count": 1515,
+                                "impression_count": 112547
+                            },
+                            "entities": {
+                                "urls": [
+                                    {
+                                        "start": 256,
+                                        "end": 279,
+                                        "url": "https://t.co/P1ILsu6XqQ",
+                                        "expanded_url": "https://alexandria.firecrawl.dev/go/parse",
+                                        "display_url": "alexandria.firecrawl.dev/go/parse"
+                                    },
+                                    {
+                                        "start": 280,
+                                        "end": 303,
+                                        "url": "https://t.co/ZB0OKOAA1h",
+                                        "expanded_url": "https://x.com/firecrawl/status/2128537034008461805/video/1",
+                                        "display_url": "pic.x.com/ZB0OKOAA1h",
+                                        "media_key": "7_2128537012789460992"
+                                    }
+                                ]
+                            },
+                            "attachments": {
+                                "media_keys": [
+                                    "7_2128537012789460992"
+                                ]
+                            }
+                        }
+                    ],
+                    "includes": {
+                        "users": [
+                            {
+                                "id": "1796642877172551682",
+                                "name": "Firecrawl",
+                                "username": "firecrawl",
+                                "created_at": "2024-05-31T20:40:29.000Z",
+                                "description": "Supercharge your AI agents with data from the web and beyond. Building the library for superintelligence. 🔥",
+                                "location": "San Francisco",
+                                "url": "https://t.co/31mgUJJ3VO",
+                                "profile_image_url": "https://pbs.twimg.com/profile_images/2034360486867951616/pa7H6cYB_normal.png",
+                                "profile_banner_url": "https://pbs.twimg.com/profile_banners/1796642877172551682/1790713329",
+                                "protected": false,
+                                "verified": true,
+                                "verified_type": "business",
+                                "public_metrics": {
+                                    "followers_count": 107891,
+                                    "following_count": 26,
+                                    "tweet_count": 2369,
+                                    "like_count": 3910,
+                                    "media_count": 437
+                                },
+                                "entities": {
+                                    "url": {
+                                        "urls": [
+                                            {
+                                                "start": 0,
+                                                "end": 23,
+                                                "url": "https://t.co/31mgUJJ3VO",
+                                                "expanded_url": "http://firecrawl.dev",
+                                                "display_url": "firecrawl.dev"
+                                            }
+                                        ]
+                                    }
+                                }
+                            },
+                            {
+                                "id": "1886047014883856384",
+                                "name": "White Circle",
+                                "username": "whitecircle",
+                                "created_at": "2025-02-02T13:40:36.000Z",
+                                "description": "Runtime AI safety and alignment infrastructure",
+                                "url": "https://t.co/mfRYGJHFSJ",
+                                "profile_image_url": "https://pbs.twimg.com/profile_images/2073239756415385601/qVEk4KtH_normal.jpg",
+                                "profile_banner_url": "https://pbs.twimg.com/profile_banners/1886047014883856384/1778249661",
+                                "protected": false,
+                                "verified": true,
+                                "verified_type": "business",
+                                "public_metrics": {
+                                    "followers_count": 5599,
+                                    "following_count": 24,
+                                    "tweet_count": 274,
+                                    "like_count": 1049,
+                                    "media_count": 34
+                                },
+                                "pinned_tweet_id": "2127807359707762888",
+                                "entities": {
+                                    "url": {
+                                        "urls": [
+                                            {
+                                                "start": 0,
+                                                "end": 23,
+                                                "url": "https://t.co/mfRYGJHFSJ",
+                                                "expanded_url": "https://whitecircle.com",
+                                                "display_url": "whitecircle.com"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "tweets": [
+                            {
+                                "id": "2127132282251010446",
+                                "text": "Excited to announce that @firecrawl is joining the largest post-training competition ever!\n\nApply by Nov 30: https://t.co/OkRUqwigVG\n\nUse Firecrawl in RL pipelines to ground your models or generate synthetic datasets from real-world web data. Then train with Halo, our open-source post-training framework!\n\nDetails:\n- 20 tracks from 14 leading AI companies\n- $1.5M in compute and API credits\n- $200k in cash prizes\n- Join solo or in a team of up to four\n- Online, worldwide, Dec 1–10",
+                                "created_at": "2026-11-29T20:07:10.000Z",
+                                "author_id": "1886047014883856384",
+                                "conversation_id": "2127132282251010446",
+                                "lang": "en",
+                                "possibly_sensitive": false,
+                                "edit_history_tweet_ids": [
+                                    "2127132282251010446"
+                                ],
+                                "public_metrics": {
+                                    "like_count": 120,
+                                    "retweet_count": 9,
+                                    "reply_count": 13,
+                                    "quote_count": 5,
+                                    "bookmark_count": 38,
+                                    "impression_count": 31247
+                                },
+                                "entities": {
+                                    "urls": [
+                                        {
+                                            "start": 109,
+                                            "end": 132,
+                                            "url": "https://t.co/OkRUqwigVG",
+                                            "expanded_url": "https://whitecircle.com/halo/competition",
+                                            "display_url": "whitecircle.com/halo/competiti…"
+                                        }
+                                    ],
+                                    "mentions": [
+                                        {
+                                            "start": 25,
+                                            "end": 35,
+                                            "username": "firecrawl",
+                                            "id": "1796642877172551682"
+                                        }
+                                    ]
+                                },
+                                "attachments": {
+                                    "media_keys": [
+                                        "13_2127132162906271744"
+                                    ]
+                                }
+                            },
+                            {
+                                "id": "2123096169630912637",
+                                "text": "Introducing Firecrawl Local.\n\nWe rebuilt the Firecrawl repo so agents can scrape locally.\n\n- 37x faster rust based scrape primitive (vs self-hosted)\n- 230x less memory (11 MB idle)\n- 100% open source\n\nCompatible out of the box with all of our MCP &amp; SDKs.\n\nhttps://t.co/02y6pGZEMz https://t.co/h42RnNKE6c",
+                                "created_at": "2026-11-18T16:49:06.000Z",
+                                "author_id": "1796642877172551682",
+                                "conversation_id": "2123096169630912637",
+                                "lang": "en",
+                                "possibly_sensitive": false,
+                                "edit_history_tweet_ids": [
+                                    "2123096169630912637"
+                                ],
+                                "public_metrics": {
+                                    "like_count": 5620,
+                                    "retweet_count": 390,
+                                    "reply_count": 250,
+                                    "quote_count": 134,
+                                    "bookmark_count": 8405,
+                                    "impression_count": 877880
+                                },
+                                "entities": {
+                                    "urls": [
+                                        {
+                                            "start": 260,
+                                            "end": 283,
+                                            "url": "https://t.co/02y6pGZEMz",
+                                            "expanded_url": "https://github.com/firecrawl/firecrawl",
+                                            "display_url": "github.com/firecrawl/fire…"
+                                        },
+                                        {
+                                            "start": 284,
+                                            "end": 307,
+                                            "url": "https://t.co/h42RnNKE6c",
+                                            "expanded_url": "https://x.com/firecrawl/status/2123096169630912637/video/1",
+                                            "display_url": "pic.x.com/h42RnNKE6c",
+                                            "media_key": "7_2123096147224936449"
+                                        }
+                                    ]
+                                },
+                                "attachments": {
+                                    "media_keys": [
+                                        "7_2123096147224936449"
+                                    ]
+                                }
+                            }
+                        ],
+                        "media": [
+                            {
+                                "media_key": "7_2128537012789460992",
+                                "type": "video",
+                                "preview_image_url": "https://pbs.twimg.com/ext_tw_video_thumb/2128537012789460992/pu/img/c-RCcdEOB36E-e_f.jpg",
+                                "width": 1920,
+                                "height": 1080,
+                                "duration_ms": 20383,
+                                "variants": [
+                                    {
+                                        "content_type": "application/x-mpegURL",
+                                        "url": "https://video.twimg.com/ext_tw_video/2128537012789460992/pu/pl/CI4TBl6rdEjyJ16s.m3u8?tag=12"
+                                    },
+                                    {
+                                        "bit_rate": 256000,
+                                        "content_type": "video/mp4",
+                                        "url": "https://video.twimg.com/ext_tw_video/2128537012789460992/pu/vid/avc1/480x270/NyCPPUIdBmCPBDFN.mp4?tag=12"
+                                    }
+                                ]
+                            },
+                            {
+                                "media_key": "7_2128169574289883136",
+                                "type": "video",
+                                "preview_image_url": "https://pbs.twimg.com/ext_tw_video_thumb/2128169574289883136/pu/img/lIAHNepvoWuRveTU.jpg",
+                                "width": 1920,
+                                "height": 1080,
+                                "duration_ms": 24716,
+                                "variants": [
+                                    {
+                                        "content_type": "application/x-mpegURL",
+                                        "url": "https://video.twimg.com/ext_tw_video/2128169574289883136/pu/pl/yHskh5vmdtrkvknC.m3u8?tag=12"
+                                    },
+                                    {
+                                        "bit_rate": 256000,
+                                        "content_type": "video/mp4",
+                                        "url": "https://video.twimg.com/ext_tw_video/2128169574289883136/pu/vid/avc1/480x270/ITKMWI07HNx1ocR2.mp4?tag=12"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "meta": {
+                        "result_count": 19,
+                        "newest_id": "2128651331728797935",
+                        "oldest_id": "2123217777230221772",
+                        "next_token": "sdpk825gxg0rsrqv",
+                        "view": "timeline"
+                    }
+                }
+            }
+        }
+    ]
+}
