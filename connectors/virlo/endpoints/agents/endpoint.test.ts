@@ -1,8 +1,10 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json, RunInput } from "@shared/core";
+import { RunKind, StopKind } from "@shared/core";
 import {
     estimateEndpoint,
+    loadEndpoint,
     loadFixture,
     runEndpoint,
     testSealedUnit,
@@ -122,4 +124,31 @@ Deno.test(`${ID} inputs: one-time only, nothing recurring or account-wide reache
     await rejects({ body: { keywords: ["x"] } });
     await rejects({ body: { intent: "x" } });
     await rejects({ body, queryParams: { page: 2 } });
+});
+
+const startThenStop = async (fixture: string) => {
+    const loaded = await loadEndpoint({
+        unit: await testSealedUnit(ID),
+        input: RECORDED,
+        mode: "replay",
+        fixture: await loadFixture(`${FIXTURES}${fixture}.json`),
+    });
+    const run = { runId: `test-${fixture}` };
+    const started = await loaded.start(RECORDED, run);
+    assert(started.kind === RunKind.RUNNING, "start parks on the agent id");
+    return await loaded.stop(RECORDED, started.state, run);
+};
+
+Deno.test(`${ID} stop after creation: returns what the agent holds, marked partial, and bills the run`, async () => {
+    const stopped = await startThenStop("agent-stop-settled");
+    assert(stopped.kind === RunKind.COMPLETED, "stop settles");
+    assertEquals(stopped.usage, RUN_ONLY);
+    const output = stopped.output as Record<string, Json>;
+    assertEquals(output.partial, true);
+    assertEquals((dataOf(stopped.output).videos as Json[]).length, 1);
+});
+
+Deno.test(`${ID} stop that cannot read the agent: UNRESOLVED, for the host to reconcile`, async () => {
+    const stopped = await startThenStop("agent-stop-unresolved");
+    assertEquals(stopped.kind, StopKind.UNRESOLVED);
 });
