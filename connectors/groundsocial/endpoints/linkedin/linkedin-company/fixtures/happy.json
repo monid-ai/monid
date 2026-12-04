@@ -1,0 +1,174 @@
+{
+    "name": "happy",
+    "description": "raw recording (groundsocial#linkedin/companies/{company}, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.groundsocial.dev/v1/linkedin/companies/firecrawl"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "5"
+                },
+                "body": {
+                    "universal_name": "firecrawl",
+                    "page_type": "company",
+                    "url": "https://www.linkedin.com/company/firecrawl",
+                    "organization_id": "104100957",
+                    "name": "Firecrawl",
+                    "industry": "Technology, Information and Internet",
+                    "location": "San Francisco, California",
+                    "description": "Supercharge your AI agents with data from the web and beyond. Building the library for superintelligence. 🔥 Search and scrape the web, then access more sources through Alexandria’s library of data providers and specialized indexes. With more data to draw from, your AI agents can dig deeper and find answers that would otherwise stay out of reach. Use Firecrawl through your AI tools or build with our web data API.",
+                    "website": "https://www.firecrawl.dev/",
+                    "company_size": "11-50 employees",
+                    "employee_count": 67,
+                    "employees_on_linkedin": 67,
+                    "headquarters": "San Francisco, California",
+                    "organization_type": "Privately Held",
+                    "founded": null,
+                    "specialties": [],
+                    "followers_count": 90705,
+                    "logo_url": "https://media.licdn.com/dms/image/v2/D4E0BAQH2flh67hFp7w/company-logo_200_200/B4EZ0Cjky8IUAM-/0/1773864373901/firecrawl_logo?e=2147483647&v=beta&t=SqsBSvvqSlBvbSQx2XzrDm8JybxKH0_hKh6lI2cCBcA",
+                    "cover_url": "https://media.licdn.com/dms/image/v2/D4D3DAQGAiuz6ME5nZA/image-scale_325_1920/B4DaDu0tiDJ0AI-/0/1790713191016/firecrawl_cover?e=2147483647&v=beta&t=0ux25hyObhkYvCfSX_mYivk81IQpN4AR-C4sObZpfPI",
+                    "locations": [
+                        {
+                            "is_primary": false,
+                            "address": "800 Haight St, San Francisco, California 94117, US"
+                        }
+                    ],
+                    "job_search_company_ids": [],
+                    "employees": [
+                        {
+                            "name": "Ansel Halliburton",
+                            "url": "https://www.linkedin.com/in/anseljh",
+                            "id": "anseljh",
+                            "subtitle": null,
+                            "details": []
+                        },
+                        {
+                            "name": "Ankit Bahuguna",
+                            "url": "https://de.linkedin.com/in/ankitbahuguna",
+                            "id": "ankitbahuguna",
+                            "subtitle": null,
+                            "details": []
+                        }
+                    ],
+                    "similar_pages": [
+                        {
+                            "name": "Mendable",
+                            "url": "https://www.linkedin.com/company/sideguide-dev",
+                            "id": "sideguide-dev",
+                            "subtitle": "Software Development",
+                            "details": [
+                                "San Francisco, CA"
+                            ]
+                        },
+                        {
+                            "name": "TinyFish",
+                            "url": "https://www.linkedin.com/company/tinyfish-ai",
+                            "id": "tinyfish-ai",
+                            "subtitle": "Software Development",
+                            "details": [
+                                "Palo Alto, CA"
+                            ]
+                        }
+                    ],
+                    "affiliated_pages": [],
+                    "posts": [
+                        {
+                            "activity_id": "7534302754987692032",
+                            "urn": "urn:li:activity:7534302754987692032",
+                            "shared_urn": "urn:li:ugcPost:7534302754161430528",
+                            "url": "https://www.linkedin.com/posts/firecrawl_introducing-the-fastest-file-parsing-for-activity-7534302754987692032-hUqn",
+                            "published_at": "2026-12-03T17:09:17.365Z",
+                            "relative_time": "13h",
+                            "author": {
+                                "name": "Firecrawl",
+                                "url": "https://www.linkedin.com/company/firecrawl",
+                                "followers": "90,705 followers"
+                            },
+                            "text": "Introducing the fastest file parsing for agents Agents can now read any file in under 5ms. → 100x faster Rust-based parser (vs open source alts) → 42x cheaper on the avg PDF → PDFs, Word, Excel & decks Live in any harness with the Firecrawl plugin https://lnkd.in/dhwsefgx",
+                            "reactions_count": 44,
+                            "comments_count": null,
+                            "images": [],
+                            "video": {
+                                "poster_url": "https://media.licdn.com/dms/image/v2/D4D10AQE9nmNCtn5MfQ/videocover-high/B4DaI84a.OGYAo-/0/1796317755718?e=2147483647&v=beta&t=8rzUUzoZXMdl4AcPw0o2jUk2jPDz0vSJXUzGOh9YlRg",
+                                "duration": null,
+                                "sources": [
+                                    {
+                                        "url": "https://dms.licdn.com/playlist/vid/v2/D4D10AQE9nmNCtn5MfQ/mp4-640p-30fp-crf28/B4DaI84a.OGYBg-/0/1796317756825?e=2147483647&v=beta&t=twsU2R3vJPFmb9S0cyOqaY3Yhgdc920CGwhl3vm2L80",
+                                        "type": "video/mp4",
+                                        "bitrate": 212892
+                                    },
+                                    {
+                                        "url": "https://dms.licdn.com/playlist/vid/v2/D4D10AQE9nmNCtn5MfQ/mp4-360p-30fp-crf28/B4DaI84a.OGYBc-/0/1796317755717?e=2147483647&v=beta&t=HwHjIJ2JOmOgP79xKKopDGeWeq_WcPQ2qDMmHSPI7-o",
+                                        "type": "video/mp4",
+                                        "bitrate": 100377
+                                    }
+                                ]
+                            },
+                            "document": null,
+                            "article": null
+                        },
+                        {
+                            "activity_id": "7533935313195446272",
+                            "urn": "urn:li:activity:7533935313195446272",
+                            "shared_urn": "urn:li:ugcPost:7533935312062943233",
+                            "url": "https://www.linkedin.com/posts/firecrawl_introducing-crawl-in-firecrawl-local-agents-activity-7533935313195446272-JAVL",
+                            "published_at": "2026-12-02T16:49:12.415Z",
+                            "relative_time": "1d",
+                            "author": {
+                                "name": "Firecrawl",
+                                "url": "https://www.linkedin.com/company/firecrawl",
+                                "followers": "90,705 followers"
+                            },
+                            "text": "Introducing crawl in Firecrawl Local. Agents can now crawl entire websites in milliseconds. - 20x faster Rust crawl (vs self-hosted) - 100 pages in 550ms - 9x less memory at peak - 100% open source Compatible out of the box with all of our MCP & SDKs. https://lnkd.in/eS2yRr4t",
+                            "reactions_count": 116,
+                            "comments_count": 2,
+                            "images": [],
+                            "video": {
+                                "poster_url": "https://media.licdn.com/dms/image/v2/D4E10AQEbTluB3T4kqQ/videocover-high/B4EaI3qOAmJAAs-/0/1796230146614?e=2147483647&v=beta&t=2Jw-6885-BpccK_URZXjTebTo_CQn5Tj9FvwLpHE5vY",
+                                "duration": null,
+                                "sources": [
+                                    {
+                                        "url": "https://dms.licdn.com/playlist/vid/v2/D4E10AQEbTluB3T4kqQ/mp4-360p-30fp-crf28/B4EaI3qOAmJABg-/0/1796230146614?e=2147483647&v=beta&t=TUFWwpyI2hgdDT6m-6lsA7Bbnd5SxDPDw0cXNZUmq24",
+                                        "type": "video/mp4",
+                                        "bitrate": 98069
+                                    },
+                                    {
+                                        "url": "https://dms.licdn.com/playlist/vid/v2/D4E10AQEbTluB3T4kqQ/mp4-640p-30fp-crf28/B4EaI3qOAmJABk-/0/1796230148739?e=2147483647&v=beta&t=jRGzPpESMLNKM7bv6WIllN4y58BLfqAc5HO_vXZnRIc",
+                                        "type": "video/mp4",
+                                        "bitrate": 211028
+                                    }
+                                ]
+                            },
+                            "document": null,
+                            "article": null
+                        }
+                    ],
+                    "posts_next": "eyJrIjoiY29tcGFueSIsImMiOiJmaXJlY3Jhd2wiLCJvIjoiMTA0MTAwOTU3IiwidCI6IjAtMTc5NjM2NzA1NDgyMy0xZTYwYjczODUyNWZlOTNhNTNlNGFiYTcxMGRiZjY1NyIsInMiOjEwfQ",
+                    "organization": {
+                        "@type": "Organization",
+                        "@context": "http://schema.org",
+                        "name": "Firecrawl",
+                        "url": "https://www.linkedin.com/company/firecrawl",
+                        "description": "Supercharge your AI agents with data from the web and beyond. Building the library for superintelligence. 🔥\n\nSearch and scrape the web, then access more sources through Alexandria’s library of data providers and specialized indexes. With more data to draw from, your AI agents can dig deeper and find answers that would otherwise stay out of reach. Use Firecrawl through your AI tools or build with our web data API.",
+                        "numberOfEmployees": {
+                            "value": 67,
+                            "@type": "QuantitativeValue"
+                        },
+                        "logo": {
+                            "contentUrl": "https://media.licdn.com/dms/image/v2/D4E0BAQH2flh67hFp7w/company-logo_200_200/B4EZ0Cjky8IUAM-/0/1773864373901/firecrawl_logo?e=2147483647&v=beta&t=SqsBSvvqSlBvbSQx2XzrDm8JybxKH0_hKh6lI2cCBcA",
+                            "description": "Firecrawl",
+                            "@type": "ImageObject"
+                        },
+                        "slogan": "Supercharge your AI agents with data from the web and beyond. Building the library for superintelligence. 🔥",
+                        "sameAs": "https://www.firecrawl.dev/"
+                    }
+                }
+            }
+        }
+    ]
+}

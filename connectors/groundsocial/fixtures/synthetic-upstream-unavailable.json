@@ -1,0 +1,28 @@
+{
+    "name": "synthetic-upstream-unavailable",
+    "description": "X slowed Groundsocial down: retryable 503 upstream_unavailable with Retry-After, nothing charged (synthetic).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.groundsocial.dev/v1/x/search/tweets?q=from%3Afirecrawl+mcp&product=latest"
+            },
+            "res": {
+                "status": 503,
+                "headers": {
+                    "retry-after": "30"
+                },
+                "body": {
+                    "error": {
+                        "code": "upstream_unavailable",
+                        "message": "X is not answering right now.",
+                        "hint": "Retry after the Retry-After delay; nothing was charged.",
+                        "docs_url": "https://groundsocial.dev/docs/errors#upstream_unavailable",
+                        "retryable": true,
+                        "request_id": "req_01SYNTHETIC0000000000000503"
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,59 @@
+{
+    "name": "happy",
+    "description": "raw recording (groundsocial#instagram/users/{username}, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.groundsocial.dev/v1/instagram/users/natgeo?trim=true"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "user": {
+                        "pk": "787132",
+                        "id": "17841400573960012",
+                        "username": "natgeo",
+                        "full_name": "National Geographic",
+                        "biography": "Step into wonder and find your inner explorer with National Geographic 🌎",
+                        "bio_links": [
+                            {
+                                "url": "http://visitstore.bio/natgeo",
+                                "title": "",
+                                "link_type": "external"
+                            },
+                            {
+                                "url": "https://ngmdomsubs.nationalgeographic.com/servlet/OrdersGateway?cds_mag_code=NGM&cds_page_id=287863&cds_response_key=I6KX10000&cmpid=org%3Dngp%3A%3Amc%3Dsocial%3A%3Asrc%3Dinstagram%3A%3Acmp%3Deditorial%3A%3Aadd%3Dig_brand_LIB",
+                                "title": "Subscribe Here!",
+                                "link_type": "external"
+                            }
+                        ],
+                        "external_url": "http://visitstore.bio/natgeo",
+                        "profile_pic_url": "https://scontent-ord5-1.cdninstagram.com/v/t51.82787-19/683576066_18653628823019133_9051036240972105113_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=1&ig_cache_key=GAKLvih9nsRnYEVCAJlFVLiBvZt9bmNDAQAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy40MDAuQzMifQ%3D%3D&_nc_ohc=E4NBKuux6XoQ7kNvwHYYWHa&_nc_oc=AdolDTbrRpYQ21Vud-gnWBOmPnsKjpeFJqGZ-BkAoE7sG_Tx6jOwDBP0xn-OcIm0hts&_nc_zt=24&_nc_ht=scontent-ord5-1.cdninstagram.com&_nc_gid=9RsTdkM5B50ABK7zsHnaFA&_nc_ss=7eb8c&_",
+                        "is_verified": true,
+                        "is_private": false,
+                        "is_memorialized": false,
+                        "follower_count": 267134157,
+                        "following_count": 196,
+                        "media_count": null,
+                        "has_clips": true,
+                        "latest_reel_media": 1796328456,
+                        "pronouns": [],
+                        "threads_username": "natgeo",
+                        "highlights": [
+                            {
+                                "id": "18023864549864045",
+                                "title": "BOTW 2027",
+                                "cover_url": "https://scontent-ord5-1.cdninstagram.com/v/t58.9792-6/859997535_2631174661043575_6410428937125336621_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=acbce5&_nc_ohc=W2ozw6f2BQoQ7kNvwG3P6JL&_nc_oc=Adq8cLSXTpeoPX_ChG0g3Kx_ArBy3HuPqpIF8SRtDkVPDRnAnaO1MhZLpdcbvbTrrDY&_nc_zt=14&_nc_ht=scontent-ord5-1.cdninstagram.com&_nc_gid=9RsTdkM5B50ABK7zsHnaFA&_nc_ss=7eb8c&oh=00_AQWeyNBw07WFXdXvroidQyzhzgtU13NEOSdQuN23ySbqZg&oe=6B144519"
+                            }
+                        ]
+                    },
+                    "recent_media": null
+                }
+            }
+        }
+    ]
+}

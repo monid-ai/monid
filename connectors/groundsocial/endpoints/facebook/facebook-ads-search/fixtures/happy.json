@@ -1,0 +1,211 @@
+{
+    "name": "happy",
+    "description": "raw recording (groundsocial#facebook/ads/search, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.groundsocial.dev/v1/facebook/ads/search?q=crm&country=US"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "2"
+                },
+                "body": {
+                    "ads": [
+                        {
+                            "ad_archive_id": "1666749958340789",
+                            "page_id": "6039999393",
+                            "page_name": "HubSpot",
+                            "is_active": true,
+                            "start_date": 1791442800,
+                            "end_date": 1796284800,
+                            "publisher_platform": [
+                                "FACEBOOK",
+                                "INSTAGRAM"
+                            ],
+                            "collation_count": null,
+                            "collation_id": null,
+                            "categories": [
+                                "UNKNOWN"
+                            ],
+                            "currency": "",
+                            "spend": null,
+                            "impressions_with_index": {
+                                "impressions_text": null,
+                                "impressions_index": -1
+                            },
+                            "reach_estimate": null,
+                            "targeted_or_reached_countries": [],
+                            "contains_digital_created_media": false,
+                            "snapshot": {
+                                "page_id": "6039999393",
+                                "page_name": "HubSpot",
+                                "page_profile_uri": "https://www.facebook.com/hubspot/",
+                                "page_profile_picture_url": "https://scontent-lga3-2.xx.fbcdn.net/v/t39.35426-6/839531771_1087714437460440_2815114960194377765_n.jpg?stp=dst-jpg_s60x60_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=OcdLLwE9N5gQ7kNvwGlOeW7&_nc_oc=AdohuO1Io5nMu-NbnGdEmMe6ipqk0GjC4qYkBvo7wRvQlZaGmIVCLBNaXvtbhxciivc&_nc_zt=14&_nc_ht=scontent-lga3-2.xx&_nc_gid=MR5DBxDotk8N2qdS8QHF0w&_nc_ss=7e389&oh=00_AQXD9I_VSlbAgIvZQD69JFAmGpO15l_ga8_sJitD7Yvdlg&oe=6B183255",
+                                "page_like_count": 2129506,
+                                "page_categories": [
+                                    "Product/service"
+                                ],
+                                "page_is_deleted": false,
+                                "body": {
+                                    "text": "HubSpot Smart CRM keeps notes and next steps current, so your team spends less time on admin and more time closing deals."
+                                },
+                                "title": "A CRM That Updates Itself",
+                                "caption": "www.hubspot.com",
+                                "link_url": "https://www.hubspot.com/products/crm/ai-crm-lp?utm_source=facebook&utm_medium=paid_brandstrategy&utm_campaign=BrandStrategy_VideoViews_EN_NAM_NAM_GBC_AnnoyinglyGood-Q4-2026_FB_Downmarket-Founder_AI-CRM-30",
+                                "link_description": null,
+                                "cta_text": "Learn more",
+                                "cta_type": "LEARN_MORE",
+                                "display_format": "VIDEO",
+                                "byline": "",
+                                "disclaimer_label": null,
+                                "images": [],
+                                "videos": [
+                                    {
+                                        "video_hd_url": "https://video-lga3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQMOR-W8lJEV5urf9eiNP1faHlesvKch_4MIktJ4sG3p_WWsRYe9ktubJF6UyBQhsJZpFyBfFtlmP0kB0T40vOyB5EGTIsEKXIuiTqIOzmwxUg.mp4?_nc_cat=104&_nc_sid=b66105&_nc_ht=video-lga3-1.xx.fbcdn.net&_nc_ohc=D5wJUm_MRtYQ7kNvwHjcoHg&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjExNDE1MDUwMzUwNTk1NzUsImFzc2V0X2FnZV9kYXlzIjo1OSwidmlfdXNlY2FzZV9pZCI6MTAxMzksImR1cmF0aW9uX3MiOjI",
+                                        "video_sd_url": "https://video-lga3-3.xx.fbcdn.net/o1/v/t2/f2/m412/AQPEzOIHtQiSVElBLxeJcjmjhZVce-4eQGXck4o7h_lEXbqinoiSl5I8agen23wcxGalnkR8GPL__aXiJ2JZ5I6XoRpLuwmnp6gLgnH1VA.mp4?_nc_cat=107&_nc_sid=ef5aa3&_nc_ht=video-lga3-3.xx.fbcdn.net&_nc_ohc=1ZHK_ksVj7MQ7kNvwH4iAG_&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTE0MTUwNTAzNTA1OTU3NSwiYXNzZXRfYWdlX2RheXMiOjU5LCJ2aV91c2VjYXNlX2lkIjoxMDEzOSwiZHVyYXRpb25fcyI6MjksInVybGdlbl9zb3VyY2UiOiJ3d3c",
+                                        "video_preview_image_url": "https://scontent-lga3-3.xx.fbcdn.net/v/t39.35426-6/837776212_1461203192536651_1658268703103154786_n.jpg?_nc_cat=103&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=pXC2jipJqDMQ7kNvwGoR5hK&_nc_oc=AdqvI5RqcD8H1g-TQwaQSbOWUXbqwawOBB915RmTylbfgnujPkajycuORpIaPThO254&_nc_zt=14&_nc_ht=scontent-lga3-3.xx&_nc_gid=MR5DBxDotk8N2qdS8QHF0w&_nc_ss=7e389&oh=00_AQXKDCvHjVNnkV9APWZkoRo9MpfLw3KCIme6B5N4ZzqRrQ&oe=6B183EB4",
+                                        "watermarked_video_hd_url": null,
+                                        "watermarked_video_sd_url": null
+                                    }
+                                ],
+                                "cards": [],
+                                "extra_links": [],
+                                "extra_texts": [],
+                                "extra_images": [],
+                                "extra_videos": [],
+                                "branded_content": null,
+                                "is_reshared": false,
+                                "root_reshared_post": null,
+                                "event": null,
+                                "country_iso_code": null,
+                                "brazil_tax_id": null,
+                                "additional_info": null,
+                                "ec_certificates": []
+                            },
+                            "has_user_reported": false,
+                            "report_count": null,
+                            "menu_items": [],
+                            "state_media_run_label": null,
+                            "page_is_deleted": false,
+                            "gated_type": "ELIGIBLE",
+                            "is_aaa_eligible": false,
+                            "contains_sensitive_content": false,
+                            "total_active_time": null,
+                            "regional_regulation_data": {
+                                "finserv": {
+                                    "is_deemed_finserv": false,
+                                    "is_limited_delivery": false
+                                },
+                                "tw_anti_scam": {
+                                    "is_limited_delivery": false
+                                }
+                            },
+                            "hide_data_status": "NONE",
+                            "fev_info": null,
+                            "ad_id": null
+                        },
+                        {
+                            "ad_archive_id": "631518009247986",
+                            "page_id": "105794975040167",
+                            "page_name": "Drª. Cecília Ruiz - Cirurgiã Plástica",
+                            "is_active": true,
+                            "start_date": 1738828800,
+                            "end_date": 1796284800,
+                            "publisher_platform": [
+                                "INSTAGRAM"
+                            ],
+                            "collation_count": 1,
+                            "collation_id": "1963093594093403",
+                            "categories": [
+                                "UNKNOWN"
+                            ],
+                            "currency": "",
+                            "spend": null,
+                            "impressions_with_index": {
+                                "impressions_text": null,
+                                "impressions_index": -1
+                            },
+                            "reach_estimate": null,
+                            "targeted_or_reached_countries": [],
+                            "contains_digital_created_media": false,
+                            "snapshot": {
+                                "page_id": "105794975040167",
+                                "page_name": "Drª. Cecília Ruiz - Cirurgiã Plástica",
+                                "page_profile_uri": "https://www.facebook.com/draceciliaruiz/",
+                                "page_profile_picture_url": "https://scontent-lga3-3.xx.fbcdn.net/v/t39.35426-6/476834432_982573623760058_7928745887539731713_n.jpg?stp=dst-jpg_s60x60_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=LrqSvNTPsW8Q7kNvwGtrVm6&_nc_oc=AdpvZe1RuWQScx17VIe37F5sEdcC0xSRgEjTeOJZvxU4soQplHfgfS00efSGqlvaqBk&_nc_zt=14&_nc_ht=scontent-lga3-3.xx&_nc_gid=MR5DBxDotk8N2qdS8QHF0w&_nc_ss=7e389&oh=00_AQVSStmmMF7K4SQ3DfhexvFEcxuuHyFC_JaZP6FKl-EloA&oe=6B18416F",
+                                "page_like_count": 339,
+                                "page_categories": [
+                                    "Medical Service"
+                                ],
+                                "page_is_deleted": false,
+                                "body": {
+                                    "text": "A Cirurgia Plástica não é apenas sobre técnica!\n\nQuando escolhi dedicar minha vida à medicina, sabia que estava assumindo uma responsabilidade muito grande. Cuidar da saúde e do bem-estar de outras pessoas é uma missão que levo profundamente a sério.\n\nCada procedimento que realizo é executado com a maior dedicação à segurança. Cada consulta é uma oportunidade para entender suas necessidades, responder suas perguntas e fornecer orientação personalizada.\n\nObrigada por fazerem parte da minha jornad"
+                                },
+                                "title": null,
+                                "caption": "instagram.com",
+                                "link_url": "https://www.instagram.com/_u/draceciliaruiz",
+                                "link_description": null,
+                                "cta_text": "Visit Instagram profile",
+                                "cta_type": "VIEW_INSTAGRAM_PROFILE",
+                                "display_format": "IMAGE",
+                                "byline": "",
+                                "disclaimer_label": null,
+                                "images": [
+                                    {
+                                        "original_image_url": "https://scontent-lga3-3.xx.fbcdn.net/v/t39.35426-6/476145074_536238929579147_1682095615516352423_n.jpg?_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=jJfjBsRikkMQ7kNvwEPFMJH&_nc_oc=AdqHrNuOupgrWGJxpir7CQ7Uql6O_Bqae24kQHuSHzfxDEYaqdMLMn_GxhW4xOD4li8&_nc_zt=14&_nc_ht=scontent-lga3-3.xx&_nc_gid=MR5DBxDotk8N2qdS8QHF0w&_nc_ss=7e389&oh=00_AQXedfBytAv7v7WnuGdkYAIAEvBNQkyOPnrZy3F-X72NaQ&oe=6B183E5C",
+                                        "resized_image_url": "https://scontent-lga3-2.xx.fbcdn.net/v/t39.35426-6/476152382_604915228970339_7451870111538437471_n.jpg?stp=dst-jpg_s600x600_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=AQ6JlJOik1UQ7kNvwE2zhCZ&_nc_oc=AdohH8bYEVs0CR4nnMEnHhNropQD_Pe9mQ3yBEIHCEP3Ul6QfXrVEmb1K418vd9kxk8&_nc_zt=14&_nc_ht=scontent-lga3-2.xx&_nc_gid=MR5DBxDotk8N2qdS8QHF0w&_nc_ss=7e389&oh=00_AQWcHyLOJlwbG59UkdB3ETxrMD8uWPBCjgrf3W_z3QqpfA&oe=6B184ABC",
+                                        "watermarked_resized_image_url": "",
+                                        "image_crops": []
+                                    }
+                                ],
+                                "videos": [],
+                                "cards": [],
+                                "extra_links": [],
+                                "extra_texts": [],
+                                "extra_images": [],
+                                "extra_videos": [],
+                                "branded_content": null,
+                                "is_reshared": false,
+                                "root_reshared_post": null,
+                                "event": null,
+                                "country_iso_code": null,
+                                "brazil_tax_id": null,
+                                "additional_info": null,
+                                "ec_certificates": []
+                            },
+                            "has_user_reported": false,
+                            "report_count": null,
+                            "menu_items": [],
+                            "state_media_run_label": null,
+                            "page_is_deleted": false,
+                            "gated_type": "ELIGIBLE",
+                            "is_aaa_eligible": true,
+                            "contains_sensitive_content": false,
+                            "total_active_time": null,
+                            "regional_regulation_data": {
+                                "finserv": {
+                                    "is_deemed_finserv": false,
+                                    "is_limited_delivery": false
+                                },
+                                "tw_anti_scam": {
+                                    "is_limited_delivery": false
+                                }
+                            },
+                            "hide_data_status": "NONE",
+                            "fev_info": null,
+                            "ad_id": null
+                        }
+                    ],
+                    "count": 20620,
+                    "page_info": {
+                        "has_next_page": true,
+                        "end_cursor": "AQHTRXLWiScUK1JDDZUgDMtvrL-whUa5tracSbyOeAfZFaZEcYXlPOLaHAEcKrJ-AMpX"
+                    }
+                }
+            }
+        }
+    ]
+}
