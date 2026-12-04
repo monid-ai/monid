@@ -15,7 +15,7 @@ change: one host, bearer auth, synchronous calls, one flat price per call.
   for Postware's `{error: {code, message, details}}` envelope.
   - `POST /platform/agent/workspaces`: create one private workspace per
     buyer. The returned `slug` is the `workspace` path parameter of every
-    other call.
+    data call, and the `slug` path parameter of the workspace check.
   - `GET /platform/agent/workspaces/{slug}`: status and `free_calls_left`.
     Free and not counted.
   - `GET /w/{workspace}/v1/schema` and `GET /w/{workspace}/v1/schema/{model}`:

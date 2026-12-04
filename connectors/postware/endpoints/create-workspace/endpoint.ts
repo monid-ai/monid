@@ -11,7 +11,8 @@ export default defineEndpoint({
             "tickets and more) and returns its slug, status, plan, API " +
             "URL and the calls it has left free this month. The slug is " +
             "the buyer's workspace: pass it as the workspace path " +
-            "parameter of every other Postware endpoint. The workspace " +
+            "parameter of every data endpoint, and as slug to Check " +
+            "Workspace. The workspace " +
             "does not expire. Create it once per buyer, before the first " +
             "data call.",
         docsUrl: "https://postware.ai/docs/gateways",

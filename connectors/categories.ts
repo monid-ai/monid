@@ -379,6 +379,13 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "dates, venues, and more.",
     },
     {
+        id: "database",
+        displayName: "Database",
+        description:
+            "Hosted databases and record stores for agents, including " +
+            "private workspaces, schemas, queries, and writes.",
+    },
+    {
         id: "government-data",
         displayName: "Government Data",
         description:

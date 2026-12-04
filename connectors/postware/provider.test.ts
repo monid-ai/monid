@@ -244,6 +244,7 @@ Deno.test("postware#w/{workspace}/v1/{model}/query (recorded): one call", async 
     assertEquals(result.usage, PAID);
     const out = result.output as { data: Json[]; next_cursor: Json };
     assertEquals(Array.isArray(out.data), true);
+    assertEquals(out.data.length, 1);
 });
 
 Deno.test("postware#w/{workspace}/v1/{model}/upsert (recorded): one call, and a bad field is a free 400", async () => {
@@ -353,6 +354,16 @@ Deno.test({
                 false,
                 id + " " + JSON.stringify(result.output).slice(0, 300),
             );
+            const live = result.output as Record<string, unknown>;
+            if (id.endsWith("/{slug}")) {
+                assertEquals(live.slug, workspace);
+            } else if (id.endsWith("/schema")) {
+                assertEquals(typeof live, "object");
+            } else if (id.endsWith("/query")) {
+                assertEquals(Array.isArray(live.data), true);
+            } else {
+                assertEquals(typeof live.name, "string");
+            }
         }
     },
 });

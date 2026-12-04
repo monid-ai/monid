@@ -24,12 +24,14 @@ export default defineProvider({
         description:
             "The business database for AI agents. Data models for every use case (CRM, support, billing) and the skills to use them. Replace legacy SaaS and let your agents run the company, without seat fees or daily caps.",
         homepageUrl: "https://postware.ai",
+        categories: ["database"],
         docsUrl: "https://postware.ai/docs/gateways",
         notes: [
             "Each buyer gets a private workspace. Create it once with " +
             "postware#platform/agent/workspaces, store the returned " +
             "`slug` against the buyer, and pass it as the `workspace` path " +
-            "parameter of every other call.",
+            "parameter of every data call. Check Workspace is the one " +
+            "exception: it takes the same value as `slug`.",
             "A workspace comes with every model: people, organizations, " +
             "deals, invoices, subscriptions, tickets and the rest. Read " +
             "the list with postware#w/{workspace}/v1/schema and one " +
