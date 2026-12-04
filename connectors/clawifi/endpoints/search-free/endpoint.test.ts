@@ -1,6 +1,7 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import type { Json } from "@shared/core";
 import { fromFileUrl } from "@std/path";
+import { directTransport, Engine } from "@monid/connector-engine";
 import {
     assertInputAccepted,
     liveSkip,
@@ -12,7 +13,7 @@ import {
 const ID = "clawifi#search/free";
 const fixturesDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 
-Deno.test(`${ID} happy (synthetic): the vendor claim (1) and the flat fold agree; receipt plucked`, async () => {
+Deno.test(`${ID} happy (synthetic): the vendor claim (1) and the derived fold agree; receipt plucked`, async () => {
     const unit = await testSealedUnit(ID);
     const result = await runEndpoint({
         unit,
@@ -24,16 +25,41 @@ Deno.test(`${ID} happy (synthetic): the vendor claim (1) and the flat fold agree
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    // claim 1 == PER_CALL fold 1: no mismatch key
+    // claim 1 == derived fold 1: no mismatch key
     assertEquals(result.usage, {
         credits: { default: 1 },
-        evidence: { CALL: 1 },
+        evidence: { PAGE: 1 },
     });
     const output = result.output as Record<string, unknown>;
     assertEquals("credits_charged" in output, false);
     assertEquals(output.query, "example domain iana");
     assertEquals(output.provider, "free_auto");
     assertEquals((output.results as unknown[]).length, 2);
+});
+
+Deno.test(`${ID}: a search with no results costs 0`, async () => {
+    const body = {
+        success: true,
+        query: "zzqx no such phrase",
+        provider: "free_auto",
+        result_count: 0,
+        results: [],
+        credits_charged: 0,
+    };
+    const loaded = await new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: () =>
+                Promise.resolve(
+                    new Response(JSON.stringify(body), {
+                        status: 200,
+                        headers: { "content-type": "application/json" },
+                    }),
+                ),
+        }),
+    }).load(await testSealedUnit(ID));
+    const run = await loaded.run({ body: { query: "zzqx no such phrase" } });
+    assertEquals(run.usage, { credits: {}, evidence: { PAGE: 0 } });
 });
 
 Deno.test(`${ID}: schema gate mirrors the vendor validators`, async () => {

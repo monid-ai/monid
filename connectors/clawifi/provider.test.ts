@@ -62,12 +62,12 @@ Deno.test("clawifi: four endpoints, one auth fn, one consolidate fn, the credits
     );
     assertEquals(bundle.endpoints["clawifi#map"].input.toRequest, undefined);
 
-    // only search is flat; the others meter so a zero-cost answer derives 0
+    // every endpoint meters, so a zero-cost answer derives 0
     const kinds: Record<string, string> = {
         "clawifi#fetch": "COMPOSITE",
         "clawifi#map": "PER_UNIT",
         "clawifi#scrape": "COMPOSITE",
-        "clawifi#search/free": "PER_CALL",
+        "clawifi#search/free": "PER_UNIT",
     };
     for (const id of IDS) {
         assertEquals(bundle.endpoints[id].usage.model.kind, kinds[id], id);

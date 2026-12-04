@@ -118,6 +118,23 @@ export default defineEndpoint({
         evidence: ({ data, utils }) => {
             const cached = utils.json.optionalGet(data.output, "$.cache_hit");
             if (cached === true) return { counts: { page: 0 } };
+            /** Nothing to read costs 0 on Clawifi's rate card
+             *  (`content_status` other than "ok"), and a call is never
+             *  charged more than the balance left, so a vendor zero on a 2xx
+             *  is a real zero: derive 0 too, since the engine prunes a zero
+             *  claim and keeps the derived fold. */
+            const claimed = utils.json.optionalGet(
+                data.output,
+                "$.credits_charged",
+            );
+            if (claimed === 0) return { counts: { page: 0 } };
+            const status = utils.json.optionalGet(
+                data.output,
+                "$.content_status",
+            );
+            if (typeof status === "string" && status !== "ok") {
+                return { counts: { page: 0 } };
+            }
             const contentType = utils.json.optionalGet(
                 data.output,
                 "$.data.content_type",

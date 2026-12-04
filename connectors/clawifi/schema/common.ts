@@ -8,7 +8,9 @@ import { z } from "zod";
  * validators.
  */
 
-export const zClawifiTargetUrl = z.url({ protocol: /^https?$/ }).describe(
+export const zClawifiTargetUrl = z.url({ protocol: /^https?$/ }).regex(
+    /^[Hh][Tt][Tt][Pp][Ss]?:\/\//,
+).describe(
     "Public http(s) URL. Localhost, private, link-local and cloud " +
         "metadata addresses are refused with 422.",
 );

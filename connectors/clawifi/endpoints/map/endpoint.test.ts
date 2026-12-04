@@ -64,10 +64,14 @@ const settle = async (urls: number, claimed: number) => {
     return (await loaded.run({ body: { url: "https://example.com" } })).usage;
 };
 
-Deno.test(`${ID}: the vendor floor (at least 1) and started blocks of 10 are in the fold`, async () => {
-    assertEquals(await settle(0, 1), {
+Deno.test(`${ID}: no URLs costs 0 and started blocks of 10 are in the fold`, async () => {
+    assertEquals(await settle(0, 0), {
+        credits: {},
+        evidence: { RESULT: 0 },
+    });
+    assertEquals(await settle(3, 1), {
         credits: { default: 1 },
-        evidence: { RESULT: 1 },
+        evidence: { RESULT: 3 },
     });
     assertEquals(await settle(11, 2), {
         credits: { default: 2 },
@@ -95,6 +99,7 @@ Deno.test(`${ID}: schema gate mirrors the vendor validators`, async () => {
     const rejected: Json[] = [
         {},
         { url: "not-a-url" },
+        { url: "ftp://example.com/file" },
         { url: "https://example.com", max_urls: 0 },
         { url: "https://example.com", max_urls: 1001 },
         { url: "https://example.com", sources: [] },

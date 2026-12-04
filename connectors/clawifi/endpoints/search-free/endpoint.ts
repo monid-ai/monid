@@ -1,4 +1,4 @@
-import { defineEndpoint } from "@shared/core";
+import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zClawifiSearchFreeBody } from "./schema/inputs.ts";
 
 /**
@@ -9,10 +9,11 @@ import { zClawifiSearchFreeBody } from "./schema/inputs.ts";
  * `/search/free` answers an object, so the vendor's own meter reaches the
  * provider `consolidate`.
  *
- * Usage falls back to the provider's flat PER_CALL 1: every 2xx search
- * costs one credit, with or without results (Clawifi settles the route's
- * minimum). When every engine asked is rate limited the vendor answers 429,
- * which the engine zero-bills.
+ * BILLING (https://clawifi.dev/pricing.json): 1 credit per search; a search
+ * with no results costs 0. A metered line (not the provider's flat
+ * PER_CALL) so a zero-result search, or a vendor zero on a 2xx, derives 0.
+ * When every engine asked is rate limited the vendor answers 429, which the
+ * engine zero-bills.
  */
 export default defineEndpoint({
     meta: {
@@ -37,8 +38,8 @@ export default defineEndpoint({
         docsUrl: "https://clawifi.dev/docs",
         categories: ["web-search"],
         notes: [
-            "One credit per search, including a search that finds nothing " +
-            "(`success: true, result_count: 0`).",
+            "One credit per search; a search that finds nothing " +
+            "(`result_count: 0`) costs nothing.",
             "When an engine is rate limited, 'free_auto' and 'free_fused' " +
             "move to the next one and list the skipped engines in " +
             "`rate_limited`; only when every engine asked is limited does " +
@@ -47,4 +48,26 @@ export default defineEndpoint({
     },
     request: { method: "POST", path: "/search/free" },
     input: { schema: { body: zClawifiSearchFreeBody } },
+    usage: {
+        model: {
+            kind: UsageModelKind.PER_UNIT,
+            unit: Unit.PAGE,
+            label: "search",
+            description: "one search that returned results; a search " +
+                "with no results costs nothing",
+            consumes: { credit: "default", amount: 1 },
+        },
+        estimate: () => ({ counts: { PAGE: 1 } }),
+        evidence: ({ data, utils }) => {
+            const claimed = utils.json.optionalGet(
+                data.output,
+                "$.credits_charged",
+            );
+            const count = utils.json.optionalGet(data.output, "$.result_count");
+            const rows = utils.json.optionalLen(data.output, "$.results");
+            const empty = typeof count === "number" ? count === 0 : rows === 0;
+            if (claimed === 0 || empty) return { counts: { PAGE: 0 } };
+            return { counts: { PAGE: 1 } };
+        },
+    },
 });
