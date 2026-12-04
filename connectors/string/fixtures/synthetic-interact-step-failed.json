@@ -1,0 +1,30 @@
+{
+    "name": "synthetic-interact-step-failed",
+    "description": "SYNTHETIC, not recorded against a live key. A step that failed, as docs.usestring.ai/fetch/browser-actions documents it (read 2026-12-04): still a 200, billed once `url` loaded, with `error` and `failedActionIndex` (here 3, the `wait` for `.results .item`) and `data` holding the page as it stood when the step failed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-billed-request-type": "browser_standard"
+                },
+                "body": {
+                    "statusCode": 200,
+                    "headers": {
+                        "content-type": [
+                            "text/html; charset=utf-8"
+                        ]
+                    },
+                    "finalUrl": "https://example.test/search?q=standing+desk",
+                    "data": "# Search\n\nNo results yet.",
+                    "error": "Browser action sequence failed",
+                    "failedActionIndex": 3
+                }
+            }
+        }
+    ]
+}

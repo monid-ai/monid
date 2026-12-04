@@ -14,6 +14,10 @@
 - [x] 1.4 Map the endpoints onto String's `/v3` tool surface: search, a
       GET-only fetch, and a separate POST/PUT/PATCH request; the sitemap
       tools left for a later change (no published flat per-page rate)
+- [x] 1.5 Re-read the pricing page (2026-12-04) and re-pin every line to
+      the current Growth-tier rates; add `interact`, String's
+      `web_access_interact` MCP tool, billed per request at a
+      browser-based rate
 
 ## 2. Provider
 
@@ -21,7 +25,7 @@
       pool labelled "US dollars (Growth-tier rate)"; no provider-level
       lifecycle
 
-## 3. Endpoints (3)
+## 3. Endpoints (4)
 
 - [x] 3.1 `search` — strict vendor-mirror body, `engine` narrowed to
       `google`/`google_ai_mode` and defaulted to `google` at the binding,
@@ -42,6 +46,12 @@
       for its own id, `format: json` and `solveCaptcha: false` defaults,
       lifecycle and evidence fns byte-identical to `fetch`'s, `COMPOSITE`
       of the 2 request-based components
+- [x] 3.4 `interact` — `url` and `countryCode` from the mirror, `actions`
+      (1-50 strict steps, a discriminated union on `type`, `screenshot`
+      excluded) and `format` (`markdown` default, or `json`),
+      `endpoint: "/interact"` for its own id, lifecycle and evidence fns
+      byte-identical to `fetch`'s, `COMPOSITE` of the 2 browser-based
+      components
 
 ## 4. Fixtures + tests
 
@@ -56,9 +66,11 @@
       the correct line is picked rather than always the cheap floor; the
       defaults on the wire; the fns shared with `request`), `request`
       (standard and premium lines, a line outside its model, the defaults on
-      the wire); each with a provider-error case (zero usage) and a schema
+      the wire), `interact` (standard and premium lines, a failed step
+      that still bills, the defaults on the wire, the fns shared with
+      `fetch`); each with a provider-error case (zero usage) and a schema
       gate (rejected inputs plus passing near-valid twins)
-- [x] 4.3 Live tests for all three endpoints, gated on `liveSkip("string")`
+- [x] 4.3 Live tests for all four endpoints, gated on `liveSkip("string")`
 - [x] 4.4 Provider rate table (`provider.test.ts`): every compiled
       endpoint has a row, and every billed line consumes the published
       Growth-tier rate
@@ -67,10 +79,10 @@
 
 - [x] 5.1 `fmt` · `lint` · `check` · `test` (`connectors/string/`: every
       replay test passes, live tests skip without a key) ·
-      `compiler:compile` (all three docs compile into the full catalog) —
+      `compiler:compile` (all four docs compile into the full catalog) —
       all green
 - [x] 5.2 Full-repo `test` re-run after the `shared/testing/fixtures.ts`
       change, to confirm the widened `RECORDED_RES_HEADERS` allowlist
       doesn't affect any other connector's fixtures — green, no
       regressions
-- [x] 5.3 Add the 3 ids to `connectors/ids.lock.json`
+- [x] 5.3 Add the 4 ids to `connectors/ids.lock.json`

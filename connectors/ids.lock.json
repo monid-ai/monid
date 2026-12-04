@@ -589,6 +589,7 @@
         "saperly#sync-numbers",
         "saperly#update-numbers",
         "string#fetch",
+        "string#interact",
         "string#request",
         "string#search",
         "surf#dex/token/price",

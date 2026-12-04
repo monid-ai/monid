@@ -2,18 +2,19 @@
 
 ## Why
 
-String Web Access is our own web-access API: search the web, fetch any URL
-or send it a request, all returned as clean, LLM-ready content. Three JSON
-endpoints on one host, one bearer key, no new engine capability — search
-settles a flat per-page rate, fetch and request settle one of the
-output-determined rates read off a response header. Listing it here reaches
+String Web Access is our own web-access API: search the web, fetch any URL,
+work a page in a real browser or send a URL a request, all returned as
+clean, LLM-ready content. Four JSON endpoints on one host, one bearer key,
+no new engine capability — search settles a flat per-page rate, fetch,
+interact and request settle one of the output-determined rates read off a
+response header. Listing it here reaches
 every Monid-integrated agent.
 
 ## What Changes
 
-- **connectors/string** — 3 endpoints against
+- **connectors/string** — 4 endpoints against
   `https://request.usestring.ai/v1`, bearer auth, laid out the way String's
-  own `/v3` tool surface is (docs.usestring.ai/mcp/v3): each endpoint
+  own MCP tools are (docs.usestring.ai/mcp/v3 and mcp/tools): each endpoint
   does one kind of thing, so what a call can change is plain from which
   endpoint it is.
   - `string#search` (`POST /search`, reads only): `COMPOSITE` of two
@@ -39,23 +40,34 @@ every Monid-integrated agent.
     request alone (the proxy class is picked per destination). `jsonSchema`
     extraction is not exposed: its surcharge scales with page/schema size
     with no published flat rate.
+  - `string#interact` (`POST /fetch` with `actions`): String's
+    `web_access_interact` MCP tool, with its four fields — `url`, 1 to 50
+    browser steps (every action type but `screenshot`), `format`
+    (`markdown`, the default, or `json` for the page's HTML) and
+    `countryCode`. Declares `endpoint: "/interact"`, since it binds the
+    same native path as `string#fetch`. `COMPOSITE` of the two
+    browser-based lines: steps always run in a browser, and a call is
+    billed once however long its steps run, at the line
+    `x-billed-request-type` names. A failed step is still a billed 200
+    carrying `error` and `failedActionIndex`. Its steps can submit a form,
+    so it can change data on another site.
   - `string#request` (`POST /fetch` with a POST, PUT or PATCH and a body):
-    the one endpoint that can change data on another site, kept apart from
-    `string#fetch` as `/v3` keeps them. Declares `endpoint: "/request"`,
+    sends data to another site, kept apart from `string#fetch` as `/v3`
+    keeps them. Declares `endpoint: "/request"`,
     since it binds the same native path as `string#fetch`. JSON envelope by
     default, `solveCaptcha` false unless set. `COMPOSITE` of the two
     request-based lines only: a request with a body is never sent on a
     browser path.
 - **A response header reaches `usage.evidence` via lifecycle state, not the
   declarative path.** The declarative `usage.evidence` envelope carries
-  `input`/`output`/`lifecycle.state` — no response headers. `fetch` and
-  `request` use a single-tick `lifecycle.start` (no `poll`: `/fetch` is
+  `input`/`output`/`lifecycle.state` — no response headers. `fetch`,
+  `interact` and `request` use a single-tick `lifecycle.start` (no `poll`: `/fetch` is
   synchronous, no job id) that reads `x-billed-request-type` off the raw
   response and stashes it on `state.data.billedRequestType`, the documented
   billing-signal channel for a settled value read off
   `lifecycle?.state.data`. `evidence` settles the one matching line of the
   doc's own model, and settles zero when the header is absent or names a line
-  the doc does not have. Both fns are byte-identical across the two
+  the doc does not have. Both fns are byte-identical across the three
   endpoints, so each interns to one fnTable entry.
 - **`shared/testing/fixtures.ts`** — `RECORDED_RES_HEADERS` gains
   `x-billed-request-type`, the one addition needed for a fixture to
@@ -73,9 +85,9 @@ every Monid-integrated agent.
 - `/v3`'s sitemap tools (quote, start, status) — a later change. A crawl is
   priced per page at the rate in its own quote, and no flat per-page rate is
   published to pin a rate card to.
-- The rest of String's `/fetch` surface: browser actions, screenshots, XHR
-  and iframe capture, `waitUntil`, `requireWSS`, Markdown tuning and
-  `ignoreCertificateErrors` — none of them is on `/v3`.
+- The rest of String's `/fetch` surface: screenshots, XHR and iframe
+  capture, `waitUntil`, `requireWSS`, Markdown tuning and
+  `ignoreCertificateErrors` — none of them is on String's MCP tools.
 - Pricing String's plan tiers as separate credit pools. String bills in
   plan-tier USD with no vendor "credits" abstraction and no settle-time
   cost receipt on the response, so every endpoint quotes the Growth tier as

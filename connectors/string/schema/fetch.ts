@@ -3,14 +3,16 @@ import { z } from "zod";
 /**
  * `POST /v1/fetch` request body — the vendor mirror (String's own docs,
  * docs.usestring.ai/api-reference/fetch, read 2026-10-24), shared
- * by the two endpoints that call it: `string#fetch` reads a page with a
- * GET and `string#request` sends a POST, PUT or PATCH, the split String's
- * `/v3` tools make. Optionality only, per the mirror convention: String
- * rejects any other field with a 400, so the mirror is strict; each
- * endpoint picks its fields and applies its defaults at the binding.
+ * by the three endpoints that call it: `string#fetch` reads a page with a
+ * GET, `string#interact` runs browser steps on one, and `string#request`
+ * sends a POST, PUT or PATCH, the split String's own MCP tools make.
+ * Optionality only, per the mirror convention: String rejects any other
+ * field with a 400, so the mirror is strict; each endpoint picks its
+ * fields and applies its defaults at the binding.
  *
- * Mirrored: the fields `/v3`'s fetch and request tools send. Not
- * mirrored: browser actions, screenshots, XHR and iframe capture,
+ * Mirrored: the fields `/v3`'s fetch and request tools send. Browser
+ * steps (`actions`) are `string#interact`'s own schema. Not
+ * mirrored: screenshots, XHR and iframe capture,
  * `waitUntil`, `requireWSS`, `markdownMode`, `mainContentOnly`,
  * `ignoreCertificateErrors`, and `jsonSchema` (AI structured extraction),
  * whose surcharge "scales with page/schema size" with no published flat

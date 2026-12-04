@@ -117,6 +117,48 @@ or no component when the value is absent or names none of them.
   `x-billed-request-type` on the response
 - **THEN** usage evidence is `{}` and no credit line is charged
 
+### Requirement: Interact runs browser steps and bills a browser-based rate
+
+`string#interact` SHALL declare `endpoint: "/interact"` and bind
+`POST /fetch`, with `url`, `actions` (REQUIRED, 1 to 50 strict steps
+discriminated on `type`: `navigate`, `click`, `write`, `press`, `hover`,
+`scroll`, `selectOption`, `wait`, `waitForResponse` and
+`waitForNetworkIdle`), `format` and `countryCode` on its strict input
+schema — no `screenshot`, `method`, `body`, `headers`, `executeJS` or
+`solveCaptcha` — and SHALL default `format` to `markdown`. Its
+`lifecycle.start` and `usage.evidence` SHALL be byte-identical to
+`string#fetch`'s, interning to the same fnTable entries. `usage.model`
+SHALL be a `COMPOSITE` of the two browser-based components,
+`browser_standard` ($0.0008) and `browser_premium` ($0.00325), and
+`usage.estimate` SHALL promise `browser_standard`.
+
+#### Scenario: Steps go out as Markdown, with no solveCaptcha
+
+- **WHEN** `string#interact` runs with `{url, actions}`
+- **THEN** the body sent to `/fetch` is `{url, actions, format:
+  "markdown"}`
+
+#### Scenario: A step sequence settles at the billed browser rate
+
+- **WHEN** `string#interact` returns 200 with response header
+  `x-billed-request-type: browser_premium`
+- **THEN** the pre-call estimate names `browser_standard` (the honest
+  floor) but the settled usage is
+  `{credits: {default: 0.00325}, evidence: {browser_premium: 1}}`
+
+#### Scenario: A failed step is a billed 200
+
+- **WHEN** a step fails and String returns 200 carrying `error` and
+  `failedActionIndex`, with `x-billed-request-type: browser_standard`
+- **THEN** the run is not a provider error and usage is
+  `{credits: {default: 0.0008}, evidence: {browser_standard: 1}}`
+
+#### Scenario: A screenshot step is refused before anything is sent
+
+- **WHEN** `string#interact` is called with a `screenshot` step
+- **THEN** the run fails with `INVALID_INPUT` and no request reaches
+  `/fetch`
+
 ### Requirement: Request sends a POST, PUT or PATCH and bills a request-based rate
 
 `string#request` SHALL declare `endpoint: "/request"` and bind
@@ -153,7 +195,8 @@ SHALL be a `COMPOSITE` of the two request-based components,
 
 `shared/testing/fixtures.ts`'s `RECORDED_RES_HEADERS` allowlist SHALL
 include `x-billed-request-type`, so a recorded fixture chain can carry the
-one response header the `fetch` and `request` billing models read.
+one response header the `fetch`, `interact` and `request` billing models
+read.
 
 #### Scenario: A fixture with the billed-type header is accepted
 

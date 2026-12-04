@@ -58,9 +58,10 @@ export default defineEndpoint({
             "returns the destination's body exactly as it was sent, and " +
             "`json` an envelope with the destination's own `statusCode` " +
             "and `headers` beside the page as `data`. It reads the page " +
-            "and changes nothing on the destination. To send a body (a " +
-            "POST, PUT or PATCH), use `string#request`; to find pages " +
-            "when you have no URL, use `string#search`.",
+            "and changes nothing on the destination. To click, type or " +
+            "scroll on the page before reading it, use `string#interact`; " +
+            "to send a body (a POST, PUT or PATCH), use `string#request`; " +
+            "to find pages when you have no URL, use `string#search`.",
         docsUrl: "https://docs.usestring.ai/api-reference/fetch",
         categories: ["web-scraping", "web-extraction"],
         notes: [

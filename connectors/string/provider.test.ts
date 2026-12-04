@@ -8,7 +8,8 @@ import { testBundle } from "@shared/testing";
  * search more; a fetch is $0.16, $0.90, $0.80 or $3.25 per 1,000 by the
  * billed request type the response names, or the search rate for a
  * Google results URL answered through Search. A request with a body can
- * only take the two request-based types. String sends no billing
+ * only take the two request-based types, and browser steps only the two
+ * browser-based ones. String sends no billing
  * receipt, so the derived fold is the settled answer and this table is
  * the only thing standing between a typo and a wrong bill. Written as
  * LITERALS on purpose: deriving them from each doc's own model would make
@@ -27,6 +28,10 @@ const RATE: Record<string, Record<string, number>> = {
     "string#request": {
         request_standard: 0.00016,
         request_premium: 0.0009,
+    },
+    "string#interact": {
+        browser_standard: 0.0008,
+        browser_premium: 0.00325,
     },
 };
 
