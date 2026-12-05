@@ -1,4 +1,39 @@
 {
+    "admiralcapy/ai-readiness-audit": {
+        "startUrls": [
+            "https://example.com/"
+        ],
+        "maxSites": 1
+    },
+    "admiralcapy/authorship-drift": {
+        "referenceTexts": "The reading room on the second floor opens at nine. It holds forty desks, two long tables and a shelf of reference books that cannot leave the building. Most people come for the quiet. A few come for the newspapers, which arrive before the doors do and are folded on the rack by the window. The staff keep a list of items left behind, and at the end of each month anything unclaimed goes to a charity shop. Last year the library added four power sockets along the far wall, because students asked for them in a survey. The change was small and the complaints stopped. On Thursdays a volunteer runs a writing group from six to eight, and the room stays open an hour later. It is a plain space, and that is the point.\n---DOC---\nThe shop repairs about twenty bicycles a week. Most jobs are small: a new inner tube, a brake adjustment, a chain that has come off. The owner keeps a notebook of every repair, with the date, the part and the price, because he says the notebook answers questions that memory cannot. Parts are ordered on Tuesday and arrive on Thursday. In summer the queue grows, and he stops taking new work on Friday afternoon so that nothing sits over the weekend. Customers can wait if they like, and many do, because the shop has a bench outside and the street is quiet. He charges by the job, not by the hour, and the price is written on the wall. Nobody has asked him to change it.\n---DOC---\nThe reading room on the second floor opens at nine. It holds forty desks, two long tables and a shelf of reference books that cannot leave the building. Most people come for the quiet. A few come for the newspapers, which arrive before the doors do and are folded on the rack by the window. The staff keep a list of items left behind, and at the end of each month anything unclaimed goes to a charity shop.",
+        "textsToScore": "The reading room opens at nine in the morning and closes at eight in the evening. It holds forty desks, two long tables and a shelf of reference books. Most people come for the quiet, and a few come for the newspapers. The staff keep a list of items left behind, and anything unclaimed goes to a charity shop at the end of each month.",
+        "minWords": 50
+    },
+    "admiralcapy/brand-kit": {
+        "websites": [
+            "example.com"
+        ]
+    },
+    "admiralcapy/company-registry": {
+        "companies": [
+            {
+                "country": "NO",
+                "id": "923609016"
+            }
+        ]
+    },
+    "admiralcapy/pdf-tables": {
+        "pdfUrls": [
+            "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+        ]
+    },
+    "admiralcapy/web-evidence-capture": {
+        "urls": [
+            "https://example.com/"
+        ],
+        "includePdf": false
+    },
     "apidojo/tiktok-profile-scraper": {
         "usernames": [
             "tiktok"
