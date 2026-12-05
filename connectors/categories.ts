@@ -142,6 +142,11 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description: "Lazada data: products, category listings, and prices.",
     },
     {
+        id: "lego",
+        displayName: "LEGO",
+        description: "LEGO data: sets, prices, and availability.",
+    },
+    {
         id: "meijer",
         displayName: "Meijer",
         description: "Meijer data: products, prices, and availability.",

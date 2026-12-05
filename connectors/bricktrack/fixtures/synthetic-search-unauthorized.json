@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-search-unauthorized",
+    "description": "SYNTHETIC 401 for bricktrack#search: BrickTrack's error envelope for an invalid key sent upstream, as the API returns it.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?query=falcon&marketplace=com"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "unauthorized",
+                        "message": "Missing or invalid API key."
+                    }
+                }
+            }
+        }
+    ]
+}
