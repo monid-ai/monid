@@ -11,19 +11,17 @@ import type { ResourceDoc } from "./schema/resource/doc.ts";
  * Surfaced by `deno task catalog …`.
  */
 
-function endpointsOf(bundle: Bundle, provider: string): EndpointDoc[] {
-    return Object.values(bundle.endpoints).filter((doc) =>
-        doc.provider === provider
-    );
-}
-
 export function listProviders(
     bundle: Bundle,
 ): (ProviderMeta & { name: string; endpointCount: number })[] {
+    const endpointCounts = new Map<string, number>();
+    for (const { provider } of Object.values(bundle.endpoints)) {
+        endpointCounts.set(provider, (endpointCounts.get(provider) ?? 0) + 1);
+    }
     return Object.keys(bundle.providers).sort().map((name) => ({
         ...bundle.providers[name].meta,
         name,
-        endpointCount: endpointsOf(bundle, name).length,
+        endpointCount: endpointCounts.get(name) ?? 0,
     }));
 }
 
