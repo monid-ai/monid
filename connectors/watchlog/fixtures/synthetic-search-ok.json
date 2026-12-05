@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.watchlog.dev/api/v1/search?query=submariner&marketplace=com"
+                "url": "{{request.url}}?query=submariner&marketplace=com"
             },
             "res": {
                 "status": 200,
