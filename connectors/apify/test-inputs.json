@@ -10,6 +10,11 @@
         "textsToScore": "The reading room opens at nine in the morning and closes at eight in the evening. It holds forty desks, two long tables and a shelf of reference books. Most people come for the quiet, and a few come for the newspapers. The staff keep a list of items left behind, and anything unclaimed goes to a charity shop at the end of each month.",
         "minWords": 50
     },
+    "admiralcapy/brand-kit": {
+        "websites": [
+            "example.com"
+        ]
+    },
     "admiralcapy/company-registry": {
         "companies": [
             {
@@ -17,6 +22,17 @@
                 "id": "923609016"
             }
         ]
+    },
+    "admiralcapy/pdf-tables": {
+        "pdfUrls": [
+            "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+        ]
+    },
+    "admiralcapy/web-evidence-capture": {
+        "urls": [
+            "https://example.com/"
+        ],
+        "includePdf": false
     },
     "apidojo/tiktok-profile-scraper": {
         "usernames": [
