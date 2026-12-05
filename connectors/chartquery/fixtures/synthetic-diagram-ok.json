@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-diagram-ok",
+    "description": "SYNTHETIC happy chain for chartquery#v1/diagram. Body shape from ChartQuery's share=true answer (id, render_url, view_url, embed_url, expires_in), as the Hermes plugin's live calls returned it; the URL is the query string the engine emits. Replace via `deno task record` when CHARTQUERY_API_KEY exists.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.chartquery.com/v1/diagram?type=mermaid&query=graph+TD%3B+A--%3EB&share=true"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "cq-3f6c2a1e-8b4d-4c2a-9e7f-1a2b3c4d5e6f",
+                    "render_url": "https://api.chartquery.com/v1/diagram/render/cq-3f6c2a1e-8b4d-4c2a-9e7f-1a2b3c4d5e6f",
+                    "view_url": "https://api.chartquery.com/v1/diagram/view/cq-3f6c2a1e-8b4d-4c2a-9e7f-1a2b3c4d5e6f",
+                    "embed_url": "<iframe src=\"https://api.chartquery.com/v1/diagram/view/cq-3f6c2a1e-8b4d-4c2a-9e7f-1a2b3c4d5e6f\" width=\"600\" height=\"400\"></iframe>",
+                    "expires_in": "3 days"
+                }
+            }
+        }
+    ]
+}
