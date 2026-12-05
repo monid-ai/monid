@@ -6,7 +6,7 @@ import { z } from "zod";
  */
 export const zWatchlogHistoryQueryParams = z.strictObject({
     watch_id: z.string().regex(
-        /^(?:id[0-9]{5,12}|[A-Za-z0-9][A-Za-z0-9./-]{1,28}[A-Za-z0-9](?::(?:new|used))?(?::(?:europe|north-america|asia-pacific|middle-east|[a-z]{2}))?)$/,
+        /^(?:id[0-9]{5,12}|(?![Ii][Dd][0-9]+:)[A-Za-z0-9][A-Za-z0-9./-]{1,28}[A-Za-z0-9](?::(?:new|used))?(?::(?:europe|north-america|asia-pacific|middle-east|us|de|it|uk|fr|ch|es|nl|be|at|pl|jp|hk|sg|ae|ca|au))?)$/,
     ).describe(
         "Watch reference number (126610LN), optionally narrowed to a condition and sellers' region (126610LN:used:europe), or a listing id (id49860660).",
     ),
