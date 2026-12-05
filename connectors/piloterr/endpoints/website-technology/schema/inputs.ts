@@ -5,7 +5,10 @@ import { z } from "zod";
  * (https://docs.piloterr.com). Optionality only; strict, so an unknown key is rejected.
  */
 export const zPiloterrWebsiteTechnologyQueryParams = z.strictObject({
-    query: z.string().min(1).describe(
-        "The website domain or URL, for example `example.com`.",
+    query: z.url({ protocol: /^https?$/ }).describe(
+        "Public URL of the website, with `http://` or `https://`, for example `https://example.com`.",
     ),
+    mode: z.enum(["expert", "simple"]).describe(
+        "`expert` (default) returns versions, confidence scores and categories; `simple` returns the CMS, the URL statuses and a flat list of technology names.",
+    ).optional(),
 });

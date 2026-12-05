@@ -9,7 +9,7 @@ import {
 } from "@shared/testing";
 
 const fixturesDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
-const input = { "queryParams": { "query": "example.com" } };
+const input = { "queryParams": { "query": "https://example.com" } };
 
 Deno.test("piloterr#v2/website/technology happy (synthetic): 1 credit; payload rides through", async () => {
     const unit = await testSealedUnit("piloterr#v2/website/technology");
@@ -38,14 +38,16 @@ Deno.test("piloterr#v2/website/technology provider error (synthetic 401): data, 
     assertEquals(result.output, fixture.calls[0].res.body);
 });
 
-Deno.test("piloterr#v2/website/technology: query required; unknown keys rejected", async () => {
+Deno.test("piloterr#v2/website/technology: query required as an http(s) URL; unknown keys and modes rejected", async () => {
     const unit = await testSealedUnit("piloterr#v2/website/technology");
     const fixture = await loadFixture(
         `${fixturesDir}synthetic-website-technology-ok.json`,
     );
     const rejected: Record<string, Json>[] = [
         {},
-        { "query": "example.com", "bogus": 1 },
+        { "query": "example.com" },
+        { "query": "https://example.com", "bogus": 1 },
+        { "query": "https://example.com", "mode": "basic" },
     ];
     for (const params of rejected) {
         await assertRejects(
