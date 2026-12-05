@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.piloterr.com/v2/website/technology?query=example.com"
+                "url": "https://api.piloterr.com/v2/website/technology?query=https%3A%2F%2Fexample.com"
             },
             "res": {
                 "status": 401,
