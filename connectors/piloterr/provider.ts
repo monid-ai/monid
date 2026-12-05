@@ -6,7 +6,8 @@ import { defineProvider, presets, UsageModelKind } from "@shared/core";
  *
  * Billing: Piloterr bills credits per successful request: the crawler 1
  * credit, rendering 2 credits, technology detection 1 credit (published
- * pricing; measured in the Treg catalog run, 2026-11-09). No response
+ * pricing: https://docs.piloterr.com/credits; measured in the Treg catalog
+ * run, 2026-11-09). No response
  * carries a usage receipt, so the derived fold settles.
  */
 export default defineProvider({

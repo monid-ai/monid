@@ -14,7 +14,7 @@
 
 - [x] 3.1 Synthetic happy and 401 chains per endpoint (shapes from the OpenAPI spec and Treg catalog live calls, 2026-11-09)
 - [x] 3.2 Tests: happy (usage and payload), 401 (zero usage), input gates (required, unknown key), live gated on `PILOTERR_API_KEY`
-- [ ] 3.3 Replace synthetic fixtures via `deno task record` when `PILOTERR_API_KEY` exists
+- [ ] 3.3 When `PILOTERR_API_KEY` exists, record each endpoint and scenario with `deno task record` (required query input included), minimize the raw recordings into `connectors/piloterr/fixtures/` and wire them into the replay tests
 
 ## 4. Wiring + docs
 
