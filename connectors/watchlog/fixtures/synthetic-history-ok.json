@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.watchlog.dev/api/v1/history?watch_id=126610LN&marketplace=com"
+                "url": "{{request.url}}?watch_id=126610LN&marketplace=com"
             },
             "res": {
                 "status": 200,
