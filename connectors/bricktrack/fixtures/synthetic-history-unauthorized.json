@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.bricktrack.dev/api/v1/history?set_number=75192&marketplace=com"
+                "url": "{{request.url}}?set_number=75192&marketplace=com"
             },
             "res": {
                 "status": 401,
