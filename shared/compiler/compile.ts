@@ -20,6 +20,7 @@ import {
     RESOURCE_GATE_ORDER,
     type ResourceDef,
     type ResourceDoc,
+    sha256Hex,
     stableStringify,
     ValidationError,
     zBundle,
@@ -1023,14 +1024,16 @@ export async function compileBundle(
                 timeouts,
             }) as Record<string, Json>;
 
-            const hash = await docHash(docWithoutHash);
+            // Use the same canonical representation for the hash and size check.
+            const canonical = stableStringify(docWithoutHash);
+            const hash = `sha256:${await sha256Hex(canonical)}`;
             const doc = parseDoc(
                 zEndpointDoc,
                 { ...docWithoutHash, hash },
                 where,
             );
 
-            const size = stableStringify(docWithoutHash).length;
+            const size = canonical.length;
             if (size > CC.docSizeFailBytes) {
                 throw new CompileError(
                     CompileErrorCode.DOC_MALFORMED,
@@ -1451,10 +1454,12 @@ async function compileResource(args: {
         },
     }) as Record<string, Json>;
 
-    const hash = await docHash(docWithoutHash);
+    // Use the same canonical representation for the hash and size check.
+    const canonical = stableStringify(docWithoutHash);
+    const hash = `sha256:${await sha256Hex(canonical)}`;
     const doc = parseDoc(zResourceDoc, { ...docWithoutHash, hash }, where);
 
-    const size = stableStringify(docWithoutHash).length;
+    const size = canonical.length;
     if (size > CC.docSizeFailBytes) {
         throw new CompileError(
             CompileErrorCode.DOC_MALFORMED,
