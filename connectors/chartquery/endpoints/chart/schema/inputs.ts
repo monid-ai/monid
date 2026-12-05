@@ -9,7 +9,7 @@ export const zChartqueryChartQueryParams = z.strictObject({
     query: z.string().min(2).describe(
         'Chart.js config as JSON, e.g. {"type":"bar","data":{"labels":["Q1","Q2"],"datasets":[{"data":[3,5]}]}}.',
     ),
-    version: z.string().describe(
+    version: z.string().regex(/^4(?:\.[0-9]+){0,2}$/).describe(
         "Chart.js version, 4.x only. Defaults to the installed version.",
     ).optional(),
 });

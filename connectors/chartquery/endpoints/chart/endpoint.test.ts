@@ -43,7 +43,7 @@ Deno.test("chartquery#v1/chart provider error (synthetic 401): data, zero usage"
     assertEquals(result.output, fixture.calls[0].res.body);
 });
 
-Deno.test("chartquery#v1/chart: query required; unknown keys and share rejected", async () => {
+Deno.test("chartquery#v1/chart: query required; unknown keys, share and non-4 versions rejected", async () => {
     const unit = await testSealedUnit("chartquery#v1/chart");
     const fixture = await loadFixture(
         `${fixturesDir}synthetic-chart-ok.json`,
@@ -59,6 +59,11 @@ Deno.test("chartquery#v1/chart: query required; unknown keys and share rejected"
             "query":
                 '{"type":"bar","data":{"labels":["Q1","Q2"],"datasets":[{"data":[3,5]}]}}',
             "share": false,
+        },
+        {
+            "query":
+                '{"type":"bar","data":{"labels":["Q1","Q2"],"datasets":[{"data":[3,5]}]}}',
+            "version": "3",
         },
     ];
     for (const params of rejected) {
