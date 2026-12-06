@@ -16,7 +16,7 @@ export default defineEndpoint({
         summary: "React to a message with an emoji, as the person.",
         description:
             "Adds (or, without emoji, removes) the person's reaction on a message. Needs read-and-reply access.",
-        categories: ["messaging"],
+        categories: ["whatsapp", "messaging"],
         notes: [
             "$0.001 per call.",
         ],

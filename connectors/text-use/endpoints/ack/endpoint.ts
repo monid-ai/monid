@@ -14,7 +14,7 @@ export default defineEndpoint({
             "Mark updates handled, so the next /updates starts after them.",
         description:
             "After handling what /updates returned, call this with its cursor. The next /updates without a cursor then starts after it.",
-        categories: ["messaging"],
+        categories: ["whatsapp", "messaging"],
         notes: [
             "Free.",
         ],

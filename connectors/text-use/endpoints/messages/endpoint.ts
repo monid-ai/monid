@@ -23,7 +23,7 @@ export default defineEndpoint({
         summary: "Read the messages in one of the person's WhatsApp chats.",
         description:
             "Returns a chat's messages (text, sender, time, attachments as metadata), newest first. Hidden chats answer 404.",
-        categories: ["messaging"],
+        categories: ["whatsapp", "messaging"],
         notes: [
             "$0.001 per call.",
         ],

@@ -14,7 +14,7 @@ export default defineEndpoint({
             "Poll after /connect: returns link_id once the person approves.",
         description:
             "Call every few seconds after /connect. While the person hasn't approved yet it answers 409 authorization_pending (free, try again); 403 access_denied if they declined; 410 if the link expired. Once approved it returns link_id (pass it to every other Text Use endpoint), can_send (whether replies are allowed) and expires_at. The connection is then a WhatsApp Link resource of your workspace.",
-        categories: ["messaging"],
+        categories: ["whatsapp", "messaging"],
         notes: [
             "Free.",
             "A pending answer is a 409, not a failure: wait 3 seconds and call again.",

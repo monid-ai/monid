@@ -24,7 +24,7 @@ export default defineEndpoint({
         summary: "Full-text search across the person's WhatsApp messages.",
         description:
             "Finds messages containing the given words across the chats the person shares, optionally within one chat or a time range.",
-        categories: ["messaging"],
+        categories: ["whatsapp", "messaging"],
         notes: [
             "$0.001 per call.",
         ],

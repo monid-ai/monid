@@ -17,7 +17,7 @@ export default defineEndpoint({
             "The person's WhatsApp chats, newest first, with unread counts.",
         description:
             "Lists the chats the person shares with your agent (direct chats and groups), newest activity first, with titles and unread counts. Use a chat's id with /messages or /send.",
-        categories: ["messaging"],
+        categories: ["whatsapp", "messaging"],
         notes: [
             "$0.001 per call.",
         ],

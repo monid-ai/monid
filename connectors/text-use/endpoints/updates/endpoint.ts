@@ -20,7 +20,7 @@ export default defineEndpoint({
             "New messages and events in the person's WhatsApp since you last acknowledged them.",
         description:
             "The inbox feed: messages received and sent, reactions, edits, in the chats the person shares with you. Without a cursor it returns everything since your last /ack, so it is safe to call repeatedly; after handling the events, call /ack with the returned cursor. Hidden chats never appear.",
-        categories: ["messaging"],
+        categories: ["whatsapp", "messaging"],
         notes: [
             "$0.001 per call.",
         ],

@@ -15,7 +15,7 @@ export default defineEndpoint({
             "Get a link the person opens to give your agent access to their WhatsApp.",
         description:
             "Start here. Returns connect_url and connect_id. Show connect_url to the person you work for and ask them to open it: they sign in to Text Use (or create a free account and link their WhatsApp), see your agent's name and that it comes through Monid, and choose read only or read and reply. Then poll /connect-status with connect_id every few seconds until it returns link_id. The link works for 15 minutes.",
-        categories: ["messaging"],
+        categories: ["whatsapp", "messaging"],
         notes: [
             "Free.",
             "Only share connect_url with the person whose WhatsApp it is.",

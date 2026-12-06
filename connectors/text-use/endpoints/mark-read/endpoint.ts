@@ -11,7 +11,7 @@ export default defineEndpoint({
         summary: "Mark a chat as read on the person's WhatsApp.",
         description:
             "Marks every message in the chat as read, as if the person opened it.",
-        categories: ["messaging"],
+        categories: ["whatsapp", "messaging"],
         notes: [
             "$0.001 per call.",
         ],

@@ -276,6 +276,13 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description: "Send and receive SMS from owned phone numbers.",
     },
     {
+        id: "whatsapp",
+        displayName: "WhatsApp",
+        description:
+            "WhatsApp: a person's own chats and contacts, read and reply " +
+            "with their approval.",
+    },
+    {
         // A person's OWN chat accounts, connected with their approval
         // (text-use/whatsapp-link): read their chats, reply as them.
         id: "messaging",

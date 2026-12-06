@@ -17,7 +17,7 @@ export default defineEndpoint({
         summary: "Find someone in the person's WhatsApp by name or number.",
         description:
             'Looks up the person\'s contacts by name or number and returns each match with its direct chat id, so "text Mom" becomes /send with that chat_id.',
-        categories: ["messaging"],
+        categories: ["whatsapp", "messaging"],
         notes: [
             "$0.001 per call.",
         ],

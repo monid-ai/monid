@@ -41,7 +41,7 @@ export default defineProvider({
             "the person can hide chats or remove access any time.",
         homepageUrl: "https://text-use.com",
         docsUrl: "https://text-use.com/llms.txt",
-        categories: ["messaging"],
+        categories: ["whatsapp", "messaging"],
         notes: [
             "Start with /connect: show its connect_url to the person, then " +
             "poll /connect-status until it returns link_id. Every other " +

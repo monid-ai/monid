@@ -11,7 +11,7 @@ export default defineEndpoint({
             "What a connected person's link may do now: read, send, until when.",
         description:
             "Returns what this link can do right now: scopes, can_send, the connected account and expires_at. A 404 means the person removed the access or it expired: connect again with /connect.",
-        categories: ["messaging"],
+        categories: ["whatsapp", "messaging"],
         notes: [
             "Free.",
         ],

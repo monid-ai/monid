@@ -10,7 +10,7 @@ export default defineEndpoint({
         summary: "Give the person's WhatsApp access back (ends the link).",
         description:
             "Ends this link: your agent can no longer read or send for this person until they connect again. The person can also remove it themselves at any time.",
-        categories: ["messaging"],
+        categories: ["whatsapp", "messaging"],
         notes: [
             "Free.",
         ],

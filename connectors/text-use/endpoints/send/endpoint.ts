@@ -30,7 +30,7 @@ export default defineEndpoint({
             "Send a WhatsApp message as the person (needs read-and-reply access).",
         description:
             "Queues a text message from the person's own WhatsApp to a chat they share with you (or to a number, if they allow new chats). Needs a link approved as read and reply: a read-only link answers 403. Returns the queued message; its delivery shows in /updates. On Text Use's free plan the person can send 25 messages a month and each ends with \"Sent using Text-Use.com\".",
-        categories: ["messaging"],
+        categories: ["whatsapp", "messaging"],
         notes: [
             "$0.005 per send.",
             "SENDS A REAL MESSAGE as the person to real people. Be sure of the recipient; ask the person when unsure.",
