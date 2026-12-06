@@ -276,6 +276,14 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description: "Send and receive SMS from owned phone numbers.",
     },
     {
+        // A person's OWN chat accounts, connected with their approval
+        // (text-use/whatsapp-link): read their chats, reply as them.
+        id: "messaging",
+        displayName: "Messaging",
+        description: "Read and reply in a person's own messaging accounts " +
+            "(WhatsApp), with their approval.",
+    },
+    {
         id: "token-prices",
         displayName: "Token Prices",
         description:
