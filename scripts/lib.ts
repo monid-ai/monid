@@ -77,6 +77,8 @@ async function gitSha(): Promise<string> {
     return "dev";
 }
 
+const FROZEN_CATALOG_VERSION = "0.0.0-frozen";
+
 export interface CompileResult {
     bundle: Bundle;
     outputPath: string;
@@ -91,6 +93,7 @@ export interface CompileResult {
  */
 export async function compileToOutput(
     opts: { force?: boolean; frozenMeta?: boolean } = {},
+    outputDir = OUTPUT_DIR,
 ): Promise<CompileResult> {
     const [engine, compiler] = await Promise.all([
         engineVersion(),
@@ -99,7 +102,7 @@ export async function compileToOutput(
     const key = await inputsKey([engine, compiler]);
     // ALWAYS the whole repo → ONE artifact. Lookups (provider/endpoint) read
     // the compiled bundle — never re-load defs (design D28).
-    const outputPath = join(OUTPUT_DIR, "catalog.json");
+    const outputPath = join(outputDir, "catalog.json");
     const keyPath = `${outputPath}.key`;
 
     if (!opts.force) {
@@ -109,7 +112,12 @@ export async function compileToOutput(
                 const bundle = JSON.parse(
                     await Deno.readTextFile(outputPath),
                 ) as Bundle;
-                return { bundle, outputPath, cacheHit: true };
+                if (
+                    (bundle.catalogVersion === FROZEN_CATALOG_VERSION) ===
+                        (opts.frozenMeta ?? false)
+                ) {
+                    return { bundle, outputPath, cacheHit: true };
+                }
             }
         } catch { /* miss */ }
     }
@@ -123,14 +131,14 @@ export async function compileToOutput(
         compilerVersion: compiler,
         builtWithEngineVersion: engine,
         catalogVersion: opts.frozenMeta
-            ? "0.0.0-frozen"
+            ? FROZEN_CATALOG_VERSION
             : `0.0.0-git.${await gitSha()}`,
         generatedAt: opts.frozenMeta
             ? "1970-01-01T00:00:00.000Z"
             : new Date().toISOString(),
         leafCategories,
     });
-    await ensureDir(OUTPUT_DIR);
+    await ensureDir(outputDir);
     await Deno.writeTextFile(
         outputPath,
         JSON.stringify(bundle, null, 2) + "\n",
