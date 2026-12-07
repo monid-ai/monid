@@ -14,7 +14,7 @@ const CA = "STATE_CA_Cciv_D3_P4_T5_C2_S1950.7";
 
 /**
  * Vaquill's PUBLISHED draw per endpoint, from
- * https://api.vaquill.ai/api/v1/api-credits/pricing (read 2026-09-17), as
+ * https://api.vaquill.ai/api/v1/api-credits/pricing (read 2026-09-17; case law read 2026-12-07), as
  * each endpoint's recorded fixture settles it.
  *
  * Every row here agrees with the vendor's own `creditsConsumed` claim, so no
@@ -116,6 +116,148 @@ const RATE: Record<
         input: { pathParams: { act_id: CA }, queryParams: { limit: 3 } },
         usage: { credits: { default: 6 }, evidence: { RESULT: 1 } },
     },
+    "vaquill#us/cases/search": {
+        fixture: "cl-case-search-ok",
+        input: {
+            "body": {
+                "query": "qualified immunity excessive force",
+                "limit": 2,
+            },
+        },
+        usage: { "credits": { "default": 4 }, "evidence": { "RESULT": 1 } },
+    },
+    "vaquill#us/cases/resolve": {
+        fixture: "cl-case-resolve-ok",
+        input: { "body": { "citations": ["410 U.S. 113", "999 F.3d 9999"] } },
+        usage: { "credits": { "default": 2 }, "evidence": { "RESULT": 1 } },
+    },
+    "vaquill#us/cases/{case_id}": {
+        fixture: "cl-case-ok",
+        input: { "pathParams": { "case_id": "USCASE_0317200C1D24FE400868" } },
+        usage: { "credits": { "default": 2 }, "evidence": { "CALL": 1 } },
+    },
+    "vaquill#us/cases/batch": {
+        fixture: "cl-cases-batch-ok",
+        input: {
+            "body": {
+                "caseIds": [
+                    "USCASE_0317200C1D24FE400868",
+                    "USCASE_00000000000000000000",
+                ],
+            },
+        },
+        usage: { "credits": { "default": 2 }, "evidence": { "RESULT": 1 } },
+    },
+    "vaquill#us/cases/list": {
+        fixture: "cl-cases-list-ok",
+        input: { "queryParams": { "courtId": "US_FED_SCOTUS", "limit": 2 } },
+        usage: { "credits": { "default": 1 }, "evidence": { "RESULT": 1 } },
+    },
+    "vaquill#us/cases/changes": {
+        fixture: "cl-cases-changes-ok",
+        input: {
+            "queryParams": { "since": "2026-12-01T00:00:00Z", "limit": 2 },
+        },
+        usage: { "credits": { "default": 1 }, "evidence": { "RESULT": 1 } },
+    },
+    "vaquill#us/cases/{case_id}/citations": {
+        fixture: "cl-case-citations-ok",
+        input: {
+            "pathParams": { "case_id": "USCASE_0317200C1D24FE400868" },
+            "queryParams": { "limit": 2 },
+        },
+        usage: { "credits": { "default": 1 }, "evidence": { "RESULT": 1 } },
+    },
+    "vaquill#us/cases/{case_id}/parentheticals": {
+        fixture: "cl-case-parentheticals-ok",
+        input: {
+            "pathParams": { "case_id": "USCASE_0317200C1D24FE400868" },
+            "queryParams": { "limit": 2 },
+        },
+        usage: { "credits": { "default": 1 }, "evidence": { "RESULT": 1 } },
+    },
+    "vaquill#us/opinions/{opinion_id}": {
+        fixture: "cl-opinion-ok",
+        input: {
+            "pathParams": { "opinion_id": "USOP_A01A5050660B5D6F195A" },
+            "queryParams": { "format": "text" },
+        },
+        usage: { "credits": { "default": 6 }, "evidence": { "CALL": 1 } },
+    },
+    "vaquill#us/opinions/batch": {
+        fixture: "cl-opinions-batch-ok",
+        input: {
+            "body": {
+                "opinionIds": [
+                    "USOP_A01A5050660B5D6F195A",
+                    "USOP_00000000000000000000",
+                ],
+                "format": "text",
+            },
+        },
+        usage: { "credits": { "default": 6 }, "evidence": { "RESULT": 1 } },
+    },
+    "vaquill#us/opinions/{opinion_id}/citations": {
+        fixture: "cl-opinion-citations-ok",
+        input: {
+            "pathParams": { "opinion_id": "USOP_A01A5050660B5D6F195A" },
+            "queryParams": { "limit": 2 },
+        },
+        usage: { "credits": { "default": 1 }, "evidence": { "RESULT": 1 } },
+    },
+    "vaquill#us/courts": {
+        fixture: "cl-courts-ok",
+        input: { "queryParams": { "system": "federal", "limit": 2 } },
+        usage: { "credits": {}, "evidence": {} },
+    },
+    "vaquill#us/courts/{court_id}": {
+        fixture: "cl-court-ok",
+        input: {
+            "pathParams": { "court_id": "US_FED_SCOTUS" },
+            "queryParams": { "include": "coverage" },
+        },
+        usage: { "credits": {}, "evidence": {} },
+    },
+    "vaquill#us/judges": {
+        fixture: "cl-judges-ok",
+        input: { "queryParams": { "name": "Sotomayor", "limit": 2 } },
+        usage: { "credits": { "default": 2 }, "evidence": { "RESULT": 1 } },
+    },
+    "vaquill#us/judges/{judge_id}": {
+        fixture: "cl-judge-ok",
+        input: { "pathParams": { "judge_id": "USJDG_3BAB374AFEC35377BAA5" } },
+        usage: { "credits": { "default": 2 }, "evidence": { "CALL": 1 } },
+    },
+    "vaquill#us/judges/{judge_id}/disclosures": {
+        fixture: "cl-judge-disclosures-ok",
+        input: {
+            "pathParams": { "judge_id": "USJDG_3BAB374AFEC35377BAA5" },
+            "queryParams": { "limit": 2 },
+        },
+        usage: { "credits": { "default": 1 }, "evidence": { "RESULT": 1 } },
+    },
+    "vaquill#us/dockets/list": {
+        fixture: "cl-dockets-list-ok",
+        input: { "queryParams": { "courtId": "US_FED_CA9", "limit": 2 } },
+        usage: { "credits": { "default": 2 }, "evidence": { "RESULT": 1 } },
+    },
+    "vaquill#us/dockets/{docket_id}": {
+        fixture: "cl-docket-ok",
+        input: { "pathParams": { "docket_id": "USDKT_A88870EFFDBBD5C3E802" } },
+        usage: { "credits": { "default": 2 }, "evidence": { "CALL": 1 } },
+    },
+    "vaquill#us/oral-arguments/list": {
+        fixture: "cl-oral-arguments-list-ok",
+        input: { "queryParams": { "courtId": "US_FED_SCOTUS", "limit": 2 } },
+        usage: { "credits": { "default": 1 }, "evidence": { "RESULT": 1 } },
+    },
+    "vaquill#us/oral-arguments/{argument_id}": {
+        fixture: "cl-oral-argument-ok",
+        input: {
+            "pathParams": { "argument_id": "USARG_5AFE93558DBD3D47A512" },
+        },
+        usage: { "credits": { "default": 2 }, "evidence": { "CALL": 1 } },
+    },
 };
 
 /**
@@ -200,7 +342,7 @@ const vaquillIds = async (): Promise<string[]> => {
 
 Deno.test("vaquill: the literal rate table covers exactly the compiled endpoints", async () => {
     const ids = await vaquillIds();
-    assertEquals(ids.length, 13);
+    assertEquals(ids.length, 33);
     assertEquals(ids, Object.keys(RATE).sort());
 });
 
@@ -313,24 +455,35 @@ Deno.test("vaquill: an unmetered response falls back to the derived fold", async
     });
 });
 
-/** The four endpoints that override the provider's `consolidate`, because
+/** The endpoints that override the provider's `consolidate`, because
  *  the vendor charges an answer the caller does not pay for (see ABSORBED). */
 const OWN_CONSOLIDATE = [
     "vaquill#us/statutes/resolve",
     "vaquill#us/statutes/search",
     "vaquill#us/statutes/section/{act_id}/body",
     "vaquill#us/statutes/section/{act_id}/changes",
+    "vaquill#us/cases/search",
+    "vaquill#us/cases/resolve",
+    "vaquill#us/cases/list",
+    "vaquill#us/cases/changes",
+    "vaquill#us/cases/{case_id}/citations",
+    "vaquill#us/cases/{case_id}/parentheticals",
+    "vaquill#us/opinions/{opinion_id}/citations",
+    "vaquill#us/judges",
+    "vaquill#us/judges/{judge_id}/disclosures",
+    "vaquill#us/dockets/list",
+    "vaquill#us/oral-arguments/list",
 ];
 
-Deno.test("vaquill: usage fn provenance: one auth, one provider consolidate plus four overrides, ten own evidence fns", async () => {
+Deno.test("vaquill: usage fn provenance: one auth, one provider consolidate plus own overrides and evidence fns", async () => {
     const bundle = await testBundle();
     const ids = await vaquillIds();
     const provider = bundle.endpoints["vaquill#us/statutes/coverage"];
     for (const id of ids) {
         const doc = bundle.endpoints[id];
         assertEquals(doc.auth.inject.$fn.key, provider.auth.inject.$fn.key, id);
-        // the `creditsConsumed` receipt is a PROVIDER-wide fact: nine
-        // endpoints share the provider's consolidate key; the four that
+        // the `creditsConsumed` receipt is a PROVIDER-wide fact: most
+        // endpoints share the provider's consolidate key; the ones that
         // absorb a vendor charge each carry their own, and it is not the
         // provider's
         assertEquals(
@@ -350,6 +503,19 @@ Deno.test("vaquill: usage fn provenance: one auth, one provider consolidate plus
             .provenance !== "core#usage.synthesizedEmpty"
     );
     assertEquals(own.sort(), [
+        "vaquill#us/cases/batch",
+        "vaquill#us/cases/changes",
+        "vaquill#us/cases/list",
+        "vaquill#us/cases/resolve",
+        "vaquill#us/cases/search",
+        "vaquill#us/cases/{case_id}/citations",
+        "vaquill#us/cases/{case_id}/parentheticals",
+        "vaquill#us/dockets/list",
+        "vaquill#us/judges",
+        "vaquill#us/judges/{judge_id}/disclosures",
+        "vaquill#us/opinions/batch",
+        "vaquill#us/opinions/{opinion_id}/citations",
+        "vaquill#us/oral-arguments/list",
         "vaquill#us/statutes/count",
         "vaquill#us/statutes/divisions",
         "vaquill#us/statutes/resolve",
@@ -368,8 +534,8 @@ Deno.test("vaquill: every endpoint stays on the documented base url", async () =
     for (const id of await vaquillIds()) {
         const url = bundle.endpoints[id].request.url;
         assert(
-            url.startsWith("https://api.vaquill.ai/api/v1/us/statutes/"),
-            `${id} left the documented US statutes surface: ${url}`,
+            url.startsWith("https://api.vaquill.ai/api/v1/us/"),
+            `${id} left the documented US surface: ${url}`,
         );
     }
 });

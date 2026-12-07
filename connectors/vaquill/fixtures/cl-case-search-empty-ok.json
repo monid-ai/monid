@@ -1,0 +1,29 @@
+{
+    "name": "cl-case-search-empty-ok",
+    "description": "Search US Case Law: nothing matched.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.vaquill.ai/api/v1/us/cases/search",
+                "body": {
+                    "query": "zzqxv plonkwort frimble"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [],
+                    "count": 0,
+                    "limit": 20,
+                    "offset": 0,
+                    "hasMore": false,
+                    "poolTruncated": null,
+                    "dataVersion": "20261122T063017Z+20261207T142104Z",
+                    "creditsConsumed": 4,
+                    "processingTimeMs": 1555.0
+                }
+            }
+        }
+    ]
+}

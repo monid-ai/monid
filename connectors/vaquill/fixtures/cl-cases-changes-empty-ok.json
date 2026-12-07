@@ -1,0 +1,26 @@
+{
+    "name": "cl-cases-changes-empty-ok",
+    "description": "US Case Changes: nothing matched.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/cases/changes?since=2027-06-01T00%3A00%3A00Z"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [],
+                    "count": 0,
+                    "since": "2027-06-01T00:00:00Z",
+                    "asOf": "2026-12-07T14:17:01.377318Z",
+                    "dataVersion": "20261122T063017Z+20261207T142104Z",
+                    "hasMore": false,
+                    "nextCursor": null,
+                    "creditsConsumed": 1,
+                    "processingTimeMs": 473.6
+                }
+            }
+        }
+    ]
+}

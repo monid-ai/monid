@@ -1,0 +1,58 @@
+{
+    "name": "cl-dockets-list-ok",
+    "description": "Search Dockets: recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/dockets/list?courtId=US_FED_CA9&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 2,
+                    "limit": 2,
+                    "offset": 0,
+                    "hasMore": true,
+                    "creditsConsumed": 2,
+                    "processingTimeMs": 486.7,
+                    "results": [
+                        {
+                            "docketId": "USDKT_4F75C02055A478DFB7BE",
+                            "court": {
+                                "courtId": "US_FED_CA9",
+                                "name": "Court of Appeals for the Ninth Circuit",
+                                "shortName": "Ninth Circuit",
+                                "level": "appellate",
+                                "stateCode": null
+                            },
+                            "docketNumber": "26-6307",
+                            "caseName": "Yount v. Whole Foods Market Pacific Northwest, LLC, et al.",
+                            "caseNameShort": "Yount",
+                            "caseNameFull": null,
+                            "dateFiled": "2026-09-28",
+                            "dateTerminated": null
+                        },
+                        {
+                            "docketId": "USDKT_5C638A99B18336A2A55A",
+                            "court": {
+                                "courtId": "US_FED_CA9",
+                                "name": "Court of Appeals for the Ninth Circuit",
+                                "shortName": "Ninth Circuit",
+                                "level": "appellate",
+                                "stateCode": null
+                            },
+                            "docketNumber": "26-6329",
+                            "caseName": "Taylor, et al. v. Google LLC",
+                            "caseNameShort": null,
+                            "caseNameFull": null,
+                            "dateFiled": "2026-09-28",
+                            "dateTerminated": null
+                        }
+                    ],
+                    "nextCursor": "WyJkb2NrZXRzIiwiMDYzMmZlNWUiLFsiMjAyNi0wOS0yOCIsIlVTREtUXzVDNjM4QTk5QjE4MzM2QTJBNTVBIl1d.210792bd99df504e"
+                }
+            }
+        }
+    ]
+}

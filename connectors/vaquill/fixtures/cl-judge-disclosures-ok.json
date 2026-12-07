@@ -1,0 +1,48 @@
+{
+    "name": "cl-judge-disclosures-ok",
+    "description": "Judge Financial Disclosures: recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/judges/USJDG_3BAB374AFEC35377BAA5/disclosures?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 2,
+                    "limit": 2,
+                    "offset": 0,
+                    "hasMore": true,
+                    "creditsConsumed": 1,
+                    "processingTimeMs": 494.5,
+                    "judgeId": "USJDG_3BAB374AFEC35377BAA5",
+                    "results": [
+                        {
+                            "disclosureId": "31287",
+                            "judge": {
+                                "judgeId": "USJDG_3BAB374AFEC35377BAA5",
+                                "name": "Sonia Sotomayor"
+                            },
+                            "reportYear": 2022,
+                            "reportType": null,
+                            "pageCount": 8,
+                            "fileId": null
+                        },
+                        {
+                            "disclosureId": "31285",
+                            "judge": {
+                                "judgeId": "USJDG_3BAB374AFEC35377BAA5",
+                                "name": "Sonia Sotomayor"
+                            },
+                            "reportYear": 2021,
+                            "reportType": null,
+                            "pageCount": 7,
+                            "fileId": null
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

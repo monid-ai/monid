@@ -20,7 +20,7 @@ import { defineProvider, presets } from "@shared/core";
  *
  * RATE CARD: the pinned `consumes.amount`s across this connector are the
  * published per-endpoint credit prices from
- * https://api.vaquill.ai/api/v1/api-credits/pricing, read 2026-09-17. That
+ * https://api.vaquill.ai/api/v1/api-credits/pricing, read 2026-09-17 (case law 2026-12-07). That
  * endpoint is the machine-readable card and is free and unauthenticated, so
  * a repricing is checkable without a key.
  *
@@ -32,7 +32,7 @@ export default defineProvider({
     name: "vaquill",
     meta: {
         displayName: "Vaquill",
-        summary: "US primary law: statutes, regulations, and court rules.",
+        summary: "US statutes, regulations, court rules and case law.",
         description: "US primary law, retrieved and cited. Hybrid semantic " +
             "and keyword search across the United States Code, the Code of " +
             "Federal Regulations, all 50 state statutory codes plus DC and " +
@@ -43,7 +43,10 @@ export default defineProvider({
             "the sections that cite it, the defined terms that govern it, " +
             "its neighbours in statutory order, its amendment history, and " +
             "the equivalent provision in other states. Sourced from " +
-            "official government publishers only.",
+            "official government publishers only. Case law: search the " +
+            "text of US court opinions, resolve reporter citations, read " +
+            "opinions, follow what cites what, and look up courts, judges, " +
+            "dockets and oral arguments.",
         homepageUrl: "https://www.vaquill.ai",
         docsUrl: "https://www.vaquill.ai/docs/api-guide/quickstart",
         categories: ["legal-research"],
@@ -59,7 +62,8 @@ export default defineProvider({
             "four it still charges (a search that matches nothing, a " +
             "section text outside the held editions, an empty change " +
             "page, a citation that does not resolve) are free to the " +
-            "caller all the same.",
+            "caller all the same. On case law, an empty page and a " +
+            "citation that matches no case are free too.",
             "Section identifiers (`actId`) are stable and hierarchical, so " +
             "a hit from search feeds straight into every section endpoint " +
             "with no second lookup.",
