@@ -76,8 +76,10 @@ session id, a CDP URL or a live-view URL.
 #### Scenario: The task submit is rejected
 - **WHEN** session creation succeeds and the task submit answers non-2xx,
   or fails at the transport
-- **THEN** the session is ended before the run completes with that status
-  or the failure propagates
+- **THEN** up to three session ends are attempted before the run completes
+  with that status or the failure propagates; if all three fail, the run
+  still completes and the browser ends by its idle timeout (rejected
+  submit) or its 15 minute `max_duration` (submit lost at the transport)
 
 #### Scenario: Ending the session or reading its receipt fails
 - **WHEN** the terminal DELETE or the receipt read answers 503 or fails at
