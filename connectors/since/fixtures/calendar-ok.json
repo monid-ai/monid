@@ -1,0 +1,118 @@
+{
+    "name": "calendar-ok",
+    "description": "Since.dev GET /v1/calendar happy path (recorded 2026-12-06): AI model retirements in the next 90 days, two entries, each with platform, date, days left, replacement and source. Free.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.since.dev/v1/calendar?kind=model&within=90d&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "entries": [
+                        {
+                            "id": "bb5d4a02-8b1b-4c30-9427-14c311b8af7f",
+                            "kind": "model",
+                            "category": "model",
+                            "categoryLabel": "AI model",
+                            "event": "retirement",
+                            "provider": "openai",
+                            "providerName": "OpenAI",
+                            "name": "gpt-chat-latest-2026-05-28",
+                            "modelId": "gpt-chat-latest-2026-05-28",
+                            "platform": "azure",
+                            "platformName": "Microsoft Foundry",
+                            "version": null,
+                            "symbol": null,
+                            "title": "gpt-chat-latest-2026-05-28 on Microsoft Foundry: retirement 2026-12-08",
+                            "summary": "Foundry lists its lifecycle stage as Preview.",
+                            "date": "2026-12-08",
+                            "dateKind": "hard",
+                            "dates": [
+                                {
+                                    "date": "2026-12-08",
+                                    "kind": "hard"
+                                }
+                            ],
+                            "daysLeft": 1,
+                            "severity": "critical",
+                            "replacement": null,
+                            "reroutedTo": null,
+                            "replacementNotes": [],
+                            "source": {
+                                "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
+                                "quote": "gpt-chat-latest | 2026-05-28 | Preview | 2026-12-08 | none",
+                                "license": null
+                            },
+                            "sources": [
+                                "Microsoft (Azure OpenAI)"
+                            ],
+                            "lastCheckedAt": "2026-12-06T21:26:37Z",
+                            "announcedAt": "2026-11-08T01:40:03Z",
+                            "updatedAt": "2026-11-08T01:40:03Z",
+                            "regions": null,
+                            "path": "/calendar/openai/gpt-chat-latest-2026-05-28/azure",
+                            "formerPaths": [],
+                            "fullName": null,
+                            "release": null,
+                            "upgradeTo": null,
+                            "inCode": []
+                        },
+                        {
+                            "id": "53e31b23-3e60-4c98-a237-dc06320cb32b",
+                            "kind": "model",
+                            "category": "model",
+                            "categoryLabel": "AI model",
+                            "event": "retirement",
+                            "provider": "mistral",
+                            "providerName": "Mistral AI",
+                            "name": "mistral-medium-2505",
+                            "modelId": "mistral-medium-2505",
+                            "platform": "azure",
+                            "platformName": "Microsoft Foundry",
+                            "version": null,
+                            "symbol": null,
+                            "title": "mistral-medium-2505 on Microsoft Foundry: retirement 2026-12-09",
+                            "summary": "Recommended replacement: mistral-medium-3-5. Foundry lists its lifecycle stage as GA.",
+                            "date": "2026-12-09",
+                            "dateKind": "hard",
+                            "dates": [
+                                {
+                                    "date": "2026-12-09",
+                                    "kind": "hard"
+                                }
+                            ],
+                            "daysLeft": 2,
+                            "severity": "critical",
+                            "replacement": "mistral-medium-3-5",
+                            "reroutedTo": null,
+                            "replacementNotes": [],
+                            "source": {
+                                "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
+                                "quote": "mistral-medium-2505 | 1 | GA | 2026-12-09 | mistral-medium-3-5",
+                                "license": null
+                            },
+                            "sources": [
+                                "Microsoft (Azure OpenAI)"
+                            ],
+                            "lastCheckedAt": "2026-12-06T21:26:37Z",
+                            "announcedAt": "2026-11-09T01:44:48Z",
+                            "updatedAt": "2026-11-09T01:44:48Z",
+                            "regions": null,
+                            "path": "/calendar/mistral/mistral-medium-2505/azure",
+                            "formerPaths": [],
+                            "fullName": null,
+                            "release": null,
+                            "upgradeTo": null,
+                            "inCode": []
+                        }
+                    ],
+                    "nextCursor": "WyIyMDI2LTEyLTA5IiwiNTNlMzFiMjMtM2U2MC00Yzk4LWEyMzctZGMwNjMyMGNiMzJiIl0",
+                    "from": "2026-09-08",
+                    "generatedAt": "2026-12-07T01:08:09.058Z"
+                }
+            }
+        }
+    ]
+}

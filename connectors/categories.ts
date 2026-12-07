@@ -391,4 +391,11 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to pull public government records, including financial " +
             "disclosures, filings, registries, and more.",
     },
+    {
+        id: "software-changes",
+        displayName: "Software Changes",
+        description:
+            "What changed in software code depends on: breaking changes, " +
+            "deprecations, AI model retirements, and end-of-life dates.",
+    },
 ]);

@@ -1,0 +1,19 @@
+{
+    "name": "not-listed",
+    "description": "Since.dev 404 envelope (recorded 2026-12-06): {error: not_listed, message} for a model whose cutoff is not known. Provider-error data, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.since.dev/v1/since/not-a-real-model-xyz"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "not_listed",
+                    "message": "The knowledge cutoff of this model is not known. GET /v1/since lists the models it is known for."
+                }
+            }
+        }
+    ]
+}
