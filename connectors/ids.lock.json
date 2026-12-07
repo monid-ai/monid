@@ -571,6 +571,8 @@
         "ploid#v1/linkedin/search",
         "ploid#v1/search",
         "ploid#v1/socials",
+        "pricebell#history",
+        "pricebell#search",
         "saperly#call-recordings",
         "saperly#call-transcripts",
         "saperly#get-calls",
