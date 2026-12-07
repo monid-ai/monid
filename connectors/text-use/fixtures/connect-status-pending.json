@@ -1,0 +1,26 @@
+{
+    "name": "connect-status-pending",
+    "description": "Synthetic data from a local Text Use test server (fake WhatsApp gateway); ids replaced with example values. The person has not approved yet: 409 authorization_pending is data, nothing provisioned.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "connect_id": "tu_dc_example1"
+                }
+            },
+            "res": {
+                "status": 409,
+                "body": {
+                    "error": {
+                        "code": "authorization_pending",
+                        "message": "waiting for the user to open the link and approve; check again in 3 seconds",
+                        "retry_after_seconds": 3,
+                        "request_id": "req_example1"
+                    }
+                }
+            }
+        }
+    ]
+}

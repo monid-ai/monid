@@ -1,0 +1,49 @@
+{
+    "name": "contacts-happy",
+    "description": "Synthetic data from a local Text Use test server (fake WhatsApp gateway); ids replaced with example values. Contact lookup with direct_chat_id.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "link_id": "tu_link_EXAMPLElinkREADonly0000000000001",
+                    "q": "Mom"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "contacts": [
+                        {
+                            "id": "ctc_example1",
+                            "connection_id": "conn_example1",
+                            "platform": "whatsapp",
+                            "name": "Mom",
+                            "handle": "+15552223333",
+                            "avatar_url": null,
+                            "about": null,
+                            "is_business": false,
+                            "direct_chat_id": "chat_example1",
+                            "ext": {},
+                            "platform_ids": {
+                                "whatsapp": {
+                                    "id": "15552223333@s.whatsapp.net"
+                                }
+                            },
+                            "last_message_at": "2026-12-06T12:45:29.000Z",
+                            "last_message": {
+                                "id": "msg_example1",
+                                "from_me": false,
+                                "text": "Dinner Sunday at 7?",
+                                "kind": "text",
+                                "sent_at": "2026-12-06T12:43:09.000Z"
+                            }
+                        }
+                    ],
+                    "next_cursor": null
+                }
+            }
+        }
+    ]
+}

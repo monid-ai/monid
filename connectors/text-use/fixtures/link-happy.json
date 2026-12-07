@@ -1,0 +1,34 @@
+{
+    "name": "link-happy",
+    "description": "Synthetic data from a local Text Use test server (fake WhatsApp gateway); ids replaced with example values. What the link may do now.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "link_id": "tu_link_EXAMPLElinkREADonly0000000000001"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "link_ref": "key_example1",
+                    "platform": "whatsapp",
+                    "scopes": [
+                        "read"
+                    ],
+                    "can_send": false,
+                    "connections": [
+                        {
+                            "id": "conn_example1",
+                            "platform": "whatsapp",
+                            "status": "connected"
+                        }
+                    ],
+                    "expires_at": "2027-01-05T12:46:47.886Z"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,25 @@
+{
+    "name": "link-removed",
+    "description": "Synthetic data from a local Text Use test server (fake WhatsApp gateway); ids replaced with example values. The person removed the access (or it expired, or it is not this partner's): the uniform 404.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "link_id": "tu_link_EXAMPLElinkREADonly0000000000001"
+                }
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "code": "not_found",
+                        "message": "unknown, expired or removed link_id; ask the user to connect again with /v0/partner/connect",
+                        "request_id": "req_example3"
+                    }
+                }
+            }
+        }
+    ]
+}
