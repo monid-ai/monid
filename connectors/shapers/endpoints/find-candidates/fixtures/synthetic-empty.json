@@ -1,0 +1,26 @@
+{
+    "name": "synthetic-empty",
+    "description": "Synthetic fixture matching Shapers POST /tools/find_candidates when no evidence-backed candidates match (coverage=not_covered).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.shapers.si/tools/find_candidates",
+                "body": {
+                    "input": "obscure unindexed proprietary stack role",
+                    "limit": 5
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "view": "candidates",
+                    "total_count": 0,
+                    "coverage": "not_covered",
+                    "coverage_note": "No evidence-backed matches in the index. Do not invent names.",
+                    "candidates": []
+                }
+            }
+        }
+    ]
+}
