@@ -35,7 +35,13 @@ The connector SHALL provide `POST /v1/tools/perform-web-task` as
 create a session with recording off, `max_duration` 15 and `idle_timeout`
 2, submit the caller's task into it with `sessionId` and `async: true`, and
 end that session whenever the run reaches a terminal state, is rejected
-after the session exists, or is stopped. The output SHALL NOT carry the
+or fails at the transport after the session exists, or is stopped. A run
+SHALL NOT complete until Anchor confirms the session ended (2xx, or 404 for
+already ended), and a billed run SHALL NOT complete until the ended
+session's `credits_used` and `duration` are read; a failure of either keeps
+the run alive and is retried on the next tick. The body SHALL be strict, so
+`model`, `agent`, `provider`, `human_intervention` and any other unknown
+field are refused rather than forwarded. The output SHALL NOT carry the
 session id, a CDP URL or a live-view URL.
 
 #### Scenario: A task completes
@@ -59,8 +65,20 @@ session id, a CDP URL or a live-view URL.
 - **THEN** the run completes with that status and no further call is made
 
 #### Scenario: The task submit is rejected
-- **WHEN** session creation succeeds and the task submit answers non-2xx
+- **WHEN** session creation succeeds and the task submit answers non-2xx,
+  or fails at the transport
 - **THEN** the session is ended before the run completes with that status
+  or the failure propagates
+
+#### Scenario: Ending the session or reading its receipt fails
+- **WHEN** the terminal DELETE answers 503, or the receipt read answers 503
+- **THEN** the run stays RUNNING and the next tick retries, then settles on
+  the receipt
+
+#### Scenario: A price or tenancy control is sent
+- **WHEN** the body carries `model`, `agent`, `provider`,
+  `human_intervention` or `sessionId`
+- **THEN** the run fails INVALID_INPUT
 
 ### Requirement: Web task usage
 The web task model SHALL be COMPOSITE: `browser` PER_CALL 0.01,
