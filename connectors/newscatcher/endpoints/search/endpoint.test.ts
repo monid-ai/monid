@@ -1,14 +1,27 @@
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
+import type { RunInput } from "@shared/core";
 
 const FIXTURES = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const ID = "newscatcher#news-api/search";
+
+/** Pre-flight gate on the sealed unit: INVALID_INPUT before any wire. */
+const rejects = async (input: RunInput) =>
+    await assertRejects(
+        async () => await estimateEndpoint(await testSealedUnit(ID), input),
+        Error,
+        "INVALID_INPUT",
+        JSON.stringify(input),
+    );
+const passes = async (input: RunInput) =>
+    await estimateEndpoint(await testSealedUnit(ID), input);
 
 Deno.test("newscatcher#news-api/search happy: low effort draws 1 credit, output untouched", async () => {
     const fixture = await loadFixture(`${FIXTURES}search-low.json`);
@@ -51,7 +64,23 @@ Deno.test("newscatcher#news-api/search default: `effort=medium` is sent when omi
     });
 });
 
-Deno.test("newscatcher#news-api/search evidence: the effort the response reports wins over the request's", async () => {
+Deno.test("newscatcher#news-api/search empty: a success with no results still draws its effort's credits", async () => {
+    // synthetic: the recorded default-medium chain with `results` emptied
+    const fixture = await loadFixture(`${FIXTURES}synthetic-search-empty.json`);
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { queryParams: { q: "zzqxv nonexistent" } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 5 },
+        evidence: { CREDIT: 5 },
+    });
+});
+
+Deno.test("newscatcher#news-api/search evidence: the requested effort is billed, even when the response reports another", async () => {
     const fixture = await loadFixture(`${FIXTURES}search-low.json`);
     const body = fixture.calls[0].res.body as Record<string, unknown>;
     const ranHigh = {
@@ -74,7 +103,10 @@ Deno.test("newscatcher#news-api/search evidence: the effort the response reports
         mode: "replay",
         fixture: ranHigh,
     });
-    assertEquals(result.usage.evidence, { CREDIT: 10 });
+    assertEquals(result.usage, {
+        credits: { default: 1 },
+        evidence: { CREDIT: 1 },
+    });
 });
 
 Deno.test("newscatcher#news-api/search provider error: 401 is data, zero usage", async () => {
@@ -91,6 +123,11 @@ Deno.test("newscatcher#news-api/search provider error: 401 is data, zero usage",
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals(result.output, fixture.calls[0].res.body);
+});
+
+Deno.test("newscatcher#news-api/search schema gate: `limit` 101 is refused, 100 passes", async () => {
+    await rejects({ queryParams: { q: "Nvidia", limit: 101 } });
+    await passes({ queryParams: { q: "Nvidia", limit: 100 } });
 });
 
 Deno.test({

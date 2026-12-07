@@ -41,8 +41,9 @@ that moves no contract).
   conversion is the broker card's, not the doc's.
   - `search` is `PER_UNIT·CREDIT`, one credit per unit, counting 1, 5 or
     10 for `effort` low, medium or high (the orbit form: the count IS the
-    draw). The estimate reads the requested effort; the evidence reads
-    the `effort` the response reports, falling back to the request's.
+    draw). The estimate and the evidence both read the requested effort:
+    the vendor's pricing page says "A search is charged by the effort you
+    ask for", so the `effort` the response reports is not billed.
   - `articles` is `PER_CALL`, 5 credits per page whatever its size.
   - `stories/{story_id}` is `PER_CALL`, 1 credit.
   - No response carries a meter, so there is no `consolidate`; the tests

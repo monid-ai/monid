@@ -47,8 +47,10 @@
       `toRequest`, no meter or other hooks; fn
       provenance; estimates; strict gates with passing near twins; meta
 - [x] 5.2 Endpoint tests: happy (usage deep-equalled, output untouched),
-      empty search still charged with `effort=medium` on the wire, the
-      response's effort winning in evidence, 401 / 404 zero-billed,
+      `effort=medium` on the wire when omitted, an empty search still
+      charged (synthetic chain), the requested effort billed even when the
+      response reports another, 401 / 404 zero-billed, a schema gate with
+      a passing near twin per endpoint,
       `languages` joined to one comma-separated key on the wire, and live tests gated on
       `NEWSCATCHER_API_KEY`
 

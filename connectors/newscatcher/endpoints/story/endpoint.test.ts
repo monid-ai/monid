@@ -1,14 +1,27 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
+import type { RunInput } from "@shared/core";
 
 const FIXTURES = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const ID = "newscatcher#news-api/stories/{story_id}";
+
+/** Pre-flight gate on the sealed unit: INVALID_INPUT before any wire. */
+const rejects = async (input: RunInput) =>
+    await assertRejects(
+        async () => await estimateEndpoint(await testSealedUnit(ID), input),
+        Error,
+        "INVALID_INPUT",
+        JSON.stringify(input),
+    );
+const passes = async (input: RunInput) =>
+    await estimateEndpoint(await testSealedUnit(ID), input);
 
 Deno.test("newscatcher#news-api/stories/{story_id} happy: 1 credit flat, output untouched", async () => {
     const fixture = await loadFixture(`${FIXTURES}story.json`);
@@ -44,6 +57,24 @@ Deno.test("newscatcher#news-api/stories/{story_id} not found: 404 is data, zero 
     assertEquals(result.httpStatus, 404);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("newscatcher#news-api/stories/{story_id} schema gate: `limit` 0 and a non-UUID id are refused, near twins pass", async () => {
+    await rejects({
+        pathParams: { story_id: "da1820a32be56c9736f02411ae346540" },
+        queryParams: { limit: 0 },
+    });
+    await passes({
+        pathParams: { story_id: "da1820a32be56c9736f02411ae346540" },
+        queryParams: { limit: 1 },
+    });
+    await rejects({ pathParams: { story_id: "-".repeat(32) } });
+    await rejects({
+        pathParams: { story_id: "da1820a3-2be56c97-36f0-2411ae346540" },
+    });
+    await passes({
+        pathParams: { story_id: "da1820a3-2be5-6c97-36f0-2411ae346540" },
+    });
 });
 
 Deno.test({

@@ -1,0 +1,29 @@
+{
+    "name": "synthetic-search-empty",
+    "description": "Synthetic: the recorded search-default-medium.json with `results` emptied, to pin that a 2xx search with no results is still charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.newscatcherapi.com/news-api/search?q=zzqxv+nonexistent&effort=medium"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "query": "zzqxv nonexistent",
+                    "effort": "medium",
+                    "sort_by": "relevancy",
+                    "took_ms": 2858,
+                    "window": {
+                        "search_window": "7d",
+                        "hours": 168,
+                        "from": "2026-11-30T19:00:38.098796+00:00",
+                        "to": "2026-12-07T19:00:38.098796+00:00"
+                    },
+                    "count": 0,
+                    "results": []
+                }
+            }
+        }
+    ]
+}

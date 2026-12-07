@@ -8,7 +8,8 @@ import { zSearchQueryParams } from "./schema/inputs.ts";
  * model is a leaf `PER_UNIT` in `CREDIT` units (the orbit form): the count
  * IS the draw. The estimate reads the requested effort, defaulted at the
  * binding to the vendor's documented `medium`; the evidence reads the
- * `effort` the response says ran, falling back to the request's. An empty
+ * same requested effort, because the vendor charges the effort asked for
+ * (not the `effort` the response reports). An empty
  * success is still charged by the vendor, so it counts the same.
  */
 export default defineEndpoint({
@@ -67,9 +68,12 @@ export default defineEndpoint({
             const draw = effort === "high" ? 10 : effort === "low" ? 1 : 5;
             return { counts: { CREDIT: draw } };
         },
-        evidence: ({ data, utils }) => {
-            const ran = utils.json.optionalStr(data.output, "$.effort");
-            const effort = ran ?? data.input.queryParams.effort;
+        // The vendor charges the effort the caller ASKS for (credits and
+        // pricing page: "A search is charged by the effort you ask for"),
+        // not the `effort` the response reports, so evidence settles the
+        // requested effort, the same as the estimate.
+        evidence: ({ data }) => {
+            const effort = data.input.queryParams.effort;
             const draw = effort === "high" ? 10 : effort === "low" ? 1 : 5;
             return { counts: { CREDIT: draw } };
         },

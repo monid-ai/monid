@@ -1,14 +1,27 @@
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
+import type { RunInput } from "@shared/core";
 
 const FIXTURES = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const ID = "newscatcher#news-api/articles";
+
+/** Pre-flight gate on the sealed unit: INVALID_INPUT before any wire. */
+const rejects = async (input: RunInput) =>
+    await assertRejects(
+        async () => await estimateEndpoint(await testSealedUnit(ID), input),
+        Error,
+        "INVALID_INPUT",
+        JSON.stringify(input),
+    );
+const passes = async (input: RunInput) =>
+    await estimateEndpoint(await testSealedUnit(ID), input);
 
 Deno.test("newscatcher#news-api/articles happy: `languages` joined to one comma-separated key, 5 credits flat", async () => {
     // replay matches the exact wire URL: a passing run proves the array
@@ -50,6 +63,11 @@ Deno.test("newscatcher#news-api/articles provider error: 401 is data, zero usage
     assertEquals(result.httpStatus, 401);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("newscatcher#news-api/articles schema gate: `page_size` 101 is refused, 100 passes", async () => {
+    await rejects({ queryParams: { q: "Nvidia", page_size: 101 } });
+    await passes({ queryParams: { q: "Nvidia", page_size: 100 } });
 });
 
 Deno.test({

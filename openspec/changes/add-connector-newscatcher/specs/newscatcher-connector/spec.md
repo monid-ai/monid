@@ -51,8 +51,9 @@ explicit `endpoint`.
 `newscatcher#news-api/search` SHALL be `PER_UNIT·CREDIT` consuming 1
 credit per unit, and its estimate and evidence SHALL count 1, 5 or 10
 units for `effort` low, medium or high. The binding SHALL default
-`effort` to `medium`. The evidence SHALL read the `effort` the response
-reports, falling back to the request's.
+`effort` to `medium`. The evidence SHALL read the requested `effort`, as
+the vendor charges the effort asked for, and SHALL NOT read the `effort`
+the response reports.
 
 #### Scenario: The estimate follows the requested effort
 
@@ -64,7 +65,14 @@ reports, falling back to the request's.
 
 - **GIVEN** a 2xx search response with no results
 - **WHEN** the run settles
-- **THEN** usage counts the draw of the effort that ran
+- **THEN** usage counts the draw of the requested effort
+
+#### Scenario: The response's effort is not billed
+
+- **GIVEN** a search requested at `effort` low whose response reports
+  `effort` high
+- **WHEN** the run settles
+- **THEN** usage is `{credits: {default: 1}, evidence: {CREDIT: 1}}`
 
 #### Scenario: The default effort reaches the vendor
 
@@ -88,8 +96,8 @@ Every input object SHALL be strict and mirror the vendor's OpenAPI
 (News API v1.3.14) names, enums and bounds. List filters SHALL be arrays
 of at most 100 values, joined to one comma-separated query value by the
 provider's `toRequest`, because the vendor refuses a repeated key (HTTP 422). `include` on
-search SHALL NOT be mirrored. The story id SHALL match a UUID-shaped
-pattern.
+search SHALL NOT be mirrored. The story id SHALL be 32 hex digits or
+the hyphenated 8-4-4-4-12 UUID form.
 
 #### Scenario: Refused before the wire
 
