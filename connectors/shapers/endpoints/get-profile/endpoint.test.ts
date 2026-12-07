@@ -49,6 +49,26 @@ Deno.test(`${ID} empty profile payload: settles at zero`, async () => {
     });
 });
 
+Deno.test(`${ID} not_covered marker settles at zero even with echoed identity`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-not-covered.json`,
+    );
+    const result = await runEndpoint({
+        unit,
+        input: { body: { handle: "example-rust-dev" } },
+        mode: "replay",
+        fixture,
+    });
+
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: {},
+        evidence: { RESULT: 0 },
+    });
+});
+
 Deno.test(`${ID} provider error: 404 miss is data, zero usage`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(
@@ -106,6 +126,12 @@ Deno.test({
             result.isProviderError,
             false,
             JSON.stringify(result.output),
+        );
+        const output = result.output as Record<string, unknown>;
+        assertEquals(
+            typeof output.login_name === "string" ||
+                typeof output.person_id === "string",
+            true,
         );
     },
 });

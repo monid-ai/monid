@@ -35,6 +35,11 @@ export default defineEndpoint({
         estimate: () => ({ counts: { RESULT: 1 } }),
         evidence: ({ data, utils }) => {
             const isError = utils.json.optionalGet(data.output, "$.isError");
+            const coverage = utils.json.optionalGet(data.output, "$.coverage");
+            const totalCount = utils.json.optionalGet(
+                data.output,
+                "$.total_count",
+            );
             const err = utils.json.optionalGet(data.output, "$.error");
             const login = utils.json.optionalGet(data.output, "$.login_name");
             const personId = utils.json.optionalGet(data.output, "$.person_id");
@@ -47,10 +52,12 @@ export default defineEndpoint({
                 (typeof personId === "string" && personId !== "") ||
                 (typeof displayName === "string" && displayName !== "") ||
                 (typeof name === "string" && name !== "");
-            const billed = isError !== true &&
-                !(typeof err === "string" && err !== "") &&
-                hasIdentity;
-            return { counts: { RESULT: billed ? 1 : 0 } };
+            const blocked = isError === true ||
+                coverage === "not_covered" ||
+                coverage === "enrichment_unavailable" ||
+                totalCount === 0 ||
+                (typeof err === "string" && err !== "");
+            return { counts: { RESULT: !blocked && hasIdentity ? 1 : 0 } };
         },
     },
 });

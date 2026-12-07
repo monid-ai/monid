@@ -7,7 +7,7 @@ export const zFindCandidatesBody = z.object({
             "repository URL.",
     ),
     limit: z.number().int().min(1).max(50).optional().describe(
-        "Maximum number of candidates to return (1-50). Defaults to 25 " +
+        "Maximum number of candidates to return (1-50). Defaults to 20 " +
             "server-side when omitted.",
     ),
     exclude: z.array(z.string()).optional().describe(

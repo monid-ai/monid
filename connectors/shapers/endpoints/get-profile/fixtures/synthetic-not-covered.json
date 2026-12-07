@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-not-covered",
+    "description": "Synthetic fixture matching Shapers POST /tools/get_profile when coverage=not_covered even if an identifier is echoed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.shapers.si/tools/get_profile",
+                "body": {
+                    "handle": "example-rust-dev"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "view": "profile",
+                    "login_name": "example-rust-dev",
+                    "coverage": "not_covered"
+                }
+            }
+        }
+    ]
+}

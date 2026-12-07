@@ -136,5 +136,7 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
+        const output = result.output as Record<string, unknown>;
+        assertEquals(Array.isArray(output.candidates), true);
     },
 });
