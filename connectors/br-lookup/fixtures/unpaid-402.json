@@ -1,0 +1,20 @@
+{
+    "name": "unpaid-402",
+    "description": "Unpaid GET of /v1/cep/01001000 (every BR LOOKUP route answers the same 402 shape; provider.test.ts rewrites the URL per endpoint), recorded 2026-12-07 and trimmed to the stable body fields: the server answers HTTP 402 payment_required (x402 v2). The payment options travel in the PAYMENT-REQUIRED header and the body's accepts, both dropped here. Non-2xx settles at zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://207-246-77-68.sslip.io/v1/cep/01001000"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "x402Version": 2,
+                    "error": "payment_required",
+                    "message": "Este recurso requiere un pago x402: en el XRP Ledger (RLUSD, USDC o XRP) o en Base (USDC). Firma el pago de una opción de accepts y reintenta con PAYMENT-SIGNATURE."
+                }
+            }
+        }
+    ]
+}
