@@ -1,0 +1,80 @@
+# anchorbrowser-connector (delta)
+
+## ADDED Requirements
+
+### Requirement: Anchor Browser provider definition
+The anchorbrowser provider SHALL declare name `anchorbrowser`,
+`request.baseUrl` `https://api.anchorbrowser.io/v1`, auth
+`presets.auth.header("anchor-api-key")`, one credit pool `default`
+("Anchor credits"), no provider-level `usage.model` and no provider-level
+`usage.consolidate`. Its `fromError` SHALL read the message from
+`$.error` when it is a string, else `$.error.message`, else `$.message`.
+
+#### Scenario: A vendor error is data
+- **WHEN** Web Unlocker answers 422 `{"error":"Could not resolve host"}`
+- **THEN** the run completes as HTTP 422, `isProviderError` true, usage
+  `{credits: {}, evidence: {}}`, and the message is
+  "Could not resolve host"
+
+### Requirement: Web Unlocker endpoint
+The connector SHALL provide `POST /v1/tools/fetch/webpage` as
+`anchorbrowser#tools/fetch/webpage` in `web-scraping`, with body `url`
+(http or https, required) and `options.return_partial_on_timeout`
+(boolean, optional), timeouts 150 s / 160 s, and a PER_CALL model of 0.005
+Anchor credit.
+
+#### Scenario: A page comes back
+- **WHEN** the endpoint is called with `url: "https://example.com"` and
+  Anchor answers 200 `text/html`
+- **THEN** the output is the HTML string and usage is
+  `{credits: {default: 0.005}, evidence: {CALL: 1}}`
+
+### Requirement: Perform Web Task owns its browser
+The connector SHALL provide `POST /v1/tools/perform-web-task` as
+`anchorbrowser#tools/perform-web-task` in `agents`. Its lifecycle SHALL
+create a session with recording off, `max_duration` 15 and `idle_timeout`
+2, submit the caller's task into it with `sessionId` and `async: true`, and
+end that session whenever the run reaches a terminal state, is rejected
+after the session exists, or is stopped. The output SHALL NOT carry the
+session id, a CDP URL or a live-view URL.
+
+#### Scenario: A task completes
+- **WHEN** the workflow status reaches `COMPLETED`
+- **THEN** the lifecycle ends the session, then reads it, and completes
+  with HTTP 200, output `{status, result, browser_seconds}`, and usage
+  credits equal to the session's `credits_used`
+
+#### Scenario: The agent runs out of steps
+- **WHEN** the workflow completes with `result.status` "error"
+- **THEN** the run completes with HTTP 200 and settles the session's
+  `credits_used`, because Anchor bills the steps taken
+
+#### Scenario: The workflow fails
+- **WHEN** the workflow status is `FAILED`
+- **THEN** the session is ended and the run completes as a synthesized
+  HTTP 500 with the vendor's `error` message, settling at zero
+
+#### Scenario: No browser can be created
+- **WHEN** session creation answers 429 (browser limit) or 402
+- **THEN** the run completes with that status and no further call is made
+
+#### Scenario: The task submit is rejected
+- **WHEN** session creation succeeds and the task submit answers non-2xx
+- **THEN** the session is ended before the run completes with that status
+
+### Requirement: Web task usage
+The web task model SHALL be COMPOSITE: `browser` PER_CALL 0.01,
+`ai_step` PER_UNIT `RESULT` 0.05, `browser_time` PER_UNIT `SECOND` at
+0.05 / 3600. `max_steps` SHALL be required, an integer from 1 to 120. The
+estimate SHALL count `max_steps + 1` steps and 900 seconds. Evidence SHALL
+count `$.result.steps` and `$.browser_seconds`. Consolidate SHALL pluck
+`$.credits_used` as the vendor's claim.
+
+#### Scenario: Estimate
+- **WHEN** a task with `max_steps: 5` is estimated
+- **THEN** evidence is `{ai_step: 6, browser_time: 900, browser: 1}` and
+  credits are 0.3225
+
+#### Scenario: Missing or out-of-range step cap
+- **WHEN** `max_steps` is absent, 0 or 121
+- **THEN** the run fails INVALID_INPUT

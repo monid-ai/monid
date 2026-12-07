@@ -1,0 +1,29 @@
+{
+    "name": "synthetic-task-browser-limit",
+    "description": "Synthetic, body as captured live 2026-12-07 on a project at its browser limit: session creation answers 429. No browser exists, nothing else is called, the run settles at zero.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/sessions",
+                "body": {
+                    "session": {
+                        "recording": {
+                            "active": false
+                        },
+                        "timeout": {
+                            "max_duration": 15,
+                            "idle_timeout": 2
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "error": "Project ID exceeded browser quota"
+                }
+            }
+        }
+    ]
+}

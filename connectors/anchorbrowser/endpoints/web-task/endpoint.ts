@@ -1,0 +1,329 @@
+import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { z } from "zod";
+import { zWebTaskBody } from "./schema/inputs.ts";
+
+/**
+ * `POST /v1/tools/perform-web-task` — an AI agent completes a task in a
+ * cloud browser.
+ *
+ * THE BROWSER IS OURS FOR ONE RUN. Called bare, Perform Web Task opens a
+ * browser on the operator's account and leaves it running until its idle
+ * timeout, billing browser time nobody can settle and listing it to every
+ * caller of the key. So the lifecycle owns the browser end to end:
+ *   start: create a session (recording off, 15 minute hard cap, 2 minute
+ *          idle timeout), then submit the task into it with `async: true`.
+ *   poll:  read `/perform-web-task/{workflowId}/status`; on a terminal
+ *          status, END the session, then read the ended session's
+ *          `credits_used` and `duration`.
+ *   stop:  end the session.
+ * The caller never receives the session id, its CDP URL or its live-view
+ * URL. Verified live 2026-12-07: the chain above ran end to end and the
+ * account showed zero running sessions afterwards.
+ *
+ * BILLING (design D26/D27): Anchor bills a task as the browser plus the work
+ * done in it: 0.01 credit per browser, 0.05 credit per AI step at the default
+ * (Standard tier) model, and 0.05 credit per browser hour, pro-rated by the
+ * second (docs.anchorbrowser.io/pricing). The ended session reports the
+ * exact total as `credits_used`, which settles the run as the vendor's
+ * claim; the three modeled lines are the cross-check. The two can differ by
+ * well under 0.0001 credit, because the session reports whole seconds and
+ * the claim carries five decimals.
+ *
+ * `max_steps` is REQUIRED at the binding (vendor default 200) and capped at
+ * 120, Anchor's documented per-task maximum on every self-serve plan. The
+ * billed step count runs one above the agent's own: every run recorded on
+ * 2026-12-07 reported `agents[0].steps: 1` and billed `steps: 2`, including
+ * one with `max_steps: 1`. So the estimate holds `max_steps + 1` steps, plus
+ * the full 15 minute cap the lifecycle sets on the session.
+ *
+ * Two different ways a task can end without an answer:
+ *   - the agent stops short (for example it runs out of steps): the workflow
+ *     still COMPLETES, `result.status` is "error" and `result.result` says
+ *     why. Anchor bills it, so it settles as a normal 200 (recorded live).
+ *   - the workflow itself FAILS: it completes here as a synthesized 500 and
+ *     settles at zero, as Firecrawl's failed jobs do.
+ */
+export default defineEndpoint({
+    meta: {
+        displayName: "Anchor Perform Web Task",
+        summary: "Hand a task to an AI agent that drives a real cloud " +
+            "browser.",
+        description: "Describe a task in plain language and an AI agent " +
+            "completes it in a stealth cloud browser: navigates, clicks, " +
+            "fills forms, reads what is on screen, and returns the answer. " +
+            "Add `output_schema` to get JSON in a shape you define. Use it " +
+            "when the answer needs interaction (search boxes, filters, " +
+            "pagination, multi-page flows); when you only need one page's " +
+            "HTML, Anchor Web Unlocker is faster and cheaper. Each run gets " +
+            "its own fresh browser, ended when the task finishes, so there " +
+            "is no saved login or state between runs. Billed per AI step " +
+            "(0.05 credit) plus 0.01 credit for the browser and 0.05 credit " +
+            "per browser hour; `max_steps` is required and caps the cost. " +
+            "Simple tasks finish in 10 to 30 seconds; a run is limited to 15 " +
+            "minutes. If the agent cannot finish, for example because it ran " +
+            "out of steps, the answer still comes back with " +
+            '`result.status` set to "error" and the reason in ' +
+            "`result.result`, and the steps it took are billed.",
+        docsUrl: "https://docs.anchorbrowser.io/agentic-browser-control/" +
+            "ai-task-completion",
+        categories: ["agents"],
+    },
+    request: { method: "POST", path: "/tools/perform-web-task" },
+    input: {
+        schema: {
+            body: zWebTaskBody.extend({
+                // PRIMARY limiting knob: required so the estimate is the
+                // caller's own ceiling, and capped at Anchor's documented
+                // per-task maximum (docs.anchorbrowser.io/pricing, "Max AI
+                // steps per task: 120" on every self-serve plan).
+                max_steps: zWebTaskBody.shape.max_steps.unwrap().min(1).max(
+                    120,
+                ),
+            }),
+        },
+        /** The lifecycle always submits with `async: true`, so the caller
+         *  never holds one long request open; the run is polled instead. */
+        toRequest: ({ data, utils }) => ({
+            ...data.input,
+            body: utils.json.merge(data.input.body ?? {}, { async: true }),
+        }),
+    },
+    timeouts: { requestMs: 30_000, runMs: 960_000, pollMs: 3_000 },
+    lifecycle: {
+        state: z.strictObject({
+            sessionId: z.string().describe(
+                "The browser session this run created and must end.",
+            ),
+        }),
+        start: async ({ data, utils, logger }) => {
+            const created = await utils.http({
+                method: "POST",
+                path: "/v1/sessions",
+                body: {
+                    session: {
+                        recording: { active: false },
+                        timeout: { max_duration: 15, idle_timeout: 2 },
+                    },
+                },
+            });
+            if (created.status < 200 || created.status >= 300) {
+                // 402 out of credits, 403 cost limit, 429 browser limit or
+                // creation rate: DATA, zero-billed, no browser exists
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: created.status,
+                    output: created.body,
+                };
+            }
+            const sessionId = utils.json.optionalGet(created.body, "$.data.id");
+            if (typeof sessionId !== "string" || sessionId === "") {
+                throw new Error("Anchor did not return a session id");
+            }
+            const res = await utils.request({ queryParams: { sessionId } });
+            if (res.status < 200 || res.status >= 300) {
+                logger.warn("anchor task rejected, ending its browser", {
+                    status: res.status,
+                });
+                await utils.http({
+                    method: "DELETE",
+                    path: "/v1/sessions/" + encodeURIComponent(sessionId),
+                });
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: res.status,
+                    output: res.body,
+                };
+            }
+            const workflowId = utils.json.optionalGet(
+                res.body,
+                "$.data.workflow_id",
+            );
+            if (typeof workflowId !== "string" || workflowId === "") {
+                await utils.http({
+                    method: "DELETE",
+                    path: "/v1/sessions/" + encodeURIComponent(sessionId),
+                });
+                throw new Error("Anchor did not return a workflow id");
+            }
+            return {
+                kind: "RUNNING",
+                state: { externalRunId: workflowId, data: { sessionId } },
+            };
+        },
+        poll: async ({ data, utils, logger }) => {
+            const workflowId = data.lifecycle.state.externalRunId;
+            const sessionId = data.lifecycle.state.data?.sessionId;
+            if (workflowId === undefined || sessionId === undefined) {
+                throw Object.assign(
+                    new Error("anchor poll without workflow or session id"),
+                    { retriable: false },
+                );
+            }
+            const res = await utils.http({
+                method: "GET",
+                url: data.request.url + "/" + encodeURIComponent(workflowId) +
+                    "/status",
+            });
+            if ([408, 429, 500, 502, 503, 504].includes(res.status)) {
+                // the status LOOKUP failed, not the task: the browser is
+                // still running, so keep the run alive and back off
+                logger.warn("anchor task status lookup transient", {
+                    workflowId,
+                    status: res.status,
+                });
+                return { kind: "RUNNING", pollAfterMs: 15_000 };
+            }
+            const ok = res.status >= 200 && res.status < 300;
+            const status = ok
+                ? utils.json.optionalGet(res.body, "$.data.status")
+                : undefined;
+            if (ok && (status === undefined || status === "RUNNING")) {
+                return { kind: "RUNNING" };
+            }
+            // terminal: end the browser first, then read what it cost
+            const ended = await utils.http({
+                method: "DELETE",
+                path: "/v1/sessions/" + encodeURIComponent(sessionId),
+            });
+            if (ended.status < 200 || ended.status >= 300) {
+                logger.warn("anchor session end failed", {
+                    status: ended.status,
+                });
+            }
+            const session = await utils.http({
+                method: "GET",
+                path: "/v1/sessions/" + encodeURIComponent(sessionId),
+            });
+            const reported = utils.json.optionalGet(
+                session.body,
+                "$.data.credits_used",
+            );
+            const creditsUsed = typeof reported === "string"
+                ? Number(reported)
+                : typeof reported === "number"
+                ? reported
+                : undefined;
+            const seconds = utils.json.optionalGet(
+                session.body,
+                "$.data.duration",
+            );
+            if (!ok) {
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: res.status,
+                    output: res.body,
+                };
+            }
+            if (status !== "COMPLETED") {
+                const message = utils.json.optionalGet(
+                    res.body,
+                    "$.data.error",
+                );
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: 500,
+                    providerHttpStatus: 200,
+                    output: utils.json.merge({}, {
+                        error: typeof message === "string" && message !== ""
+                            ? message
+                            : "Anchor web task " + String(status),
+                    }),
+                };
+            }
+            return {
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: {
+                    status: "COMPLETED",
+                    result: utils.json.optionalGet(res.body, "$.data.result") ??
+                        null,
+                    ...(typeof seconds === "number"
+                        ? { browser_seconds: seconds }
+                        : {}),
+                    ...(creditsUsed !== undefined &&
+                            Number.isFinite(creditsUsed)
+                        ? { credits_used: creditsUsed }
+                        : {}),
+                },
+            };
+        },
+        stop: async ({ data, utils, logger }) => {
+            const sessionId = data.lifecycle.state.data?.sessionId;
+            if (sessionId === undefined) return;
+            const res = await utils.http({
+                method: "DELETE",
+                path: "/v1/sessions/" + encodeURIComponent(sessionId),
+            });
+            if (res.status < 200 || res.status >= 300) {
+                // best effort: an already-ended session answers non-2xx, and
+                // the 2 minute idle timeout ends an orphan regardless
+                logger.warn("anchor session end failed (ignored)", {
+                    status: res.status,
+                });
+            }
+        },
+    },
+    usage: {
+        model: {
+            kind: UsageModelKind.COMPOSITE,
+            components: {
+                browser: {
+                    kind: UsageModelKind.PER_CALL,
+                    label: "browser",
+                    description: "the browser created for the task",
+                    consumes: { credit: "default", amount: 0.01 },
+                },
+                ai_step: {
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.RESULT,
+                    label: "AI step",
+                    description: "one agent step on the default (Standard " +
+                        "tier) model",
+                    consumes: { credit: "default", amount: 0.05 },
+                },
+                browser_time: {
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.SECOND,
+                    label: "browser time",
+                    description: "browser time at 0.05 credit per hour, " +
+                        "pro-rated by the second",
+                    consumes: { credit: "default", amount: 0.05 / 3600 },
+                },
+            },
+        },
+        /** The caller's step ceiling plus the one extra step Anchor
+         *  counts, and the full 15 minute session cap the lifecycle sets:
+         *  the most this run can cost. */
+        estimate: ({ data }) => ({
+            counts: {
+                ai_step: data.input.body.max_steps + 1,
+                browser_time: 900,
+            },
+        }),
+        /** Steps the task reported and seconds the ended session ran. */
+        evidence: ({ data, utils }) => ({
+            counts: {
+                ai_step:
+                    utils.json.optionalNum(data.output, "$.result.steps") ??
+                        0,
+                browser_time:
+                    utils.json.optionalNum(data.output, "$.browser_seconds") ??
+                        0,
+            },
+        }),
+        /** The vendor's own total for the ended session wins (design D27);
+         *  plucked so the receipt does not stay in the caller's output. */
+        consolidate: ({ data, utils }) => {
+            const { value, rest } = utils.json.pluck(
+                data.output,
+                "$.credits_used",
+            );
+            return {
+                credits: {
+                    ...(typeof value === "number" ? { default: value } : {}),
+                },
+                output: rest,
+            };
+        },
+    },
+});
