@@ -1,0 +1,45 @@
+{
+    "name": "synthetic-happy",
+    "description": "Synthetic fixture matching Shapers POST /tools/find_similar_projects non-empty response.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.shapers.si/tools/find_similar_projects",
+                "body": {
+                    "repo": "karpathy/llm.c",
+                    "limit": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "view": "similar_projects",
+                    "seed": "karpathy/llm.c",
+                    "total_count": 2,
+                    "projects": [
+                        {
+                            "full_name": "ggerganov/llama.cpp",
+                            "html_url": "https://github.com/ggerganov/llama.cpp",
+                            "similarity": 0.89,
+                            "stars": 74000,
+                            "top_contributors": [
+                                "ggerganov",
+                                "slaren"
+                            ]
+                        },
+                        {
+                            "full_name": "huggingface/candle",
+                            "html_url": "https://github.com/huggingface/candle",
+                            "similarity": 0.76,
+                            "stars": 16500,
+                            "top_contributors": [
+                                "LaurentMazare"
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
