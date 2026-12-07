@@ -1,0 +1,70 @@
+{
+    "name": "articles-page",
+    "description": "raw recording (newscatcher#news-api/articles, scenario articles-page) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.newscatcherapi.com/news-api/articles?q=Ozempic+AND+shortage&languages=en%2Cde&page_size=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "query": "Ozempic AND shortage",
+                    "search_in": [
+                        "title_body"
+                    ],
+                    "sort_by": "published_at",
+                    "took_ms": 361,
+                    "window": {
+                        "from": "2026-11-30T00:00:00+00:00",
+                        "to": "2026-12-07T19:00:46.176888+00:00"
+                    },
+                    "page": 1,
+                    "page_size": 2,
+                    "total_hits": 94,
+                    "total_pages": 47,
+                    "count": 2,
+                    "results": [
+                        {
+                            "id": "47feb417104f7395acc318f3bbd6c3fd",
+                            "title": "Mindy Kaling and Ro flip the script on unsolicited questions about weight loss in an aim to demystify GLP-1s",
+                            "url": "https://www.fastcompany.com/91654014/mindy-kaling-ro-ad-flips-script-weight-loss-demystifies-glp-1s",
+                            "source": {
+                                "domain": "fastcompany.com",
+                                "name": "Fast"
+                            },
+                            "published_at": "2026-12-07T14:55:00+00:00",
+                            "author": "John Kell",
+                            "language": "en",
+                            "country": "US",
+                            "rank": 469,
+                            "image_url": "https://images.fastcompany.com/image/upload/f_webp,q_auto,c_fit/wp-cms-2/2026/12/p-1-91654014-mindy-kaling-ro-glp-1s.jpg",
+                            "snippet": "'I could have written probably 40 ads about all the funny observations I've had about my weight loss,' the actress, writer, and TV star tells Fast Company.",
+                            "word_count": 1076,
+                            "score": 5.298406
+                        },
+                        {
+                            "id": "456361503d66a6c31c8677719786dfb9",
+                            "title": "Podcast - How GLP-1s Changed the Compounding Pharmacy Landscape",
+                            "url": "https://www.hklaw.com/en/insights/media-entities/2026/12/podcast-how-glp-1s-changed-the-compounding-pharmacy-landscape",
+                            "source": {
+                                "domain": "hklaw.com",
+                                "name": "Holland & Knight"
+                            },
+                            "published_at": "2026-12-07T13:53:10+00:00",
+                            "author": "Sara M. Klock",
+                            "language": "en",
+                            "country": "US",
+                            "rank": 10555,
+                            "image_url": "https://www.hklaw.com/-/media/images/twittercards/hk_opengraph.png?rev=ec0d75523b1f4e68920e3e1b42304866&sc_lang=en&hash=3345DDE33F8D43A99B42BABA11D22AF8",
+                            "snippet": "The rapid growth of GLP-1 medications, telehealth and direct-to-consumer healthcare has transformed the compounding pharmacy market while creating new regulatory and business risks.",
+                            "word_count": 7168,
+                            "score": 4.1304507
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

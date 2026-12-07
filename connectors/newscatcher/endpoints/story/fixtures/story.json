@@ -1,0 +1,42 @@
+{
+    "name": "story",
+    "description": "raw recording (newscatcher#news-api/stories/{story_id}, scenario story) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.newscatcherapi.com/news-api/stories/da1820a32be56c9736f02411ae346540?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "story_id": "da1820a3-2be5-6c97-36f0-2411ae346540",
+                    "articles_total": 284,
+                    "newsrooms": 242,
+                    "first_seen": "2026-12-06T00:00:00+00:00",
+                    "last_seen": "2026-12-07T17:40:55+00:00",
+                    "articles": [
+                        {
+                            "id": "c1c1ae6db7207033d0a5f6591ea7aa54",
+                            "title": "Blanche Says There Is No Evidence Nvidia C.E.O. Was National Security Risk",
+                            "language": "en",
+                            "url": "https://www.nytimes.com/2026/12/06/us/politics/jensen-huang-attorney-general.html",
+                            "domain": "nytimes.com",
+                            "published_at": "2026-12-06T18:07:03+00:00",
+                            "content_type": "news_report"
+                        },
+                        {
+                            "id": "4eae0d81f365ae97ec027a074ba156b5",
+                            "title": "Blanche says there is no evidence Huang or Nvidia broke laws as lawmakers continue to cast doubts over the company",
+                            "language": "en",
+                            "url": "https://www.cnn.com/2026/12/06/politics/blanche-doj-no-evidence-nvidia-huang",
+                            "domain": "cnn.com",
+                            "published_at": "2026-12-06T21:33:21+00:00",
+                            "content_type": "news_report"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

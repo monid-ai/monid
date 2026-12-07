@@ -1,0 +1,82 @@
+import { assertEquals } from "@std/assert";
+import { fromFileUrl } from "@std/path";
+import {
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
+
+const FIXTURES = fromFileUrl(new URL("./fixtures/", import.meta.url));
+const ID = "newscatcher#news-api/articles";
+
+Deno.test("newscatcher#news-api/articles happy: `languages` joined to one comma-separated key, 5 credits flat", async () => {
+    // replay matches the exact wire URL: a passing run proves the array
+    // travels as ONE key, `languages=en%2Cde` (the vendor 422s a repeat)
+    const fixture = await loadFixture(
+        `${FIXTURES}articles-page.json`,
+    );
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            queryParams: {
+                q: "Ozempic AND shortage",
+                languages: ["en", "de"],
+                page_size: 2,
+            },
+        },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 5 },
+        evidence: { CALL: 1 },
+    });
+    assertEquals(result.output, fixture.calls[0].res.body);
+});
+
+Deno.test("newscatcher#news-api/articles provider error: 401 is data, zero usage", async () => {
+    const fixture = await loadFixture(
+        `${FIXTURES}unauthorized.json`,
+    );
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { queryParams: { q: "Nvidia" } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 401);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test({
+    name: "newscatcher#news-api/articles live (gated on NEWSCATCHER_API_KEY)",
+    ignore: liveSkip("newscatcher"),
+    fn: async () => {
+        const result = await runEndpoint({
+            unit: await testSealedUnit(ID),
+            input: {
+                queryParams: {
+                    q: "Nvidia",
+                    from_date: "1 day ago",
+                    page_size: 1,
+                },
+            },
+            mode: "live",
+        });
+        assertEquals(
+            result.isProviderError,
+            false,
+            JSON.stringify(result.output),
+        );
+        assertEquals(result.usage, {
+            credits: { default: 5 },
+            evidence: { CALL: 1 },
+        });
+        const output = result.output as { total_hits: unknown };
+        assertEquals(typeof output.total_hits, "number");
+    },
+});
