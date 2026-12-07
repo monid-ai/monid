@@ -1,0 +1,28 @@
+{
+    "name": "synthetic-search-ok",
+    "description": "SYNTHETIC happy chain for pricebell#search. Body from PriceBell's OpenAPI example; the URL is the query string the engine emits. Replace via `deno task record` when PRICEBELL_API_KEY exists.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.pricebell.dev/api/v1/search?query=airpods+pro+2&marketplace=us"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "google_product_id": "6883422599141817139",
+                            "title": "Apple AirPods Pro 2nd Generation with MagSafe Charging Case",
+                            "image": "https://www.pricebell.dev/api/images/0123456789abcdef0123456789abcdef.webp",
+                            "price": 199.99,
+                            "currency": "USD",
+                            "rating": 4.4,
+                            "reviews_count": 12873
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
