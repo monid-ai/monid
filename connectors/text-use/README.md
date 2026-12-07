@@ -7,8 +7,9 @@ new messages and, if they allow it, reply as them.
 ## How an agent uses it
 
 1. `text-use#connect` returns a `connect_url`. The agent shows it to the person,
-   who opens it, signs in to Text Use, sees the agent's name and that it comes
-   through Monid, and approves **read only** or **read and reply**.
+   who opens it, scans the QR code with WhatsApp (no separate sign-up), sees the
+   agent's name and that it comes through Monid, and approves **read only** or
+   **read and reply**.
 2. `text-use#connect-status` (poll every few seconds) answers
    `409
    authorization_pending` until then, and afterwards returns a

@@ -33,7 +33,8 @@ export default defineProvider({
             "A person's own WhatsApp for AI agents: read their chats and reply as them, with their approval.",
         description:
             "Text Use connects an agent to the WhatsApp of the person it " +
-            "works for. The person opens a link, signs in to Text Use, and " +
+            "works for. The person opens a link, scans its QR code with " +
+            "WhatsApp (no separate sign-up), and " +
             "approves read only or read and reply; the agent then reads " +
             "their chats, searches messages, finds contacts, follows new " +
             "messages, and (if allowed) replies as them. Messages are the " +
