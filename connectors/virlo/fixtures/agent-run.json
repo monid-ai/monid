@@ -562,7 +562,7 @@
                         "videos": [
                             {
                                 "id": "e00853ba-f724-4295-951c-98052b1e4b31",
-                                "url": "https://www.tiktok.com/@the.daily.balance/video/7688748063917215007",
+                                "url": "https://www.tiktok.com/@creator_20/video/7688748063917215007",
                                 "description": "Literally keeps me full for hours.. HOT HONEY EGG SALAD (makes 2-3 servings) — 4 hard boiled eggs  — 1/2 cup cottage che",
                                 "platform": "tiktok",
                                 "views": 7005064,
@@ -574,10 +574,10 @@
                                 "duration": 19,
                                 "author": {
                                     "country": null,
-                                    "username": "the.daily.balance",
+                                    "username": "creator_20",
                                     "verified": false,
                                     "followers": 54072,
-                                    "avatar_url": "https://media.virlo.ai/avatars/897b080d8f64aa57a5fe04da6dfecc230f0dd5781f4c47f445642b877cdf9a9c.heic"
+                                    "avatar_url": "https://media.virlo.ai/avatars/example-5217c9d1.jpg"
                                 },
                                 "hashtags": [
                                     "breakfast",
@@ -603,7 +603,7 @@
                                     "duration": 60,
                                     "cover_url": "https://media.virlo.ai/sound-covers/17234d58fbbe48b960791549a91fc2696e02b881cd4a0973b9d27eb3a2012da5.jpg",
                                     "owner_handle": null,
-                                    "owner_nickname": "Ashe",
+                                    "owner_nickname": "Creator 01",
                                     "is_original": false,
                                     "is_commerce_music": true,
                                     "usage_count": 455718,

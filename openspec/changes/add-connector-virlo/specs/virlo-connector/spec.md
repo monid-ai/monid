@@ -21,9 +21,15 @@ NOT declare a lifecycle, a `usage.consolidate` or an output hook.
 
 #### Scenario: Vendor non-2xx is zero-billed data
 
-- **WHEN** any endpoint receives a 4xx or 5xx from the vendor
+- **WHEN** a flat read or a search, or the agent job's create call,
+  receives a 4xx or 5xx from the vendor
 - **THEN** `isProviderError` is true, usage is
   `{credits: {}, evidence: {}}`, and the output is the vendor's body
+- **WHEN** the status lookup of an agent that was already created
+  answers a non-2xx (408, 429, 5xx, or 401, 403, 404)
+- **THEN** the run stays alive and is not settled at zero; a lookup that
+  never recovers ends in stop, which is UNRESOLVED when the agent cannot
+  be read
 
 ### Requirement: Rates
 

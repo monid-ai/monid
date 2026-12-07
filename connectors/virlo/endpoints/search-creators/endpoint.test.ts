@@ -3,6 +3,7 @@ import { fromFileUrl } from "@std/path";
 import type { Json, RunInput } from "@shared/core";
 import {
     estimateEndpoint,
+    liveSkip,
     loadFixture,
     runEndpoint,
     testSealedUnit,
@@ -87,4 +88,55 @@ Deno.test(`${ID} inputs: strict mirror, scope pinned by the binding`, async () =
     await rejects({ body: { topics: ["x"], sort: "most_viral" } });
     await rejects({ body: { topics: ["x"], platforms: ["snapchat"] } });
     await rejects({ body: { topics: ["x"] }, queryParams: { page: 2 } });
+});
+
+const RECORDED: RunInput = {
+    body: {
+        topics: ["skincare|skin care"],
+        creator_type: "individual",
+        creator_followers_min: 1000,
+        creator_followers_max: 100000,
+    },
+};
+
+Deno.test(`${ID} vendor 4xx: returned as data, not charged`, async () => {
+    const recorded = structuredClone(
+        await loadFixture(`${FIXTURES}search-creators-page.json`),
+    );
+    recorded.calls[0].res.status = 400;
+    recorded.calls[0].res.body = {
+        error: { code: "bad_request", message: "Invalid parameters" },
+    };
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: RECORDED,
+        mode: "replay",
+        fixture: recorded,
+    });
+    assertEquals(result.httpStatus, 400);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test({
+    name: `${ID} live (gated on VIRLO_CREDENTIALS_API_KEY)`,
+    ignore: liveSkip("virlo"),
+    fn: async () => {
+        const result = await runEndpoint({
+            unit: await testSealedUnit(ID),
+            input: RECORDED,
+            mode: "live",
+        });
+        assertEquals(
+            result.isProviderError,
+            false,
+            JSON.stringify(result.output),
+        );
+        const data = (result.output as Record<string, Json>).data as Record<
+            string,
+            Json
+        >;
+        assertEquals(Array.isArray(data.creators), true);
+        assertEquals(Object.keys(result.usage.evidence), ["RESULT"]);
+    },
 });

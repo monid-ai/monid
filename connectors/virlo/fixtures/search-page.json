@@ -24,7 +24,7 @@
                         "videos": [
                             {
                                 "id": "4c4bd4f6-70ef-41b5-9042-48049a5b9036",
-                                "url": "https://www.tiktok.com/@dailyfithabits.ap/video/7700373337133960468",
+                                "url": "https://www.tiktok.com/@creator_07/video/7700373337133960468",
                                 "description": "POV: Making time for a home workout just got easier! 🥹💪 Trying out workout routines with FitB and making movement part of my daily routine. 💚✨ #FitB #HomeWorkout #FitnessApp #WorkoutMotivation #fitnessjourney ",
                                 "platform": "tiktok",
                                 "views": 2518,
@@ -36,8 +36,8 @@
                                 "duration": 21,
                                 "virality_score": 13.5,
                                 "author": {
-                                    "username": "dailyfithabits.ap",
-                                    "avatar_url": "https://media.virlo.ai/avatars/a47bf66655af94f995eb23fb0018fd9f6248529001ba8ef3ca8b56acc7315753.heic",
+                                    "username": "creator_07",
+                                    "avatar_url": "https://media.virlo.ai/avatars/example-5e7ea1d8.jpg",
                                     "followers": 15,
                                     "verified": false
                                 },
@@ -83,7 +83,7 @@
                                     "has_onscreen_captions": false,
                                     "caption_style": null,
                                     "has_text_overlay": true,
-                                    "text_overlay_content": "POV: you found an app that makes working\nout at home so much easier 🥺💪",
+                                    "text_overlay_content": "Example on-screen text",
                                     "text_overlay_purpose": "title",
                                     "setting": null,
                                     "lighting_quality": null,
@@ -109,21 +109,21 @@
                                 "intelligence_status": "ready",
                                 "sound": {
                                     "id": "60b50d24-f5e3-4544-a681-4e1a1e8205a1",
-                                    "title": "original sound - dailyfithabits.ap",
+                                    "title": "original sound - example creator",
                                     "duration": 20,
                                     "platform": "tiktok",
                                     "cover_url": "https://auth.virlo.ai/storage/v1/object/public/sound-covers/a47bf66655af94f995eb23fb0018fd9f6248529001ba8ef3ca8b56acc7315753.heic",
                                     "external_id": "7700373393320872712",
                                     "is_original": true,
                                     "usage_count": 1,
-                                    "owner_handle": "dailyfithabits.ap",
-                                    "owner_nickname": "dailyfithabits.app",
+                                    "owner_handle": "creator_07",
+                                    "owner_nickname": "Creator 04",
                                     "is_commerce_music": true
                                 }
                             },
                             {
                                 "id": "329ebcc5-b2ff-45d6-8fc5-517b72f48534",
-                                "url": "https://www.tiktok.com/@coachclyde1/video/7682863470873759008",
+                                "url": "https://www.tiktok.com/@creator_06/video/7682863470873759008",
                                 "description": "Vous débutez ? Commencez par cette routine à la maison avec une simple chaise ! 💪🏾 #Sport #debutant #routine #entrainement #poutoi ",
                                 "platform": "tiktok",
                                 "views": 664694,
@@ -135,8 +135,8 @@
                                 "duration": 6,
                                 "virality_score": 7,
                                 "author": {
-                                    "username": "coachclyde1",
-                                    "avatar_url": "https://media.virlo.ai/avatars/58431470e1ecfb9f677b1bc81fee3ae903c2905aa74c66341ad5183385ba040c.heic",
+                                    "username": "creator_06",
+                                    "avatar_url": "https://media.virlo.ai/avatars/example-fbdafebf.jpg",
                                     "followers": 388490,
                                     "verified": false
                                 },
@@ -182,7 +182,7 @@
                                     "has_onscreen_captions": true,
                                     "caption_style": "standard_subtitles",
                                     "has_text_overlay": true,
-                                    "text_overlay_content": "Élévations de mollets debut\n4 X 20 reps\nSquats sur chaise\n4 X 15 reps\nSquats sumo assistée\n4 x 15 reps\nTouchés sur chaise\n4 x 15 per jambe.\n@coachclyde1",
+                                    "text_overlay_content": "Example on-screen text",
                                     "text_overlay_purpose": "list_item",
                                     "setting": "indoor_gym",
                                     "lighting_quality": "natural_good",
@@ -204,15 +204,15 @@
                                 "intelligence_status": "ready",
                                 "sound": {
                                     "id": "eb757fb2-d00c-4b81-bcbd-acc454078fbd",
-                                    "title": "original sound - lovixx_music",
+                                    "title": "original sound - example creator",
                                     "duration": 14,
                                     "platform": "tiktok",
                                     "cover_url": "https://media.virlo.ai/sound-covers/ea5fad16ddd74bad41e5ca90ac76a34004616bf0bb9191b28cd2c6159c0e818f.heic",
                                     "external_id": "7653539135165451016",
                                     "is_original": true,
                                     "usage_count": 519513,
-                                    "owner_handle": "lovixx_music",
-                                    "owner_nickname": "LOVIXX_MUSIC",
+                                    "owner_handle": "creator_12",
+                                    "owner_nickname": "Creator 05",
                                     "is_commerce_music": true
                                 }
                             }
@@ -239,12 +239,12 @@
                             ],
                             "top_creators": [
                                 {
-                                    "username": "coachclyde1",
+                                    "username": "creator_06",
                                     "platform": "tiktok",
                                     "videos": 5
                                 },
                                 {
-                                    "username": "healthyhabit20",
+                                    "username": "creator_10",
                                     "platform": "tiktok",
                                     "videos": 4
                                 }

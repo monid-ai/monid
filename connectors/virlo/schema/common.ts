@@ -11,8 +11,16 @@ import { z } from "zod";
 
 export const zPlatform = z.enum(["tiktok", "youtube", "instagram"]);
 
-/** YYYY-MM-DD. */
-export const zIsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+/** YYYY-MM-DD, a real calendar date (month and day bounds, leap years). */
+export const zIsoDate = z.iso.date();
+
+/**
+ * Free-text search: the vendor answers 400 unless the text holds a run of
+ * at least 3 letters, digits or underscores (its own rule,
+ * `[\p{L}\p{N}_]{3}` in Unicode mode). "nobody tells you" passes; "a b c"
+ * does not.
+ */
+export const zSearchText = z.string().regex(/[\p{L}\p{N}_]{3}/u);
 
 /** Page size on the paged trend, hook and sound reads: 1-100. */
 export const zLimit = z.number().int().min(1).max(100);

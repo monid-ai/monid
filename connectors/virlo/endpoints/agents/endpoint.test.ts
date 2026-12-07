@@ -74,6 +74,13 @@ Deno.test(`${ID} transient lookup: a 503 status read keeps the run alive`, async
     assertEquals(result.usage, RUN_ONLY);
 });
 
+Deno.test(`${ID} refused lookup: a 404 after creation never settles at zero, the run stays alive and bills 50`, async () => {
+    const result = await replay("agent-lookup-refused");
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, RUN_ONLY);
+});
+
 Deno.test(`${ID} failed run: a synthesized 500 with the vendor reason, billing nothing`, async () => {
     const result = await replay("agent-failed");
     assertEquals(result.httpStatus, 500);

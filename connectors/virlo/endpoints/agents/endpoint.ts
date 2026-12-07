@@ -23,6 +23,9 @@ import { zAgentRunBody, zNoQuery } from "./schema/inputs.ts";
  * settles as a synthesized 500 and bills nothing. A stop (timeout or
  * cancel) after creation hands back what the agent holds so far, marked
  * `partial: true`, and bills the run: the vendor charge already happened.
+ * A status lookup that fails after creation (408, 429, 5xx, and also 401,
+ * 403 or 404) never settles the run at zero: the run stays alive, and if
+ * the agent is still unreadable at stop, the stop is UNRESOLVED.
  */
 export default defineEndpoint({
     meta: {
@@ -102,11 +105,16 @@ export default defineEndpoint({
                 return { kind: "RUNNING", pollAfterMs: 30_000 };
             }
             if (agent.status < 200 || agent.status >= 300) {
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: agent.status,
-                    output: agent.body,
-                };
+                // Any other non-2xx (401, 403, 404) after creation: Virlo has
+                // already charged the run, so it must not settle at zero.
+                // Keep the run alive on a slower poll; if the lookup never
+                // recovers, the run budget ends in stop, which reads the
+                // agent again and returns UNRESOLVED for reconciliation.
+                logger.warn("virlo agent lookup refused after creation", {
+                    id,
+                    status: agent.status,
+                });
+                return { kind: "RUNNING", pollAfterMs: 120_000 };
             }
             if (
                 utils.json.optionalGet(agent.body, "$.data.finalized") !== true

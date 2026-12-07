@@ -66,7 +66,9 @@ change carries no `design.md`.
   searches and the agent are priced in Virlo's code, as its docs state.
 - **The agent run's edges.** A vendor 4xx at creation is zero-billed
   data. A run whose collection failed settles as a synthesized 500 and
-  bills nothing. A stop after creation (timeout or cancel) hands back
+  bills nothing. A status lookup that fails after creation (transient,
+  or 401, 403, 404) keeps the run alive rather than settling it at zero,
+  because the vendor has already charged. A stop after creation (timeout or cancel) hands back
   what the agent holds so far, marked `partial: true`, and bills the run,
   because the vendor charged at creation; if the agent cannot be read at
   stop, the stop is UNRESOLVED.

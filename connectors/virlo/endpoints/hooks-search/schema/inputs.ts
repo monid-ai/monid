@@ -4,15 +4,17 @@ import {
     zLimit,
     zPage,
     zPlatform,
+    zSearchText,
     zVisualHookType,
 } from "../../../schema/common.ts";
 
 /** GET /v1/hooks/search query, mirrored from the vendor OpenAPI. */
 export const zHooksSearchQuery = z.object({
-    q: z.string().min(3).optional().describe(
+    q: zSearchText.optional().describe(
         "Phrase to find in hook texts (multilingual, case-insensitive, " +
             "whole words in order). Exact hook first, then hooks containing " +
-            "the phrase by Virality Score, then near-matches.",
+            "the phrase by Virality Score, then near-matches. Needs at " +
+            "least one run of 3 or more letters, digits or underscores.",
     ),
     hook_type: z.string().min(1).optional().describe(
         "Only hooks of this spoken or text hook type (e.g. " +

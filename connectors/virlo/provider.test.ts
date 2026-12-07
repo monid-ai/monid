@@ -1,8 +1,10 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json, RunInput } from "@shared/core";
+import type { Fixture } from "@shared/testing";
 import {
     estimateEndpoint,
+    liveSkip,
     loadFixture,
     runEndpoint,
     testBundle,
@@ -133,6 +135,16 @@ const FLAT: Record<string, { input: RunInput; fixture: string }> = {
         },
         fixture: "hashtags-top",
     },
+};
+
+/** A recorded call answered with a vendor 400 instead: zero-billed data. */
+const as400 = (fixture: Fixture): Fixture => {
+    const copy = structuredClone(fixture);
+    copy.calls[0].res.status = 400;
+    copy.calls[0].res.body = {
+        error: { code: "bad_request", message: "Invalid parameters" },
+    };
+    return copy;
 };
 
 const virloIds = async (): Promise<string[]> =>
@@ -294,11 +306,45 @@ for (const [id, { input, fixture }] of Object.entries(FLAT)) {
         );
     });
 
+    Deno.test(`${id} vendor 4xx: returned as data, not charged`, async () => {
+        const result = await runEndpoint({
+            unit: await testSealedUnit(id),
+            input,
+            mode: "replay",
+            fixture: as400(await loadFixture(`${FIXTURES}${fixture}.json`)),
+        });
+        assertEquals(result.httpStatus, 400, id);
+        assertEquals(result.isProviderError, true, id);
+        assertEquals(result.usage, { credits: {}, evidence: {} }, id);
+    });
+
     Deno.test(`${id} estimate: one flat charge`, async () => {
         assertEquals(
             await estimateEndpoint(await testSealedUnit(id), input),
             { credits: { default: RATE[id].amount }, evidence: { CALL: 1 } },
         );
+    });
+
+    Deno.test({
+        name: `${id} live (gated on VIRLO_CREDENTIALS_API_KEY)`,
+        ignore: liveSkip("virlo"),
+        fn: async () => {
+            const result = await runEndpoint({
+                unit: await testSealedUnit(id),
+                input,
+                mode: "live",
+            });
+            assertEquals(
+                result.isProviderError,
+                false,
+                JSON.stringify(result.output),
+            );
+            assert(
+                (result.output as Record<string, Json>).data !== undefined,
+                `${id}: the vendor envelope is { data }`,
+            );
+            assertEquals(result.usage.evidence, { CALL: 1 }, id);
+        },
     });
 }
 
@@ -346,6 +392,13 @@ Deno.test("virlo inputs: strict mirrors refuse what the vendor would 400", async
         queryParams: { limit: 51 },
     });
     await rejects("virlo#v1/sounds/search", { queryParams: { q: "ab" } });
+    // the vendor's token rule: a run of 3 letters, digits or underscores
+    await rejects("virlo#v1/sounds/search", { queryParams: { q: "a b c" } });
+    await rejects("virlo#v1/sounds/search", { queryParams: { q: "!!!!" } });
+    await rejects("virlo#v1/hooks/search", { queryParams: { q: "a b c" } });
+    await rejects("virlo#v1/hashtags", {
+        queryParams: { start_date: "2026-02-30", end_date: "2026-03-30" },
+    });
     await rejects("virlo#v1/sounds/search", { queryParams: {} });
     await rejects("virlo#v1/sounds/breakout", {
         queryParams: { min_recent: 0 },
@@ -361,4 +414,23 @@ Deno.test("virlo inputs: strict mirrors refuse what the vendor would 400", async
             order_by: "likes",
         },
     });
+});
+
+Deno.test("virlo inputs: the search-text rule keeps real phrases in any script", async () => {
+    for (
+        const q of ["nobody tells you", "espresso", "a b cde", "日本語", "été"]
+    ) {
+        for (const id of ["virlo#v1/hooks/search", "virlo#v1/sounds/search"]) {
+            assertEquals(
+                await estimateEndpoint(await testSealedUnit(id), {
+                    queryParams: { q },
+                }),
+                {
+                    credits: { default: RATE[id].amount },
+                    evidence: { CALL: 1 },
+                },
+                `${id} ${q}`,
+            );
+        }
+    }
 });

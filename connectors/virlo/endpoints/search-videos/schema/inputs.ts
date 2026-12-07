@@ -2,6 +2,13 @@ import { z } from "zod";
 import { zIsoDate, zNoQuery, zPlatform } from "../../../schema/common.ts";
 
 /**
+ * "lat,lng,km" with the radius held to the vendor's 0.1-200 km: 200 (or
+ * 200.0...), 1-199.x, or 0.1-0.9x.
+ */
+const NEAR =
+    /^-?\d+(\.\d+)?,-?\d+(\.\d+)?,(200(\.0+)?|1\d{2}(\.\d+)?|[1-9]\d?(\.\d+)?|0\.[1-9]\d*)$/;
+
+/**
  * POST /v1/search/videos body, mirrored from the vendor OpenAPI. Left out
  * on purpose: `scope` and `agent_id`. The binding always searches
  * `virlo_library`; the `my_research` and `agent` scopes read the one shared
@@ -18,7 +25,7 @@ export const zSearchVideosBody = z.object({
             'for the same idea joined with "|" ("skin barrier|barrier ' +
             'repair"). Every item must match.',
     ),
-    looks_like: z.string().max(300).optional().describe(
+    looks_like: z.string().min(1).max(300).optional().describe(
         "What is on screen or how the video is made, in plain words " +
             '("faceless", "talking head", "UGC", "no AI").',
     ),
@@ -63,11 +70,10 @@ export const zSearchVideosBody = z.object({
             'TikTok or Instagram ("chadstone", "bondi", "3000"). ["*"] = ' +
             "any tagged place.",
     ),
-    near: z.array(z.string().regex(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?,\d+(\.\d+)?$/))
-        .optional().describe(
-            'Beta. Only videos tagged within a radius of a point: "lat,lng,km"' +
-                ' (radius 0.1-200 km), e.g. "-37.8136,144.9631,5".',
-        ),
+    near: z.array(z.string().regex(NEAR)).optional().describe(
+        'Beta. Only videos tagged within a radius of a point: "lat,lng,km"' +
+            ' (radius 0.1-200 km), e.g. "-37.8136,144.9631,5".',
+    ),
     languages: z.array(z.string().length(2)).optional().describe(
         "Spoken or written language: ISO 639-1 codes (en, es, pt), any of " +
             "them.",

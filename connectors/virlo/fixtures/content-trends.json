@@ -40,7 +40,7 @@
                             "made_with_ai_tool": false,
                             "tool_name": null,
                             "is_sound_meme": true,
-                            "sound_title": "original sound - hazel gray",
+                            "sound_title": "original sound - example creator",
                             "language": "en",
                             "region": "MIXED",
                             "audience_tags": [
@@ -83,7 +83,7 @@
                             "examples": [
                                 {
                                     "video_id": "c318c7ad-81df-44e1-953e-6e67ba8a453d",
-                                    "url": "https://www.tiktok.com/@mesac_mai/photo/7713311388545977620",
+                                    "url": "https://www.tiktok.com/@creator_14/photo/7713311388545977620",
                                     "platform": "tiktok",
                                     "views": 5747582,
                                     "likes": 1281640,
@@ -91,8 +91,8 @@
                                     "thumbnail_url": "https://media.virlo.ai/thumbnails/56b0ba146e2915c1a23de2b8b57b36eac52ad0e99d9d071383d10fb2a526b15b.heic",
                                     "publish_date": "2026-11-28T19:47:46",
                                     "author": {
-                                        "username": "mesac_mai",
-                                        "avatar_url": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/b76ce259a6cd7a6e2286abb9ce37f7e1~tplv-tiktokx-cropcenter-q:720:720:q70.heic?dr=8836&refresh_token=68741621&x-expires=1796158800&x-signature=1vv0wJXVZ%2BUZy4kXX6SMQw2A64o%3D&t=223449c4&ps=87d6e48a&shp=d05b14bd&shcp=c1333099&idc=useast5&sc=avatar&s=SEARCH",
+                                        "username": "creator_14",
+                                        "avatar_url": "https://media.virlo.ai/avatars/example-09da2d08.jpg",
                                         "verified": false,
                                         "followers": 1238
                                     },
@@ -130,7 +130,7 @@
                             "made_with_ai_tool": false,
                             "tool_name": null,
                             "is_sound_meme": true,
-                            "sound_title": "original sound - playthisanimation",
+                            "sound_title": "original sound - example creator",
                             "language": "en",
                             "region": "MIXED",
                             "audience_tags": [
@@ -174,7 +174,7 @@
                             "examples": [
                                 {
                                     "video_id": "07ce8734-23a1-48fd-949b-34933af60d4e",
-                                    "url": "https://www.tiktok.com/@koshka_missi/photo/7713178912699862290",
+                                    "url": "https://www.tiktok.com/@creator_11/photo/7713178912699862290",
                                     "platform": "tiktok",
                                     "views": 2385588,
                                     "likes": 456426,
@@ -182,8 +182,8 @@
                                     "thumbnail_url": "https://media.virlo.ai/thumbnails/307a343ddfd170d5a6238745e1af9b2b6d92fd2a77552b493f797b52f373fe81.heic",
                                     "publish_date": "2026-11-28T11:13:39",
                                     "author": {
-                                        "username": "koshka_missi",
-                                        "avatar_url": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/b015fb53d093ee2829736d35aef52fdc~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=f2689d64&x-expires=1796202000&x-signature=tOtv3TP7ey%2BkJP%2Bbvzb6xwE7l%2Fg%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                                        "username": "creator_11",
+                                        "avatar_url": "https://media.virlo.ai/avatars/example-7466bb10.jpg",
                                         "verified": false,
                                         "followers": 168
                                     },

@@ -12,7 +12,8 @@ export const zHashtagsTopQuery = z.object({
         "Hashtags per page, 1-100 (vendor default 50).",
     ),
     page: zPage.optional().describe(
-        "Page number, 1-indexed (vendor default 1).",
+        "Vendor field with no second page: every `page` returns the same " +
+            "list and is charged again. Leave it out.",
     ),
     order_by: z.enum(["count", "views"]).optional().describe(
         "Rank by videos using the hashtag (`count`, the vendor default) or " +

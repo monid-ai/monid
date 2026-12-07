@@ -18,6 +18,8 @@ export default defineEndpoint({
         notes: [
             "5 credits per call (one page).",
             "A range over 3 months is a vendor 400, not charged.",
+            "There is no page 2: `page` returns the same list and is " +
+            "charged again.",
         ],
     },
     request: { method: "GET", path: "/v1/hashtags" },

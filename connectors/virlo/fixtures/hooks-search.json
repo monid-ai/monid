@@ -33,7 +33,7 @@
                                 "shares": null,
                                 "duration": 25,
                                 "publish_date": "2025-08-13T13:45:02+00:00",
-                                "author_handle": "@Freraa",
+                                "author_handle": "@creator_01",
                                 "author_followers": 33400,
                                 "is_paid": false
                             },
@@ -54,7 +54,7 @@
                             "usage_count": 1,
                             "video": {
                                 "video_id": "018fb611-df55-427a-b960-2b59b884eccb",
-                                "url": "https://www.tiktok.com/@angelenees.ugc/video/7704367696116256052",
+                                "url": "https://www.tiktok.com/@creator_02/video/7704367696116256052",
                                 "thumbnail_url": "https://auth.virlo.ai/storage/v1/object/public/thumbnails/1302bc2e0754ccc1e069e1339d8f535c0586841ffcbd81ef17c69a72d208921c.jpg",
                                 "views": 2142910,
                                 "likes": 551,
@@ -62,7 +62,7 @@
                                 "shares": 29,
                                 "duration": 33,
                                 "publish_date": "2026-11-04T17:21:37+00:00",
-                                "author_handle": "angelenees.ugc",
+                                "author_handle": "creator_02",
                                 "author_followers": 618,
                                 "is_paid": true
                             },

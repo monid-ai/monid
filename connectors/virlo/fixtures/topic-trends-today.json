@@ -51,8 +51,8 @@
                                             "thumbnail_url": "https://media.virlo.ai/thumbnails/aec321bbedc8b82c16f293ed1dfea5437b9d574469e5f1858039971985b6ac20.jpg",
                                             "publish_date": "2026-12-03T21:03:45",
                                             "author": {
-                                                "username": "variety",
-                                                "avatar_url": "https://media.virlo.ai/avatars/d9df1a632f59ed70f909e67c1f207ce22b14676aaa4bd17817288f3406dbb236.jpg",
+                                                "username": "creator_21",
+                                                "avatar_url": "https://media.virlo.ai/avatars/example-c994b33f.jpg",
                                                 "verified": true
                                             },
                                             "is_paid": false
@@ -87,14 +87,14 @@
                                     "top_exemplars": [
                                         {
                                             "video_id": "0ad04917-b028-4877-9662-363033c45353",
-                                            "url": "https://www.tiktok.com/@voguemagazine/video/7715127313570073870",
+                                            "url": "https://www.tiktok.com/@creator_22/video/7715127313570073870",
                                             "platform": "tiktok",
                                             "views": 2800000,
                                             "thumbnail_url": "https://media.virlo.ai/thumbnails/91e7b9d483e3256e42dbff994ade4ce1a05619d2952924f33b5965d6e15f1ec0.jpg",
                                             "publish_date": "2026-12-03T17:14:35",
                                             "author": {
-                                                "username": "voguemagazine",
-                                                "avatar_url": "https://media.virlo.ai/avatars/caa6aecd52a62ecf023c7e157b84ddc597372fb3f0b92e4df4a5a6a00116ab8b.heic",
+                                                "username": "creator_22",
+                                                "avatar_url": "https://media.virlo.ai/avatars/example-d9c844b0.jpg",
                                                 "verified": true
                                             },
                                             "is_paid": false

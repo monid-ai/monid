@@ -1,9 +1,14 @@
 import { z } from "zod";
-import { zLimit, zPage, zPlatform } from "../../../schema/common.ts";
+import {
+    zLimit,
+    zPage,
+    zPlatform,
+    zSearchText,
+} from "../../../schema/common.ts";
 
 /** GET /v1/sounds/search query, mirrored from the vendor OpenAPI. */
 export const zSoundsSearchQuery = z.object({
-    q: z.string().min(3).describe(
+    q: zSearchText.describe(
         "Text to find in sound titles (case-insensitive substring, not " +
             "fuzzy). Needs at least one word of 3 or more letters or digits.",
     ),

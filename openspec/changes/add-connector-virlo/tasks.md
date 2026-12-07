@@ -25,9 +25,10 @@
       (`VIRLO_CREDENTIALS_API_KEY`); charges checked against the vendor's
       ledger (flat reads and searches to the credit; the agent run 50)
 - [x] 3.2 Shape synthetic agent chains from the recording: a failed run,
-      a 402 at creation, a transient status lookup
+      a 402 at creation, a transient status lookup, a refused (404)
+      status lookup, a stop that settles, a stop that cannot see the agent
 - [x] 3.3 `provider.test.ts`: rate table literals, one host and header,
-      fn provenance, twelve flat replays, a zero-billed vendor 400,
-      strict input refusals
+      fn provenance, twelve flat replays, a zero-billed vendor 4xx for
+      each, gated live calls, strict input refusals
 - [x] 3.4 `endpoint.test.ts` for both searches and the agent job
 - [x] 3.5 `deno task check && deno task test` pass with no network

@@ -3,6 +3,7 @@ import { fromFileUrl } from "@std/path";
 import type { Json, RunInput } from "@shared/core";
 import {
     estimateEndpoint,
+    liveSkip,
     loadFixture,
     runEndpoint,
     testSealedUnit,
@@ -91,5 +92,72 @@ Deno.test(`${ID} inputs: the shared account's own scopes are refused before the 
     await rejects({ body: { topics: ["x"], page: 41 } });
     await rejects({ body: { topics: ["x"], platforms: ["snapchat"] } });
     await rejects({ body: { topics: ["x"], near: ["melbourne"] } });
+    await rejects({ body: { topics: ["x"], looks_like: "" } });
+    // the radius is held to 0.1-200 km
+    for (const km of ["0", "0.05", "0.0", "200.5", "201", "500"]) {
+        await rejects({ body: { topics: ["x"], near: [`-37.8,144.9,${km}`] } });
+    }
+});
+
+Deno.test(`${ID} inputs: a radius inside 0.1-200 km is accepted`, async () => {
+    for (const km of ["0.1", "0.25", "1", "5", "99.9", "150", "200", "200.0"]) {
+        assertEquals(
+            await estimateEndpoint(await testSealedUnit(ID), {
+                body: { topics: ["x"], near: [`-37.8,144.9,${km}`] },
+            }),
+            ONE_PAGE,
+            km,
+        );
+    }
     await rejects({ body: { topics: ["x"] }, queryParams: { page: 2 } });
+});
+
+const RECORDED: RunInput = {
+    body: {
+        topics: ["home workout"],
+        looks_like: "faceless",
+        platforms: ["tiktok"],
+    },
+};
+
+Deno.test(`${ID} vendor 4xx: returned as data, not charged`, async () => {
+    const recorded = structuredClone(
+        await loadFixture(`${FIXTURES}search-page.json`),
+    );
+    recorded.calls[0].res.status = 400;
+    recorded.calls[0].res.body = {
+        error: { code: "bad_request", message: "Invalid parameters" },
+    };
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: RECORDED,
+        mode: "replay",
+        fixture: recorded,
+    });
+    assertEquals(result.httpStatus, 400);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test({
+    name: `${ID} live (gated on VIRLO_CREDENTIALS_API_KEY)`,
+    ignore: liveSkip("virlo"),
+    fn: async () => {
+        const result = await runEndpoint({
+            unit: await testSealedUnit(ID),
+            input: RECORDED,
+            mode: "live",
+        });
+        assertEquals(
+            result.isProviderError,
+            false,
+            JSON.stringify(result.output),
+        );
+        const data = (result.output as Record<string, Json>).data as Record<
+            string,
+            Json
+        >;
+        assertEquals(Array.isArray(data.videos), true);
+        assertEquals(Object.keys(result.usage.evidence), ["RESULT"]);
+    },
 });
