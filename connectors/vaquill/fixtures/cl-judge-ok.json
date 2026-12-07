@@ -1,0 +1,122 @@
+{
+    "name": "cl-judge-ok",
+    "description": "Get Judge: recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/judges/USJDG_3BAB374AFEC35377BAA5"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "judge": {
+                        "judgeId": "USJDG_3BAB374AFEC35377BAA5",
+                        "name": "Sonia Sotomayor",
+                        "nameFirst": "Sonia",
+                        "nameMiddle": null,
+                        "nameLast": "Sotomayor",
+                        "nameSuffix": null,
+                        "dateOfBirth": "1954-01-01",
+                        "dateOfBirthPrecision": "year",
+                        "dateOfDeath": null,
+                        "dateOfDeathPrecision": null,
+                        "birthCity": "Bronx",
+                        "birthState": "NY",
+                        "birthCountry": "United States",
+                        "deathCity": null,
+                        "deathState": null,
+                        "deathCountry": null,
+                        "fjcBiographicalId": 2243,
+                        "gender": "female",
+                        "aliasOfJudgeId": null,
+                        "positions": [
+                            {
+                                "courtId": null,
+                                "positionType": null,
+                                "jobTitle": "Assistant district attorney",
+                                "organizationName": null,
+                                "appointedByJudgeId": null,
+                                "howSelected": null,
+                                "dateNominated": null,
+                                "dateConfirmed": null,
+                                "dateStart": "1979-01-01",
+                                "dateStartPrecision": "year",
+                                "dateEnd": "1984-01-01",
+                                "dateEndPrecision": "year",
+                                "endReason": null
+                            },
+                            {
+                                "courtId": null,
+                                "positionType": null,
+                                "jobTitle": "Private practice",
+                                "organizationName": "New York City",
+                                "appointedByJudgeId": null,
+                                "howSelected": null,
+                                "dateNominated": null,
+                                "dateConfirmed": null,
+                                "dateStart": "1984-01-01",
+                                "dateStartPrecision": "year",
+                                "dateEnd": "1992-01-01",
+                                "dateEndPrecision": "year",
+                                "endReason": null
+                            },
+                            {
+                                "courtId": "US_FED_NYSD",
+                                "positionType": "judge",
+                                "jobTitle": null,
+                                "organizationName": null,
+                                "appointedByJudgeId": "USJDG_681007FDF31AE0F73215",
+                                "howSelected": "appointed_by_president",
+                                "dateNominated": "1991-11-27",
+                                "dateConfirmed": "1992-08-11",
+                                "dateStart": "1992-08-12",
+                                "dateStartPrecision": "day",
+                                "dateEnd": "1998-10-13",
+                                "dateEndPrecision": "day",
+                                "endReason": "other_position"
+                            }
+                        ],
+                        "education": [
+                            {
+                                "schoolName": "Princeton University",
+                                "degreeLevel": "bachelors",
+                                "degreeDetail": "B.A.",
+                                "degreeYear": 1976
+                            },
+                            {
+                                "schoolName": "Yale University",
+                                "degreeLevel": "juris_doctor",
+                                "degreeDetail": "J.D.",
+                                "degreeYear": 1979
+                            }
+                        ],
+                        "politicalAffiliations": [
+                            {
+                                "party": "republican",
+                                "basis": "appointer",
+                                "dateStart": "1991-11-27",
+                                "dateEnd": "1997-06-25"
+                            },
+                            {
+                                "party": "democratic",
+                                "basis": "appointer",
+                                "dateStart": "1997-06-25",
+                                "dateEnd": "2009-06-01"
+                            },
+                            {
+                                "party": "democratic",
+                                "basis": "appointer",
+                                "dateStart": "2009-06-01",
+                                "dateEnd": null
+                            }
+                        ],
+                        "stats": null
+                    },
+                    "creditsConsumed": 2,
+                    "processingTimeMs": 629.6
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,90 @@
+import { assertEquals, assertRejects } from "@std/assert";
+import { fromFileUrl } from "@std/path";
+import {
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
+
+const ID = "vaquill#us/dockets/list";
+const FIXTURES = fromFileUrl(new URL("../../fixtures/", import.meta.url));
+const INPUT = { "queryParams": { "courtId": "US_FED_CA9", "limit": 2 } };
+
+Deno.test(`${ID} happy`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: INPUT,
+        mode: "replay",
+        fixture: await loadFixture(`${FIXTURES}cl-dockets-list-ok.json`),
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        "credits": { "default": 2 },
+        "evidence": { "RESULT": 1 },
+    });
+});
+
+Deno.test(`${ID} provider error: a 401 bills nothing`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: INPUT,
+        mode: "replay",
+        fixture: await loadFixture(
+            `${FIXTURES}cl-dockets-list-unauthorized.json`,
+        ),
+    });
+    assertEquals(result.httpStatus, 401);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test(`${ID} schema gate: bad input is refused before the wire`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${FIXTURES}cl-dockets-list-ok.json`);
+    await assertRejects(
+        () =>
+            runEndpoint({
+                unit,
+                input: { "queryParams": { "limit": 101 } },
+                mode: "replay",
+                fixture,
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+});
+
+Deno.test(`${ID} empty: free to the caller`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            "queryParams": {
+                "docketNumber": "zz-99-nope-77",
+                "courtId": "US_FED_CA9",
+            },
+        },
+        mode: "replay",
+        fixture: await loadFixture(`${FIXTURES}cl-dockets-list-empty-ok.json`),
+    });
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage.credits, {});
+});
+
+Deno.test({
+    name: `${ID} live (gated on VAQUILL_API_KEY)`,
+    ignore: liveSkip("vaquill"),
+    fn: async () => {
+        const result = await runEndpoint({
+            unit: await testSealedUnit(ID),
+            input: INPUT,
+            mode: "live",
+        });
+        assertEquals(
+            result.isProviderError,
+            false,
+            JSON.stringify(result.output),
+        );
+    },
+});

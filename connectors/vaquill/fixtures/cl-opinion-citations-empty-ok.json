@@ -1,0 +1,26 @@
+{
+    "name": "cl-opinion-citations-empty-ok",
+    "description": "Opinion Citations: nothing matched.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/opinions/USOP_A01A5050660B5D6F195A/citations?offset=10000"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 0,
+                    "limit": 20,
+                    "offset": 10000,
+                    "hasMore": false,
+                    "creditsConsumed": 1,
+                    "processingTimeMs": 4093.3,
+                    "opinionId": "USOP_A01A5050660B5D6F195A",
+                    "direction": "cited_by",
+                    "results": []
+                }
+            }
+        }
+    ]
+}

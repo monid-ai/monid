@@ -1,0 +1,56 @@
+{
+    "name": "cl-docket-ok",
+    "description": "Get Docket: recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/dockets/USDKT_A88870EFFDBBD5C3E802"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "docket": {
+                        "docketId": "USDKT_A88870EFFDBBD5C3E802",
+                        "court": {
+                            "courtId": "US_FED_SCOTUS",
+                            "name": "Supreme Court of the United States",
+                            "shortName": "Supreme Court",
+                            "level": "supreme",
+                            "stateCode": null
+                        },
+                        "docketNumber": "70-18",
+                        "caseName": "Roe v. Wade",
+                        "caseNameShort": "Roe",
+                        "caseNameFull": "Roe et al. v. Wade, District Attorney of Dallas County",
+                        "dateFiled": null,
+                        "dateTerminated": null,
+                        "dateArgued": null,
+                        "dateReargued": null,
+                        "dateReargumentDenied": null,
+                        "dateCertGranted": null,
+                        "dateCertDenied": null,
+                        "assignedJudgeId": null,
+                        "assignedJudgeName": null,
+                        "referredJudgeId": null,
+                        "referredJudgeName": null,
+                        "panelText": null,
+                        "appealFromCourtId": null,
+                        "appealFromText": null,
+                        "cause": null,
+                        "natureOfSuit": null,
+                        "jurisdictionBasis": null,
+                        "juryDemand": null,
+                        "entryCount": 0,
+                        "caseIds": [
+                            "USCASE_0317200C1D24FE400868"
+                        ],
+                        "oralArgumentIds": []
+                    },
+                    "creditsConsumed": 2,
+                    "processingTimeMs": 501.6
+                }
+            }
+        }
+    ]
+}

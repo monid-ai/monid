@@ -1,0 +1,179 @@
+{
+    "name": "cl-cases-batch-ok",
+    "description": "Get US Cases (Batch): recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.vaquill.ai/api/v1/us/cases/batch",
+                "body": {
+                    "caseIds": [
+                        "USCASE_0317200C1D24FE400868",
+                        "USCASE_00000000000000000000"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "caseId": "USCASE_0317200C1D24FE400868",
+                            "caseName": "Roe v. Wade",
+                            "caseNameShort": "Roe",
+                            "caseNameFull": "Roe et al. v. Wade, District Attorney of Dallas County",
+                            "docketNumber": "70-18",
+                            "court": {
+                                "courtId": "US_FED_SCOTUS",
+                                "name": "Supreme Court of the United States",
+                                "shortName": "Supreme Court",
+                                "level": "supreme",
+                                "stateCode": null
+                            },
+                            "decisionDate": "1973-01-22",
+                            "decisionDatePrecision": "day",
+                            "publicationStatus": "published",
+                            "citations": [
+                                "410 U.S. 113",
+                                "93 S. Ct. 705",
+                                "35 L. Ed. 2d 147"
+                            ],
+                            "sourceUrl": null,
+                            "citedByCount": 5383,
+                            "outcome": null,
+                            "addedAt": "2026-11-21T11:39:36.746892Z",
+                            "updatedAt": "2026-12-05T06:08:39.056741Z",
+                            "firstSeenAt": null,
+                            "sourcePublishedDate": null,
+                            "citeable": "unknown",
+                            "leadOpinionId": "USOP_A01A5050660B5D6F195A",
+                            "status": {
+                                "status": "red",
+                                "label": "No longer good law",
+                                "decidingTreatment": {
+                                    "treatment": "overruled",
+                                    "category": "negative",
+                                    "confidence": 0.99,
+                                    "isPartial": false
+                                }
+                            },
+                            "judgesText": "Blackmun, Burgee, Douglas, Brennan, Stewart, Marshall, Powell, Burger, White, Rehnquist",
+                            "counsel": "Sarah Weddington reargued the cause for appellants. With her on the briefs were Boy Lucas, Fred Bruner, Roy L. Merrill, Jr., and Norman Dorsen., Robert C. Flowers, Assistant Attorney General of Texas, argued the cause for appellee on' the reargument. Jay Floyd, Assistant Attorney General; .argued the cause for appellee on the original argument. With them on the brief were Crawford C. Martin, Attor...",
+                            "headmatter": "<p>ROE et al. <em>v.</em> WADE, DISTRICT ATTORNEY OF DALLAS COUNTY</p>\n<p>No. 70-18.</p>\n<p>Argued December 13, 1971</p>\n<p>Reargued October 11, 1972</p>\n<p>Decided January 22, 1973</p>\n<p>*115 Blackmun, J., delivered the opinion of the Court, in which Burgee, C. J., and Douglas, BrennaN, Stewart, Marshall, and Powell, JJ., joined. Burger, C. J., <em>post,</em> p. 207, Douglas, J., <em>post,</em> ...",
+                            "syllabus": null,
+                            "summary": null,
+                            "disposition": null,
+                            "posture": null,
+                            "history": null,
+                            "otherDates": "Argued December 13, 1971, Reargued October 11, 1972",
+                            "seeAlso": null,
+                            "natureOfSuit": null,
+                            "citationDetails": [
+                                {
+                                    "volume": "410",
+                                    "reporter": "U.S.",
+                                    "page": "113",
+                                    "citation": "410 U.S. 113",
+                                    "type": "federal"
+                                },
+                                {
+                                    "volume": "93",
+                                    "reporter": "S. Ct.",
+                                    "page": "705",
+                                    "citation": "93 S. Ct. 705",
+                                    "type": "federal"
+                                },
+                                {
+                                    "volume": "35",
+                                    "reporter": "L. Ed. 2d",
+                                    "page": "147",
+                                    "citation": "35 L. Ed. 2d 147",
+                                    "type": "federal"
+                                }
+                            ],
+                            "opinions": [
+                                {
+                                    "opinionId": "USOP_A01A5050660B5D6F195A",
+                                    "ordinal": 1,
+                                    "kind": "combined",
+                                    "isPerCuriam": false,
+                                    "authorName": null,
+                                    "authorJudgeId": "USJDG_35A2779261E5C843BE18",
+                                    "joinedByNames": null,
+                                    "joinedByJudgeIds": [],
+                                    "pageCount": null,
+                                    "textFromOcr": false
+                                },
+                                {
+                                    "opinionId": "USOP_7953AD5D35D22142087F",
+                                    "ordinal": 2,
+                                    "kind": "lead",
+                                    "isPerCuriam": false,
+                                    "authorName": "Blackmun",
+                                    "authorJudgeId": null,
+                                    "joinedByNames": null,
+                                    "joinedByJudgeIds": [],
+                                    "pageCount": null,
+                                    "textFromOcr": false
+                                },
+                                {
+                                    "opinionId": "USOP_D9C95DAF223F57680D39",
+                                    "ordinal": 3,
+                                    "kind": "concurrence",
+                                    "isPerCuriam": false,
+                                    "authorName": "Stewart",
+                                    "authorJudgeId": null,
+                                    "joinedByNames": null,
+                                    "joinedByJudgeIds": [],
+                                    "pageCount": null,
+                                    "textFromOcr": false
+                                }
+                            ],
+                            "panel": [],
+                            "qualityFlags": [],
+                            "docketId": "USDKT_A88870EFFDBBD5C3E802",
+                            "metadata": {
+                                "counsel": [
+                                    {
+                                        "name": "Boy Lucas",
+                                        "side": "appellee"
+                                    },
+                                    {
+                                        "name": "Fred Bruner",
+                                        "side": "appellee"
+                                    },
+                                    {
+                                        "name": "Roy L. Merrill, Jr.",
+                                        "side": "appellee"
+                                    }
+                                ],
+                                "judges": [
+                                    "Blackmun",
+                                    "Burgee",
+                                    "Douglas"
+                                ],
+                                "judgeIds": [
+                                    "USJDG_35A2779261E5C843BE18",
+                                    "USJDG_8F4CD7B138918A78A3CB",
+                                    "USJDG_F119C53648672F63EDCA"
+                                ]
+                            },
+                            "metadataSources": {
+                                "counsel": "source",
+                                "judges": "source",
+                                "judgeIds": "source"
+                            }
+                        }
+                    ],
+                    "notFound": [
+                        "USCASE_00000000000000000000"
+                    ],
+                    "count": 1,
+                    "duplicatesCollapsed": 0,
+                    "creditsConsumed": 2,
+                    "processingTimeMs": 1061.9
+                }
+            }
+        }
+    ]
+}

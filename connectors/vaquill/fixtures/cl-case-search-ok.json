@@ -1,0 +1,124 @@
+{
+    "name": "cl-case-search-ok",
+    "description": "Search US Case Law: recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.vaquill.ai/api/v1/us/cases/search",
+                "body": {
+                    "query": "qualified immunity excessive force",
+                    "limit": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "case": {
+                                "caseId": "USCASE_F1A829F4E5C340BAE25A",
+                                "caseName": "Stephenson v. Doe",
+                                "caseNameShort": "Stephenson",
+                                "caseNameFull": "Jamal STEPHENSON, Plaintiff-Appellant-Cross-Appellee v. John DOE, Detective, New York City Police Department, John Doe, Detective, New York City Police Department, Lee Brown, Commissioner, New York City Police Department, City of New York, New York, New York individually and in their official capacities & New York City Police Department, and Thomas Dingler, P.O., Defendant-Appellee-Cross-Appellant",
+                                "docketNumber": "Docket Nos. 00-93, 00-95",
+                                "court": {
+                                    "courtId": "US_FED_CA2",
+                                    "name": "Court of Appeals for the Second Circuit",
+                                    "shortName": "Second Circuit",
+                                    "level": "appellate",
+                                    "stateCode": null
+                                },
+                                "decisionDate": "2003-06-13",
+                                "decisionDatePrecision": "day",
+                                "publicationStatus": "published",
+                                "citations": [
+                                    "332 F.3d 68"
+                                ],
+                                "sourceUrl": null,
+                                "citedByCount": 178,
+                                "outcome": null,
+                                "addedAt": "2026-11-21T11:39:36.746892Z",
+                                "updatedAt": "2026-12-03T03:39:53.994839Z",
+                                "firstSeenAt": null,
+                                "sourcePublishedDate": null,
+                                "citeable": "unknown",
+                                "leadOpinionId": "USOP_94FFFCE1C695A1C144F3",
+                                "status": null
+                            },
+                            "opinionId": "USOP_94FFFCE1C695A1C144F3",
+                            "score": 24.890865,
+                            "passages": [
+                                {
+                                    "opinionId": "USOP_94FFFCE1C695A1C144F3",
+                                    "text": "conferences. The court should charge the jury on excessive force, but not on qualified immunity. If the jury returns a verdict of excessive force against Din-gler, the court should then decide the issue of qualified immunity. 17 We have said that *81 the ultimate legal determination of whether qualified immunity attaches to a law enforcement agent\u2019s actions is \u201ca question of law better left for th...",
+                                    "start": 31003,
+                                    "end": 31495
+                                }
+                            ],
+                            "snippet": "conferences. The court should charge the jury on excessive force, but not on qualified immunity. If the jury returns a verdict of excessive force against Din-gler, the court should then decide the issue of qualified immunity. 17 We have said that *81 the ultimate legal determination of whether",
+                            "qualityFlags": [],
+                            "status": null,
+                            "leadOpinionId": "USOP_94FFFCE1C695A1C144F3"
+                        },
+                        {
+                            "case": {
+                                "caseId": "USCASE_F7D42649617A6806A1F0",
+                                "caseName": "Jamal Stephenson v. John Doe",
+                                "caseNameShort": null,
+                                "caseNameFull": "Jamal Stephenson, Plaintiff-Appellant-Cross-Appellee v. John Doe, Detective, New York City Police Department, John Doe, Detective, New York City Police Department, Lee Brown, Commissioner, New York City Police Department, City of New York, New York, New York Individually and in Their Official Capacities & New York City Police Department, and Thomas Dingler, P.O., Defendant-Appellee-Cross-Appellant",
+                                "docketNumber": "00-93",
+                                "court": {
+                                    "courtId": "US_FED_CA2",
+                                    "name": "Court of Appeals for the Second Circuit",
+                                    "shortName": "Second Circuit",
+                                    "level": "appellate",
+                                    "stateCode": null
+                                },
+                                "decisionDate": "2003-06-13",
+                                "decisionDatePrecision": "day",
+                                "publicationStatus": "published",
+                                "citations": [
+                                    "332 F.3d 68",
+                                    "56 Fed. R. Serv. 3d 619"
+                                ],
+                                "sourceUrl": null,
+                                "citedByCount": 7,
+                                "outcome": null,
+                                "addedAt": "2026-11-21T11:39:36.746892Z",
+                                "updatedAt": "2026-11-21T13:13:24.371386Z",
+                                "firstSeenAt": null,
+                                "sourcePublishedDate": null,
+                                "citeable": "unknown",
+                                "leadOpinionId": "USOP_C37183B9BF7B4F2193A6",
+                                "status": null
+                            },
+                            "opinionId": "USOP_C37183B9BF7B4F2193A6",
+                            "score": 24.890865,
+                            "passages": [
+                                {
+                                    "opinionId": "USOP_C37183B9BF7B4F2193A6",
+                                    "text": "jury would get \"totally confused here if I give an excessive force charge and say, in any event, you consider qualified immunity.\" The court also questioned whether a qualified immunity charge would say the \"same thing the jury should be told in determining whether or not the force was excessive,\" and thus whether there was anything \"left for [the jury] to determine under the concept of qualified ...",
+                                    "start": 8949,
+                                    "end": 9448
+                                }
+                            ],
+                            "snippet": "jury would get \"totally confused here if I give an excessive force charge and say, in any event, you consider qualified immunity.\" The court also questioned whether a qualified immunity charge would say the \"same thing the jury should be told in determining whether or not the force was excessive,\"",
+                            "qualityFlags": [],
+                            "status": null,
+                            "leadOpinionId": "USOP_C37183B9BF7B4F2193A6"
+                        }
+                    ],
+                    "count": 2,
+                    "limit": 2,
+                    "offset": 0,
+                    "hasMore": true,
+                    "poolTruncated": false,
+                    "dataVersion": "20261122T063017Z+20261207T142001Z",
+                    "creditsConsumed": 4,
+                    "processingTimeMs": 3776.0
+                }
+            }
+        }
+    ]
+}
