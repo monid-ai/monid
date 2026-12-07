@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://api.vaquill.ai/api/v1/us/cases/batch",
+                "url": "{{request.url}}",
                 "body": {
                     "caseIds": [
                         "USCASE_0317200C1D24FE400868",

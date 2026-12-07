@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.vaquill.ai/api/v1/us/cases/changes?since=2026-12-01T00%3A00%3A00Z&limit=2"
+                "url": "{{request.url}}?since=2026-12-01T00%3A00%3A00Z&limit=2"
             },
             "res": {
                 "status": 200,

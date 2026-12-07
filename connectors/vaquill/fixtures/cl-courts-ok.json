@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.vaquill.ai/api/v1/us/courts?system=federal&limit=2"
+                "url": "{{request.url}}?system=federal&limit=2"
             },
             "res": {
                 "status": 200,

@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.vaquill.ai/api/v1/us/dockets/list?docketNumber=zz-99-nope-77&courtId=US_FED_CA9"
+                "url": "{{request.url}}?docketNumber=zz-99-nope-77&courtId=US_FED_CA9"
             },
             "res": {
                 "status": 200,

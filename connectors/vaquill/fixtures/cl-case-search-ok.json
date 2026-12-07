@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://api.vaquill.ai/api/v1/us/cases/search",
+                "url": "{{request.url}}",
                 "body": {
                     "query": "qualified immunity excessive force",
                     "limit": 2

@@ -1,6 +1,8 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
+import type { Json } from "@shared/core";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -26,6 +28,11 @@ Deno.test(`${ID} happy`, async () => {
         "credits": { "default": 1 },
         "evidence": { "RESULT": 1 },
     });
+    // the whole recorded answer comes back, minus the vendor's receipt
+    const recorded = (await loadFixture(`${FIXTURES}cl-cases-changes-ok.json`))
+        .calls[0].res.body as Record<string, Json>;
+    const { creditsConsumed: _, ...expected } = recorded;
+    assertEquals(result.output, expected);
 });
 
 Deno.test(`${ID} provider error: a 401 bills nothing`, async () => {
@@ -56,6 +63,23 @@ Deno.test(`${ID} schema gate: bad input is refused before the wire`, async () =>
         Error,
         "INVALID_INPUT",
     );
+    // an option the connector does not offer is refused, never forwarded
+    await assertRejects(
+        () =>
+            estimateEndpoint(unit, {
+                "queryParams": {
+                    "since": "2026-12-01T00:00:00Z",
+                    "limit": 2,
+                    "include_stats_x": "1",
+                },
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+    // the accepted twin
+    await estimateEndpoint(unit, {
+        "queryParams": { "since": "2026-12-01T00:00:00" },
+    });
 });
 
 Deno.test(`${ID} empty: free to the caller`, async () => {
@@ -83,5 +107,7 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
+        const out = result.output as Record<string, Json>;
+        assert(Array.isArray(out.results));
     },
 });

@@ -7,7 +7,7 @@ import {
     zUsState,
 } from "../../../schema/case-law.ts";
 
-export const zInput = z.object({
+export const zInput = z.strictObject({
     query: z.string().min(1).max(1000).describe(
         "Words or phrases to find in opinion text.",
     ),

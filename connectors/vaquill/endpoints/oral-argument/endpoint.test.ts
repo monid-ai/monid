@@ -1,6 +1,8 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
+import type { Json } from "@shared/core";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -24,6 +26,11 @@ Deno.test(`${ID} happy`, async () => {
         "credits": { "default": 2 },
         "evidence": { "CALL": 1 },
     });
+    // the whole recorded answer comes back, minus the vendor's receipt
+    const recorded = (await loadFixture(`${FIXTURES}cl-oral-argument-ok.json`))
+        .calls[0].res.body as Record<string, Json>;
+    const { creditsConsumed: _, ...expected } = recorded;
+    assertEquals(result.output, expected);
 });
 
 Deno.test(`${ID} provider error: a 401 bills nothing`, async () => {
@@ -47,13 +54,31 @@ Deno.test(`${ID} schema gate: bad input is refused before the wire`, async () =>
         () =>
             runEndpoint({
                 unit,
-                input: { "pathParams": { "argument_id": "x" } },
+                input: {
+                    "pathParams": {
+                        "argument_id": "USARG_5AFE93558DBD3D47A51G",
+                    },
+                },
                 mode: "replay",
                 fixture,
             }),
         Error,
         "INVALID_INPUT",
     );
+    // an option the connector does not offer is refused, never forwarded
+    await assertRejects(
+        () =>
+            estimateEndpoint(unit, {
+                "pathParams": { "argument_id": "USARG_5AFE93558DBD3D47A512" },
+                "queryParams": { "include_stats_x": "1" },
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+    // the accepted twin
+    await estimateEndpoint(unit, {
+        "pathParams": { "argument_id": "USARG_5AFE93558DBD3D47A512" },
+    });
 });
 
 Deno.test({
@@ -70,5 +95,7 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
+        const out = result.output as Record<string, Json>;
+        assert(typeof out.oralArgument === "object");
     },
 });

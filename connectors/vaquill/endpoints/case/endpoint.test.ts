@@ -1,6 +1,8 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
+import type { Json } from "@shared/core";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -24,6 +26,11 @@ Deno.test(`${ID} happy`, async () => {
         "credits": { "default": 2 },
         "evidence": { "CALL": 1 },
     });
+    // the whole recorded answer comes back, minus the vendor's receipt
+    const recorded = (await loadFixture(`${FIXTURES}cl-case-ok.json`))
+        .calls[0].res.body as Record<string, Json>;
+    const { creditsConsumed: _, ...expected } = recorded;
+    assertEquals(result.output, expected);
 });
 
 Deno.test(`${ID} provider error: a 401 bills nothing`, async () => {
@@ -45,13 +52,29 @@ Deno.test(`${ID} schema gate: bad input is refused before the wire`, async () =>
         () =>
             runEndpoint({
                 unit,
-                input: { "pathParams": { "case_id": "x" } },
+                input: {
+                    "pathParams": { "case_id": "USCASE_0317200C1D24FE40086G" },
+                },
                 mode: "replay",
                 fixture,
             }),
         Error,
         "INVALID_INPUT",
     );
+    // an option the connector does not offer is refused, never forwarded
+    await assertRejects(
+        () =>
+            estimateEndpoint(unit, {
+                "pathParams": { "case_id": "USCASE_0317200C1D24FE400868" },
+                "queryParams": { "include_stats_x": "1" },
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+    // the accepted twin
+    await estimateEndpoint(unit, {
+        "pathParams": { "case_id": "USCASE_0317200C1D24FE400868" },
+    });
 });
 
 Deno.test({
@@ -68,5 +91,7 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
+        const out = result.output as Record<string, Json>;
+        assert(typeof out.case === "object");
     },
 });

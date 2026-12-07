@@ -8,7 +8,7 @@ import {
     zUsState,
 } from "../../../schema/case-law.ts";
 
-export const zInput = z.object({
+export const zInput = z.strictObject({
     courtId: zCourtId.optional().describe("One court."),
     state: zUsState.optional().describe("Two-letter state or territory code."),
     judgeId: zJudgeId.optional().describe("One judge."),

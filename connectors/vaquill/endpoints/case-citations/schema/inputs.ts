@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { zLimit, zOffset } from "../../../schema/case-law.ts";
 
-export const zInput = z.object({
+export const zInput = z.strictObject({
     direction: z.enum(["cites", "cited_by"]).optional().describe(
         "`cited_by` (default) lists later authority; `cites` lists what this one relies on.",
     ),
