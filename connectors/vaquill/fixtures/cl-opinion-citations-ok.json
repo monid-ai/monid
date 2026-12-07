@@ -1,0 +1,117 @@
+{
+    "name": "cl-opinion-citations-ok",
+    "description": "Opinion Citations: recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/opinions/USOP_A01A5050660B5D6F195A/citations?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 2,
+                    "limit": 2,
+                    "offset": 0,
+                    "hasMore": true,
+                    "creditsConsumed": 1,
+                    "processingTimeMs": 1409.2,
+                    "opinionId": "USOP_A01A5050660B5D6F195A",
+                    "direction": "cited_by",
+                    "results": [
+                        {
+                            "case": {
+                                "caseId": "USCASE_E94032DE693A5FDFEA06",
+                                "caseName": "Margaret S. v. Edwards",
+                                "caseNameShort": "Edwards",
+                                "caseNameFull": "MARGARET S., on Her Own Behalf and on Behalf of All Others Similarly Situated; Dr. Roy Wood, Dr. Calvin Jackson, and Dr. Duncan McKellar, on Their Own Behalf and on Behalf of All Others Similarly Situated; And Clinical Leasing Services, Inc., D/B/A Delta Women\u2019s Clinic, Orleans Women\u2019s Clinic and Causeway Medical Suite v. Edwin W. EDWARDS, Governor of the State of Louisiana; William J. Guste, Jr.,...",
+                                "docketNumber": "Civ. A. 78-2765",
+                                "court": {
+                                    "courtId": "US_FED_LAED",
+                                    "name": "District Court, E.D. Louisiana",
+                                    "shortName": "E.D. Louisiana",
+                                    "level": "trial",
+                                    "stateCode": "LA"
+                                },
+                                "decisionDate": "1980-03-03",
+                                "decisionDatePrecision": "day",
+                                "publicationStatus": "published",
+                                "citations": [
+                                    "488 F. Supp. 181"
+                                ],
+                                "sourceUrl": null,
+                                "citedByCount": 53,
+                                "outcome": null,
+                                "addedAt": "2026-11-21T11:39:36.746892Z",
+                                "updatedAt": "2026-11-25T07:33:58.969485Z",
+                                "firstSeenAt": null,
+                                "sourcePublishedDate": null,
+                                "citeable": "unknown",
+                                "leadOpinionId": "USOP_D2B7A62B6591C6A71976",
+                                "status": null
+                            },
+                            "mentionCount": 76,
+                            "treatment": "cited",
+                            "category": "neutral",
+                            "confidence": 0.9,
+                            "isPartial": false,
+                            "opinion": {
+                                "opinionId": "USOP_D2B7A62B6591C6A71976",
+                                "ordinal": 1,
+                                "kind": "combined",
+                                "isPerCuriam": false,
+                                "authorName": "Collins"
+                            }
+                        },
+                        {
+                            "case": {
+                                "caseId": "USCASE_93E3DC88851F1114F5FE",
+                                "caseName": "Planned Parenthood of Southeastern Pa. v. Casey",
+                                "caseNameShort": "Casey",
+                                "caseNameFull": "PLANNED PARENTHOOD OF SOUTHEASTERN PENNSYLVANIA Et Al. v. CASEY, GOVERNOR OF PENNSYLVANIA, Et Al.",
+                                "docketNumber": "91-744",
+                                "court": {
+                                    "courtId": "US_FED_SCOTUS",
+                                    "name": "Supreme Court of the United States",
+                                    "shortName": "Supreme Court",
+                                    "level": "supreme",
+                                    "stateCode": null
+                                },
+                                "decisionDate": "1992-06-29",
+                                "decisionDatePrecision": "day",
+                                "publicationStatus": "published",
+                                "citations": [
+                                    "505 U.S. 833",
+                                    "112 S. Ct. 2791",
+                                    "120 L. Ed. 2d 674"
+                                ],
+                                "sourceUrl": null,
+                                "citedByCount": 2926,
+                                "outcome": null,
+                                "addedAt": "2026-11-21T11:39:36.746892Z",
+                                "updatedAt": "2026-12-05T06:08:39.056741Z",
+                                "firstSeenAt": null,
+                                "sourcePublishedDate": null,
+                                "citeable": "unknown",
+                                "leadOpinionId": "USOP_D1C42AE62D749DB74DD2",
+                                "status": null
+                            },
+                            "mentionCount": 70,
+                            "treatment": "cited",
+                            "category": "neutral",
+                            "confidence": 0.99,
+                            "isPartial": false,
+                            "opinion": {
+                                "opinionId": "USOP_30EC44CB04286635FE60",
+                                "ordinal": 2,
+                                "kind": "lead",
+                                "isPerCuriam": false,
+                                "authorName": "O'Connor"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

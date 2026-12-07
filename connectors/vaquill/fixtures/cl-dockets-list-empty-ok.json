@@ -1,0 +1,25 @@
+{
+    "name": "cl-dockets-list-empty-ok",
+    "description": "Search Dockets: nothing matched.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?docketNumber=zz-99-nope-77&courtId=US_FED_CA9"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 0,
+                    "limit": 20,
+                    "offset": 0,
+                    "hasMore": false,
+                    "creditsConsumed": 2,
+                    "processingTimeMs": 490.8,
+                    "results": [],
+                    "nextCursor": null
+                }
+            }
+        }
+    ]
+}

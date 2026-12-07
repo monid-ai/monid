@@ -1,0 +1,24 @@
+{
+    "name": "cl-cases-list-empty-ok",
+    "description": "List US Cases: nothing matched.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?courtId=US_FED_SCOTUS&dateFrom=1600-01-01&dateTo=1600-01-02"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [],
+                    "count": 0,
+                    "limit": 20,
+                    "hasMore": false,
+                    "nextCursor": null,
+                    "creditsConsumed": 1,
+                    "processingTimeMs": 648.0
+                }
+            }
+        }
+    ]
+}

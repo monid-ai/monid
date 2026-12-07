@@ -1,0 +1,31 @@
+{
+    "name": "cl-cases-batch-unauthorized",
+    "description": "A rejected key.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "caseIds": [
+                        "USCASE_0317200C1D24FE400868",
+                        "USCASE_00000000000000000000"
+                    ]
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "detail": "Invalid or expired API key",
+                    "code": "invalid_api_key",
+                    "type": "https://www.vaquill.ai/docs/errors/invalid_api_key",
+                    "title": "Invalid API key",
+                    "status": 401,
+                    "requestId": "9a661301-1d6a-410a-9ce6-4290f076a24b",
+                    "retryable": false,
+                    "instance": "/api/v1/us/cases/USCASE_0317200C1D24FE400868"
+                }
+            }
+        }
+    ]
+}

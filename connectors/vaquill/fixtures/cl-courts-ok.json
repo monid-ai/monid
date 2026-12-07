@@ -1,0 +1,59 @@
+{
+    "name": "cl-courts-ok",
+    "description": "List US Courts: recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?system=federal&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "courtId": "US_FED_AF_BCMR",
+                            "name": "Air Force Board for Correction of Military Records",
+                            "shortName": "Air Force Board for Correction of Military Records",
+                            "citationString": "AFBCMR",
+                            "system": "federal",
+                            "level": "agency",
+                            "stateCode": null,
+                            "parentCourtId": null,
+                            "url": "https://boards.law.af.mil/AF_BCMR.htm",
+                            "startDate": "1980-01-01",
+                            "endDate": null,
+                            "isActive": true,
+                            "pacerCourtId": null,
+                            "fjcCourtId": null,
+                            "coverage": null
+                        },
+                        {
+                            "courtId": "US_FED_AF_DRB",
+                            "name": "Air Force Discharge Review Board",
+                            "shortName": "Air Force Discharge Review Board",
+                            "citationString": "AFDRB",
+                            "system": "federal",
+                            "level": "agency",
+                            "stateCode": null,
+                            "parentCourtId": null,
+                            "url": "https://boards.law.af.mil/AF_DRB.htm",
+                            "startDate": "1988-01-01",
+                            "endDate": null,
+                            "isActive": true,
+                            "pacerCourtId": null,
+                            "fjcCourtId": null,
+                            "coverage": null
+                        }
+                    ],
+                    "count": 2,
+                    "limit": 2,
+                    "offset": 0,
+                    "hasMore": true,
+                    "creditsConsumed": 0,
+                    "processingTimeMs": 441.5
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,45 @@
+{
+    "name": "cl-judges-ok",
+    "description": "Search Judges: recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?name=Sotomayor&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 1,
+                    "limit": 2,
+                    "offset": 0,
+                    "hasMore": false,
+                    "creditsConsumed": 2,
+                    "processingTimeMs": 986.6,
+                    "results": [
+                        {
+                            "judgeId": "USJDG_3BAB374AFEC35377BAA5",
+                            "name": "Sonia Sotomayor",
+                            "nameFirst": "Sonia",
+                            "nameMiddle": null,
+                            "nameLast": "Sotomayor",
+                            "nameSuffix": null,
+                            "dateOfBirth": "1954-01-01",
+                            "dateOfBirthPrecision": "year",
+                            "dateOfDeath": null,
+                            "dateOfDeathPrecision": null,
+                            "gender": "female",
+                            "isActive": true,
+                            "courtIds": [
+                                "US_FED_CA2",
+                                "US_FED_NYSD",
+                                "US_FED_SCOTUS"
+                            ]
+                        }
+                    ],
+                    "nextCursor": null
+                }
+            }
+        }
+    ]
+}

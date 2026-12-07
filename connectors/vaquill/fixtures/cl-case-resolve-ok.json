@@ -1,0 +1,108 @@
+{
+    "name": "cl-case-resolve-ok",
+    "description": "Resolve Case Citations: recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "citations": [
+                        "410 U.S. 113",
+                        "999 F.3d 9999"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "index": 0,
+                            "status": "resolved",
+                            "case": {
+                                "caseId": "USCASE_0317200C1D24FE400868",
+                                "caseName": "Roe v. Wade",
+                                "caseNameShort": "Roe",
+                                "caseNameFull": "Roe et al. v. Wade, District Attorney of Dallas County",
+                                "docketNumber": "70-18",
+                                "court": {
+                                    "courtId": "US_FED_SCOTUS",
+                                    "name": "Supreme Court of the United States",
+                                    "shortName": "Supreme Court",
+                                    "level": "supreme",
+                                    "stateCode": null
+                                },
+                                "decisionDate": "1973-01-22",
+                                "decisionDatePrecision": "day",
+                                "publicationStatus": "published",
+                                "citations": [
+                                    "410 U.S. 113",
+                                    "93 S. Ct. 705",
+                                    "35 L. Ed. 2d 147"
+                                ],
+                                "sourceUrl": null,
+                                "citedByCount": 5383,
+                                "outcome": null,
+                                "addedAt": "2026-11-21T11:39:36.746892Z",
+                                "updatedAt": "2026-12-05T06:08:39.056741Z",
+                                "firstSeenAt": null,
+                                "sourcePublishedDate": null,
+                                "citeable": "unknown",
+                                "leadOpinionId": "USOP_A01A5050660B5D6F195A",
+                                "status": {
+                                    "status": "red",
+                                    "label": "No longer good law",
+                                    "decidingTreatment": {
+                                        "treatment": "overruled",
+                                        "category": "negative",
+                                        "confidence": 0.99,
+                                        "isPartial": false
+                                    }
+                                }
+                            },
+                            "candidates": [],
+                            "candidatesTotal": null,
+                            "candidatesTruncated": false,
+                            "reason": null,
+                            "otherCitations": [],
+                            "matched": null,
+                            "start": null,
+                            "end": null,
+                            "form": null,
+                            "citation": null,
+                            "pinpoint": null,
+                            "antecedentIndex": null,
+                            "caseStatus": null
+                        },
+                        {
+                            "index": 1,
+                            "status": "not_found",
+                            "case": null,
+                            "candidates": [],
+                            "candidatesTotal": null,
+                            "candidatesTruncated": false,
+                            "reason": null,
+                            "otherCitations": [],
+                            "matched": null,
+                            "start": null,
+                            "end": null,
+                            "form": null,
+                            "citation": null,
+                            "pinpoint": null,
+                            "antecedentIndex": null,
+                            "caseStatus": null
+                        }
+                    ],
+                    "count": 2,
+                    "resolved": 1,
+                    "distinctCitations": 2,
+                    "statusCases": 0,
+                    "unresolvedShortForms": 0,
+                    "creditsConsumed": 4,
+                    "processingTimeMs": 915.1
+                }
+            }
+        }
+    ]
+}

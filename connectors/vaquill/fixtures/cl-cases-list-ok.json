@@ -1,0 +1,81 @@
+{
+    "name": "cl-cases-list-ok",
+    "description": "List US Cases: recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?courtId=US_FED_SCOTUS&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "caseId": "USCASE_FFD5395F8C0A47FEE1A2",
+                            "caseName": "Cross, Shannon v. Cent. Contra Costa Transit Auth.",
+                            "caseNameShort": null,
+                            "caseNameFull": null,
+                            "docketNumber": "26-100",
+                            "court": {
+                                "courtId": "US_FED_SCOTUS",
+                                "name": "Supreme Court of the United States",
+                                "shortName": "Supreme Court",
+                                "level": "supreme",
+                                "stateCode": null
+                            },
+                            "decisionDate": "2026-11-16",
+                            "decisionDatePrecision": "day",
+                            "publicationStatus": "relating_to",
+                            "citations": [],
+                            "sourceUrl": "https://www.supremecourt.gov/orders/courtorders/111626zor_cb7d.pdf",
+                            "citedByCount": 0,
+                            "outcome": "denied",
+                            "addedAt": "2026-12-07T06:31:50.182199Z",
+                            "updatedAt": "2026-12-07T06:31:50.235461Z",
+                            "firstSeenAt": "2026-12-07T06:31:50.235197Z",
+                            "sourcePublishedDate": null,
+                            "citeable": "unknown",
+                            "leadOpinionId": "USOP_F85D04817ADB982C7FC0",
+                            "status": null
+                        },
+                        {
+                            "caseId": "USCASE_FEC53175BFBC8B75A655",
+                            "caseName": "Ghosh, Shyamal v. Nyc Housing Auth.",
+                            "caseNameShort": null,
+                            "caseNameFull": null,
+                            "docketNumber": "26-5403",
+                            "court": {
+                                "courtId": "US_FED_SCOTUS",
+                                "name": "Supreme Court of the United States",
+                                "shortName": "Supreme Court",
+                                "level": "supreme",
+                                "stateCode": null
+                            },
+                            "decisionDate": "2026-11-16",
+                            "decisionDatePrecision": "day",
+                            "publicationStatus": "relating_to",
+                            "citations": [],
+                            "sourceUrl": "https://www.supremecourt.gov/orders/courtorders/111626zor_cb7d.pdf",
+                            "citedByCount": 0,
+                            "outcome": "vacated",
+                            "addedAt": "2026-12-07T06:31:52.741457Z",
+                            "updatedAt": "2026-12-07T06:31:52.825341Z",
+                            "firstSeenAt": "2026-12-07T06:31:52.825033Z",
+                            "sourcePublishedDate": null,
+                            "citeable": "unknown",
+                            "leadOpinionId": "USOP_81925DA070EF5B825360",
+                            "status": null
+                        }
+                    ],
+                    "count": 2,
+                    "limit": 2,
+                    "hasMore": true,
+                    "nextCursor": "MjAyNi0xMS0xNnxVU0NBU0VfRkVDNTMxNzVCRkJDOEI3NUE2NTV8MTQ0ZjdjMTU",
+                    "creditsConsumed": 1,
+                    "processingTimeMs": 676.6
+                }
+            }
+        }
+    ]
+}
