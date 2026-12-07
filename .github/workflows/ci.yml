@@ -16,4 +16,4 @@ jobs:
         with:
           deno-version: v2.x
       - run: deno task check
-      - run: deno task test
+      - run: bash scripts/test-ci.sh
