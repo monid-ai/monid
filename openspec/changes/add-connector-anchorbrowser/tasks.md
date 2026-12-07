@@ -22,7 +22,8 @@
 - [x] 3.2 Synthetic: workflow FAILED, browser limit at creation, submit
       rejected, submit failing at the transport, transient status lookup,
       session end and receipt read retried (error status and transport
-      failure), stop retried and stop unconfirmed
+      failure), a completed run surviving a later status error, stop
+      retried and stop unconfirmed
 - [x] 3.3 Tests: every recorded call is made (the session DELETE included),
       settle on the vendor claim with the derived cross-check, out of steps
       billed, failure zero-billed, estimate, `max_steps` gate, strict body

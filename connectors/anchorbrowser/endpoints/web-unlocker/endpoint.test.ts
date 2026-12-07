@@ -74,6 +74,7 @@ Deno.test(`${ID} input: a non-boolean option or a non-http url is refused`, asyn
             options: { return_partial_on_timeout: "false" },
         },
         { url: "ftp://example.com" },
+        { url: "HTTPS:// bad host" },
     ];
     for (const body of bad) {
         let rejected = false;

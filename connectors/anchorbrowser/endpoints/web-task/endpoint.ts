@@ -100,6 +100,11 @@ export default defineEndpoint({
             sessionId: z.string().describe(
                 "The browser session this run created and must end.",
             ),
+            completed: z.boolean().optional().describe(
+                "Set once the workflow was seen COMPLETED: from then on the " +
+                    "run only waits to settle, whatever a later status read " +
+                    "says.",
+            ),
         }),
         start: async ({ data, utils, logger }) => {
             const created = await utils.http({
@@ -218,9 +223,29 @@ export default defineEndpoint({
             const status = ok
                 ? utils.json.optionalGet(res.body, "$.data.status")
                 : undefined;
+            const completedBefore = data.lifecycle.state.data?.completed ===
+                true;
+            if (completedBefore && status !== "COMPLETED") {
+                // A billed run already finished; an unrelated status error now
+                // must not turn it into an unbilled error. Read again.
+                logger.warn("anchor completed task status unreadable", {
+                    status: res.status,
+                });
+                return { kind: "RUNNING", pollAfterMs: 5_000 };
+            }
             if (ok && (status === undefined || status === "RUNNING")) {
                 return { kind: "RUNNING" };
             }
+            // Once COMPLETED is seen, keep that fact across ticks (WHOLE-STATE
+            // semantics: the full next state, ids included).
+            const settling = status === "COMPLETED"
+                ? {
+                    state: {
+                        externalRunId: workflowId,
+                        data: { sessionId, completed: true },
+                    },
+                }
+                : {};
             // Terminal. End the browser before completing: a browser still up
             // keeps billing time. 404 means it is already gone. Any other
             // failure keeps the run alive, and the next tick, which reads
@@ -236,7 +261,7 @@ export default defineEndpoint({
                 logger.warn("anchor session end failed, retrying", {
                     error: String(error),
                 });
-                return { kind: "RUNNING", pollAfterMs: 5_000 };
+                return { kind: "RUNNING", pollAfterMs: 5_000, ...settling };
             }
             if (
                 !(ended.status >= 200 && ended.status < 300) &&
@@ -245,7 +270,7 @@ export default defineEndpoint({
                 logger.warn("anchor session end failed, retrying", {
                     status: ended.status,
                 });
-                return { kind: "RUNNING", pollAfterMs: 5_000 };
+                return { kind: "RUNNING", pollAfterMs: 5_000, ...settling };
             }
             if (!ok) {
                 return {
@@ -283,7 +308,7 @@ export default defineEndpoint({
                 logger.warn("anchor session receipt read failed, retrying", {
                     error: String(error),
                 });
-                return { kind: "RUNNING", pollAfterMs: 5_000 };
+                return { kind: "RUNNING", pollAfterMs: 5_000, ...settling };
             }
             const reported = session.status >= 200 && session.status < 300
                 ? utils.json.optionalGet(session.body, "$.data.credits_used")
@@ -301,7 +326,7 @@ export default defineEndpoint({
                 logger.warn("anchor session receipt unreadable, retrying", {
                     status: session.status,
                 });
-                return { kind: "RUNNING", pollAfterMs: 5_000 };
+                return { kind: "RUNNING", pollAfterMs: 5_000, ...settling };
             }
             return {
                 kind: "COMPLETED",

@@ -380,6 +380,30 @@ Deno.test(`${ID} input: an upper-case scheme is still a valid start page`, async
     });
 });
 
+Deno.test(`${ID} a completed run survives a later status error and still settles`, async () => {
+    const { result } = await replay(
+        "synthetic-task-completed-status-lost",
+        TASK,
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage.credits, { default: 0.11017 });
+});
+
+Deno.test(`${ID} input: a url with whitespace in the host is refused`, async () => {
+    let rejected = false;
+    try {
+        await runEndpoint({
+            unit: await testSealedUnit(ID),
+            input: { body: { ...TASK_BODY, url: "HTTPS:// bad host" } },
+            mode: "replay",
+        });
+    } catch (error) {
+        rejected = String(error).includes("INVALID_INPUT");
+    }
+    assert(rejected, "malformed url must be rejected");
+});
+
 Deno.test({
     name: `${ID} live (gated on ANCHORBROWSER_API_KEY)`,
     ignore: liveSkip("anchorbrowser"),

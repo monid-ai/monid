@@ -3,7 +3,9 @@ import { z } from "zod";
 /** `POST /v1/tools/fetch/webpage` request body, as documented at
  *  docs.anchorbrowser.io/advanced/web-unlocker. Optionality only. */
 export const zWebUnlockerBody = z.object({
-    url: z.url({ protocol: /^https?$/ }).regex(/^[Hh][Tt][Tt][Pp][Ss]?:\/\//)
+    url: z.url({ protocol: /^https?$/ }).regex(
+        /^[Hh][Tt][Tt][Pp][Ss]?:\/\/[^\s/?#]+\S*$/,
+    )
         .describe(
             "The fully qualified URL to fetch, including the scheme.",
         ).meta({ examples: ["https://www.g2.com/products/notion/reviews"] }),

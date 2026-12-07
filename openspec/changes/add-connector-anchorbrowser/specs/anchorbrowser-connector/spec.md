@@ -35,12 +35,17 @@ The connector SHALL provide `POST /v1/tools/perform-web-task` as
 create a session with recording off, `max_duration` 15 and `idle_timeout`
 2, submit the caller's task into it with `sessionId` and `async: true`, and
 end that session whenever the run reaches a terminal state, is rejected
-or fails at the transport after the session exists, or is stopped. A run
-SHALL NOT complete until Anchor confirms the session ended (2xx, or 404 for
+or fails at the transport after the session exists, or is stopped. When the
+submit is rejected or fails, `start` SHALL make three attempts to end the
+session and then complete; no task was attached, so nothing drives that
+browser and its 2 minute idle timeout ends it if every attempt failed. A
+polled run SHALL NOT complete until Anchor confirms the session ended (2xx, or 404 for
 already ended), and a billed run SHALL NOT complete until the ended
 session's `credits_used` and `duration` are read; a failure of either,
 whether an error status or a transport failure, keeps the run alive and is
-retried on the next tick. `stop` SHALL retry the session end up to three
+retried on the next tick. Once the workflow has been seen COMPLETED, a
+later status read that is not COMPLETED SHALL NOT end the run as an error;
+the run keeps waiting to settle. `stop` SHALL retry the session end up to three
 times and report UNRESOLVED when Anchor never confirms it. The body SHALL be strict, so
 `model`, `agent`, `provider`, `human_intervention` and any other unknown
 field are refused rather than forwarded. The output SHALL NOT carry the
@@ -77,6 +82,12 @@ session id, a CDP URL or a live-view URL.
   the transport
 - **THEN** the run stays RUNNING and the next tick retries, then settles on
   the receipt
+
+#### Scenario: A completed run meets a later status error
+- **WHEN** the workflow was COMPLETED, the receipt read failed, and the next
+  status read answers 401
+- **THEN** the run stays RUNNING, reads COMPLETED again and settles on the
+  receipt
 
 #### Scenario: A stopped run cannot confirm the session ended
 - **WHEN** every one of three session ends fails during `stop`
