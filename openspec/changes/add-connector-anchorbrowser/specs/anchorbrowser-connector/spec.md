@@ -37,8 +37,10 @@ create a session with recording off, `max_duration` 15 and `idle_timeout`
 end that session whenever the run reaches a terminal state, is rejected
 or fails at the transport after the session exists, or is stopped. When the
 submit is rejected or fails, `start` SHALL make three attempts to end the
-session and then complete; no task was attached, so nothing drives that
-browser and its 2 minute idle timeout ends it if every attempt failed. A
+session and then complete. If every attempt fails, a rejected (non-2xx)
+submit attached no task, so the 2 minute idle timeout ends the browser; a
+submit lost at the transport may have been accepted, so a running task can
+keep the browser up until its 15 minute `max_duration`. A
 polled run SHALL NOT complete until Anchor confirms the session ended (2xx, or 404 for
 already ended), and a billed run SHALL NOT complete until the ended
 session's `credits_used` and `duration` are read; a failure of either,

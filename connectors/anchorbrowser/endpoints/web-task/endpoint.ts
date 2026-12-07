@@ -131,10 +131,11 @@ export default defineEndpoint({
                 throw new Error("Anchor did not return a session id");
             }
             const sessionPath = "/v1/sessions/" + encodeURIComponent(sessionId);
-            // No task will run in this browser: end it, retrying a transient
-            // failure. 404 means it is already gone. Should every attempt
-            // fail, the 2 minute idle timeout ends it, since nothing is
-            // connected to it.
+            // End the browser, retrying a transient failure; 404 means it is
+            // already gone. After a non-2xx submit no task is attached, so if
+            // every attempt fails the 2 minute idle timeout ends it. After a
+            // transport failure Anchor may still have accepted the task, which
+            // can keep the browser busy until the session's 15 minute cap.
             const abandon = async () => {
                 for (let attempt = 0; attempt < 3; attempt++) {
                     try {
@@ -227,10 +228,20 @@ export default defineEndpoint({
                 true;
             if (completedBefore && status !== "COMPLETED") {
                 // A billed run already finished; an unrelated status error now
-                // must not turn it into an unbilled error. Read again.
+                // must not turn it into an unbilled error. Still try to end
+                // the browser this tick (an earlier end may have failed), then
+                // read the status again on the next one.
                 logger.warn("anchor completed task status unreadable", {
                     status: res.status,
                 });
+                try {
+                    await utils.http({
+                        method: "DELETE",
+                        path: "/v1/sessions/" + encodeURIComponent(sessionId),
+                    });
+                } catch (_error) {
+                    // retried on the next tick
+                }
                 return { kind: "RUNNING", pollAfterMs: 5_000 };
             }
             if (ok && (status === undefined || status === "RUNNING")) {

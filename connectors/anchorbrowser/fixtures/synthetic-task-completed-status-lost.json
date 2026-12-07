@@ -1,6 +1,6 @@
 {
     "name": "synthetic-task-completed-status-lost",
-    "description": "Synthetic: the task completes and its session ends, the receipt read answers 503, and the next status read answers a hard 401. The run already completed and is billed, so the 401 must not end it as an unbilled error: it waits, reads COMPLETED again, and settles on the receipt.",
+    "description": "Synthetic: the task completes and its session ends, the receipt read answers 503, and the next status read answers a hard 401. The run already completed and is billed, so the 401 must not end it as an unbilled error: that tick retries the session end (404, already ended) and waits, then reads COMPLETED again, ends the session again (404) and settles on the receipt.",
     "calls": [
         {
             "req": {
@@ -113,6 +113,21 @@
                 "status": 401,
                 "body": {
                     "error": "Invalid API Key"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "code": 404,
+                        "message": "Session not found"
+                    }
                 }
             }
         },

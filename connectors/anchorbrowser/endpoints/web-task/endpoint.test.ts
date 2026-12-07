@@ -404,6 +404,20 @@ Deno.test(`${ID} input: a url with whitespace in the host is refused`, async () 
     assert(rejected, "malformed url must be rejected");
 });
 
+Deno.test(`${ID} a failed session end is retried even while the status read errors`, async () => {
+    const { result, issued } = await replay(
+        "synthetic-task-end-retried-under-status-error",
+        TASK,
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.credits, { default: 0.11017 });
+    // the 401 tick still ended the browser instead of only waiting
+    assertEquals(
+        issued[5],
+        "DELETE https://api.anchorbrowser.io/v1/sessions/SESSION1",
+    );
+});
+
 Deno.test({
     name: `${ID} live (gated on ANCHORBROWSER_API_KEY)`,
     ignore: liveSkip("anchorbrowser"),
