@@ -1,0 +1,18 @@
+{
+    "name": "companies-count-zero",
+    "description": "A company count nothing matched (no credit). Synthetic, shaped on the recorded companies-count answer (2026-12-07).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 0
+                }
+            }
+        }
+    ]
+}

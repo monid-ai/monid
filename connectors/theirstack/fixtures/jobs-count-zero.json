@@ -1,0 +1,19 @@
+{
+    "name": "jobs-count-zero",
+    "description": "A job count nothing matched (no credit). Synthetic, shaped on the recorded jobs-count answer (2026-12-07).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "total_jobs": 0,
+                    "total_companies": 0
+                }
+            }
+        }
+    ]
+}
