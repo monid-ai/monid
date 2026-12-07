@@ -1,0 +1,88 @@
+{
+    "name": "since-model-ok",
+    "description": "Since.dev GET /v1/since/{model} happy path (recorded 2026-12-06): claude-sonnet-5-5's training cutoff, what ended since, what ends next, and the packages with the most breaking changes since. Free.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.since.dev/v1/since/claude-sonnet-5-5"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "model": {
+                        "id": "claude-sonnet-5-5",
+                        "name": "Claude Sonnet 5.5",
+                        "provider": "anthropic",
+                        "providerName": "Anthropic",
+                        "cutoff": "2026-06-30",
+                        "cutoffMonthOnly": true,
+                        "released": "2026-09-28",
+                        "path": "/since/claude-sonnet-5-5",
+                        "counts": {
+                            "ended": 280,
+                            "upcoming": 477,
+                            "breaking": 354933,
+                            "advisories": 27452
+                        },
+                        "ended": [
+                            {
+                                "kind": "model",
+                                "title": "MAI-Transcribe-2-Streaming-2026-08-06 on Microsoft Foundry: retirement 2026-12-04",
+                                "providerName": "Microsoft",
+                                "date": "2026-12-04",
+                                "replacement": null,
+                                "path": "/calendar/microsoft/mai-transcribe-2-streaming-2026-08-06/azure"
+                            },
+                            {
+                                "kind": "model",
+                                "title": "gemini-omni-1.1-flash on Gemini API: requests routed to gemini-omni-1.2-flash from 2026-12-03",
+                                "providerName": "Google",
+                                "date": "2026-12-03",
+                                "replacement": "gemini-omni-1.2-flash",
+                                "path": "/calendar/google/gemini-omni-1.1-flash/gemini"
+                            }
+                        ],
+                        "upcoming": [
+                            {
+                                "kind": "model",
+                                "title": "gpt-chat-latest-2026-05-28 on Microsoft Foundry: retirement 2026-12-08",
+                                "providerName": "OpenAI",
+                                "date": "2026-12-08",
+                                "replacement": null,
+                                "path": "/calendar/openai/gpt-chat-latest-2026-05-28/azure"
+                            },
+                            {
+                                "kind": "model",
+                                "title": "mistral-medium-2505 on Microsoft Foundry: retirement 2026-12-09",
+                                "providerName": "Mistral AI",
+                                "date": "2026-12-09",
+                                "replacement": "mistral-medium-3-5",
+                                "path": "/calendar/mistral/mistral-medium-2505/azure"
+                            }
+                        ],
+                        "packages": [
+                            {
+                                "ecosystem": "npm",
+                                "name": "autumn-js",
+                                "path": "/packages/npm/autumn-js",
+                                "breaking": 13395,
+                                "version": "1.6.31",
+                                "date": "2026-11-20"
+                            },
+                            {
+                                "ecosystem": "npm",
+                                "name": "openclaw",
+                                "path": "/packages/npm/openclaw",
+                                "breaking": 10633,
+                                "version": "2026.12.1",
+                                "date": "2026-12-02"
+                            }
+                        ]
+                    },
+                    "generatedAt": "2026-12-07T01:07:42.422Z"
+                }
+            }
+        }
+    ]
+}

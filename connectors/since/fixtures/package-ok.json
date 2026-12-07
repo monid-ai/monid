@@ -1,0 +1,93 @@
+{
+    "name": "package-ok",
+    "description": "Since.dev GET /v1/packages/{ecosystem}/{name} happy path (recorded 2026-12-06): npm dotenv's versions with breaking changes, each change with its source. Free.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.since.dev/v1/packages/npm/dotenv"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "package": {
+                        "ecosystem": "npm",
+                        "name": "dotenv",
+                        "path": "/packages/npm/dotenv",
+                        "total": 43,
+                        "versions": 25,
+                        "newest": "2026-10-14",
+                        "latest": {
+                            "version": "18.0.8",
+                            "date": "2026-10-14",
+                            "total": 2,
+                            "change": {
+                                "kind": "behavior_changed",
+                                "symbol": null,
+                                "title": "Fast parser now strips appended extra quotes from values in dotenv 18.0.8",
+                                "summary": "The fast parser now removes extra quotes appended to a value, so values parsed from .env files may differ from before. Check any code that depends on those trailing quotes being kept.",
+                                "url": "https://github.com/motdotla/dotenv/blob/v18.0.8/CHANGELOG.md"
+                            }
+                        },
+                        "facts": {
+                            "latestVersion": "18.0.10",
+                            "releasedAt": "2026-11-09",
+                            "license": null,
+                            "repository": "https://github.com/motdotla/dotenv",
+                            "status": "active",
+                            "deprecation": null
+                        },
+                        "releases": [
+                            {
+                                "version": "18.0.8",
+                                "date": "2026-10-14",
+                                "total": 2,
+                                "prerelease": false,
+                                "changes": [
+                                    {
+                                        "kind": "behavior_changed",
+                                        "symbol": null,
+                                        "title": "Fast parser now strips appended extra quotes from values in dotenv 18.0.8",
+                                        "summary": "The fast parser now removes extra quotes appended to a value, so values parsed from .env files may differ from before. Check any code that depends on those trailing quotes being kept.",
+                                        "url": "https://github.com/motdotla/dotenv/blob/v18.0.8/CHANGELOG.md"
+                                    },
+                                    {
+                                        "kind": "signature_changed",
+                                        "symbol": "DotenvPopulateOutput.__index",
+                                        "title": "The signature of DotenvPopulateOutput.__index changed in dotenv 18.0.8",
+                                        "summary": "Was [name: string]: string; now [name: string]: string | undefined.",
+                                        "url": "https://www.npmjs.com/package/dotenv/v/18.0.8"
+                                    }
+                                ]
+                            },
+                            {
+                                "version": "18.0.7",
+                                "date": "2026-10-09",
+                                "total": 2,
+                                "prerelease": false,
+                                "changes": [
+                                    {
+                                        "kind": "behavior_changed",
+                                        "symbol": "quiet",
+                                        "title": "Undefined quiet settings are now treated as null instead of falsey in dotenv 18.0.7",
+                                        "summary": "Settings that are undefined where quiet: true would apply are now treated as null rather than falsey. Check code that relies on an undefined quiet setting.",
+                                        "url": "https://github.com/motdotla/dotenv/blob/v18.0.7/CHANGELOG.md"
+                                    },
+                                    {
+                                        "kind": "config_changed",
+                                        "symbol": "DOTENV_QUIET",
+                                        "title": "CLI now honors DOTENV_QUIET set in the .env file in dotenv 18.0.7",
+                                        "summary": "The CLI reads the DOTENV_QUIET setting from a .env file, so output may be suppressed where it previously was not. Check any .env files that set DOTENV_QUIET.",
+                                        "url": "https://github.com/motdotla/dotenv/blob/v18.0.7/CHANGELOG.md"
+                                    }
+                                ]
+                            }
+                        ],
+                        "runtimes": []
+                    },
+                    "generatedAt": "2026-12-07T01:09:06.443Z"
+                }
+            }
+        }
+    ]
+}
