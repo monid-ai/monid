@@ -84,6 +84,23 @@ Deno.test(`${ID} schema gate: rejects an unknown kind and a bad window`, async (
     }
 });
 
+Deno.test(`${ID} provider error (recorded 400): an invalid cursor is data, zero usage`, async () => {
+    const unit = await testSealedUnit(ID);
+    const result = await runEndpoint({
+        unit,
+        input: { queryParams: { cursor: "bogus" } },
+        mode: "replay",
+        fixture: await loadFixture(`${chains}calendar-bad-cursor.json`),
+    });
+    assertEquals(result.httpStatus, 400);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    const output = result.output as Record<string, unknown>;
+    assert(
+        String(output.message).startsWith("cursor: this cursor is not valid"),
+    );
+});
+
 Deno.test({
     name: `${ID} live (gated on SINCE_API_KEY)`,
     ignore: liveSkip("since"),

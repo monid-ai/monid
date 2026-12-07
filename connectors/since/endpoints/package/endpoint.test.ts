@@ -26,6 +26,19 @@ Deno.test(`${ID} happy (recorded 2026-12-06): FREE settle, versions with sources
     assert(typeof pkg.total === "number");
 });
 
+Deno.test(`${ID} not listed (recorded 404): provider error, zero usage`, async () => {
+    const unit = await testSealedUnit(ID);
+    const result = await runEndpoint({
+        unit,
+        input: { pathParams: { ecosystem: "npm", name: "left-pad" } },
+        mode: "replay",
+        fixture: await loadFixture(`${chains}package-not-listed.json`),
+    });
+    assertEquals(result.httpStatus, 404);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
 Deno.test(`${ID} schema gate: rejects an unknown registry`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${chains}package-ok.json`);
@@ -54,5 +67,10 @@ Deno.test({
             JSON.stringify(result.output),
         );
         assertEquals(result.usage, { credits: {}, evidence: {} });
+        // shape, not amounts: totals and versions move with every release
+        const pkg = (result.output as Record<string, unknown>)
+            .package as Record<string, unknown>;
+        assertEquals([pkg.ecosystem, pkg.name], ["npm", "dotenv"]);
+        assert(Array.isArray(pkg.releases), "releases array present");
     },
 });

@@ -1,6 +1,7 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -63,6 +64,18 @@ Deno.test(`${ID} schema gate: rejects an empty model`, async () => {
         Error,
         "INVALID_INPUT",
     );
+    // near-twin: a one-character id passes the same gate (the estimate is
+    // pure, so no fixture is needed), and the 200-character ceiling holds
+    assertEquals(await estimateEndpoint(unit, { pathParams: { model: "a" } }), {
+        credits: {},
+        evidence: {},
+    });
+    await assertRejects(
+        () =>
+            estimateEndpoint(unit, { pathParams: { model: "a".repeat(201) } }),
+        Error,
+        "INVALID_INPUT",
+    );
 });
 
 Deno.test({
@@ -81,5 +94,10 @@ Deno.test({
             JSON.stringify(result.output),
         );
         assertEquals(result.usage, { credits: {}, evidence: {} });
+        // shape, not amounts: the counts grow every day
+        const model = (result.output as Record<string, unknown>)
+            .model as Record<string, unknown>;
+        assertEquals(model.id, "claude-sonnet-5-5");
+        assert(typeof model.cutoff === "string", "cutoff is a date");
     },
 });

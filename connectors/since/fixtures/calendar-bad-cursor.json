@@ -1,0 +1,19 @@
+{
+    "name": "calendar-bad-cursor",
+    "description": "Since.dev 400 envelope (recorded 2026-12-06): {error: invalid_input, message} for a calendar cursor that is not valid. Provider-error data, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.since.dev/v1/calendar?cursor=bogus"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": "invalid_input",
+                    "message": "cursor: this cursor is not valid. Start again without it."
+                }
+            }
+        }
+    ]
+}
