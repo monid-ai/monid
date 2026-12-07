@@ -1,6 +1,8 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
+import type { Json } from "@shared/core";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -27,6 +29,12 @@ Deno.test(`${ID} happy`, async () => {
         "credits": { "default": 1 },
         "evidence": { "RESULT": 1 },
     });
+    // the whole recorded answer comes back, minus the vendor's receipt
+    const recorded =
+        (await loadFixture(`${FIXTURES}cl-judge-disclosures-ok.json`))
+            .calls[0].res.body as Record<string, Json>;
+    const { creditsConsumed: _, ...expected } = recorded;
+    assertEquals(result.output, expected);
 });
 
 Deno.test(`${ID} provider error: a 401 bills nothing`, async () => {
@@ -53,7 +61,7 @@ Deno.test(`${ID} schema gate: bad input is refused before the wire`, async () =>
             runEndpoint({
                 unit,
                 input: {
-                    "pathParams": { "judge_id": "x" },
+                    "pathParams": { "judge_id": "USJDG_3BAB374AFEC35377BAAG" },
                     "queryParams": { "limit": 2 },
                 },
                 mode: "replay",
@@ -62,6 +70,21 @@ Deno.test(`${ID} schema gate: bad input is refused before the wire`, async () =>
         Error,
         "INVALID_INPUT",
     );
+    // an option the connector does not offer is refused, never forwarded
+    await assertRejects(
+        () =>
+            estimateEndpoint(unit, {
+                "pathParams": { "judge_id": "USJDG_3BAB374AFEC35377BAA5" },
+                "queryParams": { "limit": 2, "include_stats_x": "1" },
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+    // the accepted twin
+    await estimateEndpoint(unit, {
+        "pathParams": { "judge_id": "USJDG_3BAB374AFEC35377BAA5" },
+        "queryParams": { "limit": 2 },
+    });
 });
 
 Deno.test(`${ID} empty: free to the caller`, async () => {
@@ -94,5 +117,7 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
+        const out = result.output as Record<string, Json>;
+        assert(Array.isArray(out.results));
     },
 });

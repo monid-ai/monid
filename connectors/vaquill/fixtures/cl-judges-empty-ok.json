@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.vaquill.ai/api/v1/us/judges?name=Zzqxvplonk"
+                "url": "{{request.url}}?name=Zzqxvplonk"
             },
             "res": {
                 "status": 200,

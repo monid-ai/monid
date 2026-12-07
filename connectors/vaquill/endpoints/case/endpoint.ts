@@ -14,7 +14,7 @@ export default defineEndpoint({
         categories: ["legal-research"],
     },
     request: { method: "GET", path: "/us/cases/{case_id}" },
-    input: { schema: { pathParams: zPath } },
+    input: { schema: { queryParams: z.strictObject({}), pathParams: zPath } },
     usage: {
         model: {
             kind: UsageModelKind.PER_CALL,

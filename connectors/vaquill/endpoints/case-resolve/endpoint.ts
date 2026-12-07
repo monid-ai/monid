@@ -29,18 +29,23 @@ export default defineEndpoint({
                 },
             };
         },
-        /** Only a citation that names a case (or several) is billed. */
+        /** Only a citation that names a case (or several) is billed, once
+         *  however often it was sent. */
         evidence: ({ data, utils }) => {
             const found = utils.json.optionalGet(data.output, "$.results");
             const rows = Array.isArray(found) ? found : [];
+            const asked = data.input.body.citations;
+            const hits = rows.map((row) =>
+                row !== null && typeof row === "object" &&
+                    !Array.isArray(row) && typeof row.index === "number" &&
+                    (row.status === "resolved" || row.status === "ambiguous")
+                    ? asked[row.index]
+                    : null
+            ).filter((c) => c !== null);
             return {
                 counts: {
-                    RESULT: rows.filter((row) =>
-                        row !== null && typeof row === "object" &&
-                        !Array.isArray(row) &&
-                        (row.status === "resolved" ||
-                            row.status === "ambiguous")
-                    ).length,
+                    RESULT:
+                        hits.filter((c, at) => hits.indexOf(c) === at).length,
                 },
             };
         },

@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.vaquill.ai/api/v1/us/oral-arguments/list?dateFrom=1700-01-01&dateTo=1700-01-02"
+                "url": "{{request.url}}?dateFrom=1700-01-01&dateTo=1700-01-02"
             },
             "res": {
                 "status": 200,

@@ -8,7 +8,7 @@ import {
     zOffset,
 } from "../../../schema/case-law.ts";
 
-export const zInput = z.object({
+export const zInput = z.strictObject({
     courtId: zCourtId.optional().describe("One court."),
     docketNumber: z.string().min(2).max(60).optional().describe(
         "Docket number.",

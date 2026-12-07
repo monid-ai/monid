@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { zLimit, zOffset, zUsState } from "../../../schema/case-law.ts";
 
-export const zInput = z.object({
+export const zInput = z.strictObject({
     state: zUsState.optional().describe("Two-letter code."),
     level: z.enum([
         "supreme",

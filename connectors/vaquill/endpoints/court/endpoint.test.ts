@@ -1,6 +1,8 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
+import type { Json } from "@shared/core";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -24,6 +26,11 @@ Deno.test(`${ID} happy`, async () => {
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, { "credits": {}, "evidence": {} });
+    // the whole recorded answer comes back, minus the vendor's receipt
+    const recorded = (await loadFixture(`${FIXTURES}cl-court-ok.json`))
+        .calls[0].res.body as Record<string, Json>;
+    const { creditsConsumed: _, ...expected } = recorded;
+    assertEquals(result.output, expected);
 });
 
 Deno.test(`${ID} provider error: a 401 bills nothing`, async () => {
@@ -46,7 +53,7 @@ Deno.test(`${ID} schema gate: bad input is refused before the wire`, async () =>
             runEndpoint({
                 unit,
                 input: {
-                    "pathParams": { "court_id": "x" },
+                    "pathParams": { "court_id": "US_FED_SCOTUg" },
                     "queryParams": { "include": "coverage" },
                 },
                 mode: "replay",
@@ -55,6 +62,24 @@ Deno.test(`${ID} schema gate: bad input is refused before the wire`, async () =>
         Error,
         "INVALID_INPUT",
     );
+    // an option the connector does not offer is refused, never forwarded
+    await assertRejects(
+        () =>
+            estimateEndpoint(unit, {
+                "pathParams": { "court_id": "US_FED_SCOTUS" },
+                "queryParams": {
+                    "include": "coverage",
+                    "include_stats_x": "1",
+                },
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+    // the accepted twin
+    await estimateEndpoint(unit, {
+        "pathParams": { "court_id": "US_FED_SCOTUS" },
+        "queryParams": { "include": "coverage" },
+    });
 });
 
 Deno.test({
@@ -71,5 +96,7 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
+        const out = result.output as Record<string, Json>;
+        assert(typeof out.court === "object");
     },
 });

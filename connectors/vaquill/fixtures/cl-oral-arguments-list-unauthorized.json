@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.vaquill.ai/api/v1/us/oral-arguments/list?courtId=US_FED_SCOTUS&limit=2"
+                "url": "{{request.url}}?courtId=US_FED_SCOTUS&limit=2"
             },
             "res": {
                 "status": 401,
