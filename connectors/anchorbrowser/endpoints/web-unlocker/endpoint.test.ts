@@ -66,6 +66,36 @@ Deno.test(`${ID} estimate: one flat page, whatever the options`, async () => {
     }
 });
 
+Deno.test(`${ID} input: a non-boolean option or a non-http url is refused`, async () => {
+    const unit = await testSealedUnit(ID);
+    const bad: Json[] = [
+        {
+            url: "https://example.com",
+            options: { return_partial_on_timeout: "false" },
+        },
+        { url: "ftp://example.com" },
+    ];
+    for (const body of bad) {
+        let rejected = false;
+        try {
+            await runEndpoint({ unit, input: { body }, mode: "replay" });
+        } catch (error) {
+            rejected = String(error).includes("INVALID_INPUT");
+        }
+        assert(rejected, `${JSON.stringify(body)} must be rejected`);
+    }
+    // the near-twin with a real boolean passes (estimate validates input)
+    assertEquals(
+        (await estimateEndpoint(unit, {
+            body: {
+                url: "https://example.com",
+                options: { return_partial_on_timeout: false },
+            },
+        })).credits,
+        { default: 0.005 },
+    );
+});
+
 Deno.test({
     name: `${ID} live (gated on ANCHORBROWSER_API_KEY)`,
     ignore: liveSkip("anchorbrowser"),

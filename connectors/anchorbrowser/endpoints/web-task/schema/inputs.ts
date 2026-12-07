@@ -17,9 +17,10 @@ import { z } from "zod";
  *     own browser, so a caller can never point a task at another session.
  */
 export const zWebTaskBody = z.object({
-    url: z.url({ protocol: /^https?$/ }).optional().describe(
-        "The page the agent starts on.",
-    ).meta({ examples: ["https://news.ycombinator.com"] }),
+    url: z.url({ protocol: /^https?$/ }).regex(/^https?:\/\//i).optional()
+        .describe(
+            "The page the agent starts on.",
+        ).meta({ examples: ["https://news.ycombinator.com"] }),
     prompt: z.string().min(1).describe(
         "The task to complete, in plain language.",
     ).meta({

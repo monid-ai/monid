@@ -1,14 +1,19 @@
-import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
+import {
+    assert,
+    assertAlmostEquals,
+    assertEquals,
+    assertRejects,
+} from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json, RunInput } from "@shared/core";
 import { directTransport, Engine } from "@monid/connector-engine";
 import {
+    assertInputAccepted,
     estimateEndpoint,
     liveSkip,
     loadFixture,
     replayFetch,
     runEndpoint,
-    testBundle,
     testSealedUnit,
 } from "@shared/testing";
 
@@ -28,7 +33,12 @@ const TASK: RunInput = { body: TASK_BODY };
  * unmade, and the whole point of this lifecycle is the session DELETE at the
  * end, so each test asserts the chain was consumed in full.
  */
-async function replay(name: string, input: RunInput) {
+async function replay(
+    name: string,
+    input: RunInput,
+    failOn?: (call: string) => boolean,
+    issued: string[] = [],
+) {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${chains}${name}.json`);
     const url = unit.doc.request.url;
@@ -36,20 +46,24 @@ async function replay(name: string, input: RunInput) {
         "request.url": url,
         "request.origin": new URL(url).origin,
     });
-    const issued: string[] = [];
     const loaded = await new Engine({
         transport: directTransport({
             params: () => Promise.resolve({ apiKey: "test-key" }),
             fetch: (target, init) => {
-                issued.push(`${init?.method ?? "GET"} ${String(target)}`);
+                const call = `${init?.method ?? "GET"} ${String(target)}`;
+                issued.push(call);
+                if (failOn?.(call)) {
+                    return Promise.reject(new TypeError("connection reset"));
+                }
                 return served(target, init);
             },
         }),
         sleep: () => Promise.resolve(),
     }).load(unit);
     const result = await loaded.run(input);
+    const failed = failOn ? issued.filter(failOn).length : 0;
     assertEquals(
-        issued.length,
+        issued.length - failed,
         fixture.calls.length,
         `every recorded call must be made, got: ${issued.join(", ")}`,
     );
@@ -205,23 +219,80 @@ Deno.test(`${ID} input: max_steps is required and capped at 120`, async () => {
     }
 });
 
-Deno.test(`${ID} input: the fields that would break tenancy or pricing are not exposed`, async () => {
-    const bundle = await testBundle();
-    const schema = JSON.stringify(bundle.endpoints[ID].input);
-    for (const field of ["max_steps", "output_schema", "secret_values"]) {
-        assert(schema.includes(field), `${field} must be an input`);
+Deno.test(`${ID} input: fields that would break tenancy or pricing are refused, not forwarded`, async () => {
+    const unit = await testSealedUnit(ID);
+    const extras: Record<string, Json> = {
+        model: "gpt-5.6-sol",
+        agent: "anthropic-cua",
+        provider: "openai",
+        human_intervention: true,
+        sessionId: "someone-elses-session",
+    };
+    for (const [field, value] of Object.entries(extras)) {
+        let rejected = false;
+        try {
+            await runEndpoint({
+                unit,
+                input: { body: { ...TASK_BODY, [field]: value } },
+                mode: "replay",
+            });
+        } catch (error) {
+            rejected = String(error).includes("INVALID_INPUT");
+        }
+        assert(rejected, `${field} must be rejected`);
     }
-    for (
-        const field of [
-            "human_intervention",
-            '"agent"',
-            '"provider"',
-            '"model"',
-            "sessionId",
-        ]
-    ) {
-        assert(!schema.includes(field), `${field} must not be an input`);
+    // the plain task is the passing near-twin
+    await assertInputAccepted({ unit, input: TASK, mode: "replay" });
+});
+
+Deno.test(`${ID} input: the start page must be http or https`, async () => {
+    const unit = await testSealedUnit(ID);
+    let rejected = false;
+    try {
+        await runEndpoint({
+            unit,
+            input: { body: { ...TASK_BODY, url: "ftp://example.com" } },
+            mode: "replay",
+        });
+    } catch (error) {
+        rejected = String(error).includes("INVALID_INPUT");
     }
+    assert(rejected, "ftp url must be rejected");
+});
+
+Deno.test(`${ID} ending the session fails once: the run stays alive and retries before settling`, async () => {
+    const { result, issued } = await replay("synthetic-task-end-retry", TASK);
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.credits, { default: 0.11017 });
+    assertEquals(
+        issued.filter((call) => call.startsWith("DELETE ")).length,
+        2,
+    );
+});
+
+Deno.test(`${ID} receipt read fails once: never settled on a guess, read again`, async () => {
+    const { result } = await replay("synthetic-task-receipt-retry", TASK);
+    assertEquals(result.httpStatus, 200);
+    // the vendor claim, not the derived fold of a half-read receipt
+    assertEquals(result.usage.credits, { default: 0.11017 });
+    assertEquals(result.usage.evidence.browser_time, 12);
+});
+
+Deno.test(`${ID} submit fails at the transport: the session is ended before the error propagates`, async () => {
+    const issued: string[] = [];
+    await assertRejects(() =>
+        replay(
+            "synthetic-task-submit-throws",
+            TASK,
+            (call) => call.includes("/perform-web-task?sessionId="),
+            issued,
+        )
+    );
+    assertEquals(issued, [
+        "POST https://api.anchorbrowser.io/v1/sessions",
+        "POST https://api.anchorbrowser.io/v1/tools/perform-web-task?sessionId=SESSION1",
+        "DELETE https://api.anchorbrowser.io/v1/sessions/SESSION1",
+    ]);
 });
 
 Deno.test({

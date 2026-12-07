@@ -13,8 +13,10 @@ import { zWebTaskBody } from "./schema/inputs.ts";
  *   start: create a session (recording off, 15 minute hard cap, 2 minute
  *          idle timeout), then submit the task into it with `async: true`.
  *   poll:  read `/perform-web-task/{workflowId}/status`; on a terminal
- *          status, END the session, then read the ended session's
- *          `credits_used` and `duration`.
+ *          status, END the session (retried on the next tick until Anchor
+ *          confirms it, 404 counting as already ended), then, for a billed
+ *          run, read the ended session's `credits_used` and `duration`
+ *          (also retried until readable, never settled on a guess).
  *   stop:  end the session.
  * The caller never receives the session id, its CDP URL or its live-view
  * URL. Verified live 2026-12-07: the chain above ran end to end and the
@@ -71,6 +73,10 @@ export default defineEndpoint({
     request: { method: "POST", path: "/tools/perform-web-task" },
     input: {
         schema: {
+            // STRICT: an unknown key is refused, not forwarded. Without it the
+            // compiled schema admits `model`, `agent`, `provider` and
+            // `human_intervention`, and toRequest would send them to Anchor,
+            // undoing the price pinning the input mirror exists for.
             body: zWebTaskBody.extend({
                 // PRIMARY limiting knob: required so the estimate is the
                 // caller's own ceiling, and capped at Anchor's documented
@@ -79,7 +85,7 @@ export default defineEndpoint({
                 max_steps: zWebTaskBody.shape.max_steps.unwrap().min(1).max(
                     120,
                 ),
-            }),
+            }).strict(),
         },
         /** The lifecycle always submits with `async: true`, so the caller
          *  never holds one long request open; the run is polled instead. */
@@ -119,15 +125,37 @@ export default defineEndpoint({
             if (typeof sessionId !== "string" || sessionId === "") {
                 throw new Error("Anchor did not return a session id");
             }
-            const res = await utils.request({ queryParams: { sessionId } });
+            const sessionPath = "/v1/sessions/" + encodeURIComponent(sessionId);
+            // No task will run in this browser: end it, retrying a transient
+            // failure. 404 means it is already gone. Should every attempt
+            // fail, the 2 minute idle timeout ends it, since nothing is
+            // connected to it.
+            const abandon = async () => {
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    const gone = await utils.http({
+                        method: "DELETE",
+                        path: sessionPath,
+                    });
+                    if (
+                        (gone.status >= 200 && gone.status < 300) ||
+                        gone.status === 404
+                    ) return;
+                    await utils.sleep(1_000);
+                }
+                logger.warn("anchor session end failed after 3 attempts");
+            };
+            let res;
+            try {
+                res = await utils.request({ queryParams: { sessionId } });
+            } catch (error) {
+                await abandon();
+                throw error;
+            }
             if (res.status < 200 || res.status >= 300) {
                 logger.warn("anchor task rejected, ending its browser", {
                     status: res.status,
                 });
-                await utils.http({
-                    method: "DELETE",
-                    path: "/v1/sessions/" + encodeURIComponent(sessionId),
-                });
+                await abandon();
                 return {
                     kind: "COMPLETED",
                     httpStatus: res.status,
@@ -139,10 +167,7 @@ export default defineEndpoint({
                 "$.data.workflow_id",
             );
             if (typeof workflowId !== "string" || workflowId === "") {
-                await utils.http({
-                    method: "DELETE",
-                    path: "/v1/sessions/" + encodeURIComponent(sessionId),
-                });
+                await abandon();
                 throw new Error("Anchor did not return a workflow id");
             }
             return {
@@ -180,33 +205,24 @@ export default defineEndpoint({
             if (ok && (status === undefined || status === "RUNNING")) {
                 return { kind: "RUNNING" };
             }
-            // terminal: end the browser first, then read what it cost
+            // Terminal. End the browser before completing: a browser still up
+            // keeps billing time. 404 means it is already gone. Any other
+            // failure keeps the run alive, and the next tick, which reads
+            // the same terminal status, tries again (bounded by runMs).
+            const sessionPath = "/v1/sessions/" + encodeURIComponent(sessionId);
             const ended = await utils.http({
                 method: "DELETE",
-                path: "/v1/sessions/" + encodeURIComponent(sessionId),
+                path: sessionPath,
             });
-            if (ended.status < 200 || ended.status >= 300) {
-                logger.warn("anchor session end failed", {
+            if (
+                !(ended.status >= 200 && ended.status < 300) &&
+                ended.status !== 404
+            ) {
+                logger.warn("anchor session end failed, retrying", {
                     status: ended.status,
                 });
+                return { kind: "RUNNING", pollAfterMs: 5_000 };
             }
-            const session = await utils.http({
-                method: "GET",
-                path: "/v1/sessions/" + encodeURIComponent(sessionId),
-            });
-            const reported = utils.json.optionalGet(
-                session.body,
-                "$.data.credits_used",
-            );
-            const creditsUsed = typeof reported === "string"
-                ? Number(reported)
-                : typeof reported === "number"
-                ? reported
-                : undefined;
-            const seconds = utils.json.optionalGet(
-                session.body,
-                "$.data.duration",
-            );
             if (!ok) {
                 return {
                     kind: "COMPLETED",
@@ -230,6 +246,31 @@ export default defineEndpoint({
                     }),
                 };
             }
+            // A billed run settles on the ended session's own receipt. A
+            // failed or partial read must not settle a guess, so it keeps
+            // the run alive and is read again on the next tick.
+            const session = await utils.http({
+                method: "GET",
+                path: sessionPath,
+            });
+            const reported = session.status >= 200 && session.status < 300
+                ? utils.json.optionalGet(session.body, "$.data.credits_used")
+                : undefined;
+            const creditsUsed = typeof reported === "string"
+                ? Number(reported)
+                : typeof reported === "number"
+                ? reported
+                : Number.NaN;
+            const seconds = utils.json.optionalGet(
+                session.body,
+                "$.data.duration",
+            );
+            if (!Number.isFinite(creditsUsed) || typeof seconds !== "number") {
+                logger.warn("anchor session receipt unreadable, retrying", {
+                    status: session.status,
+                });
+                return { kind: "RUNNING", pollAfterMs: 5_000 };
+            }
             return {
                 kind: "COMPLETED",
                 httpStatus: 200,
@@ -237,13 +278,8 @@ export default defineEndpoint({
                     status: "COMPLETED",
                     result: utils.json.optionalGet(res.body, "$.data.result") ??
                         null,
-                    ...(typeof seconds === "number"
-                        ? { browser_seconds: seconds }
-                        : {}),
-                    ...(creditsUsed !== undefined &&
-                            Number.isFinite(creditsUsed)
-                        ? { credits_used: creditsUsed }
-                        : {}),
+                    browser_seconds: seconds,
+                    credits_used: creditsUsed,
                 },
             };
         },
