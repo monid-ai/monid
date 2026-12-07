@@ -27,13 +27,17 @@ new messages and, if they allow it, reply as them.
 - The person's choices apply to every call: read only links can't send, hidden
   chats never appear, new chats only if they allow them, Text Use's plan limits
   apply.
-- A link lasts at most 30 days. The person can remove it any time from their
-  dashboard; calls then answer `404` and `verify` releases the resource.
+- A link lasts until it is released. The person can remove it any time, and it
+  ends on its own after 45 days unused; calls then answer `404` and `verify`
+  releases the resource.
 
 ## Prices
 
-Connect, status, link, ack and disconnect are free. Reads are $0.001 per call,
-`react` and `mark-read` $0.001, `send` $0.005.
+- A linked person (the `whatsapp-link` resource): $4 a month.
+- Reads (`chats`, `messages`, `search`, `contacts`): $0.001 per call.
+- `updates`: $0.00005 per event delivered; nothing new is free.
+- `send`: $0.10 per message. No monthly limit, nothing added to the message.
+- Connect, status, link, ack, react, mark-read and disconnect are free.
 
 ## Tests
 

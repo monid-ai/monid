@@ -13,7 +13,7 @@ export default defineEndpoint({
             "Marks every message in the chat as read, as if the person opened it.",
         categories: ["whatsapp", "messaging"],
         notes: [
-            "$0.001 per call.",
+            "Free.",
         ],
     },
     endpoint: "/mark-read",
@@ -22,11 +22,5 @@ export default defineEndpoint({
     resources: {
         uses: [{ id: "text-use/whatsapp-link", key: "$.body.link_id" }],
     },
-    usage: {
-        model: {
-            kind: UsageModelKind.PER_CALL,
-            label: "action",
-            consumes: { credit: "default", amount: 0.001 },
-        },
-    },
+    usage: { model: { kind: UsageModelKind.FREE } },
 });

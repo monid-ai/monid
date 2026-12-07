@@ -145,7 +145,7 @@ Deno.test("text-use: a foreign or unknown link_id is the uniform 404 from the pr
         messages: { chat_id: "chat_example1" },
         search: { q: "dinner" },
         contacts: { q: "mom" },
-        send: { chat_id: "chat_example1", text: "hi" },
+        send: { chat_id: "chat_example1", text: "hi", idempotency_key: "k5" },
         react: { message_id: "msg_example1", emoji: "👍" },
         "mark-read": { chat_id: "chat_example1" },
     };
@@ -162,7 +162,7 @@ Deno.test("text-use: a foreign or unknown link_id is the uniform 404 from the pr
     }
 });
 
-Deno.test("text-use reads: chats, messages, search, contacts, updates at $0.001; link and ack free", async () => {
+Deno.test("text-use reads: chats, messages, search, contacts at $0.001; updates $0.00005 per event; link and ack free", async () => {
     const cases: [string, Record<string, Json>, string, number][] = [
         ["chats", {}, "chats-happy", 0.001],
         [
@@ -173,7 +173,8 @@ Deno.test("text-use reads: chats, messages, search, contacts, updates at $0.001;
         ],
         ["search", { q: "Dinner" }, "search-happy", 0.001],
         ["contacts", { q: "Mom" }, "contacts-happy", 0.001],
-        ["updates", {}, "updates-happy", 0.001],
+        ["updates", {}, "updates-happy", 0.00005],
+        ["updates", {}, "updates-empty", 0],
         ["link", {}, "link-happy", 0],
         ["ack", { cursor: "cMQ" }, "ack-happy", 0],
     ];
@@ -206,7 +207,7 @@ Deno.test("text-use chats: the person's chats pass through", async () => {
     assertEquals(chats.map((c) => c.title).sort(), ["Dentist", "Mom"]);
 });
 
-Deno.test("text-use send: a read-and-reply link queues the message, $0.005", async () => {
+Deno.test("text-use send: a read-and-reply link queues the message, $0.10", async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit("text-use#send"),
         input: {
@@ -222,7 +223,7 @@ Deno.test("text-use send: a read-and-reply link queues the message, $0.005", asy
         resources: OWNED,
     });
     assertEquals(result.httpStatus, 202);
-    assertEquals(result.usage.credits, { default: 0.005 });
+    assertEquals(result.usage.credits, { default: 0.1 });
     assertEquals(
         (result.output as { message: { status: string } }).message.status,
         "queued",
@@ -233,7 +234,12 @@ Deno.test("text-use send: a read-only link's 403 is data, zero usage", async () 
     const result = await runEndpoint({
         unit: await testSealedUnit("text-use#send"),
         input: {
-            body: { link_id: READ_ONLY, chat_id: "chat_example1", text: "hi" },
+            body: {
+                link_id: READ_ONLY,
+                chat_id: "chat_example1",
+                text: "hi",
+                idempotency_key: "k2",
+            },
         },
         mode: "replay",
         fixture: await fixture("send-read-only"),
@@ -246,7 +252,11 @@ Deno.test("text-use send: a read-only link's 403 is data, zero usage", async () 
 
 Deno.test("text-use send: strict input — exactly the documented fields, sane sizes", async () => {
     const unit = await testSealedUnit("text-use#send");
-    const base = { link_id: REPLY, chat_id: "chat_example1" };
+    const base = {
+        link_id: REPLY,
+        chat_id: "chat_example1",
+        idempotency_key: "k3",
+    };
     for (
         const body of [
             { ...base },
@@ -255,7 +265,13 @@ Deno.test("text-use send: strict input — exactly the documented fields, sane s
             { ...base, text: "hi", attachments: [] },
             { ...base, text: "hi", to: "+15551234567" },
             { ...base, text: "hi", to: { handle: "+1555", extra: 1 } },
-            { link_id: "tu_agent_notalink", chat_id: "c", text: "hi" },
+            { link_id: REPLY, chat_id: "chat_example1", text: "no key" },
+            {
+                link_id: "tu_agent_notalink",
+                chat_id: "c",
+                text: "hi",
+                idempotency_key: "k4",
+            },
         ] as Json[]
     ) {
         await assertRejects(
@@ -345,4 +361,23 @@ Deno.test("text-use/whatsapp-link refresh: re-reads what the link may do", async
         (r as { patch?: Record<string, Json> }).patch?.canSend,
         true,
     );
+});
+
+Deno.test("text-use/whatsapp-link: $4 a month per linked person, from approval", async () => {
+    const doc = (await testResourceUnit("text-use/whatsapp-link"))
+        .doc as unknown as {
+            usage: {
+                period: { unit: string; count: number; anchor: string };
+                lines: Record<string, { consumes: Json }>;
+            };
+        };
+    assertEquals(doc.usage.period, {
+        unit: "MONTH",
+        count: 1,
+        anchor: "CREATION_TIME",
+    });
+    assertEquals(doc.usage.lines.rent.consumes, {
+        credit: "default",
+        amount: 4,
+    });
 });

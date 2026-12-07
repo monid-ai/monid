@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { defineResource, resourceUsage } from "@shared/core";
+import { defineResource } from "@shared/core";
 
 /**
  * text-use/whatsapp-link — one person's approved access to their WhatsApp,
@@ -22,9 +22,10 @@ export default defineResource({
         summary: "A person's approved access to their own WhatsApp.",
         description:
             "Access to one person's WhatsApp that they approved through a " +
-            "Text Use connect link: read only, or read and reply. Lasts up " +
-            "to 30 days; the person can remove it any time. Release it to " +
-            "give the access back.",
+            "Text Use connect link: read only, or read and reply. $4 a " +
+            "month while held. It lasts until released or until the person " +
+            "removes it (and ends on its own after 45 days unused). Release " +
+            "it to give the access back and stop the charge.",
         docsUrl: "https://text-use.com/llms.txt",
     },
     data: z.strictObject({
@@ -34,7 +35,14 @@ export default defineResource({
         canSend: z.boolean(),
         expiresAt: z.string().optional(),
     }),
-    usage: resourceUsage.free(),
+    usage: {
+        /** $4 a month per linked person, from approval, until released or
+         *  verified gone (the person removed it, or 45 days unused). */
+        period: { unit: "MONTH", count: 1, anchor: "CREATION_TIME" },
+        lines: {
+            rent: { consumes: { credit: "default", amount: 4 } },
+        },
+    },
     lifecycle: {
         /**
          * `POST /v0/partner/link`: 404 means removed, expired or never ours

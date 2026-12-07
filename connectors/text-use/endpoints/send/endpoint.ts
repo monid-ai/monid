@@ -18,8 +18,8 @@ export const zSendBody = z.object({
         "The message to send, as the person.",
     ),
     reply_to: zMessageId.optional().describe("Quote this message."),
-    idempotency_key: z.string().min(1).max(120).optional().describe(
-        "Any unique string: retrying with the same key never sends twice.",
+    idempotency_key: z.string().min(1).max(120).describe(
+        "A unique string for this message, e.g. a UUID. Reuse it when retrying: the same key never sends twice.",
     ),
 }).strict();
 
@@ -29,12 +29,12 @@ export default defineEndpoint({
         summary:
             "Send a WhatsApp message as the person (needs read-and-reply access).",
         description:
-            "Queues a text message from the person's own WhatsApp to a chat they share with you (or to a number, if they allow new chats). Needs a link approved as read and reply: a read-only link answers 403. Returns the queued message; its delivery shows in /updates. On Text Use's free plan the person can send 25 messages a month and each ends with \"Sent using Text-Use.com\".",
+            "Queues a text message from the person's own WhatsApp to a chat they share with you (or to a number, if they allow new chats). Needs a link approved as read and reply: a read-only link answers 403. Returns the queued message; its delivery shows in /updates. Messages go out exactly as written: no limit per month and nothing added.",
         categories: ["whatsapp", "messaging"],
         notes: [
-            "$0.005 per send.",
+            "$0.10 per message sent.",
             "SENDS A REAL MESSAGE as the person to real people. Be sure of the recipient; ask the person when unsure.",
-            "Pass idempotency_key when retrying.",
+            "idempotency_key is required: reuse it when retrying so a message never goes out twice.",
         ],
     },
     endpoint: "/send",
@@ -47,7 +47,7 @@ export default defineEndpoint({
         model: {
             kind: UsageModelKind.PER_CALL,
             label: "message",
-            consumes: { credit: "default", amount: 0.005 },
+            consumes: { credit: "default", amount: 0.1 },
         },
     },
 });

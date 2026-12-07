@@ -14,16 +14,19 @@ import { defineProvider, presets } from "@shared/core";
  * Text Use enforces its own side too: a link_id works only together with the
  * partner key that collected it (never as a Bearer key, never on Text Use's
  * REST or MCP), within the scopes, chats and send mode the person chose, and
- * for at most 30 days. The person can remove it any time from their Text Use
- * dashboard; the next call then answers 404 and `verify` releases the
- * resource.
+ * until released (it ends on its own after 45 days unused). The person can
+ * remove it any time; the next call then answers 404 and `verify` releases
+ * the resource.
  *
  * Wire shape: every route is `POST /v0/partner/<op>` with a JSON body
  * (never a secret in a URL). Errors are Text Use's fixed
  * `{error: {code, message, request_id}}` envelopes, safe to relay as-is.
  *
- * RATE CARD: placeholder prices pending the Monid agreement — connecting,
- * status and acknowledging are free; reads $0.001 per call; a send $0.005.
+ * RATE CARD (agreed with Text Use): a linked person $4 a month (the
+ * whatsapp-link resource); reads $0.001 per call; new events $0.00005 each
+ * (an empty feed is free); a send $0.10; connecting, status, link, ack,
+ * react, mark-read and disconnect are free. No monthly send limit and no
+ * footer on messages sent through Monid.
  */
 export default defineProvider({
     name: "text-use",
@@ -49,8 +52,9 @@ export default defineProvider({
             "endpoint takes that link_id.",
             "Messages sent through Text Use go out AS THE PERSON to real " +
             "people. Never send without being sure of the recipient.",
-            "Access lasts at most 30 days and ends as soon as the person " +
-            "removes it; a removed link answers 404 — connect again.",
+            "Access lasts until released, ends as soon as the person " +
+            "removes it (or after 45 days unused); a removed link answers " +
+            "404 — connect again.",
         ],
     },
     auth: { inject: presets.auth.bearer() },

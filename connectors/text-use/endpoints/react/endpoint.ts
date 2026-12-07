@@ -18,7 +18,7 @@ export default defineEndpoint({
             "Adds (or, without emoji, removes) the person's reaction on a message. Needs read-and-reply access.",
         categories: ["whatsapp", "messaging"],
         notes: [
-            "$0.001 per call.",
+            "Free.",
         ],
     },
     endpoint: "/react",
@@ -27,11 +27,5 @@ export default defineEndpoint({
     resources: {
         uses: [{ id: "text-use/whatsapp-link", key: "$.body.link_id" }],
     },
-    usage: {
-        model: {
-            kind: UsageModelKind.PER_CALL,
-            label: "action",
-            consumes: { credit: "default", amount: 0.001 },
-        },
-    },
+    usage: { model: { kind: UsageModelKind.FREE } },
 });
