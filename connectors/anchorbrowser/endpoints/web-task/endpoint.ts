@@ -132,14 +132,18 @@ export default defineEndpoint({
             // connected to it.
             const abandon = async () => {
                 for (let attempt = 0; attempt < 3; attempt++) {
-                    const gone = await utils.http({
-                        method: "DELETE",
-                        path: sessionPath,
-                    });
-                    if (
-                        (gone.status >= 200 && gone.status < 300) ||
-                        gone.status === 404
-                    ) return;
+                    try {
+                        const gone = await utils.http({
+                            method: "DELETE",
+                            path: sessionPath,
+                        });
+                        if (
+                            (gone.status >= 200 && gone.status < 300) ||
+                            gone.status === 404
+                        ) return;
+                    } catch (_error) {
+                        // transport failure: try again
+                    }
                     await utils.sleep(1_000);
                 }
                 logger.warn("anchor session end failed after 3 attempts");
@@ -184,11 +188,23 @@ export default defineEndpoint({
                     { retriable: false },
                 );
             }
-            const res = await utils.http({
-                method: "GET",
-                url: data.request.url + "/" + encodeURIComponent(workflowId) +
-                    "/status",
-            });
+            // Every call in this tick can fail at the transport. None of
+            // those failures says anything about the task, and the browser
+            // may still be up, so each keeps the run alive for the next
+            // tick rather than ending it unsettled.
+            let res;
+            try {
+                res = await utils.http({
+                    method: "GET",
+                    url: data.request.url + "/" +
+                        encodeURIComponent(workflowId) + "/status",
+                });
+            } catch (error) {
+                logger.warn("anchor task status lookup failed", {
+                    error: String(error),
+                });
+                return { kind: "RUNNING", pollAfterMs: 15_000 };
+            }
             if ([408, 429, 500, 502, 503, 504].includes(res.status)) {
                 // the status LOOKUP failed, not the task: the browser is
                 // still running, so keep the run alive and back off
@@ -210,10 +226,18 @@ export default defineEndpoint({
             // failure keeps the run alive, and the next tick, which reads
             // the same terminal status, tries again (bounded by runMs).
             const sessionPath = "/v1/sessions/" + encodeURIComponent(sessionId);
-            const ended = await utils.http({
-                method: "DELETE",
-                path: sessionPath,
-            });
+            let ended;
+            try {
+                ended = await utils.http({
+                    method: "DELETE",
+                    path: sessionPath,
+                });
+            } catch (error) {
+                logger.warn("anchor session end failed, retrying", {
+                    error: String(error),
+                });
+                return { kind: "RUNNING", pollAfterMs: 5_000 };
+            }
             if (
                 !(ended.status >= 200 && ended.status < 300) &&
                 ended.status !== 404
@@ -249,10 +273,18 @@ export default defineEndpoint({
             // A billed run settles on the ended session's own receipt. A
             // failed or partial read must not settle a guess, so it keeps
             // the run alive and is read again on the next tick.
-            const session = await utils.http({
-                method: "GET",
-                path: sessionPath,
-            });
+            let session;
+            try {
+                session = await utils.http({
+                    method: "GET",
+                    path: sessionPath,
+                });
+            } catch (error) {
+                logger.warn("anchor session receipt read failed, retrying", {
+                    error: String(error),
+                });
+                return { kind: "RUNNING", pollAfterMs: 5_000 };
+            }
             const reported = session.status >= 200 && session.status < 300
                 ? utils.json.optionalGet(session.body, "$.data.credits_used")
                 : undefined;
@@ -286,17 +318,36 @@ export default defineEndpoint({
         stop: async ({ data, utils, logger }) => {
             const sessionId = data.lifecycle.state.data?.sessionId;
             if (sessionId === undefined) return;
-            const res = await utils.http({
-                method: "DELETE",
-                path: "/v1/sessions/" + encodeURIComponent(sessionId),
-            });
-            if (res.status < 200 || res.status >= 300) {
-                // best effort: an already-ended session answers non-2xx, and
-                // the 2 minute idle timeout ends an orphan regardless
-                logger.warn("anchor session end failed (ignored)", {
-                    status: res.status,
-                });
+            // A stopped run may still have an agent driving the browser, so
+            // the idle timeout will not end it. Retry the end; 404 means it
+            // is already gone. If every attempt fails, report UNRESOLVED so
+            // the host reconciles before money settles (the session's own
+            // 15 minute cap is the last backstop).
+            let last = "no attempt";
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const gone = await utils.http({
+                        method: "DELETE",
+                        path: "/v1/sessions/" + encodeURIComponent(sessionId),
+                    });
+                    if (
+                        (gone.status >= 200 && gone.status < 300) ||
+                        gone.status === 404
+                    ) return;
+                    last = "status " + String(gone.status);
+                } catch (error) {
+                    last = String(error);
+                }
+                await utils.sleep(1_000);
             }
+            logger.warn("anchor session end failed after 3 attempts", {
+                last,
+            });
+            return {
+                kind: "UNRESOLVED",
+                reason: "Anchor session " + sessionId +
+                    " not confirmed ended (" + last + ")",
+            };
         },
     },
     usage: {

@@ -38,8 +38,10 @@ end that session whenever the run reaches a terminal state, is rejected
 or fails at the transport after the session exists, or is stopped. A run
 SHALL NOT complete until Anchor confirms the session ended (2xx, or 404 for
 already ended), and a billed run SHALL NOT complete until the ended
-session's `credits_used` and `duration` are read; a failure of either keeps
-the run alive and is retried on the next tick. The body SHALL be strict, so
+session's `credits_used` and `duration` are read; a failure of either,
+whether an error status or a transport failure, keeps the run alive and is
+retried on the next tick. `stop` SHALL retry the session end up to three
+times and report UNRESOLVED when Anchor never confirms it. The body SHALL be strict, so
 `model`, `agent`, `provider`, `human_intervention` and any other unknown
 field are refused rather than forwarded. The output SHALL NOT carry the
 session id, a CDP URL or a live-view URL.
@@ -71,9 +73,14 @@ session id, a CDP URL or a live-view URL.
   or the failure propagates
 
 #### Scenario: Ending the session or reading its receipt fails
-- **WHEN** the terminal DELETE answers 503, or the receipt read answers 503
+- **WHEN** the terminal DELETE or the receipt read answers 503 or fails at
+  the transport
 - **THEN** the run stays RUNNING and the next tick retries, then settles on
   the receipt
+
+#### Scenario: A stopped run cannot confirm the session ended
+- **WHEN** every one of three session ends fails during `stop`
+- **THEN** stop reports UNRESOLVED naming the session
 
 #### Scenario: A price or tenancy control is sent
 - **WHEN** the body carries `model`, `agent`, `provider`,

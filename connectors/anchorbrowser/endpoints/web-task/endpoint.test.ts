@@ -31,11 +31,12 @@ const TASK: RunInput = { body: TASK_BODY };
  * Replay a chain and record every call the lifecycle actually issues. The
  * shared replay transport fails on an UNEXPECTED call but not on a call left
  * unmade, and the whole point of this lifecycle is the session DELETE at the
- * end, so each test asserts the chain was consumed in full.
+ * end, so `replay` asserts the chain was consumed in full. `failOn` makes the
+ * transport throw for a call (a connection reset) without consuming the
+ * chain; it is asked once per call, so it may count.
  */
-async function replay(
+async function engineFor(
     name: string,
-    input: RunInput,
     failOn?: (call: string) => boolean,
     issued: string[] = [],
 ) {
@@ -46,6 +47,7 @@ async function replay(
         "request.url": url,
         "request.origin": new URL(url).origin,
     });
+    const counts = { failed: 0 };
     const loaded = await new Engine({
         transport: directTransport({
             params: () => Promise.resolve({ apiKey: "test-key" }),
@@ -53,6 +55,7 @@ async function replay(
                 const call = `${init?.method ?? "GET"} ${String(target)}`;
                 issued.push(call);
                 if (failOn?.(call)) {
+                    counts.failed++;
                     return Promise.reject(new TypeError("connection reset"));
                 }
                 return served(target, init);
@@ -60,14 +63,34 @@ async function replay(
         }),
         sleep: () => Promise.resolve(),
     }).load(unit);
-    const result = await loaded.run(input);
-    const failed = failOn ? issued.filter(failOn).length : 0;
+    const consumed = () => issued.length - counts.failed;
+    return { loaded, fixture, issued, consumed };
+}
+
+async function replay(
+    name: string,
+    input: RunInput,
+    failOn?: (call: string) => boolean,
+    issued: string[] = [],
+) {
+    const run = await engineFor(name, failOn, issued);
+    const result = await run.loaded.run(input);
     assertEquals(
-        issued.length - failed,
-        fixture.calls.length,
+        run.consumed(),
+        run.fixture.calls.length,
         `every recorded call must be made, got: ${issued.join(", ")}`,
     );
     return { result, issued };
+}
+
+/** Fails the first call that matches, and only that one. */
+function once(match: (call: string) => boolean) {
+    let fired = false;
+    return (call: string) => {
+        if (fired || !match(call)) return false;
+        fired = true;
+        return true;
+    };
 }
 
 Deno.test(`${ID} succeeded (recorded 2026-12-07): ends its browser, settles on the session's own credits_used`, async () => {
@@ -293,6 +316,68 @@ Deno.test(`${ID} submit fails at the transport: the session is ended before the 
         "POST https://api.anchorbrowser.io/v1/tools/perform-web-task?sessionId=SESSION1",
         "DELETE https://api.anchorbrowser.io/v1/sessions/SESSION1",
     ]);
+});
+
+Deno.test(`${ID} ending the session fails at the transport: the run stays alive and retries`, async () => {
+    const { result } = await replay(
+        "synthetic-task-end-throws",
+        TASK,
+        once((call) => call.startsWith("DELETE ")),
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.credits, { default: 0.11017 });
+});
+
+Deno.test(`${ID} receipt read fails at the transport: the run stays alive and reads again`, async () => {
+    const { result } = await replay(
+        "synthetic-task-receipt-throws",
+        TASK,
+        once((call) =>
+            call === "GET https://api.anchorbrowser.io/v1/sessions/SESSION1"
+        ),
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.credits, { default: 0.11017 });
+});
+
+Deno.test(`${ID} stop: retries the session end until Anchor confirms it`, async () => {
+    const run = await engineFor("synthetic-task-stop-retry");
+    const started = await run.loaded.start(TASK);
+    assert(started.kind === "RUNNING");
+    const stopped = await run.loaded.stop(TASK, started.state);
+    assertEquals(stopped.kind, "STOPPED_UNSETTLED");
+    assertEquals(run.consumed(), run.fixture.calls.length);
+    assertEquals(
+        run.issued.filter((call) => call.startsWith("DELETE ")).length,
+        2,
+    );
+});
+
+Deno.test(`${ID} stop: a session end never confirmed is UNRESOLVED, not silently dropped`, async () => {
+    const run = await engineFor(
+        "synthetic-task-stop-unconfirmed",
+        (call) => call.startsWith("DELETE "),
+    );
+    const started = await run.loaded.start(TASK);
+    assert(started.kind === "RUNNING");
+    const stopped = await run.loaded.stop(TASK, started.state);
+    assertEquals(stopped.kind, "UNRESOLVED");
+    assert(
+        stopped.kind === "UNRESOLVED" &&
+            String(stopped.reason).includes("SESSION1"),
+    );
+    assertEquals(
+        run.issued.filter((call) => call.startsWith("DELETE ")).length,
+        3,
+    );
+});
+
+Deno.test(`${ID} input: an upper-case scheme is still a valid start page`, async () => {
+    await assertInputAccepted({
+        unit: await testSealedUnit(ID),
+        input: { body: { ...TASK_BODY, url: "HTTPS://example.com" } },
+        mode: "replay",
+    });
 });
 
 Deno.test({

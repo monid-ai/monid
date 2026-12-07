@@ -96,6 +96,15 @@ Deno.test(`${ID} input: a non-boolean option or a non-http url is refused`, asyn
     );
 });
 
+Deno.test(`${ID} input: an upper-case scheme is still a valid url`, async () => {
+    assertEquals(
+        (await estimateEndpoint(await testSealedUnit(ID), {
+            body: { url: "HTTPS://example.com" },
+        })).credits,
+        { default: 0.005 },
+    );
+});
+
 Deno.test({
     name: `${ID} live (gated on ANCHORBROWSER_API_KEY)`,
     ignore: liveSkip("anchorbrowser"),
