@@ -1,0 +1,81 @@
+{
+    "name": "hooks-trending",
+    "description": "Recorded live 2026-12-04: GET /v1/hooks/trending, 3 hooks. 25 credits.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?limit=3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "hook_text": "In a glass of rice there's always room for wine In a glass of wine there's never room for rice",
+                            "hook_type": "comparison",
+                            "visual_hook_type": "text_hook",
+                            "content_type": "video",
+                            "platform": "tiktok",
+                            "category": "food_beverage",
+                            "language": "en",
+                            "brand_safety_tier": "low_risk",
+                            "outlier_ratio": 1200.42,
+                            "weighted_score": 63.28,
+                            "usage_count": 1,
+                            "video": {
+                                "video_id": "3e159cde-a34b-4799-a8d0-5eb7c29a9cf3",
+                                "url": "https://www.tiktok.com/@creator_18/video/7713281961833352478",
+                                "thumbnail_url": "https://media.virlo.ai/thumbnails/de4bf82b3526d739a3f95e74b4bc379fbe39f19098a05b0f8278264eeb01b12a.jpg",
+                                "views": 9016354,
+                                "likes": 668115,
+                                "comments": 656,
+                                "shares": 127120,
+                                "duration": 16,
+                                "publish_date": "2026-11-28T17:53:41+00:00",
+                                "author_handle": "creator_18",
+                                "author_followers": 7511,
+                                "is_paid": false
+                            }
+                        },
+                        {
+                            "hook_text": "Like first of all she's super fit Can you just can you look?",
+                            "hook_type": "question",
+                            "visual_hook_type": "person_speaking_to_camera",
+                            "content_type": "video",
+                            "platform": "tiktok",
+                            "category": "gaming",
+                            "language": "en",
+                            "brand_safety_tier": "safe",
+                            "outlier_ratio": 867.3,
+                            "weighted_score": 63.15,
+                            "usage_count": 2,
+                            "video": {
+                                "video_id": "e300e1c2-1b84-405f-92a3-b96be144bd87",
+                                "url": "https://www.tiktok.com/@creator_13/video/7713270463308352801",
+                                "thumbnail_url": "https://media.virlo.ai/thumbnails/181251580d59beb0b79c2c908af2b395b869d66447b2f0813ddafab3b8eb0ed3.jpg",
+                                "views": 9822205,
+                                "likes": 1647784,
+                                "comments": 5728,
+                                "shares": 107467,
+                                "duration": 14,
+                                "publish_date": "2026-11-28T17:08:51+00:00",
+                                "author_handle": "creator_13",
+                                "author_followers": 11325,
+                                "is_paid": false
+                            }
+                        }
+                    ],
+                    "pagination": {
+                        "page": 1,
+                        "limit": 3,
+                        "total": null,
+                        "total_pages": null,
+                        "has_next_page": true,
+                        "has_prev_page": false
+                    }
+                }
+            }
+        }
+    ]
+}

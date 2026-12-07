@@ -1,0 +1,57 @@
+{
+    "name": "search-empty",
+    "description": "Recorded live 2026-12-04: POST /v1/search/videos with a nonsense topic and views_min 900000000 returns an empty page. Balance checked before and after: not charged. Binds {{request.url}}.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "topics": [
+                        "zqxjv quorble flimtastic"
+                    ],
+                    "views_min": 900000000,
+                    "scope": "virlo_library"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "videos": [],
+                        "scope": "virlo_library",
+                        "total": 0,
+                        "page": 1,
+                        "has_more": false,
+                        "cursor": null,
+                        "next_cursor": null,
+                        "applied": [
+                            "≥ 900M views",
+                            "about: zqxjv quorble flimtastic"
+                        ],
+                        "not_applied": [],
+                        "thin": true,
+                        "overview": null,
+                        "next_step": {
+                            "action": "start_research_agent",
+                            "why": "Virlo has few analysed videos for this yet. A research agent collects fresh ones on the topic.",
+                            "endpoint": "POST /v1/agents",
+                            "body": {
+                                "is_recurring": false,
+                                "name": "zqxjv quorble flimtastic",
+                                "intent": "Find short-form videos about zqxjv quorble flimtastic, and show what works in them.",
+                                "keywords": [
+                                    "zqxjv quorble flimtastic"
+                                ]
+                            },
+                            "price_credits": 50,
+                            "price": "$0.50",
+                            "time": "about 8 minutes",
+                            "rule": "Offer it with the price; never start it without the user saying yes."
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

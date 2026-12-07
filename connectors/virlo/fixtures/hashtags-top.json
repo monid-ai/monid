@@ -1,0 +1,29 @@
+{
+    "name": "hashtags-top",
+    "description": "Recorded live 2026-12-04: top 3 hashtags for November 2026 (GET /v1/hashtags). 5 credits.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?start_date=2026-11-01&end_date=2026-11-30&limit=3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "hashtag": "shorts",
+                            "count": 358306,
+                            "total_views": 40261774346
+                        },
+                        {
+                            "hashtag": "fyp",
+                            "count": 284809,
+                            "total_views": 47632306486
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

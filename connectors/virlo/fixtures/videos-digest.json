@@ -1,0 +1,86 @@
+{
+    "name": "videos-digest",
+    "description": "Recorded live 2026-12-04: GET /v1/videos/digest limit 3. 25 credits. Binds {{request.url}} plus the recorded query.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?limit=3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "38f08a3d-562a-4c2a-9286-c7af8ba3b432",
+                            "url": "https://www.instagram.com/reel/Dgdh9LARHlf/",
+                            "type": "instagram",
+                            "description": "That 50 cal sum SERIOUS 😭😭😂😂😂😂😂 WHY DO WE EVEN NEED THIS TYPE OF POWER",
+                            "publish_date": "2026-12-02T21:34:34",
+                            "views": 31761385,
+                            "number_of_likes": 1570215,
+                            "number_of_comments": 7913,
+                            "number_of_shares": 0,
+                            "bookmarks": 0,
+                            "hashtags": [],
+                            "thumbnail_url": "https://media.virlo.ai/thumbnails/d5559743aa06f1bb1941f6b55fe1ed1d546859cfeba14a7ea6c6b247e794233d.jpg",
+                            "duration": null,
+                            "external_id": "4043537379687168351",
+                            "author_id": "415bb629-0b42-4778-956d-d244a934d21e",
+                            "niche": "unknown",
+                            "region": null,
+                            "upload_region": null,
+                            "upload_region_source": null,
+                            "transcript_raw": null,
+                            "is_eligible_for_commission": null,
+                            "is_duet": null,
+                            "is_stitch": null,
+                            "sound": null,
+                            "location": null,
+                            "platform": "instagram"
+                        },
+                        {
+                            "id": "037a234c-7976-497a-b50e-10f974944fc8",
+                            "url": "https://www.tiktok.com/@creator_17/video/7714895043923938566",
+                            "type": "tiktok",
+                            "description": "Udah yaaaa🙄🙄🙄",
+                            "publish_date": "2026-12-03T02:13:37",
+                            "views": 24500000,
+                            "number_of_likes": 1800000,
+                            "number_of_comments": 9672,
+                            "number_of_shares": 53900,
+                            "bookmarks": 51700,
+                            "hashtags": [],
+                            "thumbnail_url": "https://media.virlo.ai/thumbnails/8f6d6264596a1ccc66f5ad988f71e9a8d3c030e38c1dbc4fe1ebdbcdb3f2ba6e.jpg",
+                            "duration": 35,
+                            "external_id": "7714895043923938566",
+                            "author_id": "a31d857f-f7d5-4e75-9277-66ce2184ee8e",
+                            "niche": "unknown",
+                            "region": "ID",
+                            "upload_region": "ID",
+                            "upload_region_source": "tiktok_region",
+                            "transcript_raw": null,
+                            "is_eligible_for_commission": null,
+                            "is_duet": false,
+                            "is_stitch": false,
+                            "sound": {
+                                "id": "910b23c6-9e8b-44e2-9895-5a900d3dd8d5",
+                                "title": "boom clap",
+                                "duration": 12,
+                                "platform": "tiktok",
+                                "cover_url": "https://media.virlo.ai/sound-covers/43c2cb38951d0d72351d04c72f77a53c3921437b3feeb0ba7e72d133b9805c47.heic",
+                                "is_original": true,
+                                "usage_count": 1703787,
+                                "owner_handle": "creator_04",
+                                "owner_nickname": "Creator 12",
+                                "is_commerce_music": true
+                            },
+                            "location": null,
+                            "platform": "tiktok"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

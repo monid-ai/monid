@@ -1,0 +1,291 @@
+{
+    "name": "search-page",
+    "description": "Recorded live 2026-12-04: POST /v1/search/videos (topics \"home workout\", looks_like faceless, tiktok), trimmed to two videos. Balance checked before and after: 5 credits for the page. Binds {{request.url}}.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "topics": [
+                        "home workout"
+                    ],
+                    "looks_like": "faceless",
+                    "platforms": [
+                        "tiktok"
+                    ],
+                    "scope": "virlo_library"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "videos": [
+                            {
+                                "id": "4c4bd4f6-70ef-41b5-9042-48049a5b9036",
+                                "url": "https://www.tiktok.com/@creator_07/video/7700373337133960468",
+                                "description": "POV: Making time for a home workout just got easier! 🥹💪 Trying out workout routines with FitB and making movement part of my daily routine. 💚✨ #FitB #HomeWorkout #FitnessApp #WorkoutMotivation #fitnessjourney ",
+                                "platform": "tiktok",
+                                "views": 2518,
+                                "likes": 0,
+                                "shares": 0,
+                                "comments": 0,
+                                "bookmarks": 0,
+                                "publish_date": "2026-10-24T23:01:30",
+                                "duration": 21,
+                                "virality_score": 13.5,
+                                "author": {
+                                    "username": "creator_07",
+                                    "avatar_url": "https://media.virlo.ai/avatars/example-5e7ea1d8.jpg",
+                                    "followers": 15,
+                                    "verified": false
+                                },
+                                "hashtags": [
+                                    "fitb",
+                                    "homeworkout"
+                                ],
+                                "thumbnail_url": "https://auth.virlo.ai/storage/v1/object/public/thumbnails/ef671f637cb740831f53389c20af910cd569292e1e325785255b0aab72978468.jpg",
+                                "is_duet": false,
+                                "is_stitch": false,
+                                "is_paid": false,
+                                "paid_signals": [],
+                                "upload_region": "CA",
+                                "location": null,
+                                "intelligence": {
+                                    "primary_topic": "home workout with FitB app",
+                                    "secondary_topics": [
+                                        "making movement a daily routine",
+                                        "fitness journey motivation"
+                                    ],
+                                    "keywords": [
+                                        "fitb",
+                                        "home workout"
+                                    ],
+                                    "category": "fitness",
+                                    "content_format": null,
+                                    "visual_format": null,
+                                    "background_type": "digital_screen_capture",
+                                    "foreground_type": "text_only",
+                                    "hook_text": "POV: you found an app that makes working out at home so much easier 🥺💪",
+                                    "hook_type": "pov_setup",
+                                    "visual_hook_type": "text_hook",
+                                    "transcript_quality": null,
+                                    "transcript_word_count": 0,
+                                    "transcript_character_count": 0,
+                                    "language_detected": "en",
+                                    "is_multilingual": false,
+                                    "speaking_style": null,
+                                    "emotional_tone": "inspiring",
+                                    "sentiment": "positive",
+                                    "has_face_visible": false,
+                                    "camera_perspective": null,
+                                    "has_onscreen_captions": false,
+                                    "caption_style": null,
+                                    "has_text_overlay": true,
+                                    "text_overlay_content": "Example on-screen text",
+                                    "text_overlay_purpose": "title",
+                                    "setting": null,
+                                    "lighting_quality": null,
+                                    "visual_complexity": "moderate",
+                                    "scene_changed": true,
+                                    "brand_safety_tier": "safe",
+                                    "is_nsfw": false,
+                                    "sensitive_topics": [
+                                        "none"
+                                    ],
+                                    "is_educational": false,
+                                    "is_sponsored": false,
+                                    "brands_mentioned": [
+                                        "FitB"
+                                    ],
+                                    "cta_usages": [],
+                                    "trend_references": [],
+                                    "social_proof_used": [
+                                        "testimonial"
+                                    ],
+                                    "summary": "The video demonstrates a home workout routine using the FitB fitness app, framed as a POV on making movement part of a daily routine. It features a creator in her living room followed by a screen recording of the FitB app catalog with a POV text overlay."
+                                },
+                                "intelligence_status": "ready",
+                                "sound": {
+                                    "id": "60b50d24-f5e3-4544-a681-4e1a1e8205a1",
+                                    "title": "original sound - example creator",
+                                    "duration": 20,
+                                    "platform": "tiktok",
+                                    "cover_url": "https://auth.virlo.ai/storage/v1/object/public/sound-covers/a47bf66655af94f995eb23fb0018fd9f6248529001ba8ef3ca8b56acc7315753.heic",
+                                    "external_id": "7700373393320872712",
+                                    "is_original": true,
+                                    "usage_count": 1,
+                                    "owner_handle": "creator_07",
+                                    "owner_nickname": "Creator 04",
+                                    "is_commerce_music": true
+                                }
+                            },
+                            {
+                                "id": "329ebcc5-b2ff-45d6-8fc5-517b72f48534",
+                                "url": "https://www.tiktok.com/@creator_06/video/7682863470873759008",
+                                "description": "Vous débutez ? Commencez par cette routine à la maison avec une simple chaise ! 💪🏾 #Sport #debutant #routine #entrainement #poutoi ",
+                                "platform": "tiktok",
+                                "views": 664694,
+                                "likes": 23425,
+                                "shares": 3907,
+                                "comments": 123,
+                                "bookmarks": 10884,
+                                "publish_date": "2026-09-07T18:34:13",
+                                "duration": 6,
+                                "virality_score": 7,
+                                "author": {
+                                    "username": "creator_06",
+                                    "avatar_url": "https://media.virlo.ai/avatars/example-fbdafebf.jpg",
+                                    "followers": 388490,
+                                    "verified": false
+                                },
+                                "hashtags": [
+                                    "sport",
+                                    "debutant"
+                                ],
+                                "thumbnail_url": "https://media.virlo.ai/thumbnails/62197dc551976bce700b15c59d8a530a18c98b98017437c30d7c7a20152938de.jpg",
+                                "is_duet": false,
+                                "is_stitch": false,
+                                "is_paid": false,
+                                "paid_signals": [],
+                                "upload_region": "FR",
+                                "location": null,
+                                "intelligence": {
+                                    "primary_topic": "beginner home workout with chair exercises",
+                                    "secondary_topics": [
+                                        "chair exercises",
+                                        "fitness routine"
+                                    ],
+                                    "keywords": [
+                                        "beginner workout",
+                                        "home exercise"
+                                    ],
+                                    "category": "fitness",
+                                    "content_format": "workout_demo",
+                                    "visual_format": "slideshow_text",
+                                    "background_type": "solid_color",
+                                    "foreground_type": "real_photo_subject",
+                                    "hook_text": "Don't tell your dreams to everybody around Some people smile, but one...",
+                                    "hook_type": null,
+                                    "visual_hook_type": "text_hook",
+                                    "transcript_quality": null,
+                                    "transcript_word_count": 12,
+                                    "transcript_character_count": 72,
+                                    "language_detected": null,
+                                    "is_multilingual": null,
+                                    "speaking_style": "conversational",
+                                    "emotional_tone": "inspiring",
+                                    "sentiment": "positive",
+                                    "has_face_visible": false,
+                                    "camera_perspective": null,
+                                    "has_onscreen_captions": true,
+                                    "caption_style": "standard_subtitles",
+                                    "has_text_overlay": true,
+                                    "text_overlay_content": "Example on-screen text",
+                                    "text_overlay_purpose": "list_item",
+                                    "setting": "indoor_gym",
+                                    "lighting_quality": "natural_good",
+                                    "visual_complexity": "busy",
+                                    "scene_changed": false,
+                                    "brand_safety_tier": "safe",
+                                    "is_nsfw": false,
+                                    "sensitive_topics": [
+                                        "none"
+                                    ],
+                                    "is_educational": true,
+                                    "is_sponsored": false,
+                                    "brands_mentioned": [],
+                                    "cta_usages": [],
+                                    "trend_references": [],
+                                    "social_proof_used": [],
+                                    "summary": "This video demonstrates a beginner home workout routine using a simple chair, presented as a slideshow with anatomical illustrations and a real person performing the exercises. The creator encourages viewers to start their fitness journey with this accessible training."
+                                },
+                                "intelligence_status": "ready",
+                                "sound": {
+                                    "id": "eb757fb2-d00c-4b81-bcbd-acc454078fbd",
+                                    "title": "original sound - example creator",
+                                    "duration": 14,
+                                    "platform": "tiktok",
+                                    "cover_url": "https://media.virlo.ai/sound-covers/ea5fad16ddd74bad41e5ca90ac76a34004616bf0bb9191b28cd2c6159c0e818f.heic",
+                                    "external_id": "7653539135165451016",
+                                    "is_original": true,
+                                    "usage_count": 519513,
+                                    "owner_handle": "creator_12",
+                                    "owner_nickname": "Creator 05",
+                                    "is_commerce_music": true
+                                }
+                            }
+                        ],
+                        "scope": "virlo_library",
+                        "total": 54,
+                        "page": 1,
+                        "has_more": true,
+                        "cursor": "sc1.abcad9c7f923511e8c7fe2c80d747f16.1",
+                        "next_cursor": "sc1.abcad9c7f923511e8c7fe2c80d747f16.2",
+                        "applied": [
+                            "tiktok",
+                            "Faceless"
+                        ],
+                        "not_applied": [],
+                        "thin": false,
+                        "overview": {
+                            "total": 54,
+                            "platforms": [
+                                {
+                                    "platform": "tiktok",
+                                    "videos": 54
+                                }
+                            ],
+                            "top_creators": [
+                                {
+                                    "username": "creator_06",
+                                    "platform": "tiktok",
+                                    "videos": 5
+                                },
+                                {
+                                    "username": "creator_10",
+                                    "platform": "tiktok",
+                                    "videos": 4
+                                }
+                            ],
+                            "formats": [
+                                {
+                                    "format": "Slideshow text",
+                                    "videos": 22
+                                },
+                                {
+                                    "format": "Activity demonstration",
+                                    "videos": 8
+                                }
+                            ],
+                            "hook_types": [
+                                {
+                                    "hook_type": "Tutorial promise",
+                                    "videos": 16
+                                },
+                                {
+                                    "hook_type": "Relatable scenario",
+                                    "videos": 5
+                                }
+                            ],
+                            "posted_by_week": [
+                                {
+                                    "week_start": "2026-09-14",
+                                    "videos": 4
+                                },
+                                {
+                                    "week_start": "2026-09-21",
+                                    "videos": 1
+                                }
+                            ],
+                            "posted_earlier": 25,
+                            "median_views": 14522,
+                            "median_virality_score": 9.7
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
