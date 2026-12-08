@@ -25,15 +25,20 @@ import {
  * its live reads (`views`) and its event streams (`webhooks`). What
  * USERS do to it is ordinary ENDPOINTS, bound via `resources:` blocks.
  *
- * No auth/request/timeouts sections: resources always run under their
- * provider's fused identity (compiler copies the provider's resolved
- * auth + origin + requestMs into the doc).
+ * No auth/timeouts sections: resources always run under their provider's
+ * fused identity (compiler copies the provider's resolved auth +
+ * requestMs into the doc). A resource may override the provider's
+ * request origin when its API lives on a separate host.
  */
 export const zResourceDef = z.strictObject({
     /** REQUIRED self-identity (design D46): must equal the def's folder
      *  name (loader-asserted) — the doc id is `<provider>/<slug>`. */
     slug: zResourceSlug,
     meta: zBaseMeta,
+    /** Optional origin override for this resource's lifecycle requests. */
+    request: z.strictObject({
+        baseUrl: z.url(),
+    }).optional(),
     /** The stored-snapshot shape — what the host persists per owned
      *  instance and serves back into every op/endpoint read (compiled to
      *  JSON Schema; live truth stays upstream). An owned instance

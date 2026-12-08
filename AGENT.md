@@ -198,8 +198,10 @@ The async run protocol (D10/D29's reserved surface) is IMPLEMENTED — see
 IMPLEMENTED too — see
 `openspec/changes/add-resource-lifecycle-saperly/design.md` (D30–D37) refined by
 `openspec/changes/refine-resource-model/design.md` (D38–D47; saperly is the
-proving connector: 17 endpoints + the `phone-number` resource; DEVELOPMENT.md
-"Resources" is the primer). Still reserved: declarative poll/stop phase arms,
+proving connector: 17 endpoints + the `phone-number` resource). Resource
+request-origin overrides are D48 in
+`openspec/changes/add-resource-request-origin/design.md`; DEVELOPMENT.md
+"Resources" is the primer. Still reserved: declarative poll/stop phase arms,
 SUSPEND, catalog visibility.
 
 A connector port that needs no schema/engine change carries no `design.md`: the
