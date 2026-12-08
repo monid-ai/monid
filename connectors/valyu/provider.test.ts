@@ -876,6 +876,25 @@ Deno.test("valyu: FREE DeepResearch management, edit-read, version, and sharing 
             c.id,
         );
     }
+
+    // share/update accepts empty remove alongside non-empty add (and vice versa).
+    const shareUpdate = await testSealedUnit(
+        "valyu#v1/deepresearch/tasks/{id}/share/update",
+    );
+    assertEquals(
+        await estimateEndpoint(shareUpdate, {
+            pathParams: { id: "dr_synth_01" },
+            body: { add: ["analyst@example.com"], remove: [] },
+        }),
+        { credits: {}, evidence: {} },
+    );
+    assertEquals(
+        await estimateEndpoint(shareUpdate, {
+            pathParams: { id: "dr_synth_01" },
+            body: { add: [], remove: ["@old.example.org"] },
+        }),
+        { credits: {}, evidence: {} },
+    );
 });
 
 for (const endpoint of ["search", "contents"]) {

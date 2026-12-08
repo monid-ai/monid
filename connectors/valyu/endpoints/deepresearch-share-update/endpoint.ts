@@ -33,8 +33,14 @@ export default defineEndpoint({
         schema: {
             pathParams: zValyuDeepResearchShareUpdatePathParams,
             body: z.union([
-                zValyuDeepResearchShareUpdateBody.required({ add: true }),
-                zValyuDeepResearchShareUpdateBody.required({ remove: true }),
+                zValyuDeepResearchShareUpdateBody.extend({
+                    add: zValyuDeepResearchShareUpdateBody.shape.add.unwrap()
+                        .min(1),
+                }),
+                zValyuDeepResearchShareUpdateBody.extend({
+                    remove: zValyuDeepResearchShareUpdateBody.shape.remove
+                        .unwrap().min(1),
+                }),
             ]),
         },
     },

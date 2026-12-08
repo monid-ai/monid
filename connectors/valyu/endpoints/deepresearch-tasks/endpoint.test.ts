@@ -100,7 +100,8 @@ Deno.test(`${ID}: cost_detail precedence, zero receipt, missing receipt fallback
     });
     assertEquals(zeroRes.usage, { credits: {}, evidence: { CREDIT: 0 } });
 
-    // Missing receipt falls back to documented mode base price.
+    // Missing receipt falls back to documented mode base + extra URLs +
+    // completed billable deliverables (failed deliverables excluded).
     const missingFixture = await loadFixture(
         `${fixturesDir}synthetic-deepresearch-task-ok.json`,
     );
@@ -111,14 +112,31 @@ Deno.test(`${ID}: cost_detail precedence, zero receipt, missing receipt fallback
     delete missingBody.cost_detail;
     delete missingBody.cost;
     missingBody.research_mode = "instant";
+    missingBody.deliverables = [
+        { type: "xlsx", status: "completed" },
+        { type: "xlsx", status: "failed" },
+        { type: "csv", status: "completed" },
+        { type: "json", status: "completed" },
+    ];
     const missingRes = await runEndpoint({
         unit,
-        input: { body: { query: "test", mode: "instant" } },
+        input: {
+            body: {
+                query: "test",
+                mode: "instant",
+                urls: Array.from(
+                    { length: 11 },
+                    (_, i) => `https://example.com/u${i}`,
+                ),
+            },
+        },
         mode: "replay",
         fixture: missingFixture,
     });
-    assertAlmostEquals(missingRes.usage.credits.default, 0.05, 1e-9);
-    assertEquals(missingRes.usage.evidence, { CREDIT: 50_000_000 });
+    // instant ($0.05) + 1 extra URL ($0.05) + 1 completed xlsx ($0.34375)
+    // + 1 csv (free) + 1 extra json ($0.09375) = $0.5375
+    assertAlmostEquals(missingRes.usage.credits.default, 0.5375, 1e-9);
+    assertEquals(missingRes.usage.evidence, { CREDIT: 537_500_000 });
 
     // Negative or non-numeric receipt fails closed with FN_CONTRACT.
     for (const badCost of [-0.5, "0.625", null]) {
@@ -201,12 +219,14 @@ Deno.test(`${ID}: transient poll 429/503 retries; external cancel settles paid v
                         String(url),
                         "https://api.valyu.ai/v1/deepresearch/tasks",
                     );
+                    // Valyu omits legacy `mode` on newer modes such as instant;
+                    // start falls back to research_mode / input.body.mode.
                     return Promise.resolve(
                         Response.json(
                             {
                                 deepresearch_id: "dr_retry",
                                 status: "queued",
-                                mode: "instant",
+                                research_mode: "instant",
                             },
                             { status: 202 },
                         ),
@@ -505,6 +525,7 @@ Deno.test(`${ID}: compiled schema enforces freeform vs workflow exclusivity and 
                 reference_date: "2026-07-24",
                 historical_cache_strict: "only",
                 source_biases: { "nejm.org": 5 },
+                category: "clinical_trials",
             },
             tools: {
                 code_execution: { enabled: true, max_calls: 5 },

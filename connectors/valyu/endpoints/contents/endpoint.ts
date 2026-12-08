@@ -34,7 +34,9 @@ export default defineEndpoint({
         schema: {
             body: zValyuContentsBody.omit({ webhook_url: true }).extend({
                 urls: zValyuContentsBody.shape.urls.max(10),
-                async: z.literal(false).optional(),
+                async: z.literal(false)
+                    .describe("Synchronous binding only; omit or pass false.")
+                    .optional(),
             }).strict(),
         },
     },

@@ -19,7 +19,7 @@ const zDeepResearchMode = z.enum([
 
 const zDeepResearchToolConfig = z.union([
     z.boolean(),
-    z.strictObject({
+    z.object({
         enabled: z.boolean().describe("Enable or disable the tool.").optional(),
         max_calls: z.number().int().min(1)
             .describe("Max invocations per task (capped at system default).")
@@ -27,7 +27,7 @@ const zDeepResearchToolConfig = z.union([
     }),
 ]);
 
-const zDeepResearchSearchConfig = z.strictObject({
+const zDeepResearchSearchConfig = z.object({
     search_type: z.enum(["all", "web", "proprietary"])
         .describe("Controls which data sources are searched.")
         .optional(),
@@ -65,7 +65,7 @@ const zDeepResearchSearchConfig = z.strictObject({
     ).optional(),
 }).describe("Search configuration applied across every search in the task.");
 
-const zFileAttachment = z.strictObject({
+const zFileAttachment = z.object({
     data: z.string().min(1)
         .describe("File content as a data:<mediaType>;base64,... URL."),
     filename: z.string().min(1).describe("Original filename."),
@@ -77,14 +77,14 @@ const zFileAttachment = z.strictObject({
         .optional(),
 });
 
-const zMcpServerConfig = z.strictObject({
+const zMcpServerConfig = z.object({
     url: zHttpUrl.describe("HTTP/HTTPS URL of the MCP server."),
     name: z.string().min(1).describe("Display name for the MCP server.")
         .optional(),
     tool_prefix: z.string().min(1)
         .describe("Prefix for tool names; defaults to server hostname.")
         .optional(),
-    auth: z.strictObject({
+    auth: z.object({
         type: z.enum(["bearer", "header", "none"])
             .describe("Authentication type.")
             .optional(),
@@ -103,7 +103,7 @@ const zMcpServerConfig = z.strictObject({
 const zDeliverableItem = z.union([
     z.string().min(1).max(500)
         .describe("Natural-language description or format shorthand."),
-    z.strictObject({
+    z.object({
         type: z.enum(["csv", "xlsx", "pptx", "docx", "pdf", "json", "html"])
             .describe("Deliverable file format."),
         description: z.string().min(1).max(500)
@@ -119,7 +119,7 @@ const zDeliverableItem = z.union([
     }),
 ]);
 
-const zCoverArt = z.strictObject({
+const zCoverArt = z.object({
     kind: z.enum(["image", "pattern"])
         .describe("image (photo/illustration) or pattern (brand graphic).")
         .optional(),
@@ -207,7 +207,7 @@ export const zValyuDeepResearchCreateBody = z.strictObject({
     code_execution: z.boolean()
         .describe("Deprecated by Valyu; use tools.code_execution instead.")
         .optional(),
-    tools: z.strictObject({
+    tools: z.object({
         x_search: z.boolean()
             .describe(
                 "X search ($0.20 / 32 credits per call returning posts for entitled orgs; send false to disable).",
@@ -240,7 +240,7 @@ export const zValyuDeepResearchCreateBody = z.strictObject({
         .optional(),
     alert_email: z.union([
         z.email(),
-        z.strictObject({
+        z.object({
             email: z.email()
                 .describe("Organization member email to notify on completion."),
             custom_url: zHttpUrl
@@ -261,7 +261,7 @@ export const zValyuDeepResearchCreateBody = z.strictObject({
             "Generated files (max 10; unavailable in instant mode): xlsx/pptx/docx $0.34375 each, html $0.625 each, first csv/json free then $0.09375 each, pdf free.",
         )
         .optional(),
-    hitl: z.strictObject({
+    hitl: z.object({
         planning_questions: z.boolean()
             .describe("Pause before research to ask clarifying questions.")
             .optional(),

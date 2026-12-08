@@ -111,7 +111,11 @@ export default defineEndpoint({
                     state: { externalRunId: taskId },
                 };
             }
-            const mode = utils.json.optionalStr(res.body, "$.mode");
+            const mode = utils.json.optionalStr(res.body, "$.research_mode") ??
+                utils.json.optionalStr(res.body, "$.mode") ??
+                (data.input.body !== undefined
+                    ? utils.json.optionalStr(data.input.body, "$.mode")
+                    : undefined);
             const pollAfterMs = mode === "instant"
                 ? 2_000
                 : mode === "fast"
@@ -386,7 +390,8 @@ export default defineEndpoint({
                     counts: { CREDIT: Math.round(receipt * 1_000_000_000) },
                 };
             }
-            // Fallback when receipt is absent: documented mode base price.
+            // Fallback when receipt is absent: documented mode base price
+            // plus deterministic extra URLs (>10) and completed deliverables.
             const mode = utils.json.optionalStr(
                 data.output,
                 "$.research_mode",
@@ -404,7 +409,37 @@ export default defineEndpoint({
                 : mode === "max"
                 ? 15_625_000_000
                 : 625_000_000;
-            return { counts: { CREDIT: base } };
+            const urlsLen = data.input.body !== undefined
+                ? utils.json.optionalLen(data.input.body, "$.urls") ?? 0
+                : 0;
+            const extraUrls = Math.max(0, urlsLen - 10) * 50_000_000;
+            let deliverablesCost = 0;
+            let csvJsonCount = 0;
+            const deliverables = utils.json.optionalGet(
+                data.output,
+                "$.deliverables",
+            );
+            if (Array.isArray(deliverables)) {
+                for (const item of deliverables) {
+                    if (
+                        item === null || typeof item !== "object" ||
+                        Array.isArray(item)
+                    ) continue;
+                    if (item.status !== "completed") continue;
+                    const kind = item.type;
+                    if (kind === "xlsx" || kind === "pptx" || kind === "docx") {
+                        deliverablesCost += 343_750_000;
+                    } else if (kind === "html") {
+                        deliverablesCost += 625_000_000;
+                    } else if (kind === "csv" || kind === "json") {
+                        csvJsonCount += 1;
+                        if (csvJsonCount > 1) deliverablesCost += 93_750_000;
+                    }
+                }
+            }
+            return {
+                counts: { CREDIT: base + extraUrls + deliverablesCost },
+            };
         },
     },
 });

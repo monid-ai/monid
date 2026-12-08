@@ -6,12 +6,12 @@ import { zTaskIdPathParams } from "../../../schema/common.ts";
 export const zValyuDeepResearchShareUpdatePathParams = zTaskIdPathParams;
 
 export const zValyuDeepResearchShareUpdateBody = z.strictObject({
-    add: z.array(z.string().min(1)).min(1)
+    add: z.array(z.string().min(1))
         .describe(
             "Email addresses (name@company.com) or company domains (@company.com) to grant access.",
         )
         .optional(),
-    remove: z.array(z.string().min(1)).min(1)
+    remove: z.array(z.string().min(1))
         .describe(
             "Email addresses or company domains to revoke access from.",
         )

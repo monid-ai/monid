@@ -37,7 +37,11 @@ export const zValyuSearchBody = z.strictObject({
             "How included_sources applies to datasets: advisory (default) or strict (1-128 dataset IDs only; skips web).",
         )
         .optional(),
-    source_biases: zSourceBiases.nullable().optional(),
+    source_biases: zSourceBiases.nullable()
+        .describe(
+            "Soft source ranking biases: domain or URL path keys mapped to integers from -5 to +5.",
+        )
+        .optional(),
     instructions: z.string().max(500)
         .describe(
             "Natural-language ranking instructions (max 500 chars; ignored when fast_mode is true).",
