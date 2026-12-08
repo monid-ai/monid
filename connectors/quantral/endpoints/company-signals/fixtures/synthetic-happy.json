@@ -1,0 +1,32 @@
+{
+    "name": "synthetic-happy",
+    "description": "synthetic chain for quantral company-signals, shaped from a live response on 2026-12-08 and trimmed; replace with a recording once Monid holds a key",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://app.quantral.com/api/v1/companies/NVDA/signals"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ticker": "NVDA",
+                    "name": "NVIDIA Corporation",
+                    "signals": [
+                        {
+                            "sentiment": "positive",
+                            "excerpt": "Data center demand still looks strong into next year.",
+                            "sourceType": "x",
+                            "author": {
+                                "handle": "example_author",
+                                "hitRate": 0.62
+                            },
+                            "publishedAt": "2026-12-08T06:21:03.000Z"
+                        }
+                    ],
+                    "disclaimer": "Chatter signal strength reflects social sentiment, not a price prediction. Not investment advice."
+                }
+            }
+        }
+    ]
+}
