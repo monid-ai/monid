@@ -639,13 +639,15 @@ export class LoadedEndpoint implements RunnableEndpoint {
                     Math.min(tick.pollAfterMs, Math.max(remaining, 0)),
                     opts?.signal,
                 );
+                opts?.signal?.throwIfAborted();
             } catch (error) {
                 if (opts?.signal?.aborted) {
-                    await this.stop(runInput, tick.state, run).catch(() => {});
+                    const stopped = await this.stop(runInput, tick.state, run)
+                        .catch(() => undefined);
+                    if (stopped?.kind === RunKind.COMPLETED) return stopped;
                 }
                 throw error;
             }
-            opts?.signal?.throwIfAborted();
             tick = await this.poll(runInput, tick.state, run);
         }
         return tick;

@@ -1,4 +1,4 @@
-import { fromFileUrl, join } from "@std/path";
+import { fromFileUrl, join, relative } from "@std/path";
 import { ensureDir, walk } from "@std/fs";
 import {
     type Bundle,
@@ -31,13 +31,21 @@ export async function inputsKey(versions: string[]): Promise<string> {
     const roots = ["connectors", "shared/core", "shared/compiler"];
     const files: string[] = [join(REPO_ROOT, "config.yml")];
     for (const root of roots) {
+        const rootDir = join(REPO_ROOT, root);
         for await (
-            const entry of walk(join(REPO_ROOT, root), {
+            const entry of walk(rootDir, {
                 includeDirs: false,
                 exts: [".ts", ".json"],
-                skip: [/\.test\.ts$/, /[\\/]fixtures[\\/]/],
             })
         ) {
+            const rel = relative(rootDir, entry.path).replaceAll("\\", "/");
+            if (
+                rel.endsWith(".test.ts") ||
+                rel.startsWith("fixtures/") ||
+                rel.includes("/fixtures/")
+            ) {
+                continue;
+            }
             files.push(entry.path);
         }
     }

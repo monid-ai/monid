@@ -7,6 +7,7 @@ type AjvInstance = {
     compile: (
         schema: Record<string, Json>,
     ) => ValidateFn & { errors?: unknown[] | null };
+    removeSchema?: (schemaKeyRef?: unknown) => unknown;
 };
 
 // deno-lint-ignore no-explicit-any
@@ -29,31 +30,41 @@ const ajvDefaults: AjvInstance = new AjvCtor({
 ((addFormats as any).default ?? addFormats)(ajvDefaults);
 
 type CachedValidator = ValidateFn & { errors?: unknown[] | null };
+type CacheEntry = {
+    validator: CachedValidator;
+    schema: Record<string, Json>;
+};
 const MAX_STRING_CACHE_SIZE = 1024;
 
 const compiledByRef = new WeakMap<object, CachedValidator>();
 const compiledDefaultsByRef = new WeakMap<object, CachedValidator>();
-const compiled = new Map<string, CachedValidator>();
-const compiledDefaults = new Map<string, CachedValidator>();
+const compiled = new Map<string, CacheEntry>();
+const compiledDefaults = new Map<string, CacheEntry>();
 
 function run(
     instance: AjvInstance,
     refCache: WeakMap<object, CachedValidator>,
-    cache: Map<string, CachedValidator>,
+    cache: Map<string, CacheEntry>,
     schema: Record<string, Json>,
     data: unknown,
 ): { ok: true } | { ok: false; message: string } {
     let validator = refCache.get(schema);
     if (!validator) {
         const key = JSON.stringify(schema);
-        validator = cache.get(key);
-        if (!validator) {
+        const hit = cache.get(key);
+        if (hit) {
+            validator = hit.validator;
+        } else {
             validator = instance.compile(schema);
             if (cache.size >= MAX_STRING_CACHE_SIZE) {
-                const oldest = cache.keys().next().value;
-                if (oldest !== undefined) cache.delete(oldest);
+                const oldestKey = cache.keys().next().value;
+                if (oldestKey !== undefined) {
+                    const evicted = cache.get(oldestKey);
+                    cache.delete(oldestKey);
+                    if (evicted) instance.removeSchema?.(evicted.schema);
+                }
             }
-            cache.set(key, validator);
+            cache.set(key, { validator, schema });
         }
         refCache.set(schema, validator);
     }
