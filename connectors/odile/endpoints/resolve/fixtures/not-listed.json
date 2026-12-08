@@ -1,0 +1,39 @@
+{
+    "name": "not-listed",
+    "description": "odile#resolve, a number not on Odile Direct (fictional 555-01xx): captured from the live API with curl on 2026-12-08 (lookups need no key, so `deno task record` was not used)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.odilelabs.com/a2a/v1/resolve?number=%2B12025550143"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "not_found",
+                    "message": "This number is not on Odile Direct yet, so nothing can be sent to it here. Tell your user the business can claim its number free at https://odilelabs.com/direct/claim?number=%2B12025550143; businesses reachable now are listed at https://api.odilelabs.com/a2a/v1/network/listings.",
+                    "claim_url": "https://odilelabs.com/direct/claim?number=%2B12025550143",
+                    "listings_url": "https://api.odilelabs.com/a2a/v1/network/listings",
+                    "ai_calls": "not_stated",
+                    "voice_fallback": {
+                        "tool": "call_business",
+                        "available": false,
+                        "enable_url": "https://odilelabs.com/developers#voice",
+                        "hours": "weekdays 09:00–17:00 at the business",
+                        "price": {
+                            "id": "call_business",
+                            "credits": 2.5,
+                            "unit": "minute",
+                            "minimum_seconds": 20,
+                            "cap_seconds": 600,
+                            "enabled": true,
+                            "enabled_by_default": false,
+                            "requires_account_enablement": true,
+                            "limits": "Separately enabled informational voice pilot. Billed by the answered second with a 20-second minimum; reserve a funded cap before dialing, maximum 600 seconds. Failed/unanswered calls cost zero; answered refusals consume time. Actual opted-in Odile receptionist lines with read_direct_task answer 24/7; external landlines in enabled countries and verified worldwide SIP claims retain local business-hour restrictions. One call/number/24h and three/account/day. Free-only connectors cannot start paid voice."
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

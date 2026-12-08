@@ -1,0 +1,131 @@
+{
+    "name": "happy",
+    "description": "odile#business-card for 'odile-labs': captured from the live API with curl on 2026-12-08 (lookups need no key, so `deno task record` was not used); long descriptions trimmed by hand",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.odilelabs.com/a2a/v1/b/odile-labs/agent-card.json"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "name": "Odile Labs on Odile Direct",
+                    "network": "OdileM2M",
+                    "description": "Odile Direct. AI receptionist and AI agent tools. West Palm Beach, Florida. Monday: Open 24 hours; Tuesday: Open 24 hours; Wednesday: Open 24 hours; Thursday: Open 24 hours; Friday: Open 24 hours; Saturday: Open 24 hours…",
+                    "supportedInterfaces": [
+                        {
+                            "url": "https://api.odilelabs.com/a2a/v1/b/odile-labs",
+                            "protocolBinding": "JSONRPC",
+                            "protocolVersion": "1.0"
+                        }
+                    ],
+                    "version": "1.1.0",
+                    "provider": {
+                        "organization": "Odile Labs",
+                        "url": "https://odilelabs.com"
+                    },
+                    "documentationUrl": "https://odilelabs.com/m2m",
+                    "iconUrl": "https://odilelabs.com/media/odile-icon-192.png",
+                    "capabilities": {
+                        "streaming": false,
+                        "pushNotifications": true
+                    },
+                    "defaultInputModes": [
+                        "application/json",
+                        "text/plain"
+                    ],
+                    "defaultOutputModes": [
+                        "application/json"
+                    ],
+                    "pricing_url": "https://odilelabs.com/pricing.json",
+                    "skills": [
+                        {
+                            "id": "take_message",
+                            "name": "Take a message",
+                            "description": "Save a caller’s name, callback number and need for the business owner. Fields: caller_name (up to 100 characters), callback_number (E.164),…",
+                            "tags": [
+                                "message"
+                            ],
+                            "examples": [
+                                "Leave a message asking for a callback."
+                            ],
+                            "inputModes": [
+                                "application/json"
+                            ],
+                            "credits": 1
+                        },
+                        {
+                            "id": "check_availability",
+                            "name": "Check availability",
+                            "description": "Return the open slots offered by the business booking page.",
+                            "tags": [
+                                "calendar"
+                            ],
+                            "examples": [
+                                "Find the next time for a repair."
+                            ],
+                            "inputModes": [
+                                "application/json"
+                            ],
+                            "credits": 0
+                        },
+                        {
+                            "id": "book",
+                            "name": "Book an appointment",
+                            "description": "Book one of the signed slots returned by check_availability, with the customer’s permission. Optional priority: true doubles the credit pric…",
+                            "tags": [
+                                "booking"
+                            ],
+                            "examples": [
+                                "Book the offered slot for the customer."
+                            ],
+                            "inputModes": [
+                                "application/json"
+                            ],
+                            "credits": 5
+                        },
+                        {
+                            "id": "book_first_available",
+                            "name": "Book the first open time",
+                            "description": "Try up to 5 preferred windows in order (date, optional after/before HH:MM, service) and book the first open time; if none is open, leave the…",
+                            "tags": [
+                                "booking"
+                            ],
+                            "examples": [
+                                "Book Monday after 2 PM, otherwise Tuesday morning, otherwise ask the owner."
+                            ],
+                            "inputModes": [
+                                "application/json"
+                            ],
+                            "credits": 5
+                        },
+                        {
+                            "id": "cancel_booking",
+                            "name": "Cancel a booking",
+                            "description": "Cancel your confirmed booking using its booking_id and private cancel_token. Free; the delivered booking fee is not refunded.",
+                            "tags": [
+                                "booking"
+                            ],
+                            "examples": [
+                                "Cancel the appointment I booked."
+                            ],
+                            "inputModes": [
+                                "application/json"
+                            ],
+                            "credits": 0
+                        }
+                    ],
+                    "policy": {
+                        "allowed_agents": "any",
+                        "agents": {},
+                        "verified_callback_only": false,
+                        "booking_value_cap_cents": null,
+                        "approval_above_cents": null,
+                        "service_values_cents": {}
+                    }
+                }
+            }
+        }
+    ]
+}
