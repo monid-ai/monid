@@ -1,0 +1,61 @@
+{
+    "name": "empty-page",
+    "description": "RECORDED 2026-12-08 (google_maps/places/search, page 20: past the end) through the lobstr.io MCP. An empty page: `count` 0, `cost.credits` 0, free on lobstr.io's side, so the derived fold counts no page either. The `balance` value is a PLACEHOLDER. Shared chain: {{request.url}} binds per endpoint.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "source": "google_maps",
+                    "operation": "places/search",
+                    "options": {
+                        "query": "restaurants in Lyon",
+                        "page": 20
+                    },
+                    "fields": [
+                        "name"
+                    ],
+                    "limit": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "run",
+                    "id": "run_iw2jmu7kk5gzhhnobbw7r7gxum",
+                    "created_at": "2026-12-08T10:17:34.196Z",
+                    "livemode": true,
+                    "source": "google_maps",
+                    "operation": "places/search",
+                    "version": "1.4.0",
+                    "schema_url": "https://api.lobstr.io/v2/catalog/google_maps/places/search",
+                    "options": {
+                        "query": "restaurants in Lyon",
+                        "page": 20,
+                        "zoom": 14,
+                        "language": "en",
+                        "country": "us"
+                    },
+                    "fields": [
+                        "name"
+                    ],
+                    "limit": 2,
+                    "status": "succeeded",
+                    "count": 0,
+                    "has_more": false,
+                    "next": null,
+                    "cost": {
+                        "credits": 0
+                    },
+                    "balance": {
+                        "credits": 9999
+                    },
+                    "duration_ms": 1226,
+                    "request_id": "req_4mrte27ehnbvzpsvsxarwqcxl4",
+                    "results": []
+                }
+            }
+        }
+    ]
+}

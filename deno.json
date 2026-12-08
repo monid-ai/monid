@@ -20,6 +20,7 @@
         "version:check": "deno run --allow-read --allow-run=git scripts/version-check.ts",
         "ids:check": "deno run --allow-read --allow-write --allow-env --allow-run=git scripts/ids-check.ts",
         "webhook": "deno run --unstable-kv --allow-read --allow-write --allow-env --allow-net --allow-run=git,cloudflared,tailscale scripts/webhook.ts",
+        "lobstr:scaffold": "deno run --allow-read --allow-write --allow-net=api.lobstr.io scripts/lobstr-scaffold.ts && deno fmt connectors/lobstr",
         "apify:scaffold": "deno run --allow-read --allow-write --allow-env --allow-net=api.apify.com scripts/apify-scaffold.ts",
         "engine:estimate": "deno run --allow-read --allow-write --allow-env scripts/estimate.ts",
         "drift": "deno run --allow-read --allow-write --allow-env --allow-net=api.apify.com --allow-run=deno,git scripts/drift.ts"
