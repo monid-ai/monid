@@ -1,0 +1,20 @@
+{
+    "name": "synthetic-missing-list",
+    "description": "Synthetic, body copied from the vendor route (GET /playlist with neither list nor continuation): 400 BAD_REQUEST, not charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://getyoutubetranscript.com/api/v1/playlist"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "success": false,
+                    "code": "BAD_REQUEST",
+                    "message": "Provide either 'list' (a playlist id or URL) or 'continuation'."
+                }
+            }
+        }
+    ]
+}

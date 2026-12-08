@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-rate-limited",
+    "description": "Synthetic, taken from the vendor OpenAPI 429 example (read 2026-12-08): the per-key rate limit. Provider data, zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://getyoutubetranscript.com/api/v1/video?v=dQw4w9WgXcQ"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "success": false,
+                    "code": "RATE_LIMITED",
+                    "message": "Rate limit exceeded for your plan tier.",
+                    "requestsThisMinute": 61
+                }
+            }
+        }
+    ]
+}
