@@ -1,0 +1,167 @@
+# scrappa-connector (delta)
+
+## ADDED Requirements
+
+### Requirement: Scrappa provider definition
+
+The scrappa provider SHALL declare name `scrappa`, `request.baseUrl`
+`https://scrappa.co/api`, a static `Accept: application/json` header, auth
+`presets.auth.header("X-API-KEY")`, timeouts 120 s request / 125 s run, a
+credit pool `default` ("Scrappa credits"), a lifecycle `start` that makes
+the one call and relays `X-Credits-Charged` into state, a
+`usage.consolidate` that claims it, an `input.toRequest` that sends
+booleans as `1` / `0`, and an `output.fromError`.
+
+#### Scenario: The compiled catalog
+
+- **WHEN** the bundle compiles
+- **THEN** exactly 39 `scrappa#...` docs exist, each with a `request.url`
+  beginning `https://scrappa.co/api/`, the same `auth.inject` fn key,
+  `timeouts.requestMs` 120000 and `timeouts.runMs` 125000
+- **AND** every doc declares the lifecycle `start` of the provider and the
+  provider's `usage.consolidate`
+
+#### Scenario: The key travels in one header
+
+- **GIVEN** a resolved `apiKey` credential
+- **WHEN** any scrappa endpoint runs
+- **THEN** the wire request carries it as `X-API-KEY` and nowhere else
+
+### Requirement: Identities are the vendor's paths
+
+Every endpoint's identity SHALL derive from `request.path`, with no
+explicit `endpoint`.
+
+#### Scenario: The 39 ids
+
+- **WHEN** the bundle compiles
+- **THEN** the scrappa ids are exactly the 39 listed in the proposal, for
+  example `scrappa#search`, `scrappa#maps/reviews` and
+  `scrappa#amazon/product/{asin}`
+
+#### Scenario: The ids are locked
+
+- **WHEN** the compiled bundle is compared with
+  `connectors/ids.lock.json`
+- **THEN** each of the 39 ids is present in the lock and none is reported
+  new, removed, or renamed
+
+### Requirement: Usage follows the vendor's stated charge
+
+The provider SHALL declare the default card `PER_UNIT·RESULT`, one credit
+of `default`, with an estimate of one call and an evidence fn that counts
+the call 1, or 0 when the relayed `X-Credits-Charged` is exactly `0`. Its
+`usage.consolidate` SHALL claim `{default: <charge>}` when the header is a
+positive integer and claim nothing otherwise. Endpoints inherit the card,
+the estimate and the evidence unless they declare their own.
+
+#### Scenario: The stated charge settles
+
+- **WHEN** an endpoint answers 200 with `X-Credits-Charged: 1`
+- **THEN** usage is `{credits: {default: 1}, evidence: {RESULT: 1}}`
+- **AND** the output is the vendor body unchanged
+
+#### Scenario: A charge the card does not know settles as charged
+
+- **WHEN** an inheriting endpoint answers 200 with `X-Credits-Charged: 3`
+- **THEN** `usage.credits` is `{default: 3}` and `usage.mismatch.derived`
+  is `{default: 1}`
+
+#### Scenario: A free 2xx settles at zero
+
+- **WHEN** an endpoint answers 200 with `X-Credits-Charged: 0`
+- **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
+
+#### Scenario: A missing or malformed header leaves the card to settle
+
+- **WHEN** an endpoint answers 200 with no `X-Credits-Charged` header, or
+  with a value that is not a non-negative integer
+- **THEN** usage is `{credits: {default: 1}, evidence: {RESULT: 1}}` with
+  no `mismatch`
+
+#### Scenario: Vendor non-2xx is zero-billed data
+
+- **WHEN** any endpoint receives a 401, 403, 422 or 503
+- **THEN** `isProviderError` is true and usage is
+  `{credits: {}, evidence: {}}`
+
+### Requirement: Search and Maps reviews state their own card
+
+`scrappa#search` SHALL be a `COMPOSITE` of `call` (`PER_CALL`, one credit)
+and `proxy_country` (`PER_UNIT·RESULT`, one credit). Its estimate SHALL
+count `proxy_country` 1 when the input names a `proxy_country` and 0
+otherwise; its evidence SHALL count the stated charge minus one, at most
+one, and only for an input that names a `proxy_country`.
+`scrappa#maps/reviews` SHALL be `PER_UNIT·PAGE`, one credit per page, with
+an estimate of `pages` (default 1) and an evidence of the stated charge
+(`pages` without the header).
+
+#### Scenario: A proxy search charged twice
+
+- **GIVEN** a `search` input with `proxy_country`
+- **WHEN** the vendor answers 200 with `X-Credits-Charged: 2`
+- **THEN** usage is `{credits: {default: 2}, evidence: {call: 1,
+  proxy_country: 1}}`
+
+#### Scenario: Pages fetched
+
+- **GIVEN** a `maps/reviews` input with `pages: 3`
+- **WHEN** the vendor answers 200 with `X-Credits-Charged: 2`
+- **THEN** usage is `{credits: {default: 2}, evidence: {PAGE: 2}}`
+
+### Requirement: Booleans reach the wire as 1 and 0
+
+The provider's `input.toRequest` SHALL send a boolean query value as `"1"`
+for true and `"0"` for false and SHALL leave every other value unchanged.
+
+#### Scenario: A boolean query parameter
+
+- **GIVEN** `only_active: true` on `scrappa#google-trends/trending-now`
+- **WHEN** the endpoint runs
+- **THEN** the wire request carries `only_active=1`
+
+### Requirement: Inputs are strict mirrors of the vendor OpenAPI
+
+Every input object SHALL be `.strict()` and SHALL mirror the vendor's
+published parameters as read on 2026-12-08, with optionality only: no
+`.default()` and no transform. The vendor's alias parameters are not
+mirrored.
+
+#### Scenario: A misspelled or unknown field
+
+- **WHEN** an input carries a key the mirror does not declare, omits a
+  required key, or sends a value outside an `enum`
+- **THEN** the run fails with INVALID_INPUT before any request leaves
+
+### Requirement: Errors are digested
+
+`output.fromError` SHALL answer `{message, code?, raw}` where `message` is
+the body's `error` string, else `error.message`, else `message`, else
+"Scrappa API error"; `code` is the body's `code`, else `error_code`, else
+`error.code`; and `raw` is the vendor body.
+
+#### Scenario: The three body shapes
+
+- **WHEN** the vendor answers `{error, code, status}`,
+  `{error: {code, message}, ...}`, or `{message, errors}`
+- **THEN** the digest carries the matching `message` (and `code` where the
+  body has one) with the body under `raw`
+
+### Requirement: Every endpoint is tested against a recorded fixture
+
+Every endpoint SHALL carry an `endpoint.test.ts` that replays a recorded
+`happy` fixture and asserts the usage, the untouched body and a non-empty
+main result group, plus a live test gated on
+`SCRAPPA_CREDENTIALS_API_KEY`.
+
+#### Scenario: Replay
+
+- **WHEN** `deno task test` runs with no network
+- **THEN** all 39 endpoint replay tests and the provider suite pass
+
+#### Scenario: Live
+
+- **GIVEN** `SCRAPPA_CREDENTIALS_API_KEY` is set
+- **WHEN** `deno task test:live connectors/scrappa/` runs
+- **THEN** every endpoint answers a non-error result of the expected shape
+  and settles its card
