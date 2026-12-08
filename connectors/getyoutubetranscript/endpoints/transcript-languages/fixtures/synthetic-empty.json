@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-empty",
+    "description": "Synthetic, shaped after the vendor OpenAPI TranscriptLanguages schema (read 2026-12-08): a video with captions turned off returns an empty list. The vendor draws its credit on any 2xx, so the doc bills one credit too.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://getyoutubetranscript.com/api/v1/transcript/languages?v=AAAAAAAAAAA"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "video_id": "AAAAAAAAAAA",
+                        "languages": []
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,55 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08: GET /video/comments, first page. Trimmed by the recorder. The first comment is from a public organisation channel; every identifier of the second (comment id, link, reply token, commenter channel, text, counts) is replaced by placeholders. A page with comments: one credit.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://getyoutubetranscript.com/api/v1/video/comments?v=jNQXAC9IVRw"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "video_id": "jNQXAC9IVRw",
+                        "comments": [
+                            {
+                                "comment_id": "UgzuC3zzpRZkjc5Qzsd4AaABAg",
+                                "link": "https://www.youtube.com/watch?v=jNQXAC9IVRw&lc=UgzuC3zzpRZkjc5Qzsd4AaABAg",
+                                "channel": {
+                                    "id": "UCC5NfQ6Mf0dq_eEwv4P_hWA",
+                                    "handle": "@SanDiegoZoo",
+                                    "link": "https://www.youtube.com/channel/UCC5NfQ6Mf0dq_eEwv4P_hWA",
+                                    "thumbnail": "https://yt3.ggpht.com/i8RqA9tYqbbnOi4mlnYEY7IR3kXAoDqQbM_5Sfzw7OjTubiGsOaTdlrIZmj-I0q0Vup68eqs=s88-c-k-c0x00ffffff-no-rj"
+                                },
+                                "published_date": "6 years ago",
+                                "text": "We're so honored that the first ever YouTube video was filmed here!",
+                                "likes": "4.8M",
+                                "replies": 985,
+                                "replies_next_page_token": "Eg0SC2pOUVhBQzlJVlJ3GAYygwEaUBIaVWd6dUMzenpwUlpramM1UXpzZDRBYUFCQWciAggAKhhVQzRRb2JVNlNURkIwUDcxUE12T0dONUEyC2pOUVhBQzlJVlJ3QABICoIBAggBQi9jb21tZW50LXJlcGxpZXMtaXRlbS1VZ3p1QzN6enBSWmtqYzVRenNkNEFhQUJBZw%3D%3D"
+                            },
+                            {
+                                "comment_id": "UgxREDACTEDcomment00002AaABAg",
+                                "link": "https://www.youtube.com/watch?v=jNQXAC9IVRw&lc=UgxREDACTEDcomment00002AaABAg",
+                                "channel": {
+                                    "id": "UCxxxxxxxxxxxxxxxxxxxxxx",
+                                    "handle": "@commenter-redacted",
+                                    "link": "https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxxx",
+                                    "thumbnail": "https://yt3.ggpht.com/redacted"
+                                },
+                                "published_date": "6 years ago",
+                                "text": "Redacted comment text.",
+                                "likes": "1K",
+                                "replies": 3,
+                                "replies_next_page_token": "redacted-replies-token-UgxREDACTEDcomment00002AaABAg"
+                            }
+                        ],
+                        "has_more": true,
+                        "continuation_token": "c_rWXUaZDmYCQkXqcBMNRrNw"
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,20 @@
+{
+    "name": "not-found",
+    "description": "Recorded live 2026-12-08: GET /transcript for a video id that does not exist answers 404 VIDEO_UNAVAILABLE. The vendor does not charge it; the doc settles zero.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://getyoutubetranscript.com/api/v1/transcript?v=aaaaaaaaaaa"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "success": false,
+                    "code": "VIDEO_UNAVAILABLE",
+                    "message": "This video is unavailable or has been removed."
+                }
+            }
+        }
+    ]
+}

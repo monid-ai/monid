@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-empty",
+    "description": "Synthetic, shaped after the vendor OpenAPI SearchResults schema (read 2026-12-08): a 2xx search page with no results. The vendor draws its credit on any 2xx, so the doc bills one credit too.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://getyoutubetranscript.com/api/v1/search?q=zzqxv+no+such+video+zzqxv"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "query": "zzqxv no such video zzqxv",
+                        "video_results": [],
+                        "continuation_token": null
+                    }
+                }
+            }
+        }
+    ]
+}
