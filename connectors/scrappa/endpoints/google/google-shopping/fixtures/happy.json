@@ -1,0 +1,67 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /google/shopping?q=espresso machine&gl=de&hl=de (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/google/shopping?q=espresso+machine&gl=de&hl=de"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "search_parameters": {
+                        "q": "espresso machine",
+                        "gl": "de",
+                        "hl": "de",
+                        "start": 0,
+                        "device": "desktop"
+                    },
+                    "shopping_results": [
+                        {
+                            "position": 1,
+                            "category": "Popular products",
+                            "title": "Silvercrest Espressomaschine Sems 1350 A2",
+                            "source": "Lidl.de",
+                            "rating": 3,
+                            "reviews": 10,
+                            "price": "79,99 €",
+                            "extracted_price": 79.99,
+                            "product_token": "eyJlaSI6IkhZQVlhN3U1SnF6SWktZ1B4OFdTa0FZIiwicHJvZHVjdGlkIjoiMTEzMjExMjI5NDk2Nzc2MzY0NyIsImNhdGFsb2dpZCI6IjE0NjEzMjY2MTgxMDg5NjQ2MjYiLCJoZWFkbGluZU9mZmVyRG9jaWQiOiI1NjA1MzI5NjY4OTczMDI2NDkzIiwiaW1hZ2VEb2NpZCI6IjcxNjMyMTU3ODY1ODc1NTMyMjEiLCJyZHMiOiIiLCJncGNpZCI6IjQ5OTMxMTUwMDE3NDg3MDIzNiIsIm1pZCI6IiIsInB2dCI6IiIsInF1ZXJ5IjpudWxsLCJ1dWxlIjpudWxsLCJnbCI6bnVsbCwiaGwiOm51bGx9",
+                            "rank_absolute": 1,
+                            "product_id": "1132112294967763647",
+                            "link": "https://www.google.com/shopping/product/1132112294967763647",
+                            "thumbnail": "data:image/webp;base64,UklGRpAaAABXRUJQVlA4IIQaAACQaACdASrMAB0BPkEejESioaESOQWoKAQEtLd+Pky48MYNjx+uPoOe39Ge8RfrdwTmQky+OTv4f8pvOnx4etf3f9qP7t7n+Vvsb1F/l/4B/Wf3z91vY//meKvxG/wvUa/KP6L/hfzN/vPFAWX/ZD2C/aH6H/nP8H+6/+I9Qb/e9GPsZ/t/cA/Wz/ZewfhAek/sB8An84/vH++9R7/f/z/5Re7/6Z/6v+Y/J37D/5x/ZP+D/hPyj8Ff7neyr+0pbUdl/pG2yW10Ylwkv9I2syMBzn0RLz5XhTy6ja48EZDY7xkGWZl+/DWAHOH2i2s9hg3Sx4668LZZc7vqDIzDQlidgfMjptXgDa59HspzpYCgLqY0l3V7FHyGc3n+BEmBqp26LcvlFeBxXT0x8VF1eN8ocofwE4dsINc3FDiWszCSF+Ts+LbK0FB+a9R2xR9dqmP+T",
+                            "sponsored": false
+                        },
+                        {
+                            "position": 2,
+                            "category": "Popular products",
+                            "title": "Sage The Barista Express",
+                            "source": "Mediamarkt Marketplace DE",
+                            "rating": 4,
+                            "reviews": 2185,
+                            "price": "467,49 €",
+                            "extracted_price": 467.49,
+                            "product_token": "eyJlaSI6IkhZQVlhN3U1SnF6SWktZ1B4OFdTa0FZIiwicHJvZHVjdGlkIjoiMzI5OTYwMzc5NTM4MTQ3OTA2NSIsImNhdGFsb2dpZCI6IjEyMjAwNzgxOTIzNjEzNzU1OTE2IiwiaGVhZGxpbmVPZmZlckRvY2lkIjoiODA2NzI5MTE1MzUwNjYzMzU2NyIsImltYWdlRG9jaWQiOiIxNTQ0Mjk2NzUzMjIzNjAxMTg2MSIsInJkcyI6IiIsImdwY2lkIjoiNzI0MzExOTY5MjAwNTU1MzU0NCIsIm1pZCI6IiIsInB2dCI6IiIsInF1ZXJ5IjpudWxsLCJ1dWxlIjpudWxsLCJnbCI6bnVsbCwiaGwiOm51bGx9",
+                            "rank_absolute": 1,
+                            "product_id": "3299603795381479065",
+                            "link": "https://www.google.com/shopping/product/3299603795381479065",
+                            "thumbnail": "data:image/webp;base64,UklGRjIjAABXRUJQVlA4ICYjAADQfACdASrMAPMAPlEijkUjoiEjpvW9oHAKCWkA1fu6XyC/T+FPk990e4XsSZI+yT/g9Cf55+Pf2f+J9qn9N/yPD/45/7XqI/mX86/zn5l8RhtX+x9BT2D+p/7L+8fk58R31vmt9lf+H7gP6s/8PyrfEe+8/8H2BP5H/af+H/j/yq+n/+z/7/+m/L/3W/TH/b/zHwH/zb+zf8v/Dfvl8aXsO/cT/2e5d+xf/fR0wdM3sUZ4C37Iidyj4hJWyfN1Zgw108h+axUGPXvnGRTebWT3N52Al2uwd7wTrHo8ZbWaezCD8Sa4AHgtTJ9D8+0G4hTto9v38OhqBIjlw1wsLSZyLaBrTXa+1j5FiQ4+bEyBOAt1hqfaVqGIKJq8TXNyj/dKZV3fCvuyLaMzc4efLkbqWjceWj7ecrLl0mcl0/PmOVFeNGlY+SFScyXVkAuPlp9RO",
+                            "sponsored": false
+                        }
+                    ],
+                    "shopping_ads": [],
+                    "pagination": {
+                        "current_page": 1,
+                        "start": 0,
+                        "next_start": 10
+                    }
+                }
+            }
+        }
+    ]
+}

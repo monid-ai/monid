@@ -1,0 +1,82 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /linkedin/profile?url=https://www.linkedin.com/in/williamhgates (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data. Then hand-minimized: a public figure's public profile; only what the page shows without login; similar profiles replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/linkedin/profile?url=https%3A%2F%2Fwww.linkedin.com%2Fin%2Fwilliamhgates"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "profile_id": "251749025",
+                    "name": "Bill Gates",
+                    "image": "https://media.licdn.com/dms/image/v2/D5603AQF-RYZP55jmXA/profile-displayphoto-shrink_200_200/B56ZRi8g.aGsAY-/0/1736826818802?e=2147483647&v=beta&t=bKWfN6UwwtiCqFWsG7rBELbd48qJOAMLdxhBzzkJV0k",
+                    "location": "Seattle, Washington, United States",
+                    "followers": 40909158,
+                    "about": "Chair of the Gates Foundation. Founder of Breakthrough Energy. Co-founder of Microsoft…",
+                    "connections": "8",
+                    "job_titles": [],
+                    "experience": [
+                        {
+                            "company": "Gates Foundation",
+                            "title": null,
+                            "url": "https://www.linkedin.com/company/gates-foundation",
+                            "start_date": null,
+                            "end_date": null
+                        }
+                    ],
+                    "education": [
+                        {
+                            "school": "Harvard University",
+                            "url": "https://www.linkedin.com/school/harvard-university/",
+                            "start_date": 1973,
+                            "end_date": 1975
+                        }
+                    ],
+                    "articles": [
+                        {
+                            "title": "An open letter to Congress",
+                            "url": "https://www.linkedin.com/pulse/open-letter-congress-bill-gates-zyote",
+                            "date_published": "2026-12-04T08:48:07.000+00:00",
+                            "likes": 5150,
+                            "image": null
+                        },
+                        {
+                            "title": "Meet four amazing people leading the fight against AIDS",
+                            "url": "https://www.linkedin.com/pulse/meet-four-amazing-people-leading-fight-against-aids-bill-gates-ko63e",
+                            "date_published": "2026-11-29T17:15:48.000+00:00",
+                            "likes": 2193,
+                            "image": "https://media.licdn.com/dms/image/v2/D4E12AQGoyZRIbbH5bA/article-cover_image-shrink_720_1280/B4EaIuPR4bGoAQ-/0/1796072087427?e=2147483647&v=beta&t=GAy3oMBsA7xIX6m71XUhghCCiMi7OW35z9Cxjb5uRW0"
+                        }
+                    ],
+                    "activity": [],
+                    "similar_profiles": [
+                        {
+                            "name": "Member 1",
+                            "url": "https://www.linkedin.com/in/example-1",
+                            "location": "Somewhere"
+                        },
+                        {
+                            "name": "Member 2",
+                            "url": "https://www.linkedin.com/in/example-2",
+                            "location": "Somewhere"
+                        }
+                    ],
+                    "recommendations": [],
+                    "skills": [],
+                    "publications": [],
+                    "projects": [],
+                    "url": "https://www.linkedin.com/in/williamhgates",
+                    "cached": false,
+                    "cached_at": null
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,25 @@
+import { defineEndpoint } from "@shared/core";
+import { zLinkedinCompanyQueryParams } from "./schema/inputs.ts";
+
+/** GET /linkedin/company — LinkedIn Company Profile. */
+export default defineEndpoint({
+    meta: {
+        displayName: "LinkedIn Company Profile",
+        summary:
+            "Get a public LinkedIn company page: description, industry, size, headquarters, followers and employees on LinkedIn.",
+        description:
+            "Get the public data of a LinkedIn company or showcase page from its URL: name, tagline, about text, logo, website, industry, company size, type, follower count, employees on LinkedIn, specialties, locations, funding when shown, similar pages and a sample of employees. Suited to company enrichment and lead research. Only public page data is returned; nothing behind a login. For people use scrappa#linkedin/profile.",
+        docsUrl: "https://scrappa.co/docs/linkedin-api/linkedin_company",
+        categories: ["linkedin", "company-enrichment"],
+        notes: [
+            "`url` must be a `https://www.linkedin.com/company/<slug>` or `/showcase/<slug>` URL. The vendor alias `company_id` is not mirrored here.",
+            "`use_cache` and `maximum_cache_age` (seconds) allow a cached copy; the default is a fresh fetch.",
+        ],
+    },
+    request: { method: "GET", path: "/linkedin/company" },
+    input: {
+        schema: {
+            queryParams: zLinkedinCompanyQueryParams,
+        },
+    },
+});

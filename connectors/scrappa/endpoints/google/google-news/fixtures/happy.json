@@ -1,0 +1,97 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /google/news?q=openai (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/google/news?q=openai"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "news_results": [
+                        {
+                            "position": 1,
+                            "title": "Inside OpenAI’s Scramble to Stop A.I. Agents From Going Rogue",
+                            "link": "https://www.nytimes.com/2026/12/08/science/openai-artificial-intelligence-rogue-misalignment.html",
+                            "type": "storyline",
+                            "snippet": "As OpenAI was training a new artificial intelligence system to write documents about health and fitness this fall, one of the system's...",
+                            "iso_date": "2026-12-08T17:08:22+00:00",
+                            "published_at": "2026-12-08 17:08:22 UTC",
+                            "date": "4 hours ago",
+                            "thumbnail": "https://static01.nyt.com/images/2026/12/08/multimedia/08SCI-AI-MONITORING-pzhl/08SCI-AI-MONITORING-pzhl-articleLarge.jpg?quality=75&auto=avif&disable=upscale",
+                            "thumbnail_small": "https://static01.nyt.com/images/2026/12/08/multimedia/08SCI-AI-MONITORING-pzhl/08SCI-AI-MONITORING-pzhl-articleLarge.jpg?quality=75&auto=avif&disable=upscale",
+                            "source": {
+                                "name": "The New York Times",
+                                "icon": "https://encrypted-tbn2.gstatic.com/faviconV2?url=https://www.nytimes.com&client=NEWS_360&size=96&type=FAVICON&fallback_opts=TYPE,SIZE,URL",
+                                "title": "The New York Times"
+                            },
+                            "story_token": "CBMingFBVV95cUxPM2pld1N6SVZ0R1d0MGVZMmFHZE5ta2dydmJpcHc4bXBLYWtnWThJNFNLTFRzUUtQTDE0TTd2NHVTbG5JclVxYXI0cUc3S1hyZllFSGdld0JqOGRoQ1hHemFhZGhUWTlVekFScTNncDJwcUlLa290LWNUMkZWY29HMXQ1U2hKbHNRbE1zdUdEQlh3VFZjendCRk40SDlIdw",
+                            "authors": [
+                                "Cade Metz"
+                            ],
+                            "related_publications": [
+                                {
+                                    "title": "The New York Times",
+                                    "link": "https://news.google.com/publications/CAAqJQgKIh9DQklTRVFnTWFnMEtDMjU1ZEdsdFpYTXVZMjl0S0FBUAE",
+                                    "publication_token": "CAAqJQgKIh9DQklTRVFnTWFnMEtDMjU1ZEdsdFpYTXVZMjl0S0FBUAE"
+                                }
+                            ],
+                            "sub_menu_links": [
+                                {
+                                    "title": "Cade Metz",
+                                    "link": "https://news.google.com/topics/CAAqKAgKIiJDQkFTRXdvTkwyY3ZNVEZrZVhGM1ltSXdZeElDWlc0b0FBUAE",
+                                    "topic_token": "CAAqKAgKIiJDQkFTRXdvTkwyY3ZNVEZrZVhGM1ltSXdZeElDWlc0b0FBUAE"
+                                }
+                            ]
+                        },
+                        {
+                            "position": 2,
+                            "title": "Nvidia, OpenAI, Microsoft to form consortium to make AI agents interoperable",
+                            "link": "https://www.reuters.com/business/nvidia-openai-microsoft-form-consortium-make-ai-agents-interoperable-bloomberg-2026-12-07/",
+                            "type": "storyline",
+                            "snippet": "Nvidia , Microsoft and OpenAI are forming ​a consortium to help users exchange ‌data between different artificial intelligence agents,...",
+                            "iso_date": "2026-12-07T18:39:32+00:00",
+                            "published_at": "2026-12-07 18:39:32 UTC",
+                            "date": "yesterday",
+                            "thumbnail": "https://www.reuters.com/resizer/v2/4ZIZGOYSX5OR5ABDBMXFQRQD5I.jpg?auth=ff816dc48af07c710b2fb68392e23cf08ffd944003b8bf3a2848d023f0174aba&width=1920&quality=80",
+                            "thumbnail_small": "https://www.reuters.com/resizer/v2/4ZIZGOYSX5OR5ABDBMXFQRQD5I.jpg?auth=ff816dc48af07c710b2fb68392e23cf08ffd944003b8bf3a2848d023f0174aba&width=1920&quality=80",
+                            "source": {
+                                "name": "Reuters",
+                                "icon": "https://encrypted-tbn2.gstatic.com/faviconV2?url=https://www.reuters.com&client=NEWS_360&size=96&type=FAVICON&fallback_opts=TYPE,SIZE,URL",
+                                "title": "Reuters"
+                            },
+                            "story_token": "CBMiwAFBVV95cUxOc3RJUlU5eUV5YkNyVmMxTUVyd2FYOUh4SE1IVXp1bm9RMlB0OHQxRFJjVG1tbU9hbXBLb1JQc3ZseVBzU2p2WThsR2s5bHlIM2xNSEZMeDBYaGhvT0RUV2Q2MTU1elByb1FaWVA2QlExN2hxWU1Fc2pwS0FYLUNCWG5uTHdlUk1nQ1FOT211UTFxYU5YOURMNE94aGp6NjAyZE1xeFM3NFFQck1Fb3d4T1lGUHRKTVVsMENLNktfckM",
+                            "related_publications": [
+                                {
+                                    "title": "Reuters",
+                                    "link": "https://news.google.com/publications/CAAqJQgKIh9DQklTRVFnTWFnMEtDM0psZFhSbGNuTXVZMjl0S0FBUAE",
+                                    "publication_token": "CAAqJQgKIh9DQklTRVFnTWFnMEtDM0psZFhSbGNuTXVZMjl0S0FBUAE"
+                                }
+                            ]
+                        }
+                    ],
+                    "menu_links": [
+                        {
+                            "title": "U.S.",
+                            "link": "https://news.google.com/topics/CAAqIggKIhxDQkFTRHdvSkwyMHZNRGxqTjNjd0VnSmxiaWdBUAE?hl=en-US&gl=US&ceid=US%3Aen",
+                            "topic_token": "CAAqIggKIhxDQkFTRHdvSkwyMHZNRGxqTjNjd0VnSmxiaWdBUAE"
+                        },
+                        {
+                            "title": "World",
+                            "link": "https://news.google.com/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRGx1YlY4U0FtVnVHZ0pWVXlnQVAB?hl=en-US&gl=US&ceid=US%3Aen",
+                            "topic_token": "CAAqJggKIiBDQkFTRWdvSUwyMHZNRGx1YlY4U0FtVnVHZ0pWVXlnQVAB"
+                        }
+                    ],
+                    "related_publications": [],
+                    "sub_menu_links": [],
+                    "highlight": null
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,93 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /youtube/search?query=espresso tutorial&limit=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/youtube/search?query=espresso+tutorial&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "results": [
+                        {
+                            "type": "Video",
+                            "id": "2eudmJpupyw",
+                            "title": "How To Make Espresso",
+                            "description": "This is a really good shot of espresso and to make one requires just a bit of attention to detail using high quality coffee is the most ...",
+                            "thumbnail": "https://i.ytimg.com/vi/2eudmJpupyw/hq720_2.jpg?sqp=-oaymwE2CNAFEJQDSFXyq4qpAygIARUAAIhCGABwAcABBvABAfgBtgiAAoAPigIMCAAQARhyIFUoPTAP&rs=AOn4CLDqZSb8L5muT5J3fszhqinmZD72JA",
+                            "duration": "2:08",
+                            "viewCount": "1,918,847 views",
+                            "publishedTime": "1 year ago",
+                            "channel": {
+                                "id": "UCwK9pBa_8dRMhPVyveEzyug",
+                                "name": "Tanner Colson",
+                                "thumbnail": "https://yt3.ggpht.com/OFKEcXyoF9RBYdUidyNQku__qejJDITXGQ6IbW9deGnG4T2hIPl1z8PBSMFTunOAZZGrawNlPg=s68-c-k-c0x00ffffff-no-rj",
+                                "verified": false,
+                                "isVerifiedArtist": false,
+                                "url": "https://www.youtube.com/@tannercolsoncoffee"
+                            },
+                            "badges": [
+                                "2 products",
+                                "Earns commission"
+                            ],
+                            "isLive": false,
+                            "isShort": false,
+                            "isPremium": false,
+                            "expandableMetadata": null
+                        },
+                        {
+                            "type": "Video",
+                            "id": "nEt8q9QWdsE",
+                            "title": "Espresso in Under 30 Min: Everything You Need to Know",
+                            "description": "Head to https://squarespace.com/lancehedrick to save 10% off your first purchase of a website or domain using code ...",
+                            "thumbnail": "https://i.ytimg.com/vi/nEt8q9QWdsE/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDICMLwPUKD27Z9wnfl016R4-fPWQ",
+                            "duration": "27:12",
+                            "viewCount": "135,176 views",
+                            "publishedTime": "3 months ago",
+                            "channel": {
+                                "id": "UCR2_8uHyWcTSV6iIw6BN4rg",
+                                "name": "Lance Hedrick",
+                                "thumbnail": "https://yt3.ggpht.com/ghSxDlOSNeDQF4rm455puEu9nYE66EUau3exDlZnVvzKG6MIYHgtf9wIKCzBFKbbtRSn7zWy=s68-c-k-c0x00ffffff-no-rj",
+                                "verified": true,
+                                "isVerifiedArtist": false,
+                                "url": "https://www.youtube.com/@LanceHedrick"
+                            },
+                            "badges": [
+                                "4K"
+                            ],
+                            "isLive": false,
+                            "isShort": false,
+                            "isPremium": false,
+                            "expandableMetadata": null
+                        }
+                    ],
+                    "pagination": {
+                        "continuationToken": "eyJxdWVyeSI6ImVzcHJlc3NvIHR1dG9yaWFsIiwib3B0aW9ucyI6eyJ0eXBlIjoiYWxsIiwic29ydCI6InJlbGV2YW5jZSIsImR1cmF0aW9uIjpudWxsLCJ1cGxvYWREYXRlIjpudWxsLCJmZWF0dXJlcyI6W10sImNvbnRpbnVhdGlvblRva2VuIjpudWxsLCJsaW1pdCI6NSwicGFnZSI6MSwiaGwiOm51bGwsImdsIjpudWxsLCJzYWZlU2VhcmNoIjpudWxsfSwicGFnZSI6MX0.74ce185e",
+                        "hasMore": true,
+                        "page": 1,
+                        "pageSize": 5
+                    },
+                    "query": "espresso tutorial",
+                    "filters": {
+                        "type": "all",
+                        "sort": "relevance",
+                        "duration": null,
+                        "uploadDate": null,
+                        "features": [],
+                        "continuationToken": null,
+                        "limit": 5,
+                        "page": 1,
+                        "hl": null,
+                        "gl": null,
+                        "safeSearch": null
+                    }
+                }
+            }
+        }
+    ]
+}

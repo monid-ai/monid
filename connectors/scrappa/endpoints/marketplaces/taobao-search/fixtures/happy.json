@@ -1,0 +1,102 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /taobao/search?query=keyboard (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/taobao/search?query=keyboard"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "query": "keyboard",
+                        "site": "world",
+                        "page": 1,
+                        "sort": "default",
+                        "results": [
+                            {
+                                "item_id": "1011502396578",
+                                "item_id_str": "endZZ0xiTk9GWFFKdE5YQlpaaHpqZz09",
+                                "title": "幾享iPadAir8妙控鍵盤2026新款適用蘋果7平板mini6保護套5Pro11寸13一體keyboard10代4藍牙外接智能滑鼠專用9",
+                                "url": "https://world.taobao.com/item/endZZ0xiTk9GWFFKdE5YQlpaaHpqZz09.htm",
+                                "price": {
+                                    "amount": 653,
+                                    "currency": "CNY",
+                                    "original": 653,
+                                    "discount_label": "優惠價"
+                                },
+                                "shop": {
+                                    "id": "175683199",
+                                    "name": "幾享旗艦店"
+                                },
+                                "seller": null,
+                                "location": null,
+                                "category_id": "50024117",
+                                "images": [
+                                    "https://img.alicdn.com/imgextra/i3/2220044276649/O1CN01AyrYhZ1yzIa8IqU9Y_!!4611686018427384745-0-item_pic.jpg"
+                                ],
+                                "free_shipping": false,
+                                "area_limit": null,
+                                "tags": [],
+                                "is_tmall": false
+                            },
+                            {
+                                "item_id": "787722419612",
+                                "item_id_str": "NnZzSElhYlpuVGNUeWtOMDh2WVYzUT09",
+                                "title": "微軟SurfacePro4567鍵盤1796/1807/1866/1960磁吸原裝keyboard 7+",
+                                "url": "https://world.taobao.com/item/NnZzSElhYlpuVGNUeWtOMDh2WVYzUT09.htm",
+                                "price": {
+                                    "amount": 350,
+                                    "currency": "CNY",
+                                    "original": 350,
+                                    "discount_label": "新品促銷"
+                                },
+                                "shop": {
+                                    "id": "243836152",
+                                    "name": "Surface中國"
+                                },
+                                "seller": null,
+                                "location": null,
+                                "category_id": "50024117",
+                                "images": [
+                                    "https://img.alicdn.com/imgextra/i3/2210604164264/O1CN01wWxE0F1hMxviHe7T7_!!2210604164264.jpg"
+                                ],
+                                "free_shipping": false,
+                                "area_limit": null,
+                                "tags": [],
+                                "is_tmall": false
+                            }
+                        ],
+                        "count": 20,
+                        "total_results": 9809,
+                        "breadcrumb": [
+                            {
+                                "name": "首頁",
+                                "url": "https://world.taobao.com/"
+                            },
+                            {
+                                "name": "電腦硬件/顯示器/電腦周邊",
+                                "url": "https://world.taobao.com/category/11.htm"
+                            }
+                        ],
+                        "has_more": false,
+                        "limitations": [
+                            "The logged-out catalogue exposes one page only. Page depth and server-side sorting are unavailable.",
+                            "Suggestions are autocomplete keywords, not product ids."
+                        ]
+                    },
+                    "meta": {
+                        "endpoint_family": "search",
+                        "billable": true
+                    }
+                }
+            }
+        }
+    ]
+}
