@@ -1,0 +1,64 @@
+{
+    "name": "one-record",
+    "description": "RECORDED 2026-12-08 (youtube/videos/get, `fields` title+views) through the lobstr.io MCP. An operation that answers one record: `count` 1, 1 credit claimed, no `next`. The `balance` value is a PLACEHOLDER. Shared chain: {{request.url}} binds per endpoint.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "source": "youtube",
+                    "operation": "videos/get",
+                    "options": {
+                        "video": "dQw4w9WgXcQ"
+                    },
+                    "fields": [
+                        "title",
+                        "views"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "run",
+                    "id": "run_vfaonu4kvjhjhk6z2h66yb3jfy",
+                    "created_at": "2026-12-08T10:17:30.754Z",
+                    "livemode": true,
+                    "source": "youtube",
+                    "operation": "videos/get",
+                    "version": "1.0.1",
+                    "schema_url": "https://api.lobstr.io/v2/catalog/youtube/videos/get",
+                    "options": {
+                        "video": "dQw4w9WgXcQ"
+                    },
+                    "fields": [
+                        "title",
+                        "views"
+                    ],
+                    "limit": null,
+                    "status": "succeeded",
+                    "count": 1,
+                    "has_more": false,
+                    "next": null,
+                    "cost": {
+                        "credits": 1
+                    },
+                    "balance": {
+                        "credits": 9999
+                    },
+                    "duration_ms": 2557,
+                    "request_id": "req_xhgjxewqt5eivdqeacp35d3rga",
+                    "results": [
+                        {
+                            "object": "video",
+                            "id": "dQw4w9WgXcQ",
+                            "title": "Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)",
+                            "views": 1844852574
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

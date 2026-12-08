@@ -1,0 +1,33 @@
+{
+    "name": "provider-error",
+    "description": "RECORDED 2026-12-08 (youtube/videos/get on a video that does not exist) through the lobstr.io MCP; the status is the contract's for this code (404, GET /v2/catalog/youtube/videos/get errors). A failed call: free, relayed as data.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "source": "youtube",
+                    "operation": "videos/get",
+                    "options": {
+                        "video": "zzzzzzzzzz0"
+                    }
+                }
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "video_unavailable",
+                        "message": "YouTube has no such video (removed, private, or never one). Not charged. YouTube: This video is unavailable",
+                        "param": null,
+                        "doc_url": "https://docs.lobstr.io/errors#video_unavailable",
+                        "request_id": "req_4mf56ka45ngtrag77z3de2cb5q",
+                        "retryable": false
+                    }
+                }
+            }
+        }
+    ]
+}
