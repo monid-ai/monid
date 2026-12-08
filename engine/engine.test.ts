@@ -2613,3 +2613,59 @@ Deno.test("MISSING_CREDENTIAL names the variables THIS doc's shape asks for, not
         `no bare alias for a named field, got: ${error.message}`,
     );
 });
+
+Deno.test("settle: consolidate.output null is preserved instead of falling back to raw", async () => {
+    const connectors = demoConnector();
+    connectors[0].endpoints[0].def.output = { schema: z.null() };
+    connectors[0].provider.usage = {
+        credits: { default: { label: "Demo credits" } },
+        model: { kind: "PER_CALL", consumes: { credit: "default", amount: 1 } },
+        consolidate: () => ({
+            credits: { default: 1 },
+            output: null,
+        }),
+    };
+    const bundle = await compileBundle(connectors, COMPILE_OPTS);
+    const engine = new Engine({
+        transport: scriptTransport([
+            { status: 200, body: { results: ["r1"], secret: "raw" } },
+        ]),
+    });
+    const loaded = await engine.load(sealUnit(bundle, "demo#search"));
+    const result = await loaded.run({ body: { q: "x" } });
+    assertEquals(result.output, null);
+});
+
+Deno.test("lifecycle: run() abort during sleep calls stop() before rejecting", async () => {
+    const seen: Array<{ method: string; url: string }> = [];
+    const controller = new AbortController();
+    const engine = new Engine({
+        transport: scriptTransport([
+            { status: 201, body: { jobId: "j1" } },
+            { status: 200, body: {} }, // the abort
+        ], seen),
+        sleep: (_ms, signal) =>
+            new Promise((_resolve, reject) => {
+                if (signal?.aborted) {
+                    reject(signal.reason);
+                    return;
+                }
+                queueMicrotask(() => controller.abort(new Error("cancelled")));
+                signal?.addEventListener(
+                    "abort",
+                    () => reject(signal.reason),
+                    { once: true },
+                );
+            }),
+    });
+    const loaded = await engine.load(await asyncUnit());
+    await assertRejects(
+        () => loaded.run({ body: { q: "x" } }, { signal: controller.signal }),
+        Error,
+        "cancelled",
+    );
+    assertEquals(seen[seen.length - 1], {
+        method: "POST",
+        url: "https://api.asyncdemo.test/jobs/j1/abort",
+    });
+});

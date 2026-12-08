@@ -1,4 +1,4 @@
-import { join } from "@std/path";
+import { fromFileUrl, join } from "@std/path";
 import { ensureDir, walk } from "@std/fs";
 import {
     type Bundle,
@@ -11,7 +11,7 @@ import {
 import type { Json } from "@shared/core";
 import { compileBundle } from "@shared/compiler";
 
-export const REPO_ROOT = new URL("../", import.meta.url).pathname;
+export const REPO_ROOT = fromFileUrl(new URL("../", import.meta.url));
 export const OUTPUT_DIR = join(REPO_ROOT, ".output");
 
 /** Versions read as DATA (scripts do not need the packages' code). */
@@ -35,14 +35,22 @@ export async function inputsKey(versions: string[]): Promise<string> {
             const entry of walk(join(REPO_ROOT, root), {
                 includeDirs: false,
                 exts: [".ts", ".json"],
+                skip: [/\.test\.ts$/, /[\\/]fixtures[\\/]/],
             })
         ) {
             files.push(entry.path);
         }
     }
     files.sort();
-    for (const file of files) {
-        parts.push(`${file}:${await sha256Hex(await Deno.readTextFile(file))}`);
+    const BATCH = 64;
+    for (let i = 0; i < files.length; i += BATCH) {
+        const batch = files.slice(i, i + BATCH);
+        const hashed = await Promise.all(
+            batch.map(async (file) =>
+                `${file}:${await sha256Hex(await Deno.readTextFile(file))}`
+            ),
+        );
+        parts.push(...hashed);
     }
     return await sha256Hex(parts.join("\n"));
 }

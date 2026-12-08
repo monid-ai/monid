@@ -28,23 +28,34 @@ const ajvDefaults: AjvInstance = new AjvCtor({
 // deno-lint-ignore no-explicit-any
 ((addFormats as any).default ?? addFormats)(ajvDefaults);
 
-const compiled = new Map<string, ValidateFn & { errors?: unknown[] | null }>();
-const compiledDefaults = new Map<
-    string,
-    ValidateFn & { errors?: unknown[] | null }
->();
+type CachedValidator = ValidateFn & { errors?: unknown[] | null };
+const MAX_STRING_CACHE_SIZE = 1024;
+
+const compiledByRef = new WeakMap<object, CachedValidator>();
+const compiledDefaultsByRef = new WeakMap<object, CachedValidator>();
+const compiled = new Map<string, CachedValidator>();
+const compiledDefaults = new Map<string, CachedValidator>();
 
 function run(
     instance: AjvInstance,
-    cache: Map<string, ValidateFn & { errors?: unknown[] | null }>,
+    refCache: WeakMap<object, CachedValidator>,
+    cache: Map<string, CachedValidator>,
     schema: Record<string, Json>,
     data: unknown,
 ): { ok: true } | { ok: false; message: string } {
-    const key = JSON.stringify(schema);
-    let validator = cache.get(key);
+    let validator = refCache.get(schema);
     if (!validator) {
-        validator = instance.compile(schema);
-        cache.set(key, validator);
+        const key = JSON.stringify(schema);
+        validator = cache.get(key);
+        if (!validator) {
+            validator = instance.compile(schema);
+            if (cache.size >= MAX_STRING_CACHE_SIZE) {
+                const oldest = cache.keys().next().value;
+                if (oldest !== undefined) cache.delete(oldest);
+            }
+            cache.set(key, validator);
+        }
+        refCache.set(schema, validator);
     }
     if (validator(data)) return { ok: true };
     const first = (validator.errors ?? [])[0] as
@@ -63,7 +74,7 @@ export function validateAgainst(
     schema: Record<string, Json>,
     data: unknown,
 ): { ok: true } | { ok: false; message: string } {
-    return run(ajv, compiled, schema, data);
+    return run(ajv, compiledByRef, compiled, schema, data);
 }
 
 /** Like validateAgainst, but MATERIALIZES schema defaults into `data`
@@ -72,5 +83,5 @@ export function validateInputAgainst(
     schema: Record<string, Json>,
     data: unknown,
 ): { ok: true } | { ok: false; message: string } {
-    return run(ajvDefaults, compiledDefaults, schema, data);
+    return run(ajvDefaults, compiledDefaultsByRef, compiledDefaults, schema, data);
 }
