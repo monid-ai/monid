@@ -1,0 +1,281 @@
+{
+    "name": "tiktok-videos",
+    "description": "Recorded from a live Social Fetch response for GET /v1/tiktok/profiles/nasa/videos?sortBy=latest&includePinned=false. Long lists were cut to a few items. Account ids, request ids, pagination cursors and signed URL tokens were replaced with fake values; the rest is as returned.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.socialfetch.dev/v1/tiktok/profiles/nasa/videos?sortBy=latest&includePinned=false"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "lookupStatus": "found",
+                        "videos": [
+                            {
+                                "id": "7716662698146073886",
+                                "caption": "A new era of space exploration begins. Meet the universe through the eyes of our Nancy Grace Roman Space Telescope.\n\nRoman’s FIRST images are officially here, revealing our universe in extraordinary detail and on an incredible scale… and this is only the beginning of what Roman will bring.✨\n\nSwipe through to witness history:\n\n1. Carina Nebula Complex: A billion-pixel image captured in just nine hours.\n2. Large Magellanic Cloud: Millions of stars in a neighboring galaxy.\n3. Coronagraph: Blocking ",
+                                "createdAt": "2026-12-07T20:32:34.000Z",
+                                "url": "https://www.tiktok.com/@nasa/photo/7716662698146073886",
+                                "thumbnailUrl": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-i-photomode-tx/98c35271e6c04083955f1643fb3a4a19~tplv-photomode-image.jpeg",
+                                "durationMs": 0,
+                                "pinned": false,
+                                "isAd": false,
+                                "stats": {
+                                    "views": 1100000,
+                                    "likes": 223800,
+                                    "comments": 2620,
+                                    "shares": 20200,
+                                    "saves": 21489
+                                },
+                                "media": {
+                                    "downloadUrl": null,
+                                    "downloadWithoutWatermarkUrl": null
+                                },
+                                "details": {
+                                    "desc_language": "en",
+                                    "author": {
+                                        "uid": "9999999999999999002",
+                                        "unique_id": "nasa",
+                                        "nickname": "NASA",
+                                        "signature": "Making the seemingly impossible, possible.✨",
+                                        "sec_uid": "MS4wLjABAAAA99999999999999999999999999999999999999999999999999999999999999999999",
+                                        "avatar_larger": {
+                                            "url_list": [
+                                                "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:1080:1080.jpeg"
+                                            ]
+                                        },
+                                        "avatar_medium": {
+                                            "url_list": [
+                                                "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:720:720.jpeg"
+                                            ]
+                                        },
+                                        "avatar_thumb": {
+                                            "url_list": [
+                                                "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:100:100.jpeg"
+                                            ]
+                                        },
+                                        "comment_setting": 0,
+                                        "stitch_setting": 0,
+                                        "download_setting": 0,
+                                        "secret": 0
+                                    },
+                                    "author_user_id": "9999999999999999002",
+                                    "music": {
+                                        "id": 7277602986661284000,
+                                        "id_str": "7277602986661283842",
+                                        "mid": "7277602986661283842",
+                                        "title": "Probe",
+                                        "author": "Oxy",
+                                        "play_url": {
+                                            "url_list": [
+                                                "https://sf19.tiktokcdn-us.com/obj/tos-alisg-ve-2774/oU1nadiMIAwyCzufIviozH1QkI5p6WB2BAdsO1"
+                                            ]
+                                        },
+                                        "cover_large": {
+                                            "url_list": [
+                                                "https://p16-common.tiktokcdn-us.com/tos-alisg-v-2774/o4IsIAMAM8qsVfG7eLDke3GsWSZrfIAAAnelKP~tplv-tiktokx-cropcenter:720:720.jpeg"
+                                            ]
+                                        },
+                                        "cover_medium": {
+                                            "url_list": [
+                                                "https://p16-common.tiktokcdn-us.com/tos-alisg-v-2774/o4IsIAMAM8qsVfG7eLDke3GsWSZrfIAAAnelKP~tplv-tiktokx-cropcenter:200:200.jpeg"
+                                            ]
+                                        },
+                                        "cover_thumb": {
+                                            "url_list": [
+                                                "https://p16-common.tiktokcdn-us.com/tos-alisg-v-2774/o4IsIAMAM8qsVfG7eLDke3GsWSZrfIAAAnelKP~tplv-tiktokx-cropcenter:100:100.jpeg"
+                                            ]
+                                        },
+                                        "duration": 60,
+                                        "shoot_duration": 60,
+                                        "is_original_sound": false
+                                    },
+                                    "video": {
+                                        "width": 0,
+                                        "height": 0,
+                                        "ratio": "",
+                                        "duration": 0,
+                                        "cover": {
+                                            "url_list": [
+                                                "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-i-photomode-tx/98c35271e6c04083955f1643fb3a4a19~tplv-photomode-image.jpeg"
+                                            ]
+                                        },
+                                        "origin_cover": {
+                                            "url_list": [
+                                                "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-i-photomode-tx/98c35271e6c04083955f1643fb3a4a19~tplv-photomode-image.jpeg"
+                                            ]
+                                        }
+                                    },
+                                    "statistics": {
+                                        "aweme_id": "7716662698146073886",
+                                        "play_count": 1100000,
+                                        "digg_count": 223800,
+                                        "comment_count": 2620,
+                                        "share_count": 20200,
+                                        "collect_count": 21489,
+                                        "repost_count": 0
+                                    },
+                                    "text_extra": [
+                                        {
+                                            "start": 980,
+                                            "end": 985,
+                                            "type": 1,
+                                            "hashtag_name": "nasa",
+                                            "is_commerce": false
+                                        },
+                                        {
+                                            "start": 986,
+                                            "end": 1006,
+                                            "type": 1,
+                                            "hashtag_name": "romanspacetelescope",
+                                            "is_commerce": false
+                                        }
+                                    ],
+                                    "is_ads": false,
+                                    "item_comment_settings": 0
+                                }
+                            },
+                            {
+                                "id": "7715524278552235278",
+                                "caption": "Spacecraft are on the move this week at NASA 🚀\n \n🛰️ Cygnus delivers nearly 11,000 pounds of supplies and science to the ISS\n🪐 Europa Clipper swings past Earth on its way to Jupiter\n🔭 Roman’s first images arrive Monday\n \nHere’s your NASA Minute!",
+                                "createdAt": "2026-12-04T18:54:59.000Z",
+                                "url": "https://www.tiktok.com/@nasa/video/7715524278552235278",
+                                "thumbnailUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-p-0068-tx/o8atBEHMEygU4xAErAvgTDQIYiMAKiABA1kII~tplv-tiktokx-origin.image",
+                                "durationMs": 91602,
+                                "pinned": false,
+                                "isAd": false,
+                                "stats": {
+                                    "views": 1100000,
+                                    "likes": 20500,
+                                    "comments": 1780,
+                                    "shares": 704,
+                                    "saves": 2131
+                                },
+                                "media": {
+                                    "downloadUrl": "https://www.tiktok.com/aweme/v1/play/",
+                                    "downloadWithoutWatermarkUrl": "https://www.tiktok.com/aweme/v1/play/"
+                                },
+                                "details": {
+                                    "desc_language": "en",
+                                    "author": {
+                                        "uid": "9999999999999999002",
+                                        "unique_id": "nasa",
+                                        "nickname": "NASA",
+                                        "signature": "Making the seemingly impossible, possible.✨",
+                                        "sec_uid": "MS4wLjABAAAA99999999999999999999999999999999999999999999999999999999999999999999",
+                                        "avatar_larger": {
+                                            "url_list": [
+                                                "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:1080:1080.jpeg"
+                                            ]
+                                        },
+                                        "avatar_medium": {
+                                            "url_list": [
+                                                "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:720:720.jpeg"
+                                            ]
+                                        },
+                                        "avatar_thumb": {
+                                            "url_list": [
+                                                "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:100:100.jpeg"
+                                            ]
+                                        },
+                                        "comment_setting": 0,
+                                        "stitch_setting": 0,
+                                        "download_setting": 0,
+                                        "secret": 0
+                                    },
+                                    "author_user_id": "9999999999999999002",
+                                    "music": {
+                                        "id": 7715524284445134000,
+                                        "id_str": "7715524284445133582",
+                                        "mid": "7715524284445133582",
+                                        "title": "original sound - nasa",
+                                        "author": "NASA",
+                                        "play_url": {
+                                            "url_list": [
+                                                "https://v16-webapp-prime.us.tiktok.com/video/tos/useast5/tos-useast5-v-27dcd7-tx/owCAAE41hhBMMANU2AAblEaWDSTpigmiIRixv/"
+                                            ]
+                                        },
+                                        "cover_large": {
+                                            "url_list": [
+                                                "https://p16-common.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:720:720.jpeg"
+                                            ]
+                                        },
+                                        "cover_medium": {
+                                            "url_list": [
+                                                "https://p16-common.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:200:200.jpeg"
+                                            ]
+                                        },
+                                        "cover_thumb": {
+                                            "url_list": [
+                                                "https://p16-common.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:100:100.jpeg"
+                                            ]
+                                        },
+                                        "duration": 91,
+                                        "shoot_duration": 91,
+                                        "is_original_sound": false
+                                    },
+                                    "video": {
+                                        "width": 720,
+                                        "height": 1280,
+                                        "ratio": "720p",
+                                        "duration": 91602,
+                                        "cover": {
+                                            "url_list": [
+                                                "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-p-0068-tx/o8atBEHMEygU4xAErAvgTDQIYiMAKiABA1kII~tplv-tiktokx-origin.image"
+                                            ]
+                                        },
+                                        "origin_cover": {
+                                            "url_list": [
+                                                "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-p-0068-tx/o8hcDwVeDIsIlTksAxFBSbRLhBfCrsDIEKg2EE~tplv-tiktokx-origin.image"
+                                            ]
+                                        },
+                                        "dynamic_cover": {
+                                            "url_list": [
+                                                "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-p-0068-tx/o8atBEHMEygU4xAErAvgTDQIYiMAKiABA1kII~tplv-tiktokx-origin.image"
+                                            ]
+                                        },
+                                        "play_addr": {
+                                            "url_list": [
+                                                "https://v16-webapp-prime.us.tiktok.com/video/tos/useast5/tos-useast5-ve-0068c003-tx/owvLskgKQED5eIQDwGrEmDWBEIJsSjGfgA9FQR/"
+                                            ],
+                                            "uri": "v12044gd0000dc9gm2vog65ifdjj31ig",
+                                            "url_key": "v12044gd0000dc9gm2vog65ifdjj31ig_h264_720p_737138",
+                                            "file_hash": "ff1c43c94639f950b5ed762650bb15f3",
+                                            "file_cs": "c:0-76618-274d",
+                                            "data_size": 8440416,
+                                            "width": 720,
+                                            "height": 1280
+                                        }
+                                    },
+                                    "statistics": {
+                                        "aweme_id": "7715524278552235278",
+                                        "play_count": 1100000,
+                                        "digg_count": 20500,
+                                        "comment_count": 1780,
+                                        "share_count": 704,
+                                        "collect_count": 2131,
+                                        "repost_count": 0
+                                    },
+                                    "is_ads": false,
+                                    "item_comment_settings": 0,
+                                    "aweme_type": 0
+                                }
+                            }
+                        ],
+                        "page": {
+                            "nextCursor": "fake_cursor_page_2",
+                            "hasMore": true
+                        }
+                    },
+                    "meta": {
+                        "requestId": "req_00000000-0000-7000-8000-000000000002",
+                        "creditsCharged": 1,
+                        "version": "v1"
+                    }
+                }
+            }
+        }
+    ]
+}

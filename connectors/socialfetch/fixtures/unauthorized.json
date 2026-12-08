@@ -1,0 +1,22 @@
+{
+    "name": "unauthorized",
+    "description": "Recorded from a live Social Fetch response for GET /v1/tiktok/profiles/nasa. Account ids, request ids, pagination cursors and signed URL tokens were replaced with fake values; the rest is as returned.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.socialfetch.dev/v1/tiktok/profiles/nasa"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "unauthorized",
+                        "message": "Invalid API key.",
+                        "requestId": "req_00000000-0000-7000-8000-000000000010"
+                    }
+                }
+            }
+        }
+    ]
+}
