@@ -1,0 +1,18 @@
+{
+    "name": "not-found",
+    "description": "odile#business-card for an unknown id: captured from the live API with curl on 2026-12-08 (lookups need no key, so `deno task record` was not used)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.odilelabs.com/a2a/v1/b/no-such-business-xyz/agent-card.json"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "not_found"
+                }
+            }
+        }
+    ]
+}
