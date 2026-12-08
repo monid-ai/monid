@@ -11,7 +11,7 @@ export default defineEndpoint({
         summary:
             "Get an Amazon product page by ASIN: title, price, rating, images, bullet points, variants and availability.",
         description:
-            "Get the full product record from Amazon by ASIN on the US or German marketplace: title, brand, price and currency, rating and review count, images, feature bullets, description, categories, variants, seller and availability, with the marketplace and fetch time in the meta. Suited to price monitoring and catalog enrichment. Find ASINs with scrappa#amazon/search.",
+            "Get the full product record from Amazon by ASIN on the US or German marketplace: title, brand, price and currency, rating, feature bullets, description, images, specifications, categories, availability and the Prime flag, with the marketplace, currency and fetch time in the meta. Suited to price monitoring and catalog enrichment. Find ASINs with scrappa#amazon/search.",
         docsUrl: "https://scrappa.co/docs/amazon-api/amazon_product",
         categories: ["amazon", "product-search"],
         notes: [
