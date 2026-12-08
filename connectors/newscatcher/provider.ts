@@ -2,24 +2,23 @@ import { defineProvider, presets } from "@shared/core";
 
 /**
  * NewsCatcher (newscatcherapi.com): a news API for agents. Ranked news
- * search in every language over the last 30 days, every article that
- * matches a boolean query over the last 12 months with an exact total, and
- * every article of one story. Three synchronous GETs on ONE host with ONE
- * `x-api-key` header.
+ * search in every language over the last 30 days, grouped into stories.
+ * NewsCatcher lists only its search endpoint on Monid, because the
+ * operating key is shared by every Monid user: ONE synchronous GET on ONE
+ * host with ONE `x-api-key` header.
  *
- * Paths keep the product prefix (`/news-api/...`) because the same host
- * also serves NewsCatcher's research agent under `/agent/...`; a later
- * change can add those endpoints without renaming any id here.
+ * The path keeps the product prefix (`/news-api/...`) because the same
+ * host serves NewsCatcher's other APIs; a later change can add endpoints
+ * without renaming this id.
  *
- * BILLING: the vendor meters one pool of NewsCatcher credits (NCC), shared
- * by both products (https://www.newscatcherapi.com/docs/get-started/credits-and-pricing
- * and the OpenAPI descriptions, read 2026-12-04): search draws 1, 5 or 10
- * NCC by `effort`; an articles page draws 5 whatever its size; a story
- * draws 1. Only a successful (2xx) request is charged, and a success with
- * no results is still charged. Public top-ups are $25 for 25,000 NCC, but
- * the $/credit conversion is the broker card's, not the doc's. No response
+ * BILLING: the vendor meters one pool of NewsCatcher credits (NCC)
+ * (https://www.newscatcherapi.com/docs/get-started/credits-and-pricing,
+ * read 2026-12-04): search draws 1, 5 or 10 NCC by the requested `effort`.
+ * Only a successful (2xx) request is charged, and a success with no
+ * results is still charged. Public top-ups are $25 for 25,000 NCC, but the
+ * $/credit conversion is the broker card's, not the doc's. No response
  * carries a meter, so there is no `consolidate`: the derived fold is the
- * bill, and `provider.test.ts` holds the three draws as literals.
+ * bill, and `provider.test.ts` holds the draw as a literal.
  *
  * Timeouts: a high-effort search runs an LLM rerank and is the slowest
  * call (a few seconds); 60 s request / 75 s run leaves room for it.
@@ -28,16 +27,14 @@ export default defineProvider({
     name: "newscatcher",
     meta: {
         displayName: "NewsCatcher",
-        summary: "News search in every language, exact article counts, " +
-            "and full story coverage.",
+        summary: "Ranked news search in every language, grouped into " +
+            "stories.",
         description: "News API built for agents. Search the last 30 days " +
             "of news in every language and get the best articles ranked " +
-            "and grouped into stories, list every article that matches a " +
-            "boolean query over the last 12 months with an exact total " +
-            "(for counts, trends and share of voice), and read every " +
-            "article of one story with its newsroom count and first and " +
-            "latest publication times. Filters by publisher, language, " +
-            "country, publisher rank, word count and date.",
+            "by relevance, publisher authority, coverage and freshness, " +
+            "grouped into stories with newsroom counts. Choose how much " +
+            "ranking work runs with `effort`, and filter by publisher, " +
+            "language, country, minimum newsroom count and time window.",
         homepageUrl: "https://www.newscatcherapi.com",
         docsUrl: "https://www.newscatcherapi.com/docs/get-started/overview",
         categories: ["news-search"],

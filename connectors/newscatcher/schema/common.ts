@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 /**
- * Fragments shared by two or more newscatcher endpoints. Every field mirrors
+ * Input fragments of the newscatcher connector, kept apart so a later
+ * endpoint (articles takes the same filters) can share them. Every field mirrors
  * the vendor's published OpenAPI (News API v1.3.14,
  * https://api.newscatcherapi.com/news-api/openapi.json, read 2026-12-04):
  * the same names, enums and bounds, every object strict.
@@ -36,7 +37,3 @@ export const zNotCountries = zList.describe(
     "Leave out articles from publishers in these countries: ISO 3166-1 " +
         "alpha-2 codes (at most 100).",
 );
-
-/** An endpoint that takes no query parameters refuses any: the engine
- *  validates only the locations a doc declares and forwards the rest. */
-export const zNoQuery = z.object({}).strict();

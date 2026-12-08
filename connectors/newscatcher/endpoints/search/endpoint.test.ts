@@ -64,6 +64,30 @@ Deno.test("newscatcher#news-api/search default: `effort=medium` is sent when omi
     });
 });
 
+Deno.test("newscatcher#news-api/search lists: `languages` joined to one comma-separated key", async () => {
+    // replay matches the exact wire URL: a passing run proves the array
+    // travels as ONE key, `languages=en%2Cde` (the vendor 422s a repeat)
+    const fixture = await loadFixture(`${FIXTURES}search-languages.json`);
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            queryParams: {
+                q: "Nvidia",
+                effort: "low",
+                limit: 2,
+                languages: ["en", "de"],
+            },
+        },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 1 },
+        evidence: { CREDIT: 1 },
+    });
+});
+
 Deno.test("newscatcher#news-api/search empty: a success with no results still draws its effort's credits", async () => {
     // synthetic: the recorded default-medium chain with `results` emptied
     const fixture = await loadFixture(`${FIXTURES}synthetic-search-empty.json`);

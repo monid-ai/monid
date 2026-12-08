@@ -26,10 +26,7 @@ export default defineEndpoint({
             "headline, URL, publisher, publication time, language, " +
             "country, snippet and summary per article, each with its story " +
             "id and newsroom count. Filter by publisher, language, " +
-            "country, minimum newsrooms and content type. Pass a result's " +
-            "`story.id` to newscatcher#news-api/stories/{story_id} for the " +
-            "whole story; use newscatcher#news-api/articles for every " +
-            "article that matches a boolean query, with an exact total.",
+            "country, minimum newsrooms and content type.",
         docsUrl:
             "https://www.newscatcherapi.com/docs/api-reference/search/search-news",
         categories: ["news-search"],

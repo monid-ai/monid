@@ -25,8 +25,8 @@ export const zSearchQueryParams = z.object({
             "language. Only `NOT` excludes: an upper-case `NOT` (`Apple NOT " +
             'iPhone`, `NOT "model y"`) or a `-` or `!` before a word drops ' +
             "articles whose headline, description or summary mention it. " +
-            "`AND`, `OR`, quotes and parentheses are read as ordinary words " +
-            "here; use newscatcher#news-api/articles for boolean queries.",
+            "`AND`, `OR`, quotes and parentheses are read as ordinary " +
+            "words.",
     ),
     effort: z.enum(["low", "medium", "high"]).describe(
         "How much work goes into the ranking, and the price: `low` ranks by " +

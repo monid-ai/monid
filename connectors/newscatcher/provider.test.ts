@@ -3,9 +3,9 @@ import type { Json, RunInput } from "@shared/core";
 import { estimateEndpoint, testBundle, testSealedUnit } from "@shared/testing";
 
 /**
- * The newscatcher provider suite: what is true across the three docs (the
- * rate table, one host and one header, no meter, the copy rules). Each
- * endpoint's runs are tested in its own `endpoint.test.ts`.
+ * The newscatcher provider suite: what is true of the provider's one doc
+ * (the rate table, one host and one header, no meter, the copy rules). The
+ * search runs are tested in `endpoints/search/endpoint.test.ts`.
  *
  * NewsCatcher reports no usage meter, so there is no `consolidate`: the
  * derived fold is the bill, and the rate table below is the only thing
@@ -20,8 +20,6 @@ import { estimateEndpoint, testBundle, testSealedUnit } from "@shared/testing";
  */
 const RATE: Record<string, { kind: string; amount: number }> = {
     "newscatcher#news-api/search": { kind: "PER_UNIT", amount: 1 },
-    "newscatcher#news-api/articles": { kind: "PER_CALL", amount: 5 },
-    "newscatcher#news-api/stories/{story_id}": { kind: "PER_CALL", amount: 1 },
 };
 
 const ids = async (): Promise<string[]> =>
@@ -37,7 +35,7 @@ const rejects = async (id: string, input: RunInput) =>
         `${id} ${JSON.stringify(input)}`,
     );
 
-Deno.test("newscatcher docs: the three ids are exactly the rate table", async () => {
+Deno.test("newscatcher docs: the ids are exactly the rate table", async () => {
     assertEquals(await ids(), Object.keys(RATE).sort());
 });
 
@@ -82,27 +80,19 @@ Deno.test("newscatcher docs: one host, one header, one CSV join, no meter", asyn
     assertEquals(joinKeys.size, 1);
 });
 
-Deno.test("newscatcher fns: only search owns quantities fns; the flat docs are synthesized", async () => {
+Deno.test("newscatcher fns: search owns its quantities fns", async () => {
     const bundle = await testBundle();
     for (const id of await ids()) {
         for (const fn of ["estimate", "evidence"] as const) {
             const provenance = bundle.fnTable[
                 bundle.endpoints[id].usage[fn].$fn.key
             ].provenance;
-            if (id === "newscatcher#news-api/search") {
-                assert(
-                    provenance.startsWith(
-                        "connectors/newscatcher/endpoints/search/",
-                    ),
-                    `${id} ${fn}: ${provenance}`,
-                );
-            } else {
-                assertEquals(
-                    provenance,
-                    "core#usage.synthesizedEmpty",
-                    `${id} ${fn}`,
-                );
-            }
+            assert(
+                provenance.startsWith(
+                    "connectors/newscatcher/endpoints/search/",
+                ),
+                `${id} ${fn}: ${provenance}`,
+            );
         }
     }
 });
@@ -128,44 +118,19 @@ Deno.test("newscatcher estimates: the draw per endpoint, search by effort", asyn
             String(effort),
         );
     }
-    assertEquals(
-        await estimateEndpoint(
-            await testSealedUnit("newscatcher#news-api/articles"),
-            { queryParams: { q: "Nvidia", page_size: 1 } },
-        ),
-        { credits: { default: 5 }, evidence: { CALL: 1 } },
-    );
-    assertEquals(
-        await estimateEndpoint(
-            await testSealedUnit("newscatcher#news-api/stories/{story_id}"),
-            {
-                pathParams: {
-                    story_id: "0b6f6a52-6a4e-4d0f-9a43-2f1d7c9e8a11",
-                },
-            },
-        ),
-        { credits: { default: 1 }, evidence: { CALL: 1 } },
-    );
 });
 
-Deno.test("newscatcher schemas: strict mirrors refuse unknown and out-of-range input", async () => {
+Deno.test("newscatcher schemas: the strict mirror refuses unknown and out-of-range input", async () => {
     const search = "newscatcher#news-api/search";
-    const articles = "newscatcher#news-api/articles";
-    const story = "newscatcher#news-api/stories/{story_id}";
-    // `q` is required on both searches
+    // `q` is required
     await rejects(search, { queryParams: {} });
-    await rejects(articles, { queryParams: {} });
     // unknown and left-out fields (`include` is Enterprise-only)
     await rejects(search, { queryParams: { q: "x", bogus: 1 } });
     await rejects(search, { queryParams: { q: "x", include: ["entities"] } });
-    await rejects(articles, { queryParams: { q: "x", from: "2026-01-01" } });
     // enums and bounds
     await rejects(search, { queryParams: { q: "x", effort: "max" } });
     await rejects(search, { queryParams: { q: "x", limit: 101 } });
-    await rejects(articles, { queryParams: { q: "x", page_size: 0 } });
-    await rejects(articles, {
-        queryParams: { q: "x", search_in: ["title", "body", "summary"] },
-    });
+    await rejects(search, { queryParams: { q: "x", min_newsrooms: 1001 } });
     // list filters are arrays, at most 100 values
     await rejects(search, { queryParams: { q: "x", languages: "en,de" } });
     await rejects(search, {
@@ -174,41 +139,16 @@ Deno.test("newscatcher schemas: strict mirrors refuse unknown and out-of-range i
             sources: Array.from({ length: 101 }, (_, i) => `s${i}.com`),
         },
     });
-    // the story id is a UUID in pathParams; stray query refused
-    await rejects(story, { pathParams: { story_id: "../subscription" } });
-    await rejects(story, { pathParams: {} });
-    await rejects(story, {
-        pathParams: { story_id: "0b6f6a52-6a4e-4d0f-9a43-2f1d7c9e8a11" },
-        queryParams: { limit: 501 },
-    });
-    // near twins pass
-    for (
-        const [id, input] of [
-            [search, {
-                queryParams: {
-                    q: "x",
-                    effort: "high",
-                    limit: 100,
-                    languages: ["en", "de"],
-                },
-            }],
-            [articles, {
-                queryParams: {
-                    q: "x",
-                    page_size: 100,
-                    search_in: ["title", "summary_translated"],
-                },
-            }],
-            [story, {
-                pathParams: {
-                    story_id: "0b6f6a52-6a4e-4d0f-9a43-2f1d7c9e8a11",
-                },
-                queryParams: { limit: 500 },
-            }],
-        ] as const
-    ) {
-        await estimateEndpoint(await testSealedUnit(id), input as RunInput);
-    }
+    // the near twin passes
+    await estimateEndpoint(await testSealedUnit(search), {
+        queryParams: {
+            q: "x",
+            effort: "high",
+            limit: 100,
+            min_newsrooms: 1000,
+            languages: ["en", "de"],
+        },
+    } as RunInput);
 });
 
 Deno.test("newscatcher meta: docs links on the vendor's docs, every input described", async () => {
