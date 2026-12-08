@@ -25,7 +25,23 @@ Deno.test("quantral#stories happy (synthetic): flat $0.01 per call", async () =>
         evidence: { CALL: 1 },
     });
     const output = result.output as Record<string, unknown>;
-    assert(Array.isArray(output.stories) && output.stories.length > 0);
+    assertEquals((output.stories as unknown[]).length, 1);
+});
+
+Deno.test("quantral#stories provider error (synthetic 401): zero usage", async () => {
+    const unit = await testSealedUnit("quantral#stories");
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-provider-error.json`,
+    );
+    const result = await runEndpoint({
+        unit,
+        input: {},
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 401);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 
 Deno.test({
@@ -43,9 +59,8 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(result.usage, {
-            credits: { default: 0.01 },
-            evidence: { CALL: 1 },
-        });
+        const output = result.output as Record<string, unknown>;
+        assert(Array.isArray(output.stories));
+        assertEquals(typeof output.week, "string");
     },
 });

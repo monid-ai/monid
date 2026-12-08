@@ -1,6 +1,7 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -25,7 +26,48 @@ Deno.test("quantral#companies/score happy (synthetic): flat $0.01 per call", asy
         evidence: { CALL: 1 },
     });
     const output = result.output as Record<string, unknown>;
-    assertEquals(typeof output.ticker, "string");
+    assertEquals(output.ticker, "NVDA");
+    assertEquals(output.name, "NVIDIA Corporation");
+});
+
+Deno.test("quantral#companies/score: schema gate, empty ticker rejected, one character accepted", async () => {
+    const unit = await testSealedUnit("quantral#companies/score");
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    await assertRejects(
+        () =>
+            runEndpoint({
+                unit,
+                input: { pathParams: { ticker: "" } },
+                mode: "replay",
+                fixture,
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+    // the near-twin clears validation: the pure estimate runs on it
+    assertEquals(
+        await estimateEndpoint(unit, { pathParams: { ticker: "N" } }),
+        {
+            credits: { default: 0.01 },
+            evidence: { CALL: 1 },
+        },
+    );
+});
+
+Deno.test("quantral#companies/score provider error (synthetic 401): zero usage", async () => {
+    const unit = await testSealedUnit("quantral#companies/score");
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-provider-error.json`,
+    );
+    const result = await runEndpoint({
+        unit,
+        input: { pathParams: { ticker: "NVDA" } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 401);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 
 Deno.test("quantral#companies/score unknown ticker: the 404 is data and settles at zero", async () => {
@@ -59,9 +101,9 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(result.usage, {
-            credits: { default: 0.01 },
-            evidence: { CALL: 1 },
-        });
+        const output = result.output as Record<string, unknown>;
+        assertEquals(output.ticker, "NVDA");
+        assertEquals(typeof output.name, "string");
+        assert("score24h" in output && "score7d" in output);
     },
 });

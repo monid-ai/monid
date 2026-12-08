@@ -1,6 +1,7 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -25,7 +26,47 @@ Deno.test("quantral#signals/top happy (synthetic): flat $0.01 per call", async (
         evidence: { CALL: 1 },
     });
     const output = result.output as Record<string, unknown>;
-    assert(Array.isArray(output.companies) && output.companies.length > 0);
+    assertEquals((output.companies as unknown[]).length, 2);
+});
+
+Deno.test("quantral#signals/top: schema gate, limit 0 rejected, limit 1 accepted", async () => {
+    const unit = await testSealedUnit("quantral#signals/top");
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    await assertRejects(
+        () =>
+            runEndpoint({
+                unit,
+                input: { queryParams: { limit: 0 } },
+                mode: "replay",
+                fixture,
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+    // the near-twin clears validation: the pure estimate runs on it
+    assertEquals(
+        await estimateEndpoint(unit, { queryParams: { limit: 1 } }),
+        {
+            credits: { default: 0.01 },
+            evidence: { CALL: 1 },
+        },
+    );
+});
+
+Deno.test("quantral#signals/top provider error (synthetic 401): zero usage", async () => {
+    const unit = await testSealedUnit("quantral#signals/top");
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-provider-error.json`,
+    );
+    const result = await runEndpoint({
+        unit,
+        input: { queryParams: { limit: 2 } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 401);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 
 Deno.test({
@@ -43,9 +84,10 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(result.usage, {
-            credits: { default: 0.01 },
-            evidence: { CALL: 1 },
-        });
+        const output = result.output as Record<string, unknown>;
+        const companies = output.companies as Record<string, unknown>[];
+        assert(Array.isArray(companies) && companies.length > 0);
+        assertEquals(typeof companies[0].ticker, "string");
+        assertEquals(typeof companies[0].score, "number");
     },
 });
