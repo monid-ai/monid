@@ -38,8 +38,9 @@ import { z } from "zod";
  * operations (verified live on `flights/one-way`). The provider hook
  * therefore sends every boolean as `1` or `0`.
  *
- * Timeouts: live scrapes answer in 1-20 seconds; the budget leaves room for
- * the slow Google and travel operations.
+ * Timeouts: most live scrapes answer in 1-10 seconds, a YouTube transcript
+ * took 18 and a round-trip flight search 57 (2026-12-08); the 120 s budget
+ * leaves room for the slow ones.
  */
 export default defineProvider({
     name: "scrappa",
