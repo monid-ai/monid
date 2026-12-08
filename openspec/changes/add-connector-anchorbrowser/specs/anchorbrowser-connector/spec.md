@@ -37,7 +37,8 @@ create a session with recording off, `max_duration` 15 and `idle_timeout`
 end that session whenever the run reaches a terminal state, is rejected
 or fails at the transport after the session exists, or is stopped. When the
 submit is rejected or fails, `start` SHALL make three attempts to end the
-session and then complete. If every attempt fails, a rejected (non-2xx)
+session, then complete with the rejected status or rethrow the transport
+failure. If every attempt fails, a rejected (non-2xx)
 submit attached no task, so the 2 minute idle timeout ends the browser; a
 submit lost at the transport may have been accepted, so a running task can
 keep the browser up until its 15 minute `max_duration`. A
@@ -76,10 +77,11 @@ session id, a CDP URL or a live-view URL.
 #### Scenario: The task submit is rejected
 - **WHEN** session creation succeeds and the task submit answers non-2xx,
   or fails at the transport
-- **THEN** up to three session ends are attempted before the run completes
-  with that status or the failure propagates; if all three fail, the run
-  still completes and the browser ends by its idle timeout (rejected
-  submit) or its 15 minute `max_duration` (submit lost at the transport)
+- **THEN** up to three session ends are attempted; a rejected submit then
+  completes with that status and a transport failure propagates as an
+  error, whether or not an end was confirmed. If all three fail, the
+  browser ends by its idle timeout (rejected submit) or its 15 minute
+  `max_duration` (submit lost at the transport)
 
 #### Scenario: Ending the session or reading its receipt fails
 - **WHEN** the terminal DELETE or the receipt read answers 503 or fails at
