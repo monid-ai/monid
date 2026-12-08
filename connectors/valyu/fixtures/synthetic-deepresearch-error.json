@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-deepresearch-error",
+    "description": "Synthetic DeepResearch error envelope ({ error } without success field) based on Valyu OpenAPI v2.3.0; shared across DeepResearch endpoints.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Task not found"
+                }
+            }
+        }
+    ]
+}
