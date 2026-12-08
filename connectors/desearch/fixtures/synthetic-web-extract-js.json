@@ -1,0 +1,16 @@
+{
+    "name": "synthetic-web-extract-js",
+    "description": "Synthetic GET /web/extract with js=true: plain text body; page fee plus the browser rendering surcharge.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.desearch.ai/web/extract?url=https%3A%2F%2Fexample.com&js=true"
+            },
+            "res": {
+                "status": 200,
+                "body": "Example Domain. This domain is for use in documentation examples."
+            }
+        }
+    ]
+}

@@ -1,0 +1,418 @@
+{
+    "name": "x-post-ok",
+    "description": "Desearch GET /twitter/post happy path (recorded 2026-12-08): one post object carrying the cost_usd/usage_count/service/currency billing fields.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.desearch.ai/twitter/post?id=2130218325149974820"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "user": {
+                        "id": "2809091962",
+                        "url": "https://x.com/InvestwithDoc",
+                        "name": "Invest With Doc - MD/MBA",
+                        "username": "InvestwithDoc",
+                        "created_at": "Sun Oct 05 20:50:49 +0000 2014",
+                        "description": "Options, Crypto, Stocks, Finance | MD/MBA | $MSTR & $ASST | NFA",
+                        "favourites_count": 98046,
+                        "followers_count": 10814,
+                        "followings_count": 2165,
+                        "listed_count": null,
+                        "media_count": 4074,
+                        "profile_image_url": "https://pbs.twimg.com/profile_images/1754113173030854656/EkcG6lsV_normal.jpg",
+                        "profile_banner_url": "https://pbs.twimg.com/profile_banners/2809091962/1751235031",
+                        "statuses_count": 50764,
+                        "verified": false,
+                        "is_blue_verified": true,
+                        "entities": {
+                            "description": {
+                                "urls": []
+                            },
+                            "url": {
+                                "urls": [
+                                    {
+                                        "display_url": "youtube.com/@investwithdoc",
+                                        "expanded_url": "https://youtube.com/@investwithdoc",
+                                        "url": "https://t.co/TbTjQZTLs8",
+                                        "indices": [
+                                            0,
+                                            23
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        "can_dm": null,
+                        "can_media_tag": false,
+                        "location": "user@example.com",
+                        "pinned_tweet_ids": [
+                            "2077734374737400266"
+                        ],
+                        "professional": {
+                            "professional_type": "Business",
+                            "category": []
+                        },
+                        "website": "https://t.co/TbTjQZTLs8"
+                    },
+                    "id": "2130218325149974820",
+                    "text": "Did you Buy the bittensor:native Bittensor Dip?\nIf so, let me know why you are Bullish on bittensor:native.\n\n#bittensor #tao #aicrypto https://t.co/VbPmKkzXAg",
+                    "reply_count": 2,
+                    "view_count": 173,
+                    "retweet_count": 0,
+                    "like_count": 1,
+                    "quote_count": 0,
+                    "bookmark_count": 0,
+                    "url": "https://x.com/InvestwithDoc/status/2130218325149974820",
+                    "created_at": "Tue Dec 08 08:30:00 +0000 2026",
+                    "media": [
+                        {
+                            "media_url": "https://pbs.twimg.com/media/HY-SHMfaUAARHCf.png",
+                            "type": "photo"
+                        }
+                    ],
+                    "is_quote_tweet": false,
+                    "is_retweet": false,
+                    "lang": "en",
+                    "conversation_id": "2130218325149974820",
+                    "in_reply_to_screen_name": null,
+                    "in_reply_to_status_id": null,
+                    "in_reply_to_user_id": null,
+                    "quoted_status_id": null,
+                    "quote": null,
+                    "replies": [
+                        {
+                            "user": {
+                                "id": "3065976851",
+                                "url": "https://x.com/LLuciano_BTC",
+                                "name": "Lucky",
+                                "username": "LLuciano_BTC",
+                                "created_at": "Mon Mar 02 12:49:50 +0000 2015",
+                                "description": "Bitcoin OG Since 2015 | Liquidity + Narrative Operator | Market Attention Controller | On-chain Alpha | Co-founder @Visionaryweb3_  | RT≠endorsements",
+                                "favourites_count": 29862,
+                                "followers_count": 1967169,
+                                "followings_count": 3075,
+                                "listed_count": null,
+                                "media_count": 8747,
+                                "profile_image_url": "https://pbs.twimg.com/profile_images/2016059793698701312/V01XeDM4_normal.jpg",
+                                "profile_banner_url": "https://pbs.twimg.com/profile_banners/3065976851/1769501098",
+                                "statuses_count": 35511,
+                                "verified": false,
+                                "is_blue_verified": true,
+                                "entities": {
+                                    "description": {
+                                        "urls": []
+                                    },
+                                    "url": {
+                                        "urls": [
+                                            {
+                                                "display_url": "t.me/LLuckyBTC",
+                                                "expanded_url": "https://t.me/LLuckyBTC",
+                                                "url": "https://t.co/SmiBsNwGwm",
+                                                "indices": [
+                                                    0,
+                                                    23
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                },
+                                "can_dm": null,
+                                "can_media_tag": false,
+                                "location": "HELL",
+                                "pinned_tweet_ids": [
+                                    "2128770299495637357"
+                                ],
+                                "professional": {
+                                    "professional_type": "Business",
+                                    "category": [
+                                        {
+                                            "id": 934,
+                                            "name": "Social Media Influencer"
+                                        }
+                                    ]
+                                },
+                                "website": "https://t.co/SmiBsNwGwm"
+                            },
+                            "id": "2130225516104044748",
+                            "text": "@InvestwithDoc TAO is cheap here",
+                            "reply_count": 0,
+                            "view_count": 46,
+                            "retweet_count": 0,
+                            "like_count": 1,
+                            "quote_count": 0,
+                            "bookmark_count": 0,
+                            "url": "https://x.com/LLuciano_BTC/status/2130225516104044748",
+                            "created_at": "Tue Dec 08 08:58:35 +0000 2026",
+                            "media": [],
+                            "is_quote_tweet": false,
+                            "is_retweet": false,
+                            "lang": "en",
+                            "conversation_id": "2130218325149974820",
+                            "in_reply_to_screen_name": "InvestwithDoc",
+                            "in_reply_to_status_id": "2130218325149974820",
+                            "in_reply_to_user_id": "2809091962",
+                            "quoted_status_id": null,
+                            "quote": null,
+                            "replies": null,
+                            "display_text_range": [
+                                15,
+                                32
+                            ],
+                            "entities": {
+                                "hashtags": [],
+                                "media": [],
+                                "symbols": [],
+                                "timestamps": [],
+                                "urls": [],
+                                "user_mentions": [
+                                    {
+                                        "id_str": "2809091962",
+                                        "name": "Invest With Doc - MD/MBA",
+                                        "screen_name": "InvestwithDoc",
+                                        "indices": [
+                                            0,
+                                            14
+                                        ]
+                                    }
+                                ]
+                            },
+                            "extended_entities": null,
+                            "retweet": null,
+                            "edit_control": {
+                                "edit_tweet_ids": [
+                                    "2130225516104044748"
+                                ],
+                                "editable_until_msecs": "1796723915000",
+                                "edits_remaining": "5",
+                                "is_edit_eligible": false
+                            }
+                        },
+                        {
+                            "user": {
+                                "id": "968866080",
+                                "url": "https://x.com/Reedy_EU",
+                                "name": "Lucas",
+                                "username": "Reedy_EU",
+                                "created_at": "Sat Nov 24 21:57:37 +0000 2012",
+                                "description": "Las palabras se las lleva el viento, los hechos marcan para el resto de tus días.\n\nGraduado en Ciencias Ambientales 📚",
+                                "favourites_count": 26406,
+                                "followers_count": 739,
+                                "followings_count": 460,
+                                "listed_count": null,
+                                "media_count": 1419,
+                                "profile_image_url": "https://pbs.twimg.com/profile_images/2125216338910011392/2l66hj_c_normal.jpg",
+                                "profile_banner_url": "https://pbs.twimg.com/profile_banners/968866080/1726672457",
+                                "statuses_count": 12253,
+                                "verified": false,
+                                "is_blue_verified": true,
+                                "entities": {
+                                    "description": {
+                                        "urls": []
+                                    },
+                                    "url": null
+                                },
+                                "can_dm": null,
+                                "can_media_tag": false,
+                                "location": "Barcelona, España",
+                                "pinned_tweet_ids": [],
+                                "professional": null
+                            },
+                            "id": "2130219081383244004",
+                            "text": "@InvestwithDoc ultra bullish $TAO and $NEAR",
+                            "reply_count": 0,
+                            "view_count": 22,
+                            "retweet_count": 1,
+                            "like_count": 2,
+                            "quote_count": 0,
+                            "bookmark_count": 0,
+                            "url": "https://x.com/Reedy_EU/status/2130219081383244004",
+                            "created_at": "Tue Dec 08 08:33:01 +0000 2026",
+                            "media": [],
+                            "is_quote_tweet": false,
+                            "is_retweet": false,
+                            "lang": "en",
+                            "conversation_id": "2130218325149974820",
+                            "in_reply_to_screen_name": "InvestwithDoc",
+                            "in_reply_to_status_id": "2130218325149974820",
+                            "in_reply_to_user_id": "2809091962",
+                            "quoted_status_id": null,
+                            "quote": null,
+                            "replies": null,
+                            "display_text_range": [
+                                15,
+                                43
+                            ],
+                            "entities": {
+                                "hashtags": [],
+                                "media": [],
+                                "symbols": [
+                                    {
+                                        "indices": [
+                                            29,
+                                            33
+                                        ],
+                                        "text": "TAO"
+                                    },
+                                    {
+                                        "indices": [
+                                            38,
+                                            43
+                                        ],
+                                        "text": "NEAR"
+                                    }
+                                ],
+                                "timestamps": [],
+                                "urls": [],
+                                "user_mentions": [
+                                    {
+                                        "id_str": "2809091962",
+                                        "name": "Invest With Doc - MD/MBA",
+                                        "screen_name": "InvestwithDoc",
+                                        "indices": [
+                                            0,
+                                            14
+                                        ]
+                                    }
+                                ]
+                            },
+                            "extended_entities": null,
+                            "retweet": null,
+                            "edit_control": {
+                                "edit_tweet_ids": [
+                                    "2130219081383244004"
+                                ],
+                                "editable_until_msecs": "1796722381000",
+                                "edits_remaining": "5",
+                                "is_edit_eligible": false
+                            }
+                        }
+                    ],
+                    "display_text_range": [
+                        0,
+                        134
+                    ],
+                    "entities": {
+                        "hashtags": [
+                            {
+                                "indices": [
+                                    109,
+                                    119
+                                ],
+                                "text": "bittensor"
+                            },
+                            {
+                                "indices": [
+                                    120,
+                                    124
+                                ],
+                                "text": "tao"
+                            }
+                        ],
+                        "media": [
+                            {
+                                "display_url": "pic.x.com/VbPmKkzXAg",
+                                "expanded_url": "https://x.com/InvestwithDoc/status/2130218325149974820/photo/1",
+                                "id_str": "2130081801079246848",
+                                "indices": [
+                                    135,
+                                    158
+                                ],
+                                "media_key": "3_2130081801079246848",
+                                "media_url_https": "https://pbs.twimg.com/media/HY-SHMfaUAARHCf.png",
+                                "type": "photo",
+                                "url": "https://t.co/VbPmKkzXAg",
+                                "additional_media_info": null,
+                                "ext_media_availability": {
+                                    "status": "Available"
+                                },
+                                "features": {
+                                    "large": {
+                                        "faces": []
+                                    },
+                                    "medium": {
+                                        "faces": []
+                                    },
+                                    "small": {
+                                        "faces": []
+                                    },
+                                    "orig": {
+                                        "faces": []
+                                    }
+                                },
+                                "sizes": {
+                                    "large": {
+                                        "w": 897,
+                                        "h": 695,
+                                        "resize": "fit"
+                                    },
+                                    "medium": {
+                                        "w": 897,
+                                        "h": 695,
+                                        "resize": "fit"
+                                    },
+                                    "small": {
+                                        "w": 680,
+                                        "h": 527,
+                                        "resize": "fit"
+                                    },
+                                    "thumb": {
+                                        "w": 150,
+                                        "h": 150,
+                                        "resize": "crop"
+                                    }
+                                },
+                                "original_info": {
+                                    "height": 695,
+                                    "width": 897,
+                                    "focus_rects": [
+                                        {
+                                            "x": 0,
+                                            "y": 193,
+                                            "w": 897,
+                                            "h": 502
+                                        },
+                                        {
+                                            "x": 202,
+                                            "y": 0,
+                                            "w": 695,
+                                            "h": 695
+                                        }
+                                    ]
+                                },
+                                "allow_download_status": null,
+                                "video_info": null,
+                                "media_results": {
+                                    "result": {
+                                        "media_key": "3_2130081801079246848"
+                                    }
+                                }
+                            }
+                        ],
+                        "symbols": [],
+                        "timestamps": [],
+                        "urls": [],
+                        "user_mentions": []
+                    },
+                    "extended_entities": null,
+                    "retweet": null,
+                    "edit_control": {
+                        "edit_tweet_ids": [
+                            "2130218325149974820"
+                        ],
+                        "editable_until_msecs": "1796722200000",
+                        "edits_remaining": "5",
+                        "is_edit_eligible": true
+                    },
+                    "possibly_sensitive": false,
+                    "cost_usd": 0.00015,
+                    "usage_count": 1,
+                    "service": "X Post Lookup",
+                    "currency": "USD"
+                }
+            }
+        }
+    ]
+}

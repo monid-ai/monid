@@ -1,0 +1,16 @@
+{
+    "name": "synthetic-x-search-empty",
+    "description": "Synthetic GET /twitter with no matching posts: 200 [] is charged the vendor's 10-post minimum.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.desearch.ai/twitter?query=zxqv+no+such+phrase"
+            },
+            "res": {
+                "status": 200,
+                "body": []
+            }
+        }
+    ]
+}
