@@ -16,6 +16,7 @@ export default defineEndpoint({
             "`origin` and `destination` are 3-letter IATA airport codes; `departure_date` and `return_date` are YYYY-MM-DD and must not be in the past.",
             "Two calls make a full round trip: the first answers outbound flights with a `departure_token`; send the identical parameters plus `departure_token` to receive the return flights. Each call is one credit.",
             "Airline filters go in `airlines[]` as 2-character IATA codes.",
+            "Slow: one live call took 57 seconds when measured on 2026-12-08, against about 5 seconds for the one-way search.",
         ],
     },
     request: { method: "GET", path: "/flights/v2/round-trip" },
