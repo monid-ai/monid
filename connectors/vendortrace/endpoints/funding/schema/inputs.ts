@@ -9,4 +9,4 @@ export const queryParams = z.object({
     min_distribution_gap: z.number().int().min(0).max(100).optional(),
     limit: z.number().int().min(1).max(100).optional(),
     offset: z.number().int().min(0).optional(),
-});
+}).strict();

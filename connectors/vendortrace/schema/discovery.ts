@@ -37,4 +37,4 @@ export const discoveryFilters = z.object({
     max_sitemap_urls: z.number().int().min(0).optional(),
     yc_batch: z.string().optional(),
     industry: z.string().optional(),
-});
+}).strict();
