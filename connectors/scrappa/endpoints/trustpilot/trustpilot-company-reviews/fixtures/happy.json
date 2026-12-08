@@ -1,0 +1,369 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /trustpilot/company-reviews?company_domain=zalando.de&per_page=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data. Then hand-minimized: reviewer display names, ids, photos and profile links replaced with placeholders Arrays also cut to one element to keep the fixture small.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/trustpilot/company-reviews?company_domain=zalando.de&per_page=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "bucketingId": null,
+                    "pageUrl": "https://www.trustpilot.com/review/www.zalando.de?languages=all",
+                    "businessUnit": {
+                        "id": "49b922710000640005042610",
+                        "displayName": "Zalando GmbH",
+                        "identifyingName": "www.zalando.de",
+                        "numberOfReviews": 11882,
+                        "numberOfReviewsLast12Months": 962,
+                        "trustScore": 1.4,
+                        "websiteUrl": "https://www.zalando.de",
+                        "websiteTitle": "www.zalando.de",
+                        "profileImageUrl": "//s3-eu-west-1.amazonaws.com/tpd/screenshots/49b922710000640005042610/198x149.png",
+                        "customHeaderUrl": "",
+                        "promotion": null,
+                        "hideCompetitorModule": false,
+                        "stars": 1.5,
+                        "categories": [
+                            {
+                                "id": "shoe_store",
+                                "name": "Shoe Store",
+                                "rank": "undefined",
+                                "cardinality": "undefined",
+                                "isPrimary": true
+                            }
+                        ],
+                        "breadcrumb": {
+                            "topLevelId": "shopping_fashion",
+                            "topLevelDisplayName": "Shopping & Fashion",
+                            "midLevelId": "clothing_underwear",
+                            "midLevelDisplayName": "Clothing & Underwear",
+                            "bottomLevelId": "shoe_store",
+                            "bottomLevelDisplayName": "Shoe Store"
+                        },
+                        "isClaimed": true,
+                        "isClosed": false,
+                        "isTemporarilyClosed": false,
+                        "locationsCount": 0,
+                        "isCollectingReviews": false,
+                        "verification": {
+                            "verifiedUserIdentity": false,
+                            "verifiedByGoogle": false,
+                            "verifiedPaymentMethod": true,
+                            "verifiedByPersona": false,
+                            "verificationDetails": null
+                        },
+                        "hasCollectedIncentivisedReviews": false,
+                        "countryCode": "DE",
+                        "consumerAlert": null,
+                        "consumerAlerts": [],
+                        "isMerged": false,
+                        "contactInfo": {
+                            "email": "",
+                            "address": "",
+                            "city": "",
+                            "country": "NO",
+                            "phone": "",
+                            "zipCode": ""
+                        },
+                        "activity": {
+                            "isUsingPaidFeatures": false,
+                            "hasSubscription": false,
+                            "claimedDate": "2014-05-09T19:21:45.000Z",
+                            "isClaimed": true,
+                            "previouslyClaimed": true,
+                            "replyBehavior": {
+                                "averageDaysToReply": 0,
+                                "lastReplyToNegativeReview": null,
+                                "negativeReviewsWithRepliesCount": 0,
+                                "replyPercentage": 0,
+                                "totalNegativeReviewsCount": 873
+                            },
+                            "verification": {
+                                "verifiedUserIdentity": false,
+                                "verifiedByGoogle": false,
+                                "verifiedPaymentMethod": true,
+                                "verifiedByPersona": false,
+                                "verificationDetails": null
+                            },
+                            "hasBusinessUnitMergeHistory": false,
+                            "isUsingAIResponses": false,
+                            "hasRecentlyInvitedUsers": false
+                        },
+                        "hasCustomHeaderSetting": false,
+                        "hasPromotionSetting": false,
+                        "hasLocationModuleAccess": false,
+                        "businessVerificationEnabled": false
+                    },
+                    "reviews": [
+                        {
+                            "id": "6b181b779a084c1d04a8c687",
+                            "filtered": false,
+                            "isPending": false,
+                            "text": "Ich habe bei Zalando während des Black Friday Winterstiefel für 220,95 € bestellt. Sieben Tage später wurde meine Bestellung plötzlich storniert, weil Zalando offenbar einen Artikel verkauft hat, den sie nicht liefern konnten.\n\nZu diesem Zeitpunkt waren die Black-Friday-Angebote natürlich vorbei. Ich hatte auf meine bestätigte Zalando-Bestellung vertraut und deshalb andere Angebote und Marken nicht mehr in Betracht gezogen.\n\nDie „Lösung“ des Kundenservice: Ich solle den Artikel einfach erneut be",
+                            "rating": 1,
+                            "labels": {
+                                "merged": null,
+                                "verification": {
+                                    "isVerified": false,
+                                    "createdDateTime": "2026-12-08T17:00:07.000Z",
+                                    "reviewSourceName": "Organic",
+                                    "verificationSource": "invitation",
+                                    "verificationLevel": "not-verified",
+                                    "hasDachExclusion": false
+                                }
+                            },
+                            "title": "Black-Friday-Bestellung nach 7 Tagen storniert – keine Lösung",
+                            "likes": 0,
+                            "source": "Organic",
+                            "dates": {
+                                "experiencedDate": "2026-12-07T00:00:00.000Z",
+                                "publishedDate": "2026-12-08T17:00:07.000Z",
+                                "updatedDate": null,
+                                "submittedDate": null
+                            },
+                            "report": null,
+                            "hasUnhandledReports": false,
+                            "isCurrentlyUnderModeration": false,
+                            "consumer": {
+                                "id": "000000000000000000000000",
+                                "displayName": "Reviewer",
+                                "imageUrl": "https://example.com/reviewer.png",
+                                "numberOfReviews": 2,
+                                "countryCode": "DE",
+                                "hasImage": true,
+                                "isVerified": false,
+                                "profileUrl": "https://example.com/reviewer"
+                            },
+                            "reply": null,
+                            "consumersReviewCountOnSameDomain": 1,
+                            "consumersReviewCountOnSameLocation": null,
+                            "productReviews": [],
+                            "language": "de",
+                            "location": null,
+                            "isVerified": false,
+                            "url": "https://www.trustpilot.com/reviews/6b181b779a084c1d04a8c687",
+                            "isMerged": false
+                        }
+                    ],
+                    "relevantReviews": [
+                        {
+                            "id": "6b0ef9d33f54a94e46ac76df",
+                            "filtered": false,
+                            "isPending": false,
+                            "text": "Mittlerweile kommt die Bestellung in einem super schlimmen Zustand an. Früher habe ich festerPakete bekommen, jetzt ein zerknüllter Haufen Papier um die Ware gewickelt, bei dem die Ware schon zur Hälfte rausguckt. Jede Privatperson verpackt ordentlicher. Klar der Versand trägt dazu bei, aber gerade deshalb muss die Ware ordentlich versand werden.",
+                            "rating": 2,
+                            "labels": {
+                                "merged": null,
+                                "verification": {
+                                    "isVerified": false,
+                                    "createdDateTime": "2026-12-01T18:46:11.000Z",
+                                    "reviewSourceName": "Organic",
+                                    "verificationSource": "invitation",
+                                    "verificationLevel": "not-verified",
+                                    "hasDachExclusion": false
+                                }
+                            },
+                            "title": "Verpackung Katastrophe ",
+                            "likes": 0,
+                            "source": "Organic",
+                            "dates": {
+                                "experiencedDate": "2026-11-28T00:00:00.000Z",
+                                "publishedDate": "2026-12-01T18:46:11.000Z",
+                                "updatedDate": null,
+                                "submittedDate": null
+                            },
+                            "report": null,
+                            "hasUnhandledReports": false,
+                            "isCurrentlyUnderModeration": false,
+                            "consumer": {
+                                "id": "000000000000000000000000",
+                                "displayName": "Reviewer",
+                                "imageUrl": "https://example.com/reviewer.png",
+                                "numberOfReviews": 1,
+                                "countryCode": "DE",
+                                "hasImage": true,
+                                "isVerified": false,
+                                "profileUrl": "https://example.com/reviewer"
+                            },
+                            "reply": null,
+                            "consumersReviewCountOnSameDomain": 1,
+                            "consumersReviewCountOnSameLocation": null,
+                            "productReviews": [],
+                            "language": "de",
+                            "location": null,
+                            "isVerified": false,
+                            "url": "https://www.trustpilot.com/reviews/6b0ef9d33f54a94e46ac76df",
+                            "isMerged": false
+                        }
+                    ],
+                    "aiSummaryReviews": [],
+                    "remainingAiSummaryReviewIds": [],
+                    "topicAiSummaryReviews": [],
+                    "remainingTopicAiSummaryReviewIds": [],
+                    "products": [],
+                    "filters": {
+                        "hasActiveFilters": false,
+                        "totalNumberOfReviews": 11251,
+                        "totalNumberOfFilteredReviews": 11251,
+                        "pagination": {
+                            "currentPage": 1,
+                            "totalPages": 563,
+                            "totalResults": 11251,
+                            "perPage": 20
+                        },
+                        "selected": {
+                            "with_replies": null,
+                            "verified": null,
+                            "rating": null,
+                            "stars": null,
+                            "query": null,
+                            "language": null,
+                            "date": null
+                        },
+                        "reviewStatistics": {
+                            "hasMultipleLanguages": true,
+                            "reviewLanguages": [
+                                {
+                                    "isoCode": "all",
+                                    "reviewCount": 11251,
+                                    "displayName": "all"
+                                }
+                            ],
+                            "ratings": {
+                                "total": 11882,
+                                "one": 9411,
+                                "two": 663,
+                                "three": 284,
+                                "four": 320,
+                                "five": 1204
+                            }
+                        }
+                    },
+                    "seoData": {
+                        "locale": "en-US",
+                        "canonicalUrl": "https://www.trustpilot.com/review/www.zalando.de",
+                        "languages": [
+                            {
+                                "languageCode": "da",
+                                "isoLanguage": "da",
+                                "uri": "https://dk.trustpilot.com",
+                                "locale": "da-DK"
+                            }
+                        ],
+                        "domain": "https://www.trustpilot.com"
+                    },
+                    "aiSummary": null,
+                    "topicAiSummaries": null,
+                    "prePackedAnswers": null,
+                    "prePackedAnswersReviews": null,
+                    "topicSummaryLocalizedTopics": [],
+                    "showAdvertisement": true,
+                    "showPrePackedAnswers": true,
+                    "similarBusinessUnits": [
+                        {
+                            "businessUnitId": "4e806c830000640005111892",
+                            "businessUnitDisplayName": "Zalando",
+                            "businessUnitIdentifyingName": "zalando.dk",
+                            "businessUnitLogo": "//s3-eu-west-1.amazonaws.com/tpd/logos/4e806c830000640005111892/0x0.png",
+                            "numberOfReviews": 13772,
+                            "stars": 2,
+                            "statusCode": 3,
+                            "tier": "5dd5135ce747052198a08e6b",
+                            "trustScore": 1.9,
+                            "consumerAlert": null
+                        }
+                    ],
+                    "noIndex": true,
+                    "sidebarData": {
+                        "facebookBox": {
+                            "show": false,
+                            "facebookPageId": null,
+                            "facebookPageUrl": null
+                        },
+                        "infoBusinessUnitBox": {
+                            "hasCompanyElements": false,
+                            "promotion": {
+                                "logo": null,
+                                "title": null,
+                                "sellingPoints": []
+                            },
+                            "contact": {
+                                "email": null,
+                                "phone": null,
+                                "address": null,
+                                "zipCode": null,
+                                "city": null,
+                                "country": "Norway"
+                            },
+                            "guarantee": {
+                                "display": false,
+                                "header": null,
+                                "teaser": null,
+                                "html": null,
+                                "image": null
+                            },
+                            "businessUnitCountry": "DE",
+                            "categories": [
+                                {
+                                    "id": "shoe_store",
+                                    "displayName": "Shoe Store",
+                                    "isPrimary": true,
+                                    "ranking": {
+                                        "position": 0,
+                                        "cardinality": 0
+                                    },
+                                    "hasRanking": false,
+                                    "isBadCategory": false
+                                }
+                            ],
+                            "descriptionText": "Zalando.de | Schuhe online kaufen: Damenschuhe und Herrenschuhe von Top-Marken. Immer versandkostenfrei, schnelle Lieferung und freundliche Beratung bei Zalando.de!",
+                            "descriptionTextPlain": "Zalando.de | Schuhe online kaufen: Damenschuhe und Herrenschuhe von Top-Marken. Immer versandkostenfrei, schnelle Lieferung und freundliche Beratung bei Zalando.de!",
+                            "informationSource": "external",
+                            "verification": {
+                                "verifiedUserIdentity": false,
+                                "verifiedByGoogle": false,
+                                "verifiedPaymentMethod": true,
+                                "verifiedByPersona": false,
+                                "verificationDetails": null
+                            }
+                        },
+                        "locationsBox": {
+                            "topLocations": []
+                        },
+                        "similarBusinessUnitsBox": {
+                            "businessUnitTier": "5dd5135ce747052198a08e6b",
+                            "activelyInvitingStatusCode": 3
+                        }
+                    },
+                    "newrelicBrowserTimingHeader": "window.NREUM||(NREUM={});NREUM.info = {\"agent\":\"\",\"beacon\":\"bam.eu01.nr-data.net\",\"errorBeacon\":\"bam.eu01.nr-data.net\",\"licenseKey\":\"NRBR-ab2d2379f7d606ec0e0\",\"applicationID\":\"462890258\",\"agentToken\":null,\"applicationTime\":163.908079,\"transactionName\":\"MhBSZQoZXkZXAUQNDgtaZ1QaPkJUWwdHCxMOIEJYVzZVTUIIQ0smICEfHgodRlxTFR8/AxAGWV8dC0NgWAtEOQ==\",\"queueTime\":0,\"ttGuid\":\"de79eaae050b5048\"}; (window.NREUM||(NREUM={})).init={\"privacy\":{\"cookies_enabled\":true},\"ajax\":{\"deny_list\":[\"bam.eu01.nr-data.net\"]}",
+                    "surveyPromptEnabled": false,
+                    "italianInvitedLabelsEnabled": true,
+                    "brandRefreshEnabled": true,
+                    "aeoStructuredData": null,
+                    "aeoHtml": null,
+                    "pagination": {
+                        "current_page": 1,
+                        "total_pages": 563,
+                        "total_count": 11251,
+                        "per_page": 20,
+                        "has_next_page": true,
+                        "has_previous_page": false
+                    },
+                    "meta": {
+                        "url": "https://www.trustpilot.com/_next/data/businessunitprofile-consumersite-2.8836.0/review/zalando.de.json?languages=all&businessUnit=zalando.de",
+                        "duration_ms": 4421.93,
+                        "scraped_at": "2026-12-08T22:11:11+00:00",
+                        "cached": false
+                    },
+                    "_source": "persistent_browser_primary_json"
+                }
+            }
+        }
+    ]
+}

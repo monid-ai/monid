@@ -1,0 +1,257 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /idealista/search?country=es&operation=rent&property_type=homes&location_id=0-EU-ES-28&max_items=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data. Then hand-minimized: the private advertiser's name and phone number replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/idealista/search?country=es&operation=rent&property_type=homes&location_id=0-EU-ES-28&max_items=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "elementList": [
+                            {
+                                "propertyCode": "113264735",
+                                "thumbnail": "https://img4.idealista.com/s/v1/yLv6QcFaPGY-ndqtd3fIzjn3dwgl4inLwTKbMiVSd6Ml4khBqGDIaJvI4s5m5JvBd_cldyWjd_e1dwYIgIAlJfejJQjI9Zuoyw?Expires=1796854465&Signature=MEYCIQC3cixSb73tWAgfhN~fluf0U5XdOeJ0W29S9HraIslKswIhANju0W1y4MpIzPxSLNySF~fN3JYrufiJ3npH2c0U91HF&Key-Pair-Id=K20EOYVFELHOX5",
+                                "numPhotos": 27,
+                                "floor": "2",
+                                "price": 1790,
+                                "priceInfo": {
+                                    "price": {
+                                        "amount": 1790,
+                                        "currencySuffix": "€/mes"
+                                    }
+                                },
+                                "propertyType": "flat",
+                                "operation": "rent",
+                                "size": 110,
+                                "exterior": true,
+                                "rooms": 3,
+                                "bathrooms": 2,
+                                "address": "Piso en Pacífico, Madrid",
+                                "province": "Madrid",
+                                "municipality": "Madrid",
+                                "district": "Retiro",
+                                "country": "es",
+                                "neighborhood": "Pacífico",
+                                "locationId": "0-EU-ES-28-07-001-079-03-001",
+                                "latitude": 40.4038312,
+                                "longitude": -3.6839608,
+                                "showAddress": false,
+                                "url": "https://www.idealista.com/inmueble/113264735/",
+                                "description": "Excelente piso muy silencioso al lado del Retiro con 3 habitaciones y un amplio salón exterior. Aire acondicionado por conductos en todas las habitaciones. Grandes armarios empotrados en todas las habitaciones. Dos baños completos. Uno de ellos con bañera. Suite con baño incluido. Urbanización cerrada con piscina, jardín y vigilancia 24 horas. Por su silencio ideal para trabajar y opositar.  IMPORTANTE: Tenemos seguro de alquiler de Mapfre que exige contratos indefinidos y las 7 últimas nóminas ",
+                                "hasVideo": false,
+                                "status": "good",
+                                "firstActivationDate": 1796767164000,
+                                "newDevelopment": false,
+                                "favourite": false,
+                                "newProperty": false,
+                                "multimedia": {
+                                    "images": [
+                                        {
+                                            "url": "https://img4.idealista.com/s/v1/yLv6QcFaPGY-ndqtd3fIzjn3dwgl4inLwTKbMiVSd6Ml4khBqGDIaJvI4s5m5JvBd_cldyWjd_e1dwYIgIAlJfejJQjI9Zuoyw?Expires=1796854465&Signature=MEYCIQDB6vebaCwYv~rUCtBrJfloPEA6naKtFdAT7cW5BtWLnwIhAMC7FHHshpdR0lIjDkJkdfS5gnX3W7xjxXjJVck9h9sx&Key-Pair-Id=K20EOYVFELHOX5",
+                                            "tag": "swimmingPool"
+                                        },
+                                        {
+                                            "url": "https://img4.idealista.com/s/v1/yLv6QcFaPGY-ndqtd3fIzjn3dwgl4inLwTKbMiVSd6Ml4khBqGDIaJvI4s5m5JvBd7X3d5uod_cGdwYIgIAlJfcMgD7I9Zuoyw?Expires=1796854465&Signature=MEUCIQDk0rZRoAoZRjltx6NKYHb1QIHXcYCsbi-D1WZNr20LVAIgWy~KyG6Ef2gH7YzyY7Klpe~OlbFDhVTL3ZrqkS45bTc_&Key-Pair-Id=K20EOYVFELHOX5",
+                                            "tag": "garden"
+                                        }
+                                    ]
+                                },
+                                "contactInfo": {
+                                    "phone1": {
+                                        "phoneNumber": "000000000",
+                                        "formattedPhone": "000 00 00 00",
+                                        "prefix": "34",
+                                        "phoneNumberForMobileDialing": "+15550000000",
+                                        "nationalNumber": true
+                                    },
+                                    "contactName": "Seller",
+                                    "userType": "private",
+                                    "contactMethod": "phone",
+                                    "totalAds": 0,
+                                    "needLoginForContact": true,
+                                    "needLoginForPhone": true
+                                },
+                                "hasLift": true,
+                                "parkingSpace": {
+                                    "hasParkingSpace": true,
+                                    "isParkingSpaceIncludedInPrice": false,
+                                    "parkingSpacePrice": 125
+                                },
+                                "priceByArea": 16,
+                                "features": {
+                                    "hasSwimmingPool": true,
+                                    "hasTerrace": false,
+                                    "hasAirConditioning": true,
+                                    "hasBoxRoom": false,
+                                    "hasGarden": true
+                                },
+                                "detailedType": {
+                                    "typology": "flat"
+                                },
+                                "suggestedTexts": {
+                                    "title": "Piso en Pacífico, Madrid"
+                                },
+                                "hasPlan": true,
+                                "has3DTour": false,
+                                "has360": false,
+                                "hasStaging": false,
+                                "isOnlineBookingActive": false,
+                                "savedAd": [],
+                                "ribbons": [],
+                                "notes": [],
+                                "maxTenantsAllowed": 3,
+                                "newDevelopmentHighlight": false,
+                                "preferenceHighlight": false,
+                                "topHighlight": false,
+                                "topNewDevelopment": false,
+                                "topPlus": false,
+                                "urgentVisualHighlight": false,
+                                "visualHighlight": false
+                            },
+                            {
+                                "propertyCode": "113115263",
+                                "thumbnail": "https://img4.idealista.com/s/v1/yLv6QcFaPGY-ndqtd3fIzjn3dwgl4inLwTKbMiVSd6Ml4khBqGDIaJvI4s5m5JvBd6ged6Pad_cGdwYIgPcMJQujeiXI9Zuoyw?Expires=1796854465&Signature=MEUCIHtu7TH~1RIa8UwQK5DwUae4AKTA~jtjyVJ7rdoRauFuAiEAk0SrQPbGPy29e4SjmiJ~YDxOACsolONZM5F63cn5lgQ_&Key-Pair-Id=K20EOYVFELHOX5",
+                                "numPhotos": 20,
+                                "floor": "bj",
+                                "price": 1900,
+                                "priceInfo": {
+                                    "price": {
+                                        "amount": 1900,
+                                        "currencySuffix": "€/mes"
+                                    }
+                                },
+                                "propertyType": "flat",
+                                "operation": "rent",
+                                "size": 55,
+                                "exterior": true,
+                                "rooms": 1,
+                                "bathrooms": 1,
+                                "address": "Piso en Calle de Donoso Cortés, 48, Arapiles, Madrid",
+                                "province": "Madrid",
+                                "municipality": "Madrid",
+                                "district": "Chamberí",
+                                "country": "es",
+                                "neighborhood": "Arapiles",
+                                "locationId": "0-EU-ES-28-07-001-079-07-002",
+                                "latitude": 40.436365,
+                                "longitude": -3.7108465,
+                                "showAddress": true,
+                                "url": "https://www.idealista.com/inmueble/113115263/",
+                                "description": "Exclusivo apartamento de diseño de 1 dormitorio, en la Calle Donoso Cortés 48, en pleno barrio de Arapiles, en el distrito de Chamberí. Una vivienda a estrenar. Única, elegante, totalmente reformada y lista para entrar a vivir. Este apartamento es una auténtica joya en una de las zonas más demandadas para quienes buscan diseño, ubicación y exclusividad en Madrid. UNA VIVIENDA ÚNICA QUE IMPACTA DESDE EL PRIMER MOMENTO Luz natural durante todo el día gracias a su orientación sur, la vivienda disfr",
+                                "hasVideo": true,
+                                "status": "good",
+                                "newDevelopment": false,
+                                "favourite": false,
+                                "newProperty": false,
+                                "multimedia": {
+                                    "images": [
+                                        {
+                                            "url": "https://img4.idealista.com/s/v1/yLv6QcFaPGY-ndqtd3fIzjn3dwgl4inLwTKbMiVSd6Ml4khBqGDIaJvI4s5m5JvBd6ged6Pad_cGdwYIgPcMJQujeiXI9Zuoyw?Expires=1796854465&Signature=MEYCIQDOf6bWlR~iPTbeEHD~RKRRhzrRzBvdvQHoJPVcKeKWwwIhANGmPQk2FxDh~KOze-49wnuRfgP5QgPqCRhZNSg8wTVW&Key-Pair-Id=K20EOYVFELHOX5",
+                                            "tag": "livingRoom"
+                                        },
+                                        {
+                                            "url": "https://img4.idealista.com/s/v1/yLv6QcFaPGY-ndqtd3fIzjn3dwgl4inLwTKbMiVSd6Ml4khBqGDIaJvI4s5m5JvBd6Med84GdwuodwYIgPcMJQujCPfI9Zuoyw?Expires=1796854465&Signature=MEUCIQCSsW26CHLC5MBRAb5LOriIhruOqLBA0SQ7Ypquz9rflgIgdExjcnKeVEphj-Sf~wac7-Q0oED5d0L7Q-8B1vtUWbA_&Key-Pair-Id=K20EOYVFELHOX5",
+                                            "tag": "livingRoom"
+                                        }
+                                    ],
+                                    "videos": [
+                                        {
+                                            "url": "https://st3v.idealista.com/52/84/d2/1493509577.mp4",
+                                            "thumbnail": "https://st3v.idealista.com/52/84/d2/d_0_1493509577.jpg",
+                                            "multimediaId": 1493509577,
+                                            "hasExternalVideoPlayer": false
+                                        }
+                                    ]
+                                },
+                                "contactInfo": {
+                                    "commercialName": "Unired Global",
+                                    "phone1": {
+                                        "phoneNumber": "000000000",
+                                        "formattedPhone": "000 00 00 00",
+                                        "prefix": "34",
+                                        "phoneNumberForMobileDialing": "+15550000000",
+                                        "nationalNumber": true
+                                    },
+                                    "contactName": "Seller",
+                                    "userType": "professional",
+                                    "contactMethod": "all",
+                                    "micrositeShortName": "unired-global",
+                                    "totalAds": 0,
+                                    "needLoginForContact": false,
+                                    "needLoginForPhone": false
+                                },
+                                "hasLift": true,
+                                "priceByArea": 35,
+                                "features": {
+                                    "hasSwimmingPool": false,
+                                    "hasTerrace": false,
+                                    "hasAirConditioning": true,
+                                    "hasBoxRoom": false,
+                                    "hasGarden": false
+                                },
+                                "detailedType": {
+                                    "typology": "flat"
+                                },
+                                "suggestedTexts": {
+                                    "title": "Piso en Calle de Donoso Cortés, 48, Arapiles, Madrid"
+                                },
+                                "hasPlan": true,
+                                "has3DTour": false,
+                                "has360": false,
+                                "hasStaging": false,
+                                "labels": [
+                                    {
+                                        "name": "apartamentoType",
+                                        "text": "Apartamento"
+                                    }
+                                ],
+                                "isOnlineBookingActive": false,
+                                "savedAd": [],
+                                "ribbons": [],
+                                "notes": [],
+                                "maxTenantsAllowed": 2,
+                                "newDevelopmentHighlight": false,
+                                "preferenceHighlight": false,
+                                "topHighlight": false,
+                                "topNewDevelopment": false,
+                                "topPlus": false,
+                                "urgentVisualHighlight": false,
+                                "visualHighlight": false
+                            }
+                        ],
+                        "total": 10361,
+                        "totalPages": 2073,
+                        "actualPage": 1,
+                        "itemsPerPage": 5,
+                        "numPaginations": 0,
+                        "summary": [
+                            "Alquilar casas y pisos en Madrid provincia",
+                            "Todos los precios"
+                        ],
+                        "filter": {
+                            "locationName": "Madrid"
+                        },
+                        "alertName": "Viviendas en Madrid",
+                        "totalAppliedFilters": 0,
+                        "searchTitle": "Madrid provincia",
+                        "lowerRangePosition": 0,
+                        "upperRangePosition": 5,
+                        "paginable": true
+                    },
+                    "meta": {
+                        "duration_ms": 1058,
+                        "endpoint_family": "search"
+                    }
+                }
+            }
+        }
+    ]
+}

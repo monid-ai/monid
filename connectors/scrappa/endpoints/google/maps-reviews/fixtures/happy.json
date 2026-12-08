@@ -1,0 +1,85 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /maps/reviews?business_id=0x47a84fc5bf21b03b:0xf818de9470d552a1&limit=5&sort=2 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data. Then hand-minimized: reviewer names, ids, photos and profile links replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/maps/reviews?business_id=0x47a84fc5bf21b03b%3A0xf818de9470d552a1&limit=5&sort=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "items": [
+                        {
+                            "review_source": "Google",
+                            "review_id": "Ci9DQUlRQUNvZENodHljRjlvT2pCMU5qVjBMWGg2UVdFME16VldVRmh0UXpaVmJXYxAB",
+                            "rating": 5,
+                            "timestamp": 1795173122937,
+                            "review_updated_timestamp": null,
+                            "author_name": "Reviewer",
+                            "author_profile_photo": "https://example.com/reviewer.png",
+                            "author_link": "https://example.com/reviewer",
+                            "author_id": "100000000000000000000",
+                            "author_review_count": 183,
+                            "author_reviews_link": "https://example.com/reviewer",
+                            "author_photo_count": 704,
+                            "author_local_guide_level": null,
+                            "review_text": [
+                                "Gemütliches Kaffee mit hervorragenden Kaffee. Unbedingt ausprobieren."
+                            ],
+                            "review_language": [
+                                "de"
+                            ],
+                            "owner_response_timestamp": 1796162836206,
+                            "owner_response_text": [
+                                "Danke dir, Ulrich! Schön, dass dir der Kaffee geschmeckt hat. Alle unsere Kaffees rösten wir selbst und kaufen sie direkt bei Farmern in Lateinamerika, das freut uns besonders zu lesen. Bis bald in der Weichselstraße!Gunnar & das Núcleo-Team"
+                            ],
+                            "owner_response_language": null,
+                            "review_link": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pCMU5qVjBMWGg2UVdFME16VldVRmh0UXpaVmJXYxAB",
+                            "review_likes": null,
+                            "review_form": [],
+                            "images": null,
+                            "is_google_review": true
+                        },
+                        {
+                            "review_source": "Google",
+                            "review_id": "Ci9DQUlRQUNvZENodHljRjlvT25RMGFHeDNYMmgzWlRGWGVHaE9SME5YVFZSUVFtYxAB",
+                            "rating": 5,
+                            "timestamp": 1794271291383,
+                            "review_updated_timestamp": null,
+                            "author_name": "Reviewer",
+                            "author_profile_photo": "https://example.com/reviewer.png",
+                            "author_link": "https://example.com/reviewer",
+                            "author_id": "100000000000000000000",
+                            "author_review_count": 25,
+                            "author_reviews_link": "https://example.com/reviewer",
+                            "author_photo_count": 6,
+                            "author_local_guide_level": null,
+                            "review_text": [
+                                "Excellent coffee"
+                            ],
+                            "review_language": [
+                                "en"
+                            ],
+                            "owner_response_timestamp": 1796162836206,
+                            "owner_response_text": [
+                                "Thanks for the five stars, Aliaa! Looking forward to your next visit at Núcleo.Gunnar & the Núcleo team"
+                            ],
+                            "owner_response_language": null,
+                            "review_link": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25RMGFHeDNYMmgzWlRGWGVHaE9SME5YVFZSUVFtYxAB",
+                            "review_likes": null,
+                            "review_form": [],
+                            "images": null,
+                            "is_google_review": true
+                        }
+                    ],
+                    "nextPage": null
+                }
+            }
+        }
+    ]
+}

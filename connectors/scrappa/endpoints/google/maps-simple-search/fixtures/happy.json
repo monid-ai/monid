@@ -1,0 +1,179 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /maps/simple-search?query=coffee roasters in Berlin&limit=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data. Then hand-minimized: business phone numbers replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/maps/simple-search?query=coffee+roasters+in+Berlin&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "items": [
+                        {
+                            "name": "NANO KAFFEE",
+                            "price_level": null,
+                            "price_level_text": null,
+                            "review_count": 301,
+                            "rating": 4.7,
+                            "website": "https://nano-kaffee.de/",
+                            "domain": "nano-kaffee.de",
+                            "latitude": 52.5049439,
+                            "longitude": 13.393150299999999,
+                            "business_id": "0x652562d565baaeeb:0xab4c179bdf8a5c01",
+                            "subtypes": [
+                                "Coffee roastery"
+                            ],
+                            "district": null,
+                            "full_address": "Besselstr.14, Charlottenstraße 1, 10969 Berlin",
+                            "timezone": "Europe/Berlin",
+                            "short_description": "Hip spot for sustainable coffee",
+                            "full_description": "Artisanal, sustainably sourced coffee, plus tea, pastries & cakes, at a cool, minimalist cafe.",
+                            "owner_id": "115721523523877322622",
+                            "owner_name": "NANO KAFFEE (Owner)",
+                            "owner_link": "https://maps.google.com/maps/contrib/115721523523877322622",
+                            "order_link": "https://www.google.com/searchviewer/42?cvd=CLw_EicKJeICIjIgEhkiF9LX29IPEQoNL2cvMTFzbWd3MXQ0cxgAOgMI8A0%3D&g2lbs=ALtlIY04-vc784AMY3b_6Pn2Hh7DSNXU-NuzFwJYDq-okO9wLG1Xg_dz3hk01qgVw4o7SAcqY0MH&hl=en-DE&gl=de&fo_m=MfohQo559jFvMUOzJVpjPL1YMfZ3bInYwBDuMfaXTPp5KXh-&utm_source=tactile&gei=joEYa5ujI9OKxc8Pxa7QmQc&ei=joEYa5ujI9OKxc8Pxa7QmQc&fo_s=OA,SOE&opi=79508299&ebb=1&cs=0&foub=mcpp",
+                            "google_mid": "/g/11smgw1t4s",
+                            "type": null,
+                            "phone_numbers": [
+                                "000 0000000"
+                            ],
+                            "place_id": "ChIJ6666ZdViJWURAVyK35sXTKs=",
+                            "photos_sample": [
+                                {
+                                    "photo_id": "CIABIhDrVlBfdfpJbk3QtCTukwJV",
+                                    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdg9xnvCCkelHJxxelugO2qjgXVeR3DRZM4RomsDlaKXyT1Ti95Gi6qdflUKujct01nzF4b3T91QkRsXpDslI6oMyLTApkRXz43sSbW_Si8qaNvro7qJF3LouHuuM6VuvwT7A9y7i0Zv3-8=w86-h86-k-no",
+                                    "photo_url_large": "https://lh5.googleusercontent.com/p/CIABIhDrVlBfdfpJbk3QtCTukwJV?w3024-h3024-k-no",
+                                    "video_thumbnail_url": null,
+                                    "latitude": 52.504943915191255,
+                                    "longitude": 13.393150259329367,
+                                    "type": "photo"
+                                }
+                            ],
+                            "opening_hours": [
+                                {
+                                    "day": "Tuesday",
+                                    "hours": [
+                                        "2–5 pm"
+                                    ],
+                                    "date": "2026-12-08",
+                                    "special_hours": false,
+                                    "special_day": null
+                                },
+                                {
+                                    "day": "Wednesday",
+                                    "hours": [
+                                        "2–5 pm"
+                                    ],
+                                    "date": "2026-12-09",
+                                    "special_hours": false,
+                                    "special_day": null
+                                }
+                            ],
+                            "current_status": "Closed · Opens 2 pm Wed",
+                            "neighborhood": null,
+                            "street_address_alt": "Besselstr.14, Charlottenstraße 1",
+                            "street_address_full": "Besselstr.14, Charlottenstraße 1",
+                            "city": "Berlin",
+                            "zip_code": "10969",
+                            "state": null,
+                            "country_code": "DE",
+                            "attributes": {
+                                "accessibility": {
+                                    "Wheelchair-accessible entrance": true
+                                }
+                            }
+                        },
+                        {
+                            "name": "Flying Roasters",
+                            "price_level": null,
+                            "price_level_text": null,
+                            "review_count": 660,
+                            "rating": 4.9,
+                            "website": "https://www.flyingroasters.de/",
+                            "domain": "flyingroasters.de",
+                            "latitude": 52.543872,
+                            "longitude": 13.377049999999999,
+                            "business_id": "0x47a8522cc9ee83fd:0xf9bd9a836fc9886b",
+                            "subtypes": [
+                                "Coffee roastery",
+                                "Cafe"
+                            ],
+                            "district": "Mitte",
+                            "full_address": "Hochstraße 34, 13357 Berlin",
+                            "timezone": "Europe/Berlin",
+                            "short_description": null,
+                            "full_description": null,
+                            "owner_id": "117601116499760442004",
+                            "owner_name": "Flying Roasters (Owner)",
+                            "owner_link": "https://maps.google.com/maps/contrib/117601116499760442004",
+                            "order_link": null,
+                            "google_mid": "/g/11b67p291_",
+                            "type": null,
+                            "phone_numbers": [
+                                "000 0000000"
+                            ],
+                            "place_id": "ChIJ_YPuySxSqEcRa4jJb4Oavfk=",
+                            "photos_sample": [
+                                {
+                                    "photo_id": "CIHM0ogKEICAgICNip25OQ",
+                                    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcE_HAzSrxeQ2r1s_nI-960-R-6aQz6BtrzCobtW12MRpLYgmt7fkeGj3ub7dOJXdY9gKKuf6xFDITdIi5e3O5bwKNmHzu9WBlqIPsHP3CRhLZazD8p-FDOFygzsrE4Q4_mEjy9=w86-h114-k-no",
+                                    "photo_url_large": "https://lh5.googleusercontent.com/p/CIHM0ogKEICAgICNip25OQ?w3024-h3024-k-no",
+                                    "video_thumbnail_url": null,
+                                    "latitude": 52.543872028256175,
+                                    "longitude": 13.37704996781646,
+                                    "type": "photo"
+                                }
+                            ],
+                            "opening_hours": [
+                                {
+                                    "day": "Tuesday",
+                                    "hours": [
+                                        "10 am–6 pm"
+                                    ],
+                                    "date": "2026-12-08",
+                                    "special_hours": false,
+                                    "special_day": null
+                                },
+                                {
+                                    "day": "Wednesday",
+                                    "hours": [
+                                        "10 am–6 pm"
+                                    ],
+                                    "date": "2026-12-09",
+                                    "special_hours": false,
+                                    "special_day": null
+                                }
+                            ],
+                            "current_status": "Closed · Opens 10 am Wed",
+                            "neighborhood": "Mitte",
+                            "street_address_alt": "Hochstraße 34",
+                            "street_address_full": "Hochstraße 34",
+                            "city": "Berlin",
+                            "zip_code": "13357",
+                            "state": null,
+                            "country_code": "DE",
+                            "attributes": {
+                                "accessibility": {
+                                    "Wheelchair-accessible entrance": true,
+                                    "Wheelchair-accessible seating": true,
+                                    "Wheelchair-accessible car park": false
+                                }
+                            }
+                        }
+                    ],
+                    "pagination": {
+                        "current_page": 0,
+                        "limit": 5,
+                        "total_results": 5,
+                        "has_more": true
+                    }
+                }
+            }
+        }
+    ]
+}

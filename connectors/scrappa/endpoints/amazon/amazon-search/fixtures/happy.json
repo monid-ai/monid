@@ -1,0 +1,79 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /amazon/search?query=wireless earbuds&domain=US (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/amazon/search?query=wireless+earbuds&domain=US"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "query": "wireless earbuds",
+                        "domain": "US",
+                        "page": 1,
+                        "results": [
+                            {
+                                "asin": "B0BQPNMXQV",
+                                "title": "JBL Vibe Beam - True Wireless Earbuds - Black",
+                                "url": "/dp/B0BQPNMXQV",
+                                "price": {
+                                    "amount": 29.95,
+                                    "currency": "USD",
+                                    "formatted": "$29.95"
+                                },
+                                "rating": 4.2,
+                                "reviews_count": 42178,
+                                "image": "https://m.media-amazon.com/images/I/41+1Csr1pSL._AC_UY218_.jpg",
+                                "is_prime": false,
+                                "is_sponsored": false,
+                                "badges": [
+                                    "Overall Pick"
+                                ],
+                                "brand": null
+                            },
+                            {
+                                "asin": "B0HQ6189YS",
+                                "title": "Wireless Earbuds, Bluetooth 5.4 Headphones HiFi Stereo/Clear Calls 50H Playtime Ear Buds with LED Power Display, in-Ear Noise Cancelling Mic Earphones IP7 Waterproof for Sport/Phones/Laptop Jet Black",
+                                "url": "/dp/B0HQ6189YS",
+                                "price": {
+                                    "amount": 19.97,
+                                    "currency": "USD",
+                                    "formatted": "$19.97"
+                                },
+                                "rating": 5,
+                                "reviews_count": 58,
+                                "image": "https://m.media-amazon.com/images/I/61SS2J1aDuL._AC_UY218_.jpg",
+                                "is_prime": false,
+                                "is_sponsored": false,
+                                "badges": [],
+                                "brand": null
+                            }
+                        ],
+                        "results_count": 16,
+                        "pagination": {
+                            "current_page": 1,
+                            "total_pages": 20,
+                            "has_next": true,
+                            "has_previous": false
+                        }
+                    },
+                    "meta": {
+                        "domain": "US",
+                        "currency": "USD",
+                        "language": "",
+                        "cached": false,
+                        "response_time_ms": 3236,
+                        "timestamp": "2026-12-08T22:04:24.075823Z"
+                    }
+                }
+            }
+        }
+    ]
+}

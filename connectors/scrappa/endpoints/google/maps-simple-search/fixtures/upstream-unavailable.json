@@ -1,0 +1,24 @@
+{
+    "name": "upstream-unavailable",
+    "description": "Recorded live 2026-12-08 from GET /maps/simple-search?query=coffee+roasters+in+Berlin&limit=5: the upstream was briefly unavailable and Scrappa answered 503 with retryable true and X-Credits-Charged 0. Headers dropped except X-Credits-Charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/maps/simple-search?query=coffee+roasters+in+Berlin&limit=5"
+            },
+            "res": {
+                "status": 503,
+                "headers": {
+                    "x-credits-charged": "0"
+                },
+                "body": {
+                    "items": [],
+                    "error": "Google Maps simple search is temporarily unavailable. Please retry.",
+                    "error_code": "google_maps_simple_search_upstream_unavailable",
+                    "retryable": true
+                }
+            }
+        }
+    ]
+}

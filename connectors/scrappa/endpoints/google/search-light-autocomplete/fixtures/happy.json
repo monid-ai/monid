@@ -1,0 +1,25 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /search-light/autocomplete?query=how to cook&limit=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/search-light/autocomplete?query=how+to+cook&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "query": "how to cook",
+                    "suggestions": [
+                        "how to cook rice",
+                        "how to cook quinoa"
+                    ]
+                }
+            }
+        }
+    ]
+}

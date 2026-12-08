@@ -1,0 +1,24 @@
+{
+    "name": "synthetic-out-of-credits",
+    "description": "Synthetic: the 403 Scrappa answers when the key's credits are used up, shaped after the vendor's API token middleware (error text 'ran out of credits', code FORBIDDEN, status 403, an upgrade_hint object). No live recording is claimed: producing one would need an account with no credits left.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/search?query=coffee"
+            },
+            "res": {
+                "status": 403,
+                "headers": {
+                    "x-credits-charged": "0"
+                },
+                "body": {
+                    "error": "You've ran out of credits to use please purchase a subscription or a package.",
+                    "code": "FORBIDDEN",
+                    "status": 403,
+                    "upgrade_hint": {}
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,98 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /linkedin/jobs/search?query=data engineer berlin&num=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/linkedin/jobs/search?query=data+engineer+berlin&num=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "organic_results": [
+                        {
+                            "position": 1,
+                            "title": "Senior Data Engineer - Remote at USP — Berlin, MD | LinkedIn Jobs",
+                            "link": "https://www.linkedin.com/jobs/view/senior-data-engineer-remote-at-usp-4496849601",
+                            "displayed_link": "www.linkedin.com",
+                            "snippet": "10 hours ago ... Apply for Senior Data Engineer - Remote at USP in Berlin, MD. Full-time Mid-Senior level role. See responsibilities, qualifications ...",
+                            "snippet_highlighted_words": [
+                                "...",
+                                "Data Engineer"
+                            ],
+                            "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLjBaC_1S0uALKnUZkw7cZJBVb5zU3LNmhvD_Y5Ib5XHiDt-eF5vJ9pjI&s",
+                            "rich_snippet": {
+                                "image": "https://static.licdn.com/aero-v1/sc/h/xlk678jv0tjp79pv10kglzkf",
+                                "thumbnail": {
+                                    "src": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLjBaC_1S0uALKnUZkw7cZJBVb5zU3LNmhvD_Y5Ib5XHiDt-eF5vJ9pjI&s",
+                                    "width": "225",
+                                    "height": "225"
+                                },
+                                "metatags": {
+                                    "title": "Senior Data Engineer - Remote at USP — Berlin, MD | LinkedIn Jobs",
+                                    "description": "Apply for Senior Data Engineer - Remote at USP in Berlin, MD. Full-time Mid-Senior level role. See responsibilities, qualifications, and similar jobs on LinkedIn.",
+                                    "image": "https://static.licdn.com/aero-v1/sc/h/xlk678jv0tjp79pv10kglzkf",
+                                    "type": "website",
+                                    "url": "https://www.linkedin.com/jobs/view/senior-data-engineer-remote-at-usp-4496849601",
+                                    "locale": "en_US"
+                                }
+                            }
+                        },
+                        {
+                            "position": 2,
+                            "title": "Data Engineer (m/f/d) bei Superchat — Berlin | LinkedIn Jobs",
+                            "link": "https://de.linkedin.com/jobs/view/data-engineer-m-f-d-at-superchat-4473928336",
+                            "displayed_link": "de.linkedin.com",
+                            "snippet": "Bewerben Sie sich für die Stelle als Data Engineer (m/f/d) bei Superchat in Berlin. Position mit Vollzeit Management. Sehen Sie sich Verantwortlichkeiten, ...",
+                            "snippet_highlighted_words": [
+                                "Data Engineer",
+                                "Berlin"
+                            ],
+                            "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLjBaC_1S0uALKnUZkw7cZJBVb5zU3LNmhvD_Y5Ib5XHiDt-eF5vJ9pjI&s",
+                            "rich_snippet": {
+                                "image": "https://static.licdn.com/aero-v1/sc/h/xlk678jv0tjp79pv10kglzkf",
+                                "thumbnail": {
+                                    "src": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLjBaC_1S0uALKnUZkw7cZJBVb5zU3LNmhvD_Y5Ib5XHiDt-eF5vJ9pjI&s",
+                                    "width": "225",
+                                    "height": "225"
+                                },
+                                "metatags": {
+                                    "title": "Data Engineer (m/f/d) bei Superchat — Berlin | LinkedIn Jobs",
+                                    "description": "Bewerben Sie sich für die Stelle als Data Engineer (m/f/d) bei Superchat in Berlin. Position mit Vollzeit Management. Sehen Sie sich Verantwortlichkeiten, Qualifikationen und ähnliche Jobangebote auf LinkedIn an.",
+                                    "image": "https://static.licdn.com/aero-v1/sc/h/xlk678jv0tjp79pv10kglzkf",
+                                    "type": "website",
+                                    "url": "https://de.linkedin.com/jobs/view/data-engineer-m-f-d-at-superchat-4473928336",
+                                    "locale": "de_DE"
+                                }
+                            }
+                        }
+                    ],
+                    "search_information": {
+                        "query_displayed": "site:linkedin.com/jobs/view/ data engineer berlin",
+                        "total_results": 70100,
+                        "time_taken": 0.26
+                    },
+                    "pagination": {
+                        "current_page": 1,
+                        "pages": [
+                            {
+                                "page": 1,
+                                "start": 0
+                            },
+                            {
+                                "page": 2,
+                                "start": 5
+                            }
+                        ]
+                    },
+                    "total_results": 70100,
+                    "people_also_search_for": []
+                }
+            }
+        }
+    ]
+}

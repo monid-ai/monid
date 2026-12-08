@@ -1,0 +1,23 @@
+{
+    "name": "unauthorized",
+    "description": "Recorded live 2026-12-08 from GET /search?query=coffee with a deliberately invalid key: Scrappa answered 401 with the stable `{error, code, status}` body and X-Credits-Charged 0. Headers dropped except X-Credits-Charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/search?query=coffee"
+            },
+            "res": {
+                "status": 401,
+                "headers": {
+                    "x-credits-charged": "0"
+                },
+                "body": {
+                    "error": "Invalid API key",
+                    "code": "UNAUTHORIZED",
+                    "status": 401
+                }
+            }
+        }
+    ]
+}

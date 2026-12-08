@@ -1,0 +1,79 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /google/jobs?q=barista new york (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/google/jobs?q=barista+new+york"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "jobs_results": [
+                        {
+                            "position": 1,
+                            "title": "Experience Barista/Bartender",
+                            "company_name": "Couleur Cafe",
+                            "location": "Brooklyn",
+                            "via": "Indeed",
+                            "extensions": [
+                                "2 days ago",
+                                "22–32 an hour"
+                            ],
+                            "detected_extensions": {
+                                "posted_at": "2 days ago"
+                            },
+                            "job_id": "eyJqb2JfdGl0bGUiOiJFeHBlcmllbmNlIEJhcmlzdGFcL0JhcnRlbmRlciIsImNvbXBhbnlfbmFtZSI6IkNvdWxldXIgQ2FmZSIsImFkZHJlc3NfY2l0eSI6IkJyb29rbHluIiwiaHRpZG9jaWQiOiI5bUNzV21zeVQ2VWdRZXNoQUFBQUFBJTNEJTNEIn0=",
+                            "share_link": "https://www.google.com/search?ibp=htl;jobs&q=barista+new+york&htidocid=9mCsWmsyT6UgQeshAAAAAA%3D%3D&hl=en-US&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXLsQrCMBCAYVz7COJws2giiotuLSI4uDuVJJ5tNN6FuxTqW_jI1uX_pr_6zqrdacwoESkg1E6iFmcnC9IdBdZwYQ-KTkIPTHBm7hLOj30pWQ_WqibTTUuJwQR-Wyb0PNone_2n1d4J5uQKttv9ZjSZuuWi4SHhINC4B0IkqIX5lT60guvtB88g4zCTAAAA&shmds=v1_Ac3VAozgkbdPwmcCiveiI90_dzRqgZKyMB2oKB3UBOn4P1AhPw&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=barista+new+york&hti",
+                            "link": "https://www.google.com/goto?url=CAESvQEBxCJF1ysZ1k529lFHJX301kRbZVt5CSBpZPfR1xKXY--FzM6GX4_LWhNJgxYY76nLqacLSN_u0NTxrsusltnGpsxTpLON-l1ETBw76WJnWuvn97iBhZEu2mh8AwCsjrJFNRlTBku6UQZkq-SDGTPSqRt2ejj1p31ofpE0Ul3zRL_zTmD0ZKIerdBYf9H3h-NUQopCNke7pmjZoiWjIwV13wplrO6kwJdKs8C7j1mAF7EAV2zSoI0rHKXcXXU&gsessionid=TAO5R1g3KeUPytjdAHQ5gZAyTa-yn7VUjTssrcICbTN6RpdBj67bfw"
+                        },
+                        {
+                            "position": 2,
+                            "title": "Barista - New York",
+                            "company_name": "Caffe Vita",
+                            "location": "Brooklyn",
+                            "via": "Indeed",
+                            "extensions": [
+                                "18.50 an hour",
+                                "Part-time"
+                            ],
+                            "detected_extensions": {
+                                "schedule_type": "Part-time"
+                            },
+                            "job_id": "eyJqb2JfdGl0bGUiOiJCYXJpc3RhIC0gTmV3IFlvcmsiLCJjb21wYW55X25hbWUiOiJDYWZmZSBWaXRhIiwiYWRkcmVzc19jaXR5IjoiQnJvb2tseW4iLCJodGlkb2NpZCI6Imw0cGowNmVyN25RYUNFVWVBQUFBQUElM0QlM0QifQ==",
+                            "share_link": "https://www.google.com/search?ibp=htl;jobs&q=barista+new+york&htidocid=l4pj06er7nQaCEUeAAAAAA%3D%3D&hl=en-US&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xWNsQrCMBQAce0ndHqrookILrrVQXDoKHQqSXhN0sa8kBew7n64cTluOa75bpptp7LnouAAPb5hoLxUfZAGRpWNA4pwJ7IB26srJfFFSuYgbG2KN8LQS1JETaucSfMfIzuVMQVVcDydj6tI0e7am5omhKevKx-hy0RL-MQ99MMPvwDcsocAAAA&shmds=v1_Ac3VAozX7uxRNY6t7dYjYIjriRz3xlLy66neqiGlhzwjhsm0Yw&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=barista+new+york&htidocid=l4p",
+                            "link": "https://www.google.com/goto?url=CAESvQEBxCJF1y7lL9kzQbxe0IwVLk7ekrESlzRzeE0Vh_Bd9Gy7ZUVcGGDrISjYOUaYW5puSwpA7anDell3GN30lzJdixb4mrnWnErLa6RNUJPpmPgQ82gHdTGNWPRZVwVD8BUwUDRW1_yQZi2G8RNSmU_9u2fePsYW_djStgRMYoLSKxrfMCHeEJp-xW9vBM-1ja_AoMapOkvnSnMYqfUE6P9puCsBKn_R4FGMzUYYQ7CS9KyBjZvKRUFyqWGSG_w&gsessionid=TAO5R1g3KeUPytjdAHQ5gZAyTa-yn7VUjTssrcICbTN6RpdBj67bfw"
+                        }
+                    ],
+                    "organic_results": [],
+                    "search_information": {
+                        "query_displayed": "barista new york",
+                        "time_taken": 1.25
+                    },
+                    "filters": [
+                        {
+                            "name": "Full time",
+                            "parameters": {
+                                "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflX1fXwbqa9bFYw-JX1kNmgmQBpDE-OlzzaOQvmOCCEbrdR0yIQ90B1Jexy7zF_H_yOtW2TRxTgwcFVEcyhcC34Qfvu7hN-8rBRb7817URrcEozjbra8Ets4oYBTskhlwJcysoflMIE-zwHj-is4i4ee35bGZEJ6m0CXWFP57aPAABprANXz-Sbp-FMuSrPeoXTrkkVkxlvzlgpGUc1raGlZvsOP7CHUnvHH-llQPcMWKiijRNlSu4d0Y7l7UPi0DI8YbYBmbE3a3FQfOoj2qEUU1QpAhULA4D5IjWlhExi9EzZ_WWercFyp_uyrwPzB4HclEotDQ",
+                                "q": "barista new york full time"
+                            }
+                        },
+                        {
+                            "name": "Part time",
+                            "parameters": {
+                                "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflX1fXwbqa9bFYw-JX1kNmgmQBpDE-OlzzaOQvmOCCEbreNefaKJ6rDw2Q3s19qdPX1jetrDJ6BWFgmiOCAA5sR3lma5ERRGjp0EOp4B1kA8BMWSQ-S9x0PgqqD177cHYyK_Ad-v_ZO0PTPZUPB6tdv2sS_Pjyo4naZTv42X19VgzmCTPiow4PDkLKAFUPP_-ALCZwIo_7u_wOlG3_rPIZFOyRkrZIc9giXEmDhvKHebRVsiy_ae9ijtnC5qQMaZ9awRuVAzp2U0I_HQYpnIjgQ700M9B6h0wSh2ViOhSR-LnZOAsvyI4qZSxQyY9Rj0I4FT1w4dg",
+                                "q": "barista new york part time"
+                            }
+                        }
+                    ],
+                    "engine_used": "google",
+                    "service_used": "google"
+                }
+            }
+        }
+    ]
+}

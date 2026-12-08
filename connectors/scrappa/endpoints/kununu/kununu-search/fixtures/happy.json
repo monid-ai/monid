@@ -1,0 +1,82 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /kununu/search?query=zalando&limit=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/kununu/search?query=zalando&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": [
+                        {
+                            "id": "bb848efe-fab7-455e-9187-795e7d34f4be",
+                            "uuid": "bb848efe-fab7-455e-9187-795e7d34f4be",
+                            "name": "Zalando",
+                            "slug": "zalando",
+                            "url": "https://www.kununu.com/de/zalando",
+                            "logo": "https://assets.kununu.com/media/prod/profiles/logos/bb848efe-fab7-455e-9187-795e7d34f4be_1_66e00fbb54758.gif",
+                            "industry": 13,
+                            "searchImage": null,
+                            "location": {
+                                "city": "Berlin",
+                                "countryCode": "de"
+                            },
+                            "ratings": {
+                                "overall": 3.2,
+                                "rounded": 3
+                            },
+                            "reviewCount": 1689,
+                            "totalJobs": 138,
+                            "isTopCompany": false,
+                            "benefits": []
+                        },
+                        {
+                            "id": "454e24b0-e0be-4131-9378-7c3eb6788f66",
+                            "uuid": "454e24b0-e0be-4131-9378-7c3eb6788f66",
+                            "name": "Zalando SE",
+                            "slug": "zalando1",
+                            "url": "https://www.kununu.com/de/zalando1",
+                            "logo": null,
+                            "industry": 29,
+                            "searchImage": null,
+                            "location": {
+                                "city": "Klagenfurt",
+                                "countryCode": "at"
+                            },
+                            "ratings": {
+                                "overall": 3.8,
+                                "rounded": 4
+                            },
+                            "reviewCount": 4,
+                            "totalJobs": null,
+                            "isTopCompany": false,
+                            "benefits": []
+                        }
+                    ],
+                    "meta": {
+                        "pagination": {
+                            "currentPage": 1,
+                            "totalPages": 1,
+                            "resultsStart": 1,
+                            "resultsEnd": 3,
+                            "totalResults": 3,
+                            "limit": 5,
+                            "offset": 0
+                        },
+                        "filters": null,
+                        "duration_ms": 1085.46,
+                        "cached": false,
+                        "cached_at": null
+                    }
+                }
+            }
+        }
+    ]
+}
