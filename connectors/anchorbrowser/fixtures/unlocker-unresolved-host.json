@@ -1,0 +1,21 @@
+{
+    "name": "unlocker-unresolved-host",
+    "description": "Web Unlocker on a host that does not resolve (recorded live 2026-12-07): 422 with Anchor's {\"error\": ...} shape. Vendor non-2xx, settles at zero.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "url": "https://no-such-host-zzqx-monid-check.invalid/"
+                }
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "error": "Could not resolve host"
+                }
+            }
+        }
+    ]
+}

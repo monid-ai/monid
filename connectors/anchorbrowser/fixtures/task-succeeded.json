@@ -1,0 +1,166 @@
+{
+    "name": "task-succeeded",
+    "description": "Perform Web Task end to end (recorded live 2026-12-07, ids replaced, one RUNNING tick kept of three, the ended session cut to the fields the fns read): create a session, submit async into it, poll to COMPLETED, end the session, read its credits_used. 2 billed steps, 13 s, 0.11019 credits claimed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/sessions",
+                "body": {
+                    "session": {
+                        "recording": {
+                            "active": false
+                        },
+                        "timeout": {
+                            "max_duration": 15,
+                            "idle_timeout": 2
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "SESSION1",
+                        "hardware": "cloud"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?sessionId=SESSION1",
+                "body": {
+                    "url": "https://example.com",
+                    "prompt": "Return the main heading of this page.",
+                    "max_steps": 5,
+                    "output_schema": {
+                        "type": "object",
+                        "properties": {
+                            "heading": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "heading"
+                        ]
+                    },
+                    "async": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "running",
+                    "workflow_id": "WF1",
+                    "data": {
+                        "status": "running",
+                        "workflow_id": "WF1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "RUNNING",
+                    "sessionId": "SESSION1",
+                    "data": {
+                        "status": "RUNNING",
+                        "sessionId": "SESSION1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "COMPLETED",
+                    "result": {
+                        "status": "success",
+                        "result": "{\"heading\": \"Example Domain\"}",
+                        "usage": {
+                            "inputTokens": 9762,
+                            "outputTokens": 177
+                        },
+                        "agents": [
+                            {
+                                "agent": "browser-use",
+                                "model": "gpt-5.6-luna",
+                                "provider": "openai",
+                                "steps": 1
+                            }
+                        ],
+                        "steps": 2
+                    },
+                    "sessionId": "SESSION1",
+                    "data": {
+                        "status": "COMPLETED",
+                        "result": {
+                            "status": "success",
+                            "result": "{\"heading\": \"Example Domain\"}",
+                            "usage": {
+                                "inputTokens": 9762,
+                                "outputTokens": 177
+                            },
+                            "agents": [
+                                {
+                                    "agent": "browser-use",
+                                    "model": "gpt-5.6-luna",
+                                    "provider": "openai",
+                                    "steps": 1
+                                }
+                            ],
+                            "steps": 2
+                        },
+                        "sessionId": "SESSION1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "status": "success"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "session_id": "SESSION1",
+                        "status": "completed",
+                        "duration": 13,
+                        "credits_used": "0.11019",
+                        "steps": 2
+                    }
+                }
+            }
+        }
+    ]
+}
