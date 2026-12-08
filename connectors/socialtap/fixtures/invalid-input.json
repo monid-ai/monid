@@ -1,0 +1,32 @@
+{
+    "name": "invalid-input",
+    "description": "Recorded live 2026-12-08 with deno task record. GET /v1/youtube/post?url=https://example.com/watch: 400 invalid_input, charged false. Free at the vendor and zero-billed by the engine.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/youtube/post?url=https%3A%2F%2Fexample.com%2Fwatch"
+            },
+            "res": {
+                "status": 400,
+                "headers": {
+                    "x-credits-charged": "0"
+                },
+                "body": {
+                    "error": {
+                        "code": "invalid_input",
+                        "message": "url is not a YouTube video or community post URL",
+                        "request_id": "req_01a2559d2e797b579b73a35d9c3e84db",
+                        "status": 400,
+                        "retryable": false,
+                        "param": "url",
+                        "remediation": "Fix the parameter named in param as the message says. For a link of the wrong kind, call an endpoint listed in details.endpoints, when there is one.",
+                        "doc_url": "https://socialtap.dev/docs/errors/#invalid_input",
+                        "details": {},
+                        "charged": false
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,242 @@
+{
+    "name": "tiktok-posts",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/tiktok/posts?handle=nasa&limit=2: 200, source api; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/tiktok/posts?handle=nasa&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "tiktok",
+                            "id": "7716662698146073886",
+                            "url": "https://www.tiktok.com/@nasa/photo/7716662698146073886",
+                            "type": "carousel",
+                            "platform_type": "photo",
+                            "title": "The Nancy Grace Roman Telescope’s first images are here 🔭🌌",
+                            "text": "A new era of space exploration begins. Meet the universe through the eyes of our Nancy Grace Roman Space Telescope. Roman’s FIRST images are officially here, revealing our universe in extraordinary detail and on an incredible scale… and this is only the beginning of what Roman will bring.✨ Swipe through to witness history: 1. Carina Nebula Complex: A billion-pixel image captured in just nine hours. 2. Large Magellanic Cloud: Millions of stars in a neighboring galaxy. 3. Coronagraph: Blocking sta",
+                            "link_url": null,
+                            "language": "en",
+                            "published_at": "2026-12-07T20:32:34Z",
+                            "author": {
+                                "id": "7664638705177150477",
+                                "username": "nasa",
+                                "display_name": "NASA",
+                                "url": "https://www.tiktok.com/@nasa",
+                                "avatar_url": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=3a7fec87&x-expires=1796904000&x-signature=MGdxVxwsWWxPEWZXElc9DpCSIWc%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                                "is_verified": true
+                            },
+                            "coauthors": [],
+                            "duration_ms": null,
+                            "thumbnail_url": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-i-photomode-tx/98c35271e6c04083955f1643fb3a4a19~tplv-photomode-image.jpeg?dr=9616&x-expires=1796904000&x-signature=22VQfoCwa9Memr0Hp2WzC3S5ugk%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=useast8&ftpl=1",
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "url": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-i-photomode-tx/ad57ccc3f8b249fe9e1f0adf77e419cb~tplv-photomode-image.jpeg?dr=9616&x-expires=1796904000&x-signature=5LEVpDnQb3JR9U9vKv0wwzEQuW8%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=useast8&ftpl=1",
+                                    "expires_at": "2026-12-10T12:00:00Z",
+                                    "thumbnail_url": null,
+                                    "width": 1080,
+                                    "height": 1350,
+                                    "duration_ms": null,
+                                    "alt_text": null
+                                },
+                                {
+                                    "type": "image",
+                                    "url": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-i-photomode-tx/69e0a0d67fe944c99acbd7892f60b056~tplv-photomode-image.jpeg?dr=9616&x-expires=1796904000&x-signature=B5cgZs6b0zTwJ3fdXjrYfvIZ8lY%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=useast8&ftpl=1",
+                                    "expires_at": "2026-12-10T12:00:00Z",
+                                    "thumbnail_url": null,
+                                    "width": 1080,
+                                    "height": 1350,
+                                    "duration_ms": null,
+                                    "alt_text": null
+                                }
+                            ],
+                            "hashtags": [
+                                "nasa",
+                                "romanspacetelescope"
+                            ],
+                            "mentions": [],
+                            "sound": {
+                                "id": "7277602986661283842",
+                                "url": "https://www.tiktok.com/music/-7277602986661283842",
+                                "title": "Probe",
+                                "author_name": "Oxy",
+                                "authors": [],
+                                "is_original": false,
+                                "duration_ms": 60000,
+                                "cover_url": "https://p16-common.tiktokcdn-us.com/tos-alisg-v-2774/o4IsIAMAM8qsVfG7eLDke3GsWSZrfIAAAnelKP~tplv-tiktokx-cropcenter:720:720.jpeg?dr=9584&t=4d5b0474&ps=933b5bde&shp=08d74b56&shcp=81f88b70&idc=useast8",
+                                "play_url": "https://sf16.tiktokcdn-us.com/obj/tos-alisg-ve-2774/oU1nadiMIAwyCzufIviozH1QkI5p6WB2BAdsO1",
+                                "metrics": {
+                                    "post_count": null
+                                }
+                            },
+                            "is_pinned": null,
+                            "is_sponsored": null,
+                            "is_nsfw": null,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": 786300,
+                                "like_count": 146600,
+                                "comment_count": 1796,
+                                "share_count": 12400,
+                                "repost_count": null,
+                                "quote_count": null,
+                                "save_count": 13745
+                            },
+                            "platform_specific": {
+                                "tiktok": {
+                                    "author_sec_uid": "MS4wLjABAAAAU9BRVzC8oCaegVnia8IbqWhPb_-dbU7s00Y3wS1_Nx8g5RUaYvyXrpejgjdxTwd6",
+                                    "country_code": null,
+                                    "is_ad": false,
+                                    "is_ai_generated": false,
+                                    "location": null,
+                                    "music": {
+                                        "id": "7277602986661283842",
+                                        "title": "Probe",
+                                        "author_name": "Oxy",
+                                        "is_original": false,
+                                        "duration_ms": 60000,
+                                        "cover_url": "https://p16-common.tiktokcdn-us.com/tos-alisg-v-2774/o4IsIAMAM8qsVfG7eLDke3GsWSZrfIAAAnelKP~tplv-tiktokx-cropcenter:720:720.jpeg?dr=9584&t=4d5b0474&ps=933b5bde&shp=08d74b56&shcp=81f88b70&idc=useast8",
+                                        "play_url": "https://sf16.tiktokcdn-us.com/obj/tos-alisg-ve-2774/oU1nadiMIAwyCzufIviozH1QkI5p6WB2BAdsO1"
+                                    },
+                                    "author_follower_count": null,
+                                    "board": null,
+                                    "story_expires_at": null
+                                }
+                            },
+                            "approximate_fields": [
+                                "metrics.view_count",
+                                "metrics.like_count"
+                            ],
+                            "unknown_fields": [
+                                "sound.authors"
+                            ]
+                        },
+                        {
+                            "platform": "tiktok",
+                            "id": "7715524278552235278",
+                            "url": "https://www.tiktok.com/@nasa/video/7715524278552235278",
+                            "type": "video",
+                            "platform_type": "video",
+                            "title": null,
+                            "text": "Spacecraft are on the move this week at NASA 🚀   🛰️ Cygnus delivers nearly 11,000 pounds of supplies and science to the ISS 🪐 Europa Clipper swings past Earth on its way to Jupiter 🔭 Roman’s first images arrive Monday   Here’s your NASA Minute!",
+                            "link_url": null,
+                            "language": "en",
+                            "published_at": "2026-12-04T18:54:59Z",
+                            "author": {
+                                "id": "7664638705177150477",
+                                "username": "nasa",
+                                "display_name": "NASA",
+                                "url": "https://www.tiktok.com/@nasa",
+                                "avatar_url": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=3a7fec87&x-expires=1796904000&x-signature=MGdxVxwsWWxPEWZXElc9DpCSIWc%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                                "is_verified": true
+                            },
+                            "coauthors": [],
+                            "duration_ms": 91000,
+                            "thumbnail_url": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-p-0068-tx/o8atBEHMEygU4xAErAvgTDQIYiMAKiABA1kII~tplv-tiktokx-origin.image?dr=9636&x-expires=1796904000&x-signature=BZf98EM55jU33DB2bAcDDSfPC54%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=43f4a2f9&idc=useast8",
+                            "media": [
+                                {
+                                    "type": "video",
+                                    "url": null,
+                                    "expires_at": null,
+                                    "thumbnail_url": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-p-0068-tx/o8atBEHMEygU4xAErAvgTDQIYiMAKiABA1kII~tplv-tiktokx-origin.image?dr=9636&x-expires=1796904000&x-signature=BZf98EM55jU33DB2bAcDDSfPC54%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=43f4a2f9&idc=useast8",
+                                    "width": 720,
+                                    "height": 1280,
+                                    "duration_ms": 91000,
+                                    "alt_text": null
+                                }
+                            ],
+                            "hashtags": [],
+                            "mentions": [],
+                            "sound": {
+                                "id": "7715524284445133582",
+                                "url": "https://www.tiktok.com/music/-7715524284445133582",
+                                "title": "original sound - NASA",
+                                "author_name": "NASA",
+                                "authors": [],
+                                "is_original": false,
+                                "duration_ms": 91000,
+                                "cover_url": "https://p19-common.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:720:720.jpeg?dr=9584&t=4d5b0474&ps=933b5bde&shp=08d74b56&shcp=81f88b70&idc=useast8",
+                                "play_url": "https://v16-webapp-prime.us.tiktok.com/video/tos/useast5/tos-useast5-v-27dcd7-tx/owCAAE41hhBMMANU2AAblEaWDSTpigmiIRixv/?a=1988&bti=ODszNWYuMDE6&&bt=125&ft=GcAInInz7ThOtUUVXq8Zmo&mime_type=audio_mpeg&rc=M2t0cm85cjRqZjMzZzU8NEBpM2t0cm85cjRqZjMzZzU8NEBfZmAzMmRrbTZhLS1kMS9zYSNfZmAzMmRrbTZhLS1kMS9zcw%3D%3D&expire=1796754204&l=202612081221538E642C33D8CFD305E23C&ply_type=3&policy=3&signature=63afec48297907e76b7d6ec32bce71ee&tk=0&btag=e00050000",
+                                "metrics": {
+                                    "post_count": null
+                                }
+                            },
+                            "is_pinned": null,
+                            "is_sponsored": null,
+                            "is_nsfw": null,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": 1100000,
+                                "like_count": 20000,
+                                "comment_count": 1763,
+                                "share_count": 698,
+                                "repost_count": null,
+                                "quote_count": null,
+                                "save_count": 2103
+                            },
+                            "platform_specific": {
+                                "tiktok": {
+                                    "author_sec_uid": "MS4wLjABAAAAU9BRVzC8oCaegVnia8IbqWhPb_-dbU7s00Y3wS1_Nx8g5RUaYvyXrpejgjdxTwd6",
+                                    "country_code": null,
+                                    "is_ad": false,
+                                    "is_ai_generated": false,
+                                    "location": null,
+                                    "music": {
+                                        "id": "7715524284445133582",
+                                        "title": "original sound - NASA",
+                                        "author_name": "NASA",
+                                        "is_original": false,
+                                        "duration_ms": 91000,
+                                        "cover_url": "https://p19-common.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:720:720.jpeg?dr=9584&t=4d5b0474&ps=933b5bde&shp=08d74b56&shcp=81f88b70&idc=useast8",
+                                        "play_url": "https://v16-webapp-prime.us.tiktok.com/video/tos/useast5/tos-useast5-v-27dcd7-tx/owCAAE41hhBMMANU2AAblEaWDSTpigmiIRixv/?a=1988&bti=ODszNWYuMDE6&&bt=125&ft=GcAInInz7ThOtUUVXq8Zmo&mime_type=audio_mpeg&rc=M2t0cm85cjRqZjMzZzU8NEBpM2t0cm85cjRqZjMzZzU8NEBfZmAzMmRrbTZhLS1kMS9zYSNfZmAzMmRrbTZhLS1kMS9zcw%3D%3D&expire=1796754204&l=202612081221538E642C33D8CFD305E23C&ply_type=3&policy=3&signature=63afec48297907e76b7d6ec32bce71ee&tk=0&btag=e00050000"
+                                    },
+                                    "author_follower_count": null,
+                                    "board": null,
+                                    "story_expires_at": null
+                                }
+                            },
+                            "approximate_fields": [
+                                "metrics.view_count",
+                                "metrics.like_count"
+                            ],
+                            "unknown_fields": [
+                                "sound.authors"
+                            ]
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.ACzWkvbWGTs1qTG5Z2I-TPlWZAYYoNi_mRvJji_DHuhTxnXQ-PWWGlEueOwjzzee-PDO_pV9Qx0_2ylL2isa3A3jHw2amZg1zYl-A4wJ8VeMBUeBEIHSk1ynMhrBvzT33ZbVG55IoWXmyxg4n_7f6pf5JnR2",
+                        "next_cursor_expires_at": "2026-12-09T12:21:52Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559a6bd8745ca5c9af29672491d2",
+                        "platform": "tiktok",
+                        "source": "api",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 330,
+                        "fetched_at": "2026-12-08T12:21:52Z",
+                        "input": {
+                            "kind": "profile",
+                            "id": "7664638705177150477",
+                            "url": "https://www.tiktok.com/@nasa"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

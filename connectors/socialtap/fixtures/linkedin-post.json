@@ -1,0 +1,131 @@
+{
+    "name": "linkedin-post",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/linkedin/post?url=https://www.linkedin.com/feed/update/urn:li:activity:7522801130767224832/: 200, source page; credits_charged 1.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/linkedin/post?url=https%3A%2F%2Fwww.linkedin.com%2Ffeed%2Fupdate%2Furn%3Ali%3Aactivity%3A7522801130767224832%2F"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": {
+                        "platform": "linkedin",
+                        "id": "7522801130767224832",
+                        "url": "https://www.linkedin.com/feed/update/urn:li:activity:7522801130767224832",
+                        "type": "link",
+                        "platform_type": "post",
+                        "title": "World Bank says ‘small AI’ could transform developing countries",
+                        "text": "Useful advice for farmers, in their own language, on a phone they already have in their pocket. That’s the type of AI I’m excited about.",
+                        "link_url": "https://www.theguardian.com/technology/2026/oct/18/world-bank-artificial-intelligence-developing-economies",
+                        "language": null,
+                        "published_at": "2026-11-01T23:25:56Z",
+                        "author": {
+                            "id": null,
+                            "username": "williamhgates",
+                            "display_name": "Bill Gates",
+                            "url": "https://www.linkedin.com/in/williamhgates",
+                            "avatar_url": "https://media.licdn.com/dms/image/v2/D5603AQF-RYZP55jmXA/profile-displayphoto-shrink_400_400/B56ZRi8g.aGsAg-/0/1736826818802?e=2147483647&v=beta&t=r6LJYwKPrJzfFDXVG8qAOoklQnqvEN855sHJ1NxhEAo",
+                            "is_verified": null
+                        },
+                        "coauthors": [],
+                        "duration_ms": null,
+                        "thumbnail_url": "https://media.licdn.com/dms/image/sync/v2/D4E27AQFkOX_Yu-a3fA/articleshare-shrink_800/B4EaFOeCzFLEAc-/0/1792317861513?e=2147483647&v=beta&t=qdrGnTqb_PQ04rvZTnnwoc3rZ4giI_-1g2TBBvB65IM",
+                        "media": [],
+                        "hashtags": [],
+                        "mentions": [],
+                        "sound": null,
+                        "is_pinned": null,
+                        "is_sponsored": null,
+                        "is_nsfw": null,
+                        "rank": null,
+                        "metrics": {
+                            "view_count": null,
+                            "like_count": 1579,
+                            "comment_count": 310,
+                            "share_count": null,
+                            "repost_count": null,
+                            "quote_count": null,
+                            "save_count": null
+                        },
+                        "platform_specific": {
+                            "linkedin": {
+                                "content_urn": "urn:li:share:7522801130179837952",
+                                "author_headline": "Chair, Gates Foundation and Founder, Breakthrough Energy",
+                                "author_follower_count": 40906705,
+                                "is_author_influencer": true,
+                                "is_edited": true,
+                                "repost_activity_id": null,
+                                "link": {
+                                    "url": "https://www.theguardian.com/technology/2026/oct/18/world-bank-artificial-intelligence-developing-economies",
+                                    "title": "World Bank says ‘small AI’ could transform developing countries",
+                                    "source": "theguardian.com",
+                                    "image_url": "https://media.licdn.com/dms/image/sync/v2/D4E27AQFkOX_Yu-a3fA/articleshare-shrink_800/B4EaFOeCzFLEAc-/0/1792317861513?e=2147483647&v=beta&t=qdrGnTqb_PQ04rvZTnnwoc3rZ4giI_-1g2TBBvB65IM"
+                                },
+                                "document": null,
+                                "hidden_image_count": null,
+                                "reshared_post": null,
+                                "top_comments": [
+                                    {
+                                        "id": "7522806165316210688",
+                                        "author": {
+                                            "id": null,
+                                            "username": "cristian-perez-añasco-87a11740",
+                                            "display_name": "Cristian Perez Añasco",
+                                            "url": "https://www.linkedin.com/in/cristian-perez-a%C3%B1asco-87a11740",
+                                            "avatar_url": null,
+                                            "is_verified": null
+                                        },
+                                        "text": "What Bill Gates points to is already scaling in India with measurable numbers. MahaVISTAAR-AI under MahaAgri-AI policy crossed 3 million downloads in months and portable soil testing using hyperspectral imaging delivers full chemical profile with over 90 percent accuracy. All running on 1 to 3B parameter models on a basic phone. World Bank frames this inside AgriConnect targeting 300 million smallholders.",
+                                        "published_at": "2026-11-01T23:45:56Z",
+                                        "like_count": 57
+                                    },
+                                    {
+                                        "id": "7522857304199790592",
+                                        "author": {
+                                            "id": null,
+                                            "username": "frzan",
+                                            "display_name": "Frzan A.",
+                                            "url": "https://www.linkedin.com/in/frzan",
+                                            "avatar_url": "https://media.licdn.com/dms/image/v2/D4E03AQF8gu02Mbhxtw/profile-displayphoto-scale_400_400/B4EZ22OyYwJ8Ag-/0/1776878826177?e=2147483647&v=beta&t=5Yzy567CtOEEqOJhEAZ639Jlw7bp55cn6lrMvOsrx08",
+                                            "is_verified": null
+                                        },
+                                        "text": "How about fixing the infrastructure and poverty in North America?",
+                                        "published_at": "2026-11-02T03:09:09Z",
+                                        "like_count": 7
+                                    }
+                                ],
+                                "modified_at": null,
+                                "more_articles": [],
+                                "reaction": null
+                            }
+                        },
+                        "approximate_fields": [],
+                        "unknown_fields": []
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559b83957616ab3c33e525bd6f09",
+                        "platform": "linkedin",
+                        "source": "page",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 695,
+                        "fetched_at": "2026-12-08T12:23:04Z",
+                        "input": {
+                            "kind": "post",
+                            "id": "7522801130767224832",
+                            "url": "https://www.linkedin.com/feed/update/urn:li:activity:7522801130767224832"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}
