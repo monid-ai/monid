@@ -1,0 +1,423 @@
+{
+    "name": "twitter-tweets",
+    "description": "Recorded from a live Social Fetch response for GET /v1/twitter/profiles/NASA/tweets?limit=10. Long lists were cut to a few items. Account ids, request ids, pagination cursors and signed URL tokens were replaced with fake values; the rest is as returned.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.socialfetch.dev/v1/twitter/profiles/NASA/tweets?limit=10"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "lookupStatus": "found",
+                        "collectionQuality": {
+                            "receivedCount": 20,
+                            "acceptedCount": 20,
+                            "droppedCount": 0,
+                            "termination": "continuation",
+                            "reason": "next_page"
+                        },
+                        "profile": {
+                            "platform": "twitter",
+                            "handle": "NASA",
+                            "displayName": "NASA",
+                            "bio": "Making the seemingly impossible, possible. ✨",
+                            "location": "Pale Blue Dot",
+                            "avatarUrl": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_400x400.jpg",
+                            "bannerUrl": "https://pbs.twimg.com/profile_banners/9999999999999999003/1796679836/1500x500",
+                            "verified": false,
+                            "blueVerified": true,
+                            "profileUrl": "https://x.com/NASA",
+                            "platformUserId": "9999999999999999003"
+                        },
+                        "tweets": [
+                            {
+                                "id": "2130037478379663637",
+                                "url": "https://x.com/NASA/status/2130037478379663637",
+                                "text": "Seven images. Hundreds of thousands of light-years in view. Take it all in.\n\nThis is our first look at @NASARoman's view of the cosmos. Dive in further: https://www.nasa.gov/RomanFirstImages/ https://x.com/NASA/status/2130037478379663637/photo/7",
+                                "createdAt": "2026-12-07T20:31:23.000Z",
+                                "createdAtUnix": 1796675483,
+                                "createdAtLabel": null,
+                                "language": "en",
+                                "conversationId": "2130037478379663637",
+                                "inReplyToStatusId": null,
+                                "inReplyToUserId": null,
+                                "inReplyToScreenName": null,
+                                "quotedStatusId": null,
+                                "retweetTweetId": null,
+                                "author": {
+                                    "handle": "NASA",
+                                    "displayName": "NASA",
+                                    "avatarUrl": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_400x400.jpg",
+                                    "profileUrl": "https://x.com/NASA",
+                                    "verified": false,
+                                    "blueVerified": true,
+                                    "platformUserId": "9999999999999999003",
+                                    "bio": "Making the seemingly impossible, possible. ✨",
+                                    "location": "Pale Blue Dot",
+                                    "website": "http://www.nasa.gov/",
+                                    "bannerUrl": "https://pbs.twimg.com/profile_banners/9999999999999999003/1796679836/1500x500",
+                                    "accountCreatedAt": "2007-12-19T20:20:32.000Z",
+                                    "privateAccount": false,
+                                    "verifiedType": null,
+                                    "affiliateLabel": null,
+                                    "professional": null,
+                                    "metrics": {
+                                        "availableFields": [
+                                            "followers",
+                                            "following"
+                                        ],
+                                        "followers": 92015049,
+                                        "following": 115,
+                                        "tweets": 74631,
+                                        "favourites": 17140,
+                                        "listedCount": 96908,
+                                        "mediaCount": 28278
+                                    }
+                                },
+                                "metrics": {
+                                    "availableFields": [
+                                        "likes",
+                                        "retweets"
+                                    ],
+                                    "likes": 45178,
+                                    "retweets": 9545,
+                                    "replies": 779,
+                                    "quotes": 1357,
+                                    "views": 2673526,
+                                    "bookmarkCount": 5963
+                                },
+                                "media": [
+                                    {
+                                        "url": "https://pbs.twimg.com/media/HY9oPZjW8AA6ZJJ.jpg",
+                                        "type": "photo",
+                                        "width": 1080,
+                                        "height": 1350,
+                                        "id": "2130035762536050688",
+                                        "altText": "A Roman image of the Carina Nebula Complex reveals a celestial scene covered in patches of primary colors. It’s blanketed by millions of stars, giving the background a sandpapery appearance. Most of the stars are little pinpoints, but a handful are quite large, appearing as colorful sparklers. Their hues range from cool-toned blue and frosty white to coppery orange and fiery scarlet, and each has 12 diffraction spikes extending outward, making them resemble cosmic sea urchins. Just upper left of"
+                                    },
+                                    {
+                                        "url": "https://pbs.twimg.com/media/HY9m9ZOXMAAfqak.jpg",
+                                        "type": "photo",
+                                        "width": 1080,
+                                        "height": 1350,
+                                        "id": "2130034353698713600",
+                                        "altText": "Millions of tiny, mustard-hued stars cover a faded charcoal colored background. Zooming in reveals even more miniscule white dots, which are mostly very distant stars, packed between spiky tangerine stars, like holes pinpricked in the heavens. Panning around reveals several points of interest. Nebulous splotches glow more brightly than their surroundings, and several balls of tightly bound stars appear like celestial snow globes or glitter bombs. In the upper right, a faint S-shape has a vaporou"
+                                    }
+                                ],
+                                "expandedUrl": "https://www.nasa.gov/RomanFirstImages/",
+                                "isRetweet": false,
+                                "isReply": false,
+                                "isQuote": false,
+                                "source": null,
+                                "communityId": null,
+                                "hasAIGeneratedMedia": false,
+                                "isPaidPromotion": false,
+                                "isTranslatable": false,
+                                "hasBirdwatchNotes": false,
+                                "possiblySensitive": false,
+                                "entities": {
+                                    "hashtags": [],
+                                    "userMentions": [
+                                        {
+                                            "handle": "NASARoman",
+                                            "displayName": "Nancy Grace Roman Space Telescope",
+                                            "platformUserId": "9999999999999999019"
+                                        }
+                                    ],
+                                    "urls": [
+                                        {
+                                            "url": "https://www.nasa.gov/RomanFirstImages/",
+                                            "displayUrl": "https://www.nasa.gov/RomanFirstImages/",
+                                            "expandedUrl": "https://www.nasa.gov/RomanFirstImages/"
+                                        }
+                                    ],
+                                    "symbols": []
+                                },
+                                "editInfo": {
+                                    "editTweetIds": [
+                                        "2130037478379663637"
+                                    ],
+                                    "editableUntilMsec": "1796679083000",
+                                    "isEditEligible": true,
+                                    "editsRemaining": "5"
+                                },
+                                "card": null,
+                                "poll": null,
+                                "article": null,
+                                "place": null,
+                                "communityNote": null,
+                                "isEdited": false,
+                                "quotedTweet": null,
+                                "retweetedTweet": null
+                            },
+                            {
+                                "id": "9999999999999999023",
+                                "url": "https://x.com/NASA/status/9999999999999999023",
+                                "text": "Example post text for a fake account.",
+                                "createdAt": "2000-01-01T00:00:00.000Z",
+                                "createdAtUnix": 946684800,
+                                "createdAtLabel": null,
+                                "language": "en",
+                                "conversationId": "9999999999999999023",
+                                "inReplyToStatusId": null,
+                                "inReplyToUserId": null,
+                                "inReplyToScreenName": null,
+                                "quotedStatusId": null,
+                                "retweetTweetId": "9999999999999999022",
+                                "author": {
+                                    "handle": "NASA",
+                                    "displayName": "NASA",
+                                    "avatarUrl": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_400x400.jpg",
+                                    "profileUrl": "https://x.com/NASA",
+                                    "verified": false,
+                                    "blueVerified": true,
+                                    "platformUserId": "9999999999999999003",
+                                    "bio": "Making the seemingly impossible, possible. ✨",
+                                    "location": "Pale Blue Dot",
+                                    "website": "http://www.nasa.gov/",
+                                    "bannerUrl": "https://pbs.twimg.com/profile_banners/9999999999999999003/1796679836/1500x500",
+                                    "accountCreatedAt": "2007-12-19T20:20:32.000Z",
+                                    "privateAccount": false,
+                                    "verifiedType": null,
+                                    "affiliateLabel": null,
+                                    "professional": null,
+                                    "metrics": {
+                                        "availableFields": [
+                                            "followers",
+                                            "following"
+                                        ],
+                                        "followers": 92015049,
+                                        "following": 115,
+                                        "tweets": 74631,
+                                        "favourites": 17140,
+                                        "listedCount": 96908,
+                                        "mediaCount": 28278
+                                    }
+                                },
+                                "metrics": {
+                                    "availableFields": [
+                                        "likes",
+                                        "retweets"
+                                    ],
+                                    "likes": 1000,
+                                    "retweets": 100,
+                                    "replies": 10,
+                                    "quotes": 10,
+                                    "views": 10000,
+                                    "bookmarkCount": 10
+                                },
+                                "media": [
+                                    {
+                                        "url": "https://video.twimg.com/amplify_video/9999999999999999027/vid/avc1/480x270/FAKEVIDEO0002.mp4?tag=29",
+                                        "type": "video",
+                                        "thumbnailUrl": "https://pbs.twimg.com/media/FAKETHUMB000001.jpg",
+                                        "contentType": "video/mp4",
+                                        "bitrate": 256000,
+                                        "width": 2048,
+                                        "height": 1152,
+                                        "id": "9999999999999999027",
+                                        "altText": null,
+                                        "durationMs": 55333
+                                    },
+                                    {
+                                        "url": "https://video.twimg.com/amplify_video/9999999999999999027/vid/avc1/640x360/FAKEVIDEO0003.mp4?tag=29",
+                                        "type": "video",
+                                        "thumbnailUrl": "https://pbs.twimg.com/media/FAKETHUMB000001.jpg",
+                                        "contentType": "video/mp4",
+                                        "bitrate": 832000,
+                                        "width": 2048,
+                                        "height": 1152,
+                                        "id": "9999999999999999027",
+                                        "altText": null,
+                                        "durationMs": 55333
+                                    }
+                                ],
+                                "expandedUrl": null,
+                                "isRetweet": true,
+                                "isReply": false,
+                                "isQuote": false,
+                                "source": "Twitter Web App",
+                                "communityId": null,
+                                "hasAIGeneratedMedia": false,
+                                "isPaidPromotion": false,
+                                "isTranslatable": false,
+                                "hasBirdwatchNotes": false,
+                                "possiblySensitive": false,
+                                "entities": {
+                                    "hashtags": [],
+                                    "userMentions": [
+                                        {
+                                            "handle": "example_admin",
+                                            "displayName": "Example Administrator",
+                                            "platformUserId": "9999999999999999017"
+                                        }
+                                    ],
+                                    "urls": [],
+                                    "symbols": []
+                                },
+                                "editInfo": {
+                                    "editTweetIds": [
+                                        "9999999999999999023"
+                                    ],
+                                    "editableUntilMsec": "946688400000",
+                                    "isEditEligible": false,
+                                    "editsRemaining": "5"
+                                },
+                                "card": null,
+                                "poll": null,
+                                "article": null,
+                                "place": null,
+                                "communityNote": null,
+                                "isEdited": false,
+                                "quotedTweet": null,
+                                "retweetedTweet": {
+                                    "id": "9999999999999999022",
+                                    "url": "https://x.com/example_admin/status/9999999999999999022",
+                                    "text": "Example post text for a fake account.",
+                                    "createdAt": "2000-01-01T00:00:00.000Z",
+                                    "createdAtUnix": 946684800,
+                                    "createdAtLabel": null,
+                                    "language": "en",
+                                    "conversationId": "9999999999999999022",
+                                    "inReplyToStatusId": null,
+                                    "inReplyToUserId": null,
+                                    "inReplyToScreenName": null,
+                                    "quotedStatusId": null,
+                                    "retweetTweetId": null,
+                                    "author": {
+                                        "handle": "example_admin",
+                                        "displayName": "Example Administrator",
+                                        "avatarUrl": "https://example.com/avatar.jpg",
+                                        "profileUrl": "https://x.com/example_admin",
+                                        "verified": false,
+                                        "blueVerified": true,
+                                        "platformUserId": "9999999999999999017",
+                                        "bio": "Example bio for a fake account.",
+                                        "location": null,
+                                        "website": "https://example.com",
+                                        "bannerUrl": "https://example.com",
+                                        "accountCreatedAt": "2000-01-01T00:00:00.000Z",
+                                        "privateAccount": false,
+                                        "verifiedType": null,
+                                        "affiliateLabel": {
+                                            "description": "Example Organisation",
+                                            "badgeUrl": "https://example.com/badge.jpg",
+                                            "url": "https://example.com",
+                                            "type": "BusinessLabel"
+                                        },
+                                        "professional": null,
+                                        "metrics": {
+                                            "availableFields": [
+                                                "followers",
+                                                "following"
+                                            ],
+                                            "followers": 1000,
+                                            "following": 100,
+                                            "tweets": 100,
+                                            "favourites": 100,
+                                            "listedCount": 10,
+                                            "mediaCount": 10
+                                        }
+                                    },
+                                    "metrics": {
+                                        "availableFields": [
+                                            "likes",
+                                            "retweets"
+                                        ],
+                                        "likes": 1000,
+                                        "retweets": 100,
+                                        "replies": 10,
+                                        "quotes": 10,
+                                        "views": 10000,
+                                        "bookmarkCount": 10
+                                    },
+                                    "media": [
+                                        {
+                                            "url": "https://video.twimg.com/amplify_video/9999999999999999027/vid/avc1/480x270/FAKEVIDEO0002.mp4?tag=29",
+                                            "type": "video",
+                                            "thumbnailUrl": "https://pbs.twimg.com/media/FAKETHUMB000001.jpg",
+                                            "contentType": "video/mp4",
+                                            "bitrate": 256000,
+                                            "width": 2048,
+                                            "height": 1152,
+                                            "id": "9999999999999999027",
+                                            "altText": null,
+                                            "durationMs": 55333
+                                        },
+                                        {
+                                            "url": "https://video.twimg.com/amplify_video/9999999999999999027/vid/avc1/640x360/FAKEVIDEO0003.mp4?tag=29",
+                                            "type": "video",
+                                            "thumbnailUrl": "https://pbs.twimg.com/media/FAKETHUMB000001.jpg",
+                                            "contentType": "video/mp4",
+                                            "bitrate": 832000,
+                                            "width": 2048,
+                                            "height": 1152,
+                                            "id": "9999999999999999027",
+                                            "altText": null,
+                                            "durationMs": 55333
+                                        }
+                                    ],
+                                    "expandedUrl": null,
+                                    "isRetweet": false,
+                                    "isReply": false,
+                                    "isQuote": false,
+                                    "source": null,
+                                    "communityId": null,
+                                    "hasAIGeneratedMedia": false,
+                                    "isPaidPromotion": false,
+                                    "isTranslatable": false,
+                                    "hasBirdwatchNotes": false,
+                                    "possiblySensitive": false,
+                                    "entities": {
+                                        "hashtags": [],
+                                        "userMentions": [
+                                            {
+                                                "handle": "theAGU",
+                                                "displayName": "AGU (American Geophysical Union)",
+                                                "platformUserId": "9999999999999999018"
+                                            },
+                                            {
+                                                "handle": "NASA",
+                                                "displayName": "NASA",
+                                                "platformUserId": "9999999999999999003"
+                                            }
+                                        ],
+                                        "urls": [],
+                                        "symbols": []
+                                    },
+                                    "editInfo": {
+                                        "editTweetIds": [
+                                            "9999999999999999022"
+                                        ],
+                                        "editableUntilMsec": "946688400000",
+                                        "isEditEligible": true,
+                                        "editsRemaining": "5"
+                                    },
+                                    "card": null,
+                                    "poll": null,
+                                    "article": null,
+                                    "place": null,
+                                    "communityNote": null,
+                                    "isEdited": false,
+                                    "quotedTweet": null
+                                }
+                            }
+                        ],
+                        "page": {
+                            "nextCursor": "fake_cursor_page_2",
+                            "hasMore": true
+                        }
+                    },
+                    "meta": {
+                        "requestId": "req_00000000-0000-7000-8000-000000000008",
+                        "creditsCharged": 1,
+                        "version": "v1"
+                    }
+                }
+            }
+        }
+    ]
+}

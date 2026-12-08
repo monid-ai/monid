@@ -1,0 +1,27 @@
+{
+    "name": "tiktok-profile-not-found",
+    "description": "Recorded from a live Social Fetch response for GET /v1/tiktok/profiles/sfnosuchaccount0xq7z. Account ids, request ids, pagination cursors and signed URL tokens were replaced with fake values; the rest is as returned.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.socialfetch.dev/v1/tiktok/profiles/sfnosuchaccount0xq7z"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "lookupStatus": "not_found",
+                        "profile": null,
+                        "metrics": null
+                    },
+                    "meta": {
+                        "requestId": "req_00000000-0000-7000-8000-000000000009",
+                        "creditsCharged": 1,
+                        "version": "v1"
+                    }
+                }
+            }
+        }
+    ]
+}
