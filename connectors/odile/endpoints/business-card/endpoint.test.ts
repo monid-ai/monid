@@ -1,4 +1,4 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
     liveSkip,
@@ -45,6 +45,29 @@ Deno.test("odile#business-card unknown id (captured 2026-12-08): 404 is data, ze
     });
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("odile#business-card: an empty biz is rejected by the compiled schema; its near-twin passes", async () => {
+    const unit = await testSealedUnit("odile#business-card");
+    const fixture = await loadFixture(`${fixturesDir}happy.json`);
+    await assertRejects(
+        () =>
+            runEndpoint({
+                unit,
+                input: { pathParams: { biz: "" } },
+                mode: "replay",
+                fixture,
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+    const ok = await runEndpoint({
+        unit,
+        input: { pathParams: { biz: "odile-labs" } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(ok.httpStatus, 200);
 });
 
 Deno.test({

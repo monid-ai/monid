@@ -1,4 +1,15 @@
-import { defineProvider, presets, UsageModelKind } from "@shared/core";
+import { defineProvider, UsageModelKind } from "@shared/core";
+import { z } from "zod";
+
+/** The key is OPTIONAL: both endpoints answer without one (30 lookups per IP
+ *  per hour); a key raises that to 10,000 per day. Absent means no header;
+ *  an explicitly empty key is still refused (MISSING_CREDENTIAL). */
+export const zOdileCredentials = z.object({
+    apiKey: z.string().min(1).optional().describe(
+        "Optional Odile Direct developer key (odl_live_...), free with no " +
+            "card at https://odilelabs.com/developers#keys.",
+    ),
+});
 
 /**
  * Odile Direct (odilelabs.com/a2a), by Odile Labs: a directory of businesses
@@ -42,7 +53,21 @@ export default defineProvider({
             "claim link for the owner.",
         ],
     },
-    auth: { inject: presets.auth.bearer() },
+    auth: {
+        credentials: zOdileCredentials,
+        // Bearer only when a key is present; otherwise the request goes out
+        // anonymous, which Odile answers within the per-IP allowance.
+        inject: ({ data }) =>
+            data.params.apiKey
+                ? {
+                    ...data.request,
+                    headers: {
+                        ...data.request.headers,
+                        Authorization: "Bearer " + data.params.apiKey,
+                    },
+                }
+                : data.request,
+    },
     request: { baseUrl: "https://api.odilelabs.com/a2a/v1" },
     timeouts: { requestMs: 15_000, runMs: 20_000 },
     usage: {

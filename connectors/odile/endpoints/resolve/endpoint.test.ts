@@ -1,4 +1,4 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
     liveSkip,
@@ -65,6 +65,38 @@ Deno.test("odile#resolve not listed (captured 2026-12-08): 404 is data, zero usa
     });
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("odile#resolve: a malformed number is rejected by the compiled schema; its near-twin passes", async () => {
+    const unit = await testSealedUnit("odile#resolve");
+    const fixture = await loadFixture(`${fixturesDir}happy.json`);
+    for (
+        const number of [
+            "+1561375299x",
+            "15613752995",
+            "+05613752995",
+            "+1 5613752995",
+        ]
+    ) {
+        await assertRejects(
+            () =>
+                runEndpoint({
+                    unit,
+                    input: { queryParams: { number } },
+                    mode: "replay",
+                    fixture,
+                }),
+            Error,
+            "INVALID_INPUT",
+        );
+    }
+    const ok = await runEndpoint({
+        unit,
+        input: { queryParams: { number: "+15613752995" } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(ok.httpStatus, 200);
 });
 
 Deno.test({
