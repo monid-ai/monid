@@ -1,0 +1,30 @@
+{
+    "name": "synthetic-deepresearch-share-get-ok",
+    "description": "Synthetic GET /v1/deepresearch/tasks/{id}/share response based on Valyu OpenAPI v2.3.0.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "deepresearch_id": "dr_synth_01",
+                    "public": false,
+                    "share_url": "https://platform.valyu.ai/share/dr_synth_01",
+                    "shared_with": [
+                        {
+                            "email": "analyst@example.com",
+                            "added_at": "2026-12-08T10:30:00.000Z"
+                        },
+                        {
+                            "domain": "example.org",
+                            "added_at": "2026-12-08T10:30:00.000Z"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

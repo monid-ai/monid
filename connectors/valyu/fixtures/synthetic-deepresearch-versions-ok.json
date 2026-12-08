@@ -1,0 +1,35 @@
+{
+    "name": "synthetic-deepresearch-versions-ok",
+    "description": "Synthetic GET /v1/deepresearch/tasks/{id}/versions response based on Valyu OpenAPI v2.3.0.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "deepresearch_id": "dr_synth_01",
+                    "head": 2,
+                    "versions": [
+                        {
+                            "version": 2,
+                            "kind": "edit",
+                            "is_head": true,
+                            "edit_id": "ed_synth_01",
+                            "created_at": "2026-12-08T10:15:05.000Z",
+                            "summary": "Tightened executive summary."
+                        },
+                        {
+                            "version": 1,
+                            "kind": "original",
+                            "is_head": false,
+                            "created_at": "2026-12-08T10:05:00.000Z"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

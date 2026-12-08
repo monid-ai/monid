@@ -1,6 +1,6 @@
 {
     "name": "synthetic-contents-ok",
-    "description": "Synthetic synchronous Contents response based on Valyu OpenAPI; not recorded. Two successful URLs including structured extraction and a USD cost receipt.",
+    "description": "Synthetic synchronous Contents response based on Valyu OpenAPI v2.3.0; not recorded. Two successful URLs with summary processing ($0.00125 base + $0.0025 AI = $0.00375 each).",
     "calls": [{
         "req": {
             "method": "POST",
@@ -26,7 +26,7 @@
                         "title": "Example",
                         "content": "# Example\n\nPage content.",
                         "source": "web",
-                        "price": 0.002,
+                        "price": 0.00125,
                         "length": 24,
                         "data_type": "unstructured",
                         "source_type": "website",
@@ -42,13 +42,13 @@
                             "total_cost_dollars": 0.1
                         },
                         "source": "web",
-                        "price": 0.002,
+                        "price": 0.00125,
                         "length": 40,
                         "data_type": "structured",
                         "summary_success": true
                     }
                 ],
-                "total_cost_dollars": 0.004,
+                "total_cost_dollars": 0.0075,
                 "total_characters": 64
             }
         }

@@ -1,0 +1,34 @@
+{
+    "name": "synthetic-deepresearch-status-ok",
+    "description": "Synthetic DeepResearch status read with cost provenance fields; verifies status reads are FREE and leave cost provenance intact.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "deepresearch_id": "dr_synth_01",
+                    "status": "completed",
+                    "mode": "standard",
+                    "output_type": "markdown",
+                    "output": "# Revised report",
+                    "version": 2,
+                    "version_count": 2,
+                    "is_latest": true,
+                    "editable": true,
+                    "cost": 0.625,
+                    "cost_credits": 100,
+                    "cost_detail": {
+                        "base_usd": 0.625,
+                        "total_usd": 0.625,
+                        "base_credits": 100,
+                        "total_credits": 100
+                    }
+                }
+            }
+        }
+    ]
+}

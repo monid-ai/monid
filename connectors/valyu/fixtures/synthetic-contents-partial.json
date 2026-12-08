@@ -1,6 +1,6 @@
 {
     "name": "synthetic-contents-partial",
-    "description": "Synthetic HTTP 206 partial Contents response: one successful extraction and one failed URL; only the success is billed.",
+    "description": "Synthetic HTTP 206 partial Contents response: one successful extraction ($0.00125) and one failed URL; only the success is billed.",
     "calls": [{
         "req": {
             "method": "POST",
@@ -28,7 +28,7 @@
                         "title": "Example",
                         "content": "# Example",
                         "source": "web",
-                        "price": 0.001,
+                        "price": 0.00125,
                         "length": 9,
                         "data_type": "unstructured",
                         "source_type": "website"
@@ -39,7 +39,7 @@
                         "error": "Could not extract content from this URL."
                     }
                 ],
-                "total_cost_dollars": 0.001,
+                "total_cost_dollars": 0.00125,
                 "total_characters": 9
             }
         }

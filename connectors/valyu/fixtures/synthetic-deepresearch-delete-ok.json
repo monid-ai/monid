@@ -1,0 +1,20 @@
+{
+    "name": "synthetic-deepresearch-delete-ok",
+    "description": "Synthetic DELETE /v1/deepresearch/tasks/{id}/delete response based on Valyu OpenAPI v2.3.0.",
+    "calls": [
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "message": "Task deleted successfully",
+                    "deepresearch_id": "dr_synth_01"
+                }
+            }
+        }
+    ]
+}
