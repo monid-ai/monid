@@ -1,0 +1,108 @@
+{
+    "name": "jobs-search",
+    "description": "A job search page of two jobs (1 credit each, the API's X-Credits-Charged said 2). Recorded live 2026-12-07 and hand-minimized.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "metadata": {
+                        "total_results": null,
+                        "truncated_results": 0,
+                        "truncated_companies": 0,
+                        "total_companies": null
+                    },
+                    "data": [
+                        {
+                            "id": 1019604830,
+                            "job_title": "AWS Data Engineer",
+                            "url": "https://jobs.smartrecruiters.com/DerexTechnologiesInc/744000165806228-aws-data-engineer",
+                            "date_posted": "2026-12-07",
+                            "discovered_at": "2026-12-07T17:27:44.917000Z",
+                            "company": "Derex Technologies Inc",
+                            "company_domain": "derextech.com",
+                            "location": "Newark, NJ",
+                            "country_code": "US",
+                            "remote": false,
+                            "hybrid": true,
+                            "seniority": "mid_level",
+                            "employment_statuses": [
+                                "temporary",
+                                "full_time"
+                            ],
+                            "min_annual_salary_usd": null,
+                            "max_annual_salary_usd": null,
+                            "salary_string": null,
+                            "technology_slugs": [
+                                "amazon-web-services",
+                                "python"
+                            ],
+                            "keyword_slugs": [
+                                "amazon-web-services",
+                                "systems-integration"
+                            ],
+                            "hiring_team": [],
+                            "has_blurred_data": false,
+                            "description": "**Company Description**\n\nDerex Technologies Inc specializes in providing IT consulting, staffing solutions and software services. Globally headquartered in Harr",
+                            "company_object": {
+                                "id": "9Xn8BEEDRamnIhF42aRpbr4W3gXhJYTlkT5xhmZhDfM=",
+                                "name": "Derex Technologies Inc",
+                                "domain": "derextech.com",
+                                "linkedin_url": "https://www.linkedin.com/company/derex-technologies-inc/",
+                                "industry": "IT Services and IT Consulting",
+                                "employee_count": 25,
+                                "country_code": "US",
+                                "num_jobs": 920
+                            }
+                        },
+                        {
+                            "id": 1017711168,
+                            "job_title": "Senior Data Engineer-Right of Way(ROW)Technology Risk and Reduction",
+                            "url": "https://www.linkedin.com/jobs/view/4498080150/",
+                            "date_posted": "2026-12-07",
+                            "discovered_at": "2026-12-07T06:21:26.257000Z",
+                            "company": "PG&E, LLC",
+                            "company_domain": "pgereclamation.com",
+                            "location": "Buttonwillow, CA",
+                            "country_code": "US",
+                            "remote": false,
+                            "hybrid": true,
+                            "seniority": "senior",
+                            "employment_statuses": [
+                                "full_time"
+                            ],
+                            "min_annual_salary_usd": null,
+                            "max_annual_salary_usd": null,
+                            "salary_string": null,
+                            "technology_slugs": [
+                                "use-bruno",
+                                "microsoft-luis"
+                            ],
+                            "keyword_slugs": [
+                                "insurance-consulting-and-technology",
+                                "instructional-design-id"
+                            ],
+                            "hiring_team": [],
+                            "has_blurred_data": false,
+                            "description": "Requisition ID # 174878\n\nJob Category: Information Technology\n\nJob Level: Individual Contributor\n\nBusiness Unit: Energy Delivery\n\nWork Type: Hybrid\n\nJob Locatio",
+                            "company_object": {
+                                "id": "AwQctcvwqn85EbbMHbYem1KLY7mRQDW9SmGfr0vgxdUxkzdTs/3DjotPR1fwZOm5",
+                                "name": "PG&E, LLC",
+                                "domain": "pgereclamation.com",
+                                "linkedin_url": "https://www.linkedin.com/company/pg&e-llc/",
+                                "industry": null,
+                                "employee_count": 95,
+                                "country_code": "US",
+                                "num_jobs": 2182
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
