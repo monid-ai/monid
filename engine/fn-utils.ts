@@ -517,7 +517,7 @@ export function undeclaredResources(label: string): LifecycleResources {
 /**
  * `ctx.utils` for RESOURCE fns (lifecycle verify/release/refresh, the
  * reconcileUsage meters, view reads): the pure ABI + `http` (raw calls
- * against the RESOURCE doc's provider origin, same-origin credential
+ * against the RESOURCE doc's resolved origin, same-origin credential
  * rule identical to endpoints) + bounded `sleep`. No view dispatch
  * (design D42): a meter performs its own reads.
  */

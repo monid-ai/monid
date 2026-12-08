@@ -33,7 +33,7 @@ export {
  */
 
 /** `utils` for resource lifecycle/meter/view fns: the pure ABI + `http`
- *  (raw calls against the provider origin) + `sleep` (bounded in-phase
+ *  (raw calls against the resolved resource origin) + `sleep` (bounded in-phase
  *  waits). No `external`/view dispatch (design D42): a meter performs
  *  its own reads. */
 export interface ResourceOpUtils extends FnUtils {
