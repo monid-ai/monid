@@ -5,6 +5,7 @@ import { z } from "zod";
 import {
     assembleUsage,
     assertPureJson,
+    type Bundle,
     CALL_KEY,
     contractConfig,
     countsMismatch,
@@ -23,6 +24,7 @@ import {
     presets,
     pruneUndefined,
     pruneZeroCredits,
+    searchEndpoints,
     stableStringify,
     Unit,
     UsageModelKind,
@@ -895,4 +897,114 @@ Deno.test("endpoint identity: malformed placeholders are still rejected", () => 
         assertThrows(() => zEndpointPath.parse(path), Error, "", path);
     }
     assertThrows(() => zEndpointId.parse("firecrawl#crawl/{}"));
+});
+
+// ---------------------------------------------------------------------------
+// searchEndpoints (local catalog discovery)
+// ---------------------------------------------------------------------------
+
+Deno.test("searchEndpoints: ranks id/displayName above description and filters cleanly", () => {
+    const fnRef = { $fn: { key: "sha256:0000" } };
+    const mkEndpoint = (
+        id: string,
+        provider: string,
+        displayName: string,
+        summary: string,
+        categories: string[],
+        model: Bundle["endpoints"][string]["usage"]["model"],
+        credits: Bundle["endpoints"][string]["usage"]["credits"],
+        description?: string,
+    ): Bundle["endpoints"][string] => ({
+        specVersion: contractConfig.schema.specVersion,
+        id,
+        endpoint: `/${id.split("#")[1]}`,
+        provider,
+        minEngineVersion: "0.3.0",
+        meta: {
+            displayName,
+            summary,
+            ...(description ? { description } : {}),
+            categories,
+        },
+        auth: { inject: fnRef, credentials: { type: "object" } },
+        request: { method: "POST", url: `https://api.${provider}.test/run` },
+        input: { schema: {} },
+        output: {},
+        usage: {
+            model,
+            credits,
+            estimate: fnRef,
+            evidence: fnRef,
+        },
+        timeouts: { requestMs: 10_000, runMs: 30_000 },
+        hash: "sha256:0000",
+    });
+
+    const bundle: Bundle = {
+        catalogVersion: "0.0.0-test",
+        generatedAt: "1970-01-01T00:00:00.000Z",
+        minEngineVersion: "0.3.0",
+        toolchain: {
+            compilerVersion: "0.1.0",
+            builtWithEngineVersion: "0.5.0",
+        },
+        taxonomy: { leaves: [], membership: {} },
+        providers: {},
+        endpoints: {
+            "alpha#linkedin-profile": mkEndpoint(
+                "alpha#linkedin-profile",
+                "alpha",
+                "LinkedIn Profile Scraper",
+                "Extract public LinkedIn profile fields.",
+                ["people-enrichment"],
+                {
+                    kind: UsageModelKind.PER_CALL,
+                    consumes: { credit: "default", amount: 1 },
+                },
+                { default: { label: "Credits" } },
+            ),
+            "beta#company-enrich": mkEndpoint(
+                "beta#company-enrich",
+                "beta",
+                "Company Enrich",
+                "Enrich company firmographics.",
+                ["company-enrichment"],
+                { kind: UsageModelKind.FREE },
+                {},
+                "Optionally resolves LinkedIn profile URLs.",
+            ),
+            "gamma#web-search": mkEndpoint(
+                "gamma#web-search",
+                "gamma",
+                "Web Search",
+                "Live web search.",
+                ["web-search"],
+                { kind: UsageModelKind.FREE },
+                {},
+            ),
+        },
+        fnTable: {},
+    };
+
+    const hits = searchEndpoints(bundle, "linkedin profile");
+    assertEquals(hits.map((h) => h.id), [
+        "alpha#linkedin-profile",
+        "beta#company-enrich",
+    ]);
+    assert(hits[0].score > hits[1].score);
+    assertEquals(hits[0].creditPools, ["default"]);
+    assertEquals(hits[1].usageKind, "FREE");
+
+    // Filters: usageKinds + provider + limit
+    assertEquals(
+        searchEndpoints(bundle, "linkedin profile", { usageKinds: ["FREE"] })
+            .map((h) => h.id),
+        ["beta#company-enrich"],
+    );
+    assertEquals(
+        searchEndpoints(bundle, "", { provider: "gamma" }).map((h) => h.id),
+        ["gamma#web-search"],
+    );
+    assertEquals(searchEndpoints(bundle, "", { limit: 2 }).length, 2);
+    assertEquals(searchEndpoints(bundle, "nonexistent-xyz-token"), []);
 });

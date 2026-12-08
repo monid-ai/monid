@@ -13,6 +13,7 @@ import {
     listEndpoints,
     listProviders,
     listResources,
+    searchEndpoints,
 } from "@shared/core";
 import { compileToOutput } from "./lib.ts";
 
@@ -56,6 +57,33 @@ await new Command()
                 `${category.id} — ${category.displayName}` +
                     (category.description ? `: ${category.description}` : "") +
                     ` (${category.endpointCount} endpoints)`,
+            );
+        }
+    })
+    .command(
+        "search <query:string>",
+        "Search endpoints by keyword across ids, metadata, and categories.",
+    )
+    .option("--provider <name:string>", "Only endpoints of this provider.")
+    .option("--category <id:string>", "Only endpoints in this category.")
+    .option("--limit <n:number>", "Maximum results to return (default 20).")
+    .option("--json", "Output JSON instead of text lines.")
+    .action(async ({ provider, category, limit, json }, query) => {
+        const { bundle } = await compileToOutput();
+        const hits = searchEndpoints(bundle, query, {
+            provider,
+            category,
+            limit,
+        });
+        if (json) {
+            console.log(JSON.stringify(hits, null, 2));
+            return;
+        }
+        for (const hit of hits) {
+            console.log(
+                `${hit.id} [${hit.usageKind}] — ${hit.summary} [${
+                    hit.categories.join(", ")
+                }]`,
             );
         }
     })

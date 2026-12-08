@@ -141,13 +141,21 @@ deno task engine:run 'tinyfish#search' \
   --query-params '{"query":"solid-state battery suppliers","domain_type":"news"}'
 ```
 
-Browse the compiled catalog:
+Browse or search the compiled catalog:
 
 ```bash
 deno task catalog providers                  # what exists
+deno task catalog search "linkedin profile"  # rank endpoints by intent
 deno task catalog endpoints --provider exa   # under one provider
 deno task catalog endpoints --category web-search
 deno task catalog inspect 'exa#search'       # one endpoint's full contract
+```
+
+Or run the local MCP server (stdio) so any MCP client (Claude Desktop, Cursor, Antigravity) can `monid_discover`, `monid_inspect`, `monid_estimate`, and `monid_run` using your local env credentials:
+
+```bash
+deno task mcp --read-only                    # safe discovery + estimate only
+deno task mcp --max-credits 10               # cap estimated per-call spend
 ```
 
 ```
