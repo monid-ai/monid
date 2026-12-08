@@ -618,6 +618,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 );
             }
         }
+        opts?.signal?.throwIfAborted();
         let tick = await this.start(runInput, run);
         while (tick.kind === RunKind.RUNNING) {
             if (this.now().getTime() > deadline) {
@@ -633,10 +634,20 @@ export class LoadedEndpoint implements RunnableEndpoint {
             // pollAfterMs must not delay TIMEOUT + best-effort stop past
             // runMs (the loop re-checks the deadline before the next poll)
             const remaining = deadline - this.now().getTime();
-            await doSleep(
-                Math.min(tick.pollAfterMs, Math.max(remaining, 0)),
-                opts?.signal,
-            );
+            try {
+                await doSleep(
+                    Math.min(tick.pollAfterMs, Math.max(remaining, 0)),
+                    opts?.signal,
+                );
+                opts?.signal?.throwIfAborted();
+            } catch (error) {
+                if (opts?.signal?.aborted) {
+                    const stopped = await this.stop(runInput, tick.state, run)
+                        .catch(() => undefined);
+                    if (stopped?.kind === RunKind.COMPLETED) return stopped;
+                }
+                throw error;
+            }
             tick = await this.poll(runInput, tick.state, run);
         }
         return tick;
@@ -915,7 +926,9 @@ export class LoadedEndpoint implements RunnableEndpoint {
                         });
                     }
                 }
-                output = consolidated.output ?? raw;
+                output = consolidated.output !== undefined
+                    ? consolidated.output
+                    : raw;
             } else {
                 output = raw;
             }
