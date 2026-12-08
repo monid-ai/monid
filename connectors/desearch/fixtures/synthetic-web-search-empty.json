@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-web-search-empty",
+    "description": "Synthetic GET /web with no results: 200 {data: []}, cost_usd 0, not charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.desearch.ai/web?query=zxqv+no+such+phrase"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [],
+                    "cost_usd": 0,
+                    "usage_count": 0,
+                    "service": "Web Search",
+                    "currency": "USD"
+                }
+            }
+        }
+    ]
+}

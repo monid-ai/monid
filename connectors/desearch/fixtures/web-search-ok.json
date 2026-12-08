@@ -1,0 +1,33 @@
+{
+    "name": "web-search-ok",
+    "description": "Desearch GET /web happy path (recorded 2026-12-08, data trimmed by record): {data:[{title,link,snippet}]} plus cost_usd 0.001.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.desearch.ai/web?query=bittensor+subnet"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "title": "Bittensor Subnets — dTAO Prices & Emissions | Bittensor.ai",
+                            "link": "https://bittensor.ai/subnets",
+                            "snippet": "Bittensor Subnet Directory Compare dTAO prices, trading volume, emissions, market cap, and developer activity across all 135 Bittensor subnets."
+                        },
+                        {
+                            "title": "What Are Bittensor Subnets? | Bittensor.ai",
+                            "link": "https://bittensor.ai/learn/subnets",
+                            "snippet": "A subnet is an individual AI project running on the Bittensor network. Each subnet focuses on a specific AI task — such as text generation, image recognition, distributed training, or financial prediction — sets its own incentive mechanism, and has its own miners and validators. There are over 100 active subnets on Bittensor."
+                        }
+                    ],
+                    "cost_usd": 0.001,
+                    "usage_count": 1,
+                    "service": "Web Search",
+                    "currency": "USD"
+                }
+            }
+        }
+    ]
+}
