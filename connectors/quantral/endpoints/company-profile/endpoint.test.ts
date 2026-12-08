@@ -25,9 +25,9 @@ Deno.test("quantral#companies/profile happy (synthetic): flat $0.005 per call", 
         credits: { default: 0.005 },
         evidence: { CALL: 1 },
     });
-    const output = result.output as Record<string, unknown>;
-    assertEquals(output.ticker, "NVDA");
-    assertEquals(output.name, "NVIDIA Corporation");
+    // whole-output equality: the body passes through untouched, no
+    // billing fields added or left behind
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
 Deno.test("quantral#companies/profile: schema gate, empty ticker rejected, one character accepted", async () => {

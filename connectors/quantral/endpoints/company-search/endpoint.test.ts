@@ -22,8 +22,9 @@ Deno.test("quantral#companies/search happy (synthetic): free, zero usage", async
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, { credits: {}, evidence: {} });
-    const output = result.output as Record<string, unknown>;
-    assertEquals((output.results as unknown[]).length, 1);
+    // whole-output equality: the body passes through untouched, no
+    // billing fields added or left behind
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
 Deno.test("quantral#companies/search: schema gate, empty query rejected, one character accepted", async () => {

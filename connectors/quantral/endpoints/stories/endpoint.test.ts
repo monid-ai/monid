@@ -1,6 +1,7 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -24,8 +25,30 @@ Deno.test("quantral#stories happy (synthetic): flat $0.01 per call", async () =>
         credits: { default: 0.01 },
         evidence: { CALL: 1 },
     });
-    const output = result.output as Record<string, unknown>;
-    assertEquals((output.stories as unknown[]).length, 1);
+    // whole-output equality: the body passes through untouched, no
+    // billing fields added or left behind
+    assertEquals(result.output, fixture.calls[0].res.body);
+});
+
+Deno.test("quantral#stories: schema gate, week 2026-12-8 rejected, 2026-12-08 accepted", async () => {
+    const unit = await testSealedUnit("quantral#stories");
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    await assertRejects(
+        () =>
+            runEndpoint({
+                unit,
+                input: { queryParams: { week: "2026-12-8" } },
+                mode: "replay",
+                fixture,
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+    // the near-twin clears validation: the pure estimate runs on it
+    assertEquals(
+        await estimateEndpoint(unit, { queryParams: { week: "2026-12-08" } }),
+        { credits: { default: 0.01 }, evidence: { CALL: 1 } },
+    );
 });
 
 Deno.test("quantral#stories provider error (synthetic 401): zero usage", async () => {

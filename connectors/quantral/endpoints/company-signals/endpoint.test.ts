@@ -60,8 +60,9 @@ Deno.test("quantral#companies/signals happy (synthetic): flat $0.01 per call", a
         credits: { default: 0.01 },
         evidence: { CALL: 1 },
     });
-    const output = result.output as Record<string, unknown>;
-    assertEquals((output.signals as unknown[]).length, 1);
+    // whole-output equality: the body passes through untouched, no
+    // billing fields added or left behind
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
 Deno.test("quantral#companies/signals: schema gate, month 2026-13 rejected, 2026-12 accepted", async () => {
