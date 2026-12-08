@@ -698,7 +698,8 @@
         "suzanne#v1/models/download",
         "suzanne#v1/uploads",
         "tinyfish#fetch",
-        "tinyfish#search"
+        "tinyfish#search",
+        "vidkraken#download"
     ],
     "resources": [
         "heygen/voice",
