@@ -18,9 +18,12 @@ import {
     directTransport,
     Engine,
     ENGINE_VERSION,
+    EngineError,
+    EngineErrorCode,
     envCredentialsPresent,
     type ResourceReader,
     type RunnableEndpoint,
+    type RunnableResource,
     type Transport,
 } from "@monid/connector-engine";
 import {
@@ -30,9 +33,12 @@ import {
     type Json,
     type OwnedResource,
     parseSchema,
+    type ResourceEffects,
     type RunInput,
     searchEndpoints,
+    sealResourceUnit,
     sealUnit,
+    ValidationError,
     zOwnedResource,
     zRunInput,
 } from "@shared/core";
@@ -236,7 +242,85 @@ function asRunInput(args: Record<string, unknown>): RunInput {
     if ("pathParams" in args && args.pathParams !== undefined) {
         raw.pathParams = args.pathParams;
     }
-    return parseSchema(zRunInput, raw, "runInput");
+    try {
+        return parseSchema(zRunInput, raw, "runInput");
+    } catch (error) {
+        if (error instanceof ValidationError) {
+            throw new EngineError(
+                EngineErrorCode.INVALID_INPUT,
+                error.message,
+                { cause: error },
+            );
+        }
+        throw error;
+    }
+}
+
+export function createMemoryResourceStore(
+    initialRows: OwnedResource[] = [],
+    log: (line: string) => void = (line) => console.error(`[mcp] ${line}`),
+): McpResourceStore {
+    const rows = new Map<string, OwnedResource>();
+    const keyOf = (resource: string, externalId: string) =>
+        `${resource}\0${externalId}`;
+    for (const row of initialRows) {
+        rows.set(keyOf(row.resource, row.externalId), row);
+    }
+
+    const store: McpResourceStore = {
+        owned: (q) => {
+            const out: OwnedResource[] = [];
+            for (const row of rows.values()) {
+                if (
+                    row.resource === q.resource &&
+                    (q.externalId === undefined ||
+                        row.externalId === q.externalId)
+                ) {
+                    out.push(row);
+                }
+            }
+            return Promise.resolve(out);
+        },
+        list: () => Promise.resolve([...rows.values()]),
+        admit: (seeds) => {
+            for (const seed of seeds) {
+                rows.set(keyOf(seed.resource, seed.externalId), {
+                    resource: seed.resource,
+                    externalId: seed.externalId,
+                    data: seed.data,
+                });
+                log(
+                    `ensure provisioned ${seed.resource} "${
+                        seed.identifier ?? seed.externalId
+                    }" (session overlay)`,
+                );
+            }
+            return Promise.resolve();
+        },
+        persist: (effects) => {
+            if (!effects) return Promise.resolve();
+            for (const seed of effects.provisions ?? []) {
+                rows.set(keyOf(seed.resource, seed.externalId), {
+                    resource: seed.resource,
+                    externalId: seed.externalId,
+                    data: seed.data,
+                });
+                log(
+                    `provisioned ${seed.resource} "${
+                        seed.identifier ?? seed.externalId
+                    }" (session overlay)`,
+                );
+            }
+            for (const target of effects.releases ?? []) {
+                rows.delete(keyOf(target.resource, target.externalId));
+                log(
+                    `released ${target.resource} "${target.externalId}" (session overlay)`,
+                );
+            }
+            return Promise.resolve();
+        },
+    };
+    return store;
 }
 
 function toolResult(payload: unknown, isError = false) {
@@ -281,6 +365,8 @@ export function createMcpHandler(opts: McpServerOptions) {
 
     const estimateCache = new Map<string, Promise<RunnableEndpoint>>();
     const runCache = new Map<string, Promise<RunnableEndpoint>>();
+    const resourceCache = new Map<string, Promise<RunnableResource>>();
+    const pendingEffects: ResourceEffects[] = [];
 
     const loadForEstimate = (endpointId: string): Promise<RunnableEndpoint> => {
         let pending = estimateCache.get(endpointId);
@@ -296,6 +382,19 @@ export function createMcpHandler(opts: McpServerOptions) {
         if (!pending) {
             pending = runEngine.load(sealUnit(bundle, endpointId));
             runCache.set(endpointId, pending);
+        }
+        return pending;
+    };
+
+    const loadResourceForRelease = (
+        resourceId: string,
+    ): Promise<RunnableResource> => {
+        let pending = resourceCache.get(resourceId);
+        if (!pending) {
+            pending = runEngine.loadResource(
+                sealResourceUnit(bundle, resourceId),
+            );
+            resourceCache.set(resourceId, pending);
         }
         return pending;
     };
@@ -341,17 +440,17 @@ export function createMcpHandler(opts: McpServerOptions) {
                     : undefined;
                 const configuredOnly = args.configuredOnly === true;
                 const requestedLimit = typeof args.limit === "number"
-                    ? args.limit
+                    ? Math.max(1, Math.min(args.limit, 100))
                     : 20;
 
                 const hits = searchEndpoints(bundle, query, {
                     provider,
                     category,
                     usageKinds,
-                    limit: configuredOnly || allowProviders ? 200 : requestedLimit,
+                    limit: Math.max(1, Object.keys(bundle.endpoints).length),
                 });
 
-                const enriched = hits
+                const eligible = hits
                     .filter((hit) =>
                         !allowProviders || allowProviders.has(hit.provider)
                     )
@@ -366,12 +465,15 @@ export function createMcpHandler(opts: McpServerOptions) {
                             credentialsConfigured: configured,
                         };
                     })
-                    .filter((hit) => !configuredOnly || hit.credentialsConfigured)
-                    .slice(0, Math.max(1, Math.min(requestedLimit, 100)));
+                    .filter((hit) =>
+                        !configuredOnly || hit.credentialsConfigured
+                    );
+                const results = eligible.slice(0, requestedLimit);
 
                 return toolResult({
-                    totalMatched: enriched.length,
-                    results: enriched,
+                    totalMatched: eligible.length,
+                    returnedCount: results.length,
+                    results,
                 });
             }
 
@@ -493,8 +595,42 @@ export function createMcpHandler(opts: McpServerOptions) {
 
                 const loaded = await loadForRun(endpointId);
                 const result = await loaded.run(input);
-                if (store.persist && result.resources) {
-                    await store.persist(result.resources);
+                let persistenceError: string | undefined;
+                if (result.resources) {
+                    try {
+                        for (
+                            const target of result.resources.releases ?? []
+                        ) {
+                            if (!bundle.resources?.[target.resource]) continue;
+                            const ownedRows = await store.owned({
+                                resource: target.resource,
+                                externalId: target.externalId,
+                            });
+                            if (ownedRows.length === 0) continue;
+                            const loadedRes = await loadResourceForRelease(
+                                target.resource,
+                            );
+                            const outcome = await loadedRes.release(
+                                ownedRows[0],
+                            );
+                            if (!outcome.released) {
+                                throw new Error(
+                                    `resource release did not complete for ${target.resource} "${target.externalId}"`,
+                                );
+                            }
+                        }
+                        if (store.persist) {
+                            await store.persist(result.resources);
+                        }
+                    } catch (error) {
+                        persistenceError = error instanceof Error
+                            ? error.message
+                            : String(error);
+                        pendingEffects.push(result.resources);
+                        log(
+                            `run ${endpointId} persisted with error (retained in pendingEffects): ${persistenceError}`,
+                        );
+                    }
                 }
                 log(
                     `run ${endpointId} → ${result.httpStatus} (error=${result.isProviderError})`,
@@ -511,6 +647,13 @@ export function createMcpHandler(opts: McpServerOptions) {
                     timing: result.timing,
                     ...(result.resources !== undefined
                         ? { resources: result.resources }
+                        : {}),
+                    ...(persistenceError !== undefined
+                        ? {
+                            persistenceStatus: "failed",
+                            persistenceError,
+                            pendingEffectsCount: pendingEffects.length,
+                        }
                         : {}),
                 });
             }
@@ -636,6 +779,15 @@ export function createMcpHandler(opts: McpServerOptions) {
     return { handleMessage };
 }
 
+function isValidRpcId(id: unknown): id is string | number | null | undefined {
+    return (
+        id === undefined ||
+        id === null ||
+        typeof id === "string" ||
+        (typeof id === "number" && Number.isFinite(id))
+    );
+}
+
 export async function serveStdio(
     handler: ReturnType<typeof createMcpHandler>,
     readable: ReadableStream<Uint8Array> = Deno.stdin.readable,
@@ -645,9 +797,14 @@ export async function serveStdio(
     const encoder = new TextEncoder();
     const writer = writable.getWriter();
     let buffer = "";
+    let writeChain = Promise.resolve();
+    const inFlight = new Set<Promise<void>>();
 
-    const writeResponse = async (res: JsonRpcResponse) => {
-        await writer.write(encoder.encode(JSON.stringify(res) + "\n"));
+    const writeResponse = (res: JsonRpcResponse): Promise<void> => {
+        const encoded = encoder.encode(JSON.stringify(res) + "\n");
+        const next = writeChain.then(() => writer.write(encoded));
+        writeChain = next.catch(() => {});
+        return next;
     };
 
     const processLine = async (rawLine: string) => {
@@ -664,14 +821,21 @@ export async function serveStdio(
             });
             return;
         }
+        const candidate = parsed as {
+            jsonrpc?: unknown;
+            id?: unknown;
+            method?: unknown;
+        };
         if (
             parsed === null || typeof parsed !== "object" ||
             Array.isArray(parsed) ||
-            typeof (parsed as { method?: unknown }).method !== "string"
+            candidate.jsonrpc !== "2.0" ||
+            typeof candidate.method !== "string" ||
+            !isValidRpcId(candidate.id)
         ) {
             await writeResponse({
                 jsonrpc: "2.0",
-                id: (parsed as { id?: string | number | null })?.id ?? null,
+                id: null,
                 error: { code: -32600, message: "Invalid Request" },
             });
             return;
@@ -680,6 +844,13 @@ export async function serveStdio(
             parsed as JsonRpcRequest,
         );
         if (response !== null) await writeResponse(response);
+    };
+
+    const dispatchLine = (rawLine: string) => {
+        const task = processLine(rawLine).finally(() => {
+            inFlight.delete(task);
+        });
+        inFlight.add(task);
     };
 
     try {
@@ -693,13 +864,15 @@ export async function serveStdio(
                 if (nl === -1) break;
                 const line = buffer.slice(0, nl);
                 buffer = buffer.slice(nl + 1);
-                await processLine(line);
+                dispatchLine(line);
             }
         }
         buffer += decoder.decode();
         if (buffer.trim().length > 0) {
-            await processLine(buffer);
+            dispatchLine(buffer);
         }
+        await Promise.allSettled([...inFlight]);
+        await writeChain;
     } finally {
         writer.releaseLock();
     }
@@ -768,17 +941,7 @@ if (import.meta.main) {
             persist: (effects) => persistEffects(kvStore, effects, log),
             close: () => kvStore.close(),
         }
-        : {
-            owned: (q) =>
-                Promise.resolve(
-                    fixtureRows.filter((row) =>
-                        row.resource === q.resource &&
-                        (q.externalId === undefined ||
-                            row.externalId === q.externalId)
-                    ),
-                ),
-            list: () => Promise.resolve(fixtureRows),
-        };
+        : createMemoryResourceStore(fixtureRows, log);
 
     const handler = createMcpHandler({
         bundle,

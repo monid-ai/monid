@@ -138,7 +138,7 @@ export function searchEndpoints(
     query: string,
     options: EndpointSearchOptions = {},
 ): EndpointSearchResult[] {
-    const limit = Math.max(1, Math.min(options.limit ?? 20, 200));
+    const limit = Math.max(1, options.limit ?? 20);
     const normalizedQuery = query.trim().toLowerCase();
     const tokens = normalizedQuery.length > 0
         ? normalizedQuery.split(/\s+/).filter(Boolean)

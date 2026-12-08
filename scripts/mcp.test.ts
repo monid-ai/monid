@@ -1,7 +1,11 @@
 import { assert, assertEquals } from "@std/assert";
 import { directTransport } from "@monid/connector-engine";
 import { testBundle } from "@shared/testing";
-import { createMcpHandler, serveStdio } from "./mcp.ts";
+import {
+    createMemoryResourceStore,
+    createMcpHandler,
+    serveStdio,
+} from "./mcp.ts";
 
 Deno.test("mcp: initialize + tools/list respects --read-only", async () => {
     const bundle = await testBundle();
@@ -205,9 +209,272 @@ Deno.test("mcp: serveStdio frames newline-delimited JSON-RPC over streams", asyn
     });
 
     await serveStdio(handler, input, output);
-    const lines = new TextDecoder().decode(
+    const decoded = new TextDecoder().decode(
         new Uint8Array(chunks.flatMap((c) => [...c])),
-    ).trim().split("\n");
-    assertEquals(lines.length, 1);
-    assertEquals(JSON.parse(lines[0]), { jsonrpc: "2.0", id: 1, result: {} });
+    );
+    assertEquals(
+        decoded,
+        JSON.stringify({ jsonrpc: "2.0", id: 1, result: {} }) + "\n",
+    );
+});
+
+Deno.test("mcp: monid_discover filters before limit and reports exact totalMatched vs returnedCount", async () => {
+    const bundle = await testBundle();
+    const handler = createMcpHandler({
+        bundle,
+        credentialsPresent: (provider) => provider === "tinyfish",
+    });
+
+    const res = await handler.handleMessage({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: {
+            name: "monid_discover",
+            arguments: { query: "", configuredOnly: true, limit: 1 },
+        },
+    });
+    const payload = JSON.parse(
+        (res?.result as { content: { text: string }[] }).content[0].text,
+    );
+    assertEquals(payload.totalMatched, 2);
+    assertEquals(payload.returnedCount, 1);
+    assertEquals(payload.results.length, 1);
+    assertEquals(payload.results[0].provider, "tinyfish");
+});
+
+Deno.test("mcp: monid_run returns INVALID_INPUT on malformed pathParams and preserves run when persist fails", async () => {
+    const bundle = await testBundle();
+    let fetchCalls = 0;
+
+    const handler = createMcpHandler({
+        bundle,
+        resourceStore: {
+            owned: () => Promise.resolve([]),
+            list: () => Promise.resolve([]),
+            persist: () => Promise.reject(new Error("kv disk full")),
+        },
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: () => {
+                fetchCalls++;
+                return Promise.resolve(
+                    new Response(
+                        JSON.stringify({
+                            results: [{ title: "Exa", url: "https://exa.ai" }],
+                        }),
+                        {
+                            status: 200,
+                            headers: { "content-type": "application/json" },
+                        },
+                    ),
+                );
+            },
+        }),
+    });
+
+    const bad = await handler.handleMessage({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: {
+            name: "monid_run",
+            arguments: {
+                endpointId: "exa#search",
+                pathParams: { voice_id: 123 },
+            },
+        },
+    });
+    const badText = (bad?.result as { content: { text: string }[] }).content[0]
+        .text;
+    assertEquals((bad?.result as { isError?: boolean }).isError, true);
+    assert(badText.includes("INVALID_INPUT"));
+    assertEquals(fetchCalls, 0);
+
+    // Even when persist would fail, a run with no resources succeeds cleanly;
+    // test a resources-producing failure directly using heygen#voices/delete.
+    const voiceId = "c10e0000000000000000000000000001";
+    const mem = createMemoryResourceStore([
+        {
+            resource: "heygen/voice",
+            externalId: voiceId,
+            data: { name: "clone" },
+        },
+    ]);
+    let deleteStatus = 500;
+    const releaseSeen: Array<{ method: string; url: string }> = [];
+    const releaseHandler = createMcpHandler({
+        bundle,
+        resourceStore: mem,
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (input, init) => {
+                releaseSeen.push({
+                    method: (init as RequestInit | undefined)?.method ?? "GET",
+                    url: String(input),
+                });
+                return Promise.resolve(
+                    new Response(JSON.stringify({ ok: deleteStatus === 200 }), {
+                        status: deleteStatus,
+                        headers: { "content-type": "application/json" },
+                    }),
+                );
+            },
+        }),
+    });
+
+    // First attempt: release hook fails (HTTP 500) → row stays owned, run result preserved
+    const failRes = await releaseHandler.handleMessage({
+        jsonrpc: "2.0",
+        id: 2,
+        method: "tools/call",
+        params: {
+            name: "monid_run",
+            arguments: {
+                endpointId: "heygen#voices/delete",
+                pathParams: { voice_id: voiceId },
+                queryParams: {},
+            },
+        },
+    });
+    assertEquals((failRes?.result as { isError?: boolean }).isError, undefined);
+    const failPayload = JSON.parse(
+        (failRes?.result as { content: { text: string }[] }).content[0].text,
+    );
+    assertEquals(failPayload.httpStatus, 200);
+    assertEquals(failPayload.persistenceStatus, "failed");
+    assertEquals((await mem.list()).length, 1);
+    assertEquals(releaseSeen.length, 1);
+    assertEquals(releaseSeen[0].method, "DELETE");
+
+    // Second attempt: release hook succeeds (HTTP 200) → row removed from overlay
+    deleteStatus = 200;
+    const okRes = await releaseHandler.handleMessage({
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: {
+            name: "monid_run",
+            arguments: {
+                endpointId: "heygen#voices/delete",
+                pathParams: { voice_id: voiceId },
+                queryParams: {},
+            },
+        },
+    });
+    const okPayload = JSON.parse(
+        (okRes?.result as { content: { text: string }[] }).content[0].text,
+    );
+    assertEquals(okPayload.persistenceStatus, undefined);
+    assertEquals((await mem.list()).length, 0);
+});
+
+Deno.test("mcp: serveStdio rejects bad JSON-RPC envelopes and keeps ping responsive during slow runs", async () => {
+    const bundle = await testBundle();
+    let releaseSlowFetch!: () => void;
+    let markFetchStarted!: () => void;
+    const slowFetchStarted = new Promise<void>((resolve) => {
+        markFetchStarted = resolve;
+    });
+
+    const handler = createMcpHandler({
+        bundle,
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: () => {
+                markFetchStarted();
+                return new Promise<Response>((done) => {
+                    releaseSlowFetch = () =>
+                        done(
+                            new Response(
+                                JSON.stringify({ results: [] }),
+                                {
+                                    status: 200,
+                                    headers: {
+                                        "content-type": "application/json",
+                                    },
+                                },
+                            ),
+                        );
+                });
+            },
+        }),
+    });
+
+    const encoder = new TextEncoder();
+    let controller!: ReadableStreamDefaultController<Uint8Array>;
+    const input = new ReadableStream<Uint8Array>({
+        start(c) {
+            controller = c;
+        },
+    });
+    const written: string[] = [];
+    const decoder = new TextDecoder();
+    const output = new WritableStream<Uint8Array>({
+        write(chunk) {
+            written.push(decoder.decode(chunk));
+        },
+    });
+
+    const serverDone = serveStdio(handler, input, output);
+
+    // 1. Invalid envelope (missing jsonrpc: "2.0" and object id)
+    controller.enqueue(
+        encoder.encode(
+            JSON.stringify({ id: { bad: true }, method: "ping" }) + "\n",
+        ),
+    );
+    // 2. Start a slow monid_run
+    controller.enqueue(
+        encoder.encode(
+            JSON.stringify({
+                jsonrpc: "2.0",
+                id: "slow-run",
+                method: "tools/call",
+                params: {
+                    name: "monid_run",
+                    arguments: {
+                        endpointId: "tinyfish#search",
+                        queryParams: { query: "monid" },
+                    },
+                },
+            }) + "\n",
+        ),
+    );
+
+    await slowFetchStarted;
+
+    // 3. Send ping while slow-run is still awaiting fetch
+    controller.enqueue(
+        encoder.encode(
+            JSON.stringify({
+                jsonrpc: "2.0",
+                id: "ping-during-run",
+                method: "ping",
+            }) + "\n",
+        ),
+    );
+    // Wait briefly for ping to flush before releasing slow fetch
+    await new Promise((r) => setTimeout(r, 20));
+    const beforeRelease = written.join("")
+        .trim()
+        .split("\n")
+        .map((l) => JSON.parse(l).id);
+    assert(beforeRelease.includes("ping-during-run"));
+    assert(!beforeRelease.includes("slow-run"));
+
+    releaseSlowFetch();
+    controller.close();
+    await serverDone;
+
+    const responses = written.join("")
+        .trim()
+        .split("\n")
+        .map((l) => JSON.parse(l));
+    assertEquals(responses[0], {
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32600, message: "Invalid Request" },
+    });
+    assert(responses.some((r) => r.id === "slow-run"));
 });
