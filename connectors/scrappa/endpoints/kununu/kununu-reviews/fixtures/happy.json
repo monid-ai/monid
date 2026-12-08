@@ -1,0 +1,500 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /kununu/reviews?country=de&company_slug=zalando (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data. Then hand-minimized: arrays cut to one element to keep the fixture small; the long company and employer filter lists are emptied.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/kununu/reviews?country=de&company_slug=zalando"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": [
+                        {
+                            "uuid": "de68103b-6ea0-4aa4-82a7-b9c977b9515c",
+                            "type": "employer",
+                            "typeVersion": "v1_dach",
+                            "source": null,
+                            "title": "Toxic work culture specially in P&O and people experience teams. The work environment isn’t what it used to be.",
+                            "score": 2.9,
+                            "roundedScore": 3,
+                            "createdAt": "2026-12-06T00:00:00+00:00",
+                            "updatedAt": "2026-12-06T00:00:00+00:00",
+                            "displayStatus": "SHOW_FULL",
+                            "multipleReview": true,
+                            "apprenticeshipJob": false,
+                            "texts": [
+                                {
+                                    "id": "negative",
+                                    "text": "Toxic work culture full of warnings on meaning less things, forced demotions, firings within probation period, arbitrary bad evaluations to avoid yearly salary raise. The company wants to reduce head count and is using every means at its disposal to make your life worse. This is survivor in people and organisation area (HR) under people experience."
+                                }
+                            ],
+                            "responses": [],
+                            "reactions": {
+                                "agree": {
+                                    "total": 0,
+                                    "userReaction": null
+                                },
+                                "helpful": {
+                                    "total": 0,
+                                    "userReaction": null
+                                }
+                            },
+                            "company": {
+                                "uuid": "74310d7b-cacc-4ed3-a21e-192f1d5ab785",
+                                "name": "Zalando",
+                                "slug": "zalando",
+                                "location": {
+                                    "countryCode": "de",
+                                    "state": "Berlin",
+                                    "city": "Berlin"
+                                }
+                            },
+                            "position": "employee",
+                            "department": "recruiting"
+                        }
+                    ],
+                    "meta": {
+                        "pagination": {
+                            "currentPage": 1,
+                            "totalPages": 169,
+                            "resultsStart": 1,
+                            "resultsEnd": 10,
+                            "totalResults": 1689
+                        },
+                        "filters": {
+                            "score": {
+                                "excellent": {
+                                    "total": 1
+                                },
+                                "good": {
+                                    "total": 1
+                                },
+                                "satisfactory": {
+                                    "total": 1
+                                },
+                                "subpar": {
+                                    "total": 1
+                                }
+                            },
+                            "recommended": {
+                                "yes": {
+                                    "total": 1
+                                },
+                                "no": {
+                                    "total": 1
+                                }
+                            },
+                            "jobstatus": {
+                                "current": {
+                                    "total": 1
+                                },
+                                "former": {
+                                    "total": 1
+                                }
+                            },
+                            "position": {
+                                "employee": {
+                                    "total": 1
+                                },
+                                "manager": {
+                                    "total": 1
+                                },
+                                "apprentice": {
+                                    "total": 1
+                                },
+                                "student": {
+                                    "total": 1
+                                },
+                                "intern": {
+                                    "total": 1
+                                },
+                                "contractor": {
+                                    "total": 1
+                                },
+                                "freelancer": {
+                                    "total": 1
+                                }
+                            },
+                            "department": {
+                                "administration": {
+                                    "total": 1
+                                },
+                                "communication": {
+                                    "total": 1
+                                },
+                                "controlling": {
+                                    "total": 1
+                                },
+                                "design": {
+                                    "total": 1
+                                },
+                                "it": {
+                                    "total": 1
+                                },
+                                "legal": {
+                                    "total": 1
+                                },
+                                "logistic": {
+                                    "total": 1
+                                },
+                                "management": {
+                                    "total": 1
+                                },
+                                "operations": {
+                                    "total": 1
+                                },
+                                "procurement": {
+                                    "total": 1
+                                },
+                                "product": {
+                                    "total": 1
+                                },
+                                "recruiting": {
+                                    "total": 1
+                                },
+                                "research": {
+                                    "total": 1
+                                },
+                                "sales": {
+                                    "total": 1
+                                }
+                            },
+                            "category": {
+                                "career": {
+                                    "total": 1
+                                },
+                                "communication": {
+                                    "total": 1
+                                },
+                                "environment": {
+                                    "total": 1
+                                },
+                                "image": {
+                                    "total": 1
+                                },
+                                "leadership": {
+                                    "total": 1
+                                },
+                                "oldColleagues": {
+                                    "total": 1
+                                },
+                                "salary": {
+                                    "total": 1
+                                },
+                                "equality": {
+                                    "total": 1
+                                },
+                                "tasks": {
+                                    "total": 1
+                                },
+                                "teamwork": {
+                                    "total": 1
+                                },
+                                "atmosphere": {
+                                    "total": 1
+                                },
+                                "workConditions": {
+                                    "total": 1
+                                },
+                                "workLife": {
+                                    "total": 1
+                                },
+                                "apprenticeshipcareer": {
+                                    "total": 1
+                                },
+                                "apprenticeshipatmosphere": {
+                                    "total": 1
+                                },
+                                "apprenticeshipfun": {
+                                    "total": 1
+                                },
+                                "apprenticeshiprespect": {
+                                    "total": 1
+                                },
+                                "apprenticeshipsalary": {
+                                    "total": 1
+                                },
+                                "apprenticeshipsupervisor": {
+                                    "total": 1
+                                },
+                                "apprenticeshiptasks": {
+                                    "total": 1
+                                },
+                                "apprenticeshipvariation": {
+                                    "total": 1
+                                },
+                                "apprenticeshipworkHours": {
+                                    "total": 1
+                                },
+                                "positive": {
+                                    "total": 1
+                                },
+                                "negative": {
+                                    "total": 1
+                                },
+                                "suggestion": {
+                                    "total": 1
+                                }
+                            },
+                            "company": {},
+                            "city": {
+                                "berlin": {
+                                    "name": "Berlin",
+                                    "total": 1
+                                },
+                                "brieselang": {
+                                    "name": "Brieselang",
+                                    "total": 1
+                                },
+                                "dortmund": {
+                                    "name": "Dortmund",
+                                    "total": 1
+                                },
+                                "düsseldorf": {
+                                    "name": "Düsseldorf",
+                                    "total": 1
+                                },
+                                "erfurt": {
+                                    "name": "Erfurt",
+                                    "total": 1
+                                },
+                                "frankfurt(Oder)": {
+                                    "name": "Frankfurt (Oder)",
+                                    "total": 1
+                                },
+                                "frankfurtAmMain": {
+                                    "name": "Frankfurt am Main",
+                                    "total": 1
+                                },
+                                "gießen": {
+                                    "name": "Gießen",
+                                    "total": 1
+                                },
+                                "hamburg": {
+                                    "name": "Hamburg",
+                                    "total": 1
+                                },
+                                "hannover": {
+                                    "name": "Hannover",
+                                    "total": 1
+                                },
+                                "karlsruhe": {
+                                    "name": "Karlsruhe",
+                                    "total": 1
+                                },
+                                "konstanz": {
+                                    "name": "Konstanz",
+                                    "total": 1
+                                },
+                                "köln": {
+                                    "name": "Köln",
+                                    "total": 1
+                                },
+                                "lahr": {
+                                    "name": "Lahr",
+                                    "total": 1
+                                },
+                                "lahr/Schwarzwald": {
+                                    "name": "Lahr/Schwarzwald",
+                                    "total": 1
+                                },
+                                "leipzig": {
+                                    "name": "Leipzig",
+                                    "total": 1
+                                },
+                                "ludwigsfelde": {
+                                    "name": "Ludwigsfelde",
+                                    "total": 1
+                                },
+                                "mönchengladbach": {
+                                    "name": "Mönchengladbach",
+                                    "total": 1
+                                },
+                                "münster": {
+                                    "name": "Münster",
+                                    "total": 1
+                                },
+                                "stuttgart": {
+                                    "name": "Stuttgart",
+                                    "total": 1
+                                }
+                            },
+                            "response": {
+                                "yes": {
+                                    "total": 1
+                                },
+                                "no": {
+                                    "total": 1
+                                }
+                            },
+                            "date": {
+                                "30days": {
+                                    "total": 1
+                                },
+                                "6months": {
+                                    "total": 1
+                                },
+                                "12months": {
+                                    "total": 1
+                                },
+                                "24months": {
+                                    "total": 1
+                                }
+                            },
+                            "source": {
+                                "bite": {
+                                    "total": 1
+                                },
+                                "concludis": {
+                                    "total": 1
+                                },
+                                "covid2020": {
+                                    "total": 1
+                                },
+                                "dvinci": {
+                                    "total": 1
+                                },
+                                "hr4you": {
+                                    "total": 1
+                                },
+                                "mhm": {
+                                    "total": 1
+                                },
+                                "perbit": {
+                                    "total": 1
+                                },
+                                "personio": {
+                                    "total": 1
+                                },
+                                "prescreen": {
+                                    "total": 1
+                                },
+                                "recruitee": {
+                                    "total": 1
+                                },
+                                "sage": {
+                                    "total": 1
+                                },
+                                "softgarden": {
+                                    "total": 1
+                                },
+                                "statista": {
+                                    "total": 1
+                                },
+                                "trend": {
+                                    "total": 1
+                                }
+                            },
+                            "query": [],
+                            "uuid": [],
+                            "year": {
+                                "2007": {
+                                    "total": 1
+                                },
+                                "2008": {
+                                    "total": 1
+                                },
+                                "2009": {
+                                    "total": 1
+                                },
+                                "2010": {
+                                    "total": 1
+                                },
+                                "2011": {
+                                    "total": 1
+                                },
+                                "2012": {
+                                    "total": 1
+                                },
+                                "2013": {
+                                    "total": 1
+                                },
+                                "2014": {
+                                    "total": 1
+                                },
+                                "2015": {
+                                    "total": 1
+                                },
+                                "2016": {
+                                    "total": 1
+                                },
+                                "2017": {
+                                    "total": 1
+                                },
+                                "2018": {
+                                    "total": 1
+                                },
+                                "2019": {
+                                    "total": 1
+                                },
+                                "2020": {
+                                    "total": 1
+                                },
+                                "2021": {
+                                    "total": 1
+                                },
+                                "2022": {
+                                    "total": 1
+                                },
+                                "2023": {
+                                    "total": 1
+                                },
+                                "2024": {
+                                    "total": 1
+                                },
+                                "2025": {
+                                    "total": 1
+                                },
+                                "2026": {
+                                    "total": 1
+                                },
+                                "2027": {
+                                    "total": 1
+                                },
+                                "2028": {
+                                    "total": 1
+                                },
+                                "2029": {
+                                    "total": 1
+                                },
+                                "2030": {
+                                    "total": 1
+                                },
+                                "2031": {
+                                    "total": 1
+                                },
+                                "2032": {
+                                    "total": 1
+                                },
+                                "2033": {
+                                    "total": 1
+                                },
+                                "2034": {
+                                    "total": 1
+                                },
+                                "2035": {
+                                    "total": 1
+                                },
+                                "2036": {
+                                    "total": 1
+                                },
+                                "2037": {
+                                    "total": 1
+                                }
+                            }
+                        },
+                        "totalReviewsApprenticeship": 14,
+                        "duration_ms": 5817.12,
+                        "cached": false
+                    }
+                }
+            }
+        }
+    ]
+}

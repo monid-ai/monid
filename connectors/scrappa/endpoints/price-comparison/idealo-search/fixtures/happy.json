@@ -1,0 +1,216 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /idealo/search?query=kaffeemaschine (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/idealo/search?query=kaffeemaschine"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "query": "kaffeemaschine",
+                    "category_id": "3488",
+                    "sort": "RELEVANCE_DESC",
+                    "results": [
+                        {
+                            "id": "332073",
+                            "type": "PRODUCT",
+                            "title": "Philips Café Gaia HD 7546",
+                            "subheading": null,
+                            "characteristics": [
+                                "Filterkaffeemaschine",
+                                "Füllmenge Wassertank 1,2 l"
+                            ],
+                            "category_id": "3488",
+                            "url": "https://www.idealo.de/preisvergleich/OffersOfProduct/332073_-cafe-gaia-hd-7546-philips.html",
+                            "image_url": "https://cdn.idealo.com/folder/Product/332/0/332073/s1_produktbild_mittelgross/philips-cafe-gaia-hd-7546.jpg",
+                            "price": 59,
+                            "price_formatted": "59,00 €",
+                            "base_price": null,
+                            "currency": "EUR",
+                            "offer_count": 18,
+                            "used_only": false,
+                            "rating": {
+                                "user_review_count": 206,
+                                "score_percent": 90,
+                                "test_rating": "2,1"
+                            },
+                            "cheapest_offer": {
+                                "offer_key": "06cbcd86e79f8954b7259392d66e212a",
+                                "shop_id": "4640",
+                                "shop_name": "Amazon",
+                                "shop_logo_url": "https://cdn.idealo.com/folder/Shop/4/6/4640/s1_shop_80x30.png",
+                                "is_merchant": false,
+                                "shipping_costs": "0,00 €",
+                                "shipping_is_free": false,
+                                "shipping_comment": null,
+                                "delivery_information": null,
+                                "delivery_status": null,
+                                "free_return_shipping": null,
+                                "free_return_days": null
+                            },
+                            "voucher": {
+                                "code": null,
+                                "disclaimer": null
+                            },
+                            "energy_label": null,
+                            "bargain": null,
+                            "is_bestseller": false,
+                            "bestseller_info": null,
+                            "has_pros_and_cons": false,
+                            "is_sponsored": false,
+                            "last_updated": null
+                        },
+                        {
+                            "id": "6822801",
+                            "type": "PRODUCT",
+                            "title": "Technivorm Moccamaster KBG Select",
+                            "subheading": null,
+                            "characteristics": [
+                                "Filterkaffeemaschine",
+                                "Füllmenge Wassertank 1,25 l"
+                            ],
+                            "category_id": "3488",
+                            "url": "https://www.idealo.de/preisvergleich/OffersOfProduct/6822801_-moccamaster-kbg-select-technivorm.html",
+                            "image_url": "https://cdn.idealo.com/folder/Product/6822/8/6822801/s1_produktbild_mittelgross/technivorm-moccamaster-kbg-select.jpg",
+                            "price": 249.99,
+                            "price_formatted": "249,99 €",
+                            "base_price": null,
+                            "currency": "EUR",
+                            "offer_count": 223,
+                            "used_only": false,
+                            "rating": {
+                                "user_review_count": 362,
+                                "score_percent": 90,
+                                "test_rating": "1,8"
+                            },
+                            "cheapest_offer": {
+                                "offer_key": "3d21fd18f3c482720c8920a188d99772",
+                                "shop_id": "299650",
+                                "shop_name": "roastmarket.de",
+                                "shop_logo_url": "https://cdn.idealo.com/folder/Shop/299/6/299650/s1_shop_80x30.png",
+                                "is_merchant": false,
+                                "shipping_costs": "4,90 €",
+                                "shipping_is_free": false,
+                                "shipping_comment": null,
+                                "delivery_information": null,
+                                "delivery_status": null,
+                                "free_return_shipping": null,
+                                "free_return_days": null
+                            },
+                            "voucher": {
+                                "code": "xmas15",
+                                "disclaimer": "Staffelrabatt: 15€ Rabatt ab 100€ MBW"
+                            },
+                            "energy_label": null,
+                            "bargain": null,
+                            "is_bestseller": true,
+                            "bestseller_info": {
+                                "rank": 1
+                            },
+                            "has_pros_and_cons": false,
+                            "is_sponsored": false,
+                            "last_updated": null
+                        }
+                    ],
+                    "facets": [
+                        {
+                            "id": "manufacturer",
+                            "name": "Hersteller",
+                            "filters": [
+                                {
+                                    "id": "106490809",
+                                    "name": "Aarke",
+                                    "hits": 4,
+                                    "position": 1
+                                },
+                                {
+                                    "id": "3090043",
+                                    "name": "Adler",
+                                    "hits": 5,
+                                    "position": 2
+                                }
+                            ]
+                        },
+                        {
+                            "id": "productType",
+                            "name": "Produkttyp",
+                            "filters": [
+                                {
+                                    "id": "793809",
+                                    "name": "Duo-Kaffeemaschine",
+                                    "hits": 52,
+                                    "position": 0
+                                },
+                                {
+                                    "id": "311887",
+                                    "name": "Filterkaffeemaschine",
+                                    "hits": 2953,
+                                    "position": 1
+                                }
+                            ]
+                        }
+                    ],
+                    "pagination": {
+                        "page": 1,
+                        "page_size": 36,
+                        "total_pages": 112,
+                        "has_more": true,
+                        "total_results": 4548,
+                        "total_products": 1753,
+                        "total_offers": 2795,
+                        "products_with_test_reports": 124
+                    },
+                    "category": {
+                        "id": "3488",
+                        "title": "Kaffeemaschinen",
+                        "title_prefix": [],
+                        "title_suffix": []
+                    },
+                    "sort_options": [
+                        "PRICE_ASC",
+                        "PRICE_DESC"
+                    ],
+                    "item_states": {
+                        "BARGAIN": 113,
+                        "SHORT_TERM_BARGAIN": 86,
+                        "FAST_DELIVERABLE": 3343,
+                        "EXCLUDE_USED": 0
+                    },
+                    "price_range": {
+                        "min": 3,
+                        "max": 17671,
+                        "buckets": [
+                            {
+                                "from": null,
+                                "to": 40,
+                                "hits": 1205
+                            },
+                            {
+                                "from": 40,
+                                "to": 78,
+                                "hits": 1154
+                            }
+                        ]
+                    },
+                    "related_queries": [
+                        "kaffeemaschine mit thermoskanne",
+                        "kaffeemaschine mit mahlwerk"
+                    ],
+                    "promoted_filters": [],
+                    "entity": null,
+                    "meta": {
+                        "duration_ms": 3158,
+                        "upstream_calls": 2
+                    }
+                }
+            }
+        }
+    ]
+}

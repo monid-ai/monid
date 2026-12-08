@@ -1,0 +1,42 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /images?q=golden retriever puppy (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/images?q=golden+retriever+puppy"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": [
+                    {
+                        "position": 1,
+                        "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSe1mLcW_M8xRI0J5UcnG6soPw9kd8XQOgz7Y4sOLFZoA&s=10",
+                        "source": "Ollie Blog",
+                        "title": "Golden Retriever: Pros, Cons & Diet Guide | Ollie",
+                        "link": "https://blog.ollie.com/breed-deets-golden-retriever/",
+                        "original": "https://blog.ollie.com/wp-content/uploads/250506_Livingroom_SHOT-10_0173_FR-scaled.jpg",
+                        "original_width": 2560,
+                        "original_height": 1707,
+                        "is_product": false
+                    },
+                    {
+                        "position": 2,
+                        "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQq6nGKWtuzTld1sE1e6nmMkIXgtOaDVC-Ru4DZzk4sgQ&s=10",
+                        "source": "Photowall",
+                        "title": "Golden Retriever Puppy – mooie postermuurkunst – Photowall",
+                        "link": "https://www.photowall.nl/golden-retriever-puppy-poster",
+                        "original": "https://images.photowall.com/products/57215/golden-retriever-puppy.jpg?w=698&h=698&q=85",
+                        "original_width": 698,
+                        "original_height": 698,
+                        "is_product": false
+                    }
+                ]
+            }
+        }
+    ]
+}

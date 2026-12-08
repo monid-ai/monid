@@ -1,0 +1,131 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /flights/v2/round-trip?origin=BER&destination=LHR&departure_date=2027-03-10&return_date=2027-03-17 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/flights/v2/round-trip?origin=BER&destination=LHR&departure_date=2027-03-10&return_date=2027-03-17"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "flights": [
+                        {
+                            "price": 163,
+                            "currency": "USD",
+                            "total_duration_minutes": null,
+                            "stops": null,
+                            "airline_name": "Eurowings",
+                            "emissions": null,
+                            "legs": [
+                                {
+                                    "airline": "EW",
+                                    "flight_number": "8460",
+                                    "departure_airport": "BER",
+                                    "arrival_airport": "LHR",
+                                    "departure_time": "2027-03-10T07:05:00",
+                                    "arrival_time": "2027-03-10T08:00:00",
+                                    "duration_minutes": 115
+                                }
+                            ],
+                            "trip_type": "round_trip",
+                            "itinerary_complete": false,
+                            "price_type": "round_trip_starting",
+                            "outbound_legs": [
+                                {
+                                    "airline": "EW",
+                                    "flight_number": "8460",
+                                    "departure_airport": "BER",
+                                    "arrival_airport": "LHR",
+                                    "departure_time": "2027-03-10T07:05:00",
+                                    "arrival_time": "2027-03-10T08:00:00",
+                                    "duration_minutes": 115
+                                }
+                            ],
+                            "return_legs": [],
+                            "outbound_stops": 0,
+                            "return_stops": null,
+                            "outbound_duration_minutes": 115,
+                            "return_duration_minutes": null,
+                            "booking_token": null,
+                            "departure_token": "eyJpdiI6IkE4enErUGJRY2cvY3RQYlVIeEVVclE9PSIsInZhbHVlIjoibHpNeFBVakJvdHZ6RmpjRlZ6ejdCc3NyRlk0UXdZazF2RUcxekEzRDFBdkthUTlndGt1QkRhN3QzWEF0N2RBMXFWTWEvSVBaWitQcDZ3OVdscUoxS3o0Mmx0OG9kTGlWVzA3WkZIdEVoWnp2bCt4M21EWGYvR25WUzlNVWtHS3Z2Y2NxMUVSc0lZN0R0NHdkTUlRcVMvL3pSMk5oVU1WSGo4Wis5VEt6ZDZFbmZCR0gzT1l2OTBNUFhqTlJtUU9lTW5qVHZBaFJVczFHQjRLSm5oZTJYQjVvRmdERXlXaVJEbnM3ZE9ZVE9JeWdrWGlRc05vRWlxVnhxbThBZHFNOEYxVlFVMUhsd3I2WVg1RGJDTDVVa3phL0hMN2F6OGJpSXA2dTJBdnNQM0hUU216cUQwY2JGZG9CS1laU0R4OTgrYTB2aEF6MUZEdmtl"
+                        },
+                        {
+                            "price": 163,
+                            "currency": "USD",
+                            "total_duration_minutes": null,
+                            "stops": null,
+                            "airline_name": "Eurowings",
+                            "emissions": null,
+                            "legs": [
+                                {
+                                    "airline": "EW",
+                                    "flight_number": "8464",
+                                    "departure_airport": "BER",
+                                    "arrival_airport": "LHR",
+                                    "departure_time": "2027-03-10T17:05:00",
+                                    "arrival_time": "2027-03-10T17:55:00",
+                                    "duration_minutes": 110
+                                }
+                            ],
+                            "trip_type": "round_trip",
+                            "itinerary_complete": false,
+                            "price_type": "round_trip_starting",
+                            "outbound_legs": [
+                                {
+                                    "airline": "EW",
+                                    "flight_number": "8464",
+                                    "departure_airport": "BER",
+                                    "arrival_airport": "LHR",
+                                    "departure_time": "2027-03-10T17:05:00",
+                                    "arrival_time": "2027-03-10T17:55:00",
+                                    "duration_minutes": 110
+                                }
+                            ],
+                            "return_legs": [],
+                            "outbound_stops": 0,
+                            "return_stops": null,
+                            "outbound_duration_minutes": 110,
+                            "return_duration_minutes": null,
+                            "booking_token": null,
+                            "departure_token": "eyJpdiI6IlBtSXRTQkRWRXhsQTJrdU56SE91THc9PSIsInZhbHVlIjoibHhzMEpaR2xWaWhzNnRyM2tDay8rQzE1bXpHNWpIWkRMMEk0K2srSjBNZlBQQlFGbE5GazV0d3BudndxL3pMZ3pJMmFlNGZObWpGeWgzZ00yaDA0enlicHI0SXdPaCtxd05WYjl3QjlpTW1TUFR0N0dyc2Jpb05OK2V5cEJyeGoyYjFXWlpUYkluT3p4NUVoUmErZFI5ekthWTNvWk9ZMjRYQytrUTF6NFYvaFNYeFY5MUY5eFVqMUFvcTlWcFFVNy9rYTdrOVpzajlNYlFyeStsU0orMWFadXJlNzBVL3htdDI2ZHZheE1aZ05JbzdBVmdRZlhJQlBJNG1MdjFJSWRPdVcrL080dWsxdUM1Tm82NkR4MGdTcWtzZFBRRFFSM2x2SENpd0lNQStWbXlVbDFBZWZOOFUzaDJCeWFqR2pZV1I0RDNCaWVhdk9Y"
+                        }
+                    ],
+                    "search_metadata": {
+                        "origin": "BER",
+                        "destination": "LHR",
+                        "departure_date": "2027-03-10",
+                        "return_date": "2027-03-17",
+                        "passengers": {
+                            "adults": 1,
+                            "children": 0,
+                            "infants_in_seat": 0,
+                            "infants_on_lap": 0
+                        },
+                        "cabin_class": "Economy",
+                        "exclude_basic": false,
+                        "max_stops": "Any number of stops",
+                        "sort_by": "Top Flights",
+                        "airlines": null,
+                        "hl": "en",
+                        "gl": "US",
+                        "currency": "USD",
+                        "response_time_ms": 20461,
+                        "departure_time_min": null,
+                        "departure_time_max": null,
+                        "arrival_time_min": null,
+                        "arrival_time_max": null,
+                        "max_duration_minutes": null,
+                        "max_price": null,
+                        "api_version": 2,
+                        "stage": "outbound"
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,250 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /geizhals/search?query=kaffeevollautomat&pagesize=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/geizhals/search?query=kaffeevollautomat&pagesize=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "query": "kaffeevollautomat",
+                    "loc": "de",
+                    "lang": "de",
+                    "page": 1,
+                    "pagesize": 5,
+                    "total": 1000,
+                    "products": [
+                        {
+                            "manufacturer_id": 4311,
+                            "gzhid": 3063703,
+                            "test_reviews": [
+                                {
+                                    "score": [
+                                        2.3,
+                                        5.5
+                                    ],
+                                    "abstract": "Kaffee­voll­automaten im Test: Brühen, genießen, sparen",
+                                    "flag": "DE",
+                                    "position": 0,
+                                    "metascore": 74,
+                                    "status": "permitted",
+                                    "url": "https://www.test.de/Kaffeevollautomaten-im-Test-4635644-detail/320000032030!6/",
+                                    "logo_url": "376.png",
+                                    "ctime": 1738072297,
+                                    "title": "test.de: De&#39;Longhi Magnifica Start ECAM220.60.B &#124; Stiftung Warentest",
+                                    "abstract_status": "permitted"
+                                }
+                            ],
+                            "product": "DeLonghi ECAM 220.60.B Magnifica Start",
+                            "images": [
+                                "https://gzhls.at/pix/e2/b6/e2b6180363b8b37e-n.webp",
+                                "https://gzhls.at/pix/62/5c/625cf20758b12856-n.webp"
+                            ],
+                            "listed_since": "2023-11-15T10:31:36+01:00",
+                            "rating_comments": 166,
+                            "rating_count": 166,
+                            "product_for_sort": "DeLonghi ECAM 220.60.B Magnifica Start",
+                            "bestprices": {
+                                "min": 269.1,
+                                "max": 449,
+                                "first": 1700006400,
+                                "last": 1796688000
+                            },
+                            "bpoffer_link": "https://geizhals.de/bpoffer?ghid=3063703&hloc=de&tid=664BFE09C5109DE07E9F2EAA6ABF6A9AA7A955FC&pid=152",
+                            "urls": {
+                                "rate": "/bew_3063703.html",
+                                "manufacturer": "https://www.delonghi.com/de-ch/ecam220-60-b-magnifica-start-kaffeevollautomat/p/ECAM220.60.B",
+                                "overview": "/delonghi-ecam-220-60-b-magnifica-start-milk-a3063703.html",
+                                "pricehist": "/?phist=3063703",
+                                "offers": "/delonghi-ecam-220-60-b-magnifica-start-milk-a3063703.html#filterform",
+                                "reviews": "/delonghi-ecam-220-60-b-magnifica-start-milk-a3063703.html#ratings"
+                            },
+                            "rating_percent": 89.3,
+                            "gtin": [
+                                "8004399027220",
+                                "8004399028722"
+                            ],
+                            "manufacturer_name": "DeLonghi",
+                            "category": [
+                                {
+                                    "id": {
+                                        "m": 8
+                                    },
+                                    "label": "Haushalt"
+                                },
+                                {
+                                    "id": {
+                                        "o": 57
+                                    },
+                                    "label": "Kaffee & Tee"
+                                }
+                            ],
+                            "rating_stars": 4.5,
+                            "description": [
+                                {
+                                    "value": "1450W",
+                                    "prop": "Leistung"
+                                },
+                                {
+                                    "prop": "Farbe",
+                                    "value": "schwarz"
+                                }
+                            ],
+                            "average_test_reviews_metascore": 74
+                        },
+                        {
+                            "rating_percent": 90.7,
+                            "bpoffer_link": "https://geizhals.de/bpoffer?ghid=2347379&hloc=de&tid=664BFE09C5109DE07E9F2EAA6ABF6A9AA7A955FC&pid=152",
+                            "urls": {
+                                "rate": "/bew_2347379.html",
+                                "manufacturer": "https://www.philips.at/c-p/EP5447_90/",
+                                "offers": "/philips-ep5447-90-series-5400-a2347379.html#filterform",
+                                "reviews": "/philips-ep5447-90-series-5400-a2347379.html#ratings",
+                                "pricehist": "/?phist=2347379",
+                                "overview": "/philips-ep5447-90-series-5400-a2347379.html"
+                            },
+                            "bestprices": {
+                                "last": 1796688000,
+                                "min": 374.99,
+                                "max": 899.99,
+                                "first": 1597017600
+                            },
+                            "manufacturer_name": "Philips",
+                            "gtin": [
+                                "8710103948902",
+                                "8710103938255"
+                            ],
+                            "category": [
+                                {
+                                    "label": "Haushalt",
+                                    "id": {
+                                        "m": 8
+                                    }
+                                },
+                                {
+                                    "id": {
+                                        "o": 57
+                                    },
+                                    "label": "Kaffee & Tee"
+                                }
+                            ],
+                            "average_test_reviews_metascore": 86,
+                            "description": [
+                                {
+                                    "value": "1500W",
+                                    "prop": "Leistung"
+                                },
+                                {
+                                    "value": "schwarz, chrom",
+                                    "prop": "Farbe"
+                                }
+                            ],
+                            "rating_stars": 4.5,
+                            "product": "Philips EP5447/90 Series 5400",
+                            "test_reviews": [
+                                {
+                                    "position": 0,
+                                    "flag": "DE",
+                                    "url": "https://www.test.de/Kaffeevollautomaten-im-Test-4635644-detail/320000018590B!6/",
+                                    "metascore": 78,
+                                    "status": "permitted",
+                                    "abstract": "Kaffee­voll­automaten im Test: Brühen, genießen, sparen",
+                                    "score": [
+                                        2.1,
+                                        5.5
+                                    ],
+                                    "abstract_status": "permitted",
+                                    "title": "test.de: Philips EP5447/90 &#124; Stiftung Warentest",
+                                    "ctime": 1706174507,
+                                    "logo_url": "376.png"
+                                },
+                                {
+                                    "abstract_status": "permitted",
+                                    "ctime": 1699257646,
+                                    "title": "toptechnews.de: Review: Philips Series 5400 Kaffeevollautomat mit LatteGo im Test",
+                                    "logo_url": "523.jpg",
+                                    "position": 0,
+                                    "flag": "DE",
+                                    "status": "permitted",
+                                    "url": "https://www.toptechnews.de/2023/11/05/review-philips-series-5400-kaffeevollautomat-mit-lattego-im-test/",
+                                    "metascore": 94,
+                                    "abstract": "Der Philips 5400 Series Kaffeevollautomat ist ein herausragendes Gerät für Kaffeeliebhaber, das eine beeindruckende Vielfalt an Kaffeespezialitäten auf Knopfdruck bietet. Mit der Möglichkeit, aus 12 verschiedenen Kaffeeoptionen zu wählen, darunter Espresso, Cappuccino und Latte Macchiato, erfüllt dieser Vollautomat die Wünsche jedes Kaffeetrinkers. Das innovative LatteGo Milchsystem liefert samtig-cremigen Milchschaum und ist dabei einfach zu bedienen und schnell zu reinigen. Die intuitive Benut",
+                                    "score": [
+                                        9.4,
+                                        10
+                                    ]
+                                }
+                            ],
+                            "gzhid": 2347379,
+                            "manufacturer_id": 13011,
+                            "images": [
+                                "https://gzhls.at/pix/e4/c5/e4c567e1e2ee19e6-n.webp",
+                                "https://gzhls.at/pix/a1/05/a10524beddd6fbb5-n.webp"
+                            ],
+                            "rating_comments": 688,
+                            "listed_since": "2020-08-10T08:38:24+02:00",
+                            "rating_count": 688,
+                            "asins": [
+                                "B08CBJ8W9W"
+                            ],
+                            "product_for_sort": "Philips EP5447/90 Series 5400"
+                        }
+                    ],
+                    "pager": {
+                        "first_page": 1,
+                        "next_page": 2,
+                        "last_page": 200
+                    },
+                    "facets": {
+                        "price_range": {
+                            "max": 6999,
+                            "min": 0
+                        },
+                        "manufacturer": [
+                            {
+                                "name": "DeLonghi",
+                                "id": 4311,
+                                "count": 151
+                            },
+                            {
+                                "name": "Siemens",
+                                "id": 15309,
+                                "count": 135
+                            }
+                        ],
+                        "categories": [
+                            {
+                                "name": "Vollautomaten",
+                                "count": 1000,
+                                "id": "hvollauto"
+                            }
+                        ]
+                    },
+                    "category_suggestions": [
+                        [
+                            {
+                                "name": "Haushalt",
+                                "href": "./?m=8"
+                            },
+                            {
+                                "href": "./?o=57",
+                                "name": "Kaffee & Tee"
+                            }
+                        ]
+                    ],
+                    "meta": {
+                        "duration_ms": 2795,
+                        "attempts": 1
+                    }
+                }
+            }
+        }
+    ]
+}

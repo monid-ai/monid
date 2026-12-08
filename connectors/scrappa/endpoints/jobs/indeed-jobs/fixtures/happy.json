@@ -1,0 +1,99 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /indeed/jobs?query=software engineer&location=Berlin&country=DE&limit=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/indeed/jobs?query=software+engineer&location=Berlin&country=DE&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "jobs": [
+                            {
+                                "id": "f8f2e8161b4afd15",
+                                "title": "Software Engineering AI Trainer (Germany)",
+                                "company": {
+                                    "name": "Anyone AI",
+                                    "logo": null,
+                                    "website": null,
+                                    "industry": null,
+                                    "size": null,
+                                    "description": null,
+                                    "profile_url": "/cmp/Anyone-Ai"
+                                },
+                                "location": {
+                                    "city": "Berlin",
+                                    "state": "BE",
+                                    "country": "DE",
+                                    "country_name": "Deutschland",
+                                    "postal_code": null,
+                                    "formatted": "Berlin",
+                                    "latitude": 52.52437,
+                                    "longitude": 13.41053,
+                                    "is_remote": true
+                                },
+                                "salary": null,
+                                "description_html": "<div><p>Anyone AI is recruiting skilled software engineers to work on a project with a leading AI lab.\n</p><p><b>Qualifications:</b></p><ul><li><p>\nAdvanced professional written proficiency in English</p></li><li><p>\n3&ndash;7 years of professional software engineering experience</p></li><li><p>\nStrong proficiency in Python and JavaScript/TypeScript; working knowledge of Java, C#, or Go</p></li><li><p>\nBackend or full‑stack development experience in production systems</p></li><li><p>\nExperience ",
+                                "contact_person": null,
+                                "attributes": [
+                                    "Go",
+                                    "JUnit"
+                                ],
+                                "date_published": "2026-06-02 05:00:00",
+                                "apply_url": "https://jobs.ashbyhq.com/anyone-ai/b17e9c90-7dc2-4e74-8181-5c1096781f91?utm_source=r7nd13bqoN"
+                            },
+                            {
+                                "id": "a662d7c0b387d3b7",
+                                "title": "Backend Engineer, Data Pipelines",
+                                "company": {
+                                    "name": null,
+                                    "logo": null,
+                                    "website": null,
+                                    "industry": null,
+                                    "size": null,
+                                    "description": null,
+                                    "profile_url": null
+                                },
+                                "location": {
+                                    "city": "Berlin",
+                                    "state": "BE",
+                                    "country": "DE",
+                                    "country_name": "Deutschland",
+                                    "postal_code": "10407",
+                                    "formatted": "10407 Berlin",
+                                    "latitude": 52.53086,
+                                    "longitude": 13.431609,
+                                    "is_remote": false
+                                },
+                                "salary": null,
+                                "description_html": "<p>Own the pipeline that turns millions of posts from Reddit, X, news and Polymarket into one sentiment signal per ticker, from ingestion to the API response.</p><p>About the role</p><p>The Adanos pipeline reads WallStreetBets and 60+ other subreddits, cashtag posts on X, headlines from 100+ financial news sources and the prediction markets on Polymarket. It matches each post to a ticker and checks the context of the match. Then it scores the sentiment and stores the result for the API.</p><p>Yo",
+                                "contact_person": null,
+                                "attributes": [
+                                    "Defect detection (quality control)",
+                                    "Data Integration (Data management)"
+                                ],
+                                "date_published": "2026-11-26 08:57:32",
+                                "apply_url": "http://de.indeed.com/job/backend-engineer-data-pipelines-a662d7c0b387d3b7"
+                            }
+                        ],
+                        "pagination": {
+                            "next_cursor": "AAUAAYEABQAAAAAAAAAAAAAAAmjR4g4AEQEAC5z4BS9Me//yvGSXwOQsAAA=",
+                            "has_more": true
+                        },
+                        "metadata": {
+                            "total_results": 5,
+                            "timestamp": "2026-12-08T22:12:59.593789Z"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

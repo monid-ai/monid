@@ -1,0 +1,62 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /immowelt/search?location=Berlin&type=apartment-rent&per_page=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/immowelt/search?location=Berlin&type=apartment-rent&per_page=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "total_results": 6299,
+                    "page": 1,
+                    "total_pages": 1260,
+                    "results": [
+                        {
+                            "id": "estate_0933cfa2-18af-4719-b2c3-fb9681e9802b",
+                            "online_id": "2t8b85h",
+                            "title": "Wohlfühlwohnen mit Balkon – charmante 3-Zimmer-Wohnung!",
+                            "price": 1102,
+                            "price_formatted": "1.102 EUR (Kaltmiete)",
+                            "rooms": 3,
+                            "rooms_max": 3,
+                            "size_m2": 70,
+                            "size_m2_max": 70,
+                            "address": "Marzahn, 12687, Berlin",
+                            "lat": 52.554286,
+                            "lon": 13.563311,
+                            "image_url": "https://ms.immowelt.org/ab8cc5f0-d96a-4484-b7c4-9e7300967dc8/e5607b19-dc8d-48cb-afb7-9175c990e9d9/original.jpg",
+                            "url": "https://www.immowelt.de/expose/2t8b85h",
+                            "is_private": false,
+                            "published": "2026-12-03T13:23:05.095Z"
+                        },
+                        {
+                            "id": "estate_714377c6-ba25-43ba-917e-e6bb8734a264",
+                            "online_id": "2tqjj5f",
+                            "title": "Außergewöhnliche Maisonettewohnung in Berlin-Zehlendorf – Dachterrasse und lichtdurchflutetes Wohnen",
+                            "price": 1889,
+                            "price_formatted": "1.889 EUR (Kaltmiete)",
+                            "rooms": 3,
+                            "rooms_max": 3,
+                            "size_m2": 140,
+                            "size_m2_max": 140,
+                            "address": "Zehlendorf, 14167, Berlin",
+                            "lat": 52.428886,
+                            "lon": 13.259435,
+                            "image_url": "https://ms.immowelt.org/b7c79b04-a5d1-46cb-94b1-a3c6e519d7f9/cade71dc-42e5-4b56-a4cd-470ef586ca06/original.png",
+                            "url": "https://www.immowelt.de/expose/2tqjj5f",
+                            "is_private": false,
+                            "published": "2026-11-30T07:22:05.440Z"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
