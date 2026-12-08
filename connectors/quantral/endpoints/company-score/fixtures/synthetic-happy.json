@@ -1,0 +1,40 @@
+{
+    "name": "synthetic-happy",
+    "description": "synthetic chain for quantral company-score, shaped from a live response on 2026-12-08 and trimmed; replace with a recording once Monid holds a key",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://app.quantral.com/api/v1/companies/NVDA/score"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ticker": "NVDA",
+                    "name": "NVIDIA Corporation",
+                    "industry": "Semiconductors",
+                    "explanation": "On X, a rumor says NVIDIA's quarterly filing may be delayed again.",
+                    "price": 130.87,
+                    "currency": "USD",
+                    "dailyChangePercent": -5.72,
+                    "score24h": 53,
+                    "tier24h": "Weak",
+                    "score7d": 54,
+                    "tier7d": "Weak",
+                    "chips": {
+                        "signalInsight": {
+                            "label": "Split views",
+                            "headline": "Trusted voices disagree on NVDA today.",
+                            "trustedVoicesToday": {
+                                "positive": 14,
+                                "negative": 8
+                            }
+                        }
+                    },
+                    "url": "https://app.quantral.com/companies/3412",
+                    "disclaimer": "Chatter signal strength reflects social sentiment, not a price prediction. Not investment advice."
+                }
+            }
+        }
+    ]
+}
