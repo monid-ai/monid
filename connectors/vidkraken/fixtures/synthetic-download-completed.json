@@ -1,0 +1,77 @@
+{
+    "name": "synthetic-download-completed",
+    "description": "SYNTHETIC (no Vid Kraken key is held in this repo): the happy chain — submit answers IN_QUEUE with the jobId, one IN_PROGRESS tick, then COMPLETED with downloadUrl, fileSize 36238000 bytes and billedBandwidthMb 37 (whole MB rounded up, 20 MB minimum applied), which the evidence bills. Shapes follow https://vidkraken.com/openapi.yaml (2026-12-08). {{request.url}} binds the endpoint's compiled url.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jobId": "69cfc45e8a3b4d2f9c1e0a7b",
+                    "title": "Rick Astley - Never Gonna Give You Up",
+                    "duration": 213,
+                    "status": "IN_QUEUE",
+                    "message": "Download job enqueued. Poll GET /api/v2/download/{jobId} for status.",
+                    "estimatedBandwidthMb": 36
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/69cfc45e8a3b4d2f9c1e0a7b"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jobId": "69cfc45e8a3b4d2f9c1e0a7b",
+                    "title": "Rick Astley - Never Gonna Give You Up",
+                    "duration": 213,
+                    "url": "https://youtu.be/dQw4w9WgXcQ",
+                    "format": "720",
+                    "language": null,
+                    "createdAt": "2026-12-08T10:00:00.000Z",
+                    "status": "IN_PROGRESS",
+                    "startedAt": "2026-12-08T10:00:02.000Z",
+                    "completedAt": null,
+                    "progress": {
+                        "stage": "downloading",
+                        "percent": 41,
+                        "bytesDownloaded": 14900000,
+                        "totalBytes": 36238000,
+                        "totalBytesIsEstimate": false,
+                        "updatedAt": "2026-12-08T10:00:05.000Z"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/69cfc45e8a3b4d2f9c1e0a7b"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jobId": "69cfc45e8a3b4d2f9c1e0a7b",
+                    "title": "Rick Astley - Never Gonna Give You Up",
+                    "duration": 213,
+                    "url": "https://youtu.be/dQw4w9WgXcQ",
+                    "format": "720",
+                    "language": null,
+                    "createdAt": "2026-12-08T10:00:00.000Z",
+                    "status": "COMPLETED",
+                    "actualFormat": "720",
+                    "downloadUrl": "https://proxy.vidkraken.com/media/69cfc45e8a3b4d2f9c1e0a7b.mp4",
+                    "fileSize": 36238000,
+                    "billedBandwidthMb": 37,
+                    "startedAt": "2026-12-08T10:00:02.000Z",
+                    "completedAt": "2026-12-08T10:00:09.000Z"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-submit-rejected",
+    "description": "SYNTHETIC: the account already has 100 downloads queued or in progress, so the submit answers 429 TOO_MANY_PENDING. No job exists: relayed as data, zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "error": "Too many pending downloads (100). Wait for some of your jobs to finish before submitting more (limit: 100 queued or in progress).",
+                    "code": "TOO_MANY_PENDING"
+                }
+            }
+        }
+    ]
+}
