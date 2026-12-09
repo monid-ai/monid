@@ -3,7 +3,7 @@
 ## Why
 
 This change builds on `add-connector-scrappa` (part 1, upstream PR #356).
-Part 1 carries 38 endpoints and no social media. The public Monid
+Part 1 carries 37 endpoints and no social media. The public Monid
 rankings show that agents mostly call social-media data (TikTok,
 Instagram, LinkedIn, X) and "scrape a web page as markdown". Scrappa
 serves exactly these sources behind the same host and the same key, so
@@ -11,7 +11,7 @@ part 2 adds them without any change to the provider's mechanics.
 
 ## What Changes
 
-- **connectors/scrappa**: 42 new endpoints (80 in total) on the part-1
+- **connectors/scrappa**: 42 new endpoints (79 in total) on the part-1
   provider. They inherit its auth, the `X-Credits-Charged` settle, the
   boolean rewrite and the error digest unchanged.
   - TikTok (9): `tiktok/user/profile`, `tiktok/user/posts`, `tiktok/video`,

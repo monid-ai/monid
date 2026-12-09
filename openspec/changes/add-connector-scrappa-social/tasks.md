@@ -24,7 +24,7 @@
 - [x] 2.6 `endpoint.test.ts` per endpoint: replay, provider-error replay, schema gate
       with its near-twin, and a gated live test that asserts the usage shape
 - [x] 2.7 Provider text and categories; the `social-media` leaf
-- [x] 2.8 Rate table (42 rows, crawl at 2), id count 80, crawl estimate
+- [x] 2.8 Rate table (42 rows, crawl at 2), id count 79, crawl estimate
       test, `test-inputs.json`, `ids.lock.json`
 
 ## 3. Gates

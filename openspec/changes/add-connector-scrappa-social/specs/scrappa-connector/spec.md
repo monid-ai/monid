@@ -14,7 +14,7 @@ scraping, each with the identity of its vendor path and no explicit
 #### Scenario: The compiled catalog
 
 - **WHEN** the bundle compiles
-- **THEN** exactly 80 `scrappa#...` docs exist: the 38 of part 1 and the
+- **THEN** exactly 79 `scrappa#...` docs exist: the 37 of part 1 and the
   42 listed in the proposal
 - **AND** every new doc inherits the provider's auth, timeouts, lifecycle
   `start` and `usage.consolidate`
@@ -123,7 +123,7 @@ first page is reachable and the test does not check that token.
 #### Scenario: Replay
 
 - **WHEN** `deno task test` runs with no network
-- **THEN** all 80 endpoint replay tests and the provider suite pass
+- **THEN** all 79 endpoint replay tests and the provider suite pass
 
 #### Scenario: Live
 
