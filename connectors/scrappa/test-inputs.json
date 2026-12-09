@@ -138,12 +138,6 @@
             "url": "https://www.linkedin.com/in/williamhgates"
         }
     },
-    "linkedin/jobs/search": {
-        "queryParams": {
-            "query": "data engineer berlin",
-            "num": 5
-        }
-    },
     "amazon/search": {
         "queryParams": {
             "query": "wireless earbuds",

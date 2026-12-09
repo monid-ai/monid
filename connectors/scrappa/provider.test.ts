@@ -65,7 +65,6 @@ const RATE: Record<string, number> = {
     "scrappa#kununu/reviews": 1,
     "scrappa#kununu/search": 1,
     "scrappa#linkedin/company": 1,
-    "scrappa#linkedin/jobs/search": 1,
     "scrappa#linkedin/profile": 1,
     "scrappa#maps/advanced-search": 1,
     "scrappa#maps/business-details": 1,
@@ -132,7 +131,7 @@ Deno.test("scrappa docs: every endpoint is in the rate table and has an input", 
     const ids = Object.keys(bundle.endpoints)
         .filter((id) => id.startsWith("scrappa#"))
         .sort();
-    assertEquals(ids.length, 38);
+    assertEquals(ids.length, 37);
     assertEquals(Object.keys(RATE).sort(), ids);
     assertEquals(
         Object.keys(INPUTS).map((path) => `scrappa#${path}`).sort(),

@@ -35,7 +35,7 @@ reason this change is more than a transcription:
 
 ## What Changes
 
-- **connectors/scrappa**: 38 synchronous GET endpoints against
+- **connectors/scrappa**: 37 synchronous GET endpoints against
   `https://scrappa.co/api`, `presets.auth.header("X-API-KEY")`, 120 s
   request / 125 s run, one pool of Scrappa credits.
   - Google: `maps/simple-search`, `maps/advanced-search`,
@@ -49,8 +49,7 @@ reason this change is more than a transcription:
   - Reviews and employers: `trustpilot/company-reviews`,
     `trustpilot/company-search`, `trustpilot/company-details`,
     `kununu/reviews`, `kununu/search`.
-  - LinkedIn (public data): `linkedin/company`, `linkedin/profile`,
-    `linkedin/jobs/search`.
+  - LinkedIn (public data): `linkedin/company`, `linkedin/profile`.
   - Commerce and price comparison: `amazon/search`,
     `amazon/product/{asin}`, `vinted/search`, `taobao/search`,
     `geizhals/search`, `geizhals/product`, `idealo/search`.
@@ -118,8 +117,9 @@ and live calls:
 
 - The other 3,800 operations (this is the hand-written, highest-value
   subset; more follow in later changes).
-- Google web search (`search`) and its AI Overview: not part of this
-  change.
+- Google web search (`search`) and its AI Overview, and the LinkedIn job
+  search that reads through Google (`linkedin/jobs/search`): not part of
+  this change.
 - `account/usage` (a free balance read) and the free catalog reads
   (Trustpilot categories and countries, Vinted countries): none helps an
   agent that is already billed through Monid.
@@ -132,4 +132,4 @@ and live calls:
 
 - New: `connectors/scrappa/`, `openspec/changes/add-connector-scrappa/`.
 - Edited: `connectors/categories.ts` (two leaves),
-  `connectors/ids.lock.json` (the 38 ids).
+  `connectors/ids.lock.json` (the 37 ids).

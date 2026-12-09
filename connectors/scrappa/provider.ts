@@ -55,7 +55,7 @@ export default defineProvider({
             "(places, details, reviews), Google News, Images, Autocomplete, " +
             "Trends, Flights, Hotels, Jobs and Shopping, YouTube (search, " +
             "video details, transcripts, comments), Trustpilot and Kununu " +
-            "reviews, LinkedIn companies, profiles and jobs, Amazon, " +
+            "reviews, LinkedIn companies and profiles, Amazon, " +
             "Indeed, Vinted, Geizhals and idealo price comparison, " +
             "ImmoScout24, Immowelt and Idealista real estate, and the " +
             "Chinese platforms Taobao and Baidu. Every call scrapes the " +
