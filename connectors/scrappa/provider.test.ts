@@ -38,6 +38,7 @@ const inputFor = (id: string): RunInput => {
  * Scrappa's draw per endpoint, as LITERALS on purpose (litescrape, clay
  * D7a): deriving them from each doc's own model would make this test a
  * tautology. One credit per successful call everywhere in this connector;
+ * `web-scraper/crawl` is one credit per page (its test input asks for 2);
  * `maps/reviews` is one credit per page (`pages`, default 1). Source: the vendor OpenAPI
  * `x-credits` of each operation, read 2026-12-08, and live calls the same
  * day. A new endpoint must state its row here.
@@ -46,6 +47,14 @@ const RATE: Record<string, number> = {
     "scrappa#amazon/product/{asin}": 1,
     "scrappa#amazon/search": 1,
     "scrappa#baidu/search": 1,
+    "scrappa#bluesky/profile": 1,
+    "scrappa#bluesky/search-posts": 1,
+    "scrappa#bluesky/user-posts": 1,
+    "scrappa#facebook-ad-library/advertisers": 1,
+    "scrappa#facebook-ad-library/search": 1,
+    "scrappa#facebook/page": 1,
+    "scrappa#facebook/post": 1,
+    "scrappa#facebook/profile/feed": 1,
     "scrappa#flights/one-way": 1,
     "scrappa#flights/v2/round-trip": 1,
     "scrappa#geizhals/product": 1,
@@ -62,20 +71,54 @@ const RATE: Record<string, number> = {
     "scrappa#immobilienscout24/search": 1,
     "scrappa#immowelt/search": 1,
     "scrappa#indeed/jobs": 1,
+    "scrappa#instagram/post": 1,
+    "scrappa#instagram/post/comments": 1,
+    "scrappa#instagram/user": 1,
+    "scrappa#instagram/user/posts": 1,
+    "scrappa#instagram/user/reels": 1,
     "scrappa#kununu/reviews": 1,
     "scrappa#kununu/search": 1,
     "scrappa#linkedin/company": 1,
+    "scrappa#linkedin/company/posts": 1,
     "scrappa#linkedin/profile": 1,
     "scrappa#maps/advanced-search": 1,
     "scrappa#maps/business-details": 1,
     "scrappa#maps/reviews": 1,
     "scrappa#maps/simple-search": 1,
+    "scrappa#pinterest/search": 1,
+    "scrappa#reddit/post/comments": 1,
+    "scrappa#reddit/search/posts": 1,
+    "scrappa#reddit/search/subreddits": 1,
+    "scrappa#reddit/subreddit": 1,
+    "scrappa#reddit/subreddit/posts": 1,
+    "scrappa#reddit/user/posts": 1,
+    "scrappa#reddit/user/profile": 1,
     "scrappa#search-light/autocomplete": 1,
     "scrappa#taobao/search": 1,
+    "scrappa#telegram/channels/{username}/posts": 1,
+    "scrappa#threads/profile": 1,
+    "scrappa#threads/search": 1,
+    "scrappa#tiktok/challenges/posts": 1,
+    "scrappa#tiktok/comments/list": 1,
+    "scrappa#tiktok/feed/search": 1,
+    "scrappa#tiktok/transcript": 1,
+    "scrappa#tiktok/trending/hashtags": 1,
+    "scrappa#tiktok/user/posts": 1,
+    "scrappa#tiktok/user/profile": 1,
+    "scrappa#tiktok/user/search": 1,
+    "scrappa#tiktok/video": 1,
     "scrappa#trustpilot/company-details": 1,
     "scrappa#trustpilot/company-reviews": 1,
     "scrappa#trustpilot/company-search": 1,
     "scrappa#vinted/search": 1,
+    "scrappa#web-scraper": 1,
+    "scrappa#web-scraper/crawl": 2,
+    "scrappa#web-scraper/impressum": 1,
+    "scrappa#web-scraper/map": 1,
+    "scrappa#x-twitter/profile": 1,
+    "scrappa#x-twitter/tweet": 1,
+    "scrappa#x-twitter/tweet/conversation": 1,
+    "scrappa#x-twitter/user/tweets": 1,
     "scrappa#youtube/comments": 1,
     "scrappa#youtube/search": 1,
     "scrappa#youtube/transcript": 1,
@@ -131,7 +174,7 @@ Deno.test("scrappa docs: every endpoint is in the rate table and has an input", 
     const ids = Object.keys(bundle.endpoints)
         .filter((id) => id.startsWith("scrappa#"))
         .sort();
-    assertEquals(ids.length, 37);
+    assertEquals(ids.length, 79);
     assertEquals(Object.keys(RATE).sort(), ids);
     assertEquals(
         Object.keys(INPUTS).map((path) => `scrappa#${path}`).sort(),
@@ -164,6 +207,42 @@ Deno.test("scrappa#maps/reviews estimate: one credit per page asked for", async 
         }),
         { credits: { default: 5 }, evidence: { PAGE: 5 } },
     );
+});
+
+Deno.test("scrappa#web-scraper/crawl estimate: one credit per page asked for", async () => {
+    const unit = await testSealedUnit("scrappa#web-scraper/crawl");
+    assertEquals(
+        await estimateEndpoint(unit, {
+            body: { url: "https://example.com" },
+        }),
+        { credits: { default: 10 }, evidence: { PAGE: 10 } },
+    );
+    assertEquals(
+        await estimateEndpoint(unit, {
+            body: { url: "https://example.com", limit: 50 },
+        }),
+        { credits: { default: 50 }, evidence: { PAGE: 50 } },
+    );
+});
+
+Deno.test("scrappa#web-scraper/crawl billing: a browser page settles at the stated charge", async () => {
+    const id = "scrappa#web-scraper/crawl";
+    const fixture = await loadFixture(
+        `${ENDPOINTS}web/web-crawl-site/fixtures/happy.json`,
+    );
+    // two pages, one of them rendered in a browser (3 credits): 1 + 3
+    fixture.calls[0].res.headers = { [METER]: "4" };
+    const result = await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: inputFor(id),
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 4 },
+        evidence: { PAGE: 4 },
+    });
 });
 
 // ---------------------------------------------------------------------------
@@ -283,7 +362,11 @@ Deno.test("scrappa provenance: every endpoint shares the provider's fn keys", as
     // maps/reviews bills per page: it overrides the hold and the evidence,
     // and inherits everything else
     const OVERRIDDEN = new Set(["usage.estimate", "usage.evidence"]);
-    const flat = docs.filter(([id]) => id !== "scrappa#maps/reviews");
+    // web-scraper/crawl bills per crawled page with its own model: it is
+    // covered by its own billing tests
+    const flat = docs.filter(([id]) =>
+        id !== "scrappa#maps/reviews" && id !== "scrappa#web-scraper/crawl"
+    );
     const reference = flat[0][1];
     const reviews = docs.find(([id]) => id === "scrappa#maps/reviews");
     assert(reviews !== undefined, "maps/reviews is in the bundle");
