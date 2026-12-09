@@ -1,0 +1,31 @@
+{
+    "name": "embeddings-context-length",
+    "description": "Recorded live 2026-12-08: one item past the 512-token context of thenlper/gte-large (the sentence in `input` repeated 60 times on the wire, trimmed to one copy here; replay matches method and url only). The API gateway answers 400 with the JSON:API `errors[]` envelope.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.telnyx.com/v2/ai/openai/embeddings",
+                "body": {
+                    "input": "Solid-state batteries replace the liquid electrolyte with a solid one. ",
+                    "model": "thenlper/gte-large"
+                }
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "errors": [
+                        {
+                            "code": "10015",
+                            "title": "Bad Request",
+                            "detail": "Input exceeds the maximum context length of 512 tokens for model 'thenlper/gte-large'. Upstream reported: Failed to fold embeddings stream.",
+                            "meta": {
+                                "url": "https://developers.telnyx.com/docs/overview/errors/10015"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

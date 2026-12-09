@@ -1,0 +1,33 @@
+{
+    "name": "unauthorized",
+    "description": "Recorded live 2026-12-08 with a malformed key: the API gateway answers 401 with the JSON:API `errors[]` envelope before the request reaches the search service. Same gateway for every endpoint, so the url is bound.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "query": "anything"
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "errors": [
+                        {
+                            "code": "10009",
+                            "meta": {
+                                "url": "https://developers.telnyx.com/docs/overview/errors/10009"
+                            },
+                            "title": "Authentication failed",
+                            "source": {
+                                "pointer": "/"
+                            },
+                            "detail": "The API key looks malformed. Check that you copied it correctly."
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
