@@ -1,33 +1,23 @@
 import { assert, assertEquals } from "@std/assert";
 import { fromFileUrl } from "@std/path";
-import type { Json, RunInput } from "@shared/core";
+import { getPath, type Json, type RunInput } from "@shared/core";
 import {
     liveSkip,
     loadFixture,
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
+import {
+    assertProviderError,
+    assertSchemaGate,
+    assertUsageShape,
+} from "../../../test-helpers.ts";
 
 const ID = "scrappa#linkedin/company/posts";
 const FIXTURES = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT: RunInput = { "queryParams": { "slug": "microsoft" } };
 /** Where the endpoint's main result sits in the vendor body. */
-const RESULT_PATH: (string | number)[] = ["posts"];
-
-const at = (body: Json, path: (string | number)[]): Json | undefined => {
-    let node: Json | undefined = body;
-    for (const key of path) {
-        if (Array.isArray(node) && typeof key === "number") {
-            node = node[key];
-        } else if (
-            typeof node === "object" && node !== null && !Array.isArray(node) &&
-            typeof key === "string"
-        ) {
-            node = (node as Record<string, Json>)[key];
-        } else return undefined;
-    }
-    return node;
-};
+const RESULT_PATH = "$.posts";
 
 const present = (value: Json | undefined): boolean =>
     typeof value === "string"
@@ -55,7 +45,20 @@ Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () 
     // no fromResponse: the body arrives exactly as the vendor sent it
     const body = fixture.calls[0].res.body;
     assertEquals(result.output, body);
-    assert(present(at(body, RESULT_PATH)), "the fixture carries the result");
+    assert(
+        present(getPath(body, RESULT_PATH)),
+        "the fixture carries the result",
+    );
+});
+
+Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
+    await assertProviderError(ID, FIXTURES);
+});
+
+Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, async () => {
+    await assertSchemaGate(ID, { slug: "Tesla-Motors" }, {
+        slug: "tesla-motors",
+    });
 });
 
 Deno.test({
@@ -78,12 +81,9 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
+        assertUsageShape(result.usage);
         assert(
-            (result.usage.credits.default ?? 0) >= 1,
-            "the call was charged",
-        );
-        assert(
-            present(at(result.output, RESULT_PATH)),
+            present(getPath(result.output, RESULT_PATH)),
             "the result is present",
         );
     },
