@@ -1,0 +1,23 @@
+{
+    "name": "unauthorized",
+    "description": "Recorded live 2026-12-09 from GET /google/news?q=coffee with a deliberately invalid key: Scrappa answers 401 with the stable `{error, code, status}` body and X-Credits-Charged 0, before it reads any parameter, so the same answer serves every endpoint. Only the response is used: the tests lay it over each endpoint's own recorded request.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/google/news?q=coffee"
+            },
+            "res": {
+                "status": 401,
+                "headers": {
+                    "x-credits-charged": "0"
+                },
+                "body": {
+                    "error": "Invalid API key",
+                    "code": "UNAUTHORIZED",
+                    "status": 401
+                }
+            }
+        }
+    ]
+}

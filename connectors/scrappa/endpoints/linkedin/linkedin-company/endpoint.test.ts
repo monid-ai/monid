@@ -1,28 +1,22 @@
 import { assert, assertEquals } from "@std/assert";
 import { fromFileUrl } from "@std/path";
-import type { Json } from "@shared/core";
+import { getPath } from "@shared/core";
 import {
     liveSkip,
     loadFixture,
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
+import {
+    assertProviderError,
+    assertSchemaGate,
+    assertUsageShape,
+} from "../../../test-helpers.ts";
 
 const ID = "scrappa#linkedin/company";
 const FIXTURES = fromFileUrl(new URL("./fixtures/", import.meta.url));
 /** Where the endpoint's main result sits in the vendor body. */
-const RESULT_PATH: string[] = ["name"];
-
-const at = (body: Json, path: string[]): Json | undefined => {
-    let node: Json | undefined = body;
-    for (const key of path) {
-        if (typeof node !== "object" || node === null || Array.isArray(node)) {
-            return undefined;
-        }
-        node = (node as Record<string, Json>)[key];
-    }
-    return node;
-};
+const RESULT_PATH = "$.name";
 
 Deno.test(`${ID} happy (recorded): one credit, the vendor body relayed untouched`, async () => {
     const fixture = await loadFixture(`${FIXTURES}happy.json`);
@@ -45,11 +39,21 @@ Deno.test(`${ID} happy (recorded): one credit, the vendor body relayed untouched
     // no fromResponse: the body arrives exactly as the vendor sent it
     const body = fixture.calls[0].res.body;
     assertEquals(result.output, body);
-    const found = at(body, RESULT_PATH);
+    const found = getPath(body, RESULT_PATH);
     assert(
         typeof found === "string" && found.length > 0,
         "the fixture carries the field",
     );
+});
+
+Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
+    await assertProviderError(ID, FIXTURES);
+});
+
+Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, async () => {
+    await assertSchemaGate(ID, { maximum_cache_age: 0 }, {
+        maximum_cache_age: 1,
+    });
 });
 
 Deno.test({
@@ -89,8 +93,8 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(result.usage.credits.default, 1);
-        const found = at(result.output, RESULT_PATH);
+        assertUsageShape(result.usage);
+        const found = getPath(result.output, RESULT_PATH);
         assert(
             typeof found === "string" && found.length > 0,
             "the field is present",
