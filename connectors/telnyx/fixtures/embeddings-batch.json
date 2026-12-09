@@ -1,0 +1,48 @@
+{
+    "name": "embeddings-batch",
+    "description": "Recorded live 2026-12-08: a two-item batch on thenlper/gte-large. The response is the OpenAI embeddings shape with no `{data: …}` envelope: a top-level `data` array of vectors beside `model`, `object` and `usage`, with ONE usage object for the whole batch. Each vector is trimmed to its first 2 of 1024 floats.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.telnyx.com/v2/ai/openai/embeddings",
+                "body": {
+                    "input": [
+                        "solid-state battery suppliers",
+                        "lithium iron phosphate cells"
+                    ],
+                    "model": "thenlper/gte-large"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "embedding": [
+                                -0.024883825,
+                                -0.008118347
+                            ],
+                            "index": 0,
+                            "object": "embedding"
+                        },
+                        {
+                            "embedding": [
+                                -0.02298709,
+                                -0.011471852
+                            ],
+                            "index": 1,
+                            "object": "embedding"
+                        }
+                    ],
+                    "model": "thenlper/gte-large",
+                    "object": "list",
+                    "usage": {
+                        "prompt_tokens": 13,
+                        "total_tokens": 13
+                    }
+                }
+            }
+        }
+    ]
+}
