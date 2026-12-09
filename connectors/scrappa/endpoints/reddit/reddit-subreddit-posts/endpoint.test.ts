@@ -21,14 +21,8 @@ const INPUT: RunInput = {
 /** Where the endpoint's main result sits in the vendor body. */
 const RESULT_PATH = "$.data.posts";
 
-const present = (value: Json | undefined): boolean =>
-    typeof value === "string"
-        ? value.length > 0
-        : Array.isArray(value)
-        ? value.length > 0
-        : typeof value === "object" && value !== null
-        ? Object.keys(value).length > 0
-        : typeof value === "number" || typeof value === "boolean";
+const isList = (value: Json | undefined): boolean =>
+    Array.isArray(value) && value.length > 0;
 
 Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () => {
     const fixture = await loadFixture(`${FIXTURES}happy.json`);
@@ -48,7 +42,7 @@ Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () 
     const body = fixture.calls[0].res.body;
     assertEquals(result.output, body);
     assert(
-        present(getPath(body, RESULT_PATH)),
+        isList(getPath(body, RESULT_PATH)),
         "the fixture carries the result",
     );
 });
@@ -83,7 +77,7 @@ Deno.test({
         );
         assertUsageShape(result.usage);
         assert(
-            present(getPath(result.output, RESULT_PATH)),
+            isList(getPath(result.output, RESULT_PATH)),
             "the result is present",
         );
     },

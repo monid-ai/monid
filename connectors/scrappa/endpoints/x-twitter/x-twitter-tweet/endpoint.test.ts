@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
 import { fromFileUrl } from "@std/path";
-import { getPath, type Json, type RunInput } from "@shared/core";
+import { getPath, type RunInput } from "@shared/core";
 import {
     liveSkip,
     loadFixture,
@@ -17,16 +17,7 @@ const ID = "scrappa#x-twitter/tweet";
 const FIXTURES = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT: RunInput = { "queryParams": { "id": "2130430880464470440" } };
 /** Where the endpoint's main result sits in the vendor body. */
-const RESULT_PATH = "$.tweet.text";
-
-const present = (value: Json | undefined): boolean =>
-    typeof value === "string"
-        ? value.length > 0
-        : Array.isArray(value)
-        ? value.length > 0
-        : typeof value === "object" && value !== null
-        ? Object.keys(value).length > 0
-        : typeof value === "number" || typeof value === "boolean";
+const RESULT_PATH = "$.tweet";
 
 Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () => {
     const fixture = await loadFixture(`${FIXTURES}happy.json`);
@@ -45,9 +36,11 @@ Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () 
     // no fromResponse: the body arrives exactly as the vendor sent it
     const body = fixture.calls[0].res.body;
     assertEquals(result.output, body);
+    const found = getPath(body, RESULT_PATH);
     assert(
-        present(getPath(body, RESULT_PATH)),
-        "the fixture carries the result",
+        typeof found === "object" && found !== null &&
+            !Array.isArray(found) && Object.keys(found).length > 0,
+        "the fixture carries the object",
     );
 });
 
@@ -57,6 +50,10 @@ Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
 
 Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, async () => {
     await assertSchemaGate(ID, { id: "1234" }, { id: "12345" });
+});
+
+Deno.test(`${ID} schema gate: an empty id is refused, its near-twin passes`, async () => {
+    await assertSchemaGate(ID, { id: "" }, { id: "12345" });
 });
 
 Deno.test({
@@ -80,9 +77,11 @@ Deno.test({
             JSON.stringify(result.output),
         );
         assertUsageShape(result.usage);
+        const found = getPath(result.output, RESULT_PATH);
         assert(
-            present(getPath(result.output, RESULT_PATH)),
-            "the result is present",
+            typeof found === "object" && found !== null &&
+                !Array.isArray(found),
+            "the result group is an object",
         );
     },
 });

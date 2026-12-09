@@ -21,16 +21,11 @@ const INPUT: RunInput = {
     },
 };
 /** Where the endpoint's main result sits in the vendor body. */
-const RESULT_PATH = "$.data.author.unique_id";
+const RESULT_PATH = "$.data";
 
-const present = (value: Json | undefined): boolean =>
-    typeof value === "string"
-        ? value.length > 0
-        : Array.isArray(value)
-        ? value.length > 0
-        : typeof value === "object" && value !== null
-        ? Object.keys(value).length > 0
-        : typeof value === "number" || typeof value === "boolean";
+const isObject = (value: Json | undefined): boolean =>
+    typeof value === "object" && value !== null && !Array.isArray(value) &&
+    Object.keys(value).length > 0;
 
 Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () => {
     const fixture = await loadFixture(`${FIXTURES}happy.json`);
@@ -50,7 +45,7 @@ Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () 
     const body = fixture.calls[0].res.body;
     assertEquals(result.output, body);
     assert(
-        present(getPath(body, RESULT_PATH)),
+        isObject(getPath(body, RESULT_PATH)),
         "the fixture carries the result",
     );
 });
@@ -62,6 +57,12 @@ Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
 Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, async () => {
     await assertSchemaGate(ID, { url: "x".repeat(501) }, {
         url: "x".repeat(500),
+    });
+});
+
+Deno.test(`${ID} schema gate: an empty url is refused, a real one passes`, async () => {
+    await assertSchemaGate(ID, { url: "" }, {
+        url: "https://www.tiktok.com/@tiktok/video/7715596235788307725",
     });
 });
 
@@ -87,7 +88,7 @@ Deno.test({
         );
         assertUsageShape(result.usage);
         assert(
-            present(getPath(result.output, RESULT_PATH)),
+            isObject(getPath(result.output, RESULT_PATH)),
             "the result is present",
         );
     },

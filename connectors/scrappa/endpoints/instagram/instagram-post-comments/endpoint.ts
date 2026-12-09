@@ -8,7 +8,7 @@ export default defineEndpoint({
         summary:
             "Get the public top-level comments of an Instagram post or reel: text, author, likes and time, with paging.",
         description:
-            "Get the public top-level comments of an Instagram post or reel by shortcode: comment ID, text, author username and verified flag, like count and time, about 20 per page, with the comment total and `next_max_id` for the next page. Suited to sentiment analysis and community monitoring. Replies to a comment are not included.",
+            "Get the public top-level comments of an Instagram post or reel by shortcode: comment ID, text, author username and verified flag, like count and time, with the comment total and `next_max_id` for the next page. Suited to sentiment analysis and community monitoring. Replies to a comment are not included.",
         docsUrl:
             "https://scrappa.co/docs/instagram-api/instagram_post_comments",
         categories: ["instagram"],

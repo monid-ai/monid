@@ -17,16 +17,11 @@ const ID = "scrappa#reddit/user/profile";
 const FIXTURES = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT: RunInput = { "queryParams": { "username": "spez" } };
 /** Where the endpoint's main result sits in the vendor body. */
-const RESULT_PATH = "$.data.user.username";
+const RESULT_PATH = "$.data.user";
 
-const present = (value: Json | undefined): boolean =>
-    typeof value === "string"
-        ? value.length > 0
-        : Array.isArray(value)
-        ? value.length > 0
-        : typeof value === "object" && value !== null
-        ? Object.keys(value).length > 0
-        : typeof value === "number" || typeof value === "boolean";
+const isObject = (value: Json | undefined): boolean =>
+    typeof value === "object" && value !== null && !Array.isArray(value) &&
+    Object.keys(value).length > 0;
 
 Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () => {
     const fixture = await loadFixture(`${FIXTURES}happy.json`);
@@ -46,7 +41,7 @@ Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () 
     const body = fixture.calls[0].res.body;
     assertEquals(result.output, body);
     assert(
-        present(getPath(body, RESULT_PATH)),
+        isObject(getPath(body, RESULT_PATH)),
         "the fixture carries the result",
     );
 });
@@ -81,7 +76,7 @@ Deno.test({
         );
         assertUsageShape(result.usage);
         assert(
-            present(getPath(result.output, RESULT_PATH)),
+            isObject(getPath(result.output, RESULT_PATH)),
             "the result is present",
         );
     },

@@ -22,12 +22,12 @@
                         "region": "US",
                         "title": "you loved, remixed and reimagined them, these are your top 10 global songs of #TheYearOnTikTok 👏",
                         "content_desc": [],
-                        "cover": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-i-photomode-tx2/06f9acd922484fa1974e0f61394c6d83~tplv-photomode-image-cover:640:0:q70.webp?dr=12229&refresh_token=v3_fa021b74&x-expires=1798099200&x-signature=1aqBRvLRdDwvViB0ll2Vq7aDd%2FU%3D&t=5897f7ec&ps=d5b8ac02&shp=d05b14bd&shcp=1d1a97fc&idc=useast5&s=AWEME_DETAIL&biz_tag=tt_photomode&sc=cover",
-                        "ai_dynamic_cover": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-i-photomode-tx2/06f9acd922484fa1974e0f61394c6d83~tplv-photomode-image-cover:640:0:q70.webp?dr=12229&refresh_token=v3_fa021b74&x-expires=1798099200&x-signature=1aqBRvLRdDwvViB0ll2Vq7aDd%2FU%3D&t=5897f7ec&ps=d5b8ac02&shp=d05b14bd&shcp=1d1a97fc&idc=useast5&s=AWEME_DETAIL&biz_tag=tt_photomode&sc=cover",
-                        "origin_cover": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-i-photomode-tx2/06f9acd922484fa1974e0f61394c6d83~tplv-photomode-image-cover:640:0:q70.webp?dr=12229&refresh_token=v3_fa021b74&x-expires=1798099200&x-signature=1aqBRvLRdDwvViB0ll2Vq7aDd%2FU%3D&t=5897f7ec&ps=d5b8ac02&shp=d05b14bd&shcp=1d1a97fc&idc=useast5&s=AWEME_DETAIL&biz_tag=tt_photomode&sc=cover",
+                        "cover": "https://example.com/media",
+                        "ai_dynamic_cover": "https://example.com/media",
+                        "origin_cover": "https://example.com/media",
                         "duration": 0,
-                        "play": "https://sf16.tiktokcdn-us.com/obj/tos-alisg-ve-2774/oQT3DwebgGEZCglykrwWIq8VtlBeQwbAB2HUna",
-                        "wmplay": "https://sf16.tiktokcdn-us.com/obj/tos-alisg-ve-2774/oQT3DwebgGEZCglykrwWIq8VtlBeQwbAB2HUna",
+                        "play": "https://example.com/media",
+                        "wmplay": "https://example.com/media",
                         "size": 0,
                         "wm_size": 0,
                         "music": "",
@@ -67,12 +67,12 @@
                             "id": "107955",
                             "unique_id": "tiktok",
                             "nickname": "TikTok",
-                            "avatar": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/ba67b11de451691939223e9d978e613a~tplv-tiktokx-cropcenter-q:300:300:q70.jpeg?dr=8834&refresh_token=v3_adfaf816&x-expires=1796889600&x-signature=dHd3fzbS2vf3FJgB%2FRB99Jn96eg%3D&t=223449c4&ps=87d6e48a&shp=d05b14bd&shcp=1d1a97fc&idc=useast5&sc=avatar&s=AWEME_DETAIL",
+                            "avatar": "https://example.com/media",
                             "url": "https://www.tiktok.com/@tiktok"
                         },
                         "is_nff_or_nr": false,
                         "images": [
-                            "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-i-photomode-tx2/06f9acd922484fa1974e0f61394c6d83~tplv-photomode-image.jpeg?dr=9616&x-expires=1796976000&x-signature=SaCf5Hs7n7YRZ%2BLZ0GPPcKIJPrM%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=useast8&ftpl=1"
+                            "https://example.com/media"
                         ],
                         "hdplay": null,
                         "hd_size": null,

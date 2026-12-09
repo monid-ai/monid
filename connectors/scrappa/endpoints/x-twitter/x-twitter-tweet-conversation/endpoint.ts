@@ -12,7 +12,7 @@ export default defineEndpoint({
         docsUrl: "https://scrappa.co/docs/x-twitter/x_twitter_conversation",
         categories: ["twitter"],
         notes: [
-            "`id` is the numeric post ID. `count` sets the page size. The response carries a `cursor` of about 400 characters, but the vendor refuses a `cursor` input over 200 characters with a free 422 (verified 2026-12-09), so this endpoint cannot request a second page until the vendor raises that bound.",
+            "`id` is the numeric post ID. `count` sets the page size. The response carries an opaque `cursor` of about 400 characters; pass it back unchanged and do not shorten it. The mirror sets no length limit so the token is never refused before the request, but the vendor validator caps the `cursor` input at 200 characters and answers a free 422 for the longer token (verified 2026-12-09), so a second page may be refused until the vendor raises that bound.",
             "Replies are written by the public and can name private people. Treat the text as personal data.",
         ],
     },

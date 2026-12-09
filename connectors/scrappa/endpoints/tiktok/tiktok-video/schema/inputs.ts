@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** `GET /tiktok/video` query parameters (mirror of the vendor OpenAPI, read 2026-12-09). */
 export const zTiktokVideoQueryParams = z.object({
-    url: z.string().max(500).describe(
+    url: z.string().min(1).max(500).describe(
         "TikTok video URL, short URL, photo URL, or raw video ID.",
     ),
     hd: z.boolean().describe(

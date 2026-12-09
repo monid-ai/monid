@@ -2,7 +2,9 @@ import { z } from "zod";
 
 /** `GET /telegram/channels/{username}/posts` path parameters (mirror of the vendor OpenAPI, read 2026-12-09). */
 export const zTelegramChannelPostsPathParams = z.object({
-    username: z.string(),
+    username: z.string().regex(new RegExp("^@?[a-zA-Z0-9_]{1,64}$")).describe(
+        "Channel username, without t.me.",
+    ),
 }).strict();
 
 /** `GET /telegram/channels/{username}/posts` query parameters (mirror of the vendor OpenAPI, read 2026-12-09). */

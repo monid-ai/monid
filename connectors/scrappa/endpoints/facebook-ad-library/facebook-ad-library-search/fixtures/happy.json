@@ -35,7 +35,7 @@
                             "page_id": "115939511520844",
                             "page_name": "Perfect themes",
                             "page_profile_uri": "https://facebook.com/100093512920259",
-                            "page_profile_picture_url": "https://scontent-lga3-3.xx.fbcdn.net/v/t39.35426-6/701421303_1593266515068546_6584706353812290058_n.jpg?stp=dst-jpg_s60x60_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=U7iof-oGKcIQ7kNvwEnonrM&_nc_oc=AdoFamiZWCrgp4RXmnEy9gWHu2p2vaF0cCfDSj829QHBeUoar8EqytBbgCaWeN5X00TfCp85fU44k6sDs9ifsA5B&_nc_zt=14&_nc_ht=scontent-lga3-3.xx&_nc_gid=KbssbuS_8fbIRmKrAI3OXg&_nc_ss=78389&oh=00_AQVxlJqy4DTMgXuA94GLdxb07r_MCfNKIwerC987gbnDZQ&oe=6B1EECEE",
+                            "page_profile_picture_url": "https://example.com/media.jpg",
                             "page_like_count": 18473,
                             "page_categories": [
                                 "Topic"
@@ -59,7 +59,7 @@
                             "link_description": null,
                             "display_format": "IMAGE",
                             "images": [
-                                "https://scontent-lga3-2.xx.fbcdn.net/v/t39.35426-6/700927950_933331229664450_6487763311056032772_n.jpg?_nc_cat=111&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=dHKq3P14TjQQ7kNvwFfY4zm&_nc_oc=AdoyeSni-KwFYX1bFtBPjTP4Du0_e9N5RCFEvoGNLhUYYRUCY9hnDyWxYmmrp776CVyswep0dDVTGnofO2Neh6vH&_nc_zt=14&_nc_ht=scontent-lga3-2.xx&_nc_gid=KbssbuS_8fbIRmKrAI3OXg&_nc_ss=78389&oh=00_AQX4mfWy2LGlDEPvCodpp_PUqAkWc3EALJRbHMd3lxa7nA&oe=6B1EE6FA"
+                                "https://example.com/media.jpg"
                             ],
                             "videos": [],
                             "cards": [],
@@ -87,7 +87,7 @@
                             "page_id": "156405867784232",
                             "page_name": "Depop",
                             "page_profile_uri": "https://facebook.com/depop",
-                            "page_profile_picture_url": "https://scontent-lga3-3.xx.fbcdn.net/v/t39.35426-6/706217505_1282327247074242_6940108535499458481_n.jpg?stp=dst-jpg_s60x60_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=3a5XjrcpMZsQ7kNvwGVUAw1&_nc_oc=Adpvsbh0eO6J3b7uCQ7Mq34TSDKnzG5ZVRb4f34UgtCXoR_ZHwJLeS10FoMWMLOJ-pAn8FcFyjrXdoIKe5Iq-9RT&_nc_zt=14&_nc_ht=scontent-lga3-3.xx&_nc_gid=KbssbuS_8fbIRmKrAI3OXg&_nc_ss=78389&oh=00_AQU_eqvIHPBVY1FNfFLMN1zEhOrzPpu1F2epDKidgcnZ5w&oe=6B1EEC35",
+                            "page_profile_picture_url": "https://example.com/media.jpg",
                             "page_like_count": 100794,
                             "page_categories": [
                                 "Shopping"
@@ -117,7 +117,7 @@
                                     "title": "LOFT Women's Blouse",
                                     "body": "Free Depop Shipping just dropped. Go find something you love.",
                                     "link_url": "https://www.depop.com/products/seller-1-striped-wrap-blouse/",
-                                    "image_url": "https://scontent-lga3-2.xx.fbcdn.net/v/t39.35426-6/706277043_1509973367377594_8218495971134332071_n.jpg?_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=jUZyGyHNH7QQ7kNvwEH35-E&_nc_oc=AdooTEnregSBbqP1-t5d4mCgR7tx-qhxgk8ucS5f-lXKRtOJg6LjZmyfD3c3m6rekv0c51qRWyEjBsiQeCLV9Pyn&_nc_zt=14&_nc_ht=scontent-lga3-2.xx&_nc_gid=KbssbuS_8fbIRmKrAI3OXg&_nc_ss=78389&oh=00_AQVO2nFZGwz-w_zeCU7Hasp8tVB1pOrwAuumQ_IbYmP5dw&oe=6B1F008E",
+                                    "image_url": "https://example.com/media.jpg",
                                     "video_hd_url": null,
                                     "video_sd_url": null,
                                     "video_preview_image_url": null
@@ -126,7 +126,7 @@
                                     "title": "Coach Women's Hoodie",
                                     "body": "Free Depop Shipping just dropped. Go find something you love.",
                                     "link_url": "https://www.depop.com/products/seller-2-cropped-top/",
-                                    "image_url": "https://scontent-lga3-2.xx.fbcdn.net/v/t39.35426-6/706317255_2037222576909248_2490268264375552452_n.jpg?_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=AMFgdM0Ymn8Q7kNvwGgC1L5&_nc_oc=AdqjgaxO1hXUsFJlW_kDD-pa5_K73WkVxymKhPDxV8cvhJ6nvSCIxzvhxd1oRU8vMJLC-4t5SvODSv9aPVEvlcaC&_nc_zt=14&_nc_ht=scontent-lga3-2.xx&_nc_gid=KbssbuS_8fbIRmKrAI3OXg&_nc_ss=78389&oh=00_AQU-nuUuSbpq1rRogk99qszLCLGb8CbzpI_VaSMSqzURkg&oe=6B1EFF6A",
+                                    "image_url": "https://example.com/media.jpg",
                                     "video_hd_url": null,
                                     "video_sd_url": null,
                                     "video_preview_image_url": null

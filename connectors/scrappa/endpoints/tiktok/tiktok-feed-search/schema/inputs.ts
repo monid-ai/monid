@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** `GET /tiktok/feed/search` query parameters (mirror of the vendor OpenAPI, read 2026-12-09). */
 export const zTiktokFeedSearchQueryParams = z.object({
-    keywords: z.string().max(255).describe("Feed search keywords."),
+    keywords: z.string().min(1).max(255).describe("Feed search keywords."),
     count: z.number().int().min(1).max(30).describe(
         "Number of results to return.",
     ).optional(),

@@ -9,9 +9,9 @@ export default defineEndpoint({
     meta: {
         displayName: "Telegram Channel Posts",
         summary:
-            "Get the post history of a public Telegram channel, newest first: text, views, reactions, media and link previews.",
+            "Get the post history of a public Telegram channel: text, views, reactions, media and link previews.",
         description:
-            "Get the posts of a public Telegram channel, newest first, 20 per page: post ID, time, text, views, reactions, forwards, media, polls, documents and link previews. Page backwards with `before`. Suited to news monitoring, community and crypto-channel research. Only public channels are readable.",
+            "Get the posts of a public Telegram channel, one page per call: post ID, time, text, views, reactions, forwards, media, polls, documents and link previews. Page backwards with `before`. Suited to news monitoring, community and crypto-channel research. Only public channels are readable.",
         docsUrl: "https://scrappa.co/docs/telegram-api/telegram_posts",
         categories: ["social-media"],
         notes: [

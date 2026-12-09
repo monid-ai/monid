@@ -2,10 +2,10 @@ import { z } from "zod";
 
 /** `GET /tiktok/challenges/posts` query parameters (mirror of the vendor OpenAPI, read 2026-12-09). */
 export const zTiktokChallengePostsQueryParams = z.object({
-    challenge_id: z.string().max(100).describe(
+    challenge_id: z.string().min(1).max(100).describe(
         "One of challenge_id or challenge_name is required. TikTok challenge identifier.",
     ).optional(),
-    challenge_name: z.string().max(255).describe(
+    challenge_name: z.string().min(1).max(255).describe(
         "One of challenge_id or challenge_name is required. Challenge slug or name.",
     ).optional(),
     region: z.string().max(10).describe("Optional region code.").optional(),

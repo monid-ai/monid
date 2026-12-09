@@ -12,7 +12,7 @@ export default defineEndpoint({
         docsUrl: "https://scrappa.co/docs/reddit-api/reddit_user_posts",
         categories: ["reddit"],
         notes: [
-            "`username` is required. `t` only applies to top and controversial. `after` takes the cursor of the previous page unchanged.",
+            "`username` is required. `t` is accepted only with `sort` top or controversial; with another sort, or none, the vendor answers 422. `after` takes the cursor of the previous page unchanged.",
         ],
     },
     request: { method: "GET", path: "/reddit/user/posts" },

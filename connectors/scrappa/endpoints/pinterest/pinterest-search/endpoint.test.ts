@@ -47,10 +47,9 @@ Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () 
     // no fromResponse: the body arrives exactly as the vendor sent it
     const body = fixture.calls[0].res.body;
     assertEquals(result.output, body);
-    assert(
-        present(getPath(body, RESULT_PATH)),
-        "the fixture carries the result",
-    );
+    const main = getPath(body, RESULT_PATH);
+    assert(Array.isArray(main), "the result is a list");
+    assert(present(main), "the fixture carries the result");
 });
 
 Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
@@ -82,9 +81,8 @@ Deno.test({
             JSON.stringify(result.output),
         );
         assertUsageShape(result.usage);
-        assert(
-            present(getPath(result.output, RESULT_PATH)),
-            "the result is present",
-        );
+        const main = getPath(result.output, RESULT_PATH);
+        assert(Array.isArray(main), "the result is a list");
+        assert(present(main), "the result is present");
     },
 });

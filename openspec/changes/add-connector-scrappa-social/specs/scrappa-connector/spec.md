@@ -34,15 +34,25 @@ scraping, each with the identity of its vendor path and no explicit
 
 ### Requirement: Inputs mirror the vendor OpenAPI
 
-Every new input object SHALL be `.strict()` and SHALL mirror the vendor's
-published parameters as read on 2026-12-09, with optionality only. An array
-parameter SHALL keep the vendor key with the `[]` suffix.
+Every new input object an endpoint declares SHALL be `.strict()` and SHALL
+mirror the vendor's published parameters as read on 2026-12-09, with the
+bounds, enums, patterns and date formats the vendor states and with
+optionality only. An array parameter SHALL keep the vendor key with the `[]`
+suffix. Rules between parameters are stated in `meta.notes` and enforced by
+the vendor's 4xx.
 
 #### Scenario: An unknown field
 
-- **WHEN** an input carries a key the mirror does not declare, or omits a
-  required key
+- **WHEN** an input carries a key the declared parameter object does not
+  contain, or omits a required key
 - **THEN** the run fails with INVALID_INPUT before any request leaves
+
+#### Scenario: An undeclared parameter group
+
+- **WHEN** an input fills a parameter group the endpoint declares no schema
+  for
+- **THEN** the engine skips that group and the request carries none of its
+  keys
 
 ### Requirement: Crawl states its own card
 

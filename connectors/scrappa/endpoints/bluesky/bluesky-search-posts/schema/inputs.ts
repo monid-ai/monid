@@ -63,7 +63,21 @@ export const zBlueskySearchPostsQueryParams = z.object({
     "excludeEmbeddedAtUris[]": z.array(z.string()).describe(
         "Exclude posts embedding these records. V2 only. Accepted and forwarded; upstream effect unverified.",
     ).optional(),
-    "mentions[]": z.array(z.string()).optional(),
+    "mentions[]": z.array(z.string()).describe(
+        "Restrict to posts mentioning these accounts. V2 only, plural key.",
+    ).optional(),
+    mentions: z.string().max(512).describe(
+        "Restrict to posts mentioning this account. One value, accepted by both generations.",
+    ).optional(),
+    queryLanguage: z.string().describe(
+        "Language of the query text. V2 only. Accepted and forwarded; upstream effect unverified.",
+    ).optional(),
+    threadRootUri: z.string().describe(
+        "Restrict to posts of the thread with this root AT-URI. V2 only. Accepted and forwarded; upstream effect unverified.",
+    ).optional(),
+    replyParentUri: z.string().describe(
+        "Restrict to replies to the post with this AT-URI. V2 only. Accepted and forwarded; upstream effect unverified.",
+    ).optional(),
     allTime: z.boolean().optional(),
     hasMedia: z.boolean().describe("Only posts with media. V2 only.")
         .optional(),
