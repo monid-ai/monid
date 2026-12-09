@@ -27,7 +27,7 @@
                             "title_highlighted_words": [
                                 "人工智能"
                             ],
-                            "link": "https://baijiahao.baidu.com/s?id=1883466335536197418&wfr=spider&for=pc",
+                            "link": "https://baijiahao.baidu.com/s?id=1000000000000000000&wfr=spider&for=pc",
                             "displayed_link": "baijiahao.baidu.com",
                             "snippet": "存在巨大差距不应允许人工智能加剧和加深全球不平等现象他呼吁建立一个由可信且独立的监督机制支持的人工智能风险管理多边框架中国针对生成式人工智能深度伪造、模型“投毒”等全球共性风险已联合多国共同编制《信息技术 人工智能生成式人工智能系统风险应对指南》国际标准这是全球首个针对生成式人工智能治理的国际标准提案可为推动形成全球风险管理",
                             "snippet_highlighted_words": [
@@ -38,7 +38,7 @@
                             "category_label": "百度新闻搜索",
                             "date": "7天前",
                             "timestamp": null,
-                            "thumbnail": "https://t8.baidu.com/it/u=1289136890,3118328833&fm=3035&app=3035&size=f300,200&q=60&n=0&g=4n&f=JPEG&fmt=auto&maxorilen2heic=2000000?s=BA0FB04C467735940D57949A0300809B"
+                            "thumbnail": "https://example.com/baidu/thumbnail.jpg"
                         }
                     ],
                     "special_results": [],
@@ -71,11 +71,11 @@
                     "results": [
                         {
                             "title": "11月,全球<em>人工智能</em>发展有这些新趋势",
-                            "url": "https://baijiahao.baidu.com/s?id=1883466335536197418&wfr=spider&for=pc",
-                            "urlEnc": "https%3A%2F%2Fbaijiahao.baidu.com%2Fs%3Fid%3D1883466335536197418%26wfr%3Dspider%26for%3Dpc",
+                            "url": "https://baijiahao.baidu.com/s?id=1000000000000000000&wfr=spider&for=pc",
+                            "urlEnc": "https%3A%2F%2Fbaijiahao.baidu.com%2Fs%3Fid%3D1000000000000000000%26wfr%3Dspider%26for%3Dpc",
                             "abs": "存在巨大差距不应允许<em>人工智能</em>加剧和加深全球不平等现象他呼吁建立一个由可信且独立的监督机制支持的人工智能风险管理多边框架中国针对生成式人工智能深度伪造、模型“投毒”等全球共性风险已联合多国共同编制《信息技术 人工智能生成式人工智能系统风险应对指南》国际标准这是全球首个针对生成式人工智能治理的国际标准提案可为推动形成全球风险管理",
                             "source": "光明网",
-                            "imgUrl": "https://t8.baidu.com/it/u=1289136890,3118328833&fm=3035&app=3035&size=f300,200&q=60&n=0&g=4n&f=JPEG&fmt=auto&maxorilen2heic=2000000?s=BA0FB04C467735940D57949A0300809B",
+                            "imgUrl": "https://example.com/baidu/thumbnail.jpg",
                             "pn": 1,
                             "time": null,
                             "category": {
@@ -91,41 +91,41 @@
                                 "posttime": "7天前",
                                 "subsitename": "光明网",
                                 "subsitename_new": "光明网",
-                                "avatar": "https://pic.rmb.bdstatic.com/388317709b6c55c898306a6925fc8279.jpeg",
-                                "avatarUrl": "https://author.baidu.com/home/1563462235469851?from=dusite_sresults",
+                                "avatar": "https://example.com/baidu/avatar.jpeg",
+                                "avatarUrl": "https://example.com/baidu/author",
                                 "maskIcon": 4,
                                 "abstract": "存在巨大差距不应允许<em>人工智能</em>加剧和加深全球不平等现象他呼吁建立一个由可信且独立的监督机制支持的人工智能风险管理多边框架中国针对生成式人工智能深度伪造、模型“投毒”等全球共性风险已联合多国共同编制《信息技术 人工智能生成式人工智能系统风险应对指南》国际标准这是全球首个针对生成式人工智能治理的国际标准提案可为推动形成全球风险管理",
-                                "site": "baijiahao.baidu.com/s?id=18834663355...",
+                                "site": "baijiahao.baidu.com/s?id=10000000000...",
                                 "thread_id": "0",
                                 "pd": "realtime",
-                                "titleurl": "https://baijiahao.baidu.com/s?id=1883466335536197418&wfr=spider&for=pc",
+                                "titleurl": "https://baijiahao.baidu.com/s?id=1000000000000000000&wfr=spider&for=pc",
                                 "is_sf": 0,
                                 "url_type": 2,
                                 "type": "imgs",
                                 "is_pic_exp": "1",
                                 "img": [
-                                    "https://t8.baidu.com/it/u=1289136890,3118328833&fm=3035&app=3035&size=f300,200&q=60&n=0&g=4n&f=JPEG&fmt=auto&maxorilen2heic=2000000?s=BA0FB04C467735940D57949A0300809B"
+                                    "https://example.com/baidu/thumbnail.jpg"
                                 ],
-                                "imgsrcurl": "https://t8.baidu.com/it/u=1289136890,3118328833&fm=3035&app=3035&size=f300,200&q=60&n=0&g=4n&f=JPEG&fmt=auto&maxorilen2heic=2000000?s=BA0FB04C467735940D57949A0300809B",
+                                "imgsrcurl": "https://example.com/baidu/thumbnail.jpg",
                                 "bjh_na": {
                                     "easyBrowse": 1,
                                     "easyBrowseConfirm": 1,
                                     "type": "news",
-                                    "nid": "9801510205788510388",
-                                    "thread_id": "1062000099183811"
+                                    "nid": "1000000000000000000",
+                                    "thread_id": "1234567890"
                                 },
                                 "is_end": "0",
-                                "url": "https://baijiahao.baidu.com/s?id=1883466335536197418&wfr=spider&for=pc",
+                                "url": "https://baijiahao.baidu.com/s?id=1000000000000000000&wfr=spider&for=pc",
                                 "tcParams": {
                                     "type": "tc",
-                                    "tcUrl": "https://m.baidu.com/from=news/bd_page_type=1/ssid=0/uid=0/pu=usm%400%2Csz%401320_2001%2Cta%40qbase_1_18.0_25_18.0/baiduid=0000000000000000000000000000REDACTED/w=0_10_/t=iphone/l=1/tc?ref=www_iphone&lid=11892934525502381882&pd=realtime&fm=alop&cyc=1&isAtom=1&clk_info=%7B%22applid%22%3A%2211892934525502381882%22%2C%22apptpl%22%3A%22normal%22%2C%22srcid%22%3A200%2C%22tplname%22%3A%22rt_normal%22%2C%22atn%22%3A%22index%22%2C%22jumpType%22%3A%22%22%7D&is_baidu=0&dict=-1&applid=11892934525502381882&module",
-                                    "originUrl": "https://baijiahao.baidu.com/s?id=1883466335536197418&wfr=spider&for=pc&searchword=人工智能",
-                                    "log": "{\"e\":\"IlPT2AEptyoA_yixCFOxCGZb8c3JV3T5ABSULCRR1z_voo3-efnbFRhdXTqqAp7JZpLPvWL0sakEuHyc_7Ak7h23q_6ismIc88zlgPrux14ACBVdv1Ex0tPUDXBu6u4gyKpOtQVoRtByMDodmOrzeRcarsSof3Ydy485dE4CvMaAVT45V7qJi7roB6U3H-HAGNf2h1OpuEdP\",\"c\":1}",
+                                    "tcUrl": "https://example.com/baidu/click",
+                                    "originUrl": "https://baijiahao.baidu.com/s?id=1000000000000000000&wfr=spider&for=pc&searchword=人工智能",
+                                    "log": "{\"e\":\"redacted\"}",
                                     "hrsf": 1,
-                                    "clickData": "{\"clk_info\":{\"nid\":\"9801510205788510388\",\"jumpType\":\"\"}}"
+                                    "clickData": "{\"clk_info\":{\"nid\":\"1000000000000000000\",\"jumpType\":\"\"}}"
                                 },
                                 "stopLog": true,
-                                "tcUrl": "https://m.baidu.com/from=news/bd_page_type=1/ssid=0/uid=0/pu=usm%400%2Csz%401320_2001%2Cta%40qbase_1_18.0_25_18.0/baiduid=0000000000000000000000000000REDACTED/w=0_10_/t=iphone/l=1/tc?ref=www_iphone&lid=11892934525502381882&pd=realtime&fm=alop&cyc=1&isAtom=1&clk_info=%7B%22applid%22%3A%2211892934525502381882%22%2C%22apptpl%22%3A%22normal%22%2C%22srcid%22%3A200%2C%22tplname%22%3A%22rt_normal%22%2C%22atn%22%3A%22index%22%2C%22jumpType%22%3A%22%22%7D&is_baidu=0&dict=-1&applid=11892934525502381882&module",
+                                "tcUrl": "https://example.com/baidu/click",
                                 "isDispAbstract": false
                             }
                         }
@@ -143,11 +143,11 @@
                             "entry": [
                                 {
                                     "title": "11月,全球<em>人工智能</em>发展有这些新趋势",
-                                    "url": "https://baijiahao.baidu.com/s?id=1883466335536197418&wfr=spider&for=pc",
-                                    "urlEnc": "https%3A%2F%2Fbaijiahao.baidu.com%2Fs%3Fid%3D1883466335536197418%26wfr%3Dspider%26for%3Dpc",
+                                    "url": "https://baijiahao.baidu.com/s?id=1000000000000000000&wfr=spider&for=pc",
+                                    "urlEnc": "https%3A%2F%2Fbaijiahao.baidu.com%2Fs%3Fid%3D1000000000000000000%26wfr%3Dspider%26for%3Dpc",
                                     "abs": "存在巨大差距不应允许<em>人工智能</em>加剧和加深全球不平等现象他呼吁建立一个由可信且独立的监督机制支持的人工智能风险管理多边框架中国针对生成式人工智能深度伪造、模型“投毒”等全球共性风险已联合多国共同编制《信息技术 人工智能生成式人工智能系统风险应对指南》国际标准这是全球首个针对生成式人工智能治理的国际标准提案可为推动形成全球风险管理",
                                     "source": "光明网",
-                                    "imgUrl": "https://t8.baidu.com/it/u=1289136890,3118328833&fm=3035&app=3035&size=f300,200&q=60&n=0&g=4n&f=JPEG&fmt=auto&maxorilen2heic=2000000?s=BA0FB04C467735940D57949A0300809B",
+                                    "imgUrl": "https://example.com/baidu/thumbnail.jpg",
                                     "pn": 1,
                                     "time": null,
                                     "category": {
@@ -163,41 +163,41 @@
                                         "posttime": "7天前",
                                         "subsitename": "光明网",
                                         "subsitename_new": "光明网",
-                                        "avatar": "https://pic.rmb.bdstatic.com/388317709b6c55c898306a6925fc8279.jpeg",
-                                        "avatarUrl": "https://author.baidu.com/home/1563462235469851?from=dusite_sresults",
+                                        "avatar": "https://example.com/baidu/avatar.jpeg",
+                                        "avatarUrl": "https://example.com/baidu/author",
                                         "maskIcon": 4,
                                         "abstract": "存在巨大差距不应允许<em>人工智能</em>加剧和加深全球不平等现象他呼吁建立一个由可信且独立的监督机制支持的人工智能风险管理多边框架中国针对生成式人工智能深度伪造、模型“投毒”等全球共性风险已联合多国共同编制《信息技术 人工智能生成式人工智能系统风险应对指南》国际标准这是全球首个针对生成式人工智能治理的国际标准提案可为推动形成全球风险管理",
-                                        "site": "baijiahao.baidu.com/s?id=18834663355...",
+                                        "site": "baijiahao.baidu.com/s?id=10000000000...",
                                         "thread_id": "0",
                                         "pd": "realtime",
-                                        "titleurl": "https://baijiahao.baidu.com/s?id=1883466335536197418&wfr=spider&for=pc",
+                                        "titleurl": "https://baijiahao.baidu.com/s?id=1000000000000000000&wfr=spider&for=pc",
                                         "is_sf": 0,
                                         "url_type": 2,
                                         "type": "imgs",
                                         "is_pic_exp": "1",
                                         "img": [
-                                            "https://t8.baidu.com/it/u=1289136890,3118328833&fm=3035&app=3035&size=f300,200&q=60&n=0&g=4n&f=JPEG&fmt=auto&maxorilen2heic=2000000?s=BA0FB04C467735940D57949A0300809B"
+                                            "https://example.com/baidu/thumbnail.jpg"
                                         ],
-                                        "imgsrcurl": "https://t8.baidu.com/it/u=1289136890,3118328833&fm=3035&app=3035&size=f300,200&q=60&n=0&g=4n&f=JPEG&fmt=auto&maxorilen2heic=2000000?s=BA0FB04C467735940D57949A0300809B",
+                                        "imgsrcurl": "https://example.com/baidu/thumbnail.jpg",
                                         "bjh_na": {
                                             "easyBrowse": 1,
                                             "easyBrowseConfirm": 1,
                                             "type": "news",
-                                            "nid": "9801510205788510388",
-                                            "thread_id": "1062000099183811"
+                                            "nid": "1000000000000000000",
+                                            "thread_id": "1234567890"
                                         },
                                         "is_end": "0",
-                                        "url": "https://baijiahao.baidu.com/s?id=1883466335536197418&wfr=spider&for=pc",
+                                        "url": "https://baijiahao.baidu.com/s?id=1000000000000000000&wfr=spider&for=pc",
                                         "tcParams": {
                                             "type": "tc",
-                                            "tcUrl": "https://m.baidu.com/from=news/bd_page_type=1/ssid=0/uid=0/pu=usm%400%2Csz%401320_2001%2Cta%40qbase_1_18.0_25_18.0/baiduid=0000000000000000000000000000REDACTED/w=0_10_/t=iphone/l=1/tc?ref=www_iphone&lid=11892934525502381882&pd=realtime&fm=alop&cyc=1&isAtom=1&clk_info=%7B%22applid%22%3A%2211892934525502381882%22%2C%22apptpl%22%3A%22normal%22%2C%22srcid%22%3A200%2C%22tplname%22%3A%22rt_normal%22%2C%22atn%22%3A%22index%22%2C%22jumpType%22%3A%22%22%7D&is_baidu=0&dict=-1&applid=11892934525502381882&module",
-                                            "originUrl": "https://baijiahao.baidu.com/s?id=1883466335536197418&wfr=spider&for=pc&searchword=人工智能",
-                                            "log": "{\"e\":\"IlPT2AEptyoA_yixCFOxCGZb8c3JV3T5ABSULCRR1z_voo3-efnbFRhdXTqqAp7JZpLPvWL0sakEuHyc_7Ak7h23q_6ismIc88zlgPrux14ACBVdv1Ex0tPUDXBu6u4gyKpOtQVoRtByMDodmOrzeRcarsSof3Ydy485dE4CvMaAVT45V7qJi7roB6U3H-HAGNf2h1OpuEdP\",\"c\":1}",
+                                            "tcUrl": "https://example.com/baidu/click",
+                                            "originUrl": "https://baijiahao.baidu.com/s?id=1000000000000000000&wfr=spider&for=pc&searchword=人工智能",
+                                            "log": "{\"e\":\"redacted\"}",
                                             "hrsf": 1,
-                                            "clickData": "{\"clk_info\":{\"nid\":\"9801510205788510388\",\"jumpType\":\"\"}}"
+                                            "clickData": "{\"clk_info\":{\"nid\":\"1000000000000000000\",\"jumpType\":\"\"}}"
                                         },
                                         "stopLog": true,
-                                        "tcUrl": "https://m.baidu.com/from=news/bd_page_type=1/ssid=0/uid=0/pu=usm%400%2Csz%401320_2001%2Cta%40qbase_1_18.0_25_18.0/baiduid=0000000000000000000000000000REDACTED/w=0_10_/t=iphone/l=1/tc?ref=www_iphone&lid=11892934525502381882&pd=realtime&fm=alop&cyc=1&isAtom=1&clk_info=%7B%22applid%22%3A%2211892934525502381882%22%2C%22apptpl%22%3A%22normal%22%2C%22srcid%22%3A200%2C%22tplname%22%3A%22rt_normal%22%2C%22atn%22%3A%22index%22%2C%22jumpType%22%3A%22%22%7D&is_baidu=0&dict=-1&applid=11892934525502381882&module",
+                                        "tcUrl": "https://example.com/baidu/click",
                                         "isDispAbstract": false
                                     }
                                 }

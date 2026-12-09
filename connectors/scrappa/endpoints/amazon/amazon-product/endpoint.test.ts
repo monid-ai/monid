@@ -41,7 +41,7 @@ Deno.test(`${ID} happy (recorded): one credit, the vendor body relayed untouched
     const found = getPath(body, RESULT_PATH);
     assert(
         typeof found === "object" && found !== null &&
-            Object.keys(found).length > 0,
+            !Array.isArray(found) && Object.keys(found).length > 0,
         "the fixture carries the object",
     );
 });
@@ -56,6 +56,12 @@ Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, asy
         ID,
         { asin: "" },
         { asin: "B0BQPNMXQV" },
+        "pathParams",
+    );
+    await assertSchemaGate(
+        ID,
+        { asin: "B0BQPNMXQ" },
+        { asin: "b0bqpnmxqv" },
         "pathParams",
     );
 });
@@ -97,7 +103,8 @@ Deno.test({
         assertUsageShape(result.usage);
         const found = getPath(result.output, RESULT_PATH);
         assert(
-            typeof found === "object" && found !== null,
+            typeof found === "object" && found !== null &&
+                !Array.isArray(found),
             "the object is present",
         );
     },

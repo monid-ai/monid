@@ -21,10 +21,10 @@
                         "sort": "default",
                         "results": [
                             {
-                                "item_id": "1011502396578",
-                                "item_id_str": "endZZ0xiTk9GWFFKdE5YQlpaaHpqZz09",
+                                "item_id": "1000000000001",
+                                "item_id_str": "item-1",
                                 "title": "幾享iPadAir8妙控鍵盤2026新款適用蘋果7平板mini6保護套5Pro11寸13一體keyboard10代4藍牙外接智能滑鼠專用9",
-                                "url": "https://world.taobao.com/item/endZZ0xiTk9GWFFKdE5YQlpaaHpqZz09.htm",
+                                "url": "https://world.taobao.com/item/item-1.htm",
                                 "price": {
                                     "amount": 653,
                                     "currency": "CNY",
@@ -32,14 +32,14 @@
                                     "discount_label": "優惠價"
                                 },
                                 "shop": {
-                                    "id": "175683199",
+                                    "id": "100000001",
                                     "name": "幾享旗艦店"
                                 },
                                 "seller": null,
                                 "location": null,
                                 "category_id": "50024117",
                                 "images": [
-                                    "https://img.alicdn.com/imgextra/i3/2220044276649/O1CN01AyrYhZ1yzIa8IqU9Y_!!4611686018427384745-0-item_pic.jpg"
+                                    "https://example.com/taobao/item-1.jpg"
                                 ],
                                 "free_shipping": false,
                                 "area_limit": null,
@@ -47,10 +47,10 @@
                                 "is_tmall": false
                             },
                             {
-                                "item_id": "787722419612",
-                                "item_id_str": "NnZzSElhYlpuVGNUeWtOMDh2WVYzUT09",
+                                "item_id": "1000000000002",
+                                "item_id_str": "item-2",
                                 "title": "微軟SurfacePro4567鍵盤1796/1807/1866/1960磁吸原裝keyboard 7+",
-                                "url": "https://world.taobao.com/item/NnZzSElhYlpuVGNUeWtOMDh2WVYzUT09.htm",
+                                "url": "https://world.taobao.com/item/item-2.htm",
                                 "price": {
                                     "amount": 350,
                                     "currency": "CNY",
@@ -58,14 +58,14 @@
                                     "discount_label": "新品促銷"
                                 },
                                 "shop": {
-                                    "id": "243836152",
+                                    "id": "100000002",
                                     "name": "Surface中國"
                                 },
                                 "seller": null,
                                 "location": null,
                                 "category_id": "50024117",
                                 "images": [
-                                    "https://img.alicdn.com/imgextra/i3/2210604164264/O1CN01wWxE0F1hMxviHe7T7_!!2210604164264.jpg"
+                                    "https://example.com/taobao/item-2.jpg"
                                 ],
                                 "free_shipping": false,
                                 "area_limit": null,

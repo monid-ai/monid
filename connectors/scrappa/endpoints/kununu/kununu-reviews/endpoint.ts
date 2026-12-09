@@ -12,7 +12,7 @@ export default defineEndpoint({
         docsUrl: "https://scrappa.co/docs/kununu-api/kununu_reviews",
         categories: ["company-reviews", "jobs"],
         notes: [
-            "`country` (`de`, `at` or `ch`) and `company_slug` (the slug in the Kununu URL, such as `zalando`) are required. Get the slug from scrappa#kununu/search.",
+            "`country` (`de`, `at` or `ch`) and `company_slug` (the slug in the Kununu URL, such as `zalando`) are required. Get the slug from scrappa#kununu/search. `company_id` (the company UUID from the search) is optional; the vendor resolves it from the slug.",
             "Filters with a `[]` suffix (`score_filters[]`, `position_filters[]`, ...) repeat the key to pass several values.",
             "Reviews are public posts; the reviewer is anonymous apart from position and department.",
         ],

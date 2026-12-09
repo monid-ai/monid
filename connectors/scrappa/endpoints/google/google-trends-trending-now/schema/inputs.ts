@@ -13,7 +13,7 @@ export const zGoogleTrendsTrendingNowQueryParams = z.object({
         "Trending window in hours: 4, 24, 48 or 168 (7 days)",
     ).optional(),
     num_news: z.number().int().min(0).max(5).describe(
-        "Embedded news articles per trend (0 to 5). Google Trends currently embeds no news, so news_articles stays empty. A value above 0 adds a notice field when no trend has a news_id.",
+        "Accepted for compatibility (0 to 5). Google Trends currently embeds no news, so news_articles stays empty whatever the value. A value above 0 only adds a notice field to the output when no trend has a news_id.",
     ).optional(),
     only_active: z.boolean().describe("Keep only trends that are still active")
         .optional(),

@@ -60,6 +60,20 @@ Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, asy
     await assertSchemaGate(ID, { adults: 10 }, { adults: 9 });
     await assertSchemaGate(ID, { bags: 1 }, { bags: 0 });
     await assertSchemaGate(ID, { bags: 2 }, { bags: "0" });
+    await assertSchemaGate(
+        ID,
+        { departure_date: "2027-02-30" },
+        { departure_date: "2027-02-28" },
+    );
+    await assertSchemaGate(
+        ID,
+        { departure_date: "10.03.2027" },
+        { departure_date: "2027-03-10" },
+    );
+    await assertSchemaGate(ID, { currency: "E1R" }, { currency: "EUR" });
+    await assertSchemaGate(ID, { "airlines[]": ["B"] }, {
+        "airlines[]": ["ba", "LH"],
+    });
 });
 
 Deno.test(`${ID} provider error: a past departure_date is a 422, data and free`, async () => {

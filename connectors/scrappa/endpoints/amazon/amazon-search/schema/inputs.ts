@@ -19,11 +19,19 @@ export const zAmazonSearchQueryParams = z.object({
         "date-desc-rank",
         "exact-aware-popularity-rank",
     ]).optional(),
-    category: z.string().max(100).optional(),
+    category: z.string().min(1).max(100).optional(),
     min_price: z.number().min(0).optional(),
     max_price: z.number().min(0).optional(),
     language: z.string().regex(new RegExp("^[a-z]{2}_[A-Z]{2}$")).optional(),
-    rh: z.string().optional(),
+    rh: z.string().regex(
+        new RegExp(
+            "^([a-z0-9_]+:[a-zA-Z0-9_\\-.:+/]+)(,[a-z0-9_]+:[a-zA-Z0-9_\\-.:+/]+)*$",
+        ),
+    ).describe(
+        "Refinement filters as key:value pairs joined by commas, for example p_72:2661618011.",
+    ).optional(),
     dc: z.boolean().optional(),
-    node: z.number().int().optional(),
+    node: z.number().int().min(1000000000).max(999999999999).describe(
+        "Amazon browse node id, a number of 10 to 12 digits.",
+    ).optional(),
 }).strict();

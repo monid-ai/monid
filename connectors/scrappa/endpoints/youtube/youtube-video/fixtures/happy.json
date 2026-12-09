@@ -17,7 +17,7 @@
                     "videoId": "dQw4w9WgXcQ",
                     "title": "Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)",
                     "description": "The official video for “Never Gonna Give You Up” by Rick Astley. \n\nNever: The Autobiography 📚 OUT NOW! \nFollow this link to get your copy and listen to Rick’s ‘Never’ playlist ❤️ #RickAstleyNever\nhttps://linktr.ee/rickastleynever\n\n“Never Gonna Give You Up” was a global smash on its release in July 1987, topping the charts in 25 countries including Rick’s native UK and the US Billboard Hot 100.  It also won the Brit Award for Best single in 1988. Stock Aitken and Waterman wrote and produced the ",
-                    "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+                    "thumbnail": "https://example.com/thumbnail.jpg",
                     "duration": "3:33",
                     "viewCount": "1,845,021,164 views",
                     "shortViewCount": null,
@@ -27,7 +27,7 @@
                     "channel": {
                         "id": "UCuAXFkgsw1L7xaCfnd5JJOw",
                         "name": "Rick Astley",
-                        "thumbnail": "https://yt3.ggpht.com/_ShEGOdg-t5YGJse14Ooq6FYBZqX_QSlhaTNjG06miYusm5lWm1UroLyVxnYtahADfRTVLtuVQ=s176-c-k-c0x00ffffff-no-rj",
+                        "thumbnail": "https://example.com/thumbnail.jpg",
                         "subscriberCount": "4.56M subscribers",
                         "url": "https://www.youtube.com/@RickAstleyYT",
                         "isVerified": false,
@@ -104,7 +104,7 @@
                         {
                             "id": "yPYZpwSpKmA",
                             "title": "Rick Astley - Together Forever (Official Video) [4K Remaster]",
-                            "thumbnail": "https://i.ytimg.com/vi/yPYZpwSpKmA/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD6igKYt99JwlgbMCpf5I2GwXNVow",
+                            "thumbnail": "https://example.com/thumbnail.jpg",
                             "duration": null,
                             "viewCount": null,
                             "publishedTime": "17y ago",
@@ -118,15 +118,15 @@
                             "isLive": false
                         },
                         {
-                            "id": "cC_FluucyrU",
-                            "title": "Jeff Dunham's Puppets Making Risky Jokes for 15 Minutes Straight",
-                            "thumbnail": "https://i.ytimg.com/vi/cC_FluucyrU/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBsYUi0qJgHrnW8N1L_kAfoqRfrMw",
+                            "id": "exampleVid2",
+                            "title": "Example related video",
+                            "thumbnail": "https://example.com/thumbnail.jpg",
                             "duration": null,
                             "viewCount": null,
                             "publishedTime": "2w ago",
                             "channel": {
                                 "id": null,
-                                "name": "Papa Ruzz",
+                                "name": "Example Channel",
                                 "thumbnail": null,
                                 "verified": false
                             },
@@ -153,7 +153,7 @@
                                 "type": "EndscreenElement",
                                 "style": "CHANNEL",
                                 "title": "Rick Astley",
-                                "thumbnail": "https://yt3.ggpht.com/_ShEGOdg-t5YGJse14Ooq6FYBZqX_QSlhaTNjG06miYusm5lWm1UroLyVxnYtahADfRTVLtuVQ=s400-c-k-c0x00ffffff-no-rj",
+                                "thumbnail": "https://example.com/thumbnail.jpg",
                                 "endpoint": {
                                     "type": "NavigationEndpoint",
                                     "payload": {
@@ -170,7 +170,7 @@
                                 "type": "EndscreenElement",
                                 "style": "VIDEO",
                                 "title": "Rick Astley - Never : The Autobiography - Listen to the introduction of the Audiobook",
-                                "thumbnail": "https://i.ytimg.com/vi/qQDrqV5Hw4c/maxresdefault.jpg?sqp=-oaymwEmCIAKENAF8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGFggXyhlMA8=&rs=AOn4CLBDFgN-ehq0DU9qYo5qdDhC4mg_sw",
+                                "thumbnail": "https://example.com/thumbnail.jpg",
                                 "endpoint": {
                                     "type": "NavigationEndpoint",
                                     "payload": {
@@ -243,7 +243,7 @@
                                 {
                                     "id": "yPYZpwSpKmA",
                                     "title": "Rick Astley - Together Forever (Official Video) [4K Remaster]",
-                                    "thumbnail": "https://i.ytimg.com/vi/yPYZpwSpKmA/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD6igKYt99JwlgbMCpf5I2GwXNVow",
+                                    "thumbnail": "https://example.com/thumbnail.jpg",
                                     "endpoint": {
                                         "type": "NavigationEndpoint",
                                         "name": "watchEndpoint",
@@ -254,7 +254,7 @@
                                             "playerParams": "oAcB",
                                             "loggingContext": {
                                                 "vssLoggingContext": {
-                                                    "serializedContextData": "Gg1SRHlQWVpwd1NwS21B"
+                                                    "serializedContextData": "AAAA"
                                                 }
                                             },
                                             "watchEndpointSupportedOnesieConfig": {
@@ -274,14 +274,14 @@
                                     }
                                 },
                                 {
-                                    "id": "cC_FluucyrU",
-                                    "title": "Jeff Dunham's Puppets Making Risky Jokes for 15 Minutes Straight",
-                                    "thumbnail": "https://i.ytimg.com/vi/cC_FluucyrU/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBsYUi0qJgHrnW8N1L_kAfoqRfrMw",
+                                    "id": "exampleVid2",
+                                    "title": "Example related video",
+                                    "thumbnail": "https://example.com/thumbnail.jpg",
                                     "endpoint": {
                                         "type": "NavigationEndpoint",
                                         "name": "watchEndpoint",
                                         "payload": {
-                                            "videoId": "cC_FluucyrU",
+                                            "videoId": "exampleVid2",
                                             "params": "0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
                                             "watchEndpointSupportedOnesieConfig": {
                                                 "html5PlaybackOnesieConfig": {
@@ -290,7 +290,7 @@
                                             }
                                         },
                                         "metadata": {
-                                            "url": "/watch?v=cC_FluucyrU",
+                                            "url": "/watch?v=exampleVid2",
                                             "page_type": "WEB_PAGE_TYPE_WATCH",
                                             "api_url": "/player"
                                         },
@@ -303,15 +303,15 @@
                         },
                         "autoplay": {
                             "title": "Up next",
-                            "videoId": "TicIH5VBSqM",
-                            "videoTitle": "Rocky III - Eye Of The Tiger",
+                            "videoId": "exampleVid3",
+                            "videoTitle": "Example next video",
                             "shortViewCount": "11M views",
                             "published": "9 years ago",
                             "countDownSecsForFullscreen": 3,
                             "preferImmediateRedirect": false,
                             "author": {
-                                "id": "UCTjAGcc3fILiXT63UsXJG_w",
-                                "name": "PlayNowPlayL8tr",
+                                "id": "UCexampleexampleexample00",
+                                "name": "Example Channel",
                                 "thumbnail": null
                             }
                         },

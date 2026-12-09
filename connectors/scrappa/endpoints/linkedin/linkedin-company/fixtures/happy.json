@@ -19,7 +19,7 @@
                     "name": "Anthropic",
                     "tagline": "Anthropic is an AI safety and research company working to build reliable, interpretable, and steerable AI systems.",
                     "description": "We're an AI research company that builds reliable, interpretable, and steerable AI systems. Our first product is Claude, an AI assistant for tasks at any scale.\n\nOur research interests span multiple areas including natural language, human feedback, scaling laws, reinforcement learning, code generation, and interpretability. ",
-                    "logo": "https://media.licdn.com/dms/image/v2/D4E0BAQFMhKgeR7EYAg/company-logo_200_200/company-logo_200_200/0/1719256413073/anthropicresearch_logo?e=2147483647&v=beta&t=cmrBQ-Norz8fecFdOgU9UhbYOUI0faNbFew_EmrcekM",
+                    "logo": "https://example.com/linkedin/logo.jpg",
                     "website": "https://www.anthropic.com/",
                     "phone": null,
                     "employee_count": 6688,
@@ -33,14 +33,14 @@
                             "url": "https://www.linkedin.com/company/openai?trk=similar-pages",
                             "industry": "Research Services",
                             "location": "San Francisco, CA",
-                            "logo": "https://media.licdn.com/dms/image/v2/D560BAQHpzXbqSyR74A/company-logo_100_100/B56ZT8EYB8HsAQ-/0/1739395793272/openai_logo?e=2147483647&v=beta&t=UE3RX4g5jO0WzxZIir4Dit4rZrlzHfCq5pFmYGHSLTU"
+                            "logo": "https://example.com/linkedin/logo.jpg"
                         },
                         {
                             "name": "Perplexity",
                             "url": "https://www.linkedin.com/company/perplexity-ai?trk=similar-pages",
                             "industry": "Software Development",
                             "location": "San Francisco, California",
-                            "logo": "https://media.licdn.com/dms/image/v2/D560BAQH4g_76IvCSFQ/company-logo_100_100/B56ZnzQt3YH8AQ-/0/1760722870048/perplexity_ai_logo?e=2147483647&v=beta&t=LrT1TFZWyUFnOVZPiWT8D40hOhegeiSJTxDOYKkaDNU"
+                            "logo": "https://example.com/linkedin/logo.jpg"
                         }
                     ],
                     "specialties": [],

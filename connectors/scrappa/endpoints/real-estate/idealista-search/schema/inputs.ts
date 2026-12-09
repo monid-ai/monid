@@ -3,7 +3,7 @@ import { z } from "zod";
 /** `GET /idealista/search` query parameters (mirror of the vendor OpenAPI, read 2026-12-08). */
 export const zIdealistaSearchQueryParams = z.object({
     country: z.enum(["es", "it", "pt", "fr"]).describe(
-        "Market: es, it, pt, or fr. Default es.",
+        "Market: es, it, pt, or fr.",
     ),
     operation: z.enum(["sale", "rent"]).describe(
         "sale or rent. Room stock uses bedrooms + rent.",

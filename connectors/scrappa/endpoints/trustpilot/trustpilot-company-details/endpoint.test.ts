@@ -51,6 +51,9 @@ Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, asy
     await assertSchemaGate(ID, { company_domain: "zalando" }, {
         company_domain: "zalando.de",
     });
+    await assertSchemaGate(ID, { company_domain: "" }, {
+        company_domain: "zalando.de",
+    });
 });
 
 Deno.test({

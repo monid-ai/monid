@@ -113,18 +113,30 @@ for true and `"0"` for false and SHALL leave every other value unchanged.
 
 ### Requirement: Inputs are strict mirrors of the vendor OpenAPI
 
-Every input object SHALL be `.strict()` and SHALL mirror the vendor's
-published parameters as read on 2026-12-08, with optionality only: no
-`.default()` and no transform. The vendor's alias parameters are not
-mirrored. The binding in `endpoint.ts` states the rules the mirror cannot:
-an at-least-one-of rule is a `z.union` of `.required` arms, and a default is
-bound only where the vendor documents it (`maps/reviews` `pages`).
+Every input object the endpoint declares (`queryParams`, `pathParams`,
+`body`) SHALL be `.strict()` and SHALL mirror the vendor's published
+parameters as read on 2026-12-08, with the bounds, enums, patterns and date
+formats the vendor states and with optionality only: no `.default()` and no
+transform. The vendor's alias parameters are not mirrored. The binding in
+`endpoint.ts` states the rules the mirror cannot: an at-least-one-of rule is
+a `z.union` of `.required` arms, and a default is bound only where the
+vendor documents it (`maps/reviews` `pages`). Rules between parameters
+(for example `q` against `topic_token`) are stated in `meta.notes` and
+enforced by the vendor's 4xx, which costs nothing.
 
 #### Scenario: A misspelled or unknown field
 
-- **WHEN** an input carries a key the mirror does not declare, omits a
-  required key, or sends a value outside an `enum`
+- **WHEN** an input carries a key the declared parameter object does not
+  contain, omits a required key, or sends a value outside an `enum`, a
+  pattern or a date format
 - **THEN** the run fails with INVALID_INPUT before any request leaves
+
+#### Scenario: An undeclared parameter group
+
+- **WHEN** an input fills a parameter group the endpoint declares no schema
+  for (for example `pathParams` on `google/news`)
+- **THEN** the engine skips that group and the request carries none of its
+  keys; the strict check applies only to declared parameter objects
 
 ### Requirement: Errors are digested
 

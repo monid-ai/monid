@@ -14,7 +14,7 @@ export default defineEndpoint({
         categories: ["youtube", "video-search"],
         notes: [
             "Pass `query`, `continuation` or both; a call with neither is refused before the wire. `continuation` is copied from `pagination.continuationToken` of a previous output. `limit` is 1-20 per page (default 10) and `page` is 1-10.",
-            "`publishedAfter` and `publishedBefore` take an ISO 8601 timestamp.",
+            "`publishedAfter` and `publishedBefore` take any valid date string (RFC3339 recommended).",
         ],
     },
     request: { method: "GET", path: "/youtube/search" },

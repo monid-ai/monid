@@ -8,6 +8,7 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 import {
+    assertInputGate,
     assertProviderError,
     assertSchemaGate,
     assertUsageShape,
@@ -52,6 +53,31 @@ Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, asy
     await assertSchemaGate(ID, { maximum_cache_age: 0 }, {
         maximum_cache_age: 1,
     });
+    await assertSchemaGate(ID, { url: "" }, {
+        url: "https://www.linkedin.com/in/williamhgates",
+    });
+    await assertSchemaGate(ID, { profile_id: "0" }, {
+        profile_id: "251749025",
+    });
+});
+
+Deno.test(`${ID} input gate: a call needs a url or a profile_id`, async () => {
+    await assertInputGate(
+        ID,
+        [{ queryParams: {} }, { queryParams: { url: "" } }, {
+            queryParams: { use_cache: true },
+        }],
+        [
+            {
+                queryParams: {
+                    url: "https://www.linkedin.com/in/williamhgates",
+                },
+            },
+            {
+                queryParams: { profile_id: "251749025" },
+            },
+        ],
+    );
 });
 
 Deno.test({

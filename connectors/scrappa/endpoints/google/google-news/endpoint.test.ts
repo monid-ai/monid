@@ -8,6 +8,7 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 import {
+    assertInputGate,
     assertProviderError,
     assertSchemaGate,
     assertUsageShape,
@@ -46,11 +47,45 @@ Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
     await assertProviderError(ID, FIXTURES);
 });
 
+Deno.test(`${ID} provider error: the shared 401 replays as recorded through its url binding`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { queryParams: { q: "coffee" } },
+        mode: "replay",
+        fixture: await loadFixture(
+            `${FIXTURES}../../../../fixtures/unauthorized.json`,
+        ),
+    });
+    assertEquals(result.httpStatus, 401);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
 Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, async () => {
     await assertSchemaGate(ID, { gl: "u" }, { gl: "us" });
     await assertSchemaGate(ID, { q: "" }, { q: "nasa" });
-    await assertSchemaGate(ID, { topic_token: "" }, { topic_token: "abc" });
-    await assertSchemaGate(ID, { story_token: "" }, { story_token: "abc" });
+});
+
+Deno.test(`${ID} input gate: a token-only browse needs a non-empty token`, async () => {
+    const tokens = [
+        "topic_token",
+        "publication_token",
+        "section_token",
+        "story_token",
+    ];
+    await assertInputGate(
+        ID,
+        [
+            ...tokens.map((token) => ({ queryParams: { [token]: "" } })),
+            { queryParams: { kgmid: "" } },
+            { queryParams: { kgmid: "m/0k8z" } },
+        ],
+        [
+            ...tokens.map((token) => ({ queryParams: { [token]: "abc" } })),
+            { queryParams: { kgmid: "/m/0k8z" } },
+            { queryParams: { topic_token: "abc", page: 2 } },
+        ],
+    );
 });
 
 Deno.test({

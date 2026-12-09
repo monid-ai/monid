@@ -15,7 +15,7 @@
                 "body": [
                     {
                         "position": 1,
-                        "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSe1mLcW_M8xRI0J5UcnG6soPw9kd8XQOgz7Y4sOLFZoA&s=10",
+                        "thumbnail": "https://example.com/photo.jpg",
                         "source": "Ollie Blog",
                         "title": "Golden Retriever: Pros, Cons & Diet Guide | Ollie",
                         "link": "https://blog.ollie.com/breed-deets-golden-retriever/",
@@ -26,7 +26,7 @@
                     },
                     {
                         "position": 2,
-                        "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQq6nGKWtuzTld1sE1e6nmMkIXgtOaDVC-Ru4DZzk4sgQ&s=10",
+                        "thumbnail": "https://example.com/photo.jpg",
                         "source": "Photowall",
                         "title": "Golden Retriever Puppy – mooie postermuurkunst – Photowall",
                         "link": "https://www.photowall.nl/golden-retriever-puppy-poster",

@@ -13,6 +13,7 @@ export default defineEndpoint({
         categories: ["amazon", "product-search"],
         notes: [
             "`domain` is `US` or `DE`; the default is `US`. `sort` is one of relevance, price-asc, price-desc, rating, newest, bestseller and the vendor's rank keys (see the field's list).",
+            "`max_price` must be at least `min_price` when both are set; the vendor refuses a lower one with a 4xx.",
             "A query with no matches answers 200 with `results: []` and is charged one credit.",
         ],
     },

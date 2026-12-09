@@ -23,8 +23,8 @@
                             "iso_date": "2026-12-08T17:08:22+00:00",
                             "published_at": "2026-12-08 17:08:22 UTC",
                             "date": "4 hours ago",
-                            "thumbnail": "https://static01.nyt.com/images/2026/12/08/multimedia/08SCI-AI-MONITORING-pzhl/08SCI-AI-MONITORING-pzhl-articleLarge.jpg?quality=75&auto=avif&disable=upscale",
-                            "thumbnail_small": "https://static01.nyt.com/images/2026/12/08/multimedia/08SCI-AI-MONITORING-pzhl/08SCI-AI-MONITORING-pzhl-articleLarge.jpg?quality=75&auto=avif&disable=upscale",
+                            "thumbnail": "https://example.com/thumbnail.jpg",
+                            "thumbnail_small": "https://example.com/thumbnail.jpg",
                             "source": {
                                 "name": "The New York Times",
                                 "icon": "https://encrypted-tbn2.gstatic.com/faviconV2?url=https://www.nytimes.com&client=NEWS_360&size=96&type=FAVICON&fallback_opts=TYPE,SIZE,URL",
@@ -32,7 +32,7 @@
                             },
                             "story_token": "CBMingFBVV95cUxPM2pld1N6SVZ0R1d0MGVZMmFHZE5ta2dydmJpcHc4bXBLYWtnWThJNFNLTFRzUUtQTDE0TTd2NHVTbG5JclVxYXI0cUc3S1hyZllFSGdld0JqOGRoQ1hHemFhZGhUWTlVekFScTNncDJwcUlLa290LWNUMkZWY29HMXQ1U2hKbHNRbE1zdUdEQlh3VFZjendCRk40SDlIdw",
                             "authors": [
-                                "Cade Metz"
+                                "Author Name"
                             ],
                             "related_publications": [
                                 {
@@ -43,7 +43,7 @@
                             ],
                             "sub_menu_links": [
                                 {
-                                    "title": "Cade Metz",
+                                    "title": "Author Name",
                                     "link": "https://news.google.com/topics/CAAqKAgKIiJDQkFTRXdvTkwyY3ZNVEZrZVhGM1ltSXdZeElDWlc0b0FBUAE",
                                     "topic_token": "CAAqKAgKIiJDQkFTRXdvTkwyY3ZNVEZrZVhGM1ltSXdZeElDWlc0b0FBUAE"
                                 }
@@ -58,8 +58,8 @@
                             "iso_date": "2026-12-07T18:39:32+00:00",
                             "published_at": "2026-12-07 18:39:32 UTC",
                             "date": "yesterday",
-                            "thumbnail": "https://www.reuters.com/resizer/v2/4ZIZGOYSX5OR5ABDBMXFQRQD5I.jpg?auth=ff816dc48af07c710b2fb68392e23cf08ffd944003b8bf3a2848d023f0174aba&width=1920&quality=80",
-                            "thumbnail_small": "https://www.reuters.com/resizer/v2/4ZIZGOYSX5OR5ABDBMXFQRQD5I.jpg?auth=ff816dc48af07c710b2fb68392e23cf08ffd944003b8bf3a2848d023f0174aba&width=1920&quality=80",
+                            "thumbnail": "https://example.com/thumbnail.jpg",
+                            "thumbnail_small": "https://example.com/thumbnail.jpg",
                             "source": {
                                 "name": "Reuters",
                                 "icon": "https://encrypted-tbn2.gstatic.com/faviconV2?url=https://www.reuters.com&client=NEWS_360&size=96&type=FAVICON&fallback_opts=TYPE,SIZE,URL",

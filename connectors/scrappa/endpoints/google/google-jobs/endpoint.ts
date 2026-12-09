@@ -14,6 +14,7 @@ export default defineEndpoint({
         categories: ["jobs"],
         notes: [
             "Pass `q`, a `next_page_token` or both; a call with neither is refused before the wire. Put the place in the query ('barista new york') or pass an encoded `uule`.",
+            "`lrad` needs `uule`: the vendor refuses a radius without an encoded location with a 4xx. `next_page_token` must be a token copied from an earlier output.",
             "Whether an empty result is charged depends on the endpoint: this one answered an empty 200 at no charge when checked on 2026-12-08, and the X-Credits-Charged header settles the bill either way.",
         ],
     },

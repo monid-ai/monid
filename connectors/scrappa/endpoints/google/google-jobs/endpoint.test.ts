@@ -53,6 +53,15 @@ Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, asy
     await assertSchemaGate(ID, { next_page_token: "" }, {
         next_page_token: "abc",
     });
+    await assertSchemaGate(ID, { uule: "" }, { uule: "w+CAIQICIGQmVybGlu" });
+    await assertSchemaGate(ID, { uds: "" }, { uds: "abc" });
+    await assertSchemaGate(ID, { google_domain: "" }, {
+        google_domain: "google.de",
+    });
+    await assertSchemaGate(ID, { lrad: "7" }, {
+        lrad: "25",
+        uule: "w+CAIQICIGQmVybGlu",
+    });
 });
 
 Deno.test(`${ID} input gate: a search needs q or a next_page_token`, async () => {

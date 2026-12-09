@@ -50,6 +50,11 @@ Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
 
 Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, async () => {
     await assertSchemaGate(ID, { start: 991 }, { start: 990 });
+    await assertSchemaGate(ID, { q: "" }, { q: "espresso" });
+    await assertSchemaGate(ID, { location: "" }, { location: "Berlin" });
+    await assertSchemaGate(ID, { uule: "" }, { uule: "w+CAIQICIGQmVybGlu" });
+    await assertSchemaGate(ID, { shoprs: "" }, { shoprs: "abc" });
+    await assertSchemaGate(ID, { gl: "1d" }, { gl: "at" });
 });
 
 Deno.test({

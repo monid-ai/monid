@@ -8,6 +8,7 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 import {
+    assertInputGate,
     assertProviderError,
     assertSchemaGate,
     assertUsageShape,
@@ -48,6 +49,24 @@ Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
 
 Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, async () => {
     await assertSchemaGate(ID, { page: 113 }, { page: 112 });
+    await assertSchemaGate(ID, { query: "" }, { query: "kaffeemaschine" });
+});
+
+Deno.test(`${ID} input gate: a search needs a query or a category id`, async () => {
+    await assertInputGate(
+        ID,
+        [
+            { queryParams: {} },
+            { queryParams: { page: 2 } },
+            { queryParams: { category_id: "" } },
+            { queryParams: { category_id: "abc" } },
+        ],
+        [
+            { queryParams: { query: "kaffeemaschine" } },
+            { queryParams: { category_id: "3488" } },
+            { queryParams: { query: "kaffeemaschine", category_id: "3488" } },
+        ],
+    );
 });
 
 Deno.test({

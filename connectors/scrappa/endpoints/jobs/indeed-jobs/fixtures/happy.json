@@ -17,7 +17,7 @@
                     "data": {
                         "jobs": [
                             {
-                                "id": "f8f2e8161b4afd15",
+                                "id": "0000000000000001",
                                 "title": "Software Engineering AI Trainer (Germany)",
                                 "company": {
                                     "name": "Anyone AI",
@@ -47,10 +47,10 @@
                                     "JUnit"
                                 ],
                                 "date_published": "2026-06-02 05:00:00",
-                                "apply_url": "https://jobs.ashbyhq.com/anyone-ai/b17e9c90-7dc2-4e74-8181-5c1096781f91?utm_source=r7nd13bqoN"
+                                "apply_url": "https://jobs.ashbyhq.com/anyone-ai/00000000-0000-4000-8000-000000000000?utm_source=example"
                             },
                             {
-                                "id": "a662d7c0b387d3b7",
+                                "id": "0000000000000002",
                                 "title": "Backend Engineer, Data Pipelines",
                                 "company": {
                                     "name": null,
@@ -80,11 +80,11 @@
                                     "Data Integration (Data management)"
                                 ],
                                 "date_published": "2026-11-26 08:57:32",
-                                "apply_url": "http://de.indeed.com/job/backend-engineer-data-pipelines-a662d7c0b387d3b7"
+                                "apply_url": "http://de.indeed.com/job/backend-engineer-data-pipelines-0000000000000002"
                             }
                         ],
                         "pagination": {
-                            "next_cursor": "AAUAAYEABQAAAAAAAAAAAAAAAmjR4g4AEQEAC5z4BS9Me//yvGSXwOQsAAA=",
+                            "next_cursor": "cursor-1",
                             "has_more": true
                         },
                         "metadata": {
