@@ -1,0 +1,44 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /facebook/post?permalink=https%3A%2F%2Fwww.facebook.com%2FNASA%2Fposts%2Fpfbid0PGy2czk6PXLYxzZMKVNu7gmkwD3GTkWgGsEyFB7MqjbyGvHAVMpPsGHY5kbHvseSl (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/facebook/post?permalink=https%3A%2F%2Fwww.facebook.com%2FNASA%2Fposts%2Fpfbid0PGy2czk6PXLYxzZMKVNu7gmkwD3GTkWgGsEyFB7MqjbyGvHAVMpPsGHY5kbHvseSl"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "post": {
+                        "post_id": "1712706026891433",
+                        "text": "Add the Nancy Grace Roman Space Telescope to your phone! \n\nWe've made Roman's first images available as phone backgrounds: https://flic.kr/s/aHBqjDdnko",
+                        "creation_time": 1796765664,
+                        "author_name": "NASA - National Aeronautics and Space Administration",
+                        "permalink_url": "https://www.facebook.com/NASA/posts/pfbid0PGy2czk6PXLYxzZMKVNu7gmkwD3GTkWgGsEyFB7MqjbyGvHAVMpPsGHY5kbHvseSl",
+                        "reaction_count": null,
+                        "reactions": null,
+                        "attachments": [
+                            {
+                                "typename": "Photo",
+                                "id": "1712705943558108",
+                                "uri": null,
+                                "permalink_url": null
+                            }
+                        ]
+                    },
+                    "meta": {
+                        "duration_ms": 6500,
+                        "endpoint_family": "facebook_post",
+                        "classification": "ok",
+                        "billable": true
+                    }
+                }
+            }
+        }
+    ]
+}

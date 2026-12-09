@@ -1,0 +1,57 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /reddit/user/profile?username=spez (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/reddit/user/profile?username=spez"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "user": {
+                            "id": "1w72",
+                            "fullname": "t2_1w72",
+                            "username": "spez",
+                            "url": "https://www.reddit.com/user/spez",
+                            "created_at": "2005-06-06T04:00:00+00:00",
+                            "created_utc": 1118030400,
+                            "link_karma": 184835,
+                            "comment_karma": 756633,
+                            "total_karma": 941468,
+                            "avatar_url": "https://styles.redditmedia.com/t5_3k30p/styles/profileIcon_uj015iwx9s7g1.png?width=256&height=256&crop=256:256,smart&s=aa819b0964f6e3019e769d1cc8ede7318c3869a3",
+                            "description": "Reddit CEO",
+                            "is_gold": true,
+                            "is_employee": true,
+                            "verified": true,
+                            "over_18": false,
+                            "display_name": "spez",
+                            "profile_subreddit": "u_spez",
+                            "banner_url": "https://b.thumbs.redditmedia.com/KWeEpVxXOGLoloMbM0IxGt9EiKPXizpwFgcSeWqtpZM.png",
+                            "snoovatar_url": null,
+                            "icon_url": "https://styles.redditmedia.com/t5_3k30p/styles/profileIcon_uj015iwx9s7g1.png?width=256&height=256&crop=256:256,smart&s=aa819b0964f6e3019e769d1cc8ede7318c3869a3",
+                            "show_snoovatar": false,
+                            "has_verified_email": true,
+                            "is_mod": true,
+                            "accept_followers": true,
+                            "hide_from_robots": false,
+                            "awardee_karma": null,
+                            "awarder_karma": null,
+                            "followers": 0
+                        }
+                    },
+                    "meta": {
+                        "endpoint_family": "user_profile",
+                        "billable": true
+                    }
+                }
+            }
+        }
+    ]
+}

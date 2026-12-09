@@ -1,0 +1,72 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /reddit/subreddit?subreddit=programming (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/reddit/subreddit?subreddit=programming"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "subreddit": {
+                            "id": "2fwo",
+                            "fullname": "t5_2fwo",
+                            "name": "programming",
+                            "title": "programming",
+                            "url": "https://www.reddit.com/r/programming/",
+                            "public_description": "Computer Programming",
+                            "description": "/r/programming is a reddit for discussion and news about [computer programming](http://en.wikipedia.org/wiki/Computer_programming).\n\n****\n**Rules**\n\nRefer to the [rules page](/r/programming/about/rules/) for more info.\n\n1. No LLM-Written Content\n\n2. AI-related posts must comply with the AI Policy\n\n3. No Political Posts or Personal/Social Drama/Gossip\n\n4. No Non-Programming/Generic LLM/Diffusion Content\n\n5. No Product Promotion/\"I Made This\" Project Demo Posts\n\n6. No Content Aggregators\n\n7. No Su",
+                            "subscribers": 6940327,
+                            "created_at": "2006-02-28T18:19:29+00:00",
+                            "created_utc": 1141150769,
+                            "type": "public",
+                            "language": "en",
+                            "over_18": false,
+                            "quarantine": false,
+                            "icon_url": "https://styles.redditmedia.com/t5_2fwo/styles/communityIcon_1bqa1ibfp8q11.png?width=256&s=45361614cdf4a306d5510b414d18c02603c7dd3c",
+                            "banner_url": null,
+                            "primary_color": "#002b36",
+                            "key_color": null,
+                            "submission_type": "link",
+                            "allows_images": false,
+                            "allows_videos": false,
+                            "allows_galleries": false,
+                            "allows_polls": false,
+                            "spoilers_enabled": true,
+                            "wiki_enabled": true
+                        },
+                        "rules": [
+                            {
+                                "priority": 0,
+                                "name": "No LLM-Written Content",
+                                "description": "If you don't want to write it, we don't want to read it. This includes the use of LLMs for translation or summarisation. Moderators reserve discretion in ambiguous cases.",
+                                "applies_to": "all",
+                                "violation_reason": "This is clearly LLM-written.",
+                                "created_at": "2026-03-02T21:12:41+00:00"
+                            },
+                            {
+                                "priority": 1,
+                                "name": "AI-related posts must comply with the AI Policy",
+                                "description": "Content about LLMs and AI is generally considered off-topic unless they are *deeply technical*. Refer to our [wiki](/r/programming/wiki/ai-policy/) for more details.",
+                                "applies_to": "link",
+                                "violation_reason": "LLM-related post isn't deeply technical.",
+                                "created_at": "2026-04-01T12:49:51+00:00"
+                            }
+                        ]
+                    },
+                    "meta": {
+                        "endpoint_family": "subreddit",
+                        "billable": true
+                    }
+                }
+            }
+        }
+    ]
+}

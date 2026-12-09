@@ -1,0 +1,125 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /reddit/search/posts?query=web+scraping&limit=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/reddit/search/posts?query=web+scraping&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "query": "web scraping",
+                        "sort": "relevance",
+                        "time": null,
+                        "subreddit": null,
+                        "posts": [
+                            {
+                                "id": "1ybmbom",
+                                "fullname": "t3_1ybmbom",
+                                "title": "I collected 48 web-scraping Agent Skills for Claude Code, Cursor and Codex",
+                                "selftext": "I've been collecting web-scraping skills that developers can plug into their AI coding agents.\n\nThe directory currently has 48 skills covering browser automation, crawling, data extraction, proxies and other scraping workflows.\n\nIt includes official vendor skills and community projects, along with installation commands, a capability matrix and rankings based on GitHub stars and installs... not a promotion.\n\nThe idea is pretty simple: instead of hunting through different repositories every time y",
+                                "author": "redditor-1",
+                                "author_fullname": "t2_placeholder",
+                                "subreddit": "claudeskills",
+                                "subreddit_id": "t5_fp19j8",
+                                "subreddit_subscribers": 133886,
+                                "permalink": "https://www.reddit.com/r/claudeskills/comments/1ybmbom/i_collected_48_webscraping_agent_skills_for/",
+                                "url": "https://www.reddit.com/r/claudeskills/comments/1ybmbom/i_collected_48_webscraping_agent_skills_for/",
+                                "domain": "self.claudeskills",
+                                "post_type": "text",
+                                "score": 336,
+                                "upvote_ratio": 0.99,
+                                "num_comments": 16,
+                                "num_crossposts": 1,
+                                "total_awards_received": 0,
+                                "awards": [],
+                                "flair": {
+                                    "text": "Skill Share",
+                                    "text_color": "dark",
+                                    "background_color": "transparent"
+                                },
+                                "author_flair": null,
+                                "created_at": "2026-12-03T05:54:43+00:00",
+                                "created_utc": 1796277283,
+                                "edited_at": null,
+                                "over_18": false,
+                                "spoiler": false,
+                                "stickied": false,
+                                "locked": false,
+                                "archived": false,
+                                "is_original_content": false,
+                                "distinguished": null,
+                                "removed_by_category": null,
+                                "thumbnail_url": null,
+                                "preview_url": "https://external-preview.redd.it/1qNio0maVIsI-655rrMD9QtPWGIXf6NxKsJCRlEDdAM.png?auto=webp&s=5e58fd2ac497c4c9b471f1bb55fa8d9422e2d3d6",
+                                "gallery": null,
+                                "video": null,
+                                "crosspost_parent": null
+                            },
+                            {
+                                "id": "1x2h4zj",
+                                "fullname": "t3_1x2h4zj",
+                                "title": "Why is it so fussed over web scraping now?",
+                                "selftext": "Guys. Why is claude acting like a wanker lately. I just wanted it to download 20-30 reports from the internet to compare numbers and sometimes if he gets either a cloudflare check or reads some silly policy on robots.txt that bots are not allowed, he makes a drama about it. And says I won't try to bypass cloudflare.\n\nIt's not so long ago it happily did it. This is not even real scraping, though I have written actual web scrapers with it which bypass all sorts of shit. But not even grabbing 2 pag",
+                                "author": "redditor-2",
+                                "author_fullname": "t2_placeholder",
+                                "subreddit": "ClaudeCode",
+                                "subreddit_id": "t5_dp6k3k",
+                                "subreddit_subscribers": 528698,
+                                "permalink": "https://www.reddit.com/r/ClaudeCode/comments/1x2h4zj/why_is_it_so_fussed_over_web_scraping_now/",
+                                "url": "https://www.reddit.com/r/ClaudeCode/comments/1x2h4zj/why_is_it_so_fussed_over_web_scraping_now/",
+                                "domain": "self.ClaudeCode",
+                                "post_type": "text",
+                                "score": 151,
+                                "upvote_ratio": 0.84,
+                                "num_comments": 143,
+                                "num_crossposts": 0,
+                                "total_awards_received": 0,
+                                "awards": [],
+                                "flair": {
+                                    "text": "Discussion",
+                                    "text_color": "light",
+                                    "background_color": "#718096"
+                                },
+                                "author_flair": null,
+                                "created_at": "2026-10-10T14:49:13+00:00",
+                                "created_utc": 1791643753,
+                                "edited_at": null,
+                                "over_18": false,
+                                "spoiler": false,
+                                "stickied": false,
+                                "locked": false,
+                                "archived": false,
+                                "is_original_content": false,
+                                "distinguished": null,
+                                "removed_by_category": null,
+                                "thumbnail_url": null,
+                                "preview_url": null,
+                                "gallery": null,
+                                "video": null,
+                                "crosspost_parent": null
+                            }
+                        ],
+                        "pagination": {
+                            "limit": 5,
+                            "after": null,
+                            "next_after": "t3_1y6nedw",
+                            "has_more": true
+                        }
+                    },
+                    "meta": {
+                        "endpoint_family": "search_posts",
+                        "billable": true
+                    }
+                }
+            }
+        }
+    ]
+}
