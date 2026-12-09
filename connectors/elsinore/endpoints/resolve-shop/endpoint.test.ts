@@ -1,6 +1,11 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
-import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
+import {
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
 
 const ID = "elsinore#resolve";
 const FIXTURES = fromFileUrl(new URL("../../fixtures/", import.meta.url));
@@ -51,4 +56,31 @@ Deno.test(`${ID}: an empty or missing url is rejected by the compiled schema`, a
             "INVALID_INPUT",
         );
     }
+});
+
+Deno.test({
+    // keyless API: ELSINORE_API_KEY only opts a run in; no credential is sent
+    name: `${ID} live (gated on ELSINORE_API_KEY)`,
+    ignore: liveSkip("elsinore"),
+    fn: async () => {
+        const unit = await testSealedUnit(ID);
+        const result = await runEndpoint({
+            unit,
+            input: {
+                queryParams: {
+                    url: "https://shop.tiktok.com/us/store/shop/7495173442985953451",
+                },
+            },
+            mode: "live",
+        });
+        assertEquals(
+            result.isProviderError,
+            false,
+            JSON.stringify(result.output),
+        );
+        assertEquals(result.usage, { credits: {}, evidence: {} });
+        const output = result.output as Record<string, unknown>;
+        assertEquals(typeof output.resolved, "boolean");
+        assertEquals(typeof output.seller_id, "string");
+    },
 });

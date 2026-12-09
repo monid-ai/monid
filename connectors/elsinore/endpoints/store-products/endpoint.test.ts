@@ -1,6 +1,11 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
-import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
+import {
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
 
 const ID = "elsinore#stores/{seller_id}/products";
 const FIXTURES = fromFileUrl(new URL("../../fixtures/", import.meta.url));
@@ -27,6 +32,21 @@ Deno.test(`${ID} happy (captured 2026-12-09): sort=rising orders by daily_rate, 
     assertEquals([...rates].sort((a, b) => b - a), rates);
 });
 
+Deno.test(`${ID} provider error (synthetic 404): the error is data, zero usage`, async () => {
+    const unit = await testSealedUnit(ID);
+    const result = await runEndpoint({
+        unit,
+        input: { pathParams: { seller_id: "1000000000000000001" } },
+        mode: "replay",
+        fixture: await loadFixture(
+            `${FIXTURES}synthetic-store-products-404.json`,
+        ),
+    });
+    assertEquals(result.httpStatus, 404);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
 Deno.test(`${ID}: an unknown sort is rejected by the compiled schema`, async () => {
     const unit = await testSealedUnit(ID);
     await assertRejects(
@@ -42,4 +62,29 @@ Deno.test(`${ID}: an unknown sort is rejected by the compiled schema`, async () 
         Error,
         "INVALID_INPUT",
     );
+});
+
+Deno.test({
+    // keyless API: ELSINORE_API_KEY only opts a run in; no credential is sent
+    name: `${ID} live (gated on ELSINORE_API_KEY)`,
+    ignore: liveSkip("elsinore"),
+    fn: async () => {
+        const unit = await testSealedUnit(ID);
+        const result = await runEndpoint({
+            unit,
+            input: {
+                pathParams: { seller_id: "7495173442985953451" },
+                queryParams: { sort: "new", limit: 2 },
+            },
+            mode: "live",
+        });
+        assertEquals(
+            result.isProviderError,
+            false,
+            JSON.stringify(result.output),
+        );
+        assertEquals(result.usage, { credits: {}, evidence: {} });
+        const products = (result.output as { products: unknown[] }).products;
+        assertEquals(Array.isArray(products), true);
+    },
 });

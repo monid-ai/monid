@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.elsinore.app/v1/resolve?url=+"
+                "url": "{{request.url}}?url=+"
             },
             "res": {
                 "status": 400,

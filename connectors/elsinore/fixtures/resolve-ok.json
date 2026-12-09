@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.elsinore.app/v1/resolve?url=https%3A%2F%2Fshop.tiktok.com%2Fus%2Fstore%2Fshop%2F7495173442985953451"
+                "url": "{{request.url}}?url=https%3A%2F%2Fshop.tiktok.com%2Fus%2Fstore%2Fshop%2F7495173442985953451"
             },
             "res": {
                 "status": 200,
