@@ -3,14 +3,14 @@ import { z } from "zod";
 /**
  * AdmiralCapy/shop-products — actor input schema, scaffolded from the actor's PUBLISHED
  * input schema (GET /v2/acts/AdmiralCapy~shop-products/builds/default →
- * actorDefinition.input) on 2026-12-07 via scripts/apify-scaffold.ts; curated
+ * actorDefinition.input) on 2026-12-07, texts refreshed on 2026-12-09 via scripts/apify-scaffold.ts; curated
  * by hand thereafter (re-run the script to refresh; the drift suite
  * flags divergence — deno task drift). Non-strict by policy: the actor
  * accepts supersets — unknown fields pass through.
  */
 export const zShopProductsBody = z.object({
     "stores": z.array(z.string()).describe(
-        "Shop addresses, one per line. A domain such as `acme.com` or a full address such as `https://www.acme.com/collections/all`. Add `shopify:` or `woocommerce:` in front only when the platform must be forced.",
+        "WooCommerce shop addresses, one per line. A domain such as `acme.com` or a full address such as `https://www.acme.com/collections/all`. Add `woocommerce:` in front only when the platform must be forced.",
     ),
     "maxProductsPerStore": z.number().int().min(0).max(50000).describe(
         "Stop after this many products from each shop. 0 reads the whole catalogue, which is what a full export or a change check needs.",

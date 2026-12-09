@@ -3,7 +3,7 @@ import { zShopProductsBody } from "./schema/inputs.ts";
 import { zShopProductsOutput } from "./schema/output.ts";
 
 /**
- * AdmiralCapy/shop-products — Shopify and WooCommerce product catalogue.
+ * AdmiralCapy/shop-products — WooCommerce product catalogue.
  *
  * PURE DATA: the async lifecycle, the error digestion and the generic
  * start path are inherited from the apify provider; the actor id is baked
@@ -16,10 +16,9 @@ import { zShopProductsOutput } from "./schema/output.ts";
  */
 export default defineEndpoint({
     meta: {
-        displayName: "Shop Products",
-        summary: "Read the full product catalogue of Shopify and " +
-            "WooCommerce shops.",
-        description: "Reads a list of Shopify and WooCommerce shops and " +
+        displayName: "WooCommerce Products",
+        summary: "Read the full product catalogue of WooCommerce shops.",
+        description: "Reads a list of WooCommerce shops and " +
             "returns one row per product: prices, stock, variants, " +
             "options, categories, tags, images, rating and review count. " +
             "With Track changes, a product that is gone since the last run " +

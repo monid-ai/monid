@@ -18,13 +18,14 @@ import { zEprRegisterCheckOutput } from "./schema/output.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Packaging EPR Register Check",
-        summary: "Check packaging EPR registrations in Germany's LUCID " +
-            "register and France's REP producer list.",
-        description: "Takes a list of producers, registration numbers or " +
-            "brands and returns one row per check: the register, the " +
-            "status (registered, ended, not found), the registration " +
-            "number, the company as the register holds it, its brands and " +
-            "packaging details, and the page the answer came from.",
+        summary: "Check French packaging EPR producer IDs (IDU) in " +
+            "France's SYDEREP REP producer list.",
+        description: "Takes a list of French IDUs or SIRET numbers and " +
+            "returns one row per check: the status (registered, not " +
+            "found), the IDU, the company as the list holds it, its " +
+            "filières and categories, and the list's source and update " +
+            "date. German checks are not looked up and return a free " +
+            "`not_supported` row.",
         docsUrl: "https://apify.com/admiralcapy/epr-register-check",
         categories: ["government-data"],
         notes: [
