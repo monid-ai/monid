@@ -1,19 +1,30 @@
-# PR / main CI — typecheck + tests. Publishing is a TAG (publish-catalog.yml);
-# this workflow never touches releases or AWS.
+# PR / main CI — format, lint, typecheck, contract guards + tests. Publishing
+# is a TAG (publish-catalog.yml); this workflow never touches releases or AWS.
 name: ci
 on:
-  pull_request:
-  push:
-    branches: [main]
+    pull_request:
+    push:
+        branches: [main]
 permissions:
-  contents: read
+    contents: read
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-      - run: deno task check
-      - run: deno task test
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  # version:check diffs against the merge base with origin/main;
+                  # a shallow clone has no base and would skip the guard.
+                  fetch-depth: 0
+            - uses: denoland/setup-deno@v2
+              with:
+                  deno-version: v2.x
+            - run: deno fmt --check
+            - run: deno lint
+            - run: deno task check
+            # Published endpoint ids are public API: a rename or an unlocked
+            # new id fails here instead of reaching the catalog silently.
+            - run: deno task ids:check
+            # Contract-path changes must bump engine/deno.json (MINOR+).
+            - run: deno task version:check
+            - run: deno task test
