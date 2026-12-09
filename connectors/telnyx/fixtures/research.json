@@ -1,0 +1,72 @@
+{
+    "name": "research",
+    "description": "Recorded live 2026-12-08: research_effort lite, max_sources 3, submitted with background: true. The submit answers {task_id, status: pending}; one poll reports running with error: null; the next reports completed with the answer, its [[n]] citation markers, the citations, and error: null. Trimmed: the answer to its first two paragraphs, the citations to two, and each snippet to its first sentence, so some markers point past the kept citations.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.telnyx.com/v2/web_search/research",
+                "body": {
+                    "query": "What is the difference between SIP trunking and PSTN?",
+                    "research_effort": "lite",
+                    "max_sources": 3,
+                    "background": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "task_id": "89ecb386-de5c-4f11-a0b8-9e8310badc04",
+                        "status": "pending"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.telnyx.com/v2/web_search/research/89ecb386-de5c-4f11-a0b8-9e8310badc04"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "task_id": "89ecb386-de5c-4f11-a0b8-9e8310badc04",
+                        "status": "running",
+                        "error": null
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.telnyx.com/v2/web_search/research/89ecb386-de5c-4f11-a0b8-9e8310badc04"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "task_id": "89ecb386-de5c-4f11-a0b8-9e8310badc04",
+                        "status": "completed",
+                        "answer": "PSTN (Public Switched Telephone Network) is a traditional, circuit-switched network relying on physical copper wires and dedicated lines, typically limited to one call per line [[1, 2, 3]]. \n\nSIP Trunking is a virtual, packet-switched technology that carries voice and data over the internet, allowing multiple simultaneous calls over a single connection [[1, 4, 5]].",
+                        "citations": [
+                            {
+                                "url": "https://www.siptrunk.com/blog/pstn/",
+                                "title": "SIP vs PSTN: What Businesses Need to Know in 2026",
+                                "snippet": "Learn the key differences between SIP vs PSTN for business communications. Discover cost savings, migration timelines, and why enterprises are switching to SIP."
+                            },
+                            {
+                                "url": "https://didlogic.com/blog/sip-trunking-vs-traditional-telephony/",
+                                "title": "SIP Trunking Vs Traditional Telephony: Discover the Future of ...",
+                                "snippet": "Explore the ultimate comparison guide on SIP Trunking vs Traditional Telephony. Discover how SIP can enhance your VoIP phone system with cost savings and scalability."
+                            }
+                        ],
+                        "error": null
+                    }
+                }
+            }
+        }
+    ]
+}

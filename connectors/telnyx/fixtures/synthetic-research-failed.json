@@ -1,0 +1,37 @@
+{
+    "name": "synthetic-research-failed",
+    "description": "Hand-built from the recorded research chain's shapes: the submit parks a task, the poll reports status failed with the error string Telnyx's spec uses as its example (\"Provider request failed\"). The poll must settle a synthesized 500 (provider status 200) that bills nothing and carries the reason into the public message.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "task_id": "TASK1",
+                        "status": "pending"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/TASK1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "task_id": "TASK1",
+                        "status": "failed",
+                        "error": "Provider request failed"
+                    }
+                }
+            }
+        }
+    ]
+}

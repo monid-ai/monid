@@ -1,0 +1,29 @@
+{
+    "name": "web-search-domain-conflict",
+    "description": "Recorded live 2026-12-08: include_domains and exclude_domains in one request. The search service answers 400 with its own `{error: {message}}` envelope.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.telnyx.com/v2/web_search",
+                "body": {
+                    "query": "battery suppliers",
+                    "include_domains": [
+                        "arxiv.org"
+                    ],
+                    "exclude_domains": [
+                        "pinterest.com"
+                    ]
+                }
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "message": "Provider rejected the combination of include_domains and exclude_domains"
+                    }
+                }
+            }
+        }
+    ]
+}

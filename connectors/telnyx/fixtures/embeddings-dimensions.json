@@ -1,0 +1,38 @@
+{
+    "name": "embeddings-dimensions",
+    "description": "Recorded live 2026-12-08: a single-string `input` on Qwen/Qwen3-Embedding-8B with `dimensions: 8`. The vector is trimmed to its first 2 of 8 floats.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.telnyx.com/v2/ai/openai/embeddings",
+                "body": {
+                    "input": "bonjour le monde",
+                    "model": "Qwen/Qwen3-Embedding-8B",
+                    "dimensions": 8
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "embedding": [
+                                0.6009947,
+                                0.19449368
+                            ],
+                            "index": 0,
+                            "object": "embedding"
+                        }
+                    ],
+                    "model": "Qwen/Qwen3-Embedding-8B",
+                    "object": "list",
+                    "usage": {
+                        "prompt_tokens": 5,
+                        "total_tokens": 5
+                    }
+                }
+            }
+        }
+    ]
+}
