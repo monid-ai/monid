@@ -57,7 +57,8 @@ the estimate and the evidence unless they declare their own.
 
 #### Scenario: The stated charge settles
 
-- **WHEN** an endpoint answers 200 with `X-Credits-Charged: 1`
+- **WHEN** an endpoint on the default card answers 200 with
+  `X-Credits-Charged: 1`
 - **THEN** usage is `{credits: {default: 1}, evidence: {RESULT: 1}}`
 - **AND** the output is the vendor body unchanged
 
@@ -69,13 +70,14 @@ the estimate and the evidence unless they declare their own.
 
 #### Scenario: A free 2xx settles at zero
 
-- **WHEN** an endpoint answers 200 with `X-Credits-Charged: 0`
+- **WHEN** an endpoint on the default card answers 200 with
+  `X-Credits-Charged: 0`
 - **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
 
 #### Scenario: A missing or malformed header leaves the card to settle
 
-- **WHEN** an endpoint answers 200 with no `X-Credits-Charged` header, or
-  with a value that is not a non-negative integer
+- **WHEN** an endpoint on the default card answers 200 with no
+  `X-Credits-Charged` header, or with a value that is not a non-negative integer
 - **THEN** usage is `{credits: {default: 1}, evidence: {RESULT: 1}}` with
   no `mismatch`
 
@@ -88,8 +90,9 @@ the estimate and the evidence unless they declare their own.
 ### Requirement: Maps reviews states its own card
 
 `scrappa#maps/reviews` SHALL be `PER_UNIT·PAGE`, one credit per page, with
-an estimate of `pages` (default 1) and an evidence of the stated charge
-(`pages` without the header).
+an estimate of `pages` and an evidence of the stated charge (`pages`
+without the header). The endpoint binds `pages` to 1 when the caller omits
+it, so the estimate reads the validated value.
 
 #### Scenario: Pages fetched
 
@@ -113,7 +116,9 @@ for true and `"0"` for false and SHALL leave every other value unchanged.
 Every input object SHALL be `.strict()` and SHALL mirror the vendor's
 published parameters as read on 2026-12-08, with optionality only: no
 `.default()` and no transform. The vendor's alias parameters are not
-mirrored.
+mirrored. The binding in `endpoint.ts` states the rules the mirror cannot:
+an at-least-one-of rule is a `z.union` of `.required` arms, and a default is
+bound only where the vendor documents it (`maps/reviews` `pages`).
 
 #### Scenario: A misspelled or unknown field
 
