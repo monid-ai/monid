@@ -1,0 +1,173 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /pinterest/search?query=home+office+design&limit=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/pinterest/search?query=home+office+design&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "query": "home office design",
+                    "count": 3,
+                    "results_count": 3,
+                    "nextBookmark": "Y2JVSG81V2sxcmNHRlpWM1J5VFVad1dFMVhSbE5XYTNCYVdWVlZNVlV4U2xoa1JGWlhVa1ZLVkZaWGN6RldhekZXVm14d2JHSkdjRkJXYlhSaFVtc3hSMVZZWkZaaVJuQnhWbTEwYzA1R1ZuUmpNMmhWVWpCd01WZHJVbE5XVmxvMlVtczVZVlpXVmpSYVJWcFRWMWRPUms5Vk5XbFNNMUV5Vm10amVHUXhSWGxTV0dST1ZrWndWRmxzWkRSVlJscHlXa2M1YVUxV1JqTlhhMXBMWVRBeFdWRnJXbHBYU0VKTVZrUktWMk14WkhWU2JGWlhUVEJLTWxkV1pIcGxSMUpIVkd4V1YySlZXbTlaYkZwTFpHeGFSMkZJWkdoaVZrWXpWREZhVjFaV1pFaGxSa1pYWVRKU2NsUnRlR3RqYkZaMVUyMTRhR1ZyV2tkV1ZFbDRaREZXUjFkcldsUmlhMXBXVkZaa1UxWXhVbFZSVkVKc1ZteHdW",
+                    "pins": [
+                        {
+                            "id": "e1_AfqPShzjPBKYgpSiDhyubvAza5IuQelQHiIpPgnbv5YTNaVSnkb3Hw",
+                            "pin_url": null,
+                            "title": "Small Home Office Ideas for Apartments with Luxury Style | Earth Glow Interiors",
+                            "description": "Need a functional office in a limited footprint? This small home office proves that compact spaces can feel incredibly luxurious with smart storage, layered decor, and designer styling. Save for your apartment office project. #SmallHomeOffice #ApartmentDecor #OfficeIdeas #SmallSpaceDesign #WorkspaceInspiration",
+                            "image_url": "https://i.pinimg.com/originals/b5/88/e6/b588e657a2b4b6521f74dadc1c30f998.png",
+                            "images": {
+                                "orig": {
+                                    "url": "https://i.pinimg.com/originals/b5/88/e6/b588e657a2b4b6521f74dadc1c30f998.png",
+                                    "width": 941,
+                                    "height": 1672
+                                },
+                                "736x": {
+                                    "url": "https://i.pinimg.com/736x/b5/88/e6/b588e657a2b4b6521f74dadc1c30f998.jpg",
+                                    "width": 736,
+                                    "height": 1307
+                                },
+                                "474x": {
+                                    "url": "https://i.pinimg.com/474x/b5/88/e6/b588e657a2b4b6521f74dadc1c30f998.jpg",
+                                    "width": 474,
+                                    "height": 842
+                                },
+                                "236x": {
+                                    "url": "https://i.pinimg.com/236x/b5/88/e6/b588e657a2b4b6521f74dadc1c30f998.jpg",
+                                    "width": 236,
+                                    "height": 419
+                                },
+                                "170x": {
+                                    "url": "https://i.pinimg.com/236x/b5/88/e6/b588e657a2b4b6521f74dadc1c30f998.jpg",
+                                    "width": 236,
+                                    "height": 419
+                                }
+                            },
+                            "link": null,
+                            "domain": "Uploaded by user",
+                            "pinner": {
+                                "id": "01",
+                                "username": "user-1",
+                                "full_name": "User 1",
+                                "profile_url": "https://www.pinterest.com/user-1/",
+                                "follower_count": 182,
+                                "image_small_url": "https://i.pinimg.com/30x30_RS/04/d2/9e/04d29eeaa9fb4b2606cc237bd4113c4a.jpg",
+                                "image_medium_url": "https://i.pinimg.com/75x75_RS/04/d2/9e/04d29eeaa9fb4b2606cc237bd4113c4a.jpg",
+                                "image_large_url": "https://i.pinimg.com/140x140_RS/04/d2/9e/04d29eeaa9fb4b2606cc237bd4113c4a.jpg"
+                            },
+                            "board": {
+                                "id": "1123648244469704979",
+                                "name": "Home Office Ideas",
+                                "url": "/user-1/home-office-ideas/"
+                            },
+                            "created_at": "Tue, 24 Nov 2026 16:32:44 +0000",
+                            "dominant_color": "#775134",
+                            "is_video": false,
+                            "video_url": null,
+                            "video_duration": null,
+                            "saves": null,
+                            "likes": null,
+                            "comments": null,
+                            "hashtags": [
+                                "SmallHomeOffice",
+                                "ApartmentDecor"
+                            ],
+                            "grid_title": "Small Home Office Ideas for Apartments with Luxury Style | Earth Glow Interiors",
+                            "seo_alt_text": "Small Home Office Ideas for Apartments with Luxury Style | Earth Glow Interiors\nNeed a functional office in a limited footprint? This small home office proves that compact spaces can feel incredibly luxurious with smart storage, layered decor, and designer styling. Save for your apartment office project. #SmallHomeOffice #ApartmentDecor #OfficeIdeas #SmallSpaceDesign #WorkspaceInspiration",
+                            "auto_alt_text": "a desk with a computer on top of it in front of a window overlooking the city",
+                            "alt_text": "Small Home Office Ideas for Apartments with Luxury Style | Earth Glow Interiors\nNeed a functional office in a limited footprint? This small home office proves that compact spaces can feel incredibly luxurious with smart storage, layered decor, and designer styling. Save for your apartment office project. #SmallHomeOffice #ApartmentDecor #OfficeIdeas #SmallSpaceDesign #WorkspaceInspiration",
+                            "story_pin_pages": [
+                                {
+                                    "id": "149752651",
+                                    "blocks": [
+                                        {
+                                            "id": null,
+                                            "image_url": null,
+                                            "video_url": null,
+                                            "duration": null
+                                        }
+                                    ]
+                                }
+                            ],
+                            "is_promoted": false
+                        },
+                        {
+                            "id": "e1_AfqPShxW_MaPbV1xzlon40P2CM38ppCZApfqy9J3OZraps9QCcBBNw",
+                            "pin_url": null,
+                            "title": "Dreamy Built-In Home Office Ideas",
+                            "description": "Cozy living room meets productive workspace. Explore feminine, built-in shelves, warm lighting, and a serene reading nook for a stylish home office",
+                            "image_url": "https://i.pinimg.com/originals/04/bf/98/04bf98fc004ba35a73bfcb8d12d0f135.jpg",
+                            "images": {
+                                "orig": {
+                                    "url": "https://i.pinimg.com/originals/04/bf/98/04bf98fc004ba35a73bfcb8d12d0f135.jpg",
+                                    "width": 1320,
+                                    "height": 1963
+                                },
+                                "736x": {
+                                    "url": "https://i.pinimg.com/736x/04/bf/98/04bf98fc004ba35a73bfcb8d12d0f135.jpg",
+                                    "width": 736,
+                                    "height": 1094
+                                },
+                                "474x": {
+                                    "url": "https://i.pinimg.com/474x/04/bf/98/04bf98fc004ba35a73bfcb8d12d0f135.jpg",
+                                    "width": 474,
+                                    "height": 704
+                                },
+                                "236x": {
+                                    "url": "https://i.pinimg.com/236x/04/bf/98/04bf98fc004ba35a73bfcb8d12d0f135.jpg",
+                                    "width": 236,
+                                    "height": 350
+                                },
+                                "170x": {
+                                    "url": "https://i.pinimg.com/236x/04/bf/98/04bf98fc004ba35a73bfcb8d12d0f135.jpg",
+                                    "width": 236,
+                                    "height": 350
+                                }
+                            },
+                            "link": null,
+                            "domain": "Uploaded by user",
+                            "pinner": {
+                                "id": "02",
+                                "username": "user-2",
+                                "full_name": "User 2",
+                                "profile_url": "https://www.pinterest.com/user-2/",
+                                "follower_count": 1204,
+                                "image_small_url": "https://i.pinimg.com/30x30_RS/56/95/1c/56951c11c67bb049f3b4bde6d277ba43.jpg",
+                                "image_medium_url": "https://i.pinimg.com/75x75_RS/56/95/1c/56951c11c67bb049f3b4bde6d277ba43.jpg",
+                                "image_large_url": "https://i.pinimg.com/140x140_RS/56/95/1c/56951c11c67bb049f3b4bde6d277ba43.jpg"
+                            },
+                            "board": {
+                                "id": "1127377787910386086",
+                                "name": "Home office ideas",
+                                "url": "/user-2/home-office-ideas/"
+                            },
+                            "created_at": "Thu, 12 Nov 2026 01:56:01 +0000",
+                            "dominant_color": "#9d826a",
+                            "is_video": false,
+                            "video_url": null,
+                            "video_duration": null,
+                            "saves": null,
+                            "likes": null,
+                            "comments": null,
+                            "hashtags": [],
+                            "grid_title": "Dreamy Built-In Home Office Ideas",
+                            "seo_alt_text": "a living room filled with furniture and bookshelves",
+                            "auto_alt_text": "a living room filled with furniture and bookshelves",
+                            "alt_text": null,
+                            "story_pin_pages": [],
+                            "is_promoted": false
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

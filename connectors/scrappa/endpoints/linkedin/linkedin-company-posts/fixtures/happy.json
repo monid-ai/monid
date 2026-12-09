@@ -1,0 +1,112 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /linkedin/company/posts?slug=microsoft (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/linkedin/company/posts?slug=microsoft"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "source": "company_landing_page",
+                    "company": {
+                        "name": "Microsoft",
+                        "slug": "microsoft",
+                        "url": "https://www.linkedin.com/company/microsoft/",
+                        "logo": "https://media.licdn.com/dms/image/v2/D560BAQH32RJQCl3dDQ/company-logo_200_200/B56ZYQ0mrGGoAM-/0/1744038948046/microsoft_logo?e=2147483647&v=beta&t=ts9MGrTk7Lz3R1bmAfzCL8euuuuPWPCoXfdiLA2_IzM"
+                    },
+                    "posts": [
+                        {
+                            "title": "AI safety can't wait—We need bold action now to protect the public - The Official Microsoft Blog",
+                            "date": "2026-12-08T16:33:09.000Z",
+                            "likes": 10771,
+                            "activity_id": "7536105599533723648",
+                            "url": "https://www.linkedin.com/feed/update/urn:li:activity:7536105599533723648",
+                            "text": "AI safety can’t wait. That’s why today we’re calling for action on five fronts to help address it:\n\n• Place legal limits on the development and use of the most dangerous AI capabilities\n• Adopt safety regulation, including government evaluations, for advanced frontier models\n• Mobilize the broader tech ecosystem to prevent AI misuse, including by requiring that cloud service providers know the customers who are accessing AI models\n• Build societal resilience and effective response capabilities f",
+                            "posted_at": "2026-12-08T16:33:09.000Z",
+                            "reactions": 10771,
+                            "comments": 771,
+                            "reposts": null,
+                            "media": [
+                                {
+                                    "type": "article",
+                                    "url": "https://media.licdn.com/dms/image/sync/v2/D4E27AQH8QQGfu082gg/articleshare-shrink_1280_800/B4EaJWhCQ5HgAg-/0/1796747830812?e=2147483647&v=beta&t=D00uiFGHQTvjTCjOq7q6-uopT-ez3BUM2Vpe4IRFZC0",
+                                    "thumbnail": null,
+                                    "title": "AI safety can't wait—We need bold action now to protect the public - The Official Microsoft Blog",
+                                    "subtitle": "blogs.microsoft.com",
+                                    "link_url": "https://blogs.microsoft.com/blog/2026/12/08/ai-safety-cant-wait/"
+                                }
+                            ],
+                            "media_hidden_count": 0,
+                            "links": [
+                                {
+                                    "url": "https://lnkd.in/g3ZF5bfh",
+                                    "text": "https://lnkd.in/g3ZF5bfh"
+                                }
+                            ],
+                            "hashtags": [],
+                            "mentions": [
+                                {
+                                    "name": "Brad Smith",
+                                    "url": "https://www.linkedin.com/in/bradsmi",
+                                    "type": "person"
+                                }
+                            ],
+                            "reshared_post": null,
+                            "visibility": "public",
+                            "edited": true,
+                            "author": {
+                                "name": "User 1",
+                                "url": "https://example.com/user-1",
+                                "logo": "https://media.licdn.com/dms/image/v2/C5603AQHHUuOSlRVA1w/profile-displayphoto-shrink_400_400/profile-displayphoto-shrink_400_400/0/1579726625448?e=2147483647&v=beta&t=pJA2hyC4PlS23HlA6irA5KUc4dYwuwm4IAFtk2yge84",
+                                "followers": null,
+                                "type": "person"
+                            }
+                        },
+                        {
+                            "title": "It’s time to strengthen the laws governing AI.",
+                            "date": "2026-12-08T14:17:10.883Z",
+                            "likes": 54,
+                            "activity_id": "7536071381910941696",
+                            "url": "https://www.linkedin.com/feed/update/urn:li:activity:7536071381910941696",
+                            "text": "It’s time to strengthen the laws governing AI.  \n\nThat means putting safeguards in place before harm occurs and preparing effective responses for when misuse happens.  \n\n@Microsoft’s AI Safety Can't Wait white paper lays out a practical approach to protecting the public, building trust, and helping society benefit from AI.  \n\nExplore the recommendations: https://lnkd.in/eitjV8eK",
+                            "posted_at": "2026-12-08T14:17:10.883Z",
+                            "reactions": 54,
+                            "comments": 11,
+                            "reposts": null,
+                            "media": [],
+                            "media_hidden_count": 0,
+                            "links": [
+                                {
+                                    "url": "https://lnkd.in/eitjV8eK",
+                                    "text": "https://lnkd.in/eitjV8eK"
+                                }
+                            ],
+                            "hashtags": [],
+                            "mentions": [],
+                            "reshared_post": null,
+                            "visibility": "public",
+                            "edited": true,
+                            "author": {
+                                "name": "User 2",
+                                "url": "https://example.com/user-2",
+                                "logo": "https://media.licdn.com/dms/image/v2/C560BAQGXFnlAv3dOQQ/company-logo_100_100/company-logo_100_100/0/1630655755865/microsoft_on_the_issues_logo?e=2147483647&v=beta&t=f01d3-plv_B1a53y30sWNP5U61ir1Aqa1So8hINFBH4",
+                                "followers": 102573,
+                                "type": "showcase"
+                            }
+                        }
+                    ],
+                    "post_count": 10,
+                    "is_truncated": true,
+                    "upstream_calls": 1
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,141 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /telegram/channels/durov/posts (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/telegram/channels/durov/posts"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "channel": {
+                            "username": "durov",
+                            "permalink_url": "https://t.me/durov",
+                            "preview_url": "https://t.me/s/durov"
+                        },
+                        "posts": [
+                            {
+                                "id": 562,
+                                "channel": "durov",
+                                "post_key": "durov/562",
+                                "permalink": "https://t.me/durov/562",
+                                "date": "2026-11-15T22:48:26+00:00",
+                                "edited": false,
+                                "author_signature": "Pavel Durov",
+                                "text": "Noticed in the banya today: I’m getting skinnier.\n\nThis despite a strict diet of lobster linguini and crab pelmeni. 🦞\n\nOnly one explanation: crypto winter.\n\nSo we stayed in the steam room until November’s launches on TON were planned.\n\nWe can’t lose more valuable fat. 👳‍♂",
+                                "views": {
+                                    "raw": "2.72M",
+                                    "is_approximate": true,
+                                    "estimate": 2720000
+                                },
+                                "forward_origin": null,
+                                "reply_to_post_id": null,
+                                "reactions": [
+                                    {
+                                        "emoji_id": null,
+                                        "glyph": null,
+                                        "count": null,
+                                        "count_raw": "9.41K",
+                                        "count_estimate": 9410,
+                                        "is_paid": true
+                                    },
+                                    {
+                                        "emoji_id": "5399847211989246390",
+                                        "glyph": null,
+                                        "count": null,
+                                        "count_raw": "68.1K",
+                                        "count_estimate": 68100,
+                                        "is_paid": false
+                                    }
+                                ],
+                                "link_preview": null,
+                                "poll": null,
+                                "media": {
+                                    "photos": [
+                                        {
+                                            "url": "https://cdn4.telesco.pe/file/nRNkobhG85r92iSyNCBPLTGCazzOuNYb9Jmg_omZi0kCBPphcNthhsIbZ_MlkUqDbow78UsKfNhm62QkWIUjIK805nmR3qHAz8IjV_fF5PneDR0X1fXwT7PxKuAEIeyBWaBdMsaH_L5W_vQK3QGcT4qKaEYGAG1vTuqfhdikoGQe6Li1fF3vYok7En3Fx-SUAugCaUtglrG20qaiwTT5UBmpVLIDjBCld5fh948EZZpWmuKziQTcr0xbqphV8OG_LYLSO0nwOXhkO4QO5LtWTuoibb3kg7cg3x-hz6IyoLxLv_zO4TPN75mEVEyRAQPTWNwuNyhhxtYjRjTU1VB_mQ.jpg",
+                                            "width": 600,
+                                            "height": null
+                                        }
+                                    ],
+                                    "videos": [],
+                                    "documents": [],
+                                    "album": null
+                                },
+                                "view_blob": {
+                                    "c": -1006503122,
+                                    "p": 562,
+                                    "t": 1796806784,
+                                    "h": "3959c2a411e81bf76c"
+                                }
+                            },
+                            {
+                                "id": 563,
+                                "channel": "durov",
+                                "post_key": "durov/563",
+                                "permalink": "https://t.me/durov/563",
+                                "date": "2026-11-16T17:06:39+00:00",
+                                "edited": false,
+                                "author_signature": "Pavel Durov",
+                                "text": "Patent trolls are running rampant, empowered by AI.\n\nTheir ridiculous attacks are now cheaper than ever.\n\nThe industry needs a new way to fight back — AI-powered and symmetrical. 💪\n\nIf you're a US-licensed lawyer (esp. in Texas 🤠) open to new ideas, hit us up at @user",
+                                "views": {
+                                    "raw": "2.73M",
+                                    "is_approximate": true,
+                                    "estimate": 2730000
+                                },
+                                "forward_origin": null,
+                                "reply_to_post_id": null,
+                                "reactions": [
+                                    {
+                                        "emoji_id": null,
+                                        "glyph": null,
+                                        "count": null,
+                                        "count_raw": "4.24K",
+                                        "count_estimate": 4240,
+                                        "is_paid": true
+                                    },
+                                    {
+                                        "emoji_id": "5373223594484587136",
+                                        "glyph": null,
+                                        "count": null,
+                                        "count_raw": "18.4K",
+                                        "count_estimate": 18400,
+                                        "is_paid": false
+                                    }
+                                ],
+                                "link_preview": null,
+                                "poll": null,
+                                "media": {
+                                    "photos": [],
+                                    "videos": [],
+                                    "documents": [],
+                                    "album": null
+                                },
+                                "view_blob": {
+                                    "c": -1006503122,
+                                    "p": 563,
+                                    "t": 1796806784,
+                                    "h": "dbe052f2c81ed306e7"
+                                }
+                            }
+                        ],
+                        "count": 20,
+                        "next_before": 562,
+                        "has_more": true
+                    },
+                    "meta": {
+                        "duration_ms": 1251,
+                        "attempts": 1
+                    }
+                }
+            }
+        }
+    ]
+}

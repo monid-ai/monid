@@ -1,0 +1,109 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /threads/profile?username=zuck (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/threads/profile?username=zuck"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "search_parameters": {
+                        "engine": "threads_profile",
+                        "username": "zuck"
+                    },
+                    "user": {
+                        "pk": "63055343223",
+                        "username": "zuck",
+                        "full_name": "Mark Zuckerberg",
+                        "biography": "Mostly superintelligence and MMA takes",
+                        "profile_pic_url": "https://scontent-lga3-3.cdninstagram.com/v/t51.82787-19/825322135_17989325280103224_1252773933700107438_n.jpg?stp=dst-jpg_s640x640_tt6&_nc_cat=1&ig_cache_key=GJdqMTE4yxEvMuk-AK5MEFZBv2IRbmNDAQAB6406400j-ccb7-5&ccb=7-5&_nc_sid=43db74&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=xIL1SKI87nEQ7kNvwHXOMgf&_nc_oc=AdpfvQCwFxuaaEMToj4bnm9RFyGvCaqwVeyq9GPlKv4XaXE1ILyZX1DLQgy9mfgHIpVEQUX-e-8GV5mz0BaMqYy2&_nc_zt=24&_nc_ht=scontent-lga3-3.cdninstagram.com&_nc_gid=zS9OqZkctn4XOUAW0i",
+                        "is_verified": true,
+                        "text_post_app_is_private": false,
+                        "follower_count": 5792798,
+                        "profile_tags": [
+                            {
+                                "id": "18399895213044171",
+                                "name": "aithreads",
+                                "display_name": "aithreads",
+                                "is_community": false,
+                                "tag_cluster_name": "AI Threads",
+                                "community_favicon_url": "https://scontent.xx.fbcdn.net/v/t1.6435-9/722635384_18590137618044171_7444848202374067606_n.png?_nc_cat=1&ccb=1-7&_nc_sid=b55947&_nc_ohc=saZXdZZoU_UQ7kNvwHmehSL&_nc_oc=Adq3edJ66zuovCqG1R4ZrkVopnS4thsz7M4og102r8ESgvqQFdcmZdJDX5VHEw564WwPSTr1fxWqFinMj1VZ72s6&_nc_zt=23&_nc_ht=scontent.xx&_nc_gid=zS9OqZkctn4XOUAW0iocIA&_nc_ss=70389&oh=00_AQXWSxK_TZ1IxuPfPa4VeSTMp9ijTAnb-SODgtZfJsegfw&oe=6B407B9D"
+                            },
+                            {
+                                "id": "18398478472015746",
+                                "name": "ufcthreads",
+                                "display_name": "UFCThreads",
+                                "is_community": false,
+                                "tag_cluster_name": "UFC Threads",
+                                "community_favicon_url": "https://scontent.xx.fbcdn.net/v/t1.6435-9/916886107_18644604439015746_6118115696628666352_n.png?_nc_cat=1&ccb=1-7&_nc_sid=b55947&_nc_ohc=OjBRNtd0DkkQ7kNvwGqaMiL&_nc_oc=AdrpLzk7nABZ0wrQC15BnQ1Etmlih3TewsGupbSmzjTSMV9ZUDIsT3Gal5RXrDABKayf4k5rBk5lu5nv-xhBJTj-&_nc_zt=23&_nc_ht=scontent.xx&_nc_gid=zS9OqZkctn4XOUAW0iocIA&_nc_ss=70389&oh=00_AQVICVrsZwXBkP5_JhFXs5SUznXvG6K3zy4jYG-YjCPAaw&oe=6B408C4F"
+                            }
+                        ],
+                        "show_text_post_app_badge": true
+                    },
+                    "posts": [
+                        {
+                            "code": "Dgps-VkkfXs",
+                            "pk": "4046963537985271276",
+                            "username": "zuck",
+                            "text": "Shipped 🚀",
+                            "permalink": "https://www.threads.com/@zuck/post/Dgps-VkkfXs",
+                            "media_type": 2,
+                            "taken_at": 1796655870,
+                            "like_count": 6593,
+                            "quote_count": 52,
+                            "repost_count": 240,
+                            "detected_language": "en",
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "url": "https://scontent-lga3-2.cdninstagram.com/v/t51.71878-15/946721316_1435740518308834_1337811916020174378_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ig_cache_key=NDA0Njk2MzUzNzk4NTI3MTI3Ng%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuTiJ9&_nc_ohc=_i7Gtv5MB-0Q7kNvwGNGkkz&_nc_oc=Adp_PKF81K1qF1plX6AB9pKDKcAK0DoDUp0MsrnyytAFgt6UpLSHrlJGCs0ns1Dilf-IQb0lvtMg-IICFYzeAMwN&_nc_zt=23&_nc_ht=scontent-lga3"
+                                },
+                                {
+                                    "type": "image",
+                                    "url": "https://scontent-lga3-2.cdninstagram.com/v/t51.71878-15/946721316_1435740518308834_1337811916020174378_n.jpg?stp=dst-jpg_e15_p480x480_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ig_cache_key=NDA0Njk2MzUzNzk4NTI3MTI3Ng%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=_i7Gtv5MB-0Q7kNvwGNGkkz&_nc_oc=Adp_PKF81K1qF1plX6AB9pKDKcAK0DoDUp0MsrnyytAFgt6UpLSHrlJGCs0ns1Dilf-IQb0lvtMg-IICFYzeAMwN&_nc_zt=23&_nc_ht="
+                                }
+                            ],
+                            "video_dash_manifest": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"urn:mpeg:dash:schema:mpd:2011 DASH-MPD.xsd\" profiles=\"urn:mpeg:dash:profile:isoff-on-demand:2011\" minBufferTime=\"PT2S\" type=\"static\" mediaPresentationDuration=\"PT4.574331S\" FBManifestTimestamp=\"1796806751\" FBManifestIdentifier=\"Fr7hyLENGBJyMmV2ZXZwOS1yMWdlbjJ2cDkZhvCZy4POz/k/8Jn0v+3P+T/wtOLC7c/5P/DP0MXtz/k/8Oq+yO3P+T/wha3L7c/5P/Cgm87tz/k/8LuJ"
+                        },
+                        {
+                            "code": "DgptW7FER5k",
+                            "pk": "4046965227526364772",
+                            "username": "zuck",
+                            "text": "Get your Muse Charm now. https://www.meta.com/muse-charm/",
+                            "permalink": "https://www.threads.com/@zuck/post/DgptW7FER5k",
+                            "media_type": 2,
+                            "taken_at": 1796655876,
+                            "like_count": 228,
+                            "quote_count": 1,
+                            "repost_count": 18,
+                            "detected_language": "en",
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "url": "https://scontent-lga3-3.cdninstagram.com/v/t51.71878-15/944226567_4602816843301416_551800904666709481_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA0Njk2NTIyNzUyNjM2NDc3Mg%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuSCJ9&_nc_ohc=1HN8xveNSo0Q7kNvwH0FJbE&_nc_oc=Adqs6F1hJi04JVrv0TQ8ZuUmRWJxjRUN0euObqoVq0J6DLJQU6Gz98Al5_fv97hz6_zgO6L9RzIdtlkryPWtY5tK&_nc_zt=23&_nc_ht=scontent-lga3-"
+                                },
+                                {
+                                    "type": "image",
+                                    "url": "https://scontent-lga3-3.cdninstagram.com/v/t51.71878-15/944226567_4602816843301416_551800904666709481_n.jpg?stp=dst-jpg_e15_s480x480_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA0Njk2NTIyNzUyNjM2NDc3Mg%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuQiJ9&_nc_ohc=1HN8xveNSo0Q7kNvwH0FJbE&_nc_oc=Adqs6F1hJi04JVrv0TQ8ZuUmRWJxjRUN0euObqoVq0J6DLJQU6Gz98Al5_fv97hz6_zgO6L9RzIdtlkryPWtY5tK&_nc_zt=23&_nc_ht=scont"
+                                }
+                            ],
+                            "video_dash_manifest": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"urn:mpeg:dash:schema:mpd:2011 DASH-MPD.xsd\" profiles=\"urn:mpeg:dash:profile:isoff-on-demand:2011\" minBufferTime=\"PT2S\" type=\"static\" mediaPresentationDuration=\"PT4.04S\" FBManifestTimestamp=\"1796806751\" FBManifestIdentifier=\"Fr7hyLENGBJyMmV2ZXZwOS1yMWdlbjJ2cDkZdvDT+tDSz/k/8O7o09LP+T/widfW0s/5P/CkxdnSz/k/8L+z3NLP+T/w2qHf0s/5P/D1j+LSz/k/IhgeZHVt"
+                        }
+                    ],
+                    "meta": {
+                        "endpoint_family": "threads_profile",
+                        "proxy_tier": "mobile-proxies",
+                        "attempts": 1,
+                        "duration_ms": 1577
+                    }
+                }
+            }
+        }
+    ]
+}
