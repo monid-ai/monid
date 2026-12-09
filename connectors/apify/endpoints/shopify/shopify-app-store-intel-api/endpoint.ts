@@ -87,9 +87,7 @@ export default defineEndpoint({
         },
         estimate: ({ data }) => {
             const body = data.input.body;
-            const targets = body.targets && body.targets.length > 0
-                ? body.targets
-                : ["email marketing", "klaviyo-email-marketing"];
+            const targets = body.targets ?? [];
             let apps = 0;
             for (const raw of targets) {
                 const cleaned = raw.trim().toLowerCase();

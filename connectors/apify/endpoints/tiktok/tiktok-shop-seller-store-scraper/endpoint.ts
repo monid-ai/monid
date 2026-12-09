@@ -84,7 +84,7 @@ export default defineEndpoint({
         estimate: ({ data }) => {
             const body = data.input.body;
             const stores = body.storeUrls.length;
-            const count = (stores > 0 ? stores : 1) * body.maxProductsPerStore;
+            const count = stores * body.maxProductsPerStore;
             return body.includeSkuDetails
                 ? { counts: { store_pdp_enriched: count } }
                 : { counts: { store_product_scraped: count } };

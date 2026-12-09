@@ -93,10 +93,7 @@ export default defineEndpoint({
             if (body.mode === "detail") {
                 return { counts: { product_detail: urls } };
             }
-            const queries = body.queries;
-            const queryCount = queries !== undefined
-                ? queries.length
-                : (urls > 0 ? 0 : 1);
+            const queryCount = body.queries?.length ?? 0;
             if (queryCount === 0 && urls > 0) {
                 return { counts: { product_detail: urls } };
             }

@@ -85,10 +85,8 @@ export default defineEndpoint({
             );
             const hasBlog = lower.includes("blog");
             const hasCafe = lower.includes("cafe");
-            const sourceCount = (hasBlog ? 1 : 0) + (hasCafe ? 1 : 0) || 2;
-            const queryCount = body.queries.length > 0
-                ? body.queries.length
-                : 1;
+            const sourceCount = (hasBlog ? 1 : 0) + (hasCafe ? 1 : 0);
+            const queryCount = body.queries.length;
             return {
                 counts: {
                     post_extracted: queryCount * sourceCount *

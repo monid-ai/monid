@@ -94,8 +94,7 @@ export default defineEndpoint({
             const targetCount = body.domains.length +
                 (body.advertiserIds?.length ?? 0) +
                 (body.searchQueries?.length ?? 0);
-            const ads = (targetCount > 0 ? targetCount : 1) *
-                body.maxAdsPerTarget;
+            const ads = targetCount * body.maxAdsPerTarget;
             return {
                 counts: {
                     ad_scraped: ads,

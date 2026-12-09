@@ -24,13 +24,13 @@ export const zShopifyAppStoreIntelApiBody = z.object({
     maxReviewsPerApp: z.number().int().min(1).max(100).describe(
         "Maximum number of merchant reviews to extract per app when includeReviews is true (1 to 100).",
     ).optional(),
-    minRating: z.number().describe(
+    minRating: z.number().min(0).max(5).describe(
         "Only include apps with rating >= minRating (0 to 5). Default 0 keeps all apps including unrated new launches.",
     ).optional(),
     maxConcurrency: z.number().int().min(1).max(4).describe(
         "Polite concurrency semaphore for Shopify App Store SSR requests (bounded 1-4).",
     ).optional(),
-    maxTotalChargeUsd: z.number().describe(
+    maxTotalChargeUsd: z.number().min(0).describe(
         "Optional Pay-Per-Event spending limit for this run.",
     ).optional(),
 });

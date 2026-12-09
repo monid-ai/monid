@@ -42,13 +42,13 @@ export const zCoupangSearchDetailProApiBody = z.object({
     maxPrice: z.number().int().min(0).describe(
         "Optional upper salePrice bound in Korean Won (KRW) applied in search mode.",
     ).optional(),
-    minRating: z.number().describe(
+    minRating: z.number().min(0).max(5).describe(
         "Optional minimum star rating filter in search mode (e.g., 4.5).",
     ).optional(),
     proxyConfiguration: z.record(z.string(), z.any()).describe(
         "Apify Proxy configuration. Apify UNBLOCKER is pre-configured for reliable zero-browser Coupang access without Akamai blocks (conflicting country flags are auto-normalized at runtime).",
     ).optional(),
-    maxTotalChargeUsd: z.number().describe(
+    maxTotalChargeUsd: z.number().min(0).describe(
         "Optional hard Pay-Per-Event spending cap (USD) for this run. Stops pushing/charging before crossing this cap.",
     ).optional(),
 });

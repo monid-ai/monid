@@ -118,7 +118,7 @@ export default defineEndpoint({
                 ? stores
                 : effectiveMode === "keyword"
                 ? queries
-                : (cats > 0 ? cats : 1);
+                : cats;
             const count = targetCount * body.maxProductsPerTarget;
             return body.includeProductDetails
                 ? { counts: { product_detail_scraped: count } }

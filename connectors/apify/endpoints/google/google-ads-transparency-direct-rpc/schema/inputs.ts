@@ -39,7 +39,7 @@ export const zGoogleAdsTransparencyDirectRpcBody = z.object({
     proxyConfiguration: z.record(z.string(), z.any()).describe(
         "Apify Proxy settings. Datacenter proxy is enabled by default for reliable cloud execution with polite session rotation and 1-shot Residential fallback on 0-ad valid domains.",
     ).optional(),
-    maxTotalChargeUsd: z.number().describe(
+    maxTotalChargeUsd: z.number().min(0).describe(
         "Optional hard Pay-Per-Event spending cap (USD) for this run. Execution stops gracefully before exceeding this cap.",
     ).optional(),
 });

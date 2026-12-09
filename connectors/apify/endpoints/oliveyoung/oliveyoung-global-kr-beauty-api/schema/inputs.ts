@@ -33,7 +33,7 @@ export const zOliveyoungGlobalKrBeautyApiBody = z.object({
     proxyConfiguration: z.record(z.string(), z.any()).describe(
         "Split-proxy default {}: Global (global.oliveyoung.com) stays $0 proxy-free, while KR (oliveyoung.co.kr) automatically routes via KR Residential proxy on Apify Cloud unless explicitly disabled ({useApifyProxy: false}).",
     ).optional(),
-    maxTotalChargeUsd: z.number().describe(
+    maxTotalChargeUsd: z.number().min(0).describe(
         "Optional hard Pay-Per-Event spending limit (USD) for this run. Stops pushing/charging before exceeding this cap.",
     ).optional(),
 });

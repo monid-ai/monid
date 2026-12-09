@@ -27,7 +27,7 @@ export const zNaverBlogCafeProScraperBody = z.object({
     proxyConfiguration: z.record(z.string(), z.any()).describe(
         "Optional Apify Proxy configuration. Runs proxy-free by default ({useApifyProxy: false}) for minimal cost; enable only for massive batch crawls.",
     ).optional(),
-    maxTotalChargeUsd: z.number().describe(
+    maxTotalChargeUsd: z.number().min(0).describe(
         "Optional hard Pay-Per-Event spending limit (USD) for this run. Stops gracefully before exceeding this cap.",
     ).optional(),
 });

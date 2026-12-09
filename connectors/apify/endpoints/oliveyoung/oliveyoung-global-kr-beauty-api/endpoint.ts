@@ -89,9 +89,7 @@ export default defineEndpoint({
                     counts: { product_extracted: body.maxProductsPerQuery },
                 };
             }
-            const queries = body.queries && body.queries.length > 0
-                ? body.queries.length
-                : 1;
+            const queries = body.queries?.length ?? 0;
             const storefronts = body.storefront === "both" ? 2 : 1;
             return {
                 counts: {

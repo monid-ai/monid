@@ -98,8 +98,7 @@ export default defineEndpoint({
             const targets = categoryTargets + queryTargets;
             return {
                 counts: {
-                    bestseller_scraped: (targets > 0 ? targets : 1) *
-                        body.maxProductsPerCategory,
+                    bestseller_scraped: targets * body.maxProductsPerCategory,
                 },
             };
         },

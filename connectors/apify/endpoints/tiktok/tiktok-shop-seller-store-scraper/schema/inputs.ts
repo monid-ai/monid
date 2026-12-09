@@ -28,7 +28,7 @@ export const zTiktokShopSellerStoreScraperBody = z.object({
     minSoldCount: z.number().int().min(0).describe(
         "Filter out store catalog products below this lifetime sold count (0 disables filter).",
     ).optional(),
-    minRating: z.number().describe(
+    minRating: z.number().min(0).max(5).describe(
         "Filter out store products below this star rating (0 to 5; 0 disables filter).",
     ).optional(),
     maxConcurrency: z.number().int().min(1).max(4).describe(
@@ -37,7 +37,7 @@ export const zTiktokShopSellerStoreScraperBody = z.object({
     proxyConfiguration: z.record(z.string(), z.any()).describe(
         "Defaults to US Apify Datacenter proxies (`useApifyProxy: true`, `apifyProxyCountry: 'US'`) to prevent non-US edge 404 geo-blocks, with bounded 1-shot US Residential fallback.",
     ).optional(),
-    maxTotalChargeUsd: z.number().describe(
+    maxTotalChargeUsd: z.number().min(0).describe(
         "Optional hard Pay-Per-Event USD limit; halts extraction gracefully before overspending.",
     ).optional(),
 });
