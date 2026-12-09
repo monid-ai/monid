@@ -1,4 +1,5 @@
 import { defineEndpoint } from "@shared/core";
+import { z } from "zod";
 import { zTiktokUserProfileQueryParams } from "./schema/inputs.ts";
 
 /** GET /tiktok/user/profile — TikTok User Profile. */
@@ -19,7 +20,10 @@ export default defineEndpoint({
     request: { method: "GET", path: "/tiktok/user/profile" },
     input: {
         schema: {
-            queryParams: zTiktokUserProfileQueryParams,
+            queryParams: z.union([
+                zTiktokUserProfileQueryParams.required({ unique_id: true }),
+                zTiktokUserProfileQueryParams.required({ user_id: true }),
+            ]).describe("Provide at least one of unique_id or user_id."),
         },
     },
 });

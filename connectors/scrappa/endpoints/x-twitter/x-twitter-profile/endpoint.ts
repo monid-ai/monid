@@ -1,4 +1,5 @@
 import { defineEndpoint } from "@shared/core";
+import { z } from "zod";
 import { zXTwitterProfileQueryParams } from "./schema/inputs.ts";
 
 /** GET /x-twitter/profile — X Profile. */
@@ -18,7 +19,10 @@ export default defineEndpoint({
     request: { method: "GET", path: "/x-twitter/profile" },
     input: {
         schema: {
-            queryParams: zXTwitterProfileQueryParams,
+            queryParams: z.union([
+                zXTwitterProfileQueryParams.required({ handle: true }),
+                zXTwitterProfileQueryParams.required({ rest_id: true }),
+            ]).describe("Provide at least one of handle or rest_id."),
         },
     },
 });

@@ -6,5 +6,10 @@ export const zTiktokCommentsListQueryParams = z.object({
     count: z.number().int().min(1).max(50).describe(
         "Number of comments to return (1-50, default 20). TikTok serves pages of at least 2, so count 1 returns 2 items.",
     ).optional(),
-    cursor: z.string().max(100).describe("Pagination cursor.").optional(),
+    /** TikTok returns `cursor` as an integer but reads it as a query
+     *  string, so the integer is the same wire value and passes back
+     *  unchanged. */
+    cursor: z.union([z.string().max(100), z.number().int().min(0)]).describe(
+        "Pagination cursor.",
+    ).optional(),
 }).strict();

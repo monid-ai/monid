@@ -1,4 +1,5 @@
 import { defineEndpoint } from "@shared/core";
+import { z } from "zod";
 import { zTiktokChallengePostsQueryParams } from "./schema/inputs.ts";
 
 /** GET /tiktok/challenges/posts — TikTok Hashtag Videos. */
@@ -12,13 +13,22 @@ export default defineEndpoint({
         docsUrl: "https://scrappa.co/docs/tiktok/tiktok_challenges_posts",
         categories: ["tiktok"],
         notes: [
-            "Send either `challenge_name` (the hashtag without the #) or `challenge_id`. The cursor in the response is opaque: pass it back unchanged to the same endpoint to get the next page.",
+            "Send either `challenge_name` (the hashtag without the #) or `challenge_id`. The cursor in the response is opaque: pass it back unchanged to the same endpoint to get the next page. It is a number here, and `cursor` takes the number as it is.",
         ],
     },
     request: { method: "GET", path: "/tiktok/challenges/posts" },
     input: {
         schema: {
-            queryParams: zTiktokChallengePostsQueryParams,
+            queryParams: z.union([
+                zTiktokChallengePostsQueryParams.required({
+                    challenge_id: true,
+                }),
+                zTiktokChallengePostsQueryParams.required({
+                    challenge_name: true,
+                }),
+            ]).describe(
+                "Provide at least one of challenge_id or challenge_name.",
+            ),
         },
     },
 });
