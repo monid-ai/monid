@@ -114,11 +114,11 @@ a schema gate with its near-twin, and runs a live test gated on
 
 A cursor a response returns SHALL pass the same endpoint's input validation
 unchanged; `provider.test.ts` checks this for every recorded cursor that has
-a matching input. Two exceptions: `x-twitter/tweet/conversation` returns a
-cursor of about 400 characters that passes the mirror, but the vendor
-currently refuses input cursors over 200 characters; and `youtube/comments`
-returns a continuation token but declares no continuation input, so only the
-first page is reachable and the test does not check that token.
+a matching input; the `x-twitter/tweet/conversation` cursor of about 400
+characters is within the vendor's 2048-character bound. One exception:
+`youtube/comments` returns a continuation token but declares no continuation
+input, so only the first page is reachable and the test does not check that
+token.
 
 #### Scenario: Replay
 
