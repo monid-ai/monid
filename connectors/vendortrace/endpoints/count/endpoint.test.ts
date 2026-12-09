@@ -24,7 +24,21 @@ Deno.test("vendortrace#v1/discover/count happy (recorded): free preflight count 
         credits: {},
         evidence: {},
     });
-    assertEquals(result.output, fixture.calls[0].res.body);
+    const rawBody = fixture.calls[0].res.body as Record<string, unknown>;
+    const {
+        credits_used: _cu,
+        usd_cost: _uc,
+        balance_usd: _bu,
+        ...expectedMeta
+    } = rawBody.meta as Record<string, unknown>;
+    assertEquals<unknown>(result.output, { ...rawBody, meta: expectedMeta });
+    const outMeta = (result.output as Record<string, unknown>).meta as Record<
+        string,
+        unknown
+    >;
+    assertEquals("credits_used" in outMeta, false);
+    assertEquals("usd_cost" in outMeta, false);
+    assertEquals("balance_usd" in outMeta, false);
     assertEquals(
         typeof (result.output as Record<string, unknown>).total_matches,
         "number",

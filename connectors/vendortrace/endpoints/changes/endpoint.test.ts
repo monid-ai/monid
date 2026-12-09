@@ -26,7 +26,21 @@ Deno.test("vendortrace#v1/changes happy (recorded): returns GTM changes and sett
         credits: { default: 2 },
         evidence: { RESULT: 1 },
     });
-    assertEquals(result.output, fixture.calls[0].res.body);
+    const rawBody = fixture.calls[0].res.body as Record<string, unknown>;
+    const {
+        credits_used: _cu,
+        usd_cost: _uc,
+        balance_usd: _bu,
+        ...expectedMeta
+    } = rawBody.meta as Record<string, unknown>;
+    assertEquals<unknown>(result.output, { ...rawBody, meta: expectedMeta });
+    const outMeta = (result.output as Record<string, unknown>).meta as Record<
+        string,
+        unknown
+    >;
+    assertEquals("credits_used" in outMeta, false);
+    assertEquals("usd_cost" in outMeta, false);
+    assertEquals("balance_usd" in outMeta, false);
     const output = result.output as Record<string, unknown>;
     assertEquals(output.total_changes, 2);
     assertEquals((output.changes as unknown[]).length, 2);
@@ -52,7 +66,21 @@ Deno.test("vendortrace#v1/changes empty (recorded): domain with no history settl
         credits: {},
         evidence: { RESULT: 0 },
     });
-    assertEquals(result.output, fixture.calls[0].res.body);
+    const rawBody = fixture.calls[0].res.body as Record<string, unknown>;
+    const {
+        credits_used: _cu,
+        usd_cost: _uc,
+        balance_usd: _bu,
+        ...expectedMeta
+    } = rawBody.meta as Record<string, unknown>;
+    assertEquals<unknown>(result.output, { ...rawBody, meta: expectedMeta });
+    const outMeta = (result.output as Record<string, unknown>).meta as Record<
+        string,
+        unknown
+    >;
+    assertEquals("credits_used" in outMeta, false);
+    assertEquals("usd_cost" in outMeta, false);
+    assertEquals("balance_usd" in outMeta, false);
     assertEquals(
         ((result.output as Record<string, unknown>).changes as unknown[])
             .length,

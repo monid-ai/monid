@@ -40,13 +40,18 @@ export default defineProvider({
             };
         },
         consolidate: ({ data, utils }) => {
-            const used = utils.json.optionalGet(
+            const { value, rest: r1 } = utils.json.pluck(
                 data.output,
                 "$.meta.credits_used",
             );
-            const credits: Record<string, number> = {};
-            if (typeof used === "number") credits.default = used;
-            return { credits };
+            const { rest: r2 } = utils.json.pluck(r1, "$.meta.usd_cost");
+            const { rest } = utils.json.pluck(r2, "$.meta.balance_usd");
+            return {
+                credits: {
+                    ...(typeof value === "number" ? { default: value } : {}),
+                },
+                output: rest,
+            };
         },
     },
 });

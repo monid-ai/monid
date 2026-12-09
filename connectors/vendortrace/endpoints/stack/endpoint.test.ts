@@ -24,7 +24,21 @@ Deno.test("vendortrace#v1/stack happy (recorded): resolves domain and settles 1 
         credits: { default: 1 },
         evidence: { RESULT: 1 },
     });
-    assertEquals(result.output, fixture.calls[0].res.body);
+    const rawBody = fixture.calls[0].res.body as Record<string, unknown>;
+    const {
+        credits_used: _cu,
+        usd_cost: _uc,
+        balance_usd: _bu,
+        ...expectedMeta
+    } = rawBody.meta as Record<string, unknown>;
+    assertEquals<unknown>(result.output, { ...rawBody, meta: expectedMeta });
+    const outMeta = (result.output as Record<string, unknown>).meta as Record<
+        string,
+        unknown
+    >;
+    assertEquals("credits_used" in outMeta, false);
+    assertEquals("usd_cost" in outMeta, false);
+    assertEquals("balance_usd" in outMeta, false);
     const output = result.output as Record<string, unknown>;
     assertEquals(output.domain, "vanta.com");
     assertEquals(output.resolved, true);
@@ -48,7 +62,21 @@ Deno.test("vendortrace#v1/stack empty/miss (recorded): unresolved domain settles
         credits: {},
         evidence: { RESULT: 0 },
     });
-    assertEquals(result.output, fixture.calls[0].res.body);
+    const rawBody = fixture.calls[0].res.body as Record<string, unknown>;
+    const {
+        credits_used: _cu,
+        usd_cost: _uc,
+        balance_usd: _bu,
+        ...expectedMeta
+    } = rawBody.meta as Record<string, unknown>;
+    assertEquals<unknown>(result.output, { ...rawBody, meta: expectedMeta });
+    const outMeta = (result.output as Record<string, unknown>).meta as Record<
+        string,
+        unknown
+    >;
+    assertEquals("credits_used" in outMeta, false);
+    assertEquals("usd_cost" in outMeta, false);
+    assertEquals("balance_usd" in outMeta, false);
     assertEquals((result.output as Record<string, unknown>).resolved, false);
 });
 

@@ -24,7 +24,21 @@ Deno.test("vendortrace#v1/launches happy (recorded): returns B2B launches and se
         credits: { default: 2 },
         evidence: { RESULT: 1 },
     });
-    assertEquals(result.output, fixture.calls[0].res.body);
+    const rawBody = fixture.calls[0].res.body as Record<string, unknown>;
+    const {
+        credits_used: _cu,
+        usd_cost: _uc,
+        balance_usd: _bu,
+        ...expectedMeta
+    } = rawBody.meta as Record<string, unknown>;
+    assertEquals<unknown>(result.output, { ...rawBody, meta: expectedMeta });
+    const outMeta = (result.output as Record<string, unknown>).meta as Record<
+        string,
+        unknown
+    >;
+    assertEquals("credits_used" in outMeta, false);
+    assertEquals("usd_cost" in outMeta, false);
+    assertEquals("balance_usd" in outMeta, false);
     const output = result.output as Record<string, unknown>;
     assertEquals(output.returned, 1);
     assertEquals((output.launches as unknown[]).length, 1);
@@ -45,7 +59,21 @@ Deno.test("vendortrace#v1/launches empty (recorded): zero matches settle 0 credi
         credits: {},
         evidence: { RESULT: 0 },
     });
-    assertEquals(result.output, fixture.calls[0].res.body);
+    const rawBody = fixture.calls[0].res.body as Record<string, unknown>;
+    const {
+        credits_used: _cu,
+        usd_cost: _uc,
+        balance_usd: _bu,
+        ...expectedMeta
+    } = rawBody.meta as Record<string, unknown>;
+    assertEquals<unknown>(result.output, { ...rawBody, meta: expectedMeta });
+    const outMeta = (result.output as Record<string, unknown>).meta as Record<
+        string,
+        unknown
+    >;
+    assertEquals("credits_used" in outMeta, false);
+    assertEquals("usd_cost" in outMeta, false);
+    assertEquals("balance_usd" in outMeta, false);
     assertEquals(
         ((result.output as Record<string, unknown>).launches as unknown[])
             .length,
