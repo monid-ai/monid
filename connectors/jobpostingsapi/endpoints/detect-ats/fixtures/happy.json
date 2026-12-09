@@ -1,0 +1,313 @@
+{
+    "name": "happy",
+    "description": "recorded production response for jobpostingsapi#v1/tools/ats-detector (stripe.com -> detected: true, Greenhouse)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobpostingsapi.com/v1/tools/ats-detector?company=stripe.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 0,
+                    "provider": "https://jobpostingsapi.com",
+                    "status": "ok",
+                    "msg": "success",
+                    "data": {
+                        "query": "stripe.com",
+                        "detected": true,
+                        "ats_platform": "greenhouse",
+                        "ats_display_name": "Greenhouse",
+                        "board_token": "stripe",
+                        "company_name": "Stripe",
+                        "company_domain": "stripe.com",
+                        "direct_refresh_supported": true,
+                        "api_endpoint": "https://api.jobpostingsapi.com/v1/companies/stripe/jobs?refresh=true",
+                        "indexed_open_jobs": 1156,
+                        "sample_jobs": [
+                            {
+                                "id": "j_gh_stripe_8397983",
+                                "data_tier": "premium",
+                                "status": "active",
+                                "title": "Deal Pricing Lead",
+                                "company": {
+                                    "id": "c_stripe",
+                                    "name": "Stripe",
+                                    "slug": "stripe",
+                                    "domain": "stripe.com",
+                                    "is_staffing_agency": false,
+                                    "industry": null
+                                },
+                                "department": "1510 Global Business Services",
+                                "location": {
+                                    "raw": "SF, NYC, Seattle, Chicago, Remote",
+                                    "city": null,
+                                    "region": null,
+                                    "region_code": null,
+                                    "country": "US",
+                                    "remote_scope": null
+                                },
+                                "work_arrangement": "remote",
+                                "employment_type": "full_time",
+                                "seniority": null,
+                                "experience_years_min": null,
+                                "education": "none",
+                                "visa_sponsorship": null,
+                                "job_function": null,
+                                "skills": [],
+                                "salary": null,
+                                "language": "en",
+                                "description_snippet": "<h1><strong>Who We Are</strong></h1>\n<h1><strong>About Stripe</strong></h1>\n<p>Stripe is a financial infrastructure platform for businesses. Millions of companies\u2014from the world\u2019s largest enterprises to the most ambitious startups\u2014use Strip",
+                                "has_description": true,
+                                "url": "https://stripe.com/jobs/search?gh_jid=8397983",
+                                "apply_url": "https://stripe.com/jobs/search?gh_jid=8397983",
+                                "link_type": "direct",
+                                "source": {
+                                    "name": "greenhouse",
+                                    "display_name": "Greenhouse",
+                                    "type": "ats",
+                                    "board": "stripe",
+                                    "job_id": "8397983"
+                                },
+                                "redistribution_allowed": true,
+                                "attribution": null,
+                                "license": null,
+                                "posted_at": "2026-12-08T05:51:26.000Z",
+                                "first_seen_at": "2026-12-08T09:05:31.993Z",
+                                "last_seen_at": "2026-12-08T09:05:31.993Z",
+                                "updated_at": "2026-12-08T05:51:26.000Z",
+                                "closed_at": null,
+                                "completeness": 0.85
+                            },
+                            {
+                                "id": "j_gh_stripe_8257502",
+                                "data_tier": "premium",
+                                "status": "active",
+                                "title": "Growth Marketing Manager, Lifecycle",
+                                "company": {
+                                    "id": "c_stripe",
+                                    "name": "Stripe",
+                                    "slug": "stripe",
+                                    "domain": "stripe.com",
+                                    "is_staffing_agency": false,
+                                    "industry": null
+                                },
+                                "department": "2315 Marketing - Marketing Operations",
+                                "location": {
+                                    "raw": "Remote, US",
+                                    "city": null,
+                                    "region": null,
+                                    "region_code": null,
+                                    "country": "US",
+                                    "remote_scope": null
+                                },
+                                "work_arrangement": "remote",
+                                "employment_type": "full_time",
+                                "seniority": null,
+                                "experience_years_min": null,
+                                "education": "none",
+                                "visa_sponsorship": null,
+                                "job_function": null,
+                                "skills": [],
+                                "salary": null,
+                                "language": "en",
+                                "description_snippet": "<h2><strong>Who we are</strong></h2>\n<h3><strong>About Stripe</strong></h3>\n<p>Stripe is a financial infrastructure platform for businesses. Millions of companies\u2014from the world\u2019s largest enterprises to the most ambitious startups\u2014use Strip",
+                                "has_description": true,
+                                "url": "https://stripe.com/jobs/search?gh_jid=8257502",
+                                "apply_url": "https://stripe.com/jobs/search?gh_jid=8257502",
+                                "link_type": "direct",
+                                "source": {
+                                    "name": "greenhouse",
+                                    "display_name": "Greenhouse",
+                                    "type": "ats",
+                                    "board": "stripe",
+                                    "job_id": "8257502"
+                                },
+                                "redistribution_allowed": true,
+                                "attribution": null,
+                                "license": null,
+                                "posted_at": "2026-12-08T03:08:22.000Z",
+                                "first_seen_at": "2026-12-08T09:05:31.993Z",
+                                "last_seen_at": "2026-12-08T09:05:31.993Z",
+                                "updated_at": "2026-12-08T03:08:22.000Z",
+                                "closed_at": null,
+                                "completeness": 0.85
+                            },
+                            {
+                                "id": "j_gh_stripe_8397979",
+                                "data_tier": "premium",
+                                "status": "active",
+                                "title": "GTM Program Manager, Pricing & Product Changes",
+                                "company": {
+                                    "id": "c_stripe",
+                                    "name": "Stripe",
+                                    "slug": "stripe",
+                                    "domain": "stripe.com",
+                                    "is_staffing_agency": false,
+                                    "industry": null
+                                },
+                                "department": "1520 Sales Operations (SS&O)",
+                                "location": {
+                                    "raw": "Remote US",
+                                    "city": null,
+                                    "region": null,
+                                    "region_code": null,
+                                    "country": "US",
+                                    "remote_scope": null
+                                },
+                                "work_arrangement": "remote",
+                                "employment_type": "full_time",
+                                "seniority": null,
+                                "experience_years_min": null,
+                                "education": "none",
+                                "visa_sponsorship": null,
+                                "job_function": null,
+                                "skills": [],
+                                "salary": null,
+                                "language": "en",
+                                "description_snippet": "<h2><strong>Who we are </strong></h2>\n<h3><strong>About Stripe</strong></h3>\n<p><span style=\"font-weight: 400;\">Stripe is a financial infrastructure platform for businesses. Millions of companies - from the world\u2019s largest enterprises to th",
+                                "has_description": true,
+                                "url": "https://stripe.com/jobs/search?gh_jid=8397979",
+                                "apply_url": "https://stripe.com/jobs/search?gh_jid=8397979",
+                                "link_type": "direct",
+                                "source": {
+                                    "name": "greenhouse",
+                                    "display_name": "Greenhouse",
+                                    "type": "ats",
+                                    "board": "stripe",
+                                    "job_id": "8397979"
+                                },
+                                "redistribution_allowed": true,
+                                "attribution": null,
+                                "license": null,
+                                "posted_at": "2026-12-08T02:15:38.000Z",
+                                "first_seen_at": "2026-12-08T09:05:31.993Z",
+                                "last_seen_at": "2026-12-08T09:05:31.993Z",
+                                "updated_at": "2026-12-08T02:15:38.000Z",
+                                "closed_at": null,
+                                "completeness": 0.85
+                            },
+                            {
+                                "id": "j_gh_stripe_8146604",
+                                "data_tier": "premium",
+                                "status": "active",
+                                "title": "Specialist Solutions Architect, Billing",
+                                "company": {
+                                    "id": "c_stripe",
+                                    "name": "Stripe",
+                                    "slug": "stripe",
+                                    "domain": "stripe.com",
+                                    "is_staffing_agency": false,
+                                    "industry": null
+                                },
+                                "department": "1154 Specialized Solutions Architecture",
+                                "location": {
+                                    "raw": "AMER",
+                                    "city": null,
+                                    "region": null,
+                                    "region_code": null,
+                                    "country": "US",
+                                    "remote_scope": null
+                                },
+                                "work_arrangement": "onsite",
+                                "employment_type": "full_time",
+                                "seniority": null,
+                                "experience_years_min": null,
+                                "education": "none",
+                                "visa_sponsorship": null,
+                                "job_function": null,
+                                "skills": [],
+                                "salary": null,
+                                "language": "en",
+                                "description_snippet": "<h2><strong>Who we are</strong></h2>\n<h3><strong>About Stripe</strong></h3>\n<p>Stripe is a financial infrastructure platform for businesses. Millions of companies\u2014from the world\u2019s largest enterprises to the most ambitious startups\u2014use Strip",
+                                "has_description": true,
+                                "url": "https://stripe.com/jobs/search?gh_jid=8146604",
+                                "apply_url": "https://stripe.com/jobs/search?gh_jid=8146604",
+                                "link_type": "direct",
+                                "source": {
+                                    "name": "greenhouse",
+                                    "display_name": "Greenhouse",
+                                    "type": "ats",
+                                    "board": "stripe",
+                                    "job_id": "8146604"
+                                },
+                                "redistribution_allowed": true,
+                                "attribution": null,
+                                "license": null,
+                                "posted_at": "2026-12-07T21:53:11.000Z",
+                                "first_seen_at": "2026-12-08T09:05:31.993Z",
+                                "last_seen_at": "2026-12-08T09:05:31.993Z",
+                                "updated_at": "2026-12-07T21:53:11.000Z",
+                                "closed_at": null,
+                                "completeness": 0.85
+                            },
+                            {
+                                "id": "j_gh_stripe_8404120",
+                                "data_tier": "premium",
+                                "status": "active",
+                                "title": "Recruiting Business Operations Analyst",
+                                "company": {
+                                    "id": "c_stripe",
+                                    "name": "Stripe",
+                                    "slug": "stripe",
+                                    "domain": "stripe.com",
+                                    "is_staffing_agency": false,
+                                    "industry": null
+                                },
+                                "department": "6523 Recruiting Enablement",
+                                "location": {
+                                    "raw": "US-Remote, Chicago, Atlanta",
+                                    "city": null,
+                                    "region": null,
+                                    "region_code": null,
+                                    "country": "US",
+                                    "remote_scope": null
+                                },
+                                "work_arrangement": "remote",
+                                "employment_type": "full_time",
+                                "seniority": null,
+                                "experience_years_min": null,
+                                "education": "none",
+                                "visa_sponsorship": null,
+                                "job_function": null,
+                                "skills": [],
+                                "salary": null,
+                                "language": "en",
+                                "description_snippet": "<h2><strong>Who we are </strong></h2>\n<h3><strong>About Stripe</strong></h3>\n<p><span style=\"font-weight: 400;\">Stripe is a financial infrastructure platform for businesses. Millions of companies - from the world\u2019s largest enterprises to th",
+                                "has_description": true,
+                                "url": "https://stripe.com/jobs/search?gh_jid=8404120",
+                                "apply_url": "https://stripe.com/jobs/search?gh_jid=8404120",
+                                "link_type": "direct",
+                                "source": {
+                                    "name": "greenhouse",
+                                    "display_name": "Greenhouse",
+                                    "type": "ats",
+                                    "board": "stripe",
+                                    "job_id": "8404120"
+                                },
+                                "redistribution_allowed": true,
+                                "attribution": null,
+                                "license": null,
+                                "posted_at": "2026-12-07T21:21:25.000Z",
+                                "first_seen_at": "2026-12-08T09:05:31.993Z",
+                                "last_seen_at": "2026-12-08T09:05:31.993Z",
+                                "updated_at": "2026-12-07T21:21:25.000Z",
+                                "closed_at": null,
+                                "completeness": 0.85
+                            }
+                        ]
+                    },
+                    "meta": {
+                        "request_id": "c800789a-507f-4e52-a527-4b855713393d",
+                        "applied": {
+                            "query": "stripe.com"
+                        },
+                        "took_ms": 35,
+                        "provenance": "cache"
+                    }
+                }
+            }
+        }
+    ]
+}

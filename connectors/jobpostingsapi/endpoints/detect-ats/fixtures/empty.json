@@ -1,0 +1,43 @@
+{
+    "name": "empty",
+    "description": "recorded production HTTP 200 non-detection response for jobpostingsapi#v1/tools/ats-detector (detected: false -> settles 0)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobpostingsapi.com/v1/tools/ats-detector?company=xyznonexistentcorp999111.invalid"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 0,
+                    "provider": "https://jobpostingsapi.com",
+                    "status": "ok",
+                    "msg": "success",
+                    "data": {
+                        "query": "xyznonexistentcorp999111.invalid",
+                        "detected": false,
+                        "ats_platform": "unknown",
+                        "ats_display_name": "Not Detected",
+                        "board_token": "xyznonexistentcorp999111",
+                        "company_name": "Xyznonexistentcorp999111",
+                        "company_domain": "xyznonexistentcorp999111.invalid",
+                        "direct_refresh_supported": false,
+                        "api_endpoint": "https://api.jobpostingsapi.com/v1/companies/xyznonexistentcorp999111/jobs?refresh=true",
+                        "indexed_open_jobs": 0,
+                        "sample_jobs": []
+                    },
+                    "meta": {
+                        "request_id": "c671e7ce-5bd4-4cd3-96ba-5251b74480b7",
+                        "applied": {
+                            "query": "xyznonexistentcorp999111.invalid"
+                        },
+                        "took_ms": 53,
+                        "provenance": "live",
+                        "report_issue_url": "https://api.jobpostingsapi.com/v1/feedback"
+                    }
+                }
+            }
+        }
+    ]
+}
