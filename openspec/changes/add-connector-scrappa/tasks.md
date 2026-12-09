@@ -33,7 +33,9 @@
 - [x] 3.3 Record one happy fixture per endpoint with `deno task record`;
       record the 401 and 422; scrub and minimize
 - [x] 3.4 `endpoint.test.ts` per endpoint: replay (usage, untouched body,
-      main result group) and a gated live test
+      main result group), the provider-error replay, the schema gate with its
+      near-twin (shared checks in `test-helpers.ts`) and a gated live test
+      that asserts the usage shape, not an amount
 
 ## 4. Gates
 

@@ -12,6 +12,6 @@ export const zKununuSearchQueryParams = z.object({
         "Country codes filter",
     ).optional(),
     industry: z.number().int().min(1).max(44).describe(
-        "Kununu-supported country codes (de, at, ch)",
+        "Kununu industry ID, an integer from 1 to 44.",
     ).optional(),
 }).strict();
