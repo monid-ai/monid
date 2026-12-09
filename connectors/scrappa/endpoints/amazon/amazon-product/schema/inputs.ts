@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** `GET /amazon/product/{asin}` path parameters (mirror of the vendor OpenAPI, read 2026-12-08). */
 export const zAmazonProductPathParams = z.object({
-    asin: z.string(),
+    asin: z.string().min(1),
 }).strict();
 
 /** `GET /amazon/product/{asin}` query parameters (mirror of the vendor OpenAPI, read 2026-12-08). */

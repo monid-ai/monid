@@ -36,19 +36,19 @@ export const zGoogleHotelsSearchQueryParams = z.object({
         "Maximum price per night filter (must be greater than min_price)",
     ).optional(),
     hotel_class: z.enum(["2", "3", "4", "5"]).describe(
-        "Filter by hotel star rating IDs (comma-separated): 2, 3, 4, or 5",
+        "Filter by hotel star rating: one value, 2, 3, 4, or 5",
     ).optional(),
     free_cancellation: z.boolean().describe(
         "Filter for hotels with free cancellation (true/false)",
     ).optional(),
     "children_ages[]": z.array(z.number().int().min(1).max(17)).describe(
-        "Comma-separated children ages (1-17 years old). Count must match children.",
+        "Children ages as a numeric array (1-17 years old), for example [5, 8]. Count must match children.",
     ).optional(),
     rating: z.enum(["7", "8", "9"]).describe(
         "Minimum guest rating filter: 7 (3.5+), 8 (4.0+), 9 (4.5+)",
     ).optional(),
     "amenities[]": z.array(z.number().int()).describe(
-        "Filter by amenity IDs (SerpAPI list, comma-separated). Example: 35 (Free Wi-Fi), 9 (Free breakfast), 15 (Bar)",
+        "Filter by amenity IDs as a numeric array of SerpAPI IDs. Example: [35, 9] (35 Free Wi-Fi, 9 Free breakfast)",
     ).optional(),
     vacation_rentals: z.boolean().describe(
         "Filter for vacation rental properties only (Airbnb-style properties) instead of hotels",
@@ -60,7 +60,7 @@ export const zGoogleHotelsSearchQueryParams = z.object({
         "Filter for hotels with special offers/deals",
     ).optional(),
     "property_types[]": z.array(z.number().int()).describe(
-        "Filter by property type IDs (SerpAPI list, comma-separated). Example: 12 (Beach hotels), 1 (Apartments)",
+        "Filter by property type IDs as a numeric array of SerpAPI IDs. Example: [12, 1] (12 Beach hotels, 1 Apartments)",
     ).optional(),
     "brands[]": z.array(z.number().int().min(1)).describe(
         "Filter by brand IDs (use brands[].id from response)",

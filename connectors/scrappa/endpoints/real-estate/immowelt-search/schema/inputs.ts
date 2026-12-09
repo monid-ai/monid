@@ -3,7 +3,7 @@ import { z } from "zod";
 /** `GET /immowelt/search` query parameters (mirror of the vendor OpenAPI, read 2026-12-08). */
 export const zImmoweltSearchQueryParams = z.object({
     location: z.string().min(2).max(100).describe(
-        'City name, postal code, or location ID (e.g., "Berlin", "10115", "1")',
+        'City name, postal code, or location ID (e.g., "Berlin", "10115")',
     ),
     type: z.enum(["apartment-rent", "apartment-buy", "house-rent", "house-buy"])
         .describe(

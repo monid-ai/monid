@@ -43,7 +43,7 @@ export const zFlightsOneWayQueryParams = z.object({
     ).describe(
         'Outbound time window as comma-separated hours, e.g. "6,18" for departures between 06:00 and 18:00. Two further values narrow the arrival window.',
     ).optional(),
-    bags: z.enum(["0"]).describe(
+    bags: z.union([z.literal(0), z.literal("0")]).describe(
         "Carry-on bag count. Only 0 is currently supported.",
     ).optional(),
     departure_date: z.string().describe(
@@ -62,7 +62,7 @@ export const zFlightsOneWayQueryParams = z.object({
     "airlines[]": z.array(
         z.string().min(2).max(2).regex(new RegExp("^[A-Z0-9]{2}$")),
     ).describe(
-        'Filter by airline IATA codes (e.g., ["AA", "UA", "DL"] or "AA,UA,DL")',
+        'Filter by airline IATA codes (e.g., ["AA", "UA", "DL"])',
     ).optional(),
     include_baggage: z.boolean().describe(
         "Include baggage fee information for the cheapest flight (1 = yes, 0 = no, default: 0)",
