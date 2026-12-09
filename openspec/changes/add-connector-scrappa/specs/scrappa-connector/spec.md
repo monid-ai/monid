@@ -15,7 +15,7 @@ booleans as `1` / `0`, and an `output.fromError`.
 #### Scenario: The compiled catalog
 
 - **WHEN** the bundle compiles
-- **THEN** exactly 39 `scrappa#...` docs exist, each with a `request.url`
+- **THEN** exactly 38 `scrappa#...` docs exist, each with a `request.url`
   beginning `https://scrappa.co/api/`, the same `auth.inject` fn key,
   `timeouts.requestMs` 120000 and `timeouts.runMs` 125000
 - **AND** every doc declares the lifecycle `start` of the provider and the
@@ -32,18 +32,18 @@ booleans as `1` / `0`, and an `output.fromError`.
 Every endpoint's identity SHALL derive from `request.path`, with no
 explicit `endpoint`.
 
-#### Scenario: The 39 ids
+#### Scenario: The 38 ids
 
 - **WHEN** the bundle compiles
-- **THEN** the scrappa ids are exactly the 39 listed in the proposal, for
-  example `scrappa#search`, `scrappa#maps/reviews` and
+- **THEN** the scrappa ids are exactly the 38 listed in the proposal, for
+  example `scrappa#google/news`, `scrappa#maps/reviews` and
   `scrappa#amazon/product/{asin}`
 
 #### Scenario: The ids are locked
 
 - **WHEN** the compiled bundle is compared with
   `connectors/ids.lock.json`
-- **THEN** each of the 39 ids is present in the lock and none is reported
+- **THEN** each of the 38 ids is present in the lock and none is reported
   new, removed, or renamed
 
 ### Requirement: Usage follows the vendor's stated charge
@@ -85,23 +85,11 @@ the estimate and the evidence unless they declare their own.
 - **THEN** `isProviderError` is true and usage is
   `{credits: {}, evidence: {}}`
 
-### Requirement: Search and Maps reviews state their own card
+### Requirement: Maps reviews states its own card
 
-`scrappa#search` SHALL be a `COMPOSITE` of `call` (`PER_CALL`, one credit)
-and `proxy_country` (`PER_UNIT·RESULT`, one credit). Its estimate SHALL
-count `proxy_country` 1 when the input names a `proxy_country` and 0
-otherwise; its evidence SHALL count the stated charge minus one, at most
-one, and only for an input that names a `proxy_country`.
 `scrappa#maps/reviews` SHALL be `PER_UNIT·PAGE`, one credit per page, with
 an estimate of `pages` (default 1) and an evidence of the stated charge
 (`pages` without the header).
-
-#### Scenario: A proxy search charged twice
-
-- **GIVEN** a `search` input with `proxy_country`
-- **WHEN** the vendor answers 200 with `X-Credits-Charged: 2`
-- **THEN** usage is `{credits: {default: 2}, evidence: {call: 1,
-  proxy_country: 1}}`
 
 #### Scenario: Pages fetched
 
@@ -157,7 +145,7 @@ main result group, plus a live test gated on
 #### Scenario: Replay
 
 - **WHEN** `deno task test` runs with no network
-- **THEN** all 39 endpoint replay tests and the provider suite pass
+- **THEN** all 38 endpoint replay tests and the provider suite pass
 
 #### Scenario: Live
 

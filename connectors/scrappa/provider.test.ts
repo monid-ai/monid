@@ -38,8 +38,7 @@ const inputFor = (id: string): RunInput => {
  * Scrappa's draw per endpoint, as LITERALS on purpose (litescrape, clay
  * D7a): deriving them from each doc's own model would make this test a
  * tautology. One credit per successful call everywhere in this connector;
- * `search` adds a proxy surcharge only with `proxy_country`, `maps/reviews`
- * is one credit per page (`pages`, default 1). Source: the vendor OpenAPI
+ * `maps/reviews` is one credit per page (`pages`, default 1). Source: the vendor OpenAPI
  * `x-credits` of each operation, read 2026-12-08, and live calls the same
  * day. A new endpoint must state its row here.
  */
@@ -72,7 +71,6 @@ const RATE: Record<string, number> = {
     "scrappa#maps/business-details": 1,
     "scrappa#maps/reviews": 1,
     "scrappa#maps/simple-search": 1,
-    "scrappa#search": 1,
     "scrappa#search-light/autocomplete": 1,
     "scrappa#taobao/search": 1,
     "scrappa#trustpilot/company-details": 1,
@@ -134,7 +132,7 @@ Deno.test("scrappa docs: every endpoint is in the rate table and has an input", 
     const ids = Object.keys(bundle.endpoints)
         .filter((id) => id.startsWith("scrappa#"))
         .sort();
-    assertEquals(ids.length, 39);
+    assertEquals(ids.length, 38);
     assertEquals(Object.keys(RATE).sort(), ids);
     assertEquals(
         Object.keys(INPUTS).map((path) => `scrappa#${path}`).sort(),
@@ -150,20 +148,6 @@ Deno.test("scrappa rate table: the estimate holds the card's draw for every endp
         );
         assertEquals(estimate.credits, { default: credits }, id);
     }
-});
-
-Deno.test("scrappa#search estimate: a proxy_country search is held at the dearer draw", async () => {
-    const unit = await testSealedUnit("scrappa#search");
-    assertEquals(
-        await estimateEndpoint(unit, { queryParams: { query: "coffee" } }),
-        { credits: { default: 1 }, evidence: { call: 1, proxy_country: 0 } },
-    );
-    assertEquals(
-        await estimateEndpoint(unit, {
-            queryParams: { query: "coffee", proxy_country: "pl" },
-        }),
-        { credits: { default: 2 }, evidence: { call: 1, proxy_country: 1 } },
-    );
 });
 
 Deno.test("scrappa#maps/reviews estimate: one credit per page asked for", async () => {
@@ -245,38 +229,6 @@ Deno.test("scrappa billing: a missing or malformed header leaves the card to set
     }
 });
 
-Deno.test("scrappa#search billing: the proxy surcharge is read off the stated charge", async () => {
-    const fixture = `${ENDPOINTS}google/search/fixtures/happy.json`;
-    const plain = { queryParams: { query: "coffee" } };
-    const proxied = { queryParams: { query: "coffee", proxy_country: "pl" } };
-    // a proxy search the vendor charged twice for
-    assertEquals(
-        (await runWithMeter("scrappa#search", fixture, proxied, "2")).usage,
-        {
-            credits: { default: 2 },
-            evidence: { call: 1, proxy_country: 1 },
-        },
-    );
-    // a proxy search the vendor charged once for: no surcharge counted
-    assertEquals(
-        (await runWithMeter("scrappa#search", fixture, proxied, "1")).usage,
-        {
-            credits: { default: 1 },
-            evidence: { call: 1, proxy_country: 0 },
-        },
-    );
-    // no proxy_country: a stated 2 is a surprise, settled as charged and
-    // flagged against the card
-    assertEquals(
-        (await runWithMeter("scrappa#search", fixture, plain, "2")).usage,
-        {
-            credits: { default: 2 },
-            evidence: { call: 1, proxy_country: 0 },
-            mismatch: { derived: { default: 1 } },
-        },
-    );
-});
-
 Deno.test("scrappa#maps/reviews billing: one credit per page the vendor fetched", async () => {
     const fixture = `${ENDPOINTS}google/maps-reviews/fixtures/happy.json`;
     const input = {
@@ -310,7 +262,7 @@ Deno.test("scrappa billing: one interned settle for every flat endpoint", async 
     const keys = new Set<string>();
     for (const [id, doc] of Object.entries(bundle.endpoints)) {
         if (!id.startsWith("scrappa#")) continue;
-        if (id === "scrappa#search" || id === "scrappa#maps/reviews") continue;
+        if (id === "scrappa#maps/reviews") continue;
         const usage = (doc as unknown as {
             usage: { consolidate: unknown; evidence: unknown };
         }).usage;
@@ -362,11 +314,8 @@ Deno.test("scrappa input: booleans reach the wire as 1 and 0", async () => {
 });
 
 Deno.test("scrappa input: unknown keys, missing required keys and bad values are refused before the wire", async () => {
-    await rejects("scrappa#search", { queryParams: { query: "x", nope: 1 } });
-    await rejects("scrappa#search", { queryParams: {} });
-    await rejects("scrappa#search", {
-        queryParams: { query: "x", safe: "maybe" },
-    });
+    await rejects("scrappa#google/news", { queryParams: { q: "x", nope: 1 } });
+    await rejects("scrappa#images", { queryParams: {} });
     await rejects("scrappa#amazon/product/{asin}", {
         pathParams: { asin: "B0BQPNMXQV" },
         queryParams: { domain: "FR" },
@@ -382,11 +331,11 @@ Deno.test("scrappa input: unknown keys, missing required keys and bad values are
 
 Deno.test("scrappa error: 401 bad key is data, zero usage, digested", async () => {
     const fixture = await loadFixture(
-        `${ENDPOINTS}google/search/fixtures/unauthorized.json`,
+        `${ENDPOINTS}google/google-news/fixtures/unauthorized.json`,
     );
     const result = await runEndpoint({
-        unit: await testSealedUnit("scrappa#search"),
-        input: { queryParams: { query: "coffee" } },
+        unit: await testSealedUnit("scrappa#google/news"),
+        input: { queryParams: { q: "coffee" } },
         mode: "replay",
         fixture,
     });
@@ -402,11 +351,11 @@ Deno.test("scrappa error: 401 bad key is data, zero usage, digested", async () =
 
 Deno.test("scrappa error: 403 out of credits (not 402) is data, zero usage", async () => {
     const fixture = await loadFixture(
-        `${ENDPOINTS}google/search/fixtures/synthetic-out-of-credits.json`,
+        `${ENDPOINTS}google/google-news/fixtures/synthetic-out-of-credits.json`,
     );
     const result = await runEndpoint({
-        unit: await testSealedUnit("scrappa#search"),
-        input: { queryParams: { query: "coffee" } },
+        unit: await testSealedUnit("scrappa#google/news"),
+        input: { queryParams: { q: "coffee" } },
         mode: "replay",
         fixture,
     });

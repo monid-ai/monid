@@ -1,11 +1,4 @@
 {
-    "search": {
-        "queryParams": {
-            "query": "specialty coffee roasters berlin",
-            "gl": "de",
-            "hl": "de"
-        }
-    },
     "maps/simple-search": {
         "queryParams": {
             "query": "coffee roasters in Berlin",
