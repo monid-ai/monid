@@ -1,0 +1,40 @@
+{
+    "name": "happy",
+    "description": "Recorded 2026-12-09: @liquiddeath's public contacts (email scrubbed by the recorder). X-Credits-Charged: 16.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/contacts",
+                "body": {
+                    "platform": "instagram",
+                    "username": "liquiddeath"
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "16"
+                },
+                "body": {
+                    "platform": "instagram",
+                    "username": "liquiddeath",
+                    "emails": [
+                        "user@example.com"
+                    ],
+                    "phones": [],
+                    "links": [
+                        {
+                            "type": "linktree",
+                            "value": "https://linktr.ee/liquiddeath"
+                        },
+                        {
+                            "type": "threads",
+                            "value": "https://threads.net/@liquiddeath"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

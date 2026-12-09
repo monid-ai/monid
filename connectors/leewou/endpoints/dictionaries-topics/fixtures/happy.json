@@ -1,0 +1,29 @@
+{
+    "name": "happy",
+    "description": "Recorded 2026-12-09: the topics dictionary. Free: no credits header.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/dictionaries/topics?platform=instagram&query=vegan&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "topics": [
+                        {
+                            "tag": "#vegan",
+                            "exact": true,
+                            "posts": null
+                        },
+                        {
+                            "tag": "#veganfood",
+                            "exact": false,
+                            "posts": null
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

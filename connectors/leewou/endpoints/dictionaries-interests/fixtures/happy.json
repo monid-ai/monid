@@ -1,0 +1,27 @@
+{
+    "name": "happy",
+    "description": "Recorded 2026-12-09: the interests dictionary. Free: no credits header.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/dictionaries/interests?platform=instagram"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "interests": [
+                        {
+                            "id": "clothes_shoes_handbags_accessories",
+                            "name": "Clothes, Shoes, Handbags & Accessories"
+                        },
+                        {
+                            "id": "friends_family_relationships",
+                            "name": "Friends, Family & Relationships"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

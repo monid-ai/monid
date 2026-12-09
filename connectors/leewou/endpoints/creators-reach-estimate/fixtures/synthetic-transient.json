@@ -1,0 +1,120 @@
+{
+    "name": "synthetic-transient",
+    "description": "Synthetic, from the recorded happy chain: one status read answers 503 temporarily_unavailable with Retry-After 5. The job is still running and still charged, so the run keeps polling and settles the job's credits_charged 10.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/reach-estimate",
+                "body": {
+                    "platform": "instagram",
+                    "username": "liquiddeath",
+                    "content_type": "reel"
+                }
+            },
+            "res": {
+                "status": 202,
+                "headers": {
+                    "location": "/v1/jobs/job_bab25be2c570521291067fa6",
+                    "retry-after": "2"
+                },
+                "body": {
+                    "id": "job_bab25be2c570521291067fa6",
+                    "type": "reach_estimate",
+                    "status": "processing",
+                    "created_at": "2026-12-09T10:18:53.270Z",
+                    "completed_at": null,
+                    "input": {
+                        "platform": "instagram",
+                        "username": "liquiddeath",
+                        "content_type": "reel",
+                        "format": null
+                    },
+                    "result": null,
+                    "error": null,
+                    "credits_charged": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/jobs/job_bab25be2c570521291067fa6"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "retry-after": "2"
+                },
+                "body": {
+                    "id": "job_bab25be2c570521291067fa6",
+                    "type": "reach_estimate",
+                    "status": "processing",
+                    "created_at": "2026-12-09T10:18:53.270Z",
+                    "completed_at": null,
+                    "input": {
+                        "platform": "instagram",
+                        "username": "liquiddeath",
+                        "content_type": "reel",
+                        "format": null
+                    },
+                    "result": null,
+                    "error": null,
+                    "credits_charged": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/jobs/job_bab25be2c570521291067fa6"
+            },
+            "res": {
+                "status": 503,
+                "headers": {
+                    "retry-after": "5"
+                },
+                "body": {
+                    "error": {
+                        "type": "api_error",
+                        "code": "temporarily_unavailable",
+                        "message": "This analysis is temporarily unavailable. Retry in a minute.",
+                        "request_id": "req_00000000000000000000"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/jobs/job_bab25be2c570521291067fa6"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "job_bab25be2c570521291067fa6",
+                    "type": "reach_estimate",
+                    "status": "completed",
+                    "created_at": "2026-12-09T10:18:53.270Z",
+                    "completed_at": "2026-12-09T10:18:58.254Z",
+                    "input": {
+                        "platform": "instagram",
+                        "username": "liquiddeath",
+                        "content_type": "reel",
+                        "format": null
+                    },
+                    "result": {
+                        "platform": "instagram",
+                        "username": "liquiddeath",
+                        "content_type": "reel",
+                        "format": null,
+                        "estimated_reach": 38007,
+                        "estimated_impressions": 45566
+                    },
+                    "error": null,
+                    "credits_charged": 10
+                }
+            }
+        }
+    ]
+}

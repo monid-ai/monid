@@ -1,0 +1,80 @@
+{
+    "name": "failed",
+    "description": "Recorded 2026-12-09: two handles that do not exist. The submit answers 202; the poll answers 200 with status failed and not_enough_creators, which settles as a synthesized 422 with zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "zz_no_such_handle_q8x2v",
+                        "zz_no_such_handle_k3m9t"
+                    ]
+                }
+            },
+            "res": {
+                "status": 202,
+                "headers": {
+                    "location": "/v1/jobs/job_0dde01bcd347223fd4b51f4a",
+                    "retry-after": "2"
+                },
+                "body": {
+                    "id": "job_0dde01bcd347223fd4b51f4a",
+                    "type": "audience_overlap",
+                    "status": "processing",
+                    "created_at": "2026-12-09T10:38:08.786Z",
+                    "completed_at": null,
+                    "input": {
+                        "platform": "instagram",
+                        "usernames": [
+                            "zz_no_such_handle_q8x2v",
+                            "zz_no_such_handle_k3m9t"
+                        ]
+                    },
+                    "result": null,
+                    "error": null,
+                    "credits_charged": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/jobs/job_0dde01bcd347223fd4b51f4a"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "job_0dde01bcd347223fd4b51f4a",
+                    "type": "audience_overlap",
+                    "status": "failed",
+                    "created_at": "2026-12-09T10:38:08.786Z",
+                    "completed_at": "2026-12-09T10:38:11.593Z",
+                    "input": {
+                        "platform": "instagram",
+                        "usernames": [
+                            "zz_no_such_handle_q8x2v",
+                            "zz_no_such_handle_k3m9t"
+                        ]
+                    },
+                    "result": null,
+                    "error": {
+                        "code": "not_enough_creators",
+                        "message": "At least 2 of the creators need audience data on this platform to compare them.",
+                        "details": {
+                            "skipped": [
+                                {
+                                    "username": "zz_no_such_handle_k3m9t",
+                                    "reason": "not_found"
+                                }
+                            ]
+                        }
+                    },
+                    "credits_charged": 0
+                }
+            }
+        }
+    ]
+}

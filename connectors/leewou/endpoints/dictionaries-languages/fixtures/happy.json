@@ -1,0 +1,27 @@
+{
+    "name": "happy",
+    "description": "Recorded 2026-12-09: the languages dictionary. Free: no credits header.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/dictionaries/languages?platform=tiktok"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "languages": [
+                        {
+                            "code": "en",
+                            "name": "English"
+                        },
+                        {
+                            "code": "fr",
+                            "name": "French"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

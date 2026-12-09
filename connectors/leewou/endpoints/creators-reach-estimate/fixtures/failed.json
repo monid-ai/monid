@@ -1,0 +1,67 @@
+{
+    "name": "failed",
+    "description": "Recorded 2026-12-09: a handle that does not exist. 202, then failed with creator_not_found, which settles as a synthesized 404 with zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/reach-estimate",
+                "body": {
+                    "platform": "instagram",
+                    "username": "zz_no_such_handle_q8x2v"
+                }
+            },
+            "res": {
+                "status": 202,
+                "headers": {
+                    "location": "/v1/jobs/job_3d1dbb59e1f10f3eb76d0fb3",
+                    "retry-after": "2"
+                },
+                "body": {
+                    "id": "job_3d1dbb59e1f10f3eb76d0fb3",
+                    "type": "reach_estimate",
+                    "status": "processing",
+                    "created_at": "2026-12-09T10:24:53.269Z",
+                    "completed_at": null,
+                    "input": {
+                        "platform": "instagram",
+                        "username": "zz_no_such_handle_q8x2v",
+                        "content_type": "reel",
+                        "format": null
+                    },
+                    "result": null,
+                    "error": null,
+                    "credits_charged": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/jobs/job_3d1dbb59e1f10f3eb76d0fb3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "job_3d1dbb59e1f10f3eb76d0fb3",
+                    "type": "reach_estimate",
+                    "status": "failed",
+                    "created_at": "2026-12-09T10:24:53.269Z",
+                    "completed_at": "2026-12-09T10:24:56.040Z",
+                    "input": {
+                        "platform": "instagram",
+                        "username": "zz_no_such_handle_q8x2v",
+                        "content_type": "reel",
+                        "format": null
+                    },
+                    "result": null,
+                    "error": {
+                        "code": "creator_not_found",
+                        "message": "No public Instagram account with this handle."
+                    },
+                    "credits_charged": 0
+                }
+            }
+        }
+    ]
+}
