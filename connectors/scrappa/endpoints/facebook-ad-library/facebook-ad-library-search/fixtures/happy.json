@@ -1,0 +1,163 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /facebook-ad-library/search?query=nike&country=US&active_status=ACTIVE (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/facebook-ad-library/search?query=nike&country=US&active_status=ACTIVE"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "search_parameters": {
+                        "engine": "facebook_ad_library",
+                        "query": "nike",
+                        "page_id": null,
+                        "country": "US",
+                        "ad_type": "ALL",
+                        "media_type": null,
+                        "active_status": "ACTIVE",
+                        "start_date": null,
+                        "publisher_platforms": null,
+                        "search_type": "keyword_unordered",
+                        "sort_data": null,
+                        "cursor": null
+                    },
+                    "ads": [
+                        {
+                            "ad_archive_id": "1550534860016399",
+                            "collation_id": null,
+                            "collation_count": null,
+                            "page_id": "115939511520844",
+                            "page_name": "Perfect themes",
+                            "page_profile_uri": "https://facebook.com/100093512920259",
+                            "page_profile_picture_url": "https://scontent-lga3-3.xx.fbcdn.net/v/t39.35426-6/701421303_1593266515068546_6584706353812290058_n.jpg?stp=dst-jpg_s60x60_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=U7iof-oGKcIQ7kNvwEnonrM&_nc_oc=AdoFamiZWCrgp4RXmnEy9gWHu2p2vaF0cCfDSj829QHBeUoar8EqytBbgCaWeN5X00TfCp85fU44k6sDs9ifsA5B&_nc_zt=14&_nc_ht=scontent-lga3-3.xx&_nc_gid=KbssbuS_8fbIRmKrAI3OXg&_nc_ss=78389&oh=00_AQVxlJqy4DTMgXuA94GLdxb07r_MCfNKIwerC987gbnDZQ&oe=6B1EECEE",
+                            "page_like_count": 18473,
+                            "page_categories": [
+                                "Topic"
+                            ],
+                            "page_is_deleted": false,
+                            "publisher_platform": null,
+                            "publisher_platforms": [
+                                "facebook",
+                                "instagram"
+                            ],
+                            "is_active": true,
+                            "ad_delivery_start_time": "2026-05-19T07:00:00+00:00",
+                            "ad_delivery_stop_time": "2026-12-09T08:00:00+00:00",
+                            "total_active_time": null,
+                            "text": "🔥🍭Themepack is a FREE and personalized APP😍 various styles of Theme💎 、Weather💖、Photo😊、Clock、Calendar to pick any widget to dress up your home screen！",
+                            "title": "𝕊𝕦𝕡𝕖𝕣 𝕙𝕠𝕥 𝕨𝕚𝕕𝕘𝕖𝕥𝕤 𝕒𝕡𝕡 ！",
+                            "caption": "play.google.com",
+                            "cta_text": "Install now",
+                            "cta_type": "INSTALL_MOBILE_APP",
+                            "link_url": "http://play.google.com/store/apps/details?id=com.iconchanger.widget.theme.shortcut",
+                            "link_description": null,
+                            "display_format": "IMAGE",
+                            "images": [
+                                "https://scontent-lga3-2.xx.fbcdn.net/v/t39.35426-6/700927950_933331229664450_6487763311056032772_n.jpg?_nc_cat=111&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=dHKq3P14TjQQ7kNvwFfY4zm&_nc_oc=AdoyeSni-KwFYX1bFtBPjTP4Du0_e9N5RCFEvoGNLhUYYRUCY9hnDyWxYmmrp776CVyswep0dDVTGnofO2Neh6vH&_nc_zt=14&_nc_ht=scontent-lga3-2.xx&_nc_gid=KbssbuS_8fbIRmKrAI3OXg&_nc_ss=78389&oh=00_AQX4mfWy2LGlDEPvCodpp_PUqAkWc3EALJRbHMd3lxa7nA&oe=6B1EE6FA"
+                            ],
+                            "videos": [],
+                            "cards": [],
+                            "extra_links": [],
+                            "disclaimer_label": null,
+                            "country_iso_code": null,
+                            "is_reshared": false,
+                            "targeted_or_reached_countries": [],
+                            "categories": [
+                                "UNKNOWN"
+                            ],
+                            "currency": null,
+                            "gated_type": "ELIGIBLE",
+                            "spend": null,
+                            "impressions_with_index": null,
+                            "reach_estimate": null,
+                            "reach_estimate_bucket": null,
+                            "reach_estimate_is_coarse_bucket": true,
+                            "platform_delivery": []
+                        },
+                        {
+                            "ad_archive_id": "962050096457659",
+                            "collation_id": null,
+                            "collation_count": null,
+                            "page_id": "156405867784232",
+                            "page_name": "Depop",
+                            "page_profile_uri": "https://facebook.com/depop",
+                            "page_profile_picture_url": "https://scontent-lga3-3.xx.fbcdn.net/v/t39.35426-6/706217505_1282327247074242_6940108535499458481_n.jpg?stp=dst-jpg_s60x60_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=3a5XjrcpMZsQ7kNvwGVUAw1&_nc_oc=Adpvsbh0eO6J3b7uCQ7Mq34TSDKnzG5ZVRb4f34UgtCXoR_ZHwJLeS10FoMWMLOJ-pAn8FcFyjrXdoIKe5Iq-9RT&_nc_zt=14&_nc_ht=scontent-lga3-3.xx&_nc_gid=KbssbuS_8fbIRmKrAI3OXg&_nc_ss=78389&oh=00_AQU_eqvIHPBVY1FNfFLMN1zEhOrzPpu1F2epDKidgcnZ5w&oe=6B1EEC35",
+                            "page_like_count": 100794,
+                            "page_categories": [
+                                "Shopping"
+                            ],
+                            "page_is_deleted": false,
+                            "publisher_platform": null,
+                            "publisher_platforms": [
+                                "facebook",
+                                "instagram"
+                            ],
+                            "is_active": true,
+                            "ad_delivery_start_time": "2026-05-22T07:00:00+00:00",
+                            "ad_delivery_stop_time": "2026-12-09T08:00:00+00:00",
+                            "total_active_time": null,
+                            "text": "Free Depop Shipping just dropped. Go find something you love.",
+                            "title": "{{product.name}}",
+                            "caption": "itunes.apple.com",
+                            "cta_text": "Download",
+                            "cta_type": "DOWNLOAD",
+                            "link_url": "http://itunes.apple.com/app/id518684914",
+                            "link_description": null,
+                            "display_format": "DPA",
+                            "images": [],
+                            "videos": [],
+                            "cards": [
+                                {
+                                    "title": "LOFT Women's Blouse",
+                                    "body": "Free Depop Shipping just dropped. Go find something you love.",
+                                    "link_url": "https://www.depop.com/products/xaznbabyx-striped-wrap-blouse-purchased-to/",
+                                    "image_url": "https://scontent-lga3-2.xx.fbcdn.net/v/t39.35426-6/706277043_1509973367377594_8218495971134332071_n.jpg?_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=jUZyGyHNH7QQ7kNvwEH35-E&_nc_oc=AdooTEnregSBbqP1-t5d4mCgR7tx-qhxgk8ucS5f-lXKRtOJg6LjZmyfD3c3m6rekv0c51qRWyEjBsiQeCLV9Pyn&_nc_zt=14&_nc_ht=scontent-lga3-2.xx&_nc_gid=KbssbuS_8fbIRmKrAI3OXg&_nc_ss=78389&oh=00_AQVO2nFZGwz-w_zeCU7Hasp8tVB1pOrwAuumQ_IbYmP5dw&oe=6B1F008E",
+                                    "video_hd_url": null,
+                                    "video_sd_url": null,
+                                    "video_preview_image_url": null
+                                },
+                                {
+                                    "title": "Coach Women's Hoodie",
+                                    "body": "Free Depop Shipping just dropped. Go find something you love.",
+                                    "link_url": "https://www.depop.com/products/coachellana-coachella-2018-cardi-b-cropped/",
+                                    "image_url": "https://scontent-lga3-2.xx.fbcdn.net/v/t39.35426-6/706317255_2037222576909248_2490268264375552452_n.jpg?_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=AMFgdM0Ymn8Q7kNvwGgC1L5&_nc_oc=AdqjgaxO1hXUsFJlW_kDD-pa5_K73WkVxymKhPDxV8cvhJ6nvSCIxzvhxd1oRU8vMJLC-4t5SvODSv9aPVEvlcaC&_nc_zt=14&_nc_ht=scontent-lga3-2.xx&_nc_gid=KbssbuS_8fbIRmKrAI3OXg&_nc_ss=78389&oh=00_AQU-nuUuSbpq1rRogk99qszLCLGb8CbzpI_VaSMSqzURkg&oe=6B1EFF6A",
+                                    "video_hd_url": null,
+                                    "video_sd_url": null,
+                                    "video_preview_image_url": null
+                                }
+                            ],
+                            "extra_links": [],
+                            "disclaimer_label": null,
+                            "country_iso_code": null,
+                            "is_reshared": false,
+                            "targeted_or_reached_countries": [],
+                            "categories": [
+                                "UNKNOWN"
+                            ],
+                            "currency": null,
+                            "gated_type": "ELIGIBLE",
+                            "spend": null,
+                            "impressions_with_index": null,
+                            "reach_estimate": null,
+                            "reach_estimate_bucket": null,
+                            "reach_estimate_is_coarse_bucket": true,
+                            "platform_delivery": []
+                        }
+                    ],
+                    "ads_count": 10,
+                    "pagination": {
+                        "next_cursor": "AQHTMPMKxjvFRhEc1TgdnCPPjGzE4-gkVpcpNUx0z1NqsGaM8jPaJR2NsB5hafuFybj1",
+                        "has_more": true
+                    },
+                    "response_time_ms": 970
+                }
+            }
+        }
+    ]
+}

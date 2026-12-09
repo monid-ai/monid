@@ -1,0 +1,292 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /reddit/post/comments?id=1yg0uf4 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/reddit/post/comments?id=1yg0uf4"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "post": {
+                            "id": "1yg0uf4",
+                            "title": "Rewriting Shopify’s Storefront Renderer in Rust (2026)",
+                            "subreddit": "programming",
+                            "author": "redditor-1",
+                            "score": 184,
+                            "num_comments": 101,
+                            "permalink": "https://www.reddit.com/r/programming/comments/1yg0uf4/rewriting_shopifys_storefront_renderer_in_rust/",
+                            "created_at": "2026-12-08T16:02:28+00:00"
+                        },
+                        "sort": "confidence",
+                        "comments": [
+                            {
+                                "id": "19ttk6fhso1wi",
+                                "fullname": "t1_19ttk6fhso1wi",
+                                "parent_id": "t3_1yg0uf4",
+                                "author": "redditor-2",
+                                "body": "Very interesting topic at that kind of scale, but the article really reads like something was written by one of the agents as well. There's too much irrelevant fluff around the actual relevant information. ",
+                                "body_html": "<p>Very interesting topic at that kind of scale, but the article really reads like something was written by one of the agents as well. There's too much irrelevant fluff around the actual relevant information. </p>",
+                                "score": 169,
+                                "created_at": "2026-12-08T16:20:26+00:00",
+                                "depth": 0,
+                                "permalink": "https://www.reddit.com/r/programming/comments/1yg0uf4/comment/19ttk6fhso1wi/",
+                                "is_submitter": false,
+                                "stickied": false,
+                                "distinguished": null,
+                                "replies": {
+                                    "items": [
+                                        {
+                                            "id": "19ttqqs7ofs11",
+                                            "fullname": "t1_19ttqqs7ofs11",
+                                            "parent_id": "t1_19ttk6fhso1wi",
+                                            "author": "redditor-3",
+                                            "body": "It’s probably filled with irrelevant stuff because the people driving this don’t really know Rust. It’s happening “everywhere” these days. Rewrites to Rust because you finally could get away with not understanding ownership.\n\nThat’s how you end up with superficial articles bragging about how “we” rewrite X in Rust. Just look at the article Anthropic put out. Absolute dogshit, zero relevance to Rust.",
+                                            "body_html": "<p>It’s probably filled with irrelevant stuff because the people driving this don’t really know Rust. It’s happening “everywhere” these days. Rewrites to Rust because you finally could get away with not understanding ownership.</p><p>That’s how you end up with superficial articles bragging about how “we” rewrite X in Rust. Just look at the article Anthropic put out. Absolute dogshit, zero relevance to Rust.</p>",
+                                            "score": 89,
+                                            "created_at": "2026-12-08T18:47:38+00:00",
+                                            "depth": 1,
+                                            "permalink": "https://www.reddit.com/r/programming/comments/1yg0uf4/comment/19ttqqs7ofs11/",
+                                            "is_submitter": false,
+                                            "stickied": false,
+                                            "distinguished": null,
+                                            "replies": {
+                                                "items": [
+                                                    {
+                                                        "id": "19tttgy6662ed",
+                                                        "fullname": "t1_19tttgy6662ed",
+                                                        "parent_id": "t1_19ttqqs7ofs11",
+                                                        "author": "redditor-4",
+                                                        "body": "I can promise you that the folks behind this were far more all-in on Rust than Ruby for years!\n\nOur post mentions that the LiquidVM interpreter was already in Rust (rooted in liquid-c since 2014!) and that we made the decision to migrate not because \"it's the hot thing\" but because of real diminishing returns on Ruby optimization from frequent VM exits. The decision was to stop piecemeal migrations to Rust but rather go all-in for the full application stack!",
+                                                        "body_html": "<p>I can promise you that the folks behind this were far more all-in on Rust than Ruby for years!</p><p>Our post mentions that the LiquidVM interpreter was already in Rust (rooted in <a href=\"https://github.com/Shopify/liquid-c/tree/8412f0b52f483932a972d17785c337e802700388\" rel=\"nofollow noopener\">liquid-c</a> since 2014!) and that we made the decision to migrate not because \"<em>it's the hot thing</em>\" but because of real diminishing returns on Ruby optimization from frequent VM exits. The dec",
+                                                        "score": 29,
+                                                        "created_at": "2026-12-08T19:48:46+00:00",
+                                                        "depth": 2,
+                                                        "permalink": "https://www.reddit.com/r/programming/comments/1yg0uf4/comment/19tttgy6662ed/",
+                                                        "is_submitter": false,
+                                                        "stickied": false,
+                                                        "distinguished": null,
+                                                        "replies": {
+                                                            "items": [],
+                                                            "more": {
+                                                                "has_more": false,
+                                                                "cursor": null
+                                                            }
+                                                        }
+                                                    }
+                                                ],
+                                                "more": {
+                                                    "has_more": false,
+                                                    "cursor": null
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "id": "19ttmmban2t9h",
+                                            "fullname": "t1_19ttmmban2t9h",
+                                            "parent_id": "t1_19ttk6fhso1wi",
+                                            "author": "redditor-5",
+                                            "body": "Author here and I can promise that the article was handwritten & scrutinized ruthlessly fwiw. Granted, its bulky for sure as we wanted to give due merit to the architecture and process that humans worked very hard on toward launch. The underlying infra & methodology was just as important as the agents!",
+                                            "body_html": "<p>Author here and I can promise that the article was handwritten &amp; scrutinized ruthlessly fwiw. Granted, its bulky for sure as we wanted to give due merit to the architecture and process that <strong>humans</strong> worked very hard on toward launch. The underlying infra &amp; methodology was just as important as the agents!</p>",
+                                            "score": 63,
+                                            "created_at": "2026-12-08T17:15:10+00:00",
+                                            "depth": 1,
+                                            "permalink": "https://www.reddit.com/r/programming/comments/1yg0uf4/comment/19ttmmban2t9h/",
+                                            "is_submitter": false,
+                                            "stickied": false,
+                                            "distinguished": null,
+                                            "replies": {
+                                                "items": [
+                                                    {
+                                                        "id": "19ttnd3qczpgj",
+                                                        "fullname": "t1_19ttnd3qczpgj",
+                                                        "parent_id": "t1_19ttmmban2t9h",
+                                                        "author": "redditor-6",
+                                                        "body": "It's very obvious the humans put in a lot of hard work to make this possible but I gotta agree that the article does sound like it was produced by LLM and then maybe edited by humans.",
+                                                        "body_html": "<p>It's very obvious the humans put in a lot of hard work to make this possible but I gotta agree that the article does sound like it was produced by LLM and then maybe edited by humans.</p>",
+                                                        "score": 72,
+                                                        "created_at": "2026-12-08T17:31:51+00:00",
+                                                        "depth": 2,
+                                                        "permalink": "https://www.reddit.com/r/programming/comments/1yg0uf4/comment/19ttnd3qczpgj/",
+                                                        "is_submitter": false,
+                                                        "stickied": false,
+                                                        "distinguished": null,
+                                                        "replies": {
+                                                            "items": [],
+                                                            "more": {
+                                                                "has_more": true,
+                                                                "cursor": "eyJzIjoiL3N2Yy9zaHJlZGRpdC9tb3JlLWNvbW1lbnRzL3Byb2dyYW1taW5nL3QzXzF5ZzB1ZjQ_c29ydD1DT05GSURFTkNFJnN0YXJ0aW5nRGVwdGg9MyZzZWVrZXItc2Vzc2lvbj10cnVlJmNvbW1lbnRQYXJlbnRQb3NpdGlvbnM9MCwxLDAiLCJjIjoiWTI5dGJXVnVkSFJ5WldVNk1tWmlNbVF3TVRnc09qb3pPbVF4T25ReFh6RTVkSFJ1WkROeFkzcHdaMm89IiwicCI6IjF5ZzB1ZjQiLCJvIjoiY29uZmlkZW5jZSJ9"
+                                                            }
+                                                        }
+                                                    },
+                                                    {
+                                                        "id": "19ttnewt798rm",
+                                                        "fullname": "t1_19ttnewt798rm",
+                                                        "parent_id": "t1_19ttmmban2t9h",
+                                                        "author": "redditor-7",
+                                                        "body": "Yes, I was very much avoiding to say that it was written by an LLM (because I didn't think it was), just that it reads as it was.\n\nIt really needs a bit of technical editing in my opinion. ",
+                                                        "body_html": "<p>Yes, I was very much avoiding to say that it was written by an LLM (because I didn't think it was), just that it reads as it was.</p><p>It really needs a bit of technical editing in my opinion. </p>",
+                                                        "score": 24,
+                                                        "created_at": "2026-12-08T17:32:59+00:00",
+                                                        "depth": 2,
+                                                        "permalink": "https://www.reddit.com/r/programming/comments/1yg0uf4/comment/19ttnewt798rm/",
+                                                        "is_submitter": false,
+                                                        "stickied": false,
+                                                        "distinguished": null,
+                                                        "replies": {
+                                                            "items": [],
+                                                            "more": {
+                                                                "has_more": true,
+                                                                "cursor": "eyJzIjoiL3N2Yy9zaHJlZGRpdC9tb3JlLWNvbW1lbnRzL3Byb2dyYW1taW5nL3QzXzF5ZzB1ZjQ_c29ydD1DT05GSURFTkNFJnN0YXJ0aW5nRGVwdGg9MyZzZWVrZXItc2Vzc2lvbj10cnVlJmNvbW1lbnRQYXJlbnRQb3NpdGlvbnM9MCwxLDEiLCJjIjoiWTI5dGJXVnVkSFJ5WldVNk9URTVZalF5WkRNc09qb3pPbVF4T25ReFh6RTVkSFJ1WlhkME56azRjbTA9IiwicCI6IjF5ZzB1ZjQiLCJvIjoiY29uZmlkZW5jZSJ9"
+                                                            }
+                                                        }
+                                                    }
+                                                ],
+                                                "more": {
+                                                    "has_more": true,
+                                                    "cursor": "eyJzIjoiL3N2Yy9zaHJlZGRpdC9tb3JlLWNvbW1lbnRzL3Byb2dyYW1taW5nL3QzXzF5ZzB1ZjQ_c29ydD1DT05GSURFTkNFJnN0YXJ0aW5nRGVwdGg9MiZzZWVrZXItc2Vzc2lvbj10cnVlJmNvbW1lbnRQb3NpdGlvbk9mZnNldD0zJmNvbW1lbnRQYXJlbnRQb3NpdGlvbnM9MCwxIiwiYyI6IlkyOXRiV1Z1ZEhSeVpXVTZOalEwTWpjNU1UQXNPam95T21WNE9peFlla2t6VEdoZE5pSTZaVG8xUTJnb2FHRkRSVE5zZEdreSIsInAiOiIxeWcwdWY0IiwibyI6ImNvbmZpZGVuY2UifQ"
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "more": {
+                                        "has_more": true,
+                                        "cursor": "eyJzIjoiL3N2Yy9zaHJlZGRpdC9tb3JlLWNvbW1lbnRzL3Byb2dyYW1taW5nL3QzXzF5ZzB1ZjQ_c29ydD1DT05GSURFTkNFJnN0YXJ0aW5nRGVwdGg9MSZzZWVrZXItc2Vzc2lvbj10cnVlJmNvbW1lbnRQb3NpdGlvbk9mZnNldD0yJmNvbW1lbnRQYXJlbnRQb3NpdGlvbnM9MCIsImMiOiJZMjl0YldWdWRIUnlaV1U2T0dZelpETXpPV0lzT2pveE9tVjRPaXhZZWtWNllqeE5SSGc2S0RveWZVZGFMRjUrIiwicCI6IjF5ZzB1ZjQiLCJvIjoiY29uZmlkZW5jZSJ9"
+                                    }
+                                }
+                            },
+                            {
+                                "id": "19ttlngk9878k",
+                                "fullname": "t1_19ttlngk9878k",
+                                "parent_id": "t3_1yg0uf4",
+                                "author": "redditor-8",
+                                "body": "The idea of doing this right before Black Friday seems reckless and irresponsible",
+                                "body_html": "<p>The idea of doing this right before Black Friday seems reckless and irresponsible</p>",
+                                "score": 106,
+                                "created_at": "2026-12-08T16:53:28+00:00",
+                                "depth": 0,
+                                "permalink": "https://www.reddit.com/r/programming/comments/1yg0uf4/comment/19ttlngk9878k/",
+                                "is_submitter": false,
+                                "stickied": false,
+                                "distinguished": null,
+                                "replies": {
+                                    "items": [
+                                        {
+                                            "id": "19ttmdsa9cmu8",
+                                            "fullname": "t1_19ttmdsa9cmu8",
+                                            "parent_id": "t1_19ttlngk9878k",
+                                            "author": "redditor-9",
+                                            "body": "> reckless and irresponsible\n\ngestures around",
+                                            "body_html": "<blockquote><p>reckless and irresponsible</p></blockquote><p><em>gestures around</em></p>",
+                                            "score": 120,
+                                            "created_at": "2026-12-08T17:09:52+00:00",
+                                            "depth": 1,
+                                            "permalink": "https://www.reddit.com/r/programming/comments/1yg0uf4/comment/19ttmdsa9cmu8/",
+                                            "is_submitter": false,
+                                            "stickied": false,
+                                            "distinguished": null,
+                                            "replies": {
+                                                "items": [
+                                                    {
+                                                        "id": "19ttmhfy9684h",
+                                                        "fullname": "t1_19ttmhfy9684h",
+                                                        "parent_id": "t1_19ttmdsa9cmu8",
+                                                        "author": "redditor-10",
+                                                        "body": "Gestures recklessly",
+                                                        "body_html": "<p><em>Gestures recklessly</em></p>",
+                                                        "score": 32,
+                                                        "created_at": "2026-12-08T17:12:08+00:00",
+                                                        "depth": 2,
+                                                        "permalink": "https://www.reddit.com/r/programming/comments/1yg0uf4/comment/19ttmhfy9684h/",
+                                                        "is_submitter": false,
+                                                        "stickied": false,
+                                                        "distinguished": null,
+                                                        "replies": {
+                                                            "items": [],
+                                                            "more": {
+                                                                "has_more": true,
+                                                                "cursor": "eyJzIjoiL3N2Yy9zaHJlZGRpdC9tb3JlLWNvbW1lbnRzL3Byb2dyYW1taW5nL3QzXzF5ZzB1ZjQ_c29ydD1DT05GSURFTkNFJnN0YXJ0aW5nRGVwdGg9MyZzZWVrZXItc2Vzc2lvbj10cnVlJmNvbW1lbnRQYXJlbnRQb3NpdGlvbnM9MSwwLDAiLCJjIjoiWTI5dGJXVnVkSFJ5WldVNk1XTTRaakl4TkRjc09qb3pPbVF4T25ReFh6RTVkSFJ0YUdaNU9UWTROR2c9IiwicCI6IjF5ZzB1ZjQiLCJvIjoiY29uZmlkZW5jZSJ9"
+                                                            }
+                                                        }
+                                                    }
+                                                ],
+                                                "more": {
+                                                    "has_more": false,
+                                                    "cursor": null
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "id": "19ttmigtfq204",
+                                            "fullname": "t1_19ttmigtfq204",
+                                            "parent_id": "t1_19ttlngk9878k",
+                                            "author": "redditor-11",
+                                            "body": "Then again, I can imagine an engineer bringing up around the summer:\n\n> By the way, our application nearly capsized last Black Friday, and traffic numbers are up 20% this year, do we have a plan for November?\n\nFollowed by frantic sweating from managers around the company, desperately looking for a solution...",
+                                            "body_html": "<p>Then again, I can imagine an engineer bringing up around the summer:</p><blockquote><p>By the way, our application nearly capsized last Black Friday, and traffic numbers are up 20% this year, do we have a plan for November?</p></blockquote><p>Followed by frantic sweating from managers around the company, desperately looking for a solution...</p>",
+                                            "score": 44,
+                                            "created_at": "2026-12-08T17:12:47+00:00",
+                                            "depth": 1,
+                                            "permalink": "https://www.reddit.com/r/programming/comments/1yg0uf4/comment/19ttmigtfq204/",
+                                            "is_submitter": false,
+                                            "stickied": false,
+                                            "distinguished": null,
+                                            "replies": {
+                                                "items": [
+                                                    {
+                                                        "id": "19ttnoegat02t",
+                                                        "fullname": "t1_19ttnoegat02t",
+                                                        "parent_id": "t1_19ttmigtfq204",
+                                                        "author": "redditor-12",
+                                                        "body": "right…no matter when you start working you’re less than a year away from black friday and you’ll be a week closer next week 🤷‍♂️",
+                                                        "body_html": "<p>right…no matter when you start working you’re less than a year away from black friday and you’ll be a week closer next week 🤷‍♂️</p>",
+                                                        "score": 24,
+                                                        "created_at": "2026-12-08T17:38:53+00:00",
+                                                        "depth": 2,
+                                                        "permalink": "https://www.reddit.com/r/programming/comments/1yg0uf4/comment/19ttnoegat02t/",
+                                                        "is_submitter": false,
+                                                        "stickied": false,
+                                                        "distinguished": null,
+                                                        "replies": {
+                                                            "items": [],
+                                                            "more": {
+                                                                "has_more": true,
+                                                                "cursor": "eyJzIjoiL3N2Yy9zaHJlZGRpdC9tb3JlLWNvbW1lbnRzL3Byb2dyYW1taW5nL3QzXzF5ZzB1ZjQ_c29ydD1DT05GSURFTkNFJnN0YXJ0aW5nRGVwdGg9MyZzZWVrZXItc2Vzc2lvbj10cnVlJmNvbW1lbnRQYXJlbnRQb3NpdGlvbnM9MSwxLDAiLCJjIjoiWTI5dGJXVnVkSFJ5WldVNllqRTNNamRrTkRnc09qb3pPbVF4T25ReFh6RTVkSFJ1YjJWbllYUXdNblE9IiwicCI6IjF5ZzB1ZjQiLCJvIjoiY29uZmlkZW5jZSJ9"
+                                                            }
+                                                        }
+                                                    }
+                                                ],
+                                                "more": {
+                                                    "has_more": false,
+                                                    "cursor": null
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "more": {
+                                        "has_more": true,
+                                        "cursor": "eyJzIjoiL3N2Yy9zaHJlZGRpdC9tb3JlLWNvbW1lbnRzL3Byb2dyYW1taW5nL3QzXzF5ZzB1ZjQ_c29ydD1DT05GSURFTkNFJnN0YXJ0aW5nRGVwdGg9MSZzZWVrZXItc2Vzc2lvbj10cnVlJmNvbW1lbnRQb3NpdGlvbk9mZnNldD01JmNvbW1lbnRQYXJlbnRQb3NpdGlvbnM9MSIsImMiOiJZMjl0YldWdWRIUnlaV1U2TkRaaVpHRTRPV1lzT2pveE9tVjRPaXhZZWtSM1hFNUlJMnc2YW5NNlZtWXlhSDBqSWlJbU5EbGxkUzVzU0NwNGFEY25lbkYxSm1OcSIsInAiOiIxeWcwdWY0IiwibyI6ImNvbmZpZGVuY2UifQ"
+                                    }
+                                }
+                            }
+                        ],
+                        "more": {
+                            "has_more": true,
+                            "cursor": "eyJzIjoiL3N2Yy9zaHJlZGRpdC9tb3JlLWNvbW1lbnRzL3Byb2dyYW1taW5nL3QzXzF5ZzB1ZjQ_dG9wLWxldmVsPTEmY29tbWVudHMtcmVtYWluaW5nPTc1JmNvbW1lbnRQb3NpdGlvbk9mZnNldD0xMCIsImMiOiJZMjl0YldWdWRIUnlaV1U2WmpjNVl6VXlPRGNzT2pvd09tVjRPaXhZZWpzK1oyWjZPV0U2SzBaNmRYWTZKMGxCWFQ0bUx6TnJYRlYyWDFNak5IZ2lmQzljSWk5a1ZTNWJUQ015ZVYwdWVURW5La28xTUZ4V095MHVjWHd0WmlnM1R5b3dhamxiYm41VlZWWXMiLCJwIjoiMXlnMHVmNCIsIm8iOiJjb25maWRlbmNlIn0"
+                        }
+                    },
+                    "meta": {
+                        "endpoint_family": "post_comments",
+                        "billable": true
+                    }
+                }
+            }
+        }
+    ]
+}

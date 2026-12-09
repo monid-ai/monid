@@ -1,0 +1,188 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /facebook/profile/feed?handle=nasa (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/facebook/profile/feed?handle=nasa"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "posts": [
+                        {
+                            "post_id": "1712706026891433",
+                            "post_url": "https://www.facebook.com/NASA/posts/pfbid0PGy2czk6PXLYxzZMKVNu7gmkwD3GTkWgGsEyFB7MqjbyGvHAVMpPsGHY5kbHvseSl",
+                            "creation_time": 1796765664,
+                            "created_at": "2026-12-08T21:34:24Z",
+                            "text": "Add the Nancy Grace Roman Space Telescope to your phone! \n\nWe've made Roman's first images available as phone backgrounds: https://flic.kr/s/aHBqjDdnko",
+                            "link_url": "https://flic.kr/s/aHBqjDdnko",
+                            "link_card": null,
+                            "image": "https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=1712705943558108",
+                            "media_type": "album",
+                            "media": [
+                                {
+                                    "type": "photo",
+                                    "id": "1712705943558108",
+                                    "url": "https://www.facebook.com/photo.php?fbid=1712705943558108&set=a.416661013162614&type=3",
+                                    "image": "https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=1712705943558108",
+                                    "duration_ms": null,
+                                    "width": 1080,
+                                    "height": 1920,
+                                    "video_url": null
+                                },
+                                {
+                                    "type": "photo",
+                                    "id": "1712705956891440",
+                                    "url": "https://www.facebook.com/photo.php?fbid=1712705956891440&set=a.416661013162614&type=3",
+                                    "image": "https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=1712705956891440",
+                                    "duration_ms": null,
+                                    "width": 1080,
+                                    "height": 1920,
+                                    "video_url": null
+                                }
+                            ],
+                            "media_id": "1712705943558108",
+                            "media_width": 1080,
+                            "media_height": 1920,
+                            "video_url": null,
+                            "video_thumbnail": null,
+                            "video_duration_ms": null,
+                            "video_view_count": null,
+                            "reaction_count": 31442,
+                            "reactions": {
+                                "like": 21686,
+                                "love": 8645,
+                                "wow": 671,
+                                "care": 354,
+                                "haha": 69,
+                                "sad": 11,
+                                "angry": 6
+                            },
+                            "comment_count": 697,
+                            "share_count": 3005,
+                            "author": {
+                                "id": "100044561550831",
+                                "name": "NASA - National Aeronautics and Space Administration",
+                                "short_name": "NASA - National Aeronautics and Space Administration",
+                                "url": "https://www.facebook.com/NASA/",
+                                "picture": "https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=100044561550831"
+                            },
+                            "author_id": "100044561550831",
+                            "author_name": "NASA - National Aeronautics and Space Administration",
+                            "author_short_name": "NASA - National Aeronautics and Space Administration",
+                            "author_url": "https://www.facebook.com/NASA/",
+                            "author_picture": "https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=100044561550831",
+                            "co_authors": [],
+                            "is_paid_partnership": false,
+                            "is_made_with_ai": false,
+                            "is_pinned": false,
+                            "top_comments": [
+                                {
+                                    "id": "4561996100713124",
+                                    "text": "“He determines the number of the stars and calls them each by name.”  ~ ‭‭Psalms‬ ‭147‬:‭4‬ ‭NIV‬‬",
+                                    "created_at": "2026-12-09T00:50:18Z",
+                                    "url": "https://www.facebook.com/NASA/posts/pfbid0PGy2czk6PXLYxzZMKVNu7gmkwD3GTkWgGsEyFB7MqjbyGvHAVMpPsGHY5kbHvseSl?comment_id=4561996100713124",
+                                    "author": {
+                                        "id": "01",
+                                        "name": "User 1",
+                                        "url": null,
+                                        "picture": "https://example.com/avatar.png"
+                                    }
+                                }
+                            ],
+                            "actor_name": "NASA - National Aeronautics and Space Administration",
+                            "media_permalink_url": "https://www.facebook.com/photo.php?fbid=1712705943558108&set=a.416661013162614&type=3"
+                        },
+                        {
+                            "post_id": "1711647800330589",
+                            "post_url": "https://www.facebook.com/NASA/posts/1710900097327231:1710900097327231",
+                            "creation_time": 1796682313,
+                            "created_at": "2026-12-07T22:25:13Z",
+                            "text": "This view of the Carina Nebula was one of the first publicly-released images from our Nancy Grace Roman Space Telescope. Roman launched into space on Aug. 30, 2026 to unravel the mysteries of dark energy and look for planets beyond our solar system.\n\nLearn more about Roman's first images: https://nasa.gov/RomanFirstImages/",
+                            "link_url": "https://nasa.gov/RomanFirstImages/",
+                            "link_card": null,
+                            "image": "https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=1711647800330589",
+                            "media_type": "photo",
+                            "media": [
+                                {
+                                    "type": "photo",
+                                    "id": "1711647800330589",
+                                    "url": "https://www.facebook.com/photo/?fbid=1711647800330589&set=a.416660999829282",
+                                    "image": "https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=1711647800330589",
+                                    "duration_ms": null,
+                                    "width": 720,
+                                    "height": 509,
+                                    "video_url": null
+                                }
+                            ],
+                            "media_id": "1711647800330589",
+                            "media_width": 720,
+                            "media_height": 509,
+                            "video_url": null,
+                            "video_thumbnail": null,
+                            "video_duration_ms": null,
+                            "video_view_count": null,
+                            "reaction_count": 4034,
+                            "reactions": {
+                                "like": 2511,
+                                "love": 1363,
+                                "wow": 104,
+                                "care": 48,
+                                "haha": 6,
+                                "sad": 1,
+                                "angry": 1
+                            },
+                            "comment_count": 171,
+                            "share_count": 847,
+                            "author": {
+                                "id": "100044561550831",
+                                "name": "NASA - National Aeronautics and Space Administration",
+                                "short_name": "NASA - National Aeronautics and Space Administration",
+                                "url": "https://www.facebook.com/NASA/",
+                                "picture": "https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=100044561550831"
+                            },
+                            "author_id": "100044561550831",
+                            "author_name": "NASA - National Aeronautics and Space Administration",
+                            "author_short_name": "NASA - National Aeronautics and Space Administration",
+                            "author_url": "https://www.facebook.com/NASA/",
+                            "author_picture": "https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=100044561550831",
+                            "co_authors": [],
+                            "is_paid_partnership": false,
+                            "is_made_with_ai": false,
+                            "is_pinned": false,
+                            "top_comments": [
+                                {
+                                    "id": "1186780877160205",
+                                    "text": "Thank you Nasa! \nCarina (in Dutch Karina) was my mother’s name. She passed away a few years ago and, as it happens, I am currently in the process of buying a telescope from her estate. This first picture personally means a lot to me ❤️",
+                                    "created_at": "2026-12-08T07:21:37Z",
+                                    "url": "https://www.facebook.com/photo/?fbid=1711647800330589&set=a.416660999829282&comment_id=1186780877160205",
+                                    "author": {
+                                        "id": "02",
+                                        "name": "User 2",
+                                        "url": null,
+                                        "picture": "https://example.com/avatar.png"
+                                    }
+                                }
+                            ],
+                            "actor_name": "NASA - National Aeronautics and Space Administration",
+                            "media_permalink_url": "https://www.facebook.com/photo/?fbid=1711647800330589&set=a.416660999829282"
+                        }
+                    ],
+                    "posts_count": 20,
+                    "meta": {
+                        "duration_ms": 9538,
+                        "endpoint_family": "facebook_profile_feed",
+                        "classification": "ok",
+                        "billable": true
+                    }
+                }
+            }
+        }
+    ]
+}
