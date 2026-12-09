@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /**
  * Scrappa (scrappa.co) — live structured data from the sites people search
- * and shop on: Google (Search, Maps, News, Images, Autocomplete, Trends,
+ * and shop on: Google (Maps, News, Images, Autocomplete, Trends,
  * Flights, Hotels, Jobs, Shopping), YouTube, Trustpilot, Kununu, LinkedIn,
  * Amazon, Indeed, Vinted, Geizhals, idealo, ImmoScout24, Immowelt, Idealista,
  * Taobao and Baidu. Synchronous JSON GETs on ONE host,
@@ -16,10 +16,10 @@ import { z } from "zod";
  * 2026-12-08): Scrappa sells prepaid credits (list price $0.30 per 1,000,
  * $0.20 per 1,000 on the largest pack). A successful call costs the
  * operation's credits and a failed call (any non-2xx) costs nothing: 1
- * credit on every endpoint of this connector, plus a surcharge on some
- * Google searches and a per-page charge on multi-page reads. Whether an
+ * credit on every endpoint of this connector, plus a per-page charge on
+ * multi-page reads. Whether an
  * EMPTY 200 is charged is the operation's own business: Maps, Amazon,
- * Vinted, Geizhals, Trustpilot, YouTube and Google Search charge it, Google
+ * Vinted, Geizhals, Trustpilot and YouTube charge it, Google
  * Jobs answered an empty 200 at no charge. The dollar conversion belongs to
  * the broker card, not the doc; the pool is the vendor's own credits.
  *
@@ -51,7 +51,7 @@ export default defineProvider({
         description:
             "Scrappa turns the sites people search, review, shop and " +
             "hire on into structured JSON with one key and one flat price " +
-            "per call. This connector covers Google Search, Google Maps " +
+            "per call. This connector covers Google Maps " +
             "(places, details, reviews), Google News, Images, Autocomplete, " +
             "Trends, Flights, Hotels, Jobs and Shopping, YouTube (search, " +
             "video details, transcripts, comments), Trustpilot and Kununu " +
@@ -60,16 +60,15 @@ export default defineProvider({
             "ImmoScout24, Immowelt and Idealista real estate, and the " +
             "Chinese platforms Taobao and Baidu. Every call scrapes the " +
             "source live, so results are current at query time. Strong " +
-            "where SerpApi-style Google data meets sources they do not " +
-            "carry: DACH review and job sites, European marketplaces and " +
-            "property portals.",
+            "on sources other catalogs do not carry: DACH review and job " +
+            "sites, European marketplaces and property portals.",
         homepageUrl: "https://scrappa.co",
         docsUrl: "https://scrappa.co/docs",
         categories: ["web-search", "maps"],
         /** Provider-wide caveats (concatenated before each endpoint's). */
         notes: [
-            "One credit per successful call; a few Google searches draw a " +
-            "surcharge and multi-page reads cost one credit per page " +
+            "One credit per successful call; multi-page reads cost one " +
+            "credit per page " +
             "(each endpoint states its own). Every non-2xx (401 bad key, " +
             "403 out of credits, 422 bad parameter, 429, 503) is free.",
 
@@ -84,8 +83,7 @@ export default defineProvider({
             "requests answer HTTP 429. Wait and retry.",
 
             "Whether an empty 200 is charged depends on the endpoint (Maps, " +
-            "Amazon, Vinted, Geizhals, Trustpilot, YouTube and Google " +
-            "Search charge it, Google Jobs did not when checked). The " +
+            "Amazon, Vinted, Geizhals, Trustpilot and YouTube charge it, Google Jobs did not when checked). The " +
             "X-Credits-Charged header decides, so usage here follows it.",
 
             "Booleans go in as true or false and reach the vendor as 1 or " +
