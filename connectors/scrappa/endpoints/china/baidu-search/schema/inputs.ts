@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** `GET /baidu/search` query parameters (mirror of the vendor OpenAPI, read 2026-12-08). */
 export const zBaiduSearchQueryParams = z.object({
-    query: z.string().max(500).describe("Search query."),
+    query: z.string().min(1).max(500).describe("Search query."),
     page: z.number().int().min(1).max(50).describe(
         "Page number from 1 to 50. Default: 1.",
     ).optional(),

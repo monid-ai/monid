@@ -52,6 +52,12 @@ Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
 
 Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, async () => {
     await assertSchemaGate(ID, { domain: "FR" }, { domain: "DE" });
+    await assertSchemaGate(
+        ID,
+        { asin: "" },
+        { asin: "B0BQPNMXQV" },
+        "pathParams",
+    );
 });
 
 Deno.test({

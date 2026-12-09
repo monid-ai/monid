@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** `GET /google/news` query parameters (mirror of the vendor OpenAPI, read 2026-12-08). */
 export const zGoogleNewsQueryParams = z.object({
-    q: z.string().max(500).describe(
+    q: z.string().min(1).max(500).describe(
         "Search query for news articles (optional if using tokens)",
     ).optional(),
     gl: z.string().min(2).max(2).describe(
@@ -11,19 +11,19 @@ export const zGoogleNewsQueryParams = z.object({
     hl: z.string().min(2).max(2).describe(
         "Language code for the search interface (2 characters, e.g., en, de, fr). Default: en",
     ).optional(),
-    topic_token: z.string().max(200).describe(
+    topic_token: z.string().min(1).max(200).describe(
         "Token for specific news topic browsing (cannot use with q parameter)",
     ).optional(),
     kgmid: z.string().max(100).regex(new RegExp("^\\/[mg]\\/")).describe(
         "Knowledge Graph entity ID (format: /m/... or /g/..., use alone)",
     ).optional(),
-    publication_token: z.string().max(200).describe(
+    publication_token: z.string().min(1).max(200).describe(
         "Token for specific publication browsing (cannot use with q parameter)",
     ).optional(),
-    section_token: z.string().max(200).describe(
+    section_token: z.string().min(1).max(200).describe(
         "Token for specific news section (cannot use with q parameter)",
     ).optional(),
-    story_token: z.string().max(2000).describe(
+    story_token: z.string().min(1).max(2000).describe(
         "Token for specific story cluster (cannot use with q parameter)",
     ).optional(),
     so: z.enum(["0", "1"]).describe("Sort order (0 = relevance, 1 = date)")
