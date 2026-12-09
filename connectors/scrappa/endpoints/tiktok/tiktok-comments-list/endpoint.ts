@@ -12,7 +12,7 @@ export default defineEndpoint({
         docsUrl: "https://scrappa.co/docs/tiktok/tiktok_comments_list",
         categories: ["tiktok"],
         notes: [
-            "`url` is a TikTok video URL. `count` is 1 to 50; TikTok serves at least 2 per page, so a count of 1 returns 2 items. The cursor in the response is opaque: pass it back unchanged to the same endpoint to get the next page.",
+            "`url` is a TikTok video URL. `count` is 1 to 50; TikTok serves at least 2 per page, so a count of 1 returns 2 items. The cursor in the response is opaque: pass it back unchanged to the same endpoint to get the next page. It is a number here, and `cursor` takes the number as it is.",
             "Comments are written by the public, so the text can hold names, handles or contact details of private people. Treat it as personal data.",
         ],
     },

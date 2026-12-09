@@ -6,7 +6,7 @@ export const zBlueskySearchPostsQueryParams = z.object({
         .optional(),
     query: z.string().min(1).max(2048).describe("Search text for version=v2.")
         .optional(),
-    version: z.enum(["v1", "v2"]).describe("v2 (default) or v1."),
+    version: z.enum(["v1", "v2"]).describe("v2 (default) or v1.").optional(),
     limit: z.number().int().min(1).max(100).describe("Results per page, 1-100.")
         .optional(),
     cursor: z.string().max(2048).regex(new RegExp("^[A-Za-z0-9._~:\\/+=-]+$"))

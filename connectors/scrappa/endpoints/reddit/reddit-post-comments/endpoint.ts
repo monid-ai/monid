@@ -1,4 +1,5 @@
 import { defineEndpoint } from "@shared/core";
+import { z } from "zod";
 import { zRedditPostCommentsQueryParams } from "./schema/inputs.ts";
 
 /** GET /reddit/post/comments — Reddit Post Comments. */
@@ -18,7 +19,10 @@ export default defineEndpoint({
     request: { method: "GET", path: "/reddit/post/comments" },
     input: {
         schema: {
-            queryParams: zRedditPostCommentsQueryParams,
+            queryParams: z.union([
+                zRedditPostCommentsQueryParams.required({ id: true }),
+                zRedditPostCommentsQueryParams.required({ cursor: true }),
+            ]).describe("Provide at least one of id or cursor."),
         },
     },
 });

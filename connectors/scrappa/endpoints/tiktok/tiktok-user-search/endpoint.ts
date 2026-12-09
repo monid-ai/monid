@@ -12,7 +12,7 @@ export default defineEndpoint({
         docsUrl: "https://scrappa.co/docs/tiktok/tiktok_user_search",
         categories: ["tiktok", "people-enrichment"],
         notes: [
-            "`keywords` is required; `count` is up to 50. Pass the same `keywords` with the returned cursor to page. Public data only: no private accounts, no login-only content. Use it on public figures, brands and organisations; do not use it to profile private individuals.",
+            "`keywords` is required; `count` is up to 50. Pass the same `keywords` with the returned cursor to page; the cursor is a number and `cursor` takes it as it is. Public data only: no private accounts, no login-only content. Use it on public figures, brands and organisations; do not use it to profile private individuals.",
         ],
     },
     request: { method: "GET", path: "/tiktok/user/search" },

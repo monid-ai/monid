@@ -1,4 +1,5 @@
 import { defineEndpoint } from "@shared/core";
+import { z } from "zod";
 import { zFacebookAdLibrarySearchQueryParams } from "./schema/inputs.ts";
 
 /** GET /facebook-ad-library/search — Meta Ad Library Search. */
@@ -20,7 +21,10 @@ export default defineEndpoint({
     request: { method: "GET", path: "/facebook-ad-library/search" },
     input: {
         schema: {
-            queryParams: zFacebookAdLibrarySearchQueryParams,
+            queryParams: z.union([
+                zFacebookAdLibrarySearchQueryParams.required({ query: true }),
+                zFacebookAdLibrarySearchQueryParams.required({ page_id: true }),
+            ]).describe("Provide at least one of query or page_id."),
         },
     },
 });

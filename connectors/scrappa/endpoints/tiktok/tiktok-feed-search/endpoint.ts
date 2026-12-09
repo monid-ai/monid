@@ -12,7 +12,7 @@ export default defineEndpoint({
         docsUrl: "https://scrappa.co/docs/tiktok/tiktok_feed_search",
         categories: ["tiktok", "video-search"],
         notes: [
-            "`keywords` is required. `region` is a country code such as `US`. `publish_time` and `sort_type` are passed to TikTok as integers (see the vendor docs for the values). The cursor in the response is opaque: pass it back unchanged to the same endpoint to get the next page.",
+            "`keywords` is required. `region` is a country code such as `US`. `publish_time` and `sort_type` are passed to TikTok as integers (see the vendor docs for the values). The cursor in the response is opaque: pass it back unchanged to the same endpoint to get the next page. It is a number here, and `cursor` takes the number as it is.",
         ],
     },
     request: { method: "GET", path: "/tiktok/feed/search" },

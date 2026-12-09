@@ -1,4 +1,5 @@
 import { defineEndpoint } from "@shared/core";
+import { z } from "zod";
 import { zInstagramPostQueryParams } from "./schema/inputs.ts";
 
 /** GET /instagram/post — Instagram Post Details. */
@@ -18,7 +19,10 @@ export default defineEndpoint({
     request: { method: "GET", path: "/instagram/post" },
     input: {
         schema: {
-            queryParams: zInstagramPostQueryParams,
+            queryParams: z.union([
+                zInstagramPostQueryParams.required({ url: true }),
+                zInstagramPostQueryParams.required({ shortcode: true }),
+            ]).describe("Provide at least one of url or shortcode."),
         },
     },
 });

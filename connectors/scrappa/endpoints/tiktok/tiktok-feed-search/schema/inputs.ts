@@ -6,7 +6,10 @@ export const zTiktokFeedSearchQueryParams = z.object({
     count: z.number().int().min(1).max(30).describe(
         "Number of results to return.",
     ).optional(),
-    cursor: z.string().max(100).describe(
+    /** TikTok returns `cursor` as an integer but reads it as a query
+     *  string, so the integer is the same wire value and passes back
+     *  unchanged. */
+    cursor: z.union([z.string().max(100), z.number().int().min(0)]).describe(
         "Pagination cursor for continuing a previous feed search.",
     ).optional(),
     region: z.string().max(10).describe(
