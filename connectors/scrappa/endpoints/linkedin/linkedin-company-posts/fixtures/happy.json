@@ -64,7 +64,7 @@
                             "author": {
                                 "name": "User 1",
                                 "url": "https://example.com/user-1",
-                                "logo": "https://media.licdn.com/dms/image/v2/C5603AQHHUuOSlRVA1w/profile-displayphoto-shrink_400_400/profile-displayphoto-shrink_400_400/0/1579726625448?e=2147483647&v=beta&t=pJA2hyC4PlS23HlA6irA5KUc4dYwuwm4IAFtk2yge84",
+                                "logo": "https://example.com/avatar.png",
                                 "followers": null,
                                 "type": "person"
                             }

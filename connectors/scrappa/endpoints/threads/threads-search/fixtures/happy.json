@@ -19,11 +19,11 @@
                     },
                     "posts": [
                         {
-                            "code": "DXOvP0ekps6",
+                            "code": "synthetic01",
                             "pk": "01",
                             "username": "user-1",
                             "text": "i used claude for scraping web, cz i don't even know how to scraping;)",
-                            "permalink": "https://www.threads.com/@user-1/post/DXOvP0ekps6",
+                            "permalink": "https://www.threads.com/@user-1/post/synthetic01",
                             "media_type": 1,
                             "taken_at": 1776423539,
                             "like_count": 644,
@@ -42,11 +42,11 @@
                             ]
                         },
                         {
-                            "code": "DZks9-EjXcQ",
+                            "code": "synthetic02",
                             "pk": "02",
                             "username": "user-2",
-                            "text": "Still in mechanicsville SCRAPING a hat, i went fully SCRAPED on the logo and partial on the side🫱🏾‍🫲🏿🔪\n\n#SCRAPED \n#explorepage \n#style \n#atlanta \n#SCRAPEhat",
-                            "permalink": "https://www.threads.com/@user-2/post/DZks9-EjXcQ",
+                            "text": "Still SCRAPING a hat, i went fully SCRAPED on the logo and partial on the side🫱🏾‍🫲🏿🔪\n\n#SCRAPED \n#explorepage \n#style \n#atlanta \n#SCRAPEhat",
+                            "permalink": "https://www.threads.com/@user-2/post/synthetic02",
                             "media_type": 2,
                             "taken_at": 1781455510,
                             "like_count": 293,
