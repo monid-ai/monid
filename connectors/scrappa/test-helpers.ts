@@ -26,7 +26,7 @@ export const baseInput = (id: string): RunInput => {
     return input;
 };
 
-type Where = "queryParams" | "pathParams";
+type Where = "queryParams" | "pathParams" | "body";
 
 /** `base` with `patch` laid over one of its parameter groups. */
 const withPatch = (
