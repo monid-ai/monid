@@ -59,9 +59,9 @@
                                 "full_name": "User 1",
                                 "profile_url": "https://www.pinterest.com/user-1/",
                                 "follower_count": 182,
-                                "image_small_url": "https://i.pinimg.com/30x30_RS/04/d2/9e/04d29eeaa9fb4b2606cc237bd4113c4a.jpg",
-                                "image_medium_url": "https://i.pinimg.com/75x75_RS/04/d2/9e/04d29eeaa9fb4b2606cc237bd4113c4a.jpg",
-                                "image_large_url": "https://i.pinimg.com/140x140_RS/04/d2/9e/04d29eeaa9fb4b2606cc237bd4113c4a.jpg"
+                                "image_small_url": "https://example.com/avatar.png",
+                                "image_medium_url": "https://example.com/avatar.png",
+                                "image_large_url": "https://example.com/avatar.png"
                             },
                             "board": {
                                 "id": "1123648244469704979",
@@ -140,9 +140,9 @@
                                 "full_name": "User 2",
                                 "profile_url": "https://www.pinterest.com/user-2/",
                                 "follower_count": 1204,
-                                "image_small_url": "https://i.pinimg.com/30x30_RS/56/95/1c/56951c11c67bb049f3b4bde6d277ba43.jpg",
-                                "image_medium_url": "https://i.pinimg.com/75x75_RS/56/95/1c/56951c11c67bb049f3b4bde6d277ba43.jpg",
-                                "image_large_url": "https://i.pinimg.com/140x140_RS/56/95/1c/56951c11c67bb049f3b4bde6d277ba43.jpg"
+                                "image_small_url": "https://example.com/avatar.png",
+                                "image_medium_url": "https://example.com/avatar.png",
+                                "image_large_url": "https://example.com/avatar.png"
                             },
                             "board": {
                                 "id": "1127377787910386086",

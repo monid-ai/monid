@@ -48,7 +48,9 @@ part 2 adds them without any change to the provider's mechanics.
   `maps/reviews`.
 - **One endpoint answers text.** `web-scraper` with
   `response_type=markdown` answers `text/markdown`, not JSON. The engine
-  relays the body as a string, untouched.
+  decodes the body JSON-first: a markdown page arrives as a string, but a body
+  that is itself valid JSON (for example `123`) arrives as that value and an
+  empty body arrives as `null`.
 - **Strict mirrors**, generated from the vendor OpenAPI (read 2026-12-09),
   optionality only. Array parameters keep the vendor's `[]` key
   (`hashtags[]`). The sort-data parameters of the Ad Library search are
