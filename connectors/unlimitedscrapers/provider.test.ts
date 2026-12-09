@@ -14,7 +14,7 @@ const HERE = fromFileUrl(new URL("./", import.meta.url));
 /**
  * Every UnlimitedScrapers endpoint and the folder holding its happy chain.
  * `credits` is the Monid card — credits of $0.0001 per call that returns
- * data, 5-9 by endpoint — written as LITERALS (deriving them from the docs
+ * data, 2-9 by endpoint — written as LITERALS (deriving them from the docs
  * would make the test a tautology). A new endpoint must add its row here.
  */
 const ENDPOINTS: Record<
@@ -23,22 +23,22 @@ const ENDPOINTS: Record<
 > = {
     "unlimitedscrapers#tiktok/user/posts": {
         folder: "user-posts",
-        credits: 5,
+        credits: 4,
         input: { queryParams: { username: "tiktok", count: 2 } },
     },
     "unlimitedscrapers#tiktok/user/profile": {
         folder: "user-profile",
-        credits: 6,
+        credits: 2,
         input: { queryParams: { username: "tiktok" } },
     },
     "unlimitedscrapers#tiktok/user/followers": {
         folder: "user-followers",
-        credits: 7,
+        credits: 5,
         input: { queryParams: { username: "tiktok", count: 2 } },
     },
     "unlimitedscrapers#tiktok/user/following": {
         folder: "user-following",
-        credits: 7,
+        credits: 5,
         input: { queryParams: { username: "tiktok", count: 2 } },
     },
     "unlimitedscrapers#tiktok/video": {
@@ -48,7 +48,7 @@ const ENDPOINTS: Record<
     },
     "unlimitedscrapers#tiktok/video/comments": {
         folder: "video-comments",
-        credits: 5,
+        credits: 4,
         input: { queryParams: { video_id: "7300000000000000001", count: 2 } },
     },
     "unlimitedscrapers#tiktok/video/comment/replies": {
@@ -65,12 +65,12 @@ const ENDPOINTS: Record<
     "unlimitedscrapers#tiktok/feed": { folder: "feed", credits: 7, input: {} },
     "unlimitedscrapers#tiktok/music": {
         folder: "music",
-        credits: 8,
+        credits: 9,
         input: { queryParams: { music_id: "7200000000000000001" } },
     },
     "unlimitedscrapers#tiktok/music/videos": {
         folder: "music-videos",
-        credits: 8,
+        credits: 5,
         input: { queryParams: { music_id: "7200000000000000001" } },
     },
     "unlimitedscrapers#tiktok/search/videos": {
@@ -82,7 +82,7 @@ const ENDPOINTS: Record<
     },
     "unlimitedscrapers#tiktok/search/users": {
         folder: "search-users",
-        credits: 5,
+        credits: 4,
         input: { queryParams: { query: "example creator" } },
     },
     "unlimitedscrapers#tiktok/search/suggestions": {

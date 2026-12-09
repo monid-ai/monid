@@ -1,6 +1,6 @@
 {
     "name": "synthetic-happy",
-    "description": "SYNTHETIC — not recorded. The documented success envelope for GET /tiktok/user/profile (https://unlimitedscrapers.com/llms.txt) with credits_used 6 (the Monid card); every value is a placeholder, no real account data.",
+    "description": "SYNTHETIC — not recorded. The documented success envelope for GET /tiktok/user/profile (https://unlimitedscrapers.com/llms.txt) with credits_used 2 (the Monid card); every value is a placeholder, no real account data.",
     "calls": [
         {
             "req": {
@@ -29,7 +29,7 @@
                     },
                     "cursor": null,
                     "has_more": false,
-                    "credits_used": 6,
+                    "credits_used": 2,
                     "credits_remaining": 99999,
                     "request_id": "00000000-0000-4000-8000-000000000001",
                     "endpoint": "profile",

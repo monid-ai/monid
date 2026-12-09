@@ -24,10 +24,10 @@ const BASE_URL = "https://worker.unlimitedscrapers.com/v1";
  *
  * BILLING (design D26/D27). One pool: UnlimitedScrapers credits at
  * $0.0001 each ($0.10 per 1,000) — the Monid card, priced per endpoint:
- * 9 credits (video search, search suggestions, hashtag search, hashtag),
- * 8 (music, music videos), 7 (followers, following, feed), 6 (profile),
- * 5 (posts, comments, comment replies, video, hashtag videos, user
- * search). Errors and empty results (nothing found / an empty list) cost
+ * 9 credits (music, video search, search suggestions, hashtag search,
+ * hashtag), 7 (feed), 5 (followers, following, video, comment replies,
+ * music videos, hashtag videos), 4 (posts, comments, user search), 2
+ * (profile). Errors and empty results (nothing found / an empty list) cost
  * 0. The Monid deployment reports exactly that on `credits_used`, and the
  * meter is AUTHORITATIVE, 0 included:
  *   - `consolidate` claims `credits_used` as-is;
@@ -47,9 +47,9 @@ export default defineProvider({
     meta: {
         displayName: "UnlimitedScrapers",
         summary: "Public TikTok data as JSON — profiles, posts, followers, " +
-            "videos, comments, music, hashtags, search — from $0.0005 per " +
+            "videos, comments, music, hashtags, search — from $0.0002 per " +
             "call; empty results free.",
-        description: "UnlimitedScrapers is a TikTok scraper API: $0.0005 " +
+        description: "UnlimitedScrapers is a TikTok scraper API: $0.0002 " +
             "to $0.0009 per call depending on the endpoint, and empty " +
             "results and errors cost nothing. Sixteen GET " +
             "endpoints return clean JSON for public TikTok data: a user's " +
@@ -64,8 +64,8 @@ export default defineProvider({
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
-            "Priced per endpoint in credits of $0.0001: 5-9 credits " +
-            "($0.0005-$0.0009) per call that returns data. Empty results " +
+            "Priced per endpoint in credits of $0.0001: 2-9 credits " +
+            "($0.0002-$0.0009) per call that returns data. Empty results " +
             "(nothing found, data: []) and errors cost 0. The response's " +
             "own credits_used settles the bill.",
             "List endpoints paginate: while has_more is true and cursor " +
@@ -89,11 +89,11 @@ export default defineProvider({
     usage: {
         /** THE credit system (design D26): ONE pool of UnlimitedScrapers
          *  credits, $0.0001 each on the Monid card; each endpoint pins its
-         *  own per-call draw (5-9). */
+         *  own per-call draw (2-9). */
         credits: {
             default: {
                 label: "UnlimitedScrapers credits",
-                description: "$0.0001 each ($0.10 per 1,000); 5-9 per " +
+                description: "$0.0001 each ($0.10 per 1,000); 2-9 per " +
                     "call that returns data depending on the endpoint, 0 " +
                     "for empty results and errors",
             },

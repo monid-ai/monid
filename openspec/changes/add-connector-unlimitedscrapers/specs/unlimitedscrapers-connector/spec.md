@@ -22,11 +22,11 @@ credit pool labelled "UnlimitedScrapers credits", and a provider-level
 
 ### Requirement: Per-endpoint billing from the vendor's meter
 Every endpoint SHALL be leaf PER_UNIT (`RESULT`) at its card in `default`
-credits ($0.0001 each): 9 for `search/videos`, `search/suggestions`,
-`hashtag/search`, `hashtag`; 8 for `music`, `music/videos`; 7 for
-`user/followers`, `user/following`, `feed`; 6 for `user/profile`; 5 for
-`user/posts`, `video`, `video/comments`, `video/comment/replies`,
-`hashtag/videos`, `search/users`. The vendor meter `credits_used` SHALL be
+credits ($0.0001 each): 9 for `music`, `search/videos`,
+`search/suggestions`, `hashtag/search`, `hashtag`; 7 for `feed`; 5 for
+`user/followers`, `user/following`, `video`, `video/comment/replies`,
+`music/videos`, `hashtag/videos`; 4 for `user/posts`, `video/comments`,
+`search/users`; 2 for `user/profile`. The vendor meter `credits_used` SHALL be
 authoritative including 0: `consolidate` claims it as-is and strips
 `credits_used` and `credits_remaining`; `evidence` counts 1 when the meter
 is positive, 0 when it is 0, and 1 when it is absent. The estimate SHALL

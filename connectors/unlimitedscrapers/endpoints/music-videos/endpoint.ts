@@ -1,7 +1,7 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zMusicVideosQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/music/videos — 8 credits ($0.0008) per call that
+/** GET /tiktok/music/videos — 5 credits ($0.0005) per call that
  *  returns data; an empty result or an error settles 0. Leaf PER_UNIT so
  *  the provider evidence can count the call 0 when the vendor's
  *  `credits_used` meter reports 0 (a zero claim alone would fall back to
@@ -10,10 +10,10 @@ export default defineEndpoint({
     meta: {
         displayName: "TikTok Music Videos",
         summary:
-            "$0.0008/call: TikTok videos that use a song, about 12-14 per " +
+            "$0.0005/call: TikTok videos that use a song, about 12-14 per " +
             "page.",
         description:
-            "$0.0008 per call. Returns TikTok videos that use a song, " +
+            "$0.0005 per call. Returns TikTok videos that use a song, " +
             "about 12-14 per page, each with id, caption (desc), " +
             "create_time, stats {views, likes, comments, shares, saves}, " +
             "author {user_id, username, nickname, sec_uid, verified, " +
@@ -31,8 +31,8 @@ export default defineEndpoint({
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.RESULT,
             label: "calls with results",
-            description: "one call that returned data, $0.0008",
-            consumes: { credit: "default", amount: 8 },
+            description: "one call that returned data, $0.0005",
+            consumes: { credit: "default", amount: 5 },
         },
     },
 });

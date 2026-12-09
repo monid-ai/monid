@@ -7,7 +7,7 @@ public profiles, posts, followers, following, videos, comments and
 replies, music, hashtags, search and the For You feed as clean JSON over
 sixteen simple GETs. Submitted by the vendor, who runs a deployment
 dedicated to Monid (same paths and envelope as the public
-https://api.unlimitedscrapers.com/v1) priced per endpoint at $0.0005 to
+https://api.unlimitedscrapers.com/v1) priced per endpoint at $0.0002 to
 $0.0009 per call, with empty results and errors free. It fills the
 `tiktok` category with a provider that covers the whole public TikTok read
 surface.
@@ -25,11 +25,11 @@ surface.
   `tiktok/hashtag/search`, `tiktok/hashtag`, `tiktok/hashtag/videos`.
   One `default` pool ("UnlimitedScrapers credits", $0.0001 each); every
   endpoint is leaf `PER_UNIT` (`RESULT`) at its own card: 9 credits
-  (`search/videos`, `search/suggestions`, `hashtag/search`, `hashtag`),
-  8 (`music`, `music/videos`), 7 (`user/followers`, `user/following`,
-  `feed`), 6 (`user/profile`), 5 (`user/posts`, `video`,
-  `video/comments`, `video/comment/replies`, `hashtag/videos`,
-  `search/users`). The vendor's `credits_used` meter is authoritative,
+  (`music`, `search/videos`, `search/suggestions`, `hashtag/search`,
+  `hashtag`), 7 (`feed`), 5 (`user/followers`, `user/following`,
+  `video`, `video/comment/replies`, `music/videos`, `hashtag/videos`),
+  4 (`user/posts`, `video/comments`, `search/users`), 2
+  (`user/profile`). The vendor's `credits_used` meter is authoritative,
   0 included: the provider `consolidate` claims it as-is (and strips
   `credits_used` and `credits_remaining`, the operator's balance), and the
   provider `evidence` counts the call 1 when the meter is positive, 0 when

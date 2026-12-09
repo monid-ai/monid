@@ -11,7 +11,7 @@
       deadline + up to 15 s username / short-link lookup)
 - [x] 1.2 `schema/common.ts`: shared query fragments
 - [x] 1.3 Sixteen endpoint defs + strict per-endpoint query schemas; leaf
-      PER_UNIT at the per-endpoint card (5-9 credits)
+      PER_UNIT at the per-endpoint card (2-9 credits)
 - [x] 1.4 Synthetic fixtures (one happy chain per endpoint, one shared
       error chain), all well under the 32 KiB warning
 - [x] 1.5 Per endpoint: happy replay, provider-error replay, schema gate

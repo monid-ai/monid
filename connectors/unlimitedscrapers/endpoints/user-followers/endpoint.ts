@@ -1,7 +1,7 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zUserFollowersQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/user/followers — 7 credits ($0.0007) per call that
+/** GET /tiktok/user/followers — 5 credits ($0.0005) per call that
  *  returns data; an empty result or an error settles 0. Leaf PER_UNIT so
  *  the provider evidence can count the call 0 when the vendor's
  *  `credits_used` meter reports 0 (a zero claim alone would fall back to
@@ -9,10 +9,10 @@ import { zUserFollowersQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "TikTok User Followers",
-        summary: "$0.0007/call: the public followers of a TikTok account, up " +
+        summary: "$0.0005/call: the public followers of a TikTok account, up " +
             "to 50 per page, by username or user_id.",
         description:
-            "$0.0007 per call. Returns the public followers of a TikTok " +
+            "$0.0005 per call. Returns the public followers of a TikTok " +
             "account, up to 50 accounts per page. Each account has " +
             "user_id, username, nickname, sec_uid, bio, verified, " +
             "followers, following, likes, videos, avatar and url. Input: " +
@@ -35,8 +35,8 @@ export default defineEndpoint({
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.RESULT,
             label: "calls with results",
-            description: "one call that returned data, $0.0007",
-            consumes: { credit: "default", amount: 7 },
+            description: "one call that returned data, $0.0005",
+            consumes: { credit: "default", amount: 5 },
         },
     },
 });

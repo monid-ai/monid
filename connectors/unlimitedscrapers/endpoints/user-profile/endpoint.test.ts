@@ -13,7 +13,7 @@ const ID = "unlimitedscrapers#tiktok/user/profile";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT = { queryParams: { "username": "tiktok" } };
 
-Deno.test(`${ID} happy (synthetic): 6 credits claimed, billing fields stripped`, async () => {
+Deno.test(`${ID} happy (synthetic): 2 credits claimed, billing fields stripped`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
     const result = await runEndpoint({
@@ -25,7 +25,7 @@ Deno.test(`${ID} happy (synthetic): 6 credits claimed, billing fields stripped`,
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 6 },
+        credits: { default: 2 },
         evidence: { RESULT: 1 },
     });
     const output = result.output as Record<string, Json>;
