@@ -1,0 +1,96 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /tiktok/comments/list?url=https%3A%2F%2Fwww.tiktok.com%2F%40tiktok%2Fvideo%2F7715596235788307725&count=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/tiktok/comments/list?url=https%3A%2F%2Fwww.tiktok.com%2F%40tiktok%2Fvideo%2F7715596235788307725&count=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "code": 0,
+                    "msg": "success",
+                    "processed_time": 0.624,
+                    "data": {
+                        "comments": [
+                            {
+                                "id": "7715709439185257217",
+                                "video_id": "7715596235788307725",
+                                "text": "why tiktok have tiktok???",
+                                "images": [],
+                                "create_time": 1796453606,
+                                "digg_count": 368,
+                                "user": {
+                                    "id": "01",
+                                    "region": null,
+                                    "sec_uid": "01",
+                                    "unique_id": "user-1",
+                                    "nickname": "User 1",
+                                    "signature": null,
+                                    "avatar": "https://example.com/avatar.png",
+                                    "verified": false,
+                                    "secret": null,
+                                    "aweme_count": null,
+                                    "following_count": null,
+                                    "follower_count": null,
+                                    "favoriting_count": null,
+                                    "total_favorited": null,
+                                    "ins_id": null,
+                                    "youtube_channel_title": null,
+                                    "youtube_channel_id": null,
+                                    "twitter_name": null,
+                                    "twitter_id": null,
+                                    "language": null,
+                                    "create_time": null
+                                },
+                                "status": 1,
+                                "reply_total": 7
+                            },
+                            {
+                                "id": "7717019205577573133",
+                                "video_id": "7715596235788307725",
+                                "text": "Where’s my banner bro",
+                                "images": [],
+                                "create_time": 1796758624,
+                                "digg_count": 0,
+                                "user": {
+                                    "id": "02",
+                                    "region": null,
+                                    "sec_uid": "02",
+                                    "unique_id": "user-2",
+                                    "nickname": "User 2",
+                                    "signature": null,
+                                    "avatar": "https://example.com/avatar.png",
+                                    "verified": false,
+                                    "secret": null,
+                                    "aweme_count": null,
+                                    "following_count": null,
+                                    "follower_count": null,
+                                    "favoriting_count": null,
+                                    "total_favorited": null,
+                                    "ins_id": null,
+                                    "youtube_channel_title": null,
+                                    "youtube_channel_id": null,
+                                    "twitter_name": null,
+                                    "twitter_id": null,
+                                    "language": null,
+                                    "create_time": null
+                                },
+                                "status": 1,
+                                "reply_total": 1
+                            }
+                        ],
+                        "total": 2723,
+                        "cursor": 5,
+                        "hasMore": true
+                    }
+                }
+            }
+        }
+    ]
+}

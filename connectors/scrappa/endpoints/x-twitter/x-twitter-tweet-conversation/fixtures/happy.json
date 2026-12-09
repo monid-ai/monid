@@ -1,0 +1,447 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /x-twitter/tweet/conversation?id=2130430880464470440&count=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/x-twitter/tweet/conversation?id=2130430880464470440&count=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "results": [
+                        {
+                            "type": "status",
+                            "url": "https://x.com/user-1/status/2130431365086896610",
+                            "id": "2130431365086896610",
+                            "text": "@NASA @ASI_spazio @NASAMoonBase @StateDept italy buildin a moon house makes sense, they built a good chunk of the space station modules.... wonder how much room you get in one, more like a camper or a single wide???",
+                            "raw_text": {
+                                "text": "@NASA @ASI_spazio @NASAMoonBase @StateDept italy buildin a moon house makes sense, they built a good chunk of the space station modules.... wonder how much room you get in one, more like a camper or a single wide???",
+                                "display_text_range": [
+                                    43,
+                                    215
+                                ],
+                                "facets": [
+                                    {
+                                        "type": "mention",
+                                        "indices": [
+                                            0,
+                                            5
+                                        ],
+                                        "original": "NASA",
+                                        "id": "11348282"
+                                    },
+                                    {
+                                        "type": "mention",
+                                        "indices": [
+                                            6,
+                                            17
+                                        ],
+                                        "original": "ASI_spazio",
+                                        "id": "412080599"
+                                    }
+                                ]
+                            },
+                            "author": {
+                                "screen_name": "user-1",
+                                "url": "https://example.com/user-1",
+                                "id": "01",
+                                "followers": 9571,
+                                "following": 9918,
+                                "likes": 3805,
+                                "media_count": 1247,
+                                "statuses": 6870,
+                                "name": "User 1",
+                                "description": null,
+                                "raw_description": null,
+                                "location": null,
+                                "banner_url": "https://example.com/avatar.png",
+                                "avatar_url": "https://example.com/avatar.png",
+                                "joined": "Tue Sep 25 12:20:06 +0000 2012",
+                                "protected": false,
+                                "website": null,
+                                "verification": {
+                                    "verified": true,
+                                    "verified_at": null,
+                                    "type": "individual"
+                                },
+                                "type": "profile"
+                            },
+                            "replies": 1,
+                            "reposts": 0,
+                            "likes": 13,
+                            "bookmarks": 1,
+                            "quotes": 0,
+                            "embed_card": "tweet",
+                            "created_at": "Tue Dec 08 22:36:33 +0000 2026",
+                            "created_timestamp": 1796769393,
+                            "views": 1311,
+                            "is_note_tweet": false,
+                            "community_note": null,
+                            "lang": "en",
+                            "replying_to": {
+                                "screen_name": "NASA",
+                                "status": "2130430880464470440",
+                                "url": "https://x.com/NASA/status/2130430880464470440",
+                                "profile_url": "https://x.com/NASA"
+                            },
+                            "media": [],
+                            "provider": "twitter",
+                            "reposted_by": null
+                        },
+                        {
+                            "type": "status",
+                            "url": "https://x.com/user-2/status/2130438949244203479",
+                            "id": "2130438949244203479",
+                            "text": "@NASA @ASI_spazio @NASAMoonBase @StateDept Letting Italy design the Moon house is the right call. The first espresso off Earth has to be done properly.",
+                            "raw_text": {
+                                "text": "@NASA @ASI_spazio @NASAMoonBase @StateDept Letting Italy design the Moon house is the right call. The first espresso off Earth has to be done properly.",
+                                "display_text_range": [
+                                    43,
+                                    151
+                                ],
+                                "facets": [
+                                    {
+                                        "type": "mention",
+                                        "indices": [
+                                            0,
+                                            5
+                                        ],
+                                        "original": "NASA",
+                                        "id": "11348282"
+                                    },
+                                    {
+                                        "type": "mention",
+                                        "indices": [
+                                            6,
+                                            17
+                                        ],
+                                        "original": "ASI_spazio",
+                                        "id": "412080599"
+                                    }
+                                ]
+                            },
+                            "author": {
+                                "screen_name": "user-2",
+                                "url": "https://example.com/user-2",
+                                "id": "02",
+                                "followers": 2925,
+                                "following": 3524,
+                                "likes": 169050,
+                                "media_count": 284,
+                                "statuses": 30271,
+                                "name": "User 2",
+                                "description": null,
+                                "raw_description": null,
+                                "location": null,
+                                "banner_url": "https://example.com/avatar.png",
+                                "avatar_url": "https://example.com/avatar.png",
+                                "joined": "Fri Nov 06 18:42:51 +0000 2009",
+                                "protected": false,
+                                "website": null,
+                                "verification": {
+                                    "verified": true,
+                                    "verified_at": null,
+                                    "type": "individual"
+                                },
+                                "type": "profile"
+                            },
+                            "replies": 0,
+                            "reposts": 0,
+                            "likes": 9,
+                            "bookmarks": 0,
+                            "quotes": 0,
+                            "embed_card": "tweet",
+                            "created_at": "Tue Dec 08 23:06:41 +0000 2026",
+                            "created_timestamp": 1796771201,
+                            "views": 390,
+                            "is_note_tweet": false,
+                            "community_note": null,
+                            "lang": "en",
+                            "replying_to": {
+                                "screen_name": "NASA",
+                                "status": "2130430880464470440",
+                                "url": "https://x.com/NASA/status/2130430880464470440",
+                                "profile_url": "https://x.com/NASA"
+                            },
+                            "media": [],
+                            "provider": "twitter",
+                            "reposted_by": null
+                        }
+                    ],
+                    "count": 20,
+                    "cursor": "DAAKCgABHZFd2N4__p8LAAIAAAD8RW1QQzZ3QUFBZlEvZ0dKTjB2R3AvQUFBQUJVZGtSRVgveFloc1IyUTlKWGZGbERrSFpEakdIWFdZTmNka1BXbXM5cmhpQjJRMXUvUlczSFhIWkVjSGlsYUVDUWRrVkp1YXBheFJoMlJLeVcxR3pBSUhaRGhwZW5ia2JnZGtNK3NxWnVBbWgyUlBUR1BsNUM2SFpEbXN4dGFZWkFka05sQ3pGZkJrQjJSRzdMVFc3R3dIWkRxeEU0WFVXOGRrTStaS0p1QnFCMlE0cy9KVjhFakhaRFB2VW5YUVEwZGtQanpvUmFBalIyUTB6bCtGNUQ0SFpEUUNmNWE0ZUk9CAADAAAAAgsABAAAAAZCb3R0b20AAA",
+                    "status": {
+                        "type": "status",
+                        "url": "https://x.com/NASA/status/2130430880464470440",
+                        "id": "2130430880464470440",
+                        "text": "We've signed an agreement with @ASI_spazio to design and develop a lunar habitation module for our @NASAMoonBase!\n\nLearn more about what's next for the Multi-Purpose Habitation module and our plans to explore the Moon: https://go.nasa.gov/4fsjMRs",
+                        "raw_text": {
+                            "text": "We've signed an agreement with @ASI_spazio to design and develop a lunar habitation module for our @NASAMoonBase!\n\nLearn more about what's next for the Multi-Purpose Habitation module and our plans to explore the Moon: https://t.co/buCOB122t6 https://t.co/a6OS729TGX",
+                            "display_text_range": [
+                                0,
+                                242
+                            ],
+                            "facets": [
+                                {
+                                    "type": "mention",
+                                    "indices": [
+                                        31,
+                                        42
+                                    ],
+                                    "original": "ASI_spazio",
+                                    "id": "412080599"
+                                },
+                                {
+                                    "type": "mention",
+                                    "indices": [
+                                        99,
+                                        112
+                                    ],
+                                    "original": "NASAMoonBase",
+                                    "id": "2031457713868386305"
+                                }
+                            ]
+                        },
+                        "author": {
+                            "screen_name": "NASA",
+                            "url": "https://x.com/NASA",
+                            "id": "11348282",
+                            "followers": 92018219,
+                            "following": 115,
+                            "likes": 17141,
+                            "media_count": 28282,
+                            "statuses": 74639,
+                            "name": "NASA",
+                            "description": "Making the seemingly impossible, possible. ✨",
+                            "raw_description": {
+                                "text": "Making the seemingly impossible, possible. ✨",
+                                "facets": []
+                            },
+                            "location": "Pale Blue Dot",
+                            "banner_url": "https://pbs.twimg.com/profile_banners/11348282/1796679836",
+                            "avatar_url": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_200x200.jpg",
+                            "joined": "Wed Dec 19 20:20:32 +0000 2007",
+                            "protected": false,
+                            "website": {
+                                "url": "http://www.nasa.gov/",
+                                "display_url": "nasa.gov"
+                            },
+                            "verification": {
+                                "verified": true,
+                                "verified_at": null,
+                                "type": "government"
+                            },
+                            "type": "profile"
+                        },
+                        "replies": 75,
+                        "reposts": 195,
+                        "likes": 1532,
+                        "bookmarks": 82,
+                        "quotes": 42,
+                        "embed_card": "summary_large_image",
+                        "created_at": "Tue Dec 08 22:34:38 +0000 2026",
+                        "created_timestamp": 1796769278,
+                        "possibly_sensitive": false,
+                        "views": 318681,
+                        "is_note_tweet": false,
+                        "community_note": null,
+                        "lang": "en",
+                        "replying_to": null,
+                        "media": {
+                            "all": [
+                                {
+                                    "type": "photo",
+                                    "id": "2130429316408217601",
+                                    "url": "https://pbs.twimg.com/media/HZDOLP-XEAEviCk.jpg?name=orig",
+                                    "width": 2048,
+                                    "height": 1399,
+                                    "altText": "Four astronauts in blue flight suits stand behind three men in dark suits shaking hands. Behind all of them is a large graphic with the words \"MOON BASE\" overlaid on the Moon.",
+                                    "tagged_users": [
+                                        {
+                                            "id": "9624742",
+                                            "name": "Department of State",
+                                            "screen_name": "StateDept"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "photos": [
+                                {
+                                    "type": "photo",
+                                    "id": "2130429316408217601",
+                                    "url": "https://pbs.twimg.com/media/HZDOLP-XEAEviCk.jpg?name=orig",
+                                    "width": 2048,
+                                    "height": 1399,
+                                    "altText": "Four astronauts in blue flight suits stand behind three men in dark suits shaking hands. Behind all of them is a large graphic with the words \"MOON BASE\" overlaid on the Moon.",
+                                    "tagged_users": [
+                                        {
+                                            "id": "9624742",
+                                            "name": "Department of State",
+                                            "screen_name": "StateDept"
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        "provider": "twitter",
+                        "reposted_by": null
+                    },
+                    "thread": [
+                        {
+                            "type": "status",
+                            "url": "https://x.com/NASA/status/2130430880464470440",
+                            "id": "2130430880464470440",
+                            "text": "We've signed an agreement with @ASI_spazio to design and develop a lunar habitation module for our @NASAMoonBase!\n\nLearn more about what's next for the Multi-Purpose Habitation module and our plans to explore the Moon: https://go.nasa.gov/4fsjMRs",
+                            "raw_text": {
+                                "text": "We've signed an agreement with @ASI_spazio to design and develop a lunar habitation module for our @NASAMoonBase!\n\nLearn more about what's next for the Multi-Purpose Habitation module and our plans to explore the Moon: https://t.co/buCOB122t6 https://t.co/a6OS729TGX",
+                                "display_text_range": [
+                                    0,
+                                    242
+                                ],
+                                "facets": [
+                                    {
+                                        "type": "mention",
+                                        "indices": [
+                                            31,
+                                            42
+                                        ],
+                                        "original": "ASI_spazio",
+                                        "id": "412080599"
+                                    },
+                                    {
+                                        "type": "mention",
+                                        "indices": [
+                                            99,
+                                            112
+                                        ],
+                                        "original": "NASAMoonBase",
+                                        "id": "2031457713868386305"
+                                    }
+                                ]
+                            },
+                            "author": {
+                                "screen_name": "NASA",
+                                "url": "https://x.com/NASA",
+                                "id": "11348282",
+                                "followers": 92018219,
+                                "following": 115,
+                                "likes": 17141,
+                                "media_count": 28282,
+                                "statuses": 74639,
+                                "name": "NASA",
+                                "description": "Making the seemingly impossible, possible. ✨",
+                                "raw_description": {
+                                    "text": "Making the seemingly impossible, possible. ✨",
+                                    "facets": []
+                                },
+                                "location": "Pale Blue Dot",
+                                "banner_url": "https://pbs.twimg.com/profile_banners/11348282/1796679836",
+                                "avatar_url": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_200x200.jpg",
+                                "joined": "Wed Dec 19 20:20:32 +0000 2007",
+                                "protected": false,
+                                "website": {
+                                    "url": "http://www.nasa.gov/",
+                                    "display_url": "nasa.gov"
+                                },
+                                "verification": {
+                                    "verified": true,
+                                    "verified_at": null,
+                                    "type": "government"
+                                },
+                                "type": "profile"
+                            },
+                            "replies": 75,
+                            "reposts": 195,
+                            "likes": 1532,
+                            "bookmarks": 82,
+                            "quotes": 42,
+                            "embed_card": "summary_large_image",
+                            "created_at": "Tue Dec 08 22:34:38 +0000 2026",
+                            "created_timestamp": 1796769278,
+                            "possibly_sensitive": false,
+                            "views": 318681,
+                            "is_note_tweet": false,
+                            "community_note": null,
+                            "lang": "en",
+                            "replying_to": null,
+                            "media": {
+                                "all": [
+                                    {
+                                        "type": "photo",
+                                        "id": "2130429316408217601",
+                                        "url": "https://pbs.twimg.com/media/HZDOLP-XEAEviCk.jpg?name=orig",
+                                        "width": 2048,
+                                        "height": 1399,
+                                        "altText": "Four astronauts in blue flight suits stand behind three men in dark suits shaking hands. Behind all of them is a large graphic with the words \"MOON BASE\" overlaid on the Moon.",
+                                        "tagged_users": [
+                                            {
+                                                "id": "9624742",
+                                                "name": "Department of State",
+                                                "screen_name": "StateDept"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "photos": [
+                                    {
+                                        "type": "photo",
+                                        "id": "2130429316408217601",
+                                        "url": "https://pbs.twimg.com/media/HZDOLP-XEAEviCk.jpg?name=orig",
+                                        "width": 2048,
+                                        "height": 1399,
+                                        "altText": "Four astronauts in blue flight suits stand behind three men in dark suits shaking hands. Behind all of them is a large graphic with the words \"MOON BASE\" overlaid on the Moon.",
+                                        "tagged_users": [
+                                            {
+                                                "id": "9624742",
+                                                "name": "Department of State",
+                                                "screen_name": "StateDept"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "provider": "twitter",
+                            "reposted_by": null
+                        }
+                    ],
+                    "author": {
+                        "screen_name": "NASA",
+                        "url": "https://x.com/NASA",
+                        "id": "11348282",
+                        "followers": 92018219,
+                        "following": 115,
+                        "likes": 17141,
+                        "media_count": 28282,
+                        "statuses": 74639,
+                        "name": "NASA",
+                        "description": "Making the seemingly impossible, possible. ✨",
+                        "raw_description": {
+                            "text": "Making the seemingly impossible, possible. ✨",
+                            "facets": []
+                        },
+                        "location": "Pale Blue Dot",
+                        "banner_url": "https://pbs.twimg.com/profile_banners/11348282/1796679836",
+                        "avatar_url": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_200x200.jpg",
+                        "joined": "Wed Dec 19 20:20:32 +0000 2007",
+                        "protected": false,
+                        "website": {
+                            "url": "http://www.nasa.gov/",
+                            "display_url": "nasa.gov"
+                        },
+                        "verification": {
+                            "verified": true,
+                            "verified_at": null,
+                            "type": "government"
+                        },
+                        "type": "profile"
+                    }
+                }
+            }
+        }
+    ]
+}

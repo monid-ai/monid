@@ -1,0 +1,47 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /x-twitter/profile?handle=NASA (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/x-twitter/profile?handle=NASA"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "user": {
+                        "screen_name": "NASA",
+                        "name": "NASA",
+                        "description": "Making the seemingly impossible, possible. ✨",
+                        "location": "Pale Blue Dot",
+                        "joined": "Wed Dec 19 20:20:32 +0000 2007",
+                        "website": {
+                            "url": "http://www.nasa.gov/",
+                            "display_url": "nasa.gov"
+                        },
+                        "avatar_url": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_normal.jpg",
+                        "banner_url": "https://pbs.twimg.com/profile_banners/11348282/1796679836",
+                        "protected": false,
+                        "verification": {
+                            "verified": true,
+                            "verified_at": null,
+                            "type": "government"
+                        },
+                        "rest_id": "11348282",
+                        "followers": 92018219,
+                        "following": 115,
+                        "statuses": 74639,
+                        "likes": 17141,
+                        "media_count": 28282,
+                        "url": "https://x.com/NASA"
+                    },
+                    "counters_provenance": "Engagement counters are public, third-party-visible values read from public X (Twitter) surfaces, not X-attested metrics. estimated_view_count is X's estimated-view signal: it is a different quantity from a view count and is never reported as one."
+                }
+            }
+        }
+    ]
+}
