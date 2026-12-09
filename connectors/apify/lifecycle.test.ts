@@ -3,6 +3,7 @@ import { fromFileUrl } from "@std/path";
 import {
     assembleUsage,
     flatLines,
+    type Json,
     type RunInput,
     type UsageModel,
 } from "@shared/core";
@@ -164,6 +165,14 @@ const CHAIN_COUNTS: Record<string, Record<string, number>> = {
         videoprocessed: 2,
         default_dataset_item: 2,
     },
+    // ---- studio001 actors (add-apify-studio001-commerce-korea): multi-metered
+    // docs settle on their base line for the 2 plain chain rows (no add-on
+    // toggles switched on in test-inputs.json)
+    "studio001/coupang-search-detail-pro-api": { product_scraped: 2 },
+    "studio001/google-ads-transparency-direct-rpc": { ad_scraped: 2 },
+    "studio001/shopify-app-store-intel-api": { app_extracted: 2 },
+    "studio001/tiktok-shop-products-sellers-api": { product_scraped: 2 },
+    "studio001/tiktok-shop-seller-store-scraper": { store_product_scraped: 2 },
 };
 
 const inputFor = (id: string): RunInput => {
@@ -950,6 +959,422 @@ Deno.test("apify estimates: johnvc D29 gating spot checks (input-switched lines)
         })).evidence,
         { videoprocessed: 0, default_dataset_item: 5, actor_start: 1 },
     );
+});
+
+// ---------------------------------------------------------------------------
+// studio001 actors (add-apify-studio001-commerce-korea): estimate, D29 gating
+// and zero-charge error-row settle checks
+// ---------------------------------------------------------------------------
+
+Deno.test("apify estimates: studio001 commerce & Korea spot checks", async () => {
+    // TikTok Shop Products & Sellers: category listing mode vs PDP enrichment
+    // vs direct product URL mode
+    assertEquals(
+        await estimateFor("apify#studio001/tiktok-shop-products-sellers-api", {
+            mode: "category",
+            categoryUrls: [
+                "https://shop.tiktok.com/us/c/beauty-personal-care/601450",
+            ],
+            maxProductsPerTarget: 5,
+        }),
+        {
+            credits: { default: 0.00005 + 5 * 0.0024 },
+            evidence: { product_scraped: 5, actor_start: 1 },
+        },
+    );
+    assertEquals(
+        await estimateFor("apify#studio001/tiktok-shop-products-sellers-api", {
+            mode: "category",
+            categoryUrls: ["601450"],
+            maxProductsPerTarget: 3,
+            includeProductDetails: true,
+        }),
+        {
+            credits: { default: 0.00005 + 3 * 0.0045 },
+            evidence: { product_detail_scraped: 3, actor_start: 1 },
+        },
+    );
+    assertEquals(
+        (await estimateFor("apify#studio001/tiktok-shop-products-sellers-api", {
+            mode: "auto",
+            productUrls: ["1729400000000000001", "1729400000000000002"],
+        })).evidence,
+        { product_detail_scraped: 2, actor_start: 1 },
+    );
+
+    // TikTok Shop Best Sellers: curated preset expansion ('fashion' = 5 L1s)
+    assertEquals(
+        await estimateFor("apify#studio001/tiktok-shop-best-sellers-scraper", {
+            categories: ["fashion"],
+            maxProductsPerCategory: 10,
+        }),
+        {
+            credits: { default: 0.00005 + 50 * 0.0018 },
+            evidence: { bestseller_scraped: 50, actor_start: 1 },
+        },
+    );
+
+    // TikTok Shop Seller Store: base storefront vs includeSkuDetails PDP line
+    assertEquals(
+        await estimateFor("apify#studio001/tiktok-shop-seller-store-scraper", {
+            storeUrls: [
+                "https://shop.tiktok.com/us/store/medicube-us/7495514739648989419",
+            ],
+            maxProductsPerStore: 4,
+            includeSkuDetails: true,
+        }),
+        {
+            credits: { default: 0.00005 + 4 * 0.0038 },
+            evidence: { store_pdp_enriched: 4, actor_start: 1 },
+        },
+    );
+
+    // Coupang: search, detail, and mixed search + productUrls
+    assertEquals(
+        await estimateFor("apify#studio001/coupang-search-detail-pro-api", {
+            mode: "detail",
+            productUrls: ["6137107869", "1473062788"],
+        }),
+        {
+            credits: { default: 0.00005 + 2 * 0.0055 },
+            evidence: { product_detail: 2, actor_start: 1 },
+        },
+    );
+    assertEquals(
+        (await estimateFor("apify#studio001/coupang-search-detail-pro-api", {
+            mode: "search",
+            queries: ["선크림"],
+            productUrls: ["6137107869"],
+            maxProductsPerQuery: 5,
+        })).evidence,
+        { product_scraped: 5, product_detail: 1, actor_start: 1 },
+    );
+
+    // Olive Young: storefront="both" doubles search queries; popular_keywords
+    // has no cap knob → D24 floor 0
+    assertEquals(
+        await estimateFor("apify#studio001/oliveyoung-global-kr-beauty-api", {
+            mode: "search",
+            storefront: "both",
+            queries: ["serum", "sunscreen"],
+            maxProductsPerQuery: 10,
+        }),
+        {
+            credits: { default: 0.00005 + 40 * 0.00079 },
+            evidence: { product_extracted: 40, actor_start: 1 },
+        },
+    );
+    assertEquals(
+        await estimateFor("apify#studio001/oliveyoung-global-kr-beauty-api", {
+            mode: "popular_keywords",
+        }),
+        {
+            credits: { default: 0.00005 },
+            evidence: { product_extracted: 0, actor_start: 1 },
+        },
+    );
+
+    // Naver Blog & Cafe: default sources=["blog","cafe"] bills per source
+    assertEquals(
+        await estimateFor("apify#studio001/naver-blog-cafe-pro-scraper", {
+            queries: ["올리브영 세럼"],
+            maxPostsPerQuery: 5,
+        }),
+        {
+            credits: { default: 0.00005 + 10 * 0.0014 },
+            evidence: { post_extracted: 10, actor_start: 1 },
+        },
+    );
+
+    // Shopify App Store: mixed search keyword + direct app handle + reviews
+    assertEquals(
+        await estimateFor("apify#studio001/shopify-app-store-intel-api", {
+            targets: ["email marketing", "klaviyo-email-marketing"],
+            maxAppsPerTarget: 5,
+            includeReviews: true,
+            maxReviewsPerApp: 4,
+        }),
+        {
+            credits: { default: 0.00005 + 6 * 0.00075 + 24 * 0.0004 },
+            evidence: {
+                app_extracted: 6,
+                review_extracted: 24,
+                actor_start: 1,
+            },
+        },
+    );
+
+    // Google Ads Transparency: base ads vs extractCreativeAssets add-on
+    assertEquals(
+        await estimateFor(
+            "apify#studio001/google-ads-transparency-direct-rpc",
+            {
+                domains: ["shopify.com"],
+                searchQueries: ["Stripe"],
+                maxAdsPerTarget: 10,
+                extractCreativeAssets: true,
+            },
+        ),
+        {
+            credits: { default: 0.00005 + 20 * 0.0007 + 20 * 0.0014 },
+            evidence: {
+                ad_scraped: 20,
+                creative_assets_extracted: 20,
+                actor_start: 1,
+            },
+        },
+    );
+});
+
+Deno.test("apify settles: studio001 zero-charge diagnostic rows bill $0 on metered lines", async () => {
+    const base = await loadFixture(`${HERE}fixtures/run-succeeded.json`);
+    const datasetRows: Json = [
+        { status: "ok", recordType: "app", handle: "a" },
+        {
+            status: "blocked",
+            recordType: "app",
+            error: "WAF",
+        },
+        {
+            status: "ok",
+            recordType: "review",
+            reviewId: "r1",
+        },
+    ];
+    const errorFixture = {
+        ...base,
+        calls: base.calls.map((call, idx) =>
+            idx === base.calls.length - 1
+                ? {
+                    ...call,
+                    res: {
+                        ...call.res,
+                        body: datasetRows,
+                    },
+                }
+                : call
+        ),
+    };
+    const result = await runEndpoint({
+        unit: await testSealedUnit(
+            "apify#studio001/shopify-app-store-intel-api",
+        ),
+        input: inputFor("apify#studio001/shopify-app-store-intel-api"),
+        mode: "replay",
+        fixture: errorFixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    // 1 ok app + 1 ok review billed; the blocked row is $0
+    assertEquals(result.usage, {
+        credits: { default: 0.00005 + 0.00075 + 0.0004 },
+        evidence: {
+            app_extracted: 1,
+            review_extracted: 1,
+            actor_start: 1,
+        },
+    });
+});
+
+Deno.test("apify estimates: studio001 empty arrays estimate 0 metered items", async () => {
+    assertEquals(
+        await estimateFor(
+            "apify#studio001/google-ads-transparency-direct-rpc",
+            { domains: [] },
+        ),
+        {
+            credits: { default: 0.00005 },
+            evidence: { ad_scraped: 0, actor_start: 1 },
+        },
+    );
+    assertEquals(
+        await estimateFor("apify#studio001/naver-blog-cafe-pro-scraper", {
+            queries: [],
+            sources: ["blog"],
+            maxPostsPerQuery: 5,
+        }),
+        {
+            credits: { default: 0.00005 },
+            evidence: { post_extracted: 0, actor_start: 1 },
+        },
+    );
+    assertEquals(
+        await estimateFor("apify#studio001/naver-blog-cafe-pro-scraper", {
+            queries: ["올리브영 세럼"],
+            sources: [],
+            maxPostsPerQuery: 5,
+        }),
+        {
+            credits: { default: 0.00005 },
+            evidence: { post_extracted: 0, actor_start: 1 },
+        },
+    );
+    for (
+        const body of [{ mode: "search", queries: [] }, {
+            mode: "search",
+        }] as Json[]
+    ) {
+        assertEquals(
+            await estimateFor(
+                "apify#studio001/oliveyoung-global-kr-beauty-api",
+                body,
+            ),
+            {
+                credits: { default: 0.00005 },
+                evidence: { product_extracted: 0, actor_start: 1 },
+            },
+        );
+    }
+    assertEquals(
+        await estimateFor("apify#studio001/tiktok-shop-best-sellers-scraper", {
+            categories: [],
+            queries: [],
+        }),
+        {
+            credits: { default: 0.00005 },
+            evidence: { bestseller_scraped: 0, actor_start: 1 },
+        },
+    );
+    assertEquals(
+        await estimateFor("apify#studio001/tiktok-shop-products-sellers-api", {
+            mode: "category",
+            categoryUrls: [],
+        }),
+        {
+            credits: { default: 0.00005 },
+            evidence: { product_scraped: 0, actor_start: 1 },
+        },
+    );
+    assertEquals(
+        await estimateFor("apify#studio001/tiktok-shop-seller-store-scraper", {
+            storeUrls: [],
+        }),
+        {
+            credits: { default: 0.00005 },
+            evidence: { store_product_scraped: 0, actor_start: 1 },
+        },
+    );
+    for (
+        const body of [{ mode: "search", queries: [] }, {
+            mode: "search",
+        }] as Json[]
+    ) {
+        assertEquals(
+            await estimateFor(
+                "apify#studio001/coupang-search-detail-pro-api",
+                body,
+            ),
+            {
+                credits: { default: 0.00005 },
+                evidence: { product_scraped: 0, actor_start: 1 },
+            },
+        );
+    }
+    for (const body of [{ targets: [] }, {}] as Json[]) {
+        assertEquals(
+            await estimateFor(
+                "apify#studio001/shopify-app-store-intel-api",
+                body,
+            ),
+            {
+                credits: { default: 0.00005 },
+                evidence: { app_extracted: 0, actor_start: 1 },
+            },
+        );
+    }
+});
+
+Deno.test("apify inputs: studio001 published numeric bounds enforced", async () => {
+    const rejects = async (id: string, body: RunInput["body"]) => {
+        const unit = await testSealedUnit(id);
+        const engine = new Engine({
+            transport: directTransport({
+                params: () => Promise.resolve({}),
+                fetch: () => Promise.reject(new Error("no IO in estimate")),
+            }),
+        });
+        const loaded = await engine.load(unit);
+        let rejected = false;
+        try {
+            loaded.estimate({ body });
+        } catch (error) {
+            rejected = String(error).includes("INVALID_INPUT");
+        }
+        assert(
+            rejected,
+            `${id}: expected INVALID_INPUT for ${JSON.stringify(body)}`,
+        );
+    };
+
+    // maxTotalChargeUsd minimum 0 across studio001 actors (0 stays valid)
+    await rejects("apify#studio001/google-ads-transparency-direct-rpc", {
+        domains: ["shopify.com"],
+        maxTotalChargeUsd: -1,
+    });
+    assertEquals(
+        (await estimateFor(
+            "apify#studio001/google-ads-transparency-direct-rpc",
+            {
+                domains: ["shopify.com"],
+                maxAdsPerTarget: 2,
+                maxTotalChargeUsd: 0,
+            },
+        )).evidence,
+        { ad_scraped: 2, actor_start: 1 },
+    );
+
+    // minRating 0..5 and maxTotalChargeUsd >= 0 on Shopify App Store
+    await rejects("apify#studio001/shopify-app-store-intel-api", {
+        targets: ["email marketing"],
+        minRating: 6,
+    });
+    await rejects("apify#studio001/shopify-app-store-intel-api", {
+        targets: ["email marketing"],
+        minRating: -0.1,
+    });
+    await rejects("apify#studio001/shopify-app-store-intel-api", {
+        targets: ["email marketing"],
+        maxTotalChargeUsd: -1,
+    });
+    assertEquals(
+        (await estimateFor("apify#studio001/shopify-app-store-intel-api", {
+            targets: ["klaviyo-email-marketing"],
+            minRating: 5,
+            maxTotalChargeUsd: 0,
+        })).evidence,
+        { app_extracted: 1, actor_start: 1 },
+    );
+
+    // Sibling actors preserve the same published bounds
+    await rejects("apify#studio001/tiktok-shop-best-sellers-scraper", {
+        categories: ["601450"],
+        maxPriceUsd: -1,
+    });
+    await rejects("apify#studio001/tiktok-shop-best-sellers-scraper", {
+        categories: ["601450"],
+        minRating: 6,
+    });
+    await rejects("apify#studio001/coupang-search-detail-pro-api", {
+        queries: ["선크림"],
+        minRating: 5.5,
+    });
+    await rejects("apify#studio001/naver-blog-cafe-pro-scraper", {
+        queries: ["올리브영 세럼"],
+        maxTotalChargeUsd: -1,
+    });
+    await rejects("apify#studio001/oliveyoung-global-kr-beauty-api", {
+        mode: "search",
+        queries: ["serum"],
+        maxTotalChargeUsd: -1,
+    });
+    await rejects("apify#studio001/tiktok-shop-products-sellers-api", {
+        mode: "category",
+        categoryUrls: ["601450"],
+        minRating: 6,
+    });
+    await rejects("apify#studio001/tiktok-shop-seller-store-scraper", {
+        storeUrls: ["7495514739648989419"],
+        minRating: 6,
+    });
 });
 
 // ---------------------------------------------------------------------------

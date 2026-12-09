@@ -122,6 +122,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "AutoZone data: products, category listings, and vehicle fitment.",
     },
     {
+        id: "coupang",
+        displayName: "Coupang",
+        description:
+            "Coupang data: products, search rankings, prices, and Rocket delivery.",
+    },
+    {
         id: "cvs",
         displayName: "CVS",
         description: "CVS data: products, prices, and availability.",
@@ -150,6 +156,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         id: "nordstrom",
         displayName: "Nordstrom",
         description: "Nordstrom data: products, category listings, and prices.",
+    },
+    {
+        id: "oliveyoung",
+        displayName: "Olive Young",
+        description:
+            "Olive Young data: K-beauty products, best sellers, prices, and ratings.",
     },
     {
         id: "segari",
