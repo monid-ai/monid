@@ -16,8 +16,10 @@ export default defineEndpoint({
             "audience (country and city shares, gender, age, language, " +
             "interests, brand affinity, credibility, audience lookalikes). " +
             "Returns one page of creators (15 by default, up to 50) with " +
-            "followers, engagement rate, average likes and views, bio and " +
-            "how each matched, plus the total number of matches; page " +
+            "followers, engagement rate, average likes, bio, average views " +
+            "(TikTok, YouTube) and account type (Instagram), and how each " +
+            "matched the audience and growth filters, plus the total number " +
+            "of matches; page " +
             "through up to 10,000 results. Turn names into the ids and tags " +
             "the filters take with leewou#creators/lookup and the " +
             "leewou#dictionaries/* endpoints. Shortlist here, then decide " +
@@ -40,6 +42,12 @@ export default defineEndpoint({
             "language.",
             'On Instagram, filters.creator.account_types ["personal", ' +
             '"creator"] leaves brand pages out.',
+            "Search rows always carry null gender, age_group, language, " +
+            "location, contacts and livestream, even when you filter on " +
+            "them (the filter still applies, so every row matches it). " +
+            "Read them with leewou#creators/report, and contacts with " +
+            "leewou#creators/contacts. match is null without audience or " +
+            "growth filters.",
         ],
     },
     request: { method: "POST", path: "/creators/search" },
