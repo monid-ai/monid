@@ -6,7 +6,10 @@ import { z } from "zod";
  * and shop on: Google (Maps, News, Images, Autocomplete, Trends,
  * Flights, Hotels, Jobs, Shopping), YouTube, Trustpilot, Kununu, LinkedIn,
  * Amazon, Indeed, Vinted, Geizhals, idealo, ImmoScout24, Immowelt, Idealista,
- * Taobao and Baidu. Synchronous JSON GETs on ONE host,
+ * Taobao and Baidu, plus the social networks (TikTok, Instagram, X, Facebook
+ * and the Meta Ad Library, Reddit, Threads, Bluesky, Pinterest, Telegram,
+ * LinkedIn posts) and web scraping (a page as markdown, a site map, a
+ * crawl, an impressum). Synchronous JSON calls on ONE host,
  * `https://scrappa.co/api/<source>/<operation>`, with ONE `X-API-KEY` header.
  * The vendor's catalog is far larger (3,800+ operations); this connector
  * carries the hand-written, highest-value subset, and the ids mirror the
@@ -16,8 +19,10 @@ import { z } from "zod";
  * 2026-12-08): Scrappa sells prepaid credits (list price $0.30 per 1,000,
  * $0.20 per 1,000 on the largest pack). A successful call costs the
  * operation's credits and a failed call (any non-2xx) costs nothing: 1
- * credit on every endpoint of this connector, plus a per-page charge on
- * multi-page reads. Whether an
+ * credit on almost every endpoint of this connector, plus a per-page charge
+ * on multi-page reads (`maps/reviews`, one credit per page; `web-scraper/
+ * crawl`, one credit per page fetched over HTTP and three per page that
+ * needed a browser). Whether an
  * EMPTY 200 is charged is the operation's own business: Maps, Amazon,
  * Vinted, Geizhals, Trustpilot and YouTube charge it, Google
  * Jobs answered an empty 200 at no charge. The dollar conversion belongs to
@@ -46,12 +51,19 @@ export default defineProvider({
     name: "scrappa",
     meta: {
         displayName: "Scrappa",
-        summary: "Live Google, YouTube, Trustpilot, LinkedIn, Amazon, jobs, " +
-            "price-comparison and real-estate data as clean JSON.",
+        summary:
+            "Live social media (TikTok, Instagram, X, Facebook, Reddit), " +
+            "web scraping, Google, YouTube, reviews, jobs, price-comparison " +
+            "and real-estate data as clean JSON.",
         description:
             "Scrappa turns the sites people search, review, shop and " +
             "hire on into structured JSON with one key and one flat price " +
-            "per call. This connector covers Google Maps " +
+            "per call. This connector covers social media (TikTok, " +
+            "Instagram, X, Facebook and the Meta Ad Library, Reddit, " +
+            "Threads, Bluesky, Pinterest, Telegram and LinkedIn company " +
+            "posts: profiles, posts, comments, search and transcripts), " +
+            "web scraping (any page as markdown or JSON, site maps, " +
+            "multi-page crawls, impressum data), Google Maps " +
             "(places, details, reviews), Google News, Images, Autocomplete, " +
             "Trends, Flights, Hotels, Jobs and Shopping, YouTube (search, " +
             "video details, transcripts, comments), Trustpilot and Kununu " +
@@ -64,7 +76,7 @@ export default defineProvider({
             "sites, European marketplaces and property portals.",
         homepageUrl: "https://scrappa.co",
         docsUrl: "https://scrappa.co/docs",
-        categories: ["web-search", "maps"],
+        categories: ["social-media", "web-scraping", "maps"],
         /** Provider-wide caveats (concatenated before each endpoint's). */
         notes: [
             "One credit per successful call; multi-page reads cost one " +
