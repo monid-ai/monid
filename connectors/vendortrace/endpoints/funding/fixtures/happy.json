@@ -1,0 +1,48 @@
+{
+    "name": "happy",
+    "description": "Recorded vendortrace#v1/funding happy response with executive PII redacted (2 credits).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/funding?since_days=30&limit=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "total_matches": 169,
+                    "returned": 1,
+                    "since_days": 30,
+                    "filings": [
+                        {
+                            "accession_number": "0002169009-26-000001",
+                            "cik": "2169009",
+                            "company_name": "Velatur Inc.",
+                            "file_date": "2026-12-08",
+                            "industry": "Other Technology",
+                            "offering_usd": 12000000,
+                            "sold_usd": 12000000,
+                            "city": "Vienna",
+                            "state": "VA",
+                            "executives": [
+                                "[REDACTED]"
+                            ],
+                            "filing_url": "https://www.sec.gov/Archives/edgar/data/2169009/000216900926000001/primary_doc.xml",
+                            "domain": null,
+                            "distribution_gap_score": null,
+                            "ai_adopted": false,
+                            "aeo_score": null,
+                            "total_open_roles": 0
+                        }
+                    ],
+                    "meta": {
+                        "credits_used": 2,
+                        "usd_cost": 0.02,
+                        "balance_usd": 0.45,
+                        "latency_ms": 0
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,104 @@
+{
+    "name": "happy",
+    "description": "Recorded vendortrace#v1/discover happy response (2 credits).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/discover?uses_ai=true&limit=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "total_matches": 3671,
+                    "returned": 1,
+                    "filters": {
+                        "uses_ai": true
+                    },
+                    "companies": [
+                        {
+                            "domain": "openai.com",
+                            "company_name": "Openai",
+                            "source_corpus": "hn_who_is_hiring",
+                            "yc_batch": null,
+                            "industry": "Hiring Tech Startup",
+                            "team_size": null,
+                            "one_liner": null,
+                            "linkedin_company_url": "https://www.linkedin.com/company/openai",
+                            "twitter_handle": "@openai",
+                            "total_vendors": 27,
+                            "ai_adopted": true,
+                            "ai_vendors": [
+                                "OpenAI"
+                            ],
+                            "trust_center_platform": "Drata Trust Center",
+                            "trust_center_url": "https://trust.openai.com",
+                            "subprocessors_url": "https://trust.openai.com",
+                            "security_badges": [
+                                "SOC 2 Type II",
+                                "ISO 27001",
+                                "GDPR",
+                                "FedRAMP",
+                                "PCI DSS",
+                                "HIPAA"
+                            ],
+                            "aeo_score": 50,
+                            "has_llms_txt": false,
+                            "blocks_ai_crawlers": false,
+                            "blocks_ai_search_bots": false,
+                            "cloudflare_ai_crawl_control": false,
+                            "x_robots_tag_noai": false,
+                            "is_js_only_spa": false,
+                            "agent_ready": false,
+                            "ats_platform": "Ashby",
+                            "job_board_url": "https://jobs.ashbyhq.com/openai",
+                            "total_open_roles": 880,
+                            "hiring_ai_ml": true,
+                            "hiring_gtm_engineering": true,
+                            "hiring_sales_leadership": true,
+                            "hiring_security_compliance": true,
+                            "sales_motion": "unknown",
+                            "has_enterprise_tier": false,
+                            "gates_sso_on_enterprise": false,
+                            "distribution_gap_score": 54,
+                            "has_paid_ads": false,
+                            "has_meta_ads": false,
+                            "has_linkedin_ads": false,
+                            "has_google_ads": false,
+                            "gtm_containers": [],
+                            "ad_detection_method": "none_detected_static",
+                            "has_marketing_automation": true,
+                            "sitemap_url_count": 1125,
+                            "has_comparison_pages": false,
+                            "bofu_page_count": 0,
+                            "paid_ad_pixels": [],
+                            "marketing_automation": [
+                                "HubSpot"
+                            ],
+                            "agency_pitch_angles": [
+                                "uses_ai_missing_llms_txt"
+                            ],
+                            "has_status_page": true,
+                            "status_page_url": "https://status.openai.com",
+                            "status_page_provider": "Custom",
+                            "has_changelog": true,
+                            "changelog_url": "https://openai.com/products/release-notes/",
+                            "changelog_platform": "Custom",
+                            "recent_release_count_90d": 3,
+                            "shipping_velocity": "active",
+                            "has_docs_hub": false,
+                            "b2b_saas_confidence": 70,
+                            "updated_at": "2026-12-08T22:41:02.145359Z"
+                        }
+                    ],
+                    "meta": {
+                        "credits_used": 2,
+                        "usd_cost": 0.02,
+                        "balance_usd": 0.47,
+                        "latency_ms": 5
+                    }
+                }
+            }
+        }
+    ]
+}

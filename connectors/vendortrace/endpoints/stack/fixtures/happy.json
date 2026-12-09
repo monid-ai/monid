@@ -1,0 +1,572 @@
+{
+    "name": "happy",
+    "description": "Recorded vendortrace#v1/stack happy response for vanta.com (1 credit).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/stack?domain=vanta.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": "vanta.com",
+                    "resolved": true,
+                    "fetched_at": "2026-12-08T22:33:53.818911Z",
+                    "cache_status": "hit",
+                    "summary": {
+                        "total_vendors": 20,
+                        "ai_adopted": true,
+                        "ai_vendors": [
+                            "Anthropic",
+                            "Cursor",
+                            "OpenAI"
+                        ],
+                        "trust_center_platform": "Vanta Trust Center",
+                        "trust_center_url": "https://trust.vanta.com",
+                        "subprocessors_url": "https://www.vanta.com/company/security",
+                        "subprocessors_status": "html_parsed",
+                        "security_badges": [
+                            "SOC 2 Type II",
+                            "ISO 27001",
+                            "HIPAA",
+                            "GDPR",
+                            "FedRAMP"
+                        ],
+                        "aeo_score": 40,
+                        "has_llms_txt": false,
+                        "blocks_ai_crawlers": false,
+                        "blocks_ai_search_bots": false,
+                        "cloudflare_ai_crawl_control": false,
+                        "x_robots_tag_noai": false,
+                        "is_js_only_spa": false,
+                        "agent_ready": true,
+                        "ats_platform": "Ashby",
+                        "total_open_roles": 48,
+                        "hiring_ai_ml": true,
+                        "hiring_gtm_engineering": false,
+                        "hiring_sales_leadership": false,
+                        "hiring_security_compliance": true,
+                        "sales_motion": "sales_led",
+                        "has_enterprise_tier": true,
+                        "gates_sso_on_enterprise": false,
+                        "distribution_gap_score": 10,
+                        "has_paid_ads": true,
+                        "has_meta_ads": true,
+                        "has_linkedin_ads": true,
+                        "has_google_ads": true,
+                        "gtm_containers": [
+                            "GTM-WVHRLBH"
+                        ],
+                        "ad_detection_method": "gtm_container",
+                        "has_marketing_automation": true,
+                        "sitemap_url_count": 2251,
+                        "has_comparison_pages": true,
+                        "bofu_page_count": 49,
+                        "linkedin_company_url": "https://www.linkedin.com/company/vanta-security",
+                        "twitter_handle": "@trustvanta",
+                        "agency_pitch_angles": [
+                            "meta_ads_missing_geo_aeo",
+                            "uses_ai_missing_llms_txt"
+                        ],
+                        "has_status_page": true,
+                        "status_page_url": "https://status.vanta.com",
+                        "status_page_provider": "Statuspage.io",
+                        "has_changelog": true,
+                        "changelog_url": "https://www.vanta.com/whats-new",
+                        "changelog_platform": "Custom",
+                        "recent_release_count_90d": 2,
+                        "shipping_velocity": "active",
+                        "has_docs_hub": false,
+                        "b2b_saas_confidence": 85
+                    },
+                    "vendors": [
+                        {
+                            "slug": "amazon-business",
+                            "name": "Amazon Business",
+                            "category": "enterprise",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_txt",
+                                    "evidence": "amazon-business-verification=0e284c83ccfa618cc07ba7ad7582666be95e6a5d5a852ddf769d14e510737b46",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "anthropic",
+                            "name": "Anthropic",
+                            "category": "ai_llm",
+                            "is_ai_vendor": true,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_txt",
+                                    "evidence": "anthropic-domain-verification-dfskmp=EkFZuxKZnFScUIGdjNwcUxvj6",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "apple-business",
+                            "name": "Apple Business",
+                            "category": "enterprise",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_txt",
+                                    "evidence": "apple-domain-verification=5TwFr6OD9sYrBhVM",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "ashby",
+                            "name": "Ashby ATS",
+                            "category": "ats_hiring",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "ats_public_api",
+                                    "evidence": "https://jobs.ashbyhq.com/vanta (48 open roles)",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "atlassian",
+                            "name": "Atlassian",
+                            "category": "devtools",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_txt",
+                                    "evidence": "atlassian-domain-verification=STREZ4rWYWXxU5LuN/D9n9cU4SHHYSHxlki3UzOuciSseF4MhBIVcrTdRt2REGA0",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "aws",
+                            "name": "Amazon Web Services",
+                            "category": "cloud_infra",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "subprocessors_page",
+                                    "evidence": "https://www.vanta.com/company/security | nect with top compliance auditors. AWS Continuous compliance for teams building with AWS Size",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "aws-route53",
+                            "name": "AWS Route53",
+                            "category": "cloud_dns",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_ns",
+                                    "evidence": "ns-394.awsdns-49.com.",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "canva",
+                            "name": "Canva",
+                            "category": "design",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_txt",
+                                    "evidence": "canva-site-verification=9uym2cM-CKvSL2y9We1-AQ",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "cursor",
+                            "name": "Cursor",
+                            "category": "ai_dev",
+                            "is_ai_vendor": true,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_txt",
+                                    "evidence": "cursor-domain-verification-wmg03k=3HX8aaFt51pWxc6fFWzlwoNkN",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "docusign",
+                            "name": "DocuSign",
+                            "category": "esignature",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_txt",
+                                    "evidence": "docusign=3eb6de5d-041a-4e93-9ca8-6d5022cbc7d9",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "easydmarc",
+                            "name": "EasyDMARC",
+                            "category": "dmarc_monitor",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_dmarc",
+                                    "evidence": "v=DMARC1;p=reject;rua=mailto:e0738943f8@rua.easydmarc.us,mailto:dmarc@vanta.com;ruf=mailto:e0738943f8@ruf.easydmarc.us,mailto:dmarc@vanta.com;fo=1",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "google-workspace",
+                            "name": "Google Workspace",
+                            "category": "productivity",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_mx",
+                                    "evidence": "10 alt4.aspmx.l.google.com.",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "hubspot",
+                            "name": "HubSpot",
+                            "category": "crm_martech",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_txt",
+                                    "evidence": "hubspot-developer-verification=ZjVjZGQyNGQtYzczNi00ODMyLWJlMjItZTIxZWRlZjJjMjY5",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "microsoft-365",
+                            "name": "Microsoft 365",
+                            "category": "productivity",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_txt",
+                                    "evidence": "MS=ms21086844",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "okta",
+                            "name": "Okta",
+                            "category": "identity_sso",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "subprocessors_page",
+                                    "evidence": "https://www.vanta.com/company/security | y and access management Vanta uses Okta to secure our identity and access management. We enfor",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "openai",
+                            "name": "OpenAI",
+                            "category": "ai_llm",
+                            "is_ai_vendor": true,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_txt",
+                                    "evidence": "openai-domain-verification=dv-ewl3SkvSeoxGxEwLtQtTOTKc",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "slack",
+                            "name": "Slack",
+                            "category": "collaboration",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_txt",
+                                    "evidence": "slack-domain-verification=zDb375K1X6tVDOGhShK6R8b22jJRMuJPqNsnxg9I",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "stripe",
+                            "name": "Stripe",
+                            "category": "payments",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_txt",
+                                    "evidence": "stripe-verification=7ac5d47493f8fc3ecc50828b397b7b39410577361095108d22e47d6ae83a9528",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "vanta",
+                            "name": "Vanta Trust Center",
+                            "category": "trust_grc",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_cname",
+                                    "evidence": "trust.vanta.com -> 597a25065133f16056a18abf.cname.vantatrust.com.",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                },
+                                {
+                                    "type": "trust_portal_html",
+                                    "evidence": "https://trust.vanta.com",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "zoom",
+                            "name": "Zoom",
+                            "category": "collaboration",
+                            "is_ai_vendor": false,
+                            "confidence": "verified",
+                            "sources": [
+                                {
+                                    "type": "dns_txt",
+                                    "evidence": "zoom-domain-verification=a97792d7b64a4ffea2a1401208406733",
+                                    "observed_at": "2026-12-08T22:33:53.818911Z"
+                                }
+                            ]
+                        }
+                    ],
+                    "aeo": {
+                        "aeo_score": 40,
+                        "has_llms_txt": false,
+                        "llms_txt_url": null,
+                        "llms_txt_bytes": 0,
+                        "has_llms_full_txt": false,
+                        "agent_ready": true,
+                        "agent_endpoints": [
+                            "https://mcp.vanta.com"
+                        ],
+                        "ai_crawler_policy": {
+                            "GPTBot": "unspecified",
+                            "OAI-SearchBot": "unspecified",
+                            "ClaudeBot": "unspecified",
+                            "Claude-SearchBot": "unspecified",
+                            "PerplexityBot": "unspecified",
+                            "Google-Extended": "unspecified",
+                            "CCBot": "unspecified"
+                        },
+                        "blocks_ai_crawlers": false,
+                        "blocked_ai_crawlers": [],
+                        "blocks_ai_search_bots": false,
+                        "blocked_ai_search_bots": [],
+                        "blocks_ai_training_bots": false,
+                        "blocked_ai_training_bots": [],
+                        "cloudflare_managed_ai_block": false,
+                        "cloudflare_ai_crawl_control": false,
+                        "has_content_signal_restriction": false,
+                        "robots_http_status": null,
+                        "llms_http_status": null,
+                        "x_robots_tag_noai": false,
+                        "content_signal_header": null,
+                        "pre_js_word_count": 1809,
+                        "is_js_only_spa": false,
+                        "has_noindex_or_nosnippet": true,
+                        "schema_org_types": [],
+                        "aeo_gaps": [
+                            "homepage_noindex_or_nosnippet",
+                            "missing_schema_org_jsonld",
+                            "missing_llms_txt"
+                        ],
+                        "evidence": [
+                            "robots.txt: https://www.vanta.com/robots.txt",
+                            "dns_cname: mcp.vanta.com -> mcp.vanta.com.cdn.cloudflare.net.",
+                            "http_header: X-Robots-Tag=noindex",
+                            "pre_js_html: 1809 SSR visible words"
+                        ]
+                    },
+                    "hiring": {
+                        "ats_platform": "Ashby",
+                        "job_board_url": "https://jobs.ashbyhq.com/vanta",
+                        "verified_ownership": false,
+                        "total_open_roles": 48,
+                        "departments": {
+                            "engineering": 17,
+                            "ai_ml": 1,
+                            "sales_gtm": 24,
+                            "security_compliance": 2,
+                            "marketing": 3,
+                            "product": 1
+                        },
+                        "hiring_ai_ml": true,
+                        "hiring_gtm_engineering": false,
+                        "hiring_sales_leadership": false,
+                        "hiring_security_compliance": true,
+                        "sample_trigger_roles": [
+                            {
+                                "title": "Sr. AI Engineer",
+                                "trigger_type": "ai_ml",
+                                "url": "https://jobs.ashbyhq.com/vanta/91c73485-5d0c-4272-9643-401ebcfff9d1"
+                            },
+                            {
+                                "title": "GRC Pre-Sales Consultant / Solutions Engineer \u2013 EMEA",
+                                "trigger_type": "security_compliance",
+                                "url": "https://jobs.ashbyhq.com/vanta/d38e7474-2b44-415c-824a-3debb757c9af"
+                            },
+                            {
+                                "title": "GRC Pre-Sales Consultant / Solutions Engineer \u2013 EMEA",
+                                "trigger_type": "security_compliance",
+                                "url": "https://jobs.ashbyhq.com/vanta/70a8c96d-ab5d-4e3e-9ff3-7f45a3147be4"
+                            }
+                        ],
+                        "lookup_error": false
+                    },
+                    "pricing": {
+                        "pricing_url": "https://www.vanta.com/pricing",
+                        "has_public_pricing": false,
+                        "has_free_tier_or_trial": false,
+                        "has_enterprise_tier": true,
+                        "gates_sso_on_enterprise": false,
+                        "has_usage_or_credit_pricing": false,
+                        "sales_motion": "sales_led",
+                        "evidence": [
+                            "pricing_page: https://www.vanta.com/pricing",
+                            "enterprise: Enterprise "
+                        ],
+                        "lookup_error": false
+                    },
+                    "distribution": {
+                        "distribution_gap_score": 10,
+                        "paid_ad_pixels": [
+                            "Meta Pixel",
+                            "LinkedIn Insight Tag",
+                            "Google Ads",
+                            "Reddit Pixel"
+                        ],
+                        "has_paid_ads": true,
+                        "has_meta_ads": true,
+                        "has_linkedin_ads": true,
+                        "has_google_ads": true,
+                        "gtm_containers": [
+                            "GTM-WVHRLBH"
+                        ],
+                        "segment_destinations": [],
+                        "ad_detection_method": "gtm_container",
+                        "has_meta_domain_verification": false,
+                        "marketing_automation": [
+                            "HubSpot",
+                            "Chili Piper",
+                            "Clearbit Reveal"
+                        ],
+                        "has_marketing_automation": true,
+                        "analytics_tools": [
+                            "Google Tag Manager / GA4"
+                        ],
+                        "has_analytics": true,
+                        "has_sitemap": true,
+                        "sitemap_url": "https://www.vanta.com/sitemap.xml",
+                        "sitemap_url_count": 2251,
+                        "has_comparison_pages": true,
+                        "has_docs_hub": false,
+                        "has_case_studies": true,
+                        "bofu_page_count": 49,
+                        "has_blog_or_content_hub": true,
+                        "linkedin_company_url": "https://www.linkedin.com/company/vanta-security",
+                        "twitter_handle": "@trustvanta",
+                        "youtube_url": "https://www.youtube.com/channel/UCv7rZFtuFoeqx7IGbim9eMw",
+                        "github_org_url": null,
+                        "distribution_gaps": [
+                            "missing_llms_txt_aeo"
+                        ],
+                        "agency_pitch_angles": [
+                            "meta_ads_missing_geo_aeo",
+                            "uses_ai_missing_llms_txt"
+                        ],
+                        "evidence": [
+                            "martech: HubSpot (js.hsforms.net)",
+                            "martech: Chili Piper (js.chilipiper.com)",
+                            "analytics: Google Tag Manager / GA4 (GTM-WVHRLBH)",
+                            "content_hub: homepage links to /blog or /resources",
+                            "gtm_container(GTM-WVHRLBH): ad_pixel: Meta Pixel (fbevents.js)",
+                            "gtm_container(GTM-WVHRLBH): ad_pixel: LinkedIn Insight Tag (px.ads.linkedin.com)",
+                            "gtm_container(GTM-WVHRLBH): ad_pixel: Google Ads (AW-707872934)",
+                            "gtm_container(GTM-WVHRLBH): ad_pixel: Reddit Pixel (redditstatic.com/ads/pixel.js)",
+                            "gtm_container(GTM-WVHRLBH): martech: HubSpot (js.hs-scripts.com)",
+                            "gtm_container(GTM-WVHRLBH): martech: Clearbit Reveal (tag.clearbitscripts.com)",
+                            "gtm_container(GTM-WVHRLBH): analytics: Google Tag Manager / GA4 (GTM-WVHRLBH)",
+                            "dns_txt: hubspot-developer-verification",
+                            "social: https://www.linkedin.com/company/vanta-security",
+                            "social: x.com/trustvanta",
+                            "sitemap: https://www.vanta.com/sitemap.xml (2251 URLs, bofu=49)"
+                        ]
+                    },
+                    "velocity": {
+                        "has_status_page": true,
+                        "status_page_url": "https://status.vanta.com",
+                        "status_page_provider": "Statuspage.io",
+                        "has_changelog": true,
+                        "changelog_url": "https://www.vanta.com/whats-new",
+                        "changelog_platform": "Custom",
+                        "recent_release_count_90d": 2,
+                        "last_release_date": "2026-12-07",
+                        "shipping_velocity": "active",
+                        "has_docs_hub": false,
+                        "b2b_saas_confidence": 85,
+                        "evidence": [
+                            "status_cname: status.vanta.com -> fcv376p9krs2.stspg-customer.com. (Statuspage.io)",
+                            "changelog: https://www.vanta.com/whats-new (Custom, 2 releases/90d, velocity=active)"
+                        ]
+                    },
+                    "meta": {
+                        "credits_used": 1,
+                        "usd_cost": 0.01,
+                        "balance_usd": 0.49,
+                        "latency_ms": 0,
+                        "layers_run": [
+                            "dns",
+                            "html_subprocessors",
+                            "aeo_readiness",
+                            "ats_hiring",
+                            "pricing_motion",
+                            "distribution_gap",
+                            "velocity_maturity"
+                        ],
+                        "transient_html_error": false,
+                        "signal_schema": 0,
+                        "homepage_ok": null
+                    }
+                }
+            }
+        }
+    ]
+}

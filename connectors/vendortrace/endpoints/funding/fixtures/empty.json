@@ -1,0 +1,27 @@
+{
+    "name": "empty",
+    "description": "Recorded vendortrace#v1/funding zero-match miss response (0 credits).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/funding?min_sold_usd=999999999999&limit=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "total_matches": 0,
+                    "returned": 0,
+                    "since_days": 30,
+                    "filings": [],
+                    "meta": {
+                        "credits_used": 0,
+                        "usd_cost": 0.0,
+                        "balance_usd": 0.45,
+                        "latency_ms": 1
+                    }
+                }
+            }
+        }
+    ]
+}

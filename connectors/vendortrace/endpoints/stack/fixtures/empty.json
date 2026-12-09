@@ -1,0 +1,90 @@
+{
+    "name": "empty",
+    "description": "Recorded vendortrace#v1/stack unresolved domain miss (0 credits).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/stack?domain=nonexistent-vendortrace-miss-99999.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": "nonexistent-vendortrace-miss-99999.com",
+                    "resolved": false,
+                    "fetched_at": "2026-12-09T01:13:37.343500Z",
+                    "cache_status": "miss",
+                    "summary": {
+                        "total_vendors": 0,
+                        "ai_adopted": false,
+                        "ai_vendors": [],
+                        "trust_center_platform": null,
+                        "trust_center_url": null,
+                        "subprocessors_url": null,
+                        "subprocessors_status": "domain_unresolved",
+                        "security_badges": [],
+                        "aeo_score": null,
+                        "has_llms_txt": false,
+                        "blocks_ai_crawlers": false,
+                        "blocks_ai_search_bots": false,
+                        "cloudflare_ai_crawl_control": false,
+                        "x_robots_tag_noai": false,
+                        "is_js_only_spa": false,
+                        "agent_ready": false,
+                        "ats_platform": null,
+                        "total_open_roles": 0,
+                        "hiring_ai_ml": false,
+                        "hiring_gtm_engineering": false,
+                        "hiring_sales_leadership": false,
+                        "hiring_security_compliance": false,
+                        "sales_motion": "unknown",
+                        "has_enterprise_tier": false,
+                        "gates_sso_on_enterprise": false,
+                        "distribution_gap_score": null,
+                        "has_paid_ads": false,
+                        "has_meta_ads": false,
+                        "has_linkedin_ads": false,
+                        "has_google_ads": false,
+                        "gtm_containers": [],
+                        "ad_detection_method": "none_detected_static",
+                        "has_marketing_automation": false,
+                        "sitemap_url_count": 0,
+                        "has_comparison_pages": false,
+                        "bofu_page_count": 0,
+                        "linkedin_company_url": null,
+                        "twitter_handle": null,
+                        "agency_pitch_angles": [],
+                        "has_status_page": false,
+                        "status_page_url": null,
+                        "status_page_provider": null,
+                        "has_changelog": false,
+                        "changelog_url": null,
+                        "changelog_platform": null,
+                        "recent_release_count_90d": 0,
+                        "shipping_velocity": "unknown",
+                        "has_docs_hub": false,
+                        "b2b_saas_confidence": null
+                    },
+                    "vendors": [],
+                    "aeo": null,
+                    "hiring": null,
+                    "pricing": null,
+                    "distribution": null,
+                    "velocity": null,
+                    "meta": {
+                        "credits_used": 0,
+                        "usd_cost": 0.0,
+                        "balance_usd": 0.49,
+                        "latency_ms": 83,
+                        "layers_run": [
+                            "dns"
+                        ],
+                        "transient_html_error": false,
+                        "signal_schema": 0,
+                        "homepage_ok": null
+                    }
+                }
+            }
+        }
+    ]
+}
