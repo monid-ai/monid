@@ -36,7 +36,7 @@ export const zFlightsV2RoundTripQueryParams = z.object({
     currency: z.string().min(3).max(3).describe(
         "Currency code for prices (e.g., USD, EUR, GBP)",
     ).optional(),
-    bags: z.enum(["0"]).describe(
+    bags: z.union([z.literal(0), z.literal("0")]).describe(
         "Carry-on bag count. Only 0 is currently supported.",
     ).optional(),
     departure_date: z.string().describe("Departure date in Y-m-d format"),
@@ -54,7 +54,7 @@ export const zFlightsV2RoundTripQueryParams = z.object({
     "airlines[]": z.array(
         z.string().min(2).max(2).regex(new RegExp("^[A-Z0-9]{2}$")),
     ).describe(
-        'Filter by airline IATA codes (e.g., ["AA", "UA", "DL"] or "AA,UA,DL")',
+        'Filter by airline IATA codes (e.g., ["AA", "UA", "DL"])',
     ).optional(),
     include_baggage: z.boolean().describe(
         "Only false/0 is supported. No additional baggage lookup is performed.",

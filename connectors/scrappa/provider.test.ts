@@ -257,18 +257,66 @@ Deno.test("scrappa#maps/reviews billing: one credit per page the vendor fetched"
     );
 });
 
-Deno.test("scrappa billing: one interned settle for every flat endpoint", async () => {
-    const bundle = await testBundle();
-    const keys = new Set<string>();
-    for (const [id, doc] of Object.entries(bundle.endpoints)) {
-        if (!id.startsWith("scrappa#")) continue;
-        if (id === "scrappa#maps/reviews") continue;
-        const usage = (doc as unknown as {
-            usage: { consolidate: unknown; evidence: unknown };
-        }).usage;
-        keys.add(JSON.stringify([usage.consolidate, usage.evidence]));
+/** The compiled fn key at `path` of an endpoint doc, undefined when absent. */
+const fnKeyAt = (doc: unknown, path: string[]): string | undefined => {
+    let node = doc as Record<string, unknown> | undefined;
+    for (const step of path) {
+        node = node?.[step] as Record<string, unknown> | undefined;
     }
-    assertEquals(keys.size, 1);
+    return (node as { $fn?: { key?: string } } | undefined)?.$fn?.key;
+};
+
+/** The hooks every scrappa endpoint inherits from the provider. */
+const INHERITED_HOOKS = [
+    ["auth", "inject"],
+    ["input", "toRequest"],
+    ["lifecycle", "start"],
+    ["output", "fromError"],
+    ["usage", "consolidate"],
+] as const;
+
+Deno.test("scrappa provenance: every endpoint shares the provider's fn keys", async () => {
+    const bundle = await testBundle();
+    const docs = Object.entries(bundle.endpoints).filter(([id]) =>
+        id.startsWith("scrappa#")
+    );
+    assert(docs.length > 0, "the bundle holds scrappa endpoints");
+    // maps/reviews bills per page: it overrides the hold and the evidence,
+    // and inherits everything else
+    const OVERRIDDEN = new Set(["usage.estimate", "usage.evidence"]);
+    const flat = docs.filter(([id]) => id !== "scrappa#maps/reviews");
+    const reference = flat[0][1];
+    const reviews = docs.find(([id]) => id === "scrappa#maps/reviews");
+    assert(reviews !== undefined, "maps/reviews is in the bundle");
+    const shared = [
+        ...INHERITED_HOOKS.map((path) => [...path]),
+        ["usage", "estimate"],
+        ["usage", "evidence"],
+    ];
+    for (const path of shared) {
+        const expected = fnKeyAt(reference, path);
+        assert(expected !== undefined, `${path.join(".")}: no compiled fn`);
+        for (const [id, doc] of flat) {
+            assertEquals(
+                fnKeyAt(doc, path),
+                expected,
+                `${id}: ${path.join(".")} is not the provider's`,
+            );
+        }
+        const key = path.join(".");
+        if (OVERRIDDEN.has(key)) {
+            assert(
+                fnKeyAt(reviews[1], path) !== expected,
+                `maps/reviews: ${key} must be its own`,
+            );
+        } else {
+            assertEquals(
+                fnKeyAt(reviews[1], path),
+                expected,
+                `maps/reviews: ${key} is not the provider's`,
+            );
+        }
+    }
 });
 
 // ---------------------------------------------------------------------------

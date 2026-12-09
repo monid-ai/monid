@@ -2,8 +2,8 @@ import { z } from "zod";
 
 /** `GET /indeed/jobs` query parameters (mirror of the vendor OpenAPI, read 2026-12-08). */
 export const zIndeedJobsQueryParams = z.object({
-    query: z.string().max(500).describe("Job search query"),
-    location: z.string().max(200).describe("Location for job search")
+    query: z.string().min(1).max(500).describe("Job search query"),
+    location: z.string().min(1).max(200).describe("Location for job search")
         .optional(),
     country: z.string().min(2).max(2).describe(
         "2-letter country code (e.g., US, UK, DE)",

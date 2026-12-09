@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** `GET /immobilienscout24/search` query parameters (mirror of the vendor OpenAPI, read 2026-12-08). */
 export const zImmobilienscout24SearchQueryParams = z.object({
-    location: z.string().max(255).describe(
+    location: z.string().min(1).max(255).describe(
         'City name, postal code, or geocode (e.g., "Berlin", "10115", "1276003001"). City/postcode combinations such as Berlin 12355 search the first matching district.',
     ),
     type: z.enum(["apartment-rent", "apartment-buy", "house-rent", "house-buy"])

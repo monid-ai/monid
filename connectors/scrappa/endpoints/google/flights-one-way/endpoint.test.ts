@@ -58,6 +58,8 @@ Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
 
 Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, async () => {
     await assertSchemaGate(ID, { adults: 10 }, { adults: 9 });
+    await assertSchemaGate(ID, { bags: 1 }, { bags: 0 });
+    await assertSchemaGate(ID, { bags: 2 }, { bags: "0" });
 });
 
 Deno.test(`${ID} provider error: a past departure_date is a 422, data and free`, async () => {

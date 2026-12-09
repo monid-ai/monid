@@ -18,8 +18,8 @@
                     "sort": "TOP_COMMENTS",
                     "comments": [
                         {
-                            "id": "UgyEnXfdC-umwvTt8JF4AaABAg",
-                            "text": "Gonna flag this for nudity so I can rick roll the YouTube staff",
+                            "id": "comment-id-1",
+                            "text": "Comment text 1",
                             "publishedTime": "7 years ago",
                             "likeCount": 572000,
                             "replyCount": 745,
@@ -37,8 +37,8 @@
                             "replies": []
                         },
                         {
-                            "id": "UgwPwTibxdgqCHZxktd4AaABAg",
-                            "text": "My algebra teacher said that this was a link to the test answers",
+                            "id": "comment-id-2",
+                            "text": "Comment text 2",
                             "publishedTime": "7 years ago",
                             "likeCount": 74000,
                             "replyCount": 752,

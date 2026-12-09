@@ -2,10 +2,10 @@ import { z } from "zod";
 
 /** `GET /google/jobs` query parameters (mirror of the vendor OpenAPI, read 2026-12-08). */
 export const zGoogleJobsQueryParams = z.object({
-    q: z.string().max(500).describe(
+    q: z.string().min(1).max(500).describe(
         "One of q or next_page_token is required. Search query. Required unless next_page_token is supplied.",
     ).optional(),
-    next_page_token: z.string().describe(
+    next_page_token: z.string().min(1).describe(
         "One of q or next_page_token is required. Pagination token from a previous response. Must be valid base64.",
     ).optional(),
     uule: z.string().max(500).describe(

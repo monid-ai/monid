@@ -13,6 +13,7 @@ export default defineEndpoint({
         categories: ["news-search"],
         notes: [
             "Pass `q`, or a `topic_token`, `publication_token`, `section_token`, `story_token` or `kgmid` copied from an earlier output, to browse by topic, publisher, section or story.",
+            "Do not combine `q` with `topic_token`, `publication_token`, `section_token` or `story_token`. Do not combine `start` with `page`. The vendor refuses these combinations with a 4xx.",
             "`so=1` sorts by date; the default is Google's relevance ranking.",
         ],
     },
