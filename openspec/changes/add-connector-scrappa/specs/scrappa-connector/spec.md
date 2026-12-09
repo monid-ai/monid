@@ -15,7 +15,7 @@ booleans as `1` / `0`, and an `output.fromError`.
 #### Scenario: The compiled catalog
 
 - **WHEN** the bundle compiles
-- **THEN** exactly 38 `scrappa#...` docs exist, each with a `request.url`
+- **THEN** exactly 37 `scrappa#...` docs exist, each with a `request.url`
   beginning `https://scrappa.co/api/`, the same `auth.inject` fn key,
   `timeouts.requestMs` 120000 and `timeouts.runMs` 125000
 - **AND** every doc declares the lifecycle `start` of the provider and the
@@ -32,10 +32,10 @@ booleans as `1` / `0`, and an `output.fromError`.
 Every endpoint's identity SHALL derive from `request.path`, with no
 explicit `endpoint`.
 
-#### Scenario: The 38 ids
+#### Scenario: The 37 ids
 
 - **WHEN** the bundle compiles
-- **THEN** the scrappa ids are exactly the 38 listed in the proposal, for
+- **THEN** the scrappa ids are exactly the 37 listed in the proposal, for
   example `scrappa#google/news`, `scrappa#maps/reviews` and
   `scrappa#amazon/product/{asin}`
 
@@ -43,7 +43,7 @@ explicit `endpoint`.
 
 - **WHEN** the compiled bundle is compared with
   `connectors/ids.lock.json`
-- **THEN** each of the 38 ids is present in the lock and none is reported
+- **THEN** each of the 37 ids is present in the lock and none is reported
   new, removed, or renamed
 
 ### Requirement: Usage follows the vendor's stated charge
@@ -164,7 +164,7 @@ main result group, plus a live test gated on
 #### Scenario: Replay
 
 - **WHEN** `deno task test` runs with no network
-- **THEN** all 38 endpoint replay tests and the provider suite pass
+- **THEN** all 37 endpoint replay tests and the provider suite pass
 
 #### Scenario: Live
 
