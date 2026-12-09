@@ -106,8 +106,7 @@ export default defineProvider({
             "Pagination cursors in a response (a nextPage, " +
             "next_page_token or continuation value) are opaque: pass " +
             "them back unchanged to the same endpoint's cursor parameter " +
-            "(`x-twitter/tweet/conversation` and `youtube/comments` are " +
-            "the exceptions; their notes say why).",
+            "(`youtube/comments` is the exception; its note says why).",
         ],
     },
     auth: { inject: presets.auth.header("X-API-KEY") },

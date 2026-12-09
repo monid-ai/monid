@@ -4,7 +4,7 @@ import { z } from "zod";
 export const zXTwitterTweetConversationQueryParams = z.object({
     id: z.string().regex(new RegExp("^\\d{5,25}$")),
     count: z.number().int().min(1).max(100).optional(),
-    cursor: z.string().describe(
+    cursor: z.string().max(2048).describe(
         "The `cursor` of a previous response, passed back unchanged.",
     ).optional(),
     ranking_mode: z.string().max(50).optional(),

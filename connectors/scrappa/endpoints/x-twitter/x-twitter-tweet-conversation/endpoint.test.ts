@@ -63,7 +63,15 @@ Deno.test(`${ID} cursor: the cursor the endpoint returned is accepted unchanged`
     );
     await assertInputGate(
         ID,
-        [{ queryParams: { id: "2130430880464470440", cursor: 5 } }],
+        [
+            { queryParams: { id: "2130430880464470440", cursor: 5 } },
+            {
+                queryParams: {
+                    id: "2130430880464470440",
+                    cursor: "c".repeat(2049),
+                },
+            },
+        ],
         [{ queryParams: { id: "2130430880464470440", cursor } }],
     );
 });
