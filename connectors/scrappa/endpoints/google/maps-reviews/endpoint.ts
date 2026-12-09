@@ -22,7 +22,9 @@ export default defineEndpoint({
     request: { method: "GET", path: "/maps/reviews" },
     input: {
         schema: {
-            queryParams: zMapsReviewsQueryParams,
+            queryParams: zMapsReviewsQueryParams.extend({
+                pages: zMapsReviewsQueryParams.shape.pages.unwrap().default(1),
+            }),
         },
     },
     usage: {
@@ -34,9 +36,10 @@ export default defineEndpoint({
                 "50 pages in one call",
             consumes: { credit: "default", amount: 1 },
         },
-        /** The hold is the pages the call asks for (`pages`, default 1). */
+        /** The hold is the pages the call asks for (`pages`, bound to 1
+         *  when the caller leaves it out). */
         estimate: ({ data }) => ({
-            counts: { PAGE: data.input.queryParams?.pages ?? 1 },
+            counts: { PAGE: data.input.queryParams.pages },
         }),
         /** The vendor draws one credit per page it fetched, so the stated
          *  charge IS the page count; without the header the requested
@@ -50,7 +53,7 @@ export default defineEndpoint({
                 counts: {
                     PAGE: typeof charged === "number"
                         ? charged
-                        : data.input.queryParams?.pages ?? 1,
+                        : data.input.queryParams.pages,
                 },
             };
         },
