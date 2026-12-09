@@ -1,0 +1,19 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /web-scraper?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FWeb_scraping&response_type=markdown (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/web-scraper?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FWeb_scraping&response_type=markdown"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": "Wikimedia Error[![Wikimedia](https://www.wikimedia.org/static/images/footer/wikimedia.svg)](https://www.wikimedia.org)# Error\n\nWe suspect this request is automated: if so, please respect our robot policy (https://w.wiki/4wJS). If you think you were incorrectly blocked, please contact user@example.com reporting this message (01f0bde)\n\n[Wikimedia Status ](https://www.wikimediastatus.net/)[![Wikimedia Foundation](https://www.wikimedia.org/static/images/wmf.png)](https://wikimediafoundation.org/)\n\n"
+            }
+        }
+    ]
+}

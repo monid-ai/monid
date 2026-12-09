@@ -1,0 +1,62 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from POST /web-scraper/crawl (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://scrappa.co/api/web-scraper/crawl",
+                "body": {
+                    "url": "https://scrappa.co/docs",
+                    "limit": 2,
+                    "max_depth": 1,
+                    "format": "markdown"
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "2"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "start_url": "https://scrappa.co/docs",
+                        "pages_returned": 2,
+                        "truncated": true,
+                        "pages": [
+                            {
+                                "url": "https://scrappa.co/docs",
+                                "depth": 0,
+                                "status": 200,
+                                "title": "Scrappa API Docs: Search Web Scraping Endpoints",
+                                "content": "Scrappa API Docs: Search Web Scraping Endpoints     [ Skip to content ](#docs-content)    [   ![Scrappa](https://scrappa.co/logo.png)    ![Scrappa](https://scrappa.co/logo.dark.png)  Docs ](https://scrappa.co)  [Guides](https://scrappa.co/docs) [Endpoints](https://scrappa.co/docs#endpoints) [Playground](https://scrappa.co/docs/playground) [API reference](https://scrappa.co/docs/api)    Search endpoints Ctrl K      [Sign in](https://scrappa.co/dashboard/filament/login) [ Get API key ](https://scr",
+                                "content_truncated": false,
+                                "links": [
+                                    "https://scrappa.co",
+                                    "https://scrappa.co/docs"
+                                ]
+                            },
+                            {
+                                "url": "https://scrappa.co/",
+                                "depth": 1,
+                                "status": 200,
+                                "title": "Scrappa Web Scraping API | 3,000+ JSON Data Endpoints",
+                                "content": "[   ![Scrappa](https://scrappa.co/logo.png)    ![Scrappa](https://scrappa.co/logo.dark.png)  ](/) [Docs](https://scrappa.co/docs) [MCP](https://scrappa.co/docs/mcp-integration) [x402](https://scrappa.co/x402) [Integrations](https://scrappa.co/make) [Pricing](https://scrappa.co/pricing) [Blog](https://scrappa.co/post)\n\n   [Sign in](https://scrappa.co/dashboard/filament/login) [ Get API key ](https://scrappa.co/register)\n\n\n\n   [Docs](https://scrappa.co/docs) [MCP](https://scrappa.co/docs/mcp-integ",
+                                "content_truncated": false,
+                                "links": [
+                                    "https://scrappa.co/",
+                                    "https://scrappa.co/docs"
+                                ]
+                            }
+                        ],
+                        "failed": []
+                    },
+                    "meta": {
+                        "credits": 2
+                    }
+                }
+            }
+        }
+    ]
+}
