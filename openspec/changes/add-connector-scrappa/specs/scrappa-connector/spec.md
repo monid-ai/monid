@@ -144,7 +144,8 @@ enforced by the vendor's 4xx, which costs nothing.
 `output.fromError` SHALL answer `{message, code?, raw}` where `message` is
 the body's `error` string, else `error.message`, else `message`, else
 "Scrappa API error"; `code` is the body's `code`, else `error_code`, else
-`error.code`; and `raw` is the vendor body.
+`error.code`, kept only when it is a string (a numeric code is left out of
+the digest and stays in `raw`); and `raw` is the vendor body.
 
 #### Scenario: The three body shapes
 
