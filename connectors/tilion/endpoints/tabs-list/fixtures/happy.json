@@ -1,0 +1,28 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: one tab on a Wikipedia search result page, max 15.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/tabs"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "count": 1,
+                    "max": 15,
+                    "tabs": [
+                        {
+                            "tab_id": "FD78195A1D7EAB29856F187FC52E2770",
+                            "index": 0,
+                            "url": "https://en.wikipedia.org/w/index.php?search=Cloud+browser&title=Special:Search&ns0=1",
+                            "title": "Cloud browser - Search results - Wikipedia"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

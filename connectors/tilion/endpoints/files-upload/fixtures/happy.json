@@ -1,0 +1,23 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: a 1200-byte upload accepted (201). The request body shown is the connector's base64 shape, not the raw stream the live route received (see the endpoint's transport note).",
+    "calls": [
+        {
+            "req": {
+                "method": "PUT",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/files/bench.txt",
+                "body": {
+                    "content_base64": "REDACTED"
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "path": "/tmp/tilion-uploads/bench.txt",
+                    "size": 1200
+                }
+            }
+        }
+    ]
+}

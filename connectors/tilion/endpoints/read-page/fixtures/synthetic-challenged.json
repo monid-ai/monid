@@ -1,0 +1,39 @@
+{
+    "name": "synthetic-challenged",
+    "description": "SYNTHETIC, not recorded: the documented not-ok outcome (REST reference, Extract): status challenged with blocked_reason, empty markdown, a 200. Bills nothing.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/extract",
+                "body": {
+                    "url": "https://example.com/protected",
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "job_id": null,
+                    "data": null,
+                    "extract_tokens": null,
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "final_url": "https://example.com/protected",
+                    "status": "challenged",
+                    "blocked_reason": "an anti-bot interstitial was not cleared",
+                    "self_healed": false,
+                    "premium_required": null,
+                    "title": null,
+                    "markdown": "",
+                    "markdown_len": 0,
+                    "tokens_estimate": 0,
+                    "text": null,
+                    "html": null,
+                    "links": null,
+                    "metadata": null,
+                    "truncated": false
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,18 @@
+{
+    "name": "resource-gone",
+    "description": "SYNTHETIC, from the documented answer: a session id whose record aged out (one hour after close) answers 404 No such session; the meter must throw, not bill zero.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "detail": "No such session"
+                }
+            }
+        }
+    ]
+}

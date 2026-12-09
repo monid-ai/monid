@@ -1,0 +1,23 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: the region table served that day (one region placeable: us).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/regions"
+            },
+            "res": {
+                "status": 200,
+                "body": [
+                    {
+                        "code": "us",
+                        "name": "United States",
+                        "country": "us",
+                        "timezone": "America/New_York"
+                    }
+                ]
+            }
+        }
+    ]
+}

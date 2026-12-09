@@ -1,0 +1,28 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: a viewport JPEG at quality 70; image_base64 and data_url were clipped to a short stub at capture (size_b64 is the real size).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/screenshot",
+                "body": {
+                    "format": "jpeg",
+                    "quality": 70
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "format": "jpeg",
+                    "full_page": false,
+                    "image_base64": "/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BSREDACTED",
+                    "data_url": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDXREDACTED",
+                    "size_b64": 128948
+                }
+            }
+        }
+    ]
+}

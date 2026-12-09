@@ -1,0 +1,21 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: a 128-byte file. The benchmark harness captured it as this JSON summary (content_type, bytes, a clipped base64 head); the live route streams the raw bytes, which Monid relays as an opaque string. Marked _synthetic in shape.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/downloads/bench.json"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "content_type": "application/octet-stream",
+                    "bytes": 128,
+                    "body_b64_head": "ewogICJDb250ZW50LURpc3Bvc2l0aW9uIjogImF0REDACTED",
+                    "_synthetic": true
+                }
+            }
+        }
+    ]
+}
