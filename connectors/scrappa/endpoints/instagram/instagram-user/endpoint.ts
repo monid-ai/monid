@@ -1,4 +1,5 @@
 import { defineEndpoint } from "@shared/core";
+import { z } from "zod";
 import { zInstagramUserQueryParams } from "./schema/inputs.ts";
 
 /** GET /instagram/user — Instagram User Profile. */
@@ -18,7 +19,10 @@ export default defineEndpoint({
     request: { method: "GET", path: "/instagram/user" },
     input: {
         schema: {
-            queryParams: zInstagramUserQueryParams,
+            queryParams: z.union([
+                zInstagramUserQueryParams.required({ username: true }),
+                zInstagramUserQueryParams.required({ user_id: true }),
+            ]).describe("Provide at least one of username or user_id."),
         },
     },
 });

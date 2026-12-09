@@ -20,7 +20,9 @@ export default defineEndpoint({
     request: { method: "POST", path: "/web-scraper/crawl" },
     input: {
         schema: {
-            body: zWebCrawlSiteBody,
+            body: zWebCrawlSiteBody.extend({
+                limit: zWebCrawlSiteBody.shape.limit.unwrap().default(10),
+            }),
         },
     },
     usage: {
@@ -32,9 +34,10 @@ export default defineEndpoint({
                 "per page that needed a browser, up to 100 pages in one call",
             consumes: { credit: "default", amount: 1 },
         },
-        /** The hold is the pages the call asks for (`limit`, default 10). */
+        /** The hold is the pages the call asks for (`limit`, bound to the
+         *  vendor's default of 10 when the caller leaves it out). */
         estimate: ({ data }) => ({
-            counts: { PAGE: data.input.body?.limit ?? 10 },
+            counts: { PAGE: data.input.body.limit },
         }),
         /** The vendor states the credits it drew (1 per HTTP page, 3 per
          *  browser page); without the header the requested pages stand in. */
@@ -47,7 +50,7 @@ export default defineEndpoint({
                 counts: {
                     PAGE: typeof charged === "number"
                         ? charged
-                        : data.input.body?.limit ?? 10,
+                        : data.input.body.limit,
                 },
             };
         },

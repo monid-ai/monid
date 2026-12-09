@@ -8,7 +8,10 @@ export const zTiktokUserSearchQueryParams = z.object({
     count: z.number().int().min(1).max(50).describe(
         "Number of user matches to return for the page, up to 50.",
     ).optional(),
-    cursor: z.string().max(100).describe(
+    /** TikTok returns `cursor` as an integer but reads it as a query
+     *  string, so the integer is the same wire value and passes back
+     *  unchanged. */
+    cursor: z.union([z.string().max(100), z.number().int().min(0)]).describe(
         "Pagination cursor from the previous response. Pass this value with the same `keywords` query when `hasMore` is true.",
     ).optional(),
 }).strict();

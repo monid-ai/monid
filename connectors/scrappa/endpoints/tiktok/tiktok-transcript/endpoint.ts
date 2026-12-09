@@ -1,4 +1,5 @@
 import { defineEndpoint } from "@shared/core";
+import { z } from "zod";
 import { zTiktokTranscriptQueryParams } from "./schema/inputs.ts";
 
 /** GET /tiktok/transcript — TikTok Video Transcript. */
@@ -19,7 +20,10 @@ export default defineEndpoint({
     request: { method: "GET", path: "/tiktok/transcript" },
     input: {
         schema: {
-            queryParams: zTiktokTranscriptQueryParams,
+            queryParams: z.union([
+                zTiktokTranscriptQueryParams.required({ url: true }),
+                zTiktokTranscriptQueryParams.required({ video_id: true }),
+            ]).describe("Provide at least one of url or video_id."),
         },
     },
 });

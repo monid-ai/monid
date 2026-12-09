@@ -12,7 +12,10 @@ export const zTiktokChallengePostsQueryParams = z.object({
     count: z.number().int().min(1).max(50).describe(
         "Number of posts to return (1-50).",
     ).optional(),
-    cursor: z.string().max(100).describe(
+    /** TikTok returns `cursor` as an integer but reads it as a query
+     *  string, so the integer is the same wire value and passes back
+     *  unchanged. */
+    cursor: z.union([z.string().max(100), z.number().int().min(0)]).describe(
         "Pagination cursor from a previous response. Omit for the first page.",
     ).optional(),
 }).strict();
