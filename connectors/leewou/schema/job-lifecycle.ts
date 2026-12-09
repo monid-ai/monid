@@ -49,11 +49,9 @@ import type {
  * reused job that has finished already says `credits_charged: 0`. One
  * still running is polled like any other, but `GET /v1/jobs/{id}` states
  * the charge of the request that started it, so the submit records this
- * request's 0 in state (with `reused`) and the poll keeps it. KNOWN GAP:
- * an idempotent replay doesn't repeat `X-Reused-Job`. A retried start
- * whose first answer was a reused job still running therefore settles
- * that job's own charge. It needs both a retried start and a reuse, and
- * closing it is on Leewou's side (the replay carrying the header).
+ * request's 0 in state (with `reused`) and the poll keeps it. An
+ * idempotent replay repeats `X-Reused-Job`, so a submit the poll re-sends
+ * after losing a reused job's first answer is recorded as reused too.
  *
  * NO STATE SCHEMA ON THE JOB ENDPOINTS: they inherit the provider's
  * (`lifecycle.state` resolves endpoint ?? provider), and these fns are

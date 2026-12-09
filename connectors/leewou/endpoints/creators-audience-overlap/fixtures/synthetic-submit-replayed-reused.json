@@ -1,0 +1,120 @@
+{
+    "name": "synthetic-submit-replayed-reused",
+    "description": "Synthetic, from synthetic-submit-in-progress.json: the first submit was answered with a reused job (X-Reused-Job: true) but the answer was lost, so the start meets its own key still being accepted (409 conflict, Retry-After: 2). The poll sends the same submit again and Leewou replays the first answer, X-Reused-Job included (Leewou repeats it on an idempotent replay). The job read then states the 80 credits of the request that started the job; this run settles 0.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 409,
+                "headers": {
+                    "retry-after": "2"
+                },
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "conflict",
+                        "message": "A request with this Idempotency-Key is still running. Retry in a few seconds.",
+                        "param": "Idempotency-Key",
+                        "request_id": "req_000000000000000000a1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 202,
+                "headers": {
+                    "location": "/v1/jobs/job_a1f85fa7362f87751b510e74",
+                    "retry-after": "2",
+                    "x-reused-job": "true"
+                },
+                "body": {
+                    "id": "job_a1f85fa7362f87751b510e74",
+                    "type": "audience_overlap",
+                    "status": "processing",
+                    "created_at": "2026-12-09T10:18:20.365Z",
+                    "completed_at": null,
+                    "input": {
+                        "platform": "instagram",
+                        "usernames": [
+                            "liquiddeath",
+                            "redbull"
+                        ]
+                    },
+                    "result": null,
+                    "error": null,
+                    "credits_charged": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/jobs/job_a1f85fa7362f87751b510e74"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "job_a1f85fa7362f87751b510e74",
+                    "type": "audience_overlap",
+                    "status": "completed",
+                    "created_at": "2026-12-09T10:18:20.365Z",
+                    "completed_at": "2026-12-09T10:18:23.291Z",
+                    "input": {
+                        "platform": "instagram",
+                        "usernames": [
+                            "liquiddeath",
+                            "redbull"
+                        ]
+                    },
+                    "result": {
+                        "platform": "instagram",
+                        "total_followers": 41691745,
+                        "unique_followers": 41614616,
+                        "overlap_share": 0.0018,
+                        "creators": [
+                            {
+                                "username": "liquiddeath",
+                                "id": "6231587801",
+                                "followers": 6894135,
+                                "unique_share": 0.9888,
+                                "overlap_share": 0.0112
+                            },
+                            {
+                                "username": "redbull",
+                                "id": "476322",
+                                "followers": 34797610,
+                                "unique_share": 0.9978,
+                                "overlap_share": 0.0022
+                            }
+                        ],
+                        "skipped": []
+                    },
+                    "error": null,
+                    "credits_charged": 80
+                }
+            }
+        }
+    ]
+}

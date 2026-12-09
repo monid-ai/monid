@@ -118,11 +118,11 @@ state when the header is present, and the poll keeps that receipt. The
 header is the only signal: `X-Credits-Charged: 0` on the 202 would also
 match an idempotent replay of this run's own job (D4), which is charged.
 
-Known gap: an idempotent replay (D4) doesn't repeat `X-Reused-Job`. A
-retried start whose first answer was a reused job still running would
-therefore settle that job's own charge. It takes both a retried start
-and a reuse; closing it is on Leewou's side, by having the replay carry
-the header.
+An idempotent replay (D4) repeats `X-Reused-Job`, so a submit re-sent
+after its first answer was lost keeps the reuse flag, and the run still
+settles zero rather than the charge of the request that started the job.
+Leewou added this on its side for this review: before, a replay carried
+the first answer's status and body but not its headers.
 
 To replay that chain, `x-reused-job` joins `RECORDED_RES_HEADERS` in
 `shared/testing/fixtures.ts`. It is a one-line edit in its own commit,

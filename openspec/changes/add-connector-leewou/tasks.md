@@ -52,6 +52,10 @@
       `Retry-After` keeps the run open and the poll re-sends it under the
       same key, capped at 10 polls; a 409 without it settles as data (D4)
 - [x] 5.3 A finished reused job settles 0 from `X-Reused-Job` (D5)
+- [x] 5.4 A re-sent submit replayed with `X-Reused-Job` settles 0 (D5;
+      Leewou's replay now repeats the header)
+- [x] 5.5 The search wire test runs the compiled mapper through the
+      engine and asserts the request it sends
 
 ## 6. Hosting
 

@@ -95,6 +95,22 @@ Deno.test(`${ID} synthetic-submit-in-progress: a 409 for a key still running kee
     });
 });
 
+Deno.test(`${ID} synthetic-submit-replayed-reused: a re-sent submit replayed with X-Reused-Job settles zero, not the job's own 80`, async () => {
+    const { fixture, result } = await replay(
+        "synthetic-submit-replayed-reused",
+    );
+    assertEquals(
+        fixture.calls.map((call) => `${call.req.method} ${call.res.status}`),
+        ["POST 409", "POST 202", "GET 200"],
+    );
+    // the replayed answer still says the job was reused
+    assertEquals(fixture.calls[1].res.headers?.["x-reused-job"], "true");
+    assertEquals(lastBody(fixture).credits_charged, 80);
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, { credits: {}, evidence: { CREDIT: 0 } });
+});
+
 Deno.test(`${ID} synthetic-submit-stuck: a key still running after 11 re-sends settles the 409 as data, zero usage`, async () => {
     const { fixture, result } = await replay("synthetic-submit-stuck");
     assertEquals(result.httpStatus, 409);

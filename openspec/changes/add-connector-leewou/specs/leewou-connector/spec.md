@@ -93,6 +93,13 @@ charge the job's own body states.
   later reads the job completed with `credits_charged: 80`
 - **THEN** usage is `{credits: {}, evidence: {CREDIT: 0}}`
 
+#### Scenario: A re-sent submit is replayed as reused
+- **WHEN** the submit meets its own key still running (`409 conflict`
+  with `Retry-After`), the poll re-sends it, Leewou replays a 202 with
+  `X-Reused-Job: true`, and the job is later read completed with
+  `credits_charged: 80`
+- **THEN** usage is `{credits: {}, evidence: {CREDIT: 0}}`
+
 ### Requirement: Inputs mirror the OpenAPI requests
 Every `schema/inputs.ts` SHALL mirror its OpenAPI 3.1 request as a strict
 object, because Leewou rejects unknown fields and query parameters.
