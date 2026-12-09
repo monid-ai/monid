@@ -29,10 +29,15 @@ export default defineEndpoint({
         categories: ["influencers", "instagram", "tiktok", "youtube"],
         notes: [
             "1 credit per creator returned; an empty page is free.",
-            "For words, use filters.content.keywords; for who a creator is " +
-            "(dentist, runner, UGC creator), filters.creator.bio is the " +
-            "most precise filter. Search the creator's niche, not the " +
-            "product.",
+            "For words, use filters.content.keywords: the default sort " +
+            "(keyword_relevance) puts the creators who post about them most " +
+            "first, so the first pages are the strongest. For bigger " +
+            "creators in the niche, raise filters.creator.followers.min and " +
+            "keep that sort; sorting by followers ranks every account that " +
+            "has mentioned the words, so large general pages lead.",
+            "For who a creator is (dentist, runner, UGC creator), " +
+            "filters.creator.bio is the most precise filter. Search the " +
+            "creator's niche, not the product.",
             "For a country's audience use filters.audience.locations, e.g. " +
             '[{"location": "United Kingdom", "min_share": 0.3}]; ' +
             "filters.creator.locations is where the creator says they are " +
