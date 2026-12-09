@@ -1,0 +1,116 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /reddit/user/posts?username=spez&limit=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/reddit/user/posts?username=spez&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "username": "spez",
+                        "sort": "new",
+                        "time": null,
+                        "posts": [
+                            {
+                                "id": "1xiupm0",
+                                "fullname": "t3_1xiupm0",
+                                "title": "About that login screen",
+                                "selftext": "I want to talk about a big change we're making on Reddit: we're going to evolve Reddit to being a primarily logged-in experience.\n\nThis is a big change for Reddit, where we've allowed logged-out access to basically all of Reddit for the last two decades. And I don’t know about you, but as someone whose life has been defined by the open internet, it’s a big change for me. But I've come to the conclusion that this is the right decision for our platform and the right decision for our business. I wa",
+                                "author": "spez",
+                                "author_fullname": "t2_placeholder",
+                                "subreddit": "u_spez",
+                                "subreddit_id": "t5_3k30p",
+                                "subreddit_subscribers": 0,
+                                "permalink": "https://www.reddit.com/user/spez/comments/1xiupm0/about_that_login_screen/",
+                                "url": "https://www.reddit.com/user/spez/comments/1xiupm0/about_that_login_screen/",
+                                "domain": "self.spez",
+                                "post_type": "text",
+                                "score": 0,
+                                "upvote_ratio": 0.36,
+                                "num_comments": 613,
+                                "num_crossposts": 3,
+                                "total_awards_received": 0,
+                                "awards": [],
+                                "flair": null,
+                                "author_flair": null,
+                                "created_at": "2026-10-29T20:08:37+00:00",
+                                "created_utc": 1793304517,
+                                "edited_at": null,
+                                "over_18": false,
+                                "spoiler": false,
+                                "stickied": false,
+                                "locked": false,
+                                "archived": false,
+                                "is_original_content": false,
+                                "distinguished": "admin",
+                                "removed_by_category": null,
+                                "thumbnail_url": null,
+                                "preview_url": null,
+                                "gallery": null,
+                                "video": null,
+                                "crosspost_parent": null
+                            },
+                            {
+                                "id": "1vgbkge",
+                                "fullname": "t3_1vgbkge",
+                                "title": "Modernizing Reddit’s infrastructure with you",
+                                "selftext": "Hi everyone,\n\nLast May, I shared how we were building Reddit for its [next chapter](https://www.reddit.com/user/spez/comments/1kfciml/reddits_next_chapter_smarter_easier_still_human/). I owe you an update, including a few changes I know some people will have strong opinions about.\n\nWhile we’ve made upgrades to the platform over the last [21 years](https://www.reddit.com/user/spez/comments/1u7hraf/21_years_of_reddit/), we need to continually evolve to meet the rising expectations of everyone—mods",
+                                "author": "spez",
+                                "author_fullname": "t2_placeholder",
+                                "subreddit": "u_spez",
+                                "subreddit_id": "t5_3k30p",
+                                "subreddit_subscribers": 0,
+                                "permalink": "https://www.reddit.com/user/spez/comments/1vgbkge/modernizing_reddits_infrastructure_with_you/",
+                                "url": "https://www.reddit.com/user/spez/comments/1vgbkge/modernizing_reddits_infrastructure_with_you/",
+                                "domain": "self.spez",
+                                "post_type": "text",
+                                "score": 383,
+                                "upvote_ratio": 0.84,
+                                "num_comments": 495,
+                                "num_crossposts": 7,
+                                "total_awards_received": 0,
+                                "awards": [],
+                                "flair": null,
+                                "author_flair": null,
+                                "created_at": "2026-08-05T16:03:56+00:00",
+                                "created_utc": 1785945836,
+                                "edited_at": "2026-08-05T16:14:48+00:00",
+                                "over_18": false,
+                                "spoiler": false,
+                                "stickied": false,
+                                "locked": false,
+                                "archived": false,
+                                "is_original_content": false,
+                                "distinguished": "admin",
+                                "removed_by_category": null,
+                                "thumbnail_url": null,
+                                "preview_url": "https://external-preview.redd.it/-_NM9QKmwnaF7Ti3sXwY6oJD9PVQrQGXBx1288oLFXw.png?auto=webp&s=58d39b335111d200e60a1e6fa3ce9499441410bd",
+                                "gallery": null,
+                                "video": null,
+                                "crosspost_parent": null
+                            }
+                        ],
+                        "pagination": {
+                            "limit": 5,
+                            "after": null,
+                            "next_after": "t3_1tp51gf",
+                            "has_more": true
+                        }
+                    },
+                    "meta": {
+                        "endpoint_family": "user_posts",
+                        "billable": true
+                    }
+                }
+            }
+        }
+    ]
+}

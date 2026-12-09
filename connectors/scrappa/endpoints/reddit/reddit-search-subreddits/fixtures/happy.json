@@ -1,0 +1,90 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /reddit/search/subreddits?query=python (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/reddit/search/subreddits?query=python"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "query": "python",
+                        "subreddits": [
+                            {
+                                "id": "2qh0y",
+                                "fullname": "t5_2qh0y",
+                                "name": "Python",
+                                "title": "Python",
+                                "url": "https://www.reddit.com/r/Python/",
+                                "public_description": "The largest Python community for Reddit! Stay up to date with the latest news, packages, and meta information relating to the Python programming language. \n---\n\nIf you have questions or are new to Python use r/LearnPython",
+                                "description": "####[The Python Discord](https://discord.gg/python)\n\nNews about the dynamic, interpreted, interactive, object-oriented, extensible programming language Python\n\n# Upcoming Events\n[Full Events Calendar](https://www.python.org/events/) \n\n# Please read the rules\n**You can find the rules [here](https://old.reddit.com/r/Python/about/rules/).**\n\n**If you are about to ask a \"how do I do this in python\" question, please try [r/learnpython](http://www.reddit.com/r/learnpython), [the Python discord](https:",
+                                "subscribers": 1526442,
+                                "created_at": "2008-01-25T03:14:39+00:00",
+                                "created_utc": 1201230879,
+                                "type": "public",
+                                "language": "en",
+                                "over_18": false,
+                                "quarantine": false,
+                                "icon_url": "https://styles.redditmedia.com/t5_2qh0y/styles/communityIcon_lctik80p96tg1.png?width=256&s=6d91fcc92d9f08c5ba30096d43a555ddd0edbc7d",
+                                "banner_url": "https://styles.redditmedia.com/t5_2qh0y/styles/bannerBackgroundImage_cd73kiu1502d1.png?width=4000&s=adab92e03af7e628f0df484bb7aab107176435b7",
+                                "primary_color": "#ffcc00",
+                                "key_color": null,
+                                "submission_type": "self",
+                                "allows_images": false,
+                                "allows_videos": false,
+                                "allows_galleries": false,
+                                "allows_polls": false,
+                                "spoilers_enabled": true,
+                                "wiki_enabled": true
+                            },
+                            {
+                                "id": "2r8ot",
+                                "fullname": "t5_2r8ot",
+                                "name": "learnpython",
+                                "title": "Python Education",
+                                "url": "https://www.reddit.com/r/learnpython/",
+                                "public_description": "Subreddit for posting questions and asking for general advice about all topics related to learning python.",
+                                "description": "*****************************\n\n> [**Rules**](#icon-comments)\n\n> Please read all the: [RULES](https://www.reddit.com/r/learnpython/about/rules/).\n\n> including:\n\n> 2: Posts to this subreddit must be requests for help learning python.\n\n> 4: No advertising. No blogs/tutorials/videos/books/recruiting attempts.\n\n> We're here to help, not to be advertised to. \n\n*****************************\n\n> [**Learning resources**](#icon-information)\n\n> Wiki and FAQ: [/r/learnpython/w/index](http://www.reddit.com/r/",
+                                "subscribers": 1067050,
+                                "created_at": "2009-10-02T15:59:41+00:00",
+                                "created_utc": 1254499181,
+                                "type": "public",
+                                "language": "en",
+                                "over_18": false,
+                                "quarantine": false,
+                                "icon_url": "https://styles.redditmedia.com/t5_2r8ot/styles/communityIcon_jwr5s7l5ici61.png?width=256&s=45deb6f123031525835c1ab234a53be00bdbc207",
+                                "banner_url": null,
+                                "primary_color": "#0079d3",
+                                "key_color": "#24a0ed",
+                                "submission_type": "self",
+                                "allows_images": false,
+                                "allows_videos": false,
+                                "allows_galleries": false,
+                                "allows_polls": false,
+                                "spoilers_enabled": false,
+                                "wiki_enabled": true
+                            }
+                        ],
+                        "pagination": {
+                            "limit": 25,
+                            "after": null,
+                            "next_after": "t5_f450on",
+                            "has_more": true
+                        }
+                    },
+                    "meta": {
+                        "endpoint_family": "search_subreddits",
+                        "billable": true
+                    }
+                }
+            }
+        }
+    ]
+}
