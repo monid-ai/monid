@@ -1,0 +1,62 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /immowelt/search?location=Berlin&type=apartment-rent&per_page=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/immowelt/search?location=Berlin&type=apartment-rent&per_page=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "total_results": 6299,
+                    "page": 1,
+                    "total_pages": 1260,
+                    "results": [
+                        {
+                            "id": "estate_00000000-0000-0000-0000-000000000001",
+                            "online_id": "example1",
+                            "title": "Example apartment 1",
+                            "price": 1102,
+                            "price_formatted": "1.102 EUR (Kaltmiete)",
+                            "rooms": 3,
+                            "rooms_max": 3,
+                            "size_m2": 70,
+                            "size_m2_max": 70,
+                            "address": "Example district, 10115, Berlin",
+                            "lat": 52.5,
+                            "lon": 13.4,
+                            "image_url": "https://example.com/image.jpg",
+                            "url": "https://www.immowelt.de/expose/example1",
+                            "is_private": false,
+                            "published": "2026-12-03T13:23:05.095Z"
+                        },
+                        {
+                            "id": "estate_00000000-0000-0000-0000-000000000002",
+                            "online_id": "example2",
+                            "title": "Example apartment 2",
+                            "price": 1889,
+                            "price_formatted": "1.889 EUR (Kaltmiete)",
+                            "rooms": 3,
+                            "rooms_max": 3,
+                            "size_m2": 140,
+                            "size_m2_max": 140,
+                            "address": "Example district, 10115, Berlin",
+                            "lat": 52.5,
+                            "lon": 13.4,
+                            "image_url": "https://example.com/image.jpg",
+                            "url": "https://www.immowelt.de/expose/example2",
+                            "is_private": false,
+                            "published": "2026-11-30T07:22:05.440Z"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

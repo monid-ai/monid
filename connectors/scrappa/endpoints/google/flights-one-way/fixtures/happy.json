@@ -1,0 +1,101 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /flights/one-way?origin=BER&destination=LHR&departure_date=2027-03-10 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/flights/one-way?origin=BER&destination=LHR&departure_date=2027-03-10"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "flights": [
+                        {
+                            "price": 82,
+                            "currency": "USD",
+                            "total_duration_minutes": 110,
+                            "stops": 0,
+                            "airline_name": "Eurowings",
+                            "emissions": {
+                                "co2_grams": 89000,
+                                "co2_kilograms": 89,
+                                "typical_co2_grams": 115000,
+                                "typical_co2_kilograms": 115,
+                                "difference_percent": -23
+                            },
+                            "booking_token": "CjRIeTJTZHQ5aklJalFBQU5xQXdCRy0tLS0tLS0tLXBmbGwxNUFBQUFBR3NZZjdzSzF3WkFBEgZFVzg0NjQaCgjTPxACGgNVU0Q4HHDTPw==",
+                            "legs": [
+                                {
+                                    "airline": "EW",
+                                    "flight_number": "8464",
+                                    "departure_airport": "BER",
+                                    "arrival_airport": "LHR",
+                                    "departure_time": "2027-03-10T17:05:00",
+                                    "arrival_time": "2027-03-10T17:55:00",
+                                    "duration_minutes": 110
+                                }
+                            ]
+                        },
+                        {
+                            "price": 97,
+                            "currency": "USD",
+                            "total_duration_minutes": 125,
+                            "stops": 0,
+                            "airline_name": "British Airways",
+                            "emissions": {
+                                "co2_grams": 86000,
+                                "co2_kilograms": 86,
+                                "typical_co2_grams": 115000,
+                                "typical_co2_kilograms": 115,
+                                "difference_percent": -25
+                            },
+                            "booking_token": "CjRIeTJTZHQ5aklJalFBQU5xQXdCRy0tLS0tLS0tLXBmbGwxNUFBQUFBR3NZZjdzSzF3WkFBEgVCQTk3ORoKCJ5LEAIaA1VTRDgccJ5L",
+                            "legs": [
+                                {
+                                    "airline": "BA",
+                                    "flight_number": "979",
+                                    "departure_airport": "BER",
+                                    "arrival_airport": "LHR",
+                                    "departure_time": "2027-03-10T14:05:00",
+                                    "arrival_time": "2027-03-10T15:10:00",
+                                    "duration_minutes": 125
+                                }
+                            ]
+                        }
+                    ],
+                    "search_metadata": {
+                        "origin": "BER",
+                        "destination": "LHR",
+                        "departure_date": "2027-03-10",
+                        "return_date": null,
+                        "passengers": {
+                            "adults": 1,
+                            "children": 0,
+                            "infants_in_seat": 0,
+                            "infants_on_lap": 0
+                        },
+                        "cabin_class": "Economy",
+                        "exclude_basic": false,
+                        "max_stops": "Any number of stops",
+                        "sort_by": "Top Flights",
+                        "airlines": null,
+                        "hl": "en",
+                        "gl": "US",
+                        "currency": "USD",
+                        "response_time_ms": 1107,
+                        "departure_time_min": null,
+                        "departure_time_max": null,
+                        "arrival_time_min": null,
+                        "arrival_time_max": null,
+                        "max_duration_minutes": null,
+                        "max_price": null
+                    }
+                }
+            }
+        }
+    ]
+}
