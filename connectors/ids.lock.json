@@ -528,6 +528,7 @@
         "mrscraper#youtube/comments",
         "mrscraper#youtube/video",
         "mrscraper#zepto/product",
+        "newscatcher#news-api/search",
         "octen#broad-search",
         "octen#embedding",
         "octen#extract",
