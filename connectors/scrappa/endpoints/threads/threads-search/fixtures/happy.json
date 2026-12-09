@@ -1,0 +1,79 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /threads/search?query=scraping (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/threads/search?query=scraping"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "search_parameters": {
+                        "engine": "threads_search",
+                        "query": "scraping"
+                    },
+                    "posts": [
+                        {
+                            "code": "DXOvP0ekps6",
+                            "pk": "01",
+                            "username": "user-1",
+                            "text": "i used claude for scraping web, cz i don't even know how to scraping;)",
+                            "permalink": "https://www.threads.com/@user-1/post/DXOvP0ekps6",
+                            "media_type": 1,
+                            "taken_at": 1776423539,
+                            "like_count": 644,
+                            "quote_count": 0,
+                            "repost_count": 20,
+                            "detected_language": "en",
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "url": "https://scontent-lga3-3.cdninstagram.com/v/t51.82787-15/670679394_17886123072494532_4648013930608793985_n.webp?_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=Mzg3NzI0NDEyNDUzODI0Nzk5NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMjAzMi5zZHIucmVndWxhcl9waG90by5DMy5fMCJ9&_nc_ohc=JPeQXgVdhD8Q7kNvwGs6qdb&_nc_oc=AdrRrL2zWVc3uO56fU6hn2JKEKv_y2R4vID6KWvE_r8Bgh94gs7A_rAk2ZwfWpaqcPjm0qXRxvW5hfYJPokd3nAK&_nc_zt=23&_nc_ht=scontent-lga3-3.cdninstagram.com&_nc_gid=A4rcxw"
+                                },
+                                {
+                                    "type": "image",
+                                    "url": "https://scontent-lga3-3.cdninstagram.com/v/t51.82787-15/670679394_17886123072494532_4648013930608793985_n.webp?stp=dst-webp_s1080x1080&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=Mzg3NzI0NDEyNDUzODI0Nzk5NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMjAzMi5zZHIucmVndWxhcl9waG90by5DMy5fRiJ9&_nc_ohc=JPeQXgVdhD8Q7kNvwGs6qdb&_nc_oc=AdrRrL2zWVc3uO56fU6hn2JKEKv_y2R4vID6KWvE_r8Bgh94gs7A_rAk2ZwfWpaqcPjm0qXRxvW5hfYJPokd3nAK&_nc_zt=23&_nc_ht=scontent-lga3-3.cdninst"
+                                }
+                            ]
+                        },
+                        {
+                            "code": "DZks9-EjXcQ",
+                            "pk": "02",
+                            "username": "user-2",
+                            "text": "Still in mechanicsville SCRAPING a hat, i went fully SCRAPED on the logo and partial on the side🫱🏾‍🫲🏿🔪\n\n#SCRAPED \n#explorepage \n#style \n#atlanta \n#SCRAPEhat",
+                            "permalink": "https://www.threads.com/@user-2/post/DZks9-EjXcQ",
+                            "media_type": 2,
+                            "taken_at": 1781455510,
+                            "like_count": 293,
+                            "quote_count": 2,
+                            "repost_count": 11,
+                            "detected_language": "en",
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "url": "https://scontent-lga3-2.cdninstagram.com/v/t51.71878-15/724230611_3321265604719137_695671889137711322_n.jpg?stp=dst-jpegr_e15_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=MzkxOTQ1NTM0ODMwMjExNjYyNA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLmhkci52aWRlb19hZGRpdGlvbmFsX2NvdmVyX2ZyYW1lLkMzLl9YIn0%3D&_nc_ohc=gjSVaxpHZcEQ7kNvwEpjree&_nc_oc=Adp8bJ_59mmvmjnhPXSGNUX0GWAgAtykUFvyytDRMo8BIZLWLOWSTSv_TFYjN27ibHel7dSPu8jHWHYEI5R3DtH9&_nc_zt=23&se=-1&_nc_ht="
+                                },
+                                {
+                                    "type": "image",
+                                    "url": "https://scontent-lga3-2.cdninstagram.com/v/t51.71878-15/724230611_3321265604719137_695671889137711322_n.jpg?stp=dst-jpegr_e15_p480x480_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=MzkxOTQ1NTM0ODMwMjExNjYyNA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLmhkci52aWRlb19hZGRpdGlvbmFsX2NvdmVyX2ZyYW1lLkMzLl9GIn0%3D&_nc_ohc=gjSVaxpHZcEQ7kNvwEpjree&_nc_oc=Adp8bJ_59mmvmjnhPXSGNUX0GWAgAtykUFvyytDRMo8BIZLWLOWSTSv_TFYjN27ibHel7dSPu8jHWHYEI5R3DtH9&_nc_zt=23&se=-"
+                                }
+                            ],
+                            "video_dash_manifest": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"urn:mpeg:dash:schema:mpd:2011 DASH-MPD.xsd\" profiles=\"urn:mpeg:dash:profile:isoff-on-demand:2011\" minBufferTime=\"PT2S\" type=\"static\" mediaPresentationDuration=\"PT75.466667S\" FBManifestTimestamp=\"1796806752\" FBManifestIdentifier=\"FsDhyLENGBFpZ19kYXNoX2Jhc2ljX3ZwORlWiMWAib+2yAOMtpC6rcmuBeCcvsCtya4FtIPsxq3JrgXe9oLKrcmuBSIYGGRhc2hfbG5faGVhYWNfdmJ"
+                        }
+                    ],
+                    "meta": {
+                        "endpoint_family": "threads_search",
+                        "proxy_tier": "mobile-proxies",
+                        "attempts": 1,
+                        "duration_ms": 5124
+                    }
+                }
+            }
+        }
+    ]
+}

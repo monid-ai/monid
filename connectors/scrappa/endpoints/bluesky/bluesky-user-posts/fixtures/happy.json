@@ -1,0 +1,373 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /bluesky/user-posts?actor=bsky.app&limit=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/bluesky/user-posts?actor=bsky.app&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "feed": [
+                        {
+                            "post": {
+                                "uri": "at://did:plc:wbmw5r5a2j7txv72ggne2uoe/app.bsky.feed.post/3n46h5zlywc2y",
+                                "cid": "bafyreifudnnp2rjotnsvinnclzhm7xsgke5kc5xn3fzay652o5wdtgldym",
+                                "author": {
+                                    "did": "did:plc:wbmw5r5a2j7txv72ggne2uoe",
+                                    "handle": "cpsc.gov",
+                                    "displayName": "U.S. Consumer Product Safety Commission",
+                                    "avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:wbmw5r5a2j7txv72ggne2uoe/bafkreic44z27sfbvclf2h2xjmsfbglhyqiobn2kigoayodampyvbiml3m4",
+                                    "associated": {
+                                        "chat": {
+                                            "allowIncoming": "none"
+                                        },
+                                        "activitySubscription": {
+                                            "allowSubscriptions": "followers"
+                                        }
+                                    },
+                                    "labels": [],
+                                    "createdAt": "2024-02-06T15:43:30.913Z",
+                                    "verification": {
+                                        "verifications": [
+                                            {
+                                                "issuer": "did:plc:z72i7hdynmk6r22z27h6tvur",
+                                                "issuerDisplayName": "Bluesky",
+                                                "issuerHandle": "bsky.app",
+                                                "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.graph.verification/3lo2vcnx5n72v",
+                                                "isValid": true,
+                                                "createdAt": "2025-04-30T22:55:45.035Z"
+                                            }
+                                        ],
+                                        "verifiedStatus": "valid",
+                                        "trustedVerifierStatus": "none"
+                                    }
+                                },
+                                "record": {
+                                    "$type": "app.bsky.feed.post",
+                                    "createdAt": "2026-12-08T18:12:11.134Z",
+                                    "embed": {
+                                        "$type": "app.bsky.embed.images",
+                                        "images": [
+                                            {
+                                                "alt": "A burning skeleton emerges from a Christmas tree. The flames begin to envelop the home. The skeleton looks directly at you and says: Water your Christmas tree. A dry Christmas tree burns faster than newspaper.",
+                                                "aspectRatio": {
+                                                    "height": 800,
+                                                    "width": 800
+                                                },
+                                                "image": {
+                                                    "$type": "blob",
+                                                    "ref": {
+                                                        "$link": "bafkreigdywkrnuuwlyao47v7y3aojwdun5iaerwrq2z4xmad6qa4t3dfgq"
+                                                    },
+                                                    "mimeType": "image/jpeg",
+                                                    "size": 990071
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "langs": [
+                                        "en"
+                                    ],
+                                    "text": "Water your Christmas tree."
+                                },
+                                "embed": {
+                                    "images": [
+                                        {
+                                            "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:wbmw5r5a2j7txv72ggne2uoe/bafkreigdywkrnuuwlyao47v7y3aojwdun5iaerwrq2z4xmad6qa4t3dfgq",
+                                            "fullsize": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:wbmw5r5a2j7txv72ggne2uoe/bafkreigdywkrnuuwlyao47v7y3aojwdun5iaerwrq2z4xmad6qa4t3dfgq",
+                                            "alt": "A burning skeleton emerges from a Christmas tree. The flames begin to envelop the home. The skeleton looks directly at you and says: Water your Christmas tree. A dry Christmas tree burns faster than newspaper.",
+                                            "aspectRatio": {
+                                                "height": 800,
+                                                "width": 800
+                                            }
+                                        }
+                                    ],
+                                    "$type": "app.bsky.embed.images#view"
+                                },
+                                "bookmarkCount": 73,
+                                "replyCount": 84,
+                                "repostCount": 746,
+                                "likeCount": 3091,
+                                "quoteCount": 94,
+                                "indexedAt": "2026-12-08T18:12:12.946Z",
+                                "labels": []
+                            },
+                            "reason": {
+                                "by": {
+                                    "did": "did:plc:z72i7hdynmk6r22z27h6tvur",
+                                    "handle": "bsky.app",
+                                    "displayName": "Bluesky",
+                                    "avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:z72i7hdynmk6r22z27h6tvur/bafkreihwihm6kpd6zuwhhlro75p5qks5qtrcu55jp3gddbfjsieiv7wuka",
+                                    "associated": {
+                                        "chat": {
+                                            "allowIncoming": "none"
+                                        },
+                                        "activitySubscription": {
+                                            "allowSubscriptions": "followers"
+                                        }
+                                    },
+                                    "labels": [],
+                                    "createdAt": "2023-04-12T04:53:57.057Z",
+                                    "verification": {
+                                        "verifications": [],
+                                        "verifiedStatus": "none",
+                                        "trustedVerifierStatus": "valid"
+                                    },
+                                    "status": {
+                                        "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.actor.status/self",
+                                        "cid": "bafyreihkojqw7p22odgjcbzjh5sh4vrntow24sd4nvntpqnddrd5pqma44",
+                                        "record": {
+                                            "$type": "app.bsky.actor.status",
+                                            "createdAt": "2026-10-20T16:00:37.680Z",
+                                            "durationMinutes": 60,
+                                            "embed": {
+                                                "$type": "app.bsky.embed.external",
+                                                "external": {
+                                                    "$type": "app.bsky.embed.external#external",
+                                                    "description": "Elon Take The Wheel Livestream: Alex Gibney, Director of \"MUSK\"",
+                                                    "thumb": {
+                                                        "$type": "blob",
+                                                        "ref": {
+                                                            "$link": "bafkreifbiu2m3dnnhmzq4dk6u4227p3xuq3zzqhhzvibhuojnz6unengny"
+                                                        },
+                                                        "mimeType": "image/jpeg",
+                                                        "size": 195438
+                                                    },
+                                                    "title": "e.w. niedermeyer is live on Streamplace",
+                                                    "uri": "https://stream.place/niedermeyer.online"
+                                                }
+                                            },
+                                            "status": "app.bsky.actor.status#live"
+                                        },
+                                        "status": "app.bsky.actor.status#live",
+                                        "embed": {
+                                            "external": {
+                                                "uri": "https://stream.place/niedermeyer.online",
+                                                "title": "e.w. niedermeyer is live on Streamplace",
+                                                "description": "Elon Take The Wheel Livestream: Alex Gibney, Director of \"MUSK\"",
+                                                "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:z72i7hdynmk6r22z27h6tvur/bafkreifbiu2m3dnnhmzq4dk6u4227p3xuq3zzqhhzvibhuojnz6unengny"
+                                            },
+                                            "$type": "app.bsky.embed.external#view"
+                                        },
+                                        "labels": [],
+                                        "expiresAt": "2026-10-20T17:00:37.680Z",
+                                        "isActive": false
+                                    }
+                                },
+                                "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.repost/3n46yh2huda2a",
+                                "cid": "bafyreielk44ozgubajyjxba3eo5we6wj2gxloqryzmhqxvjrapu2af6qpi",
+                                "indexedAt": "2026-12-08T23:21:27.844Z",
+                                "$type": "app.bsky.feed.defs#reasonRepost"
+                            },
+                            "opThreadPostIndex": 1,
+                            "opThreadPostCount": 5
+                        },
+                        {
+                            "post": {
+                                "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3n46ds64z7k2a",
+                                "cid": "bafyreibbqpbgwydor32phk2s2e35qcczu2gbjqeii2njbnbcea3dvxopai",
+                                "author": {
+                                    "did": "did:plc:z72i7hdynmk6r22z27h6tvur",
+                                    "handle": "bsky.app",
+                                    "displayName": "Bluesky",
+                                    "avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:z72i7hdynmk6r22z27h6tvur/bafkreihwihm6kpd6zuwhhlro75p5qks5qtrcu55jp3gddbfjsieiv7wuka",
+                                    "associated": {
+                                        "chat": {
+                                            "allowIncoming": "none"
+                                        },
+                                        "activitySubscription": {
+                                            "allowSubscriptions": "followers"
+                                        }
+                                    },
+                                    "labels": [],
+                                    "createdAt": "2023-04-12T04:53:57.057Z",
+                                    "verification": {
+                                        "verifications": [],
+                                        "verifiedStatus": "none",
+                                        "trustedVerifierStatus": "valid"
+                                    },
+                                    "status": {
+                                        "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.actor.status/self",
+                                        "cid": "bafyreihkojqw7p22odgjcbzjh5sh4vrntow24sd4nvntpqnddrd5pqma44",
+                                        "record": {
+                                            "$type": "app.bsky.actor.status",
+                                            "createdAt": "2026-10-20T16:00:37.680Z",
+                                            "durationMinutes": 60,
+                                            "embed": {
+                                                "$type": "app.bsky.embed.external",
+                                                "external": {
+                                                    "$type": "app.bsky.embed.external#external",
+                                                    "description": "Elon Take The Wheel Livestream: Alex Gibney, Director of \"MUSK\"",
+                                                    "thumb": {
+                                                        "$type": "blob",
+                                                        "ref": {
+                                                            "$link": "bafkreifbiu2m3dnnhmzq4dk6u4227p3xuq3zzqhhzvibhuojnz6unengny"
+                                                        },
+                                                        "mimeType": "image/jpeg",
+                                                        "size": 195438
+                                                    },
+                                                    "title": "e.w. niedermeyer is live on Streamplace",
+                                                    "uri": "https://stream.place/niedermeyer.online"
+                                                }
+                                            },
+                                            "status": "app.bsky.actor.status#live"
+                                        },
+                                        "status": "app.bsky.actor.status#live",
+                                        "embed": {
+                                            "external": {
+                                                "uri": "https://stream.place/niedermeyer.online",
+                                                "title": "e.w. niedermeyer is live on Streamplace",
+                                                "description": "Elon Take The Wheel Livestream: Alex Gibney, Director of \"MUSK\"",
+                                                "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:z72i7hdynmk6r22z27h6tvur/bafkreifbiu2m3dnnhmzq4dk6u4227p3xuq3zzqhhzvibhuojnz6unengny"
+                                            },
+                                            "$type": "app.bsky.embed.external#view"
+                                        },
+                                        "labels": [],
+                                        "expiresAt": "2026-10-20T17:00:37.680Z",
+                                        "isActive": false
+                                    }
+                                },
+                                "record": {
+                                    "$type": "app.bsky.feed.post",
+                                    "createdAt": "2026-12-08T17:11:52.014Z",
+                                    "embed": {
+                                        "$type": "app.bsky.embed.record",
+                                        "record": {
+                                            "cid": "bafyreihsriv5za4qupgtva3k5yd5jpx6yoerag76fy3qe2cchv7gndc47a",
+                                            "uri": "at://did:plc:placeholder1/app.bsky.feed.post/3n44o4sjai222"
+                                        }
+                                    },
+                                    "langs": [
+                                        "en"
+                                    ],
+                                    "text": "First Bluesky user to appear on THE FALL AND RISE OF REGGIE DINKINS"
+                                },
+                                "embed": {
+                                    "record": {
+                                        "uri": "at://did:plc:placeholder1/app.bsky.feed.post/3n44o4sjai222",
+                                        "cid": "bafyreihsriv5za4qupgtva3k5yd5jpx6yoerag76fy3qe2cchv7gndc47a",
+                                        "author": {
+                                            "did": "did:plc:placeholder1",
+                                            "handle": "user-1",
+                                            "displayName": "User 1",
+                                            "pronouns": "he/him",
+                                            "avatar": "https://example.com/avatar.png",
+                                            "associated": {
+                                                "chat": {
+                                                    "allowIncoming": "following"
+                                                },
+                                                "activitySubscription": {
+                                                    "allowSubscriptions": "followers"
+                                                }
+                                            },
+                                            "labels": [],
+                                            "createdAt": "2023-05-12T20:41:06.967Z",
+                                            "verification": {
+                                                "verifications": [
+                                                    {
+                                                        "issuer": "did:plc:z72i7hdynmk6r22z27h6tvur",
+                                                        "issuerDisplayName": "Bluesky",
+                                                        "issuerHandle": "bsky.app",
+                                                        "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.graph.verification/3n44z5rzrx52d",
+                                                        "isValid": true,
+                                                        "createdAt": "2026-12-08T04:28:50.881Z"
+                                                    }
+                                                ],
+                                                "verifiedStatus": "valid",
+                                                "trustedVerifierStatus": "none"
+                                            }
+                                        },
+                                        "value": {
+                                            "$type": "app.bsky.feed.post",
+                                            "createdAt": "2026-12-08T01:11:26.862Z",
+                                            "embed": {
+                                                "$type": "app.bsky.embed.images",
+                                                "images": [
+                                                    {
+                                                        "alt": "Me sitting next to Bobby Moynihan on a couch on the television show THE FALL AND RISE OF REGGIE DINKINS. We are both wearing Hawaiian ish shirts",
+                                                        "aspectRatio": {
+                                                            "height": 771,
+                                                            "width": 1170
+                                                        },
+                                                        "image": {
+                                                            "$type": "blob",
+                                                            "ref": {
+                                                                "$link": "bafkreiaxmrmwgdsebjiulzez4vbeh54qegb2oapo7hw6auktvwciu5xlfa"
+                                                            },
+                                                            "mimeType": "image/jpeg",
+                                                            "size": 850568
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            "langs": [
+                                                "en"
+                                            ],
+                                            "text": "Tonight I am on THE FALL AND RISE OF REGGIE DINKINS playing the Bizarro version of Bobby Moyinhan’s character Rusty and reader, I couldn’t be happier about it\n\n8:30 / 7:30 central on NBC"
+                                        },
+                                        "labels": [],
+                                        "likeCount": 1324,
+                                        "replyCount": 47,
+                                        "repostCount": 48,
+                                        "quoteCount": 6,
+                                        "opThreadPostIndex": 1,
+                                        "opThreadPostCount": 2,
+                                        "indexedAt": "2026-12-08T01:11:28.945Z",
+                                        "embeds": [
+                                            {
+                                                "images": [
+                                                    {
+                                                        "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:placeholder1/bafkreiaxmrmwgdsebjiulzez4vbeh54qegb2oapo7hw6auktvwciu5xlfa",
+                                                        "fullsize": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:placeholder1/bafkreiaxmrmwgdsebjiulzez4vbeh54qegb2oapo7hw6auktvwciu5xlfa",
+                                                        "alt": "Me sitting next to Bobby Moynihan on a couch on the television show THE FALL AND RISE OF REGGIE DINKINS. We are both wearing Hawaiian ish shirts",
+                                                        "aspectRatio": {
+                                                            "height": 771,
+                                                            "width": 1170
+                                                        }
+                                                    }
+                                                ],
+                                                "$type": "app.bsky.embed.images#view"
+                                            }
+                                        ],
+                                        "$type": "app.bsky.embed.record#viewRecord"
+                                    },
+                                    "$type": "app.bsky.embed.record#view"
+                                },
+                                "bookmarkCount": 31,
+                                "replyCount": 21,
+                                "repostCount": 63,
+                                "likeCount": 992,
+                                "quoteCount": 5,
+                                "indexedAt": "2026-12-08T17:11:52.449Z",
+                                "labels": []
+                            }
+                        }
+                    ],
+                    "cursor": "2026-12-07T01:45:02.618Z",
+                    "success": true,
+                    "endpoint": "user-posts",
+                    "verification": {
+                        "verifications": [
+                            {
+                                "issuer": "did:plc:z72i7hdynmk6r22z27h6tvur",
+                                "issuerDisplayName": "Bluesky",
+                                "issuerHandle": "bsky.app",
+                                "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.graph.verification/3lndpywo5do2z",
+                                "isValid": true,
+                                "createdAt": "2025-04-21T10:49:35.926Z"
+                            }
+                        ],
+                        "verifiedStatus": "valid",
+                        "trustedVerifierStatus": "none"
+                    }
+                }
+            }
+        }
+    ]
+}
