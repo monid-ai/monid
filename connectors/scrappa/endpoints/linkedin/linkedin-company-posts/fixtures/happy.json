@@ -53,8 +53,8 @@
                             "hashtags": [],
                             "mentions": [
                                 {
-                                    "name": "Brad Smith",
-                                    "url": "https://www.linkedin.com/in/bradsmi",
+                                    "name": "Mentioned person",
+                                    "url": "https://example.com/mentioned-person",
                                     "type": "person"
                                 }
                             ],
@@ -96,7 +96,7 @@
                             "author": {
                                 "name": "User 2",
                                 "url": "https://example.com/user-2",
-                                "logo": "https://media.licdn.com/dms/image/v2/C560BAQGXFnlAv3dOQQ/company-logo_100_100/company-logo_100_100/0/1630655755865/microsoft_on_the_issues_logo?e=2147483647&v=beta&t=f01d3-plv_B1a53y30sWNP5U61ir1Aqa1So8hINFBH4",
+                                "logo": "https://example.com/avatar.png",
                                 "followers": 102573,
                                 "type": "showcase"
                             }
