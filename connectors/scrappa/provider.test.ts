@@ -248,6 +248,28 @@ Deno.test("scrappa#web-scraper/crawl billing: a browser page settles at the stat
     });
 });
 
+Deno.test("scrappa#web-scraper/crawl billing: without the header the returned pages stand in", async () => {
+    const id = "scrappa#web-scraper/crawl";
+    const fixture = await loadFixture(
+        `${ENDPOINTS}web/web-crawl-site/fixtures/happy.json`,
+    );
+    // the crawl asked for two pages but returned one, and no meter came back
+    fixture.calls[0].res.headers = {};
+    const body = fixture.calls[0].res.body as { data: { pages: Json[] } };
+    body.data.pages = body.data.pages.slice(0, 1);
+    const result = await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: inputFor(id),
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 1 },
+        evidence: { PAGE: 1 },
+    });
+});
+
 // ---------------------------------------------------------------------------
 // the meter: X-Credits-Charged settles the bill
 // ---------------------------------------------------------------------------

@@ -40,16 +40,23 @@ export default defineEndpoint({
             counts: { PAGE: data.input.body.limit },
         }),
         /** The vendor states the credits it drew (1 per HTTP page, 3 per
-         *  browser page); without the header the requested pages stand in. */
+         *  browser page). Without the header the returned pages stand in at
+         *  one credit each (the HTTP rate: which pages needed a browser is
+         *  only known from the header), and `limit` when the body carries
+         *  no page list. */
         evidence: ({ data, utils }) => {
             const charged = utils.json.optionalGet(
                 data.lifecycle?.state ?? null,
                 "$.data.creditsCharged",
             );
+            if (typeof charged === "number") {
+                return { counts: { PAGE: charged } };
+            }
+            const pages = utils.json.optionalGet(data.output, "$.data.pages");
             return {
                 counts: {
-                    PAGE: typeof charged === "number"
-                        ? charged
+                    PAGE: Array.isArray(pages)
+                        ? pages.length
                         : data.input.body.limit,
                 },
             };

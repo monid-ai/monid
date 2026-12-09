@@ -82,8 +82,9 @@ Deno.test({
         assertUsageShape(result.usage);
         const found = getPath(result.output, RESULT_PATH);
         assert(
-            typeof found === "object" && found !== null,
-            "the object is present",
+            typeof found === "object" && found !== null &&
+                !Array.isArray(found),
+            "the product object is present",
         );
     },
 });

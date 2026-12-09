@@ -61,7 +61,8 @@ the vendor's 4xx.
 `PER_UNIT·PAGE`, one credit per page fetched over HTTP and three per page
 that needed a browser. The endpoint binds `limit` to the vendor's default of
 10 when the caller omits it, so the estimate reads the validated value, and
-the evidence is the stated charge (`limit` without the header).
+the evidence is the stated charge. Without the header it is the number of
+returned pages at one credit each (`limit` when the body has no page list).
 
 #### Scenario: Pages fetched
 
