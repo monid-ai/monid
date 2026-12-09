@@ -58,6 +58,12 @@ const endpointIds = async (): Promise<string[]> => {
  * assembleUsage either way.
  */
 const CHAIN_COUNTS: Record<string, Record<string, number>> = {
+    // chain rows carry no rowType → every row is a notice (2); none
+    // matched, so the match line stays off
+    "admiralcapy/product-recall-monitor": { notice: 2 },
+    // chain rows carry no relation → both bill as papers; the test input
+    // turns includeReport off, so the brief line stays off
+    "admiralcapy/academic-research": { paper: 2 },
     // input has no onlyCommentsNewerThan → the per-POST date add-on
     // stays off; 2 items = 2 comments
     "apify/facebook-comments-scraper": { comment: 2 },
