@@ -1,0 +1,90 @@
+{
+    "name": "synthetic-job-export-failed",
+    "description": "The job completes with email_count=3 but its export failed: no csv file and export_error set. Nothing is fetched and nothing bills, because billing email_count would charge for leads the caller never receives.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "id": "JOB1",
+                    "status": "queued",
+                    "progress": 0,
+                    "query": "Plumber",
+                    "list_name": "Plumber",
+                    "country": "us",
+                    "states": [],
+                    "cities": [
+                        {
+                            "city": "Austin",
+                            "state": "Texas"
+                        }
+                    ],
+                    "total_limit": 50,
+                    "lead_count": 0,
+                    "email_count": 0,
+                    "stop_reason": null,
+                    "error_message": null,
+                    "export_error": null,
+                    "created_at": "2026-10-09T18:00:00+00:00",
+                    "started_at": null,
+                    "completed_at": null,
+                    "downloads": {
+                        "csv": false,
+                        "xlsx": false,
+                        "csv_all": false,
+                        "xlsx_all": false,
+                        "filtered_csv": false,
+                        "filtered_xlsx": false
+                    },
+                    "limit_basis": "emails"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/JOB1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "JOB1",
+                    "status": "completed",
+                    "progress": 100,
+                    "query": "Plumber",
+                    "list_name": "Plumber",
+                    "country": "us",
+                    "states": [],
+                    "cities": [
+                        {
+                            "city": "Austin",
+                            "state": "Texas"
+                        }
+                    ],
+                    "total_limit": 50,
+                    "lead_count": 12,
+                    "email_count": 3,
+                    "stop_reason": "limit_reached",
+                    "error_message": null,
+                    "export_error": "The result file could not be saved.",
+                    "created_at": "2026-10-09T18:00:00+00:00",
+                    "started_at": "2026-10-09T18:00:05+00:00",
+                    "completed_at": "2026-10-09T18:06:40+00:00",
+                    "downloads": {
+                        "csv": false,
+                        "xlsx": false,
+                        "csv_all": false,
+                        "xlsx_all": false,
+                        "filtered_csv": false,
+                        "filtered_xlsx": false
+                    },
+                    "limit_basis": "emails"
+                }
+            }
+        }
+    ]
+}

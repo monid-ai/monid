@@ -36,11 +36,18 @@ export const zJobsBody = z.strictObject({
         "Named cities instead of whole regions, up to 50.",
     ).optional(),
     total_limit: z.number().int().min(1).describe(
-        "Maximum businesses to scrape. Only those with a deliverable email " +
-            "are returned and billed, so expect fewer leads than this.",
+        "How many leads to scrape, counted in the unit `limit_basis` sets. " +
+            "Capped by the account's per-scrape ceiling.",
     ),
+    limit_basis: z.enum(["emails", "rows"]).describe(
+        "What `total_limit` counts. 'emails': the scrape stops once it has " +
+            "found `total_limit` leads with an email. 'rows': it stops at " +
+            "`total_limit` leads, with or without an email. Only leads with " +
+            "an email are billed either way.",
+    ).optional(),
     max_emails_per_company: z.number().int().min(1).describe(
-        "Cap the emails kept per business. Omit for no cap.",
+        "Cap the emails kept per business; each email is its own lead " +
+            "row. The vendor defaults to 5.",
     ).optional(),
     min_reviews: z.number().int().min(0).describe(
         "Skip businesses with fewer Google reviews than this.",

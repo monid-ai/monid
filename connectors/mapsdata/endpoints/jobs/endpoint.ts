@@ -37,11 +37,14 @@ export default defineEndpoint({
             "with a verified email, as rows: name, email, phone, address, " +
             "city, state, website, domain, rating, review count, " +
             "categories, opening hours, business status, claimed flag and " +
-            "Google Maps URL. Businesses without an email are not returned " +
-            "and not billed. `total_limit` is required and caps how many " +
-            "businesses are scraped; the number of leads returned is " +
-            "usually lower, and a sparse area can stop early, which " +
-            "`job.stop_reason` explains. `query` must be a canonical Google " +
+            "Google Maps URL. Each email is its own row (up to 5 per " +
+            "business unless `max_emails_per_company` says otherwise), and " +
+            "each row is one billed lead. Businesses without an email are " +
+            "not returned and not billed. `total_limit` is required and is " +
+            "the most leads a job returns and bills: by default the scrape " +
+            "stops once it has that many leads with an email " +
+            "(`limit_basis: emails`), and a sparse area can stop early, " +
+            "which `job.stop_reason` explains. `query` must be a canonical Google " +
             "Maps category: resolve free text with " +
             "mapsdata#categories/validate and region names with " +
             "mapsdata#regions before submitting, or send `dry_run: true` to " +
@@ -71,6 +74,13 @@ export default defineEndpoint({
                 country: z.enum(["us", "ca", "uk", "au"]).describe(
                     "One of us, ca, uk, au. The vendor defaults to us.",
                 ).optional(),
+                // The vendor's own default depends on the account (newer
+                // accounts default to emails, older ones to rows), so the
+                // binding pins one: the same request then behaves the same
+                // whichever account serves it.
+                limit_basis: zJobsBody.shape.limit_basis.unwrap().default(
+                    "emails",
+                ),
             }),
         },
     },
@@ -179,13 +189,44 @@ export default defineEndpoint({
             const hasFile = utils.json.optionalGet(job, "$.downloads.csv");
             const emailCount = utils.json.optionalNum(job, "$.email_count") ??
                 0;
-            if (hasFile !== true || emailCount === 0) {
+            if (emailCount === 0) {
                 // completed with no email rows: nothing to fetch, nothing
                 // billed
                 return {
                     kind: "COMPLETED",
                     httpStatus: 200,
                     output: utils.json.merge({}, { job, leads: [] }),
+                };
+            }
+            if (hasFile !== true) {
+                // Email rows exist but no file does. MapsData reports
+                // `completed` only once its files are uploaded or never will
+                // be (an export failure, named in `export_error`), so waiting
+                // cannot help. Settling `email_count` here would bill leads
+                // the caller never receives: synthesize an error instead,
+                // which the engine settles at zero.
+                const exportError = utils.json.optionalGet(
+                    job,
+                    "$.export_error",
+                );
+                logger.warn("mapsdata job completed without a file", {
+                    jobId,
+                });
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: 500,
+                    providerHttpStatus: 200,
+                    output: utils.json.merge({}, {
+                        error: {
+                            code: "export_unavailable",
+                            message: typeof exportError === "string" &&
+                                    exportError !== ""
+                                ? exportError
+                                : "MapsData finished the job but produced " +
+                                    "no result file",
+                            details: { job },
+                        },
+                    }),
                 };
             }
             const link = await utils.http({
@@ -320,9 +361,10 @@ export default defineEndpoint({
             label: "leads with a verified email",
             consumes: { credit: "default", amount: 1 },
         },
-        /** `total_limit` caps businesses scraped, and only the subset with
-         *  an email bills, so it is a true ceiling. A dry run creates
-         *  nothing and bills nothing. */
+        /** The vendor trims the delivered list to `total_limit`, and only
+         *  rows with an email bill, so `total_limit` is a true ceiling under
+         *  either `limit_basis`. A dry run creates nothing and bills
+         *  nothing. */
         estimate: ({ data }) => ({
             counts: {
                 "RESULT": data.input.body.dry_run === true

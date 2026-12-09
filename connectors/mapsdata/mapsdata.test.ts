@@ -134,6 +134,19 @@ Deno.test("mapsdata#jobs: a completed job with no emails returns no leads and bi
     assertEquals(result.usage.credits, {});
 });
 
+Deno.test("mapsdata#jobs: billed rows without a file are an error, never a charge", async () => {
+    const result = await run(JOBS, SCRAPE, "synthetic-job-export-failed");
+
+    // the chain lists no download call: fetching one would fail the replay
+    assertEquals(result.httpStatus, 500);
+    assertEquals(result.providerHttpStatus, 200);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    const output = result.output as { message: string; code: string };
+    assertEquals(output.code, "export_unavailable");
+    assertEquals(output.message, "The result file could not be saved.");
+});
+
 Deno.test("mapsdata#jobs: a failed scrape is zero-billed error data with the vendor's reason", async () => {
     const result = await run(JOBS, SCRAPE, "synthetic-job-failed");
 
@@ -213,6 +226,13 @@ Deno.test("mapsdata#jobs: the estimate is total_limit, and 0 for a dry run", asy
         body: { ...SCRAPE.body as object, dry_run: true },
     });
     assertEquals(dry.credits, {});
+
+    // counting rows instead of emails does not raise the ceiling: the
+    // vendor trims the delivered list to total_limit either way
+    const rows = await estimateEndpoint(unit, {
+        body: { ...SCRAPE.body as object, limit_basis: "rows" },
+    });
+    assertEquals(rows.credits, { default: 50 });
 });
 
 Deno.test("mapsdata#jobs: schema gates", async () => {
@@ -235,6 +255,13 @@ Deno.test("mapsdata#jobs: schema gates", async () => {
         total_limit: 10,
         country: "de",
     });
+    // limit_basis is emails or rows, nothing else
+    await rejects({
+        query: "Plumber",
+        states: ["Texas"],
+        total_limit: 10,
+        limit_basis: "businesses",
+    });
     // client_id is deliberately not exposed (one shared workspace)
     await rejects({
         query: "Plumber",
@@ -251,6 +278,7 @@ Deno.test("mapsdata#jobs: schema gates", async () => {
                 country: "ca",
                 states: ["Ontario"],
                 total_limit: 25,
+                limit_basis: "rows",
                 max_emails_per_company: 1,
                 min_reviews: 5,
                 max_reviews: 500,

@@ -35,6 +35,12 @@ then the signed URL it returns, and output `{job, leads}`.
 - **WHEN** the job completes with `email_count` 0
 - **THEN** no download is requested, `leads` is empty, and nothing bills
 
+#### Scenario: Billed rows without a file are not charged
+- **WHEN** the job completes with a non-zero `email_count` but
+  `downloads.csv` false (an export failure, named in `export_error`)
+- **THEN** no download is requested and the run completes as a synthesized
+  500 over a provider 200 with code `export_unavailable`, zero usage
+
 #### Scenario: A failed scrape is zero-billed
 - **WHEN** the job ends `failed` or `cancelled`
 - **THEN** the run completes as a synthesized 500 over a provider 200,

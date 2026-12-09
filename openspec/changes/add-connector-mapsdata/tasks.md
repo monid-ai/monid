@@ -6,7 +6,8 @@
       pool ("MapsData leads"), provider-level FREE, error-envelope
       `fromError`
 - [x] 1.2 jobs/schema/inputs.ts: strict mirror of `ScrapeCreate`, minus
-      `client_id` (design D1)
+      `client_id` (design D1); `limit_basis` pinned to `emails` at the
+      binding, since the vendor default varies by account
 
 ## 2. Endpoints (4)
 
@@ -19,8 +20,9 @@
 
 ## 3. Fixtures + tests
 
-- [x] 3.1 Synthetic chains: succeeded, transient, no-emails, failed,
-      submit-rejected, unauthorized, dry-run, and the three lookups
+- [x] 3.1 Synthetic chains: succeeded, transient, no-emails,
+      export-failed, failed, submit-rejected, unauthorized, dry-run, and the
+      three lookups
 - [x] 3.2 Tests: provenance, lifecycle placement, CSV parse edge cases,
       settle and estimate, zero-billed errors, schema gates and their
       complement, live (category check and dry run, gated on
