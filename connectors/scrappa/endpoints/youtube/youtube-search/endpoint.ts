@@ -1,4 +1,5 @@
 import { defineEndpoint } from "@shared/core";
+import { z } from "zod";
 import { zYoutubeSearchQueryParams } from "./schema/inputs.ts";
 
 /** GET /youtube/search — YouTube Search. */
@@ -12,14 +13,17 @@ export default defineEndpoint({
         docsUrl: "https://scrappa.co/docs/youtube-api/youtube_search",
         categories: ["youtube", "video-search"],
         notes: [
-            "Pass `query`, or `continuation` copied from `pagination.continuationToken` of a previous output. `limit` is 1-20 per page (default 10) and `page` is 1-10.",
+            "Pass `query`, `continuation` or both; a call with neither is refused before the wire. `continuation` is copied from `pagination.continuationToken` of a previous output. `limit` is 1-20 per page (default 10) and `page` is 1-10.",
             "`publishedAfter` and `publishedBefore` take an ISO 8601 timestamp.",
         ],
     },
     request: { method: "GET", path: "/youtube/search" },
     input: {
         schema: {
-            queryParams: zYoutubeSearchQueryParams,
+            queryParams: z.union([
+                zYoutubeSearchQueryParams.required({ query: true }),
+                zYoutubeSearchQueryParams.required({ continuation: true }),
+            ]).describe("Provide at least one of query or continuation."),
         },
     },
 });

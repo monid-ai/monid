@@ -1,4 +1,5 @@
 import { defineEndpoint } from "@shared/core";
+import { z } from "zod";
 import { zGoogleJobsQueryParams } from "./schema/inputs.ts";
 
 /** GET /google/jobs — Google Jobs Search. */
@@ -12,14 +13,17 @@ export default defineEndpoint({
         docsUrl: "https://scrappa.co/docs/google-jobs-api/google_jobs",
         categories: ["jobs"],
         notes: [
-            "Pass `q` or a `next_page_token`. Put the place in the query ('barista new york') or pass an encoded `uule`.",
+            "Pass `q`, a `next_page_token` or both; a call with neither is refused before the wire. Put the place in the query ('barista new york') or pass an encoded `uule`.",
             "Whether an empty result is charged depends on the endpoint: this one answered an empty 200 at no charge when checked on 2026-12-08, and the X-Credits-Charged header settles the bill either way.",
         ],
     },
     request: { method: "GET", path: "/google/jobs" },
     input: {
         schema: {
-            queryParams: zGoogleJobsQueryParams,
+            queryParams: z.union([
+                zGoogleJobsQueryParams.required({ q: true }),
+                zGoogleJobsQueryParams.required({ next_page_token: true }),
+            ]).describe("Provide at least one of q or next_page_token."),
         },
     },
 });
