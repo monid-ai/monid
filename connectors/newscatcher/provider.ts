@@ -39,9 +39,12 @@ export default defineProvider({
         docsUrl: "https://www.newscatcherapi.com/docs/get-started/overview",
         categories: ["news-search"],
         notes: [
-            "HTTP 429 from the vendor is the account's rate limit; it is " +
-            "returned as provider data and not charged. Wait a few " +
-            "seconds, then retry.",
+            "Monid's NewsCatcher key allows 100 searches a second for " +
+            "each effort level, with no shared cap and no daily limit " +
+            "(`GET /news-api/subscription`, `requests_per_second`).",
+            "HTTP 429 from the vendor is that rate limit; it carries " +
+            "`Retry-After`, is returned as provider data and is not " +
+            "charged. Wait the seconds it names, then retry.",
         ],
     },
     auth: { inject: presets.auth.header("x-api-key") },
