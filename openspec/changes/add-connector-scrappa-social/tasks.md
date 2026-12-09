@@ -21,7 +21,8 @@
 - [x] 2.4 Record one happy fixture per endpoint with `deno task record`
 - [x] 2.5 Scrub third-party identities, mask mentions and e-mail addresses,
       keep public brands and public figures
-- [x] 2.6 `endpoint.test.ts` per endpoint: replay and gated live test
+- [x] 2.6 `endpoint.test.ts` per endpoint: replay, provider-error replay, schema gate
+      with its near-twin, and a gated live test that asserts the usage shape
 - [x] 2.7 Provider text and categories; the `social-media` leaf
 - [x] 2.8 Rate table (42 rows, crawl at 2), id count 80, crawl estimate
       test, `test-inputs.json`, `ids.lock.json`

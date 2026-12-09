@@ -47,9 +47,10 @@ parameter SHALL keep the vendor key with the `[]` suffix.
 ### Requirement: Crawl states its own card
 
 `scrappa#web-scraper/crawl` SHALL be a `POST` with a JSON body and
-`PER_UNIT·PAGE`, one credit per page, with an estimate of `limit`
-(default 10) and an evidence of the stated charge (`limit` without the
-header).
+`PER_UNIT·PAGE`, one credit per page fetched over HTTP and three per page
+that needed a browser. The endpoint binds `limit` to the vendor's default of
+10 when the caller omits it, so the estimate reads the validated value, and
+the evidence is the stated charge (`limit` without the header).
 
 #### Scenario: Pages fetched
 
@@ -66,11 +67,15 @@ header).
 ### Requirement: Markdown is relayed as text
 
 `scrappa#web-scraper` with `response_type=markdown` SHALL return the
-vendor's `text/markdown` body unchanged as a string.
+vendor's `text/markdown` body as the engine decodes it: a string, except
+that a body which is itself valid JSON (for example `123`) arrives as that
+JSON value and an empty body arrives as `null` (`engine/transport.ts`
+`sniffDecode`, the universal body rule). Replay fixtures JSON-encode string
+bodies, so the recorded test cannot show this difference.
 
 #### Scenario: A markdown page
 
-- **WHEN** the vendor answers 200 with a markdown body
+- **WHEN** the vendor answers 200 with a markdown body that is not valid JSON
 - **THEN** `output` equals that body and usage is
   `{credits: {default: 1}, evidence: {RESULT: 1}}`
 
@@ -91,8 +96,14 @@ other account with a placeholder.
 
 Every new endpoint SHALL carry an `endpoint.test.ts` that replays a
 recorded `happy` fixture, asserts the usage, the untouched body and a
-non-empty main result, plus a live test gated on
-`SCRAPPA_CREDENTIALS_API_KEY`.
+non-empty main result, replays the recorded 401 as a provider error, asserts
+a schema gate with its near-twin, and runs a live test gated on
+`SCRAPPA_CREDENTIALS_API_KEY` that asserts the usage shape.
+
+A cursor a response returns SHALL pass the same endpoint's input validation
+unchanged; `provider.test.ts` checks this for every recorded cursor. The one
+exception is `x-twitter/tweet/conversation`, whose cursor (about 400
+characters) exceeds the vendor's own 200-character input bound.
 
 #### Scenario: Replay
 
