@@ -15,7 +15,8 @@
                             }
                         }
                     },
-                    "page_size": 2
+                    "page_size": 2,
+                    "exclude_hidden": false
                 }
             },
             "res": {
@@ -26,7 +27,7 @@
                         "code": "invalid_filter",
                         "message": "Follower bounds go in steps of 1,000 below 5,000 and of 5,000 from there: the index can't filter in between (it would add creators outside your range or miss some inside it). Use 1,000 or 2,000.",
                         "param": "filters.creator.followers.min",
-                        "request_id": "req_b3d666ebe9d1714ee685"
+                        "request_id": "req_0ad4335b1e7396454e04"
                     }
                 }
             }

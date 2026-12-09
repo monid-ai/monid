@@ -69,6 +69,35 @@ Deno.test(`${ID} synthetic-reused-running: a reused job still running settles ze
     assertEquals(result.usage, { credits: {}, evidence: { CREDIT: 0 } });
 });
 
+Deno.test(`${ID} synthetic-reused-completed-charged: a reused finished job settles zero even if its body states a charge`, async () => {
+    const { fixture, result } = await replay(
+        "synthetic-reused-completed-charged",
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(lastBody(fixture).credits_charged, 80);
+    assertEquals(result.usage, { credits: {}, evidence: { CREDIT: 0 } });
+});
+
+Deno.test(`${ID} synthetic-submit-in-progress: a 409 for a key still running throws a retriable error, so the host retries under the same key`, async () => {
+    const error = await assertRejects(
+        () => replay("synthetic-submit-in-progress"),
+        Error,
+        "still running",
+    ) as Error & { code?: string; retriable?: boolean };
+    // not FN_CONTRACT (terminal): the host retries the start
+    assertEquals(error.code, "EXECUTION_FAILED");
+    assertEquals(error.retriable, true);
+});
+
+Deno.test(`${ID} synthetic-key-conflict: a 409 for a key used with another body is Leewou's answer, settled as data with zero usage`, async () => {
+    const { result } = await replay("synthetic-key-conflict");
+    assertEquals(result.httpStatus, 409);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals((result.output as { code: string }).code, "conflict");
+});
+
 Deno.test(`${ID} failed (recorded): no audience data on either creator: a synthesized 422 not_enough_creators, zero usage`, async () => {
     const { fixture, result } = await replay("failed", {
         "body": {

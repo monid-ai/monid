@@ -2,10 +2,12 @@ import { z } from "zod";
 import { zPlatform } from "../../../schema/common.ts";
 
 /** Leewou `POST /v1/creators/search` body (OpenAPI `SearchRequest`,
- *  https://api.leewou.com/v1/openapi.json, 2026-12-09). Two fields are
- *  left out: `filters.creator.exclude_saved` and `exclude_hidden` filter
+ *  https://api.leewou.com/v1/openapi.json, 2026-12-09). Two top-level
+ *  fields are left out: `exclude_saved` and `exclude_hidden` filter
  *  against the calling workspace's own saved and hidden creators, which
- *  here is the operator's workspace, shared by every caller. */
+ *  here is the operator's workspace, shared by every caller. The endpoint
+ *  sends `exclude_hidden: false` itself, since Leewou defaults it to true;
+ *  `exclude_saved` defaults to false. */
 
 /** An integer range; set min, max or both. */
 export const zRange = z.strictObject({

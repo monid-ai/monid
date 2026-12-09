@@ -44,7 +44,15 @@
       they exist, provider error, estimate, the schema gate with a passing
       twin, live gated on `LEEWOU_API_KEY`
 
-## 5. Hosting
+## 5. Review follow-up
 
-- [ ] 5.1 Leewou provisions the operator key for monid's account
-- [ ] 5.2 Run the live suite with that key
+- [x] 5.1 Search sends `exclude_hidden: false` on every request (D10);
+      search fixtures re-recorded with it
+- [x] 5.2 A `409 conflict` with `Retry-After` on submit throws for the host
+      to retry; without it, settles as data (D4)
+- [x] 5.3 A finished reused job settles 0 from `X-Reused-Job` (D5)
+
+## 6. Hosting
+
+- [ ] 6.1 Leewou provisions the operator key for monid's account
+- [ ] 6.2 Run the live suite with that key

@@ -83,6 +83,11 @@ charge the job's own body states.
   `X-Reused-Job: true` and `credits_charged: 0`
 - **THEN** usage is `{credits: {}, evidence: {CREDIT: 0}}`
 
+#### Scenario: A finished reused job states a charge
+- **WHEN** the submit answers 200 with a completed job,
+  `X-Reused-Job: true` and `credits_charged: 80`
+- **THEN** usage is `{credits: {}, evidence: {CREDIT: 0}}`
+
 #### Scenario: A running job is reused
 - **WHEN** the submit answers 202 with `X-Reused-Job: true` and the poll
   later reads the job completed with `credits_charged: 80`
@@ -94,14 +99,36 @@ object, because Leewou rejects unknown fields and query parameters.
 Brand collaborations SHALL take exactly one of `brand` or `creator`.
 
 #### Scenario: Unknown fields are rejected before the wire
-- **WHEN** `leewou#creators/search` runs with
-  `filters.creator.exclude_saved`, or `page_size` 51
+- **WHEN** `leewou#creators/search` runs with `exclude_saved`,
+  `exclude_hidden`, or `page_size` 51
 - **THEN** the run fails with `INVALID_INPUT` and no request is sent
 
 #### Scenario: Exactly one direction
 - **WHEN** `leewou#brands/collaborations` runs with both `brand` and
   `creator`, or with neither
 - **THEN** the run fails with `INVALID_INPUT` and no request is sent
+
+### Requirement: Search ignores the operator workspace's hidden creators
+Every `leewou#creators/search` request SHALL carry `exclude_hidden: false`,
+set by the endpoint and never by the caller.
+
+#### Scenario: The wire turns hiding off
+- **WHEN** `leewou#creators/search` runs with any valid input
+- **THEN** the request body sent to Leewou has `exclude_hidden: false`
+
+### Requirement: A submit still running under the same key is retried
+A job submit answered `409 conflict` with `Retry-After` SHALL throw a
+retriable error so the host retries the start under the same
+`Idempotency-Key`. A `409 conflict` without `Retry-After` SHALL settle as
+zero-billed data.
+
+#### Scenario: The first attempt is still being accepted
+- **WHEN** the submit answers 409 `conflict` with `Retry-After: 2`
+- **THEN** the start fails with `EXECUTION_FAILED`, retriable
+
+#### Scenario: The key was used with a different body
+- **WHEN** the submit answers 409 `conflict` without `Retry-After`
+- **THEN** the run settles 409 as a provider error with zero usage
 
 ### Requirement: Shared fns intern
 The auth inject, the error digest, the evidence and the claim SHALL intern

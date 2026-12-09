@@ -43,7 +43,20 @@ export default defineEndpoint({
         ],
     },
     request: { method: "POST", path: "/creators/search" },
-    input: { schema: { body: zSearchBody } },
+    input: {
+        schema: { body: zSearchBody },
+        /** Leewou leaves out the creators the calling workspace hid in its
+         *  app (`exclude_hidden`, on by default). Here that workspace is
+         *  the operator's, shared by every caller, so the wire always turns
+         *  it off: a creator hidden there must not vanish from everyone's
+         *  results. Callers can't set it (the mirror leaves it out). */
+        toRequest: ({ data, utils }) => ({
+            ...data.input,
+            body: utils.json.merge(data.input.body ?? {}, {
+                exclude_hidden: false,
+            }),
+        }),
+    },
     usage: {
         model: {
             kind: UsageModelKind.PER_UNIT,

@@ -13,7 +13,8 @@
                             "keywords": "qzxwvkjhpq"
                         }
                     },
-                    "page_size": 2
+                    "page_size": 2,
+                    "exclude_hidden": false
                 }
             },
             "res": {

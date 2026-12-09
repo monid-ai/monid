@@ -1,0 +1,34 @@
+{
+    "name": "synthetic-submit-in-progress",
+    "description": "Synthetic, from happy.json's submit and the 409 Leewou sends for it: a retried start meets its first attempt still being accepted under the same Idempotency-Key. Leewou answers 409 conflict with Retry-After: 2, and the submit hands the retry back to the host.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 409,
+                "headers": {
+                    "retry-after": "2"
+                },
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "conflict",
+                        "message": "A request with this Idempotency-Key is still running. Retry in a few seconds.",
+                        "param": "Idempotency-Key",
+                        "request_id": "req_000000000000000000a1"
+                    }
+                }
+            }
+        }
+    ]
+}

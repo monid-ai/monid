@@ -261,7 +261,12 @@ Deno.test("leewou: fn provenance — one auth, one fromError, one receipt; one s
             id,
         );
         assertEquals(doc(id).output.fromResponse, undefined, id);
-        assertEquals(doc(id).input.toRequest, undefined, id);
+        // only search rewrites its request: it turns exclude_hidden off
+        assertEquals(
+            doc(id).input.toRequest !== undefined,
+            id === "leewou#creators/search",
+            id,
+        );
         // every doc runs a lifecycle: the sync relay or the job one
         const shared = JOBS.includes(id) ? overlap : search;
         assertEquals(

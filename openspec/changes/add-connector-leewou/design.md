@@ -18,8 +18,8 @@ Not ported, and why:
   returns the report as a PDF file.
 - Lists, exports, `/v1/account/*`: they read and write the operator's own
   Leewou workspace, shared by every caller of the operator's key.
-- `filters.creator.exclude_saved` and `exclude_hidden` on search: they
-  filter against that same shared workspace (D8).
+- `exclude_saved` and `exclude_hidden` on search, as caller inputs: they
+  filter against that same shared workspace (D8, D10).
 
 ## D2 - The receipt is the evidence, for both run shapes
 
@@ -80,6 +80,17 @@ The two belong together. Leewou answers `409 conflict` to a repeated key
 whose first request is still running; with a 30-second hold, a start
 retried after a dropped connection would likely land inside it.
 
+If it happens anyway, the two `409 conflict` answers are told apart by
+`Retry-After`, which Leewou sends only with "still running". That one
+means the first attempt may have created a job that will be charged, so
+the submit throws an ordinary error: the engine maps it to
+`EXECUTION_FAILED` (retriable), the host retries the start under the same
+key, and Leewou replays the first attempt's answer. heygen keeps the run
+`RUNNING` and re-submits from the poll instead; with the submit answering
+in about a second, the host's own retry covers the window without the
+extra state. A `409 conflict` without `Retry-After` is the key reused
+with a different body: Leewou's answer, settled as zero-billed data.
+
 The poll follows `Retry-After` (Leewou sends 2 to 15 seconds, clamped to
 1-60). A status read answering 408, 429 or 5xx says nothing about the
 job, which keeps running and is still charged, so the run keeps polling
@@ -91,8 +102,9 @@ relayed as data.
 The same request from the same workspace within Leewou's reuse window
 (24 hours; 30 minutes for brand searches) is answered with the earlier
 job and costs nothing, flagged `X-Reused-Job: true`. A reused job that
-has finished says `credits_charged: 0` in the submit's body, which D2
-already settles. A reused job still running is the gap: the submit
+has finished says `credits_charged: 0` in the submit's body; the submit
+records 0 from the header anyway, so the rule never rests on the body. A
+reused job still running is the harder case: the submit
 answers 202, and the job body the poll reads states the charge of the
 request that started it. On a shared operator key that is a different
 caller's request, so settling on it would bill this caller for work it
@@ -102,6 +114,12 @@ The submit therefore records `reused: true` and `creditsCharged: 0` in
 state when the header is present, and the poll keeps that receipt. The
 header is the only signal: `X-Credits-Charged: 0` on the 202 would also
 match an idempotent replay of this run's own job (D4), which is charged.
+
+Known gap: an idempotent replay (D4) doesn't repeat `X-Reused-Job`. A
+retried start whose first answer was a reused job still running would
+therefore settle that job's own charge. It takes both a retried start
+and a reuse; closing it is on Leewou's side, by having the replay carry
+the header.
 
 To replay that chain, `x-reused-job` joins `RECORDED_RES_HEADERS` in
 `shared/testing/fixtures.ts`. It is a one-line edit in its own commit,
@@ -147,8 +165,8 @@ Leewou refuses unknown fields and query parameters with
 `400 invalid_request`. Descriptions are Leewou's own, with "Default: X."
 where the spec states a default; there is no `.default()`. Two edits:
 
-- `filters.creator.exclude_saved` and `exclude_hidden` are left out of
-  search (D1).
+- The top-level `exclude_saved` and `exclude_hidden` are left out of
+  search (D1); the endpoint sets `exclude_hidden` itself (D10).
 - The report's `format` description said "the CreatorReport below",
   pointing at Leewou's response schema; here it says "the complete
   report".
@@ -183,3 +201,15 @@ Three chains are synthetic, each built from a recorded one:
 - `synthetic-reused-running` (audience overlap): D5's still-running
   reused job.
 - `synthetic-transient` (reach estimate): a 503 on one status read.
+
+## D10 - Search turns workspace hiding off
+
+Leewou leaves out of search the creators the calling workspace hid in
+its app: `exclude_hidden` defaults to true. Here the calling workspace
+is the operator's, shared by every caller, so one creator hidden there
+would vanish from everyone's results. Leaving the field out of the
+mirror (D8) doesn't turn the default off, so the search endpoint's
+`input.toRequest` merges `exclude_hidden: false` into every body.
+Callers still can't set it. `exclude_saved` defaults to false and needs
+nothing. The search fixtures were recorded with the merge in place, so
+their request bodies show what goes on the wire, and a test checks it.

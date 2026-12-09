@@ -26,7 +26,8 @@ import type {
  * respond-async` so it answers in well under a second, and the run polls.
  * That keeps the idempotent retry below sound: Leewou answers `409
  * conflict` to a repeated key whose first request is still running, which
- * a 30-second hold would make likely on a retried start.
+ * a 30-second hold would make likely on a retried start. When it does
+ * happen, the submit hands the retry back to the host (see the submit).
  *
  * EVERY SUBMIT CARRIES `Idempotency-Key: {runId}:submit` (the orbit
  * pattern, design D34): a retried start replays the job the first attempt
@@ -48,7 +49,11 @@ import type {
  * reused job that has finished already says `credits_charged: 0`. One
  * still running is polled like any other, but `GET /v1/jobs/{id}` states
  * the charge of the request that started it, so the submit records this
- * request's 0 in state (with `reused`) and the poll keeps it.
+ * request's 0 in state (with `reused`) and the poll keeps it. KNOWN GAP:
+ * an idempotent replay doesn't repeat `X-Reused-Job`. A retried start
+ * whose first answer was a reused job still running therefore settles
+ * that job's own charge. It needs both a retried start and a reuse, and
+ * closing it is on Leewou's side (the replay carrying the header).
  *
  * NO STATE SCHEMA ON THE JOB ENDPOINTS: they inherit the provider's
  * (`lifecycle.state` resolves endpoint ?? provider), and these fns are
@@ -63,9 +68,21 @@ import type {
  * zero-bills it, which is also what Leewou charged (0).
  */
 
-/** SUBMIT: one POST, answered at once, under the run's idempotency key. */
+/**
+ * SUBMIT: one POST, answered at once, under the run's idempotency key.
+ *   - `409 conflict` WITH `Retry-After` is Leewou's "a request with this
+ *     Idempotency-Key is still running": the first attempt of this same
+ *     start, still being accepted, may already have created a job that
+ *     will be charged. The submit throws an ordinary (retriable) error, so
+ *     the host retries the start under the same key and Leewou replays the
+ *     first attempt's answer. A `409 conflict` without `Retry-After` (the
+ *     key reused with a different body) is Leewou's answer and ends the
+ *     run as data, like any other non-2xx.
+ *   - A job that comes back finished with `X-Reused-Job: true` settles 0,
+ *     whatever its body says, the same rule as a reused job still running.
+ */
 export const submitJob = async (
-    { data, utils }: {
+    { data, utils, logger }: {
         data: LifecycleStartData;
         utils: LifecycleUtils;
         logger: HookLogger;
@@ -78,6 +95,15 @@ export const submitJob = async (
             Prefer: "respond-async",
         },
     });
+    if (res.status === 409 && res.headers["retry-after"] !== undefined) {
+        logger.warn("leewou job submit still running under this key", {
+            status: res.status,
+        });
+        throw new Error(
+            "leewou job submit: an earlier attempt under this " +
+                "Idempotency-Key is still running",
+        );
+    }
     if (res.status < 200 || res.status >= 300) {
         return { kind: "COMPLETED", httpStatus: res.status, output: res.body };
     }
@@ -89,8 +115,11 @@ export const submitJob = async (
             { retriable: false },
         );
     }
+    const reused = res.headers["x-reused-job"] === "true";
     if (utils.json.optionalStr(res.body, "$.status") === "completed") {
-        const charged = utils.json.optionalGet(res.body, "$.credits_charged");
+        const charged = reused
+            ? 0
+            : utils.json.optionalGet(res.body, "$.credits_charged");
         return {
             kind: "COMPLETED",
             httpStatus: res.status,
@@ -109,9 +138,7 @@ export const submitJob = async (
         kind: "RUNNING",
         state: {
             externalRunId: jobId,
-            ...(res.headers["x-reused-job"] === "true"
-                ? { data: { creditsCharged: 0, reused: true } }
-                : {}),
+            ...(reused ? { data: { creditsCharged: 0, reused: true } } : {}),
         },
         ...(Number.isFinite(after) && after > 0
             ? { pollAfterMs: Math.min(Math.max(after * 1000, 1_000), 60_000) }

@@ -1,0 +1,31 @@
+{
+    "name": "synthetic-key-conflict",
+    "description": "Synthetic, from happy.json's submit and the 409 Leewou sends for it: the Idempotency-Key was already used with a different body. No Retry-After: Leewou's answer, settled as data with zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 409,
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "conflict",
+                        "message": "This Idempotency-Key was already used with a different request. Use a new key for a new request.",
+                        "param": "Idempotency-Key",
+                        "request_id": "req_000000000000000000a2"
+                    }
+                }
+            }
+        }
+    ]
+}

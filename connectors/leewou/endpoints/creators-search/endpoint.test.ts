@@ -92,7 +92,7 @@ Deno.test(`${ID} provider error (provider-error): 400 invalid_filter, zero usage
     assert(output.message.length > 0);
 });
 
-Deno.test(`${ID}: the gate rejects page_size 51 and the workspace-only exclude_saved, and passes page_size 50`, async () => {
+Deno.test(`${ID}: the gate rejects page_size 51 and the workspace-only exclude_saved and exclude_hidden, and passes page_size 50`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}happy.json`);
     await assertRejects(
@@ -111,10 +111,7 @@ Deno.test(`${ID}: the gate rejects page_size 51 and the workspace-only exclude_s
             runEndpoint({
                 unit,
                 input: {
-                    body: {
-                        "platform": "instagram",
-                        "filters": { "creator": { "exclude_saved": true } },
-                    },
+                    body: { "platform": "instagram", "exclude_saved": true },
                 },
                 mode: "replay",
                 fixture,
@@ -122,12 +119,43 @@ Deno.test(`${ID}: the gate rejects page_size 51 and the workspace-only exclude_s
         Error,
         "INVALID_INPUT",
     );
+    // the endpoint sets exclude_hidden itself; a caller can't, either way
+    for (const value of [true, false]) {
+        await assertRejects(
+            () =>
+                runEndpoint({
+                    unit,
+                    input: {
+                        body: {
+                            "platform": "instagram",
+                            "exclude_hidden": value,
+                        },
+                    },
+                    mode: "replay",
+                    fixture,
+                }),
+            Error,
+            "INVALID_INPUT",
+        );
+    }
     await assertInputAccepted({
         unit,
         input: { body: { "platform": "instagram", "page_size": 50 } },
         mode: "replay",
         fixture,
     });
+});
+
+Deno.test(`${ID}: every recorded search went out with exclude_hidden: false, which callers never set`, async () => {
+    for (const name of ["happy", "empty", "provider-error"]) {
+        const fixture = await loadFixture(`${fixturesDir}${name}.json`);
+        const sent = fixture.calls[0].req.body as Record<string, Json>;
+        assertEquals(sent.exclude_hidden, false, name);
+    }
+    assertEquals(
+        (INPUT.body as Record<string, Json>).exclude_hidden,
+        undefined,
+    );
 });
 
 Deno.test({
