@@ -6,10 +6,10 @@
       (`https://scrappa.co/api/docs/openapi.json`, 2026-12-08): 3,831
       paths, host `https://scrappa.co/api`, `X-API-KEY` header, an
       `x-credits` cost on every operation
-- [x] 1.2 Pick the scope: 39 operations (proposal What Changes)
+- [x] 1.2 Pick the scope: 38 operations (proposal What Changes)
 - [x] 1.3 Read the vendor's billing code: per-response billing, the
       `X-Credits-Charged` header, the 403 out-of-credits body
-- [x] 1.4 Measure empty results live on Maps, Google Search, YouTube,
+- [x] 1.4 Measure empty results live on Maps, YouTube,
       Amazon, Vinted, Trustpilot and Geizhals (charged) and Google Jobs
       (an empty 200 was free)
 - [x] 1.5 Verify the boolean quirk live (`exclude_basic=true` answers 422,
@@ -41,7 +41,7 @@
       `deno task fmt --check`
 - [x] 4.2 `deno task compiler:compile` twice, byte-identical with
       `--frozen-meta`; `deno task version:check`
-- [x] 4.3 `deno task ids:check --update` for the 39 ids
+- [x] 4.3 `deno task ids:check --update` for the 38 ids
 - [x] 4.4 `deno task test:live connectors/scrappa/` against the dedicated
       account
 

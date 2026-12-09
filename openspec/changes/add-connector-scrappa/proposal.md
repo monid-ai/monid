@@ -35,10 +35,10 @@ reason this change is more than a transcription:
 
 ## What Changes
 
-- **connectors/scrappa**: 39 synchronous GET endpoints against
+- **connectors/scrappa**: 38 synchronous GET endpoints against
   `https://scrappa.co/api`, `presets.auth.header("X-API-KEY")`, 120 s
   request / 125 s run, one pool of Scrappa credits.
-  - Google: `search`, `maps/simple-search`, `maps/advanced-search`,
+  - Google: `maps/simple-search`, `maps/advanced-search`,
     `maps/reviews`, `maps/business-details`, `google/news`, `images`,
     `search-light/autocomplete`, `google-trends/interest`,
     `google-trends/trending-now`, `flights/one-way`,
@@ -58,8 +58,8 @@ reason this change is more than a transcription:
   - Real estate: `immobilienscout24/search`, `immowelt/search`,
     `idealista/search`.
   - China: `baidu/search`.
-- **Identities are the vendor's paths** (`scrappa#search`,
-  `scrappa#maps/reviews`, `scrappa#amazon/product/{asin}`). No def pins
+- **Identities are the vendor's paths** (`scrappa#maps/reviews`,
+  `scrappa#google/news`, `scrappa#amazon/product/{asin}`). No def pins
   `endpoint:`. The vendor's catalog is larger; later changes add
   operations under their own paths with no renaming.
 - **One pool, one default card.** The pool is Scrappa credits. The dollar
@@ -74,11 +74,7 @@ reason this change is more than a transcription:
   beside it. A zero claim is pruned by the engine, so the evidence says it:
   a 2xx the vendor states was free counts 0 and settles 0. A missing or
   malformed header leaves the derived fold to settle.
-- **Two endpoints override the card.**
-  - `search` is a `COMPOSITE`: `call` (one credit) plus `proxy_country`
-    (one credit on some searches that use the `proxy_country` parameter;
-    the vendor counts them per key). The estimate holds the dearer case, the
-    evidence reads the surcharge off the stated charge.
+- **One endpoint overrides the card.**
   - `maps/reviews` is `PER_UNIT·PAGE`: one credit per page fetched
     (`pages`, 1-50). The estimate is the pages asked for, the evidence the
     stated charge.
@@ -113,16 +109,17 @@ and live calls:
   422, 503 all answered `X-Credits-Charged: 0`).
 - Out of credits is HTTP **403** with `ran out of credits` in the error
   text, not 402.
-- An empty 200 is charged on Maps, Google Search, YouTube, Amazon, Vinted,
+- An empty 200 is charged on Maps, YouTube, Amazon, Vinted,
   Geizhals and Trustpilot (`X-Credits-Charged: 1`). Google Jobs answered an
   empty 200 at **no charge**. Hence the 0|1 evidence and the header claim.
 - `maps/reviews` draws one credit per page the vendor fetched.
-- `search` with `proxy_country` draws one extra credit on some calls.
 
 ## Non-goals
 
 - The other 3,800 operations (this is the hand-written, highest-value
   subset; more follow in later changes).
+- Google web search (`search`) and its AI Overview: not part of this
+  change.
 - `account/usage` (a free balance read) and the free catalog reads
   (Trustpilot categories and countries, Vinted countries): none helps an
   agent that is already billed through Monid.
@@ -135,4 +132,4 @@ and live calls:
 
 - New: `connectors/scrappa/`, `openspec/changes/add-connector-scrappa/`.
 - Edited: `connectors/categories.ts` (two leaves),
-  `connectors/ids.lock.json` (the 39 ids).
+  `connectors/ids.lock.json` (the 38 ids).

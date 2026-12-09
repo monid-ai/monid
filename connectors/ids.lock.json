@@ -616,7 +616,6 @@
         "scrappa#maps/business-details",
         "scrappa#maps/reviews",
         "scrappa#maps/simple-search",
-        "scrappa#search",
         "scrappa#search-light/autocomplete",
         "scrappa#taobao/search",
         "scrappa#trustpilot/company-details",

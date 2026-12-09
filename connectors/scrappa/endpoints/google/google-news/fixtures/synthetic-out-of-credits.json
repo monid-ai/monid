@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://scrappa.co/api/search?query=coffee"
+                "url": "https://scrappa.co/api/google/news?q=coffee"
             },
             "res": {
                 "status": 403,
