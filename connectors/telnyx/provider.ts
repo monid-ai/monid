@@ -29,14 +29,17 @@ export default defineProvider({
     name: "telnyx",
     meta: {
         displayName: "Telnyx",
-        summary: "OpenAI-compatible text embeddings, billed on a Telnyx " +
+        summary: "Text embeddings and text-to-speech, billed on a Telnyx " +
             "account.",
         description: "Telnyx Embeddings turns text into vectors with an " +
             "OpenAI-compatible endpoint on a standard Telnyx API key: " +
-            "an English model and two multilingual ones, billed per token.",
+            "an English model and two multilingual ones, billed per token." +
+            " Telnyx text-to-speech turns short text into speech with " +
+            "Telnyx Ultra, Inworld, or xAI voices, priced per character " +
+            "by voice family and returned as base64 audio.",
         homepageUrl: "https://telnyx.com",
         docsUrl: "https://developers.telnyx.com",
-        categories: ["embeddings"],
+        categories: ["embeddings", "speech"],
     },
     auth: { inject: presets.auth.bearer() },
     request: { baseUrl: "https://api.telnyx.com/v2" },

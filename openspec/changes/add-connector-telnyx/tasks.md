@@ -27,14 +27,14 @@ contents, research).
       `usage.total_tokens`, estimate arithmetic, 401 and 400 at zero
       usage, schema bounds with passing near-twins, and a live batch
 
-## 3. Text-to-speech (part 2) (next PR)
+## 3. Text-to-speech (part 2)
 
-- [ ] 3.1 text-to-speech: POST /v2/text-to-speech/speech, strict body
+- [x] 3.1 text-to-speech: POST /v2/text-to-speech/speech, strict body
       mirrored from the Telnyx OpenAPI `generateSpeech` subset, voice
       pattern limited to families with a confirmed pricing-API row,
       `output_type` pinned to `base64_output`, COMPOSITE
       per-character lines routed by voice prefix
-- [ ] 3.2 Recorded happy (Inworld Mini) and 400 (unknown voice)
+- [x] 3.2 Recorded happy (Inworld Mini) and 400 (unknown voice)
       chains; tests for the rate card, happy settle and passthrough,
       per-family line routing, code-point counting, 400 and 401 at zero
       usage, unpriced families and bounds rejected with passing

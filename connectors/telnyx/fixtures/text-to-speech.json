@@ -1,0 +1,23 @@
+{
+    "name": "text-to-speech",
+    "description": "Recorded live 2026-12-09: an Inworld.Mini voice speaking 23 characters. Telnyx answers 200 with a bare `{base64_audio}` body (no `data` envelope); the MP3 base64 is truncated by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.telnyx.com/v2/text-to-speech/speech",
+                "body": {
+                    "voice": "Inworld.Mini.Aanya",
+                    "text": "Your order has shipped.",
+                    "output_type": "base64_output"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "base64_audio": "//PFxABE9Do8B1pgAAU8bViacyJEwoIMwiNUuNgwNgyNswOO/N63NipM+VMWDQXeeAFhEH0i1jtff9/3/dtywCAQBoIgkCQJAkCII4liWJZmZksSxLBoIgkCQJAkEwwMCeZn6+97nZLBoDQSBIJhgYGBgZma9/6UpOUpSlKavMDASBIJhg5q8wMDxYsWLFh4ZmZmfr169evPFixYsWLFiw/Xr169evXr1ixYsWLFixYfmZ+vXr169eeLFhgeLFixYvXr15mZmZmfmBgYGBgYGBgsXrzMzMz9evXrFixYsWLFiw/XmZmZma9evWLFixYsWLFi9evXr169+9KUpSlHKL15mZiWZmZ+vWLDAwMDxYsWLzszMzMzXr70osWLFixYsTBXAzMksW8wNAETKgQSMAYAIy61CTD1ApBgMhhBlbmK8B4YHxg5iCBCkQm5gbgQGHkDwLALmGWFeGAGmCg4WARgDBQIMgiXpWkCAdSDUwWswZsZMEjw"
+                }
+            }
+        }
+    ]
+}

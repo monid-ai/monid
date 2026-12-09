@@ -1,0 +1,29 @@
+{
+    "name": "text-to-speech-unknown-voice",
+    "description": "Recorded live 2026-12-09: a voice id that matches the Inworld.Mini pattern but names no voice. The TTS service answers 400 with the JSON:API `errors[]` envelope (code 90103), the vendor's message nested as a string in `detail`.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.telnyx.com/v2/text-to-speech/speech",
+                "body": {
+                    "voice": "Inworld.Mini.Nobody",
+                    "text": "Hello.",
+                    "output_type": "base64_output"
+                }
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "errors": [
+                        {
+                            "code": "90103",
+                            "title": "Failed to produce text to speech",
+                            "detail": "%{\"error\" => %{\"code\" => 5, \"details\" => [], \"message\" => \"Unknown voice: Nobody not found!\"}}"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
