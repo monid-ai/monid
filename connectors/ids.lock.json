@@ -699,6 +699,9 @@
         "suzanne#v1/uploads",
         "telnyx#ai/openai/embeddings",
         "telnyx#text-to-speech/speech",
+        "telnyx#web_search",
+        "telnyx#web_search/contents",
+        "telnyx#web_search/research",
         "tinyfish#fetch",
         "tinyfish#search"
     ],

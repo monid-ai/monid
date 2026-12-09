@@ -40,27 +40,27 @@ contents, research).
       usage, unpriced families and bounds rejected with passing
       near-twins, live gated on TELNYX_API_KEY
 
-## 4. Web Search API (part 3) (next PR)
+## 4. Web Search API (part 3)
 
-- [ ] 4.1 web-search: POST /v2/web_search, strict body mirrored from the
+- [x] 4.1 web-search: POST /v2/web_search, strict body mirrored from the
       Telnyx OpenAPI `WebSearchRequest`, web-search + news-search,
       PER_CALL $0.005, notes for the domain-filter conflict, absent
       `news`, and livecrawl timeouts
-- [ ] 4.2 contents: POST /v2/web_search/contents, strict body mirrored
+- [x] 4.2 contents: POST /v2/web_search/contents, strict body mirrored
       from `ContentsRequest`, web-scraping, PER_UNIT PAGE at $0.001 per
       requested URL (estimate and settle both count `urls`), 90 s
       timeouts
-- [ ] 4.3 research: POST /v2/web_search/research as an async lifecycle
+- [x] 4.3 research: POST /v2/web_search/research as an async lifecycle
       (start with `background: true`, poll the task, no stop), strict
       body mirrored from `ResearchRequest` with `background` omitted and
       `research_effort` required, agents + web-search, three PER_UNIT
       RESULT lines selected by `research_effort` (lite $0.012,
       standard $0.05, deep $0.10)
-- [ ] 4.4 Recorded search happy and 400 (domain-filter conflict),
+- [x] 4.4 Recorded search happy and 400 (domain-filter conflict),
       contents (one URL dropped), and lite research chains; synthetic
       research chains for a failed task, an expired task id, transient
       status reads, and a completed task without an answer
-- [ ] 4.5 Tests: rate cards, happy settles and unwrap, error
+- [x] 4.5 Tests: rate cards, happy settles and unwrap, error
       envelopes at zero usage, estimates per effort, the research submit
       carries `background: true`, every lifecycle branch settles as
       expected, schema bounds with passing near-twins, live gated on

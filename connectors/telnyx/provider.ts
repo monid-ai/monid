@@ -29,17 +29,31 @@ export default defineProvider({
     name: "telnyx",
     meta: {
         displayName: "Telnyx",
-        summary: "Text embeddings and text-to-speech, billed on a Telnyx " +
+        summary: "Real-time web search, page contents, cited research, " +
+            "text embeddings, and text-to-speech, billed on a Telnyx " +
             "account.",
-        description: "Telnyx Embeddings turns text into vectors with an " +
-            "OpenAI-compatible endpoint on a standard Telnyx API key: " +
-            "an English model and two multilingual ones, billed per token." +
-            " Telnyx text-to-speech turns short text into speech with " +
-            "Telnyx Ultra, Inworld, or xAI voices, priced per character " +
-            "by voice family and returned as base64 audio.",
+        description: "Telnyx Web Search gives agents live access to the " +
+            "web through a standard Telnyx API key: ranked results with " +
+            "title, URL, description, and several page snippets per " +
+            "result, plus a separate news list when the query surfaces " +
+            "news. Filters cover domain allow and block lists, country " +
+            "bias, safe search, freshness windows, and live crawling at " +
+            "query time. The same API fetches clean content for known " +
+            "URLs and runs cited research tasks at three effort levels. " +
+            "Telnyx Embeddings turns text into vectors with " +
+            "an OpenAI-compatible endpoint, and Telnyx text-to-speech " +
+            "turns short text into speech with Telnyx Ultra, Inworld, or " +
+            "xAI voices, priced per character by voice family and " +
+            "returned as base64 audio.",
         homepageUrl: "https://telnyx.com",
         docsUrl: "https://developers.telnyx.com",
-        categories: ["embeddings", "speech"],
+        categories: [
+            "web-search",
+            "web-scraping",
+            "agents",
+            "embeddings",
+            "speech",
+        ],
     },
     auth: { inject: presets.auth.bearer() },
     request: { baseUrl: "https://api.telnyx.com/v2" },

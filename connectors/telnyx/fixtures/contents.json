@@ -1,0 +1,40 @@
+{
+    "name": "contents",
+    "description": "Recorded live 2026-12-08: POST /v2/web_search/contents for two URLs, example.com and an unresolvable .invalid host, asking for markdown and metadata. The unfetchable URL is DROPPED from `results` (not returned with an error), so one page comes back and one page bills. `metadata.site_name` is empty, as the docs warn. Markdown trimmed to its first paragraph.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.telnyx.com/v2/web_search/contents",
+                "body": {
+                    "urls": [
+                        "https://example.com",
+                        "https://this-domain-does-not-exist-monid-test.invalid/page"
+                    ],
+                    "formats": [
+                        "markdown",
+                        "metadata"
+                    ],
+                    "crawl_timeout": 10
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "results": [
+                            {
+                                "url": "https://example.com",
+                                "title": "Example Domain",
+                                "markdown": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.",
+                                "metadata": {
+                                    "site_name": ""
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

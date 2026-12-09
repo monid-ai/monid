@@ -1,0 +1,47 @@
+{
+    "name": "web-search",
+    "description": "Recorded live 2026-12-08: POST /v2/web_search asking for 3 results, trimmed by the recorder to two web results with two snippets each. No `news` key (the usual case). Body is wrapped in `data`.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.telnyx.com/v2/web_search",
+                "body": {
+                    "query": "solid-state battery suppliers",
+                    "count": 3
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "results": {
+                            "web": [
+                                {
+                                    "url": "https://factorialenergy.com/",
+                                    "title": "High-Performing Solid-State Batteries | Factorial Energy",
+                                    "description": "Factorial is building solid-state batteries to power the next shift in mobility and intelligence.",
+                                    "snippets": [
+                                        "Factorial is building solid-state batteries to power the next shift in mobility and intelligence.",
+                                        "Conventional lithium-ion battery technology is reaching its limit. Current batteries are heavy, which means range, power, and efficiency limitations. Our solid-state batteries are pushing the bounds of what’s possible for safer, higher performing, scalable solutions."
+                                    ],
+                                    "thumbnail_url": "https://factorialenergy.com/wp-content/uploads/2026/04/Website-Thumbnail-Facebook.webp"
+                                },
+                                {
+                                    "url": "https://battery-tech.net/solid-state-battery-companies/",
+                                    "title": "Solid-State Battery Companies | Battery-Tech Network",
+                                    "description": "Directory of 110+ solid-state battery companies worldwide: oxide, sulfide and polymer electrolyte developers and cell makers, filterable by region and country.",
+                                    "snippets": [
+                                        "Directory of 110+ solid-state battery companies worldwide: oxide, sulfide and polymer electrolyte developers and cell makers, filterable by region and country.",
+                                        "S — Saft · Samsung SDI · Samsung SDI America Inc. · SEMCORP Advanced Materials Group · SK Innovation · Soelect · Solid Power Inc. · Solidion Technology Inc. · SOLiTHOR · Starz Energies · Statevolt · Sunwoda Mobility Energy Technology Co., Ltd. (SEVB) · SVOLT ·"
+                                    ],
+                                    "thumbnail_url": "https://battery-tech.net/wp-content/uploads/2025/02/BTN-Battery-Companies_Solid-Stata-Battery-Companies.jpg"
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
