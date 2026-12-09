@@ -4,7 +4,7 @@ import { z } from "zod";
 export const zWebImpressumQueryParams = z.object({
     domain: z.string().min(1).max(253).regex(
         new RegExp(
-            "^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?(\\.[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?)*$",
+            "^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}|[a-zA-Z0-9-]{61}[a-zA-Z0-9])(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}|[a-zA-Z0-9-]{61}[a-zA-Z0-9]))*$",
         ),
     ).describe("The domain to search for impressum (e.g., example.com)"),
     fields: z.string().min(1).max(1000).regex(

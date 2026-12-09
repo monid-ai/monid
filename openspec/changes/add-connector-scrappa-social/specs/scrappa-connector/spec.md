@@ -113,9 +113,12 @@ a schema gate with its near-twin, and runs a live test gated on
 `SCRAPPA_CREDENTIALS_API_KEY` that asserts the usage shape.
 
 A cursor a response returns SHALL pass the same endpoint's input validation
-unchanged; `provider.test.ts` checks this for every recorded cursor. The one
-exception is `x-twitter/tweet/conversation`, whose cursor (about 400
-characters) exceeds the vendor's own 200-character input bound.
+unchanged; `provider.test.ts` checks this for every recorded cursor that has
+a matching input. Two exceptions: `x-twitter/tweet/conversation` returns a
+cursor of about 400 characters that passes the mirror, but the vendor
+currently refuses input cursors over 200 characters; and `youtube/comments`
+returns a continuation token but declares no continuation input, so only the
+first page is reachable and the test does not check that token.
 
 #### Scenario: Replay
 
