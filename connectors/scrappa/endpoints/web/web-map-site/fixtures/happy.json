@@ -1,0 +1,46 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /web-scraper/map?url=https%3A%2F%2Fscrappa.co&limit=20 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/web-scraper/map?url=https%3A%2F%2Fscrappa.co&limit=20"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "url": "https://scrappa.co",
+                        "total_found": 4827,
+                        "returned": 20,
+                        "truncated": true,
+                        "urls": [
+                            {
+                                "url": "https://scrappa.co/",
+                                "lastmod": null,
+                                "changefreq": "weekly",
+                                "priority": 1,
+                                "source": "sitemap"
+                            },
+                            {
+                                "url": "https://scrappa.co/pricing",
+                                "lastmod": "2026-09-23T00:00:00+00:00",
+                                "changefreq": "monthly",
+                                "priority": 0.9,
+                                "source": "sitemap"
+                            }
+                        ]
+                    },
+                    "meta": {
+                        "credits": 1
+                    }
+                }
+            }
+        }
+    ]
+}
