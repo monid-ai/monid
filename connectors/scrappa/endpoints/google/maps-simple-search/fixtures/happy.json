@@ -45,9 +45,9 @@
                             "place_id": "ChIJ6666ZdViJWURAVyK35sXTKs=",
                             "photos_sample": [
                                 {
-                                    "photo_id": "CIABIhDrVlBfdfpJbk3QtCTukwJV",
-                                    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdg9xnvCCkelHJxxelugO2qjgXVeR3DRZM4RomsDlaKXyT1Ti95Gi6qdflUKujct01nzF4b3T91QkRsXpDslI6oMyLTApkRXz43sSbW_Si8qaNvro7qJF3LouHuuM6VuvwT7A9y7i0Zv3-8=w86-h86-k-no",
-                                    "photo_url_large": "https://lh5.googleusercontent.com/p/CIABIhDrVlBfdfpJbk3QtCTukwJV?w3024-h3024-k-no",
+                                    "photo_id": "photo-1",
+                                    "photo_url": "https://example.com/photo.jpg",
+                                    "photo_url_large": "https://example.com/photo.jpg",
                                     "video_thumbnail_url": null,
                                     "latitude": 52.504943915191255,
                                     "longitude": 13.393150259329367,
@@ -120,9 +120,9 @@
                             "place_id": "ChIJ_YPuySxSqEcRa4jJb4Oavfk=",
                             "photos_sample": [
                                 {
-                                    "photo_id": "CIHM0ogKEICAgICNip25OQ",
-                                    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcE_HAzSrxeQ2r1s_nI-960-R-6aQz6BtrzCobtW12MRpLYgmt7fkeGj3ub7dOJXdY9gKKuf6xFDITdIi5e3O5bwKNmHzu9WBlqIPsHP3CRhLZazD8p-FDOFygzsrE4Q4_mEjy9=w86-h114-k-no",
-                                    "photo_url_large": "https://lh5.googleusercontent.com/p/CIHM0ogKEICAgICNip25OQ?w3024-h3024-k-no",
+                                    "photo_id": "photo-1",
+                                    "photo_url": "https://example.com/photo.jpg",
+                                    "photo_url_large": "https://example.com/photo.jpg",
                                     "video_thumbnail_url": null,
                                     "latitude": 52.543872028256175,
                                     "longitude": 13.37704996781646,

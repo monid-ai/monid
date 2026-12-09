@@ -11,11 +11,11 @@ export const zYoutubeSearchQueryParams = z.object({
     page: z.number().int().min(1).max(10).describe(
         "Page number (default: 1, max: 10)",
     ).optional(),
-    continuation: z.string().describe(
+    continuation: z.string().min(1).describe(
         "One of query or continuation is required. Token for pagination from previous response",
     ).optional(),
-    hl: z.string().min(2).max(2).describe("Language code (e.g., en).")
-        .optional(),
+    hl: z.string().min(2).max(2).regex(new RegExp("^[A-Za-z]{2}$"))
+        .describe("Language code (e.g., en).").optional(),
     gl: z.string().min(2).max(2).describe("Country code (e.g., US).")
         .optional(),
     type: z.enum(["video", "channel", "playlist", "movie", "all"]).describe(

@@ -58,6 +58,27 @@ Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
 
 Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, async () => {
     await assertSchemaGate(ID, { adults: 11 }, { adults: 10 });
+    await assertSchemaGate(
+        ID,
+        { check_in_date: "2027-02-30" },
+        { check_in_date: "2027-02-28" },
+    );
+    await assertSchemaGate(
+        ID,
+        { check_out_date: "12.03.2027" },
+        { check_out_date: "2027-03-12" },
+    );
+    await assertSchemaGate(ID, { hotel_class: "1" }, { hotel_class: "4" });
+    await assertSchemaGate(ID, { hotel_class: "4,6" }, { hotel_class: "4,5" });
+    await assertSchemaGate(ID, { hotel_class: "" }, { hotel_class: "2" });
+    await assertSchemaGate(ID, { next_page_token: "" }, {
+        next_page_token: "abc",
+    });
+    await assertSchemaGate(ID, { property_token: "" }, {
+        property_token: "abc",
+    });
+    await assertSchemaGate(ID, { currency: "E1R" }, { currency: "EUR" });
+    await assertSchemaGate(ID, { gl: "1s" }, { gl: "de" });
 });
 
 Deno.test({

@@ -13,6 +13,7 @@ export default defineEndpoint({
         categories: ["google-shopping", "product-search"],
         notes: [
             "`start` is the result offset for the next page (use `pagination.next_start` from the output).",
+            "Do not combine `location` with `uule`, or `small_business` with `shoprs`. The vendor refuses these combinations with a 4xx.",
         ],
     },
     request: { method: "GET", path: "/google/shopping" },

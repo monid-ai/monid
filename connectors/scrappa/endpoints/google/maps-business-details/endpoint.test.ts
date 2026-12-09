@@ -56,6 +56,12 @@ Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, asy
     }, { business_id: "0x47a84fc5bf21b03b:0xf818de9470d552a1" });
 });
 
+Deno.test(`${ID} schema gate: an empty business_id is refused, an upper-case hex id passes`, async () => {
+    await assertSchemaGate(ID, { business_id: "" }, {
+        business_id: "0x47A84FC5BF21B03B:0xF818DE9470D552A1",
+    });
+});
+
 Deno.test({
     name: `${ID} live (gated on SCRAPPA_CREDENTIALS_API_KEY)`,
     ignore: liveSkip("scrappa"),

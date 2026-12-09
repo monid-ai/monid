@@ -57,6 +57,7 @@ Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, asy
     await assertSchemaGate(ID, { limit: 101 }, { limit: 100 });
     await assertSchemaGate(ID, { query: "" }, { query: "x" });
     await assertSchemaGate(ID, { location: "" }, { location: "Berlin" });
+    await assertSchemaGate(ID, { cursor: "" }, { cursor: "AAUAAYEABQ==" });
 });
 
 Deno.test({

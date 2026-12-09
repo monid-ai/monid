@@ -19,22 +19,22 @@ export const zVintedSearchQueryParams = z.object({
     ]).describe(
         "Sort order: relevance, newest_first, price_low_to_high, price_high_to_low",
     ).optional(),
-    brand_ids: z.string().max(500).describe(
+    brand_ids: z.string().min(1).max(500).describe(
         "Brand IDs to filter by (comma-separated)",
     ).optional(),
-    catalog_ids: z.string().max(500).describe(
+    catalog_ids: z.string().min(1).max(500).describe(
         "Category IDs to filter by (comma-separated)",
     ).optional(),
-    color_ids: z.string().max(200).describe(
+    color_ids: z.string().min(1).max(200).describe(
         "Color IDs to filter by (comma-separated)",
     ).optional(),
-    size_ids: z.string().max(200).describe(
+    size_ids: z.string().min(1).max(200).describe(
         "Size IDs to filter by (comma-separated)",
     ).optional(),
-    material_ids: z.string().max(200).describe(
+    material_ids: z.string().min(1).max(200).describe(
         "Material IDs to filter by (comma-separated)",
     ).optional(),
-    status_ids: z.string().max(100).describe(
+    status_ids: z.string().min(1).max(100).describe(
         "Status IDs to filter by (comma-separated)",
     ).optional(),
     price_from: z.number().min(0).describe(

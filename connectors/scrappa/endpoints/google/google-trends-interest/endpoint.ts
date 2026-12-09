@@ -14,6 +14,7 @@ export default defineEndpoint({
         categories: ["seo", "web-search"],
         notes: [
             "Values are relative (100 is the peak of the chosen window and region), not search volumes.",
+            "`q` takes up to 5 comma-separated terms of at most 100 characters each; an empty term is refused.",
             "`time_range` is one of 1h, 4h, 1d, 7d, 30d, 90d, 1y, 5y, all. `geo` is a country code such as `US` or `DE`, or `Worldwide`.",
         ],
     },

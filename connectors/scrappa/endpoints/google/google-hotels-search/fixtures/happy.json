@@ -89,12 +89,12 @@
                             ],
                             "images": [
                                 {
-                                    "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLc01ZvrX6OIqTgwJrncf6OgwEq8RtDPm3kkTa43kmgFm4Id1udQ4zu5TiZOytaiEFiBxOkPsE1Uu7c__-NX5Q0cdEIyHYpzllsQxidD_5yalWV_20VJbjNGVf1ulJ4ZZSYZSNWEORsbiLwb=s287-w287-h192-n-k-no-v1",
-                                    "original_image": "https://lh3.googleusercontent.com/grass-cs/AABkmLc01ZvrX6OIqTgwJrncf6OgwEq8RtDPm3kkTa43kmgFm4Id1udQ4zu5TiZOytaiEFiBxOkPsE1Uu7c__-NX5Q0cdEIyHYpzllsQxidD_5yalWV_20VJbjNGVf1ulJ4ZZSYZSNWEORsbiLwb=s10000"
+                                    "thumbnail": "https://example.com/hotel-image-1.jpg",
+                                    "original_image": "https://example.com/hotel-image-2.jpg"
                                 },
                                 {
-                                    "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLdhFJliAx_2GOj8na0586eE_e8OpCYL-cGEbsatw8U0IlHX5UfukYKsAVAMAgDHxeGL9ae46bNh4PR81a5wOTulortEP9GjO-_ZdrHVN18CP_DjxpmuhLa-YR08o7ouptRGXERY=s287-w287-h192-n-k-no-v1",
-                                    "original_image": "https://lh3.googleusercontent.com/grass-cs/AABkmLdhFJliAx_2GOj8na0586eE_e8OpCYL-cGEbsatw8U0IlHX5UfukYKsAVAMAgDHxeGL9ae46bNh4PR81a5wOTulortEP9GjO-_ZdrHVN18CP_DjxpmuhLa-YR08o7ouptRGXERY=s10000"
+                                    "thumbnail": "https://example.com/hotel-image-3.jpg",
+                                    "original_image": "https://example.com/hotel-image-4.jpg"
                                 }
                             ],
                             "overall_rating": 4.6,
@@ -184,12 +184,12 @@
                             ],
                             "images": [
                                 {
-                                    "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLfhrUOSHDChxfpbIB8aVS--BGCQaF21ETxOH84Kmw7reUKQoZ6bNfM2nVaPu-BcNLgayDFSzrpYybsd-1DjJ68uUBnBB1zJYK5ev_DC5RH-6OrpuHx1qh0xxEch8kMfTQyn4j4f=s287-w287-h192-n-k-no-v1",
-                                    "original_image": "https://lh3.googleusercontent.com/grass-cs/AABkmLfhrUOSHDChxfpbIB8aVS--BGCQaF21ETxOH84Kmw7reUKQoZ6bNfM2nVaPu-BcNLgayDFSzrpYybsd-1DjJ68uUBnBB1zJYK5ev_DC5RH-6OrpuHx1qh0xxEch8kMfTQyn4j4f=s10000"
+                                    "thumbnail": "https://example.com/hotel-image-5.jpg",
+                                    "original_image": "https://example.com/hotel-image-6.jpg"
                                 },
                                 {
-                                    "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AABkmLd_TrLe9GBeoq5oUVvSp75n1OF97sD_H0btgaAlrmyEC00asob8igOgN9EQoCfnzTeflGQ35pLiNEwTi3_7r4JUSJaycf6dw6CwtCwB1UPEsZ2vKT6aoGMoPBwwP87Iad3_JWH-=s287-w287-h192-n-k-no-v1",
-                                    "original_image": "https://lh3.googleusercontent.com/grass-cs/AABkmLd_TrLe9GBeoq5oUVvSp75n1OF97sD_H0btgaAlrmyEC00asob8igOgN9EQoCfnzTeflGQ35pLiNEwTi3_7r4JUSJaycf6dw6CwtCwB1UPEsZ2vKT6aoGMoPBwwP87Iad3_JWH-=s10000"
+                                    "thumbnail": "https://example.com/hotel-image-7.jpg",
+                                    "original_image": "https://example.com/hotel-image-8.jpg"
                                 }
                             ],
                             "overall_rating": 4.1,

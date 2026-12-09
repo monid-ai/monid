@@ -4,7 +4,7 @@ import { z } from "zod";
 export const zMapsReviewsQueryParams = z.object({
     business_id: z.string().regex(
         new RegExp(
-            "^(0x[a-f0-9]{2,}:0x[a-f0-9]{2,}|ChIJ[A-Za-z0-9_-]+={0,2})$",
+            "^(0x[a-fA-F0-9]{2,}:0x[a-fA-F0-9]{2,}|ChIJ[A-Za-z0-9_-]+={0,2})$",
         ),
     ).describe(
         "Google Maps business identifier in google_id (0x...:0x...) or place_id (ChIJ...) format.",

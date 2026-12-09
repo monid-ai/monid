@@ -15,6 +15,7 @@ export default defineEndpoint({
         notes: [
             "`origin` and `destination` are 3-letter IATA airport codes; `departure_date` is YYYY-MM-DD and must not be in the past (a past date answers 422).",
             "Airline filters go in `airlines[]` as 2-character IATA codes and repeat the key, for example `airlines[]=LH&airlines[]=BA`.",
+            "`destination` must differ from `origin`, and `departure_date` must be within 329 days. `departure_time_max` must not be below `departure_time_min`, and `arrival_time_max` not below `arrival_time_min`. The vendor answers 422 otherwise.",
         ],
     },
     request: { method: "GET", path: "/flights/one-way" },

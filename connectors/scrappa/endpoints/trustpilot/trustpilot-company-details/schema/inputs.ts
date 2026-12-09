@@ -30,6 +30,6 @@ export const zTrustpilotCompanyDetailsQueryParams = z.object({
         "pt-PT",
         "sv-SE",
     ]).describe(
-        "Locale for Trustpilot page localization (e.g. en-US, de-DE). Review language defaults to languages=all unless the languages parameter is set.",
+        "Locale for Trustpilot page localization (e.g. en-US, de-DE).",
     ).optional(),
 }).strict();

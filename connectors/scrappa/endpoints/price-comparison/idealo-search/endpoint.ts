@@ -1,4 +1,5 @@
 import { defineEndpoint } from "@shared/core";
+import { z } from "zod";
 import { zIdealoSearchQueryParams } from "./schema/inputs.ts";
 
 /** GET /idealo/search — idealo Product Search. */
@@ -12,14 +13,17 @@ export default defineEndpoint({
         docsUrl: "https://scrappa.co/docs/idealo-api/idealo_search",
         categories: ["product-search"],
         notes: [
-            "`query` is required here (the vendor also accepts a `category_id` instead, which is not mirrored).",
+            "Pass `query`, `category_id` or both; a call with neither is refused before the wire. `category_id` alone browses that category. `price_max` must not be below `price_min` (the vendor answers 422).",
             "`filters[]` takes facet filter ids from the previous output's `facets`; `item_states[]` takes values such as `BARGAIN` or `EXCLUDE_USED`; both repeat the key.",
         ],
     },
     request: { method: "GET", path: "/idealo/search" },
     input: {
         schema: {
-            queryParams: zIdealoSearchQueryParams,
+            queryParams: z.union([
+                zIdealoSearchQueryParams.required({ query: true }),
+                zIdealoSearchQueryParams.required({ category_id: true }),
+            ]).describe("Provide at least one of query or category_id."),
         },
     },
 });

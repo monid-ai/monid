@@ -15,7 +15,7 @@ export const zGoogleNewsQueryParams = z.object({
         "Token for specific news topic browsing (cannot use with q parameter)",
     ).optional(),
     kgmid: z.string().max(100).regex(new RegExp("^\\/[mg]\\/")).describe(
-        "Knowledge Graph entity ID (format: /m/... or /g/..., use alone)",
+        "Knowledge Graph entity ID (format: /m/... or /g/..., use alone; cannot use with q parameter)",
     ).optional(),
     publication_token: z.string().min(1).max(200).describe(
         "Token for specific publication browsing (cannot use with q parameter)",

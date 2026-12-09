@@ -58,6 +58,10 @@ Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, asy
     await assertSchemaGate(ID, { zoom: 2 }, { zoom: 3 });
 });
 
+Deno.test(`${ID} schema gate: an empty query is refused, a filled one passes`, async () => {
+    await assertSchemaGate(ID, { query: "" }, { query: "pizza" });
+});
+
 Deno.test({
     name: `${ID} live (gated on SCRAPPA_CREDENTIALS_API_KEY)`,
     ignore: liveSkip("scrappa"),

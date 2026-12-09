@@ -8,6 +8,9 @@ export const zKununuReviewsQueryParams = z.object({
     company_slug: z.string().min(1).max(255).describe(
         'Company slug from Kununu (e.g., "bmwgroup", "sap")',
     ),
+    company_id: z.guid().describe(
+        "Company UUID. Optional; resolved from company_slug when omitted.",
+    ).optional(),
     page: z.number().int().min(1).describe(
         "Page number (default: 1). Kununu currently restricts anonymous access to review pages after page 1: those pages return HTTP 503 with error_code upstream_review_fenced, meta.complete=false and retryable=false, without data, without Retry-After and without billing. Repeating the same request cannot unlock them.",
     ).optional(),

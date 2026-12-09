@@ -2,7 +2,9 @@ import { z } from "zod";
 
 /** `GET /maps/advanced-search` query parameters (mirror of the vendor OpenAPI, read 2026-12-08). */
 export const zMapsAdvancedSearchQueryParams = z.object({
-    query: z.string().describe("The search term that will be used by the API."),
+    query: z.string().min(1).describe(
+        "The search term that will be used by the API.",
+    ),
     lon: z.number().describe("Longitude coordinate for the search center.")
         .optional(),
     lat: z.number().describe("Latitude coordinate for the search center.")
@@ -26,7 +28,8 @@ export const zMapsAdvancedSearchQueryParams = z.object({
     ).describe(
         "Google domain to use for the search (e.g., google.com, google.de).",
     ).optional(),
-    fields: z.string().max(500).regex(new RegExp("^[a-z0-9_,.\\s]+$")).describe(
-        "Comma-separated list of fields to return (e.g., name,rating,review_count).",
-    ).optional(),
+    fields: z.string().max(500).regex(new RegExp("^[a-zA-Z0-9_,.\\s]+$"))
+        .describe(
+            "Comma-separated list of fields to return (e.g., name,rating,review_count).",
+        ).optional(),
 }).strict();
