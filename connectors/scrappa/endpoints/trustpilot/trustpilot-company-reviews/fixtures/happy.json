@@ -1,6 +1,6 @@
 {
     "name": "happy",
-    "description": "Recorded live 2026-12-08 from GET /trustpilot/company-reviews?company_domain=zalando.de&per_page=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data. Then hand-minimized: reviewer display names, ids, photos and profile links replaced with placeholders Arrays also cut to one element to keep the fixture small.",
+    "description": "Recorded live 2026-12-08 from GET /trustpilot/company-reviews?company_domain=zalando.de&per_page=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data. Then hand-minimized: reviewer display names, ids, photos and profile links, review ids and review links replaced with placeholders. Arrays also cut to one element to keep the fixture small.",
     "calls": [
         {
             "req": {
@@ -102,7 +102,7 @@
                     },
                     "reviews": [
                         {
-                            "id": "6b181b779a084c1d04a8c687",
+                            "id": "000000000000000000000001",
                             "filtered": false,
                             "isPending": false,
                             "text": "Ich habe bei Zalando während des Black Friday Winterstiefel für 220,95 € bestellt. Sieben Tage später wurde meine Bestellung plötzlich storniert, weil Zalando offenbar einen Artikel verkauft hat, den sie nicht liefern konnten.\n\nZu diesem Zeitpunkt waren die Black-Friday-Angebote natürlich vorbei. Ich hatte auf meine bestätigte Zalando-Bestellung vertraut und deshalb andere Angebote und Marken nicht mehr in Betracht gezogen.\n\nDie „Lösung“ des Kundenservice: Ich solle den Artikel einfach erneut be",
@@ -147,13 +147,13 @@
                             "language": "de",
                             "location": null,
                             "isVerified": false,
-                            "url": "https://www.trustpilot.com/reviews/6b181b779a084c1d04a8c687",
+                            "url": "https://www.trustpilot.com/reviews/000000000000000000000001",
                             "isMerged": false
                         }
                     ],
                     "relevantReviews": [
                         {
-                            "id": "6b0ef9d33f54a94e46ac76df",
+                            "id": "000000000000000000000002",
                             "filtered": false,
                             "isPending": false,
                             "text": "Mittlerweile kommt die Bestellung in einem super schlimmen Zustand an. Früher habe ich festerPakete bekommen, jetzt ein zerknüllter Haufen Papier um die Ware gewickelt, bei dem die Ware schon zur Hälfte rausguckt. Jede Privatperson verpackt ordentlicher. Klar der Versand trägt dazu bei, aber gerade deshalb muss die Ware ordentlich versand werden.",
@@ -198,7 +198,7 @@
                             "language": "de",
                             "location": null,
                             "isVerified": false,
-                            "url": "https://www.trustpilot.com/reviews/6b0ef9d33f54a94e46ac76df",
+                            "url": "https://www.trustpilot.com/reviews/000000000000000000000002",
                             "isMerged": false
                         }
                     ],
