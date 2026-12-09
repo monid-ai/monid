@@ -3,7 +3,7 @@ import { z } from "zod";
 /** `GET /linkedin/company` query parameters (mirror of the vendor OpenAPI, read 2026-12-08). */
 export const zLinkedinCompanyQueryParams = z.object({
     url: z.string().describe(
-        "One of url or company_id is required. LinkedIn company URL. Required when company_id is omitted.",
+        "Required. LinkedIn company URL.",
     ),
     use_cache: z.boolean().describe(
         "Whether to use cached results (default: false)",

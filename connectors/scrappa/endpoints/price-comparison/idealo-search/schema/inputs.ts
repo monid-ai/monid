@@ -3,7 +3,7 @@ import { z } from "zod";
 /** `GET /idealo/search` query parameters (mirror of the vendor OpenAPI, read 2026-12-08). */
 export const zIdealoSearchQueryParams = z.object({
     query: z.string().min(1).max(200).describe(
-        "One of query or category_id is required.",
+        "Required. Search text.",
     ),
     page: z.number().int().min(1).max(112).optional(),
     sort: z.enum([
