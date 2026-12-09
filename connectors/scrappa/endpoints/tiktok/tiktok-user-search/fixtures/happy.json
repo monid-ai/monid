@@ -1,0 +1,101 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /tiktok/user/search?keywords=nasa&count=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/tiktok/user/search?keywords=nasa&count=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "code": 0,
+                    "msg": "success",
+                    "processed_time": 1.2531,
+                    "data": {
+                        "user_list": [
+                            {
+                                "user": {
+                                    "id": "7664638705177150477",
+                                    "region": "US",
+                                    "uniqueId": "nasa",
+                                    "nickname": "NASA",
+                                    "avatarThumb": "https://p19-common-sign.tiktokcdn.com/tos-maliva-avt-0068/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:100:100.webp?biz_tag=tiktok_user.user_cover&dr=14579&idc=my2&ps=13740610&refresh_token=65563d4a&shcp=c1333099&shp=30310797&t=4d5b0474&x-expires=1796889600&x-signature=bw531mY37Gs2v%2B%2FyiM%2B7q5rsnPE%3D",
+                                    "avatarMedium": "https://p16-common-sign.tiktokcdn.com/tos-maliva-avt-0068/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:720:720.webp?dr=14579&refresh_token=79d8bab8&x-expires=1796889600&x-signature=7VUi797AqJSqfvnKRWckyHwHe84%3D&t=4d5b0474&ps=13740610&shp=30310797&shcp=c1333099&idc=my2",
+                                    "avatarLarger": "https://p19-common-sign.tiktokcdn.com/tos-maliva-avt-0068/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:1080:1080.webp?dr=14579&refresh_token=8f02c41f&x-expires=1796889600&x-signature=1AC8VOt34vj4SdjaMleMfT4u0I4%3D&t=4d5b0474&ps=13740610&shp=30310797&shcp=c1333099&idc=my2",
+                                    "signature": "Making the seemingly impossible, possible.✨",
+                                    "verified": true,
+                                    "secUid": "MS4wLjABAAAAU9BRVzC8oCaegVnia8IbqWhPb_-dbU7s00Y3wS1_Nx8g5RUaYvyXrpejgjdxTwd6",
+                                    "secret": false,
+                                    "ftc": false,
+                                    "relation": 0,
+                                    "openFavorite": null,
+                                    "commentSetting": 0,
+                                    "duetSetting": 0,
+                                    "stitchSetting": 0,
+                                    "privateAccount": false,
+                                    "isADVirtual": false,
+                                    "isUnderAge18": false,
+                                    "ins_id": "",
+                                    "twitter_id": "",
+                                    "youtube_channel_title": "",
+                                    "youtube_channel_id": ""
+                                },
+                                "stats": {
+                                    "followingCount": 23,
+                                    "followerCount": 2504006,
+                                    "heartCount": 12736038,
+                                    "videoCount": 69,
+                                    "diggCount": 374,
+                                    "heart": 12736038
+                                }
+                            },
+                            {
+                                "user": {
+                                    "id": "7279984876282643488",
+                                    "region": "US",
+                                    "uniqueId": "nasa_es",
+                                    "nickname": "nasa_es",
+                                    "avatarThumb": "https://p19-common-sign.tiktokcdn.com/tos-useast2a-avt-0068-euttp/e86f48c4eeef60e75d997cfffe281520~tplv-tiktokx-cropcenter:100:100.webp?biz_tag=tiktok_user.user_cover&dr=14579&idc=my2&ps=13740610&refresh_token=003e6fbc&shcp=c1333099&shp=30310797&t=4d5b0474&x-expires=1796889600&x-signature=rnfXqQIZ8FGai1UFEG3KG0lk6y0%3D",
+                                    "avatarMedium": "https://p19-common-sign.tiktokcdn.com/tos-useast2a-avt-0068-euttp/e86f48c4eeef60e75d997cfffe281520~tplv-tiktokx-cropcenter:720:720.webp?dr=14579&refresh_token=d24e8db5&x-expires=1796889600&x-signature=Vg7OhjZaskV%2BgEbSVWsl6VC7%2Fdo%3D&t=4d5b0474&ps=13740610&shp=30310797&shcp=c1333099&idc=my2",
+                                    "avatarLarger": "https://p19-common-sign.tiktokcdn.com/tos-useast2a-avt-0068-euttp/e86f48c4eeef60e75d997cfffe281520~tplv-tiktokx-cropcenter:1080:1080.webp?dr=14579&refresh_token=7cbbaf85&x-expires=1796889600&x-signature=tiL7UOuZIzzJpQ%2BuwNd3DFihWHs%3D&t=4d5b0474&ps=13740610&shp=30310797&shcp=c1333099&idc=my2",
+                                    "signature": "",
+                                    "verified": false,
+                                    "secUid": "MS4wLjABAAAA5r31zcJQ7GfW6f9DJye6E3c2Ixp3oSqYTEi2-0H4ClzKKji4pcuTcWWJX5AgT4CG",
+                                    "secret": false,
+                                    "ftc": false,
+                                    "relation": 0,
+                                    "openFavorite": null,
+                                    "commentSetting": 0,
+                                    "duetSetting": 0,
+                                    "stitchSetting": 0,
+                                    "privateAccount": false,
+                                    "isADVirtual": false,
+                                    "isUnderAge18": false,
+                                    "ins_id": "",
+                                    "twitter_id": "",
+                                    "youtube_channel_title": "",
+                                    "youtube_channel_id": ""
+                                },
+                                "stats": {
+                                    "followingCount": 4,
+                                    "followerCount": 507,
+                                    "heartCount": 153,
+                                    "videoCount": 15,
+                                    "diggCount": 0,
+                                    "heart": 153
+                                }
+                            }
+                        ],
+                        "cursor": 5,
+                        "hasMore": true
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,191 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /tiktok/feed/search?keywords=web+scraping&count=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/tiktok/feed/search?keywords=web+scraping&count=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "code": 0,
+                    "msg": "success",
+                    "processed_time": 2.1737,
+                    "data": {
+                        "videos": [
+                            {
+                                "aweme_id": "v15044gf0000d9lbarvog65qeqhkl5mg",
+                                "video_id": "7668142187745463582",
+                                "region": "US",
+                                "title": "Comment AI if you want details  AI has spent years trying to read websites through code.  PixelRAG flips that on its head by letting AI see the page like a human through screenshots instead.  Better understanding, better answers, and fewer broken scrapers. This is a much bigger shift than most people realize. #greenscreen ",
+                                "content_desc": [
+                                    "Comment AI if you want details ",
+                                    ""
+                                ],
+                                "cover": "https://p16-common-sign.tiktokcdn.com/tos-useast8-p-0068-tx2/oIfqMOAgIfGAqUeLt9JGGp2rcAcQGRAAQAvmeC~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=14577&idc=my2&ps=13740610&refresh_token=9a776dff&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1796824800&x-signature=7KLXIjOT2ZJJbouwSAPmsLOho2o%3D",
+                                "ai_dynamic_cover": "https://p16-common-sign.tiktokcdn.com/tos-useast8-p-0068-tx2/oIfqMOAgIfGAqUeLt9JGGp2rcAcQGRAAQAvmeC~tplv-tiktokx-origin.image?dr=1364&refresh_token=v3_c7e57e65&x-expires=1796889600&x-signature=7hmamRSqdNkV9PEi%2BDReRyi7Gr4%3D&t=bacd0480&ps=4f5296ae&shp=d05b14bd&shcp=c1333099&idc=my2&biz_tag=tt_video&s=SEARCH&sc=dynamic_cover",
+                                "origin_cover": "https://p19-common-sign.tiktokcdn.com/tos-useast8-p-0068-tx2/oYGqmUWfgFqq0gIfxeG2RCpQfWR0tAWoD2AvLp~tplv-tiktokx-shrink-aq:360:360:q75.webp?dr=17995&refresh_token=v3_5d1e2bb4&x-expires=1796889600&x-signature=74SE1EftQSw%2FiGxKHzO6qG%2Fpbl0%3D&t=bacd0480&ps=d97f9a4f&shp=d05b14bd&shcp=c1333099&idc=my2&s=SEARCH&sc=feed_cover&biz_tag=tt_video",
+                                "duration": 88,
+                                "play": "https://v19.tiktokcdn.com/351d7c9376d49607d795b3a87e8ed785/6b1a694d/video/tos/alisg/tos-alisg-ve-37c799-sg/oEtI6Ni5NHdZLqqvCqq3t6AIBfAdiiQlKAi1VE/?a=1233&bti=NEBzNTY6QGo6OjZALnAjNDQuYCMxNDNg&&bt=702&ft=XsFb_qT0mI2PD12T10CS3wUc5AmFMeF~O5&mime_type=video_mp4&rc=aDo8NDw6OGk6NmQ4ZDNmM0BpajhudHQ5cnVlPDMzaTczNEA1Xi8xXzAwXjAxLTA1NWAtYSNqaWViMmRzXmlhLS1kMTJzcw%3D%3D&vvpl=1&l=2026120916551676862164B792A600802A&btag=e00090000",
+                                "wmplay": "https://v19.tiktokcdn.com/351d7c9376d49607d795b3a87e8ed785/6b1a694d/video/tos/alisg/tos-alisg-ve-37c799-sg/oEtI6Ni5NHdZLqqvCqq3t6AIBfAdiiQlKAi1VE/?a=1233&bti=NEBzNTY6QGo6OjZALnAjNDQuYCMxNDNg&&bt=702&ft=XsFb_qT0mI2PD12T10CS3wUc5AmFMeF~O5&mime_type=video_mp4&rc=aDo8NDw6OGk6NmQ4ZDNmM0BpajhudHQ5cnVlPDMzaTczNEA1Xi8xXzAwXjAxLTA1NWAtYSNqaWViMmRzXmlhLS1kMTJzcw%3D%3D&vvpl=1&l=2026120916551676862164B792A600802A&btag=e00090000",
+                                "size": 7911800,
+                                "wm_size": 0,
+                                "music": "https://sf16-ies-music-sg.tiktokcdn.com/obj/tos-alisg-ve-2774/o4Qt5eknaBEIBanyYbPDfQggDNooUOd4bIFCZX",
+                                "music_info": {
+                                    "id": "7221979642801866754",
+                                    "title": "Bitcoin",
+                                    "play": "https://sf16-ies-music-sg.tiktokcdn.com/obj/tos-alisg-ve-2774/o4Qt5eknaBEIBanyYbPDfQggDNooUOd4bIFCZX",
+                                    "cover": "https://p16-sg.tiktokcdn.com/aweme/720x720/tos-alisg-v-2774/cbb23f4922234edc961a8d1a620410f8.jpeg",
+                                    "author": "Original sound",
+                                    "original": false,
+                                    "duration": 161,
+                                    "album": "Cripto Moedas",
+                                    "create_time": 1681498488
+                                },
+                                "play_count": 37385,
+                                "digg_count": 2163,
+                                "comment_count": 170,
+                                "share_count": 979,
+                                "download_count": 2,
+                                "collect_count": 2825,
+                                "create_time": 1785378498,
+                                "anchors": [
+                                    {
+                                        "actions": [
+                                            {
+                                                "action_type": 1,
+                                                "icon": {
+                                                    "height": 720,
+                                                    "uri": "tiktok-obj/28px_primary_create_onDark3x.png",
+                                                    "url_list": [
+                                                        "https://p16-common.tiktokcdn.com/tiktok-obj/28px_primary_create_onDark3x.png~tplv-tiktokx-origin.image?biz_tag=anchor.effect&dr=14000&idc=my2&ps=933b5bde&shcp=34ff8df6&shp=d05b14bd&t=4d5b0474",
+                                                        "https://p19-common.tiktokcdn.com/tiktok-obj/28px_primary_create_onDark3x.png~tplv-tiktokx-origin.image?biz_tag=anchor.effect&dr=14000&idc=my2&ps=933b5bde&shcp=34ff8df6&shp=d05b14bd&t=4d5b0474"
+                                                    ],
+                                                    "url_prefix": null,
+                                                    "width": 720
+                                                },
+                                                "schema": "shoot"
+                                            }
+                                        ],
+                                        "anchor_strong": null,
+                                        "component_key": "anchor_effect",
+                                        "description": "Effects",
+                                        "extra": "{\"effect_source\":0,\"is_commerce\":0,\"resource_id\":6711137499550323208}",
+                                        "icon": {
+                                            "height": 720,
+                                            "uri": "tiktok-obj/20px_anchor_effect3x.png",
+                                            "url_list": [
+                                                "https://p16-common.tiktokcdn.com/tiktok-obj/20px_anchor_effect3x.png~tplv-tiktokx-origin.image?biz_tag=anchor.effect&dr=14000&idc=my2&ps=933b5bde&shcp=34ff8df6&shp=d05b14bd&t=4d5b0474",
+                                                "https://p19-common.tiktokcdn.com/tiktok-obj/20px_anchor_effect3x.png~tplv-tiktokx-origin.image?biz_tag=anchor.effect&dr=14000&idc=my2&ps=933b5bde&shcp=34ff8df6&shp=d05b14bd&t=4d5b0474"
+                                            ],
+                                            "url_prefix": null,
+                                            "width": 720
+                                        },
+                                        "id": "263840",
+                                        "keyword": "Green Screen",
+                                        "log_extra": "{\"anchor_id\":\"263840\",\"anchor_name\":\"Green Screen\",\"anchor_type\":\"prop\",\"has_friends_info\":\"0\"}",
+                                        "thumbnail": {
+                                            "height": 64,
+                                            "uri": "cfaa5ce4a49351ceb195197df28a788b",
+                                            "url_list": [
+                                                "https://lf16-effectcdn-sg.tiktokcdn.com/obj/ies.fe.effect.alisg/cfaa5ce4a49351ceb195197df28a788b",
+                                                "https://lf19-effectcdn-sg.tiktokcdn.com/obj/ies.fe.effect.alisg/cfaa5ce4a49351ceb195197df28a788b"
+                                            ],
+                                            "url_prefix": null,
+                                            "width": 64
+                                        },
+                                        "type": 28
+                                    }
+                                ],
+                                "anchors_extras": "",
+                                "is_ad": false,
+                                "commerce_info": {
+                                    "adv_promotable": false,
+                                    "auction_ad_invited": false,
+                                    "branded_content_type": 0,
+                                    "is_diversion_ad": 0,
+                                    "organic_log_extra": "{\"req_id\":\"2026120916551676862164B792A600802A\"}",
+                                    "with_comment_filter_words": false
+                                },
+                                "commercial_video_info": "",
+                                "item_comment_settings": 0,
+                                "mentioned_users": "",
+                                "author": {
+                                    "id": "01",
+                                    "unique_id": "user-1",
+                                    "nickname": "User 1",
+                                    "avatar": "https://example.com/avatar.png"
+                                },
+                                "is_nff_or_nr": false,
+                                "is_top": 0
+                            },
+                            {
+                                "aweme_id": "v15044gf0000dath19nog65mmlepsv9g",
+                                "video_id": "7690759263156833566",
+                                "region": "US",
+                                "title": "Free Claude Scraper 🤯 WAIT UNTIL THE END to see how this AI tool scrapes the web for you! #Claude #AI #AITools #ClaudeAI #WebScraping     ",
+                                "content_desc": [],
+                                "cover": "https://p16-common-sign.tiktokcdn.com/tos-useast8-p-0068-tx2/oQf7RxTNqIVjEWEtEBuFmiCEIsDCaDA8mAfDOr~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=14577&idc=my2&ps=13740610&refresh_token=c7615d1d&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1796824800&x-signature=r1Av74aR%2FgxJBbaBaN1TJ5vXYFA%3D",
+                                "ai_dynamic_cover": "https://p16-common-sign.tiktokcdn.com/tos-useast8-p-0068-tx2/oUVQfADuTEaENFRsqafmCAVEAIx7Br8I0ttxE8~tplv-tiktokx-origin.image?dr=1364&refresh_token=v3_e4df4443&x-expires=1796889600&x-signature=ooyx35HdKoQd1kUpTyTsO1amKH8%3D&t=bacd0480&ps=4f5296ae&shp=d05b14bd&shcp=c1333099&idc=my2&biz_tag=tt_video&s=SEARCH&sc=dynamic_cover",
+                                "origin_cover": "https://p16-common-sign.tiktokcdn.com/tos-useast8-p-0068-tx2/oAXVdDG5gICIeeaOeIAAg9VLZi7NOM9FNE1jqE~tplv-tiktokx-shrink-aq:360:360:q75.webp?dr=17995&refresh_token=v3_f5a5627c&x-expires=1796889600&x-signature=ulJPvP%2BFvNvEMOlJO6u6A6iuFcA%3D&t=bacd0480&ps=d97f9a4f&shp=d05b14bd&shcp=c1333099&idc=my2&biz_tag=tt_video&s=SEARCH&sc=feed_cover",
+                                "duration": 33,
+                                "play": "https://v19.tiktokcdn.com/000509dca9c51dd0170ab10fbe012360/6b1a6916/video/tos/alisg/tos-alisg-ve-37c799-sg/o4ErDqxBa8CEEDFR6fEQlPAVsEAfTmt7HuuIPD/?a=1233&bti=NEBzNTY6QGo6OjZALnAjNDQuYCMxNDNg&&bt=752&ft=XsFb_qT0mI2PD12T10CS3wUc5AmFMeF~O5&mime_type=video_mp4&rc=ZDM8OWQ6OTU0ZTs8OGk1PEBpanlzb3A5cjxrZDMzaTczNEAuNTUtMmItX2IxNi1iXzQ1YSM2cGJqMmRrLnFhLS1kMTJzcw%3D%3D&vvpl=1&l=2026120916551676862164B792A600802A&btag=e00088000",
+                                "wmplay": "https://v19.tiktokcdn.com/348cf7862d6111c0d7124db4c3e94ed7/6b1a6916/video/tos/alisg/tos-alisg-ve-37c799-sg/oUeQqIEtAAFGI1aejLeXiVGC7FdZmII5O7ZNg7/?a=1233&bti=NEBzNTY6QGo6OjZALnAjNDQuYCMxNDNg&&bt=715&ft=XsFb_qT0mI2PD12T10CS3wUc5AmFMeF~O5&mime_type=video_mp4&rc=OjplZTNpOTo7ZztpZzk8OUBpanlzb3A5cjxrZDMzaTczNEAyNGNgXl5gNjYxLzFfYWBeYSM2cGJqMmRrLnFhLS1kMTJzcw%3D%3D&vvpl=1&l=2026120916551676862164B792A600802A&btag=e00088000",
+                                "size": 3271823,
+                                "wm_size": 3112191,
+                                "music": "https://v19.tiktokcdn.com/9cbf9849291ba6e9aef3fd271eebf20e/6b2252ee/video/tos/alisg/tos-alisg-ve-2370c799-sg/oUfA2IRsEb4o8sqTTWqCIyXPSEYWQgFLtECffD/?a=1233&bti=NEBzNTY6QGo6OjZALnAjNDQuYCMxNDNg&&bt=125&ft=XsFb_qT0mI2PD12T10CS3wUc5AmFMeF~O5&mime_type=audio_mpeg&rc=ZzhnZDxoODs7NjU5Ozc0O0BpajdpeHA5cmV2OjMzaTU8NEBhXmJgNTAyXy0xNjJiXjBhYSNeZm0zMmQ0cHNhLS1kMTJzcw%3D%3D&vvpl=1&l=2026120916551676862164B792A600802A&btag=e00090000&shp=d05b14bd&shcp=-",
+                                "music_info": {
+                                    "id": "7638050112732285727",
+                                    "title": "original sound - matthew.joseph054",
+                                    "play": "https://v19.tiktokcdn.com/9cbf9849291ba6e9aef3fd271eebf20e/6b2252ee/video/tos/alisg/tos-alisg-ve-2370c799-sg/oUfA2IRsEb4o8sqTTWqCIyXPSEYWQgFLtECffD/?a=1233&bti=NEBzNTY6QGo6OjZALnAjNDQuYCMxNDNg&&bt=125&ft=XsFb_qT0mI2PD12T10CS3wUc5AmFMeF~O5&mime_type=audio_mpeg&rc=ZzhnZDxoODs7NjU5Ozc0O0BpajdpeHA5cmV2OjMzaTU8NEBhXmJgNTAyXy0xNjJiXjBhYSNeZm0zMmQ0cHNhLS1kMTJzcw%3D%3D&vvpl=1&l=2026120916551676862164B792A600802A&btag=e00090000&shp=d05b14bd&shcp=-",
+                                    "cover": "https://p16-common-sign.tiktokcdn.com/tos-maliva-avt-0068/4d50f6bffbc6822158b9e95c83a0f5a0~tplv-tiktokx-cropcenter-q:1080:1080:q70.jpeg?dr=10796&refresh_token=v3_b5e73b66&x-expires=1796889600&x-signature=Dkt%2BxI58%2BRbkgvCXPtcVXJc0k7I%3D&t=223449c4&ps=87d6e48a&shp=d05b14bd&shcp=c1333099&idc=my2&s=SEARCH&sc=avatar",
+                                    "author": "Original sound",
+                                    "original": true,
+                                    "duration": 88,
+                                    "album": "",
+                                    "create_time": 1778372141
+                                },
+                                "play_count": 85824,
+                                "digg_count": 6508,
+                                "comment_count": 474,
+                                "share_count": 868,
+                                "download_count": 648,
+                                "collect_count": 5580,
+                                "create_time": 1790644444,
+                                "anchors": null,
+                                "anchors_extras": "",
+                                "is_ad": false,
+                                "commerce_info": {
+                                    "adv_promotable": false,
+                                    "auction_ad_invited": false,
+                                    "branded_content_type": 0,
+                                    "is_diversion_ad": 0,
+                                    "organic_log_extra": "{\"req_id\":\"2026120916551676862164B792A600802A\"}",
+                                    "with_comment_filter_words": false
+                                },
+                                "commercial_video_info": "",
+                                "item_comment_settings": 0,
+                                "mentioned_users": "",
+                                "author": {
+                                    "id": "02",
+                                    "unique_id": "user-2",
+                                    "nickname": "User 2",
+                                    "avatar": "https://example.com/avatar.png"
+                                },
+                                "is_nff_or_nr": false,
+                                "is_top": 0
+                            }
+                        ],
+                        "cursor": 5,
+                        "hasMore": true
+                    }
+                }
+            }
+        }
+    ]
+}

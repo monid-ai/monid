@@ -1,0 +1,249 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /x-twitter/user/tweets?handle=NASA&count=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/x-twitter/user/tweets?handle=NASA&count=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "results": [
+                        {
+                            "type": "status",
+                            "url": "https://x.com/NASA/status/2130430880464470440",
+                            "id": "2130430880464470440",
+                            "text": "We've signed an agreement with @ASI_spazio to design and develop a lunar habitation module for our @NASAMoonBase!\n\nLearn more about what's next for the Multi-Purpose Habitation module and our plans to explore the Moon: https://go.nasa.gov/4fsjMRs",
+                            "raw_text": {
+                                "text": "We've signed an agreement with @ASI_spazio to design and develop a lunar habitation module for our @NASAMoonBase!\n\nLearn more about what's next for the Multi-Purpose Habitation module and our plans to explore the Moon: https://t.co/buCOB122t6 https://t.co/a6OS729TGX",
+                                "display_text_range": [
+                                    0,
+                                    242
+                                ],
+                                "facets": [
+                                    {
+                                        "type": "mention",
+                                        "indices": [
+                                            31,
+                                            42
+                                        ],
+                                        "original": "ASI_spazio",
+                                        "id": "412080599"
+                                    },
+                                    {
+                                        "type": "mention",
+                                        "indices": [
+                                            99,
+                                            112
+                                        ],
+                                        "original": "NASAMoonBase",
+                                        "id": "2031457713868386305"
+                                    }
+                                ]
+                            },
+                            "author": {
+                                "screen_name": "NASA",
+                                "url": "https://x.com/NASA",
+                                "id": "11348282",
+                                "followers": 92018219,
+                                "following": 115,
+                                "likes": 17141,
+                                "media_count": 28282,
+                                "statuses": 74639,
+                                "name": "NASA",
+                                "description": "Making the seemingly impossible, possible. ✨",
+                                "raw_description": {
+                                    "text": "Making the seemingly impossible, possible. ✨",
+                                    "facets": []
+                                },
+                                "location": "Pale Blue Dot",
+                                "banner_url": "https://pbs.twimg.com/profile_banners/11348282/1796679836",
+                                "avatar_url": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_200x200.jpg",
+                                "joined": "Wed Dec 19 20:20:32 +0000 2007",
+                                "protected": false,
+                                "website": {
+                                    "url": "http://www.nasa.gov/",
+                                    "display_url": "nasa.gov"
+                                },
+                                "verification": {
+                                    "verified": true,
+                                    "verified_at": null,
+                                    "type": "government"
+                                },
+                                "type": "profile"
+                            },
+                            "replies": 75,
+                            "reposts": 195,
+                            "likes": 1532,
+                            "bookmarks": 82,
+                            "quotes": 42,
+                            "embed_card": "summary_large_image",
+                            "created_at": "Tue Dec 08 22:34:38 +0000 2026",
+                            "created_timestamp": 1796769278,
+                            "possibly_sensitive": false,
+                            "views": 318539,
+                            "is_note_tweet": false,
+                            "community_note": null,
+                            "lang": "en",
+                            "replying_to": null,
+                            "media": {
+                                "all": [
+                                    {
+                                        "type": "photo",
+                                        "id": "2130429316408217601",
+                                        "url": "https://pbs.twimg.com/media/HZDOLP-XEAEviCk.jpg?name=orig",
+                                        "width": 2048,
+                                        "height": 1399,
+                                        "altText": "Four astronauts in blue flight suits stand behind three men in dark suits shaking hands. Behind all of them is a large graphic with the words \"MOON BASE\" overlaid on the Moon.",
+                                        "tagged_users": [
+                                            {
+                                                "id": "9624742",
+                                                "name": "Department of State",
+                                                "screen_name": "StateDept"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "photos": [
+                                    {
+                                        "type": "photo",
+                                        "id": "2130429316408217601",
+                                        "url": "https://pbs.twimg.com/media/HZDOLP-XEAEviCk.jpg?name=orig",
+                                        "width": 2048,
+                                        "height": 1399,
+                                        "altText": "Four astronauts in blue flight suits stand behind three men in dark suits shaking hands. Behind all of them is a large graphic with the words \"MOON BASE\" overlaid on the Moon.",
+                                        "tagged_users": [
+                                            {
+                                                "id": "9624742",
+                                                "name": "Department of State",
+                                                "screen_name": "StateDept"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "provider": "twitter",
+                            "reposted_by": null,
+                            "is_reply": false,
+                            "is_repost": false,
+                            "has_video": false
+                        },
+                        {
+                            "type": "status",
+                            "url": "https://x.com/NASA/status/2130418116437905665",
+                            "id": "2130418116437905665",
+                            "text": "\"Roman is going to be really changing the game in astronomy.\"\n\nOn our Curious Universe podcast, Tom Barclay, @NASARoman project scientist for operations, dives into the telescope's detail-rich first images. https://www.nasa.gov/podcasts/curious-universe/explore-romans-first-images/",
+                            "raw_text": {
+                                "text": "\"Roman is going to be really changing the game in astronomy.\"\n\nOn our Curious Universe podcast, Tom Barclay, @NASARoman project scientist for operations, dives into the telescope's detail-rich first images. https://t.co/6dgpflhW1U https://t.co/t0dFo1AHqy",
+                                "display_text_range": [
+                                    0,
+                                    230
+                                ],
+                                "facets": [
+                                    {
+                                        "type": "mention",
+                                        "indices": [
+                                            109,
+                                            119
+                                        ],
+                                        "original": "NASARoman",
+                                        "id": "1854812412"
+                                    },
+                                    {
+                                        "type": "url",
+                                        "indices": [
+                                            207,
+                                            230
+                                        ],
+                                        "original": "https://t.co/6dgpflhW1U",
+                                        "replacement": "https://www.nasa.gov/podcasts/curious-universe/explore-romans-first-images/",
+                                        "display": "nasa.gov/podcasts/curio…"
+                                    }
+                                ]
+                            },
+                            "author": {
+                                "screen_name": "NASA",
+                                "url": "https://x.com/NASA",
+                                "id": "11348282",
+                                "followers": 92018219,
+                                "following": 115,
+                                "likes": 17141,
+                                "media_count": 28282,
+                                "statuses": 74639,
+                                "name": "NASA",
+                                "description": "Making the seemingly impossible, possible. ✨",
+                                "raw_description": {
+                                    "text": "Making the seemingly impossible, possible. ✨",
+                                    "facets": []
+                                },
+                                "location": "Pale Blue Dot",
+                                "banner_url": "https://pbs.twimg.com/profile_banners/11348282/1796679836",
+                                "avatar_url": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_200x200.jpg",
+                                "joined": "Wed Dec 19 20:20:32 +0000 2007",
+                                "protected": false,
+                                "website": {
+                                    "url": "http://www.nasa.gov/",
+                                    "display_url": "nasa.gov"
+                                },
+                                "verification": {
+                                    "verified": true,
+                                    "verified_at": null,
+                                    "type": "government"
+                                },
+                                "type": "profile"
+                            },
+                            "replies": 73,
+                            "reposts": 387,
+                            "likes": 2938,
+                            "bookmarks": 151,
+                            "quotes": 18,
+                            "embed_card": "summary_large_image",
+                            "created_at": "Tue Dec 08 21:43:54 +0000 2026",
+                            "created_timestamp": 1796766234,
+                            "possibly_sensitive": false,
+                            "views": 404067,
+                            "is_note_tweet": false,
+                            "community_note": null,
+                            "lang": "en",
+                            "replying_to": null,
+                            "media": {
+                                "all": [
+                                    {
+                                        "type": "photo",
+                                        "id": "2130418113749393408",
+                                        "url": "https://pbs.twimg.com/media/HZDD_K0XIAANBXQ.jpg?name=orig",
+                                        "width": 1280,
+                                        "height": 720,
+                                        "altText": "This view highlights the bowl of the Orion Nebula imaged by NASA’s Nancy Grace Roman Space Telescope. A large, bright opening in the center, where dust is much thinner, looks like a wide-open mouth. A shiny, white, pearl-like orb near the top lights up this structure in softly glowing blue and purplish red. Up close, this region looks like an ethereal Renaissance painting, with gently billowing clouds dotted with many tiny orange dots — stars visible through the dust."
+                                    }
+                                ],
+                                "photos": [
+                                    {
+                                        "type": "photo",
+                                        "id": "2130418113749393408",
+                                        "url": "https://pbs.twimg.com/media/HZDD_K0XIAANBXQ.jpg?name=orig",
+                                        "width": 1280,
+                                        "height": 720,
+                                        "altText": "This view highlights the bowl of the Orion Nebula imaged by NASA’s Nancy Grace Roman Space Telescope. A large, bright opening in the center, where dust is much thinner, looks like a wide-open mouth. A shiny, white, pearl-like orb near the top lights up this structure in softly glowing blue and purplish red. Up close, this region looks like an ethereal Renaissance painting, with gently billowing clouds dotted with many tiny orange dots — stars visible through the dust."
+                                    }
+                                ]
+                            },
+                            "provider": "twitter",
+                            "reposted_by": null,
+                            "is_reply": false,
+                            "is_repost": false,
+                            "has_video": false
+                        }
+                    ],
+                    "count": 18,
+                    "cursor": "DAAHCgABHZFdzOF__-sLAAIAAAATMjEyNzc4MjI4Nzc1NjM4NjQ2OAgAAwAAAAIAAA"
+                }
+            }
+        }
+    ]
+}

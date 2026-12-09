@@ -1,0 +1,94 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /x-twitter/tweet?id=2130430880464470440 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/x-twitter/tweet?id=2130430880464470440"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "tweet": {
+                        "id": "2130430880464470440",
+                        "text": "We've signed an agreement with @ASI_spazio to design and develop a lunar habitation module for our @NASAMoonBase!\n\nLearn more about what's next for the Multi-Purpose Habitation module and our plans to explore the Moon: https://t.co/buCOB122t6 https://t.co/a6OS729TGX",
+                        "created_at": "2026-12-08T22:34:38.000Z",
+                        "lang": "en",
+                        "is_edited": false,
+                        "possibly_sensitive": false,
+                        "is_note_tweet": false,
+                        "embed_card": "summary_large_image",
+                        "author": {
+                            "screen_name": "NASA",
+                            "name": "NASA",
+                            "rest_id": "11348282",
+                            "avatar_url": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_200x200.jpg",
+                            "verified": true,
+                            "followers": 92018219,
+                            "following": 115,
+                            "joined": "Wed Dec 19 20:20:32 +0000 2007",
+                            "url": "https://x.com/NASA"
+                        },
+                        "counters": {
+                            "likes": 1532,
+                            "replies": 75,
+                            "quotes": 42,
+                            "bookmarks": 82,
+                            "views": 318681
+                        },
+                        "counter_sources": {
+                            "likes": "tweet_detail",
+                            "replies": "tweet_detail",
+                            "quotes": "tweet_status",
+                            "bookmarks": "tweet_status",
+                            "views": "tweet_status"
+                        },
+                        "counters_provenance": "Engagement counters are public, third-party-visible values read from public X (Twitter) surfaces, not X-attested metrics. estimated_view_count is X's estimated-view signal: it is a different quantity from a view count and is never reported as one.",
+                        "media": [
+                            {
+                                "type": "photo",
+                                "url": "https://pbs.twimg.com/media/HZDOLP-XEAEviCk.jpg",
+                                "ext_alt_text": "Four astronauts in blue flight suits stand behind three men in dark suits shaking hands. Behind all of them is a large graphic with the words \"MOON BASE\" overlaid on the Moon."
+                            }
+                        ],
+                        "urls": [
+                            {
+                                "display_url": "go.nasa.gov/4fsjMRs",
+                                "expanded_url": "https://go.nasa.gov/4fsjMRs",
+                                "indices": [
+                                    219,
+                                    242
+                                ],
+                                "url": "https://t.co/buCOB122t6"
+                            }
+                        ],
+                        "user_mentions": [
+                            {
+                                "id_str": "412080599",
+                                "indices": [
+                                    31,
+                                    42
+                                ],
+                                "name": "Agenzia Spaziale ITA",
+                                "screen_name": "ASI_spazio"
+                            },
+                            {
+                                "id_str": "2031457713868386305",
+                                "indices": [
+                                    99,
+                                    112
+                                ],
+                                "name": "NASA Moon Base",
+                                "screen_name": "NASAMoonBase"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

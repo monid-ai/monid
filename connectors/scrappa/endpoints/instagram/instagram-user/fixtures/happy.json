@@ -1,0 +1,75 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /instagram/user?username=nasa (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/instagram/user?username=nasa"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "found": true,
+                    "user": {
+                        "id": "528817151",
+                        "username": "nasa",
+                        "full_name": "NASA",
+                        "biography": "Making the seemingly impossible, possible. ✨",
+                        "bio_links": [
+                            {
+                                "title": "NASA.gov Homepage",
+                                "url": "https://www.nasa.gov",
+                                "link_type": "external"
+                            },
+                            {
+                                "title": "Artemis II Preliminary Lunar Science Report",
+                                "url": "https://science.nasa.gov/feature/artemis-ii-preliminary-lunar-science-report/",
+                                "link_type": "external"
+                            }
+                        ],
+                        "external_url": null,
+                        "profile_pic_url": "https://scontent-lga3-3.cdninstagram.com/v/t51.2885-19/29090066_159271188110124_1152068159029641216_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=1&ig_cache_key=GBLhuwEsG5c225AAAAAAAADj9-wPbkULAAAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=BnTkKQrAreMQ7kNvwFcm6F3&_nc_oc=Adpvf-myXzI6v-bFOzwPq2cO9qz7Xmv8i-cHx7n0x6yj-EFg3ISvsS0WF6yozsNHzMbWyQG3pXOpC6CyVwvXjnSG&_nc_zt=24&_nc_ht=scontent-lga3-3.cdninstagram.com&_nc_ss=7b789&_nc_ct=FQQ1Ciw8FQ",
+                        "profile_pic_url_hd": null,
+                        "is_verified": true,
+                        "is_private": false,
+                        "is_business_account": false,
+                        "is_professional_account": false,
+                        "category_name": null,
+                        "follower_count": 104272715,
+                        "following_count": 92,
+                        "media_count": 5042,
+                        "pronouns": [],
+                        "has_any_clips": true,
+                        "is_memorialized": false,
+                        "is_unpublished": false,
+                        "text_post_app_badge_label": "nasa",
+                        "show_text_post_app_badge": true,
+                        "highlights": {
+                            "items": [
+                                {
+                                    "id": "18418674406093901",
+                                    "title": "Roman’s POV",
+                                    "cover_url": "https://scontent-lga3-3.cdninstagram.com/v/t58.9792-6/857956870_2104070070277345_4629069150998969096_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=acbce5&_nc_ohc=HQuWIy1-O-YQ7kNvwH6dTVf&_nc_oc=AdrEg_dagmoPYSrbhITysoaMsw0OVxvumdJt2I-xGFLy3EAbReaXsEi7jDbPDVuRa38Waub1P2bCqHW2-Fw0T4cF&_nc_zt=14&_nc_ht=scontent-lga3-3.cdninstagram.com&_nc_gid=Xg8132-z32DAMoFrbygZfw&_nc_ss=7b789&oh=00_AQWLSY7dv8O1mX6PmXytLUZrU-w5U2zucZXjm1MFvtZ9pQ&oe=6B1B0F8D",
+                                    "owner_username": "nasa"
+                                },
+                                {
+                                    "id": "18195781759377100",
+                                    "title": "Roman",
+                                    "cover_url": "https://scontent-lga3-3.cdninstagram.com/v/t51.71878-15/785745361_1537318174532484_931463605431094788_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=acbce5&_nc_ohc=yRmRwdqxczMQ7kNvwECUP4v&_nc_oc=AdomqRDeua6K9CIH6drg8AW2oJdeRaY4LDMjxSnDzOmkZECf-wdwaxnAV7RPcI9CGVKsJ7TSe6VRsNkm2Damwk0S&_nc_zt=23&_nc_ht=scontent-lga3-3.cdninstagram.com&_nc_gid=Xg8132-z32DAMoFrbygZfw&_nc_ss=7b789&oh=00_AQVV-_QgCXeASdg-KSZkCK6MbMwT6taeQsVKoMzH9gKv3A&oe=6B1EE6FB",
+                                    "owner_username": "nasa"
+                                }
+                            ],
+                            "more_available": false,
+                            "next_cursor": "AQHTZuB5ekz62Ug785-EFWTH2p3FAE-iq6TtNBM746VO3UOi2M4tJtC9Z7HG56kz_exdtmp4UMR6Ds1-qIAlSsUhTw"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
