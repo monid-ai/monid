@@ -1,0 +1,19 @@
+{
+    "name": "resolve-blank-400",
+    "description": "elsinore#resolve with a blank (whitespace-only) input: 400 invalid_url; captured from the live public API with curl on 2026-12-09 (keyless, so `deno task record` was not needed); no headers kept",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.elsinore.app/v1/resolve?url=+"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "resolved": false,
+                    "reason": "invalid_url"
+                }
+            }
+        }
+    ]
+}

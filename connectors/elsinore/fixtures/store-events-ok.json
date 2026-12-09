@@ -1,0 +1,49 @@
+{
+    "name": "store-events-ok",
+    "description": "elsinore#stores/{seller_id}/events for COSRX US, limit=3: three delistings; captured from the live public API with curl on 2026-12-09 (keyless, so `deno task record` was not needed); no headers kept",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.elsinore.app/v1/stores/7495173442985953451/events?limit=3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "events": [
+                        {
+                            "id": 934,
+                            "product_id": "1732539287374041259",
+                            "kind": "delisted",
+                            "detected_at": "2026-12-08T12:31:14Z",
+                            "data": {
+                                "title": "[COSRX Official] Pigment Control Skincare Routine Set - Low pH Cleanser, PDRN Toner, Alpha-Arbutin Serum, Eye Patch, Vitamin E Sunscreen (Contains PDRN)",
+                                "url": "https://shop.tiktok.com/us/pdp/no-more-pigmentation-routine-by-cosrx-pdrn-toner-eye-patch-sunscreen/1732539287374041259"
+                            }
+                        },
+                        {
+                            "id": 933,
+                            "product_id": "1732757430685110443",
+                            "kind": "delisted",
+                            "detected_at": "2026-12-08T12:31:14Z",
+                            "data": {
+                                "title": "[GiniGlow X COSRX] The GiniGlow Peptide Glow Set, 5-Piece Korean Skincare Set with Cleanser, Toner Pads, Serum, Cream & Strawberry Lip Treatment Gel Hydrate Moisture Moisturizer Gentle Glossy Lightweight Tinted Hydrating Moisturizing",
+                                "url": "https://shop.tiktok.com/us/pdp/cosrx-giniglow-peptide-glow-set-5-piece-skincare-kit/1732757430685110443"
+                            }
+                        },
+                        {
+                            "id": 932,
+                            "product_id": "1732265562263163051",
+                            "kind": "delisted",
+                            "detected_at": "2026-12-08T12:31:14Z",
+                            "data": {
+                                "title": "COSRX Glow Don't Burn Brightening Kit for Adults | Anti-Aging Skincare Set with Regular Ed PDRN Under Eye Patches (Dark Circles, Dark Spots) & Vitamin E Sunscreen (Soothing, Skin Repair)",
+                                "url": "https://shop.tiktok.com/us/pdp/cosrx-glow-dont-burn-set-5pdrn-eye-patch-vitamin-e/1732265562263163051"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

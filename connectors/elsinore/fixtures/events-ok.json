@@ -1,0 +1,71 @@
+{
+    "name": "events-ok",
+    "description": "elsinore#events limit=3: one price_change, one new_listing, one promo_change across stores; captured from the live public API with curl on 2026-12-09 (keyless, so `deno task record` was not needed); no headers kept",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.elsinore.app/v1/events?limit=3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "events": [
+                        {
+                            "id": 1007,
+                            "seller_id": "7495394207367596894",
+                            "shop_name": "Halara Glam",
+                            "slug": "halara-glam",
+                            "product_id": "1732295389547631454",
+                            "kind": "price_change",
+                            "detected_at": "2026-12-08T12:58:10Z",
+                            "data": {
+                                "title": "Halara UltraSculpt™ High Waisted Tummy Control Pocket Shaping Training Leggings",
+                                "url": "https://shop.tiktok.com/us/pdp/halara-ultrasculpt-high-waist-tummy-control-shaping-leggings/1732295389547631454",
+                                "from_cents": 3295,
+                                "to_cents": 2795,
+                                "origin_from_cents": 4995,
+                                "origin_to_cents": 4995,
+                                "discount_from": "34%",
+                                "discount_to": null
+                            }
+                        },
+                        {
+                            "id": 1005,
+                            "seller_id": "7495394207367596894",
+                            "shop_name": "Halara Glam",
+                            "slug": "halara-glam",
+                            "product_id": "1732584723050238814",
+                            "kind": "new_listing",
+                            "detected_at": "2026-12-08T12:58:10Z",
+                            "data": {
+                                "title": "【Creator’s Pick】Halara UltraSculpt Heat High Waisted Tummy Control Shaping Yoga Bootcut Leggings with Pockets",
+                                "url": "https://shop.tiktok.com/us/pdp/halara-ultrasculpt-high-waist-yoga-leggings-with-pockets/1732584723050238814",
+                                "image_url": "https://p16-oec-general.ttcdn-us.com/tos-maliva-i-o3syd03w52-us/b00d817a03754b148744c2cb4f4ae84b~tplv-fhlh96nyum-crop-webp:2800:2800.webp?dr=12190&t=555f072d&ps=933b5bde&shp=8dbd94bf&shcp=a6e80448&idc=useast5&from=2378011839",
+                                "sale_price_cents": 5995,
+                                "sold_count": 9
+                            }
+                        },
+                        {
+                            "id": 1002,
+                            "seller_id": "7495394207367596894",
+                            "shop_name": "Halara Glam",
+                            "slug": "halara-glam",
+                            "product_id": "1732608961502286686",
+                            "kind": "promo_change",
+                            "detected_at": "2026-12-08T12:58:10Z",
+                            "data": {
+                                "title": "Halara V Neck Single Front Work Peplum Jacket",
+                                "url": "https://shop.tiktok.com/us/pdp/1732608961502286686",
+                                "added": [],
+                                "removed": [
+                                    "Flash sale"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

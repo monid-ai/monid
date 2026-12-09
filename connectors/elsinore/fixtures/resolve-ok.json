@@ -1,0 +1,26 @@
+{
+    "name": "resolve-ok",
+    "description": "elsinore#resolve for a tracked store URL: resolved with the tracked-shop counts; captured from the live public API with curl on 2026-12-09 (keyless, so `deno task record` was not needed); no headers kept",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.elsinore.app/v1/resolve?url=https%3A%2F%2Fshop.tiktok.com%2Fus%2Fstore%2Fshop%2F7495173442985953451"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "resolved": true,
+                    "seller_id": "7495173442985953451",
+                    "slug": "cosrx-us",
+                    "shop_name": "COSRX US",
+                    "tracked": true,
+                    "via": "shop_url",
+                    "active_products": 94,
+                    "changes_7d": 66,
+                    "latest_change_at": "2026-12-08T12:31:14Z"
+                }
+            }
+        }
+    ]
+}
