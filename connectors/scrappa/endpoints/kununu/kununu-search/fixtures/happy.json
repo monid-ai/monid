@@ -21,7 +21,7 @@
                             "name": "Zalando",
                             "slug": "zalando",
                             "url": "https://www.kununu.com/de/zalando",
-                            "logo": "https://assets.kununu.com/media/prod/profiles/logos/bb848efe-fab7-455e-9187-795e7d34f4be_1_66e00fbb54758.gif",
+                            "logo": "https://example.com/kununu/logo.gif",
                             "industry": 13,
                             "searchImage": null,
                             "location": {

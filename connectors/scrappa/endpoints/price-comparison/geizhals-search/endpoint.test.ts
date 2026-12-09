@@ -48,6 +48,7 @@ Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
 
 Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, async () => {
     await assertSchemaGate(ID, { pagesize: 1001 }, { pagesize: 1000 });
+    await assertSchemaGate(ID, { query: "" }, { query: "thinkpad" });
 });
 
 Deno.test({

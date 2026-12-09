@@ -13,6 +13,7 @@ export default defineEndpoint({
         categories: ["real-estate"],
         notes: [
             "`location` is a city, district or postal code in Germany. `type` is one of apartment-rent, apartment-buy, house-rent, house-buy.",
+            "A `*_max` value must not be below its `*_min` (`price`, `rooms`, `size`); the vendor answers 422.",
         ],
     },
     request: { method: "GET", path: "/immowelt/search" },

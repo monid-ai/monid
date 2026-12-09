@@ -13,6 +13,7 @@ export default defineEndpoint({
         categories: ["product-search"],
         notes: [
             "`site` is one of world, sg, my, th, jp, ca. `sort` is default, price_asc or price_desc.",
+            "`max_price` must be at least `min_price` when both are set; the vendor refuses a lower one with a 4xx.",
             "The logged-out catalogue returns one page of about 20 items. `sort` orders only that page, not the whole catalogue, and `page` above 1 is not available. `seller` and `location` are always null.",
             "The upstream is sometimes briefly unavailable and answers 503 with `retryable: true`; that response is free, so retry it.",
         ],

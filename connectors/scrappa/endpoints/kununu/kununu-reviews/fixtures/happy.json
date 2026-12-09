@@ -16,11 +16,11 @@
                     "success": true,
                     "data": [
                         {
-                            "uuid": "de68103b-6ea0-4aa4-82a7-b9c977b9515c",
+                            "uuid": "00000000-0000-4000-8000-000000000001",
                             "type": "employer",
                             "typeVersion": "v1_dach",
                             "source": null,
-                            "title": "Toxic work culture specially in P&O and people experience teams. The work environment isn’t what it used to be.",
+                            "title": "Review title 1",
                             "score": 2.9,
                             "roundedScore": 3,
                             "createdAt": "2026-12-06T00:00:00+00:00",
@@ -31,7 +31,7 @@
                             "texts": [
                                 {
                                     "id": "negative",
-                                    "text": "Toxic work culture full of warnings on meaning less things, forced demotions, firings within probation period, arbitrary bad evaluations to avoid yearly salary raise. The company wants to reduce head count and is using every means at its disposal to make your life worse. This is survivor in people and organisation area (HR) under people experience."
+                                    "text": "Review text 1 (negative)."
                                 }
                             ],
                             "responses": [],

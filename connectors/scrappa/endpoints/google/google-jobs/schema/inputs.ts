@@ -6,15 +6,15 @@ export const zGoogleJobsQueryParams = z.object({
         "One of q or next_page_token is required. Search query. Required unless next_page_token is supplied.",
     ).optional(),
     next_page_token: z.string().min(1).describe(
-        "One of q or next_page_token is required. Pagination token from a previous response. Must be valid base64.",
+        "One of q or next_page_token is required. Pagination token from a previous response. Must be base64 of a JSON object with fc and fcv fields.",
     ).optional(),
-    uule: z.string().max(500).describe(
-        "Encoded location used to localise results.",
+    uule: z.string().min(1).max(500).describe(
+        "Encoded location used to localise results. Required when lrad is set.",
     ).optional(),
     lrad: z.enum(["5", "10", "25", "50", "100"]).describe(
-        "Search radius in kilometres: 5, 10, 25, 50 or 100.",
+        "Search radius in kilometres: 5, 10, 25, 50 or 100. Requires uule.",
     ).optional(),
-    uds: z.string().max(1000).describe("Filters").optional(),
+    uds: z.string().min(1).max(1000).describe("Filters").optional(),
     date_posted: z.enum([
         "today",
         "3days",
@@ -40,7 +40,7 @@ export const zGoogleJobsQueryParams = z.object({
     gl: z.string().min(2).max(2).describe(
         "Country code for geographic targeting (2 letters, e.g. de).",
     ).optional(),
-    google_domain: z.string().max(50).describe(
+    google_domain: z.string().min(1).max(50).describe(
         "Google domain to query (e.g. google.com, google.de).",
     ).optional(),
 }).strict();

@@ -33,14 +33,13 @@ export const zFlightsV2RoundTripQueryParams = z.object({
     gl: z.string().regex(new RegExp("^[a-zA-Z]{2}$")).describe(
         "Country/region code (e.g., us, de, gb)",
     ).optional(),
-    currency: z.string().min(3).max(3).describe(
-        "Currency code for prices (e.g., USD, EUR, GBP)",
-    ).optional(),
+    currency: z.string().min(3).max(3).regex(new RegExp("^[a-zA-Z]{3}$"))
+        .describe("Currency code for prices (e.g., USD, EUR, GBP)").optional(),
     bags: z.union([z.literal(0), z.literal("0")]).describe(
         "Carry-on bag count. Only 0 is currently supported.",
     ).optional(),
-    departure_date: z.string().describe("Departure date in Y-m-d format"),
-    return_date: z.string().describe("Return date in Y-m-d format"),
+    departure_date: z.iso.date().describe("Departure date in Y-m-d format"),
+    return_date: z.iso.date().describe("Return date in Y-m-d format"),
     sort_by: z.enum([
         "top_flights",
         "cheapest",
@@ -49,17 +48,17 @@ export const zFlightsV2RoundTripQueryParams = z.object({
         "duration",
         "emissions",
     ]).describe(
-        "Sort results by: top_flights, cheapest, departure_time, arrival_time, duration",
+        "Sort results by: top_flights, cheapest, departure_time, arrival_time, duration, emissions",
     ).optional(),
     "airlines[]": z.array(
-        z.string().min(2).max(2).regex(new RegExp("^[A-Z0-9]{2}$")),
+        z.string().min(2).max(2).regex(new RegExp("^[a-zA-Z0-9]{2}$")),
     ).describe(
         'Filter by airline IATA codes (e.g., ["AA", "UA", "DL"])',
     ).optional(),
-    include_baggage: z.boolean().describe(
-        "Only false/0 is supported. No additional baggage lookup is performed.",
+    include_baggage: z.literal(false).describe(
+        "Only false is supported. No additional baggage lookup is performed.",
     ).optional(),
-    departure_token: z.string().max(16384).describe(
+    departure_token: z.string().min(1).max(16384).describe(
         "Copy one token from the outbound response and repeat the same search parameters to request its matching returns. Maximum 16384 characters.",
     ).optional(),
     departure_time_min: z.number().int().min(0).max(23).describe(

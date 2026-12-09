@@ -13,6 +13,7 @@ export default defineEndpoint({
         categories: ["real-estate"],
         notes: [
             "`country`, `operation` and `property_type` are required. `location_id` is an Idealista location id such as `0-EU-ES-28` (Madrid province); the vendor's locations endpoints list them.",
+            "Give at least one of `location_id`, `center` (with `distance`), `microsite_short_name` or `shape`; the vendor answers 422 without one.",
             "`max_items` is the page size (1-5, as the origin allows); `num_page` is the 1-based page.",
         ],
     },

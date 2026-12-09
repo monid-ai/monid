@@ -73,9 +73,9 @@
                             "subtype_gcids": [],
                             "photos_sample": [
                                 {
-                                    "photo_id": "CIABIhDEsNYRQU8ojRDkcedH_xAO",
-                                    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe90UqIzecvLiDti6MR4APbKox84fuUiBIgEDEYgUKqghfGy66rYUlSZ9XnP1iwRuOa4osVu_vDImCprWuJLpipEUTlZjGfBUV-QIWi4SABeo4459jr99Jb69tA4zl2MFwYNKeDN4pzd8fS=w360-h480-k-no",
-                                    "photo_url_large": "https://lh3.googleusercontent.com/grass-cs/AABkmLe90UqIzecvLiDti6MR4APbKox84fuUiBIgEDEYgUKqghfGy66rYUlSZ9XnP1iwRuOa4osVu_vDImCprWuJLpipEUTlZjGfBUV-QIWi4SABeo4459jr99Jb69tA4zl2MFwYNKeDN4pzd8fS=w2000-h1100-k-no",
+                                    "photo_id": "photo-1",
+                                    "photo_url": "https://example.com/photo.jpg",
+                                    "photo_url_large": "https://example.com/photo.jpg",
                                     "video_thumbnail_url": null,
                                     "latitude": 52.466034188282336,
                                     "longitude": 13.445290053320914,
@@ -84,9 +84,9 @@
                                     "photo_timestamp": null
                                 },
                                 {
-                                    "photo_id": "CIABIhCsD_UnEIPr9mriMiPXYCUY",
-                                    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLesWPelNBuWV9TTUKKJtB_deIMpS6UDPk_Ea2P7SvM0bwLkl5hu1PHubP9-8wWyG7tiH3Q2jPA4bRJo-OuDf8PpkaMVLeQtrGZEZmxX6SfbZ-DbXoorwY8dquOGYuaQRtT0H--ECs9oB8Xo=w86-h114-k-no",
-                                    "photo_url_large": "https://lh3.googleusercontent.com/grass-cs/AABkmLesWPelNBuWV9TTUKKJtB_deIMpS6UDPk_Ea2P7SvM0bwLkl5hu1PHubP9-8wWyG7tiH3Q2jPA4bRJo-OuDf8PpkaMVLeQtrGZEZmxX6SfbZ-DbXoorwY8dquOGYuaQRtT0H--ECs9oB8Xo=w2000-h1100-k-no",
+                                    "photo_id": "photo-1",
+                                    "photo_url": "https://example.com/photo.jpg",
+                                    "photo_url_large": "https://example.com/photo.jpg",
                                     "video_thumbnail_url": null,
                                     "latitude": 52.466034188282336,
                                     "longitude": 13.445290053320914,
@@ -122,7 +122,7 @@
                             "country": "Germany",
                             "country_code": "DE",
                             "emails_and_contacts": null,
-                            "share_link": "https://maps.app.goo.gl/Q2hJSk83QW"
+                            "share_link": "https://example.com/share"
                         }
                     ],
                     "reviews_per_rating": {

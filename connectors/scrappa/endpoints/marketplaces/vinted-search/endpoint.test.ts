@@ -50,6 +50,18 @@ Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
 
 Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, async () => {
     await assertSchemaGate(ID, { per_page: 101 }, { per_page: 100 });
+    for (
+        const field of [
+            "brand_ids",
+            "catalog_ids",
+            "color_ids",
+            "size_ids",
+            "material_ids",
+            "status_ids",
+        ]
+    ) {
+        await assertSchemaGate(ID, { [field]: "" }, { [field]: "1,2" });
+    }
 });
 
 Deno.test({

@@ -51,6 +51,7 @@ Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, asy
         video_id: "dQw4w9WgXcQ",
     });
     await assertSchemaGate(ID, { language: "" }, { language: "es" });
+    await assertSchemaGate(ID, { hl: "1a" }, { hl: "en" });
 });
 
 Deno.test({

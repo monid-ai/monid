@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** `GET /maps/simple-search` query parameters (mirror of the vendor OpenAPI, read 2026-12-08). */
 export const zMapsSimpleSearchQueryParams = z.object({
-    query: z.string().describe("The search term that the API will use."),
+    query: z.string().min(1).describe("The search term that the API will use."),
     hl: z.string().regex(new RegExp("^[a-zA-Z]{2}(-[a-zA-Z]{2})?$")).describe(
         "Language code for results. Default: en",
     ).optional(),

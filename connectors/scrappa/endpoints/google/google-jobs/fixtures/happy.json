@@ -27,9 +27,9 @@
                             "detected_extensions": {
                                 "posted_at": "2 days ago"
                             },
-                            "job_id": "eyJqb2JfdGl0bGUiOiJFeHBlcmllbmNlIEJhcmlzdGFcL0JhcnRlbmRlciIsImNvbXBhbnlfbmFtZSI6IkNvdWxldXIgQ2FmZSIsImFkZHJlc3NfY2l0eSI6IkJyb29rbHluIiwiaHRpZG9jaWQiOiI5bUNzV21zeVQ2VWdRZXNoQUFBQUFBJTNEJTNEIn0=",
-                            "share_link": "https://www.google.com/search?ibp=htl;jobs&q=barista+new+york&htidocid=9mCsWmsyT6UgQeshAAAAAA%3D%3D&hl=en-US&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXLsQrCMBCAYVz7COJws2giiotuLSI4uDuVJJ5tNN6FuxTqW_jI1uX_pr_6zqrdacwoESkg1E6iFmcnC9IdBdZwYQ-KTkIPTHBm7hLOj30pWQ_WqibTTUuJwQR-Wyb0PNone_2n1d4J5uQKttv9ZjSZuuWi4SHhINC4B0IkqIX5lT60guvtB88g4zCTAAAA&shmds=v1_Ac3VAozgkbdPwmcCiveiI90_dzRqgZKyMB2oKB3UBOn4P1AhPw&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=barista+new+york&hti",
-                            "link": "https://www.google.com/goto?url=CAESvQEBxCJF1ysZ1k529lFHJX301kRbZVt5CSBpZPfR1xKXY--FzM6GX4_LWhNJgxYY76nLqacLSN_u0NTxrsusltnGpsxTpLON-l1ETBw76WJnWuvn97iBhZEu2mh8AwCsjrJFNRlTBku6UQZkq-SDGTPSqRt2ejj1p31ofpE0Ul3zRL_zTmD0ZKIerdBYf9H3h-NUQopCNke7pmjZoiWjIwV13wplrO6kwJdKs8C7j1mAF7EAV2zSoI0rHKXcXXU&gsessionid=TAO5R1g3KeUPytjdAHQ5gZAyTa-yn7VUjTssrcICbTN6RpdBj67bfw"
+                            "job_id": "job-id-1",
+                            "share_link": "https://example.com/job-share",
+                            "link": "https://example.com/apply"
                         },
                         {
                             "position": 2,
@@ -44,9 +44,9 @@
                             "detected_extensions": {
                                 "schedule_type": "Part-time"
                             },
-                            "job_id": "eyJqb2JfdGl0bGUiOiJCYXJpc3RhIC0gTmV3IFlvcmsiLCJjb21wYW55X25hbWUiOiJDYWZmZSBWaXRhIiwiYWRkcmVzc19jaXR5IjoiQnJvb2tseW4iLCJodGlkb2NpZCI6Imw0cGowNmVyN25RYUNFVWVBQUFBQUElM0QlM0QifQ==",
-                            "share_link": "https://www.google.com/search?ibp=htl;jobs&q=barista+new+york&htidocid=l4pj06er7nQaCEUeAAAAAA%3D%3D&hl=en-US&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xWNsQrCMBQAce0ndHqrookILrrVQXDoKHQqSXhN0sa8kBew7n64cTluOa75bpptp7LnouAAPb5hoLxUfZAGRpWNA4pwJ7IB26srJfFFSuYgbG2KN8LQS1JETaucSfMfIzuVMQVVcDydj6tI0e7am5omhKevKx-hy0RL-MQ99MMPvwDcsocAAAA&shmds=v1_Ac3VAozX7uxRNY6t7dYjYIjriRz3xlLy66neqiGlhzwjhsm0Yw&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=barista+new+york&htidocid=l4p",
-                            "link": "https://www.google.com/goto?url=CAESvQEBxCJF1y7lL9kzQbxe0IwVLk7ekrESlzRzeE0Vh_Bd9Gy7ZUVcGGDrISjYOUaYW5puSwpA7anDell3GN30lzJdixb4mrnWnErLa6RNUJPpmPgQ82gHdTGNWPRZVwVD8BUwUDRW1_yQZi2G8RNSmU_9u2fePsYW_djStgRMYoLSKxrfMCHeEJp-xW9vBM-1ja_AoMapOkvnSnMYqfUE6P9puCsBKn_R4FGMzUYYQ7CS9KyBjZvKRUFyqWGSG_w&gsessionid=TAO5R1g3KeUPytjdAHQ5gZAyTa-yn7VUjTssrcICbTN6RpdBj67bfw"
+                            "job_id": "job-id-2",
+                            "share_link": "https://example.com/job-share",
+                            "link": "https://example.com/apply"
                         }
                     ],
                     "organic_results": [],

@@ -48,6 +48,11 @@ Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
 
 Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, async () => {
     await assertSchemaGate(ID, { page: 21 }, { page: 20 });
+    await assertSchemaGate(ID, { category: "" }, { category: "electronics" });
+    await assertSchemaGate(ID, { rh: "not a filter" }, {
+        rh: "p_72:2661618011,p_n_prime:1",
+    });
+    await assertSchemaGate(ID, { node: 999999999 }, { node: 1000000000 });
 });
 
 Deno.test({

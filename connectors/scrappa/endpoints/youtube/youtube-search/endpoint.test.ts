@@ -54,7 +54,12 @@ Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, asy
 Deno.test(`${ID} input gate: a search needs a query or a continuation`, async () => {
     await assertInputGate(
         ID,
-        [{ queryParams: {} }, { queryParams: { limit: 5 } }],
+        [
+            { queryParams: {} },
+            { queryParams: { limit: 5 } },
+            { queryParams: { continuation: "" } },
+            { queryParams: { query: "" } },
+        ],
         [{ queryParams: { query: "espresso tutorial" } }, {
             queryParams: { continuation: "token" },
         }, {

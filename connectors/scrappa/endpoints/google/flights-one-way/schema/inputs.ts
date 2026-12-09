@@ -33,9 +33,8 @@ export const zFlightsOneWayQueryParams = z.object({
     gl: z.string().regex(new RegExp("^[a-zA-Z]{2}$")).describe(
         "Country/region code (e.g., us, de, gb)",
     ).optional(),
-    currency: z.string().min(3).max(3).describe(
-        "Currency code for prices (e.g., USD, EUR, GBP)",
-    ).optional(),
+    currency: z.string().min(3).max(3).regex(new RegExp("^[a-zA-Z]{3}$"))
+        .describe("Currency code for prices (e.g., USD, EUR, GBP)").optional(),
     outbound_times: z.string().regex(
         new RegExp(
             "^\\s*(?:[01]?\\d|2[0-3])\\s*,\\s*(?:[01]?\\d|2[0-3])\\s*(?:,\\s*(?:[01]?\\d|2[0-3])\\s*,\\s*(?:[01]?\\d|2[0-3])\\s*)?$",
@@ -46,7 +45,7 @@ export const zFlightsOneWayQueryParams = z.object({
     bags: z.union([z.literal(0), z.literal("0")]).describe(
         "Carry-on bag count. Only 0 is currently supported.",
     ).optional(),
-    departure_date: z.string().describe(
+    departure_date: z.iso.date().describe(
         "Departure date in Y-m-d format (e.g., 2026-09-15)",
     ),
     sort_by: z.enum([
@@ -57,10 +56,10 @@ export const zFlightsOneWayQueryParams = z.object({
         "duration",
         "emissions",
     ]).describe(
-        "Sort by: top_flights, cheapest, departure_time, arrival_time, or duration",
+        "Sort by: top_flights, cheapest, departure_time, arrival_time, duration, or emissions",
     ).optional(),
     "airlines[]": z.array(
-        z.string().min(2).max(2).regex(new RegExp("^[A-Z0-9]{2}$")),
+        z.string().min(2).max(2).regex(new RegExp("^[a-zA-Z0-9]{2}$")),
     ).describe(
         'Filter by airline IATA codes (e.g., ["AA", "UA", "DL"])',
     ).optional(),

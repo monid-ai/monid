@@ -11,10 +11,10 @@ export const zYoutubeTranscriptQueryParams = z.object({
     lang: z.string().min(1).describe(
         "Alias of language.",
     ).optional(),
-    hl: z.string().min(2).max(2).describe(
+    hl: z.string().min(2).max(2).regex(new RegExp("^[A-Za-z]{2}$")).describe(
         "Language code for localized upstream video info lookups (e.g., en).",
     ).optional(),
-    gl: z.string().min(2).max(2).describe(
+    gl: z.string().min(2).max(2).regex(new RegExp("^[A-Za-z]{2}$")).describe(
         "Country code for localized upstream video info lookups (e.g., US).",
     ).optional(),
 }).strict();

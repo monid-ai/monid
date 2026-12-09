@@ -117,7 +117,7 @@
                                 "visualHighlight": false
                             },
                             {
-                                "propertyCode": "113115263",
+                                "propertyCode": "100000002",
                                 "thumbnail": "https://img4.idealista.com/s/v1/placeholder-4",
                                 "numPhotos": 20,
                                 "floor": "bj",
@@ -134,18 +134,18 @@
                                 "exterior": true,
                                 "rooms": 1,
                                 "bathrooms": 1,
-                                "address": "Piso en Calle de Donoso Cortés, 48, Arapiles, Madrid",
+                                "address": "Piso en Calle Example 1, Madrid",
                                 "province": "Madrid",
                                 "municipality": "Madrid",
                                 "district": "Chamberí",
                                 "country": "es",
                                 "neighborhood": "Arapiles",
                                 "locationId": "0-EU-ES-28-07-001-079-07-002",
-                                "latitude": 40.436365,
-                                "longitude": -3.7108465,
+                                "latitude": 40.4168,
+                                "longitude": -3.7038,
                                 "showAddress": true,
-                                "url": "https://www.idealista.com/inmueble/113115263/",
-                                "description": "Exclusivo apartamento de diseño de 1 dormitorio, en la Calle Donoso Cortés 48, en pleno barrio de Arapiles, en el distrito de Chamberí. Una vivienda a estrenar. Única, elegante, totalmente reformada y lista para entrar a vivir. Este apartamento es una auténtica joya en una de las zonas más demandadas para quienes buscan diseño, ubicación y exclusividad en Madrid. UNA VIVIENDA ÚNICA QUE IMPACTA DESDE EL PRIMER MOMENTO Luz natural durante todo el día gracias a su orientación sur, la vivienda disfr",
+                                "url": "https://www.idealista.com/inmueble/100000002/",
+                                "description": "Exclusivo apartamento de diseño de 1 dormitorio, en la Calle Example 1. Una vivienda a estrenar. Única, elegante, totalmente reformada y lista para entrar a vivir. Este apartamento es una auténtica joya en una de las zonas más demandadas para quienes buscan diseño, ubicación y exclusividad en Madrid. UNA VIVIENDA ÚNICA QUE IMPACTA DESDE EL PRIMER MOMENTO Luz natural durante todo el día gracias a su orientación sur, la vivienda disfr",
                                 "hasVideo": true,
                                 "status": "good",
                                 "newDevelopment": false,
@@ -164,15 +164,15 @@
                                     ],
                                     "videos": [
                                         {
-                                            "url": "https://st3v.idealista.com/52/84/d2/1493509577.mp4",
-                                            "thumbnail": "https://st3v.idealista.com/52/84/d2/d_0_1493509577.jpg",
-                                            "multimediaId": 1493509577,
+                                            "url": "https://example.com/video.mp4",
+                                            "thumbnail": "https://example.com/thumbnail.jpg",
+                                            "multimediaId": 1234567890,
                                             "hasExternalVideoPlayer": false
                                         }
                                     ]
                                 },
                                 "contactInfo": {
-                                    "commercialName": "Unired Global",
+                                    "commercialName": "Example Agency",
                                     "phone1": {
                                         "phoneNumber": "000000000",
                                         "formattedPhone": "000 00 00 00",
@@ -183,7 +183,7 @@
                                     "contactName": "Seller",
                                     "userType": "professional",
                                     "contactMethod": "all",
-                                    "micrositeShortName": "unired-global",
+                                    "micrositeShortName": "example-agency",
                                     "totalAds": 0,
                                     "needLoginForContact": false,
                                     "needLoginForPhone": false
@@ -201,7 +201,7 @@
                                     "typology": "flat"
                                 },
                                 "suggestedTexts": {
-                                    "title": "Piso en Calle de Donoso Cortés, 48, Arapiles, Madrid"
+                                    "title": "Piso en Calle Example 1, Madrid"
                                 },
                                 "hasPlan": true,
                                 "has3DTour": false,

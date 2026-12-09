@@ -26,7 +26,9 @@ export const zIndeedJobsQueryParams = z.object({
     ).optional(),
     limit: z.number().int().min(1).max(100).describe("Results per page (1-100)")
         .optional(),
-    cursor: z.string().describe("Pagination cursor from previous response")
+    cursor: z.string().min(1).describe(
+        "Pagination cursor from previous response",
+    )
         .optional(),
     hl: z.string().min(2).max(2).describe(
         "Interface language for results. 2-letter language code (e.g., en, de, fr, es). Default: en",
