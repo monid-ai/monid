@@ -57,8 +57,8 @@ export default defineProvider({
             "and real-estate data as clean JSON.",
         description:
             "Scrappa turns the sites people search, review, shop and " +
-            "hire on into structured JSON with one key and one flat price " +
-            "per call. This connector covers social media (TikTok, " +
+            "hire on into structured JSON with one key and a flat price " +
+            "per call (the multi-page reads charge per page). This connector covers social media (TikTok, " +
             "Instagram, X, Facebook and the Meta Ad Library, Reddit, " +
             "Threads, Bluesky, Pinterest, Telegram and LinkedIn company " +
             "posts: profiles, posts, comments, search and transcripts), " +
@@ -79,10 +79,12 @@ export default defineProvider({
         categories: ["social-media", "web-scraping", "maps"],
         /** Provider-wide caveats (concatenated before each endpoint's). */
         notes: [
-            "One credit per successful call; multi-page reads cost one " +
-            "credit per page " +
-            "(each endpoint states its own). Every non-2xx (401 bad key, " +
-            "403 out of credits, 422 bad parameter, 429, 503) is free.",
+            "One credit per successful call. Two reads charge per page: " +
+            "`maps/reviews` one credit per page, and `web-scraper/crawl` " +
+            "one credit per page fetched over HTTP and three per page that " +
+            "needed a browser. Each endpoint states its own. Every non-2xx " +
+            "(401 bad key, 403 out of credits, 422 bad parameter, 429, " +
+            "503) is free.",
 
             "The X-Credits-Charged response header settles the bill: it " +
             "is the exact credits the call drew, so a surcharge or a " +
@@ -103,7 +105,9 @@ export default defineProvider({
 
             "Pagination cursors in a response (a nextPage, " +
             "next_page_token or continuation value) are opaque: pass " +
-            "them back unchanged to the same endpoint's cursor parameter.",
+            "them back unchanged to the same endpoint's cursor parameter " +
+            "(`x-twitter/tweet/conversation` is the exception; its notes " +
+            "say why).",
         ],
     },
     auth: { inject: presets.auth.header("X-API-KEY") },

@@ -12,7 +12,7 @@ export default defineEndpoint({
         docsUrl: "https://scrappa.co/docs/web-scraper/web_scraper",
         categories: ["web-scraping", "web-extraction"],
         notes: [
-            "`url` must include the protocol (`https://example.com`). With `response_type=markdown` the body is the markdown text alone, not JSON; `include_html` is ignored then.",
+            "`url` must include the protocol (`https://example.com`). With `response_type=markdown` the body is the markdown text alone, not JSON; `include_html` is ignored then. A markdown body that is itself valid JSON (such as `123`) arrives decoded, and an empty one as null.",
             "The JSON form carries the site's own HTTP status in `site_status_code` and the final URL after redirects in `final_url`, so a site error is not an API error.",
             "`javascript` (true or false) renders the page first; use it for client-side apps. Pages that block automated access or need a login are not readable.",
         ],

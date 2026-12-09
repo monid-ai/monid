@@ -6,6 +6,6 @@ export const zTiktokVideoQueryParams = z.object({
         "TikTok video URL, short URL, photo URL, or raw video ID.",
     ),
     hd: z.boolean().describe(
-        "Send true or 1 to get the HD playback URL (hdplay). Without it, hdplay is null. Accepts true/false or 1/0.",
+        "Send true to get the HD playback URL (hdplay). Without it, hdplay is null. Send true or false: the provider converts it to the 1 or 0 the vendor reads after validation.",
     ).optional(),
 }).strict();
