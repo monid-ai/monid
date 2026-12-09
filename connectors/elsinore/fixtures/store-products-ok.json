@@ -1,0 +1,76 @@
+{
+    "name": "store-products-ok",
+    "description": "elsinore#stores/{seller_id}/products for COSRX US, sort=rising, limit=3; captured from the live public API with curl on 2026-12-09 (keyless, so `deno task record` was not needed); no headers kept",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.elsinore.app/v1/stores/7495173442985953451/products?sort=rising&limit=3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "products": [
+                        {
+                            "product_id": "1730447489003196587",
+                            "title": "[COSRX Official] The Peptide Collagen Hydrogel Eye Patch 60 Patches Reduce Puffiness Hydrate Under-Eye Bags in 10 Minutes",
+                            "url": "https://shop.tiktok.com/us/pdp/eye-patch-by-cosrx-the-peptide-collagen-hydrogel-for-puffiness-relief/1730447489003196587",
+                            "image_url": "https://p16-oec-general-useast5.ttcdn-us.com/tos-useast5-i-omjb5zjo8w-tx/0c6ccbdd565e4aae9420971ac286c57d~tplv-fhlh96nyum-crop-webp:1000:1000.webp?dr=12190&t=555f072d&ps=933b5bde&shp=8dbd94bf&shcp=a6e80448&idc=useast5&from=2378011839",
+                            "sale_price_cents": 2990,
+                            "origin_price_cents": 2990,
+                            "discount": null,
+                            "labels": [
+                                "Free shipping",
+                                "Holiday Haul"
+                            ],
+                            "sold_count": 444494,
+                            "rating": 4.6,
+                            "review_count": 33166,
+                            "first_seen_at": "2026-12-04T13:50:48Z",
+                            "sold_checked_at": "2026-12-08T12:04:33Z",
+                            "daily_rate": 571.0383239324622
+                        },
+                        {
+                            "product_id": "1729488175978615979",
+                            "title": "[COSRX Official] 5 PDRN Hyaluronic Acid Vital Gel Mask 3 Sheets Hydrating Hydrogel for Vitality Glow & Firmness with PDRN & Hyaluronic Acid Collagen Moisturizing Mask Collagen Moisturizing Mask",
+                            "url": "https://shop.tiktok.com/us/pdp/cosrx-5-pdrn-hyaluronic-acid-vital-gel-mask-3-sheets/1729488175978615979",
+                            "image_url": "https://p16-oec-general-useast5.ttcdn-us.com/tos-useast5-i-omjb5zjo8w-tx/5b3195964c5c486dad64d37311642f09~tplv-fhlh96nyum-crop-webp:1000:1000.webp?dr=12190&t=555f072d&ps=933b5bde&shp=8dbd94bf&shcp=a6e80448&idc=useast5&from=2378011839",
+                            "sale_price_cents": 780,
+                            "origin_price_cents": 780,
+                            "discount": null,
+                            "labels": [
+                                "Free shipping",
+                                "Holiday Haul"
+                            ],
+                            "sold_count": 8757,
+                            "rating": 4.7,
+                            "review_count": 1050,
+                            "first_seen_at": "2026-12-04T13:35:20Z",
+                            "sold_checked_at": "2026-12-08T12:04:33Z",
+                            "daily_rate": 452.8656951862801
+                        },
+                        {
+                            "product_id": "1731267202927857835",
+                            "title": "[COSRX Official] The Peptide Collagen Lifting Glow Hydrogel Mask_3ea  |  Lift, Firm and Glow with Peptides & Collagen",
+                            "url": "https://shop.tiktok.com/us/pdp/the-peptide-collagen-lifting-mask-by-cosrx-firming-glowing-skin-reduces-wrinkles-pores-hydrating-hyd/1731267202927857835",
+                            "image_url": "https://p16-oec-general-useast5.ttcdn-us.com/tos-useast5-i-omjb5zjo8w-tx/3b3ae0c0a4da4655927f8d7a26a40d33~tplv-fhlh96nyum-crop-webp:1000:1000.webp?dr=12190&t=555f072d&ps=933b5bde&shp=8dbd94bf&shcp=a6e80448&idc=useast5&from=2378011839",
+                            "sale_price_cents": 1950,
+                            "origin_price_cents": 1950,
+                            "discount": null,
+                            "labels": [
+                                "Free shipping",
+                                "Holiday Haul"
+                            ],
+                            "sold_count": 27216,
+                            "rating": 4.7,
+                            "review_count": 1382,
+                            "first_seen_at": "2026-12-04T13:50:48Z",
+                            "sold_checked_at": "2026-12-08T12:04:33Z",
+                            "daily_rate": 431.0590275900011
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
