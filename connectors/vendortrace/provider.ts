@@ -4,9 +4,10 @@ export default defineProvider({
     name: "vendortrace",
     meta: {
         displayName: "VendorTrace",
-        summary: "Pay-as-you-go B2B company discovery and domain enrichment.",
+        summary:
+            "Pay-as-you-go B2B company signals: AI search crawlability, Trust Centers, tech stack, pricing motion, hiring, and GTM changes.",
         description:
-            "Find indexed companies by observed technology, hiring, trust, pricing and marketing signals. Vendor detections include source evidence.",
+            "Enrich and discover B2B companies across 7 verified signal layers: AI search readiness (OAI-SearchBot, Claude-SearchBot, PerplexityBot, Cloudflare AI Crawl Control, llms.txt, JS-only SPA), Trust Centers (Vanta, Drata, SafeBase, SOC 2), tech stack, hiring triggers, pricing motion (PLG/Enterprise/SSO), ad tags, and status/changelog velocity.",
         homepageUrl: "https://vendortrace.dev",
         docsUrl: "https://vendortrace.dev/docs",
         categories: ["company-enrichment"],

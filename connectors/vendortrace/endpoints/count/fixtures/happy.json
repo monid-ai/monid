@@ -1,0 +1,28 @@
+{
+    "name": "happy",
+    "description": "Recorded vendortrace#v1/discover/count free preflight count response (0 credits).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/discover/count?uses_ai=true"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "total_matches": 3671,
+                    "filters": {
+                        "uses_ai": true
+                    },
+                    "estimated_discover_usd": 0.02,
+                    "meta": {
+                        "credits_used": 0,
+                        "usd_cost": 0.0,
+                        "balance_usd": 0.49,
+                        "latency_ms": 3
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -7,6 +7,8 @@ export const discoveryFilters = z.object({
     has_llms_txt: z.boolean().optional(),
     blocks_ai_crawlers: z.boolean().optional(),
     blocks_ai_search_bots: z.boolean().optional(),
+    cloudflare_ai_crawl_control: z.boolean().optional(),
+    x_robots_tag_noai: z.boolean().optional(),
     is_js_only_spa: z.boolean().optional(),
     agent_ready: z.boolean().optional(),
     max_aeo_score: z.number().int().min(0).max(100).optional(),
@@ -37,4 +39,14 @@ export const discoveryFilters = z.object({
     max_sitemap_urls: z.number().int().min(0).optional(),
     yc_batch: z.string().optional(),
     industry: z.string().optional(),
+    has_status_page: z.boolean().optional(),
+    status_page_provider: z.string().optional(),
+    has_changelog: z.boolean().optional(),
+    shipping_velocity: z.enum([
+        "active",
+        "moderate",
+        "stagnant",
+        "unknown",
+    ]).optional(),
+    min_b2b_saas_confidence: z.number().int().min(0).max(100).optional(),
 }).strict();

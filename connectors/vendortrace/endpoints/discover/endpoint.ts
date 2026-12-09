@@ -1,11 +1,12 @@
 import { defineEndpoint } from "@shared/core";
 import { queryParams } from "./schema/inputs.ts";
 
+/** GET /v1/discover — Find companies by public signals */
 export default defineEndpoint({
     meta: {
         displayName: "Find companies by public signals",
         summary:
-            "Find indexed companies by combining observed technology, hiring, trust, pricing and marketing signals.",
+            "Search indexed B2B companies by AI search bot blocks, Cloudflare AI Crawl Control, Trust Center (Vanta, Drata, SafeBase), tech stack, hiring triggers, Enterprise/SSO pricing motion, paid ad tags, comparison pages, and status/changelog velocity.",
         docsUrl: "https://vendortrace.dev/docs",
         categories: ["company-enrichment"],
     },

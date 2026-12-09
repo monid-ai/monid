@@ -1,0 +1,18 @@
+{
+    "name": "provider-error",
+    "description": "Recorded vendortrace#v1/changes 401 invalid API key error (0 credits).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/changes?change_type=ad_channel_launched&limit=2"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "detail": "Invalid or revoked API key."
+                }
+            }
+        }
+    ]
+}

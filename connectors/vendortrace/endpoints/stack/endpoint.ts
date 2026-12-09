@@ -1,11 +1,12 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { queryParams } from "./schema/inputs.ts";
 
+/** GET /v1/stack — Get company signals by domain */
 export default defineEndpoint({
     meta: {
         displayName: "Get company signals by domain",
         summary:
-            "Enrich a domain with technology, hiring, trust and marketing signals.",
+            "Enrich a B2B domain with AI search crawlability (OAI-SearchBot, Claude-SearchBot, PerplexityBot, Cloudflare AI Crawl Control, llms.txt, JS-only SPA), Trust Center (Vanta, Drata, SafeBase, SOC 2), tech stack, hiring triggers, pricing motion (PLG/Enterprise/SSO), paid ad tags, and status/changelog velocity.",
         docsUrl: "https://vendortrace.dev/docs",
         categories: ["company-enrichment"],
     },

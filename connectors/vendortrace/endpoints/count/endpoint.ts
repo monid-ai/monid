@@ -1,11 +1,12 @@
 import { defineEndpoint, UsageModelKind } from "@shared/core";
 import { queryParams } from "./schema/inputs.ts";
 
+/** GET /v1/discover/count — Count matching companies */
 export default defineEndpoint({
     meta: {
         displayName: "Count matching companies",
         summary:
-            "Estimate the size of a company search before fetching its results.",
+            "Free preflight count of indexed B2B companies matching AI search crawlability, Trust Center, tech stack, hiring, pricing/SSO, paid ad tag, or product velocity filters.",
         docsUrl: "https://vendortrace.dev/docs",
         categories: ["company-enrichment"],
     },

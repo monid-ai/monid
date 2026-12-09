@@ -1,0 +1,28 @@
+{
+    "name": "empty",
+    "description": "Recorded vendortrace#v1/changes empty response for domain without history (0 credits).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/changes?domain=nonexistent-vendortrace-miss-99999.com&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": "nonexistent-vendortrace-miss-99999.com",
+                    "vendor": null,
+                    "since_days": 30,
+                    "total_changes": 0,
+                    "changes": [],
+                    "meta": {
+                        "credits_used": 0,
+                        "usd_cost": 0.0,
+                        "latency_ms": 0,
+                        "note": "No snapshot history yet for this domain. Call /v1/stack first."
+                    }
+                }
+            }
+        }
+    ]
+}

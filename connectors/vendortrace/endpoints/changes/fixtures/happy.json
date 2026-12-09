@@ -1,0 +1,49 @@
+{
+    "name": "happy",
+    "description": "Recorded vendortrace#v1/changes happy response for ad_channel_launched (2 credits).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/changes?change_type=ad_channel_launched&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": null,
+                    "vendor": null,
+                    "since_days": 30,
+                    "total_changes": 2,
+                    "changes": [
+                        {
+                            "domain": "3playmedia.com",
+                            "vendor_slug": "ads-meta-pixel",
+                            "vendor_name": "Meta Pixel",
+                            "category": "Paid Acquisition",
+                            "change_type": "ad_channel_launched",
+                            "detected_at": "2026-12-09T00:31:34.998275Z",
+                            "source_type": "distribution_signal",
+                            "evidence": "Meta Pixel newly observed (multi_source)"
+                        },
+                        {
+                            "domain": "3playmedia.com",
+                            "vendor_slug": "ads-linkedin-insight-tag",
+                            "vendor_name": "LinkedIn Insight Tag",
+                            "category": "Paid Acquisition",
+                            "change_type": "ad_channel_launched",
+                            "detected_at": "2026-12-09T00:31:34.998275Z",
+                            "source_type": "distribution_signal",
+                            "evidence": "LinkedIn Insight Tag newly observed (multi_source)"
+                        }
+                    ],
+                    "meta": {
+                        "credits_used": 2,
+                        "usd_cost": 0.02,
+                        "balance_usd": 0.48,
+                        "latency_ms": 0
+                    }
+                }
+            }
+        }
+    ]
+}

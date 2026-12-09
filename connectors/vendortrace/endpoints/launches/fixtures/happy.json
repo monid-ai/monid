@@ -1,0 +1,60 @@
+{
+    "name": "happy",
+    "description": "Recorded vendortrace#v1/launches happy response (2 credits).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/launches?since_days=30&limit=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "total_matches": 195,
+                    "returned": 1,
+                    "since_days": 30,
+                    "launches": [
+                        {
+                            "launch_id": "github:1453517867",
+                            "source": "github",
+                            "title": "apex-compute/ANR",
+                            "tagline": "Apex Neural Rendering (ANR) by Apex Compute",
+                            "company_name": "ANR",
+                            "domain": "apexcompute.com",
+                            "launch_url": "https://github.com/apex-compute/ANR",
+                            "launched_at": "2026-11-11T04:27:17Z",
+                            "traction_score": 3336,
+                            "founder_handle": "apex-compute",
+                            "ai_adopted": true,
+                            "ai_vendors": [
+                                "Anthropic"
+                            ],
+                            "aeo_score": 50,
+                            "has_llms_txt": false,
+                            "has_paid_ads": false,
+                            "has_marketing_automation": false,
+                            "sitemap_url_count": 0,
+                            "distribution_gap_score": 90,
+                            "distribution_gaps": [
+                                "no_static_paid_ad_pixels_detected",
+                                "no_marketing_automation_or_visitor_id",
+                                "missing_sitemap_seo_engine",
+                                "no_blog_or_content_hub",
+                                "missing_llms_txt_aeo",
+                                "no_product_or_web_analytics"
+                            ],
+                            "total_vendors": 4,
+                            "total_open_roles": 0
+                        }
+                    ],
+                    "meta": {
+                        "credits_used": 2,
+                        "usd_cost": 0.02,
+                        "balance_usd": 0.43,
+                        "latency_ms": 1
+                    }
+                }
+            }
+        }
+    ]
+}

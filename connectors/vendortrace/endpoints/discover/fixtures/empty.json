@@ -1,0 +1,29 @@
+{
+    "name": "empty",
+    "description": "Recorded vendortrace#v1/discover zero-match miss response (0 credits).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/discover?vendor=no-such-vendor-xyz999&limit=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "total_matches": 0,
+                    "returned": 0,
+                    "filters": {
+                        "vendor": "no-such-vendor-xyz999"
+                    },
+                    "companies": [],
+                    "meta": {
+                        "credits_used": 0,
+                        "usd_cost": 0.0,
+                        "balance_usd": 0.47,
+                        "latency_ms": 16
+                    }
+                }
+            }
+        }
+    ]
+}
