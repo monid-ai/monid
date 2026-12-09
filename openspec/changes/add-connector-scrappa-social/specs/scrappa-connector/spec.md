@@ -51,8 +51,9 @@ the vendor's 4xx.
 
 - **WHEN** an input fills a parameter group the endpoint declares no schema
   for
-- **THEN** the engine skips that group and the request carries none of its
-  keys
+- **THEN** that group is not validated, because no schema is declared for
+  it, and its keys may still reach the request; callers send only declared
+  groups
 
 ### Requirement: Crawl states its own card
 
