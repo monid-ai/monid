@@ -220,6 +220,13 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Hosted multi-step research agents that plan, search, and synthesize.",
     },
     {
+        id: "app-deployment",
+        displayName: "App Deployment",
+        description:
+            "Deploy and operate production web apps: hosting, deploys, " +
+            "logs, and rollbacks.",
+    },
+    {
         // The GENERATIVE leaves: every other id above names data that
         // already exists somewhere and is retrieved. These name an artifact
         // the call creates.
