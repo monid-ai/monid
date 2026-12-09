@@ -353,6 +353,43 @@
         "maxResultsShorts": 0,
         "maxResultStreams": 0
     },
+    "studio001/coupang-search-detail-pro-api": {
+        "mode": "search",
+        "queries": [
+            "선크림"
+        ],
+        "maxProductsPerQuery": 2
+    },
+    "studio001/oliveyoung-global-kr-beauty-api": {
+        "mode": "search",
+        "storefront": "global",
+        "queries": [
+            "serum"
+        ],
+        "maxProductsPerQuery": 2
+    },
+    "studio001/shopify-app-store-intel-api": {
+        "targets": [
+            "klaviyo-email-marketing"
+        ],
+        "maxAppsPerTarget": 2,
+        "includeAppDetails": true,
+        "includeReviews": false
+    },
+    "studio001/tiktok-shop-best-sellers-scraper": {
+        "categories": [
+            "601450"
+        ],
+        "maxProductsPerCategory": 2,
+        "sortBy": "top_selling"
+    },
+    "studio001/tiktok-shop-seller-store-scraper": {
+        "storeUrls": [
+            "https://shop.tiktok.com/us/store/medicube-us/7495514739648989419"
+        ],
+        "maxProductsPerStore": 2,
+        "includeSkuDetails": false
+    },
     "tri_angle/snapchat-spotlight-scraper": {
         "spotlightUrls": [
             "https://www.snapchat.com/spotlight/W7_EDlXWTBiXAEEniNoMPwAAYaXNyaGF3Y2pxAZL2N1WMAZL2NjV0AAAAAA"

@@ -164,6 +164,15 @@ const CHAIN_COUNTS: Record<string, Record<string, number>> = {
         videoprocessed: 2,
         default_dataset_item: 2,
     },
+    // ---- studio001 commerce actors (add-apify-studio001-commerce-actors):
+    // mode='search', no productUrls → 2 plain chain rows settle product_scraped
+    "studio001/coupang-search-detail-pro-api": { product_scraped: 2 },
+    // includeReviews false → 2 plain chain rows settle app_extracted
+    "studio001/shopify-app-store-intel-api": { app_extracted: 2 },
+    // includeSkuDetails false → 2 plain chain rows settle store_product_scraped
+    "studio001/tiktok-shop-seller-store-scraper": {
+        store_product_scraped: 2,
+    },
 };
 
 const inputFor = (id: string): RunInput => {
@@ -949,6 +958,121 @@ Deno.test("apify estimates: johnvc D29 gating spot checks (input-switched lines)
             max_videos: 5,
         })).evidence,
         { videoprocessed: 0, default_dataset_item: 5, actor_start: 1 },
+    );
+});
+
+// ---------------------------------------------------------------------------
+// studio001 commerce actors: estimate + D29 input-gating spot checks
+// ---------------------------------------------------------------------------
+
+Deno.test("apify estimates: studio001 commerce spot checks (presets + D29 gating)", async () => {
+    // TikTok Shop Best Sellers: preset 'fashion' expands to 5 L1 categories
+    // + 1 keyword query = 6 targets × maxProductsPerCategory 10 = 60 items
+    assertEquals(
+        await estimateFor("apify#studio001/tiktok-shop-best-sellers-scraper", {
+            categories: ["fashion"],
+            queries: ["korean skincare"],
+            maxProductsPerCategory: 10,
+        }),
+        {
+            credits: { default: 0.00005 + 60 * 0.0018 },
+            evidence: { bestseller_scraped: 60, actor_start: 1 },
+        },
+    );
+    // TikTok Shop Seller Store: includeSkuDetails toggles between
+    // store_product_scraped ($0.0018) and store_pdp_enriched ($0.0038)
+    assertEquals(
+        await estimateFor("apify#studio001/tiktok-shop-seller-store-scraper", {
+            storeUrls: [
+                "https://shop.tiktok.com/us/store/medicube-us/7495514739648989419",
+            ],
+            maxProductsPerStore: 5,
+            includeSkuDetails: false,
+        }),
+        {
+            credits: { default: 0.00005 + 5 * 0.0018 },
+            evidence: { store_product_scraped: 5, actor_start: 1 },
+        },
+    );
+    assertEquals(
+        await estimateFor("apify#studio001/tiktok-shop-seller-store-scraper", {
+            storeUrls: [
+                "https://shop.tiktok.com/us/store/medicube-us/7495514739648989419",
+            ],
+            maxProductsPerStore: 5,
+            includeSkuDetails: true,
+        }),
+        {
+            credits: { default: 0.00005 + 5 * 0.0038 },
+            evidence: { store_pdp_enriched: 5, actor_start: 1 },
+        },
+    );
+    // Olive Young: storefront='both' multiplies by 2; best_sellers caps at 100
+    assertEquals(
+        await estimateFor("apify#studio001/oliveyoung-global-kr-beauty-api", {
+            mode: "search",
+            storefront: "both",
+            queries: ["serum", "sunscreen"],
+            maxProductsPerQuery: 10,
+        }),
+        {
+            credits: { default: 0.00005 + 40 * 0.00079 },
+            evidence: { product_extracted: 40, actor_start: 1 },
+        },
+    );
+    assertEquals(
+        (await estimateFor("apify#studio001/oliveyoung-global-kr-beauty-api", {
+            mode: "best_sellers",
+            maxProductsPerQuery: 150,
+        })).evidence,
+        { product_extracted: 100, actor_start: 1 },
+    );
+    // Coupang: mode='detail' bills product_detail ($0.0055); mixed search +
+    // productUrls bills both lines
+    assertEquals(
+        await estimateFor("apify#studio001/coupang-search-detail-pro-api", {
+            mode: "detail",
+            productUrls: ["6137107869", "1473062788"],
+        }),
+        {
+            credits: { default: 0.00005 + 2 * 0.0055 },
+            evidence: { product_detail: 2, actor_start: 1 },
+        },
+    );
+    assertEquals(
+        await estimateFor("apify#studio001/coupang-search-detail-pro-api", {
+            mode: "search",
+            queries: ["선크림"],
+            productUrls: ["6137107869"],
+            maxProductsPerQuery: 10,
+        }),
+        {
+            credits: { default: 0.00005 + 10 * 0.0014 + 0.0055 },
+            evidence: {
+                product_scraped: 10,
+                product_detail: 1,
+                actor_start: 1,
+            },
+        },
+    );
+    // Shopify App Store: includeReviews adds review_extracted ($0.0004)
+    assertEquals(
+        await estimateFor("apify#studio001/shopify-app-store-intel-api", {
+            targets: ["email marketing"],
+            maxAppsPerTarget: 3,
+            includeReviews: true,
+            maxReviewsPerApp: 5,
+        }),
+        {
+            credits: {
+                default: 0.00005 + 3 * 0.00075 + 15 * 0.0004,
+            },
+            evidence: {
+                app_extracted: 3,
+                review_extracted: 15,
+                actor_start: 1,
+            },
+        },
     );
 });
 
