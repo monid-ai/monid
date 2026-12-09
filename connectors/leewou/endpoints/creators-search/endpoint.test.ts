@@ -9,6 +9,7 @@ import {
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
+import { directTransport, Engine } from "@monid/connector-engine";
 
 const ID = "leewou#creators/search";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
@@ -146,16 +147,49 @@ Deno.test(`${ID}: the gate rejects page_size 51 and the workspace-only exclude_s
     });
 });
 
-Deno.test(`${ID}: every recorded search went out with exclude_hidden: false, which callers never set`, async () => {
-    for (const name of ["happy", "empty", "provider-error"]) {
-        const fixture = await loadFixture(`${fixturesDir}${name}.json`);
-        const sent = fixture.calls[0].req.body as Record<string, Json>;
-        assertEquals(sent.exclude_hidden, false, name);
-    }
-    assertEquals(
-        (INPUT.body as Record<string, Json>).exclude_hidden,
-        undefined,
-    );
+Deno.test(`${ID} wire: the compiled mapper keeps the caller's body and adds exclude_hidden: false`, async () => {
+    const answer = (await loadFixture(`${fixturesDir}happy.json`)).calls[0]
+        .res;
+    const sent: { method: string; url: string; body: Json }[] = [];
+    const engine = new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (input, init) => {
+                sent.push({
+                    method: String(init?.method),
+                    url: String(input),
+                    body: JSON.parse(String(init?.body)),
+                });
+                return Promise.resolve(
+                    new Response(JSON.stringify(answer.body), {
+                        status: answer.status,
+                        headers: {
+                            ...answer.headers,
+                            "content-type": "application/json",
+                        },
+                    }),
+                );
+            },
+        }),
+    });
+    const loaded = await engine.load(await testSealedUnit(ID));
+    await loaded.run(INPUT);
+    assertEquals(sent, [{
+        method: "POST",
+        url: "https://api.leewou.com/v1/creators/search",
+        body: {
+            "platform": "instagram",
+            "filters": {
+                "creator": {
+                    "account_types": ["business"],
+                    "followers": { "min": 1000000 },
+                },
+                "content": { "keywords": "energy drink" },
+            },
+            "page_size": 2,
+            "exclude_hidden": false,
+        },
+    }]);
 });
 
 Deno.test({
