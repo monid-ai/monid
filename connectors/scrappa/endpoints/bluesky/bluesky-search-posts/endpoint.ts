@@ -13,6 +13,7 @@ export default defineEndpoint({
         categories: ["social-media"],
         notes: [
             "Use `version=v2` with `query` (default, the richest filters, sort top or recent) or `version=v1` with `q`. Array filters repeat the key, for example `hashtags[]=ai&hashtags[]=news`. The cursor in the response is opaque: pass it back unchanged to the same endpoint to get the next page.",
+            "Each generation reads its own query key and its own filters, and the vendor answers 422 for the other one's keys: v1 needs `q` and rejects `query`, v2 needs `query` (or at least one filter) and rejects `q`. `sort` takes top or recent on v2 and latest or top on v1. `following` is always rejected with 422. `author`, `lang`, `domain`, `url` and `tag[]` are v1 only. The plural filters, `hasMedia`, `hasVideo`, `repliesOnly`, `excludeReplies`, `allTime`, the exclude filters and `queryLanguage`, `threadRootUri` and `replyParentUri` are v2 only. `mentions`, `since` and `until` work on both.",
         ],
     },
     request: { method: "GET", path: "/bluesky/search-posts" },

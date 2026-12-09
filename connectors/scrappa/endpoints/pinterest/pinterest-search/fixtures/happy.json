@@ -16,37 +16,37 @@
                     "query": "home office design",
                     "count": 3,
                     "results_count": 3,
-                    "nextBookmark": "Y2JVSG81V2sxcmNHRlpWM1J5VFVad1dFMVhSbE5XYTNCYVdWVlZNVlV4U2xoa1JGWlhVa1ZLVkZaWGN6RldhekZXVm14d2JHSkdjRkJXYlhSaFVtc3hSMVZZWkZaaVJuQnhWbTEwYzA1R1ZuUmpNMmhWVWpCd01WZHJVbE5XVmxvMlVtczVZVlpXVmpSYVJWcFRWMWRPUms5Vk5XbFNNMUV5Vm10amVHUXhSWGxTV0dST1ZrWndWRmxzWkRSVlJscHlXa2M1YVUxV1JqTlhhMXBMWVRBeFdWRnJXbHBYU0VKTVZrUktWMk14WkhWU2JGWlhUVEJLTWxkV1pIcGxSMUpIVkd4V1YySlZXbTlaYkZwTFpHeGFSMkZJWkdoaVZrWXpWREZhVjFaV1pFaGxSa1pYWVRKU2NsUnRlR3RqYkZaMVUyMTRhR1ZyV2tkV1ZFbDRaREZXUjFkcldsUmlhMXBXVkZaa1UxWXhVbFZSVkVKc1ZteHdW",
+                    "nextBookmark": "bookmark-placeholder",
                     "pins": [
                         {
-                            "id": "e1_AfqPShzjPBKYgpSiDhyubvAza5IuQelQHiIpPgnbv5YTNaVSnkb3Hw",
+                            "id": "pin-1",
                             "pin_url": null,
                             "title": "Small Home Office Ideas for Apartments with Luxury Style | Earth Glow Interiors",
                             "description": "Need a functional office in a limited footprint? This small home office proves that compact spaces can feel incredibly luxurious with smart storage, layered decor, and designer styling. Save for your apartment office project. #SmallHomeOffice #ApartmentDecor #OfficeIdeas #SmallSpaceDesign #WorkspaceInspiration",
-                            "image_url": "https://i.pinimg.com/originals/b5/88/e6/b588e657a2b4b6521f74dadc1c30f998.png",
+                            "image_url": "https://example.com/media.png",
                             "images": {
                                 "orig": {
-                                    "url": "https://i.pinimg.com/originals/b5/88/e6/b588e657a2b4b6521f74dadc1c30f998.png",
+                                    "url": "https://example.com/media.png",
                                     "width": 941,
                                     "height": 1672
                                 },
                                 "736x": {
-                                    "url": "https://i.pinimg.com/736x/b5/88/e6/b588e657a2b4b6521f74dadc1c30f998.jpg",
+                                    "url": "https://example.com/media.jpg",
                                     "width": 736,
                                     "height": 1307
                                 },
                                 "474x": {
-                                    "url": "https://i.pinimg.com/474x/b5/88/e6/b588e657a2b4b6521f74dadc1c30f998.jpg",
+                                    "url": "https://example.com/media.jpg",
                                     "width": 474,
                                     "height": 842
                                 },
                                 "236x": {
-                                    "url": "https://i.pinimg.com/236x/b5/88/e6/b588e657a2b4b6521f74dadc1c30f998.jpg",
+                                    "url": "https://example.com/media.jpg",
                                     "width": 236,
                                     "height": 419
                                 },
                                 "170x": {
-                                    "url": "https://i.pinimg.com/236x/b5/88/e6/b588e657a2b4b6521f74dadc1c30f998.jpg",
+                                    "url": "https://example.com/media.jpg",
                                     "width": 236,
                                     "height": 419
                                 }
@@ -64,7 +64,7 @@
                                 "image_large_url": "https://example.com/avatar.png"
                             },
                             "board": {
-                                "id": "1123648244469704979",
+                                "id": "1234567890",
                                 "name": "Home Office Ideas",
                                 "url": "/user-1/home-office-ideas/"
                             },
@@ -86,7 +86,7 @@
                             "alt_text": "Small Home Office Ideas for Apartments with Luxury Style | Earth Glow Interiors\nNeed a functional office in a limited footprint? This small home office proves that compact spaces can feel incredibly luxurious with smart storage, layered decor, and designer styling. Save for your apartment office project. #SmallHomeOffice #ApartmentDecor #OfficeIdeas #SmallSpaceDesign #WorkspaceInspiration",
                             "story_pin_pages": [
                                 {
-                                    "id": "149752651",
+                                    "id": "1234567890",
                                     "blocks": [
                                         {
                                             "id": null,
@@ -100,34 +100,34 @@
                             "is_promoted": false
                         },
                         {
-                            "id": "e1_AfqPShxW_MaPbV1xzlon40P2CM38ppCZApfqy9J3OZraps9QCcBBNw",
+                            "id": "pin-2",
                             "pin_url": null,
                             "title": "Dreamy Built-In Home Office Ideas",
                             "description": "Cozy living room meets productive workspace. Explore feminine, built-in shelves, warm lighting, and a serene reading nook for a stylish home office",
-                            "image_url": "https://i.pinimg.com/originals/04/bf/98/04bf98fc004ba35a73bfcb8d12d0f135.jpg",
+                            "image_url": "https://example.com/media.jpg",
                             "images": {
                                 "orig": {
-                                    "url": "https://i.pinimg.com/originals/04/bf/98/04bf98fc004ba35a73bfcb8d12d0f135.jpg",
+                                    "url": "https://example.com/media.jpg",
                                     "width": 1320,
                                     "height": 1963
                                 },
                                 "736x": {
-                                    "url": "https://i.pinimg.com/736x/04/bf/98/04bf98fc004ba35a73bfcb8d12d0f135.jpg",
+                                    "url": "https://example.com/media.jpg",
                                     "width": 736,
                                     "height": 1094
                                 },
                                 "474x": {
-                                    "url": "https://i.pinimg.com/474x/04/bf/98/04bf98fc004ba35a73bfcb8d12d0f135.jpg",
+                                    "url": "https://example.com/media.jpg",
                                     "width": 474,
                                     "height": 704
                                 },
                                 "236x": {
-                                    "url": "https://i.pinimg.com/236x/04/bf/98/04bf98fc004ba35a73bfcb8d12d0f135.jpg",
+                                    "url": "https://example.com/media.jpg",
                                     "width": 236,
                                     "height": 350
                                 },
                                 "170x": {
-                                    "url": "https://i.pinimg.com/236x/04/bf/98/04bf98fc004ba35a73bfcb8d12d0f135.jpg",
+                                    "url": "https://example.com/media.jpg",
                                     "width": 236,
                                     "height": 350
                                 }
@@ -145,7 +145,7 @@
                                 "image_large_url": "https://example.com/avatar.png"
                             },
                             "board": {
-                                "id": "1127377787910386086",
+                                "id": "1234567890",
                                 "name": "Home office ideas",
                                 "url": "/user-2/home-office-ideas/"
                             },

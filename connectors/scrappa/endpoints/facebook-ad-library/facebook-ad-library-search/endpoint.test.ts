@@ -52,10 +52,9 @@ Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () 
     // no fromResponse: the body arrives exactly as the vendor sent it
     const body = fixture.calls[0].res.body;
     assertEquals(result.output, body);
-    assert(
-        present(getPath(body, RESULT_PATH)),
-        "the fixture carries the result",
-    );
+    const main = getPath(body, RESULT_PATH);
+    assert(Array.isArray(main), "the result is a list");
+    assert(present(main), "the fixture carries the result");
 });
 
 Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
@@ -64,12 +63,16 @@ Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
 
 Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, async () => {
     await assertSchemaGate(ID, { page_id: "12a" }, { page_id: "123" });
+    await assertSchemaGate(ID, { query: "" }, { query: "n" });
+    await assertSchemaGate(ID, { "sort_data[mode]": "newest" }, {
+        "sort_data[mode]": "total_impressions",
+    });
 });
 
 Deno.test(`${ID} input gate: a search needs a query or a page_id`, async () => {
     await assertInputGate(
         ID,
-        [{ queryParams: {} }],
+        [{ queryParams: {} }, { queryParams: { query: "" } }],
         [{ queryParams: { query: "nike" } }, {
             queryParams: { page_id: "123456789" },
         }, { queryParams: { query: "nike", page_id: "123456789" } }],
@@ -97,9 +100,8 @@ Deno.test({
             JSON.stringify(result.output),
         );
         assertUsageShape(result.usage);
-        assert(
-            present(getPath(result.output, RESULT_PATH)),
-            "the result is present",
-        );
+        const main = getPath(result.output, RESULT_PATH);
+        assert(Array.isArray(main), "the result is a list");
+        assert(present(main), "the result is present");
     },
 });

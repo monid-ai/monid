@@ -24,12 +24,12 @@
                                 "region": "US",
                                 "title": "you loved, remixed and reimagined them, these are your top 10 global songs of #TheYearOnTikTok 👏",
                                 "content_desc": [],
-                                "cover": "https://p16-common-sign.tiktokcdn-eu.com/tos-maliva-i-photomode-us/06f9acd922484fa1974e0f61394c6d83~tplv-photomode-image-cover:480:0:q70.webp?dr=1350&refresh_token=v3_85e03456&x-expires=1798099200&x-signature=GF6jqUfAM9Mph2frEu8DhkZPWuY%3D&t=5897f7ec&ps=d5b8ac02&shp=d05b14bd&shcp=1d1a97fc&idc=useast2b&s=PUBLISH&biz_tag=tt_photomode&sc=cover",
-                                "ai_dynamic_cover": "https://p16-common-sign.tiktokcdn-eu.com/tos-maliva-i-photomode-us/06f9acd922484fa1974e0f61394c6d83~tplv-photomode-image-cover:480:0:q70.webp?dr=1350&refresh_token=v3_85e03456&x-expires=1798099200&x-signature=GF6jqUfAM9Mph2frEu8DhkZPWuY%3D&t=5897f7ec&ps=d5b8ac02&shp=d05b14bd&shcp=1d1a97fc&idc=useast2b&s=PUBLISH&biz_tag=tt_photomode&sc=cover",
-                                "origin_cover": "https://p16-common-sign.tiktokcdn-eu.com/tos-maliva-i-photomode-us/06f9acd922484fa1974e0f61394c6d83~tplv-photomode-image-cover:480:0:q70.webp?dr=1350&refresh_token=v3_85e03456&x-expires=1798099200&x-signature=GF6jqUfAM9Mph2frEu8DhkZPWuY%3D&t=5897f7ec&ps=d5b8ac02&shp=d05b14bd&shcp=1d1a97fc&idc=useast2b&s=PUBLISH&biz_tag=tt_photomode&sc=cover",
+                                "cover": "https://example.com/media",
+                                "ai_dynamic_cover": "https://example.com/media",
+                                "origin_cover": "https://example.com/media",
                                 "duration": 0,
-                                "play": "https://sf16-ies-music-va.tiktokcdn.com/obj/tos-useast2a-ve-2774/oQT3DwebgGEZCglykrwWIq8VtlBeQwbAB2HUna",
-                                "wmplay": "https://sf16-ies-music-va.tiktokcdn.com/obj/tos-useast2a-ve-2774/oQT3DwebgGEZCglykrwWIq8VtlBeQwbAB2HUna",
+                                "play": "https://example.com/media",
+                                "wmplay": "https://example.com/media",
                                 "size": 0,
                                 "wm_size": 0,
                                 "music": "",
@@ -69,12 +69,12 @@
                                     "id": "107955",
                                     "unique_id": "tiktok",
                                     "nickname": "TikTok",
-                                    "avatar": "https://p19-common-sign.tiktokcdn-eu.com/tos-maliva-avt-0068/ba67b11de451691939223e9d978e613a~tplv-tiktokx-cropcenter-q:300:300:q70.webp?dr=9605&refresh_token=v3_ac231946&x-expires=1796889600&x-signature=FIXOoIqrbP95wyFtLSoifM3Km74%3D&t=223449c4&ps=87d6e48a&shp=d05b14bd&shcp=1d1a97fc&idc=useast2b&sc=avatar&s=PUBLISH",
+                                    "avatar": "https://example.com/media",
                                     "url": "https://www.tiktok.com/@tiktok"
                                 },
                                 "is_nff_or_nr": false,
                                 "images": [
-                                    "https://p19-common-sign.tiktokcdn-eu.com/tos-maliva-i-photomode-us/06f9acd922484fa1974e0f61394c6d83~tplv-photomode-image-v1:q70.webp?dr=1334&refresh_token=v3_4b4ae875&x-expires=1798099200&x-signature=9DXNrT2gQHSoZYq5GRdDBqbAl94%3D&t=5897f7ec&ps=b40d0ec8&shp=d05b14bd&shcp=1d1a97fc&idc=useast2b&s=PUBLISH&biz_tag=tt_photomode&sc=image"
+                                    "https://example.com/media"
                                 ],
                                 "is_top": 0,
                                 "hashtags": [
@@ -89,12 +89,12 @@
                                 "region": "US",
                                 "title": "discover the artists who soundtracked #TheYearOnTikTok, your 2026 global top 10 🏆",
                                 "content_desc": [],
-                                "cover": "https://p16-common-sign.tiktokcdn-eu.com/tos-maliva-i-photomode-us/4b133b7a88734431a582c19156010d09~tplv-photomode-image-cover:480:0:q70.webp?dr=1350&refresh_token=v3_480228d9&x-expires=1798099200&x-signature=dpqpq5LpDoKKW%2BFsyEvpzMoDDNI%3D&t=5897f7ec&ps=d5b8ac02&shp=d05b14bd&shcp=1d1a97fc&idc=useast2b&s=PUBLISH&biz_tag=tt_photomode&sc=cover",
-                                "ai_dynamic_cover": "https://p16-common-sign.tiktokcdn-eu.com/tos-maliva-i-photomode-us/4b133b7a88734431a582c19156010d09~tplv-photomode-image-cover:480:0:q70.webp?dr=1350&refresh_token=v3_480228d9&x-expires=1798099200&x-signature=dpqpq5LpDoKKW%2BFsyEvpzMoDDNI%3D&t=5897f7ec&ps=d5b8ac02&shp=d05b14bd&shcp=1d1a97fc&idc=useast2b&s=PUBLISH&biz_tag=tt_photomode&sc=cover",
-                                "origin_cover": "https://p16-common-sign.tiktokcdn-eu.com/tos-maliva-i-photomode-us/4b133b7a88734431a582c19156010d09~tplv-photomode-image-cover:480:0:q70.webp?dr=1350&refresh_token=v3_480228d9&x-expires=1798099200&x-signature=dpqpq5LpDoKKW%2BFsyEvpzMoDDNI%3D&t=5897f7ec&ps=d5b8ac02&shp=d05b14bd&shcp=1d1a97fc&idc=useast2b&s=PUBLISH&biz_tag=tt_photomode&sc=cover",
+                                "cover": "https://example.com/media",
+                                "ai_dynamic_cover": "https://example.com/media",
+                                "origin_cover": "https://example.com/media",
                                 "duration": 0,
-                                "play": "https://sf16-ies-music-va.tiktokcdn.com/obj/tos-useast2a-ve-2774/oQT3DwebgGEZCglykrwWIq8VtlBeQwbAB2HUna",
-                                "wmplay": "https://sf16-ies-music-va.tiktokcdn.com/obj/tos-useast2a-ve-2774/oQT3DwebgGEZCglykrwWIq8VtlBeQwbAB2HUna",
+                                "play": "https://example.com/media",
+                                "wmplay": "https://example.com/media",
                                 "size": 0,
                                 "wm_size": 0,
                                 "music": "",
@@ -134,13 +134,13 @@
                                     "id": "107955",
                                     "unique_id": "tiktok",
                                     "nickname": "TikTok",
-                                    "avatar": "https://p19-common-sign.tiktokcdn-eu.com/tos-maliva-avt-0068/ba67b11de451691939223e9d978e613a~tplv-tiktokx-cropcenter-q:300:300:q70.webp?dr=9605&refresh_token=v3_ac231946&x-expires=1796889600&x-signature=FIXOoIqrbP95wyFtLSoifM3Km74%3D&t=223449c4&ps=87d6e48a&shp=d05b14bd&shcp=1d1a97fc&idc=useast2b&sc=avatar&s=PUBLISH",
+                                    "avatar": "https://example.com/media",
                                     "url": "https://www.tiktok.com/@tiktok"
                                 },
                                 "is_nff_or_nr": false,
                                 "images": [
-                                    "https://p16-common-sign.tiktokcdn-eu.com/tos-maliva-i-photomode-us/4b133b7a88734431a582c19156010d09~tplv-photomode-image-v1:q70.webp?dr=1334&refresh_token=v3_953073e1&x-expires=1798099200&x-signature=j0rVvt0T4%2Bdy%2B4kTIkctvrwp3hs%3D&t=5897f7ec&ps=b40d0ec8&shp=d05b14bd&shcp=1d1a97fc&idc=useast2b&s=PUBLISH&biz_tag=tt_photomode&sc=image",
-                                    "https://p16-common-sign.tiktokcdn-eu.com/tos-maliva-i-photomode-us/75317245cc2b47128281399c7c34477c~tplv-photomode-image-v1:q70.webp?dr=1334&refresh_token=v3_7d85107a&x-expires=1798099200&x-signature=4iFZyurWpN5U8MENcAplOtIdXeU%3D&t=5897f7ec&ps=b40d0ec8&shp=d05b14bd&shcp=1d1a97fc&idc=useast2b&s=PUBLISH&biz_tag=tt_photomode&sc=image"
+                                    "https://example.com/media",
+                                    "https://example.com/media"
                                 ],
                                 "is_top": 0,
                                 "hashtags": [

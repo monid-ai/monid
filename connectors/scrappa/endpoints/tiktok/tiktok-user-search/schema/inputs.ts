@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** `GET /tiktok/user/search` query parameters (mirror of the vendor OpenAPI, read 2026-12-09). */
 export const zTiktokUserSearchQueryParams = z.object({
-    keywords: z.string().max(255).describe(
+    keywords: z.string().min(1).max(255).describe(
         "Search text for public TikTok users. Use a username fragment, brand name, creator niche, product category, or campaign keyword.",
     ),
     count: z.number().int().min(1).max(50).describe(

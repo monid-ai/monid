@@ -50,6 +50,10 @@ Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, asy
     await assertSchemaGate(ID, { limit: 0 }, { limit: 1 });
 });
 
+Deno.test(`${ID} schema gate: an empty video_id is refused, its near-twin passes`, async () => {
+    await assertSchemaGate(ID, { video_id: "" }, { video_id: "dQw4w9WgXcQ" });
+});
+
 Deno.test({
     name: `${ID} live (gated on SCRAPPA_CREDENTIALS_API_KEY)`,
     ignore: liveSkip("scrappa"),

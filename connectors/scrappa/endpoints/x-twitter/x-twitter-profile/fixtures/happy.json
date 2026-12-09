@@ -23,8 +23,8 @@
                             "url": "http://www.nasa.gov/",
                             "display_url": "nasa.gov"
                         },
-                        "avatar_url": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_normal.jpg",
-                        "banner_url": "https://pbs.twimg.com/profile_banners/11348282/1796679836",
+                        "avatar_url": "https://example.com/avatar.png",
+                        "banner_url": "https://example.com/banner.jpg",
                         "protected": false,
                         "verification": {
                             "verified": true,

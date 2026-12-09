@@ -18,7 +18,7 @@ const ID = "scrappa#instagram/user";
 const FIXTURES = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT: RunInput = { "queryParams": { "username": "nasa" } };
 /** Where the endpoint's main result sits in the vendor body. */
-const RESULT_PATH = "$.user.username";
+const RESULT_PATH = "$.user";
 
 const present = (value: Json | undefined): boolean =>
     typeof value === "string"
@@ -46,10 +46,12 @@ Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () 
     // no fromResponse: the body arrives exactly as the vendor sent it
     const body = fixture.calls[0].res.body;
     assertEquals(result.output, body);
+    const main = getPath(body, RESULT_PATH);
     assert(
-        present(getPath(body, RESULT_PATH)),
-        "the fixture carries the result",
+        typeof main === "object" && main !== null && !Array.isArray(main),
+        "the result is an object",
     );
+    assert(present(main), "the fixture carries the result");
 });
 
 Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
@@ -66,7 +68,7 @@ Deno.test(`${ID} input gate: a profile needs a username or a user_id`, async () 
         [{ queryParams: {} }],
         [{ queryParams: { username: "nasa" } }, {
             queryParams: { user_id: "528817151" },
-        }, { queryParams: { username: "nasa", user_id: "528817151" } }],
+        }],
     );
 });
 
@@ -91,9 +93,11 @@ Deno.test({
             JSON.stringify(result.output),
         );
         assertUsageShape(result.usage);
+        const main = getPath(result.output, RESULT_PATH);
         assert(
-            present(getPath(result.output, RESULT_PATH)),
-            "the result is present",
+            typeof main === "object" && main !== null && !Array.isArray(main),
+            "the result is an object",
         );
+        assert(present(main), "the result is present");
     },
 });

@@ -26,7 +26,7 @@
                             "screen_name": "NASA",
                             "name": "NASA",
                             "rest_id": "11348282",
-                            "avatar_url": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_200x200.jpg",
+                            "avatar_url": "https://example.com/avatar.png",
                             "verified": true,
                             "followers": 92018219,
                             "following": 115,
@@ -51,7 +51,7 @@
                         "media": [
                             {
                                 "type": "photo",
-                                "url": "https://pbs.twimg.com/media/HZDOLP-XEAEviCk.jpg",
+                                "url": "https://example.com/media.jpg",
                                 "ext_alt_text": "Four astronauts in blue flight suits stand behind three men in dark suits shaking hands. Behind all of them is a large graphic with the words \"MOON BASE\" overlaid on the Moon."
                             }
                         ],

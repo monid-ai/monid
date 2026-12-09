@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** `POST /web-scraper/crawl` JSON body (mirror of the vendor OpenAPI, read 2026-12-09). */
 export const zWebCrawlSiteBody = z.object({
-    url: z.string().max(2048).describe("The start URL, with protocol."),
+    url: z.string().min(1).max(2048).describe("The start URL, with protocol."),
     limit: z.number().int().min(1).max(100).describe(
         "Maximum number of pages to return (1-100).",
     ).optional(),

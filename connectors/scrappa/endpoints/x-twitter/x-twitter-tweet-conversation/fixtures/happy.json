@@ -223,8 +223,8 @@
                                 "facets": []
                             },
                             "location": "Pale Blue Dot",
-                            "banner_url": "https://pbs.twimg.com/profile_banners/11348282/1796679836",
-                            "avatar_url": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_200x200.jpg",
+                            "banner_url": "https://example.com/banner.jpg",
+                            "avatar_url": "https://example.com/avatar.png",
                             "joined": "Wed Dec 19 20:20:32 +0000 2007",
                             "protected": false,
                             "website": {
@@ -257,7 +257,7 @@
                                 {
                                     "type": "photo",
                                     "id": "2130429316408217601",
-                                    "url": "https://pbs.twimg.com/media/HZDOLP-XEAEviCk.jpg?name=orig",
+                                    "url": "https://example.com/media.jpg",
                                     "width": 2048,
                                     "height": 1399,
                                     "altText": "Four astronauts in blue flight suits stand behind three men in dark suits shaking hands. Behind all of them is a large graphic with the words \"MOON BASE\" overlaid on the Moon.",
@@ -274,7 +274,7 @@
                                 {
                                     "type": "photo",
                                     "id": "2130429316408217601",
-                                    "url": "https://pbs.twimg.com/media/HZDOLP-XEAEviCk.jpg?name=orig",
+                                    "url": "https://example.com/media.jpg",
                                     "width": 2048,
                                     "height": 1399,
                                     "altText": "Four astronauts in blue flight suits stand behind three men in dark suits shaking hands. Behind all of them is a large graphic with the words \"MOON BASE\" overlaid on the Moon.",
@@ -340,8 +340,8 @@
                                     "facets": []
                                 },
                                 "location": "Pale Blue Dot",
-                                "banner_url": "https://pbs.twimg.com/profile_banners/11348282/1796679836",
-                                "avatar_url": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_200x200.jpg",
+                                "banner_url": "https://example.com/banner.jpg",
+                                "avatar_url": "https://example.com/avatar.png",
                                 "joined": "Wed Dec 19 20:20:32 +0000 2007",
                                 "protected": false,
                                 "website": {
@@ -374,7 +374,7 @@
                                     {
                                         "type": "photo",
                                         "id": "2130429316408217601",
-                                        "url": "https://pbs.twimg.com/media/HZDOLP-XEAEviCk.jpg?name=orig",
+                                        "url": "https://example.com/media.jpg",
                                         "width": 2048,
                                         "height": 1399,
                                         "altText": "Four astronauts in blue flight suits stand behind three men in dark suits shaking hands. Behind all of them is a large graphic with the words \"MOON BASE\" overlaid on the Moon.",
@@ -391,7 +391,7 @@
                                     {
                                         "type": "photo",
                                         "id": "2130429316408217601",
-                                        "url": "https://pbs.twimg.com/media/HZDOLP-XEAEviCk.jpg?name=orig",
+                                        "url": "https://example.com/media.jpg",
                                         "width": 2048,
                                         "height": 1399,
                                         "altText": "Four astronauts in blue flight suits stand behind three men in dark suits shaking hands. Behind all of them is a large graphic with the words \"MOON BASE\" overlaid on the Moon.",
@@ -425,8 +425,8 @@
                             "facets": []
                         },
                         "location": "Pale Blue Dot",
-                        "banner_url": "https://pbs.twimg.com/profile_banners/11348282/1796679836",
-                        "avatar_url": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_200x200.jpg",
+                        "banner_url": "https://example.com/banner.jpg",
+                        "avatar_url": "https://example.com/avatar.png",
                         "joined": "Wed Dec 19 20:20:32 +0000 2007",
                         "protected": false,
                         "website": {

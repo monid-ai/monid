@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** `GET /web-scraper` query parameters (mirror of the vendor OpenAPI, read 2026-12-09). */
 export const zWebScrapePageQueryParams = z.object({
-    url: z.string().max(2048).describe(
+    url: z.string().min(1).max(2048).describe(
         "The URL to scrape (must include protocol, e.g., https://example.com)",
     ),
     include_html: z.boolean().describe(

@@ -12,7 +12,7 @@ export default defineEndpoint({
         docsUrl: "https://scrappa.co/docs/reddit-api/reddit_subreddit_posts",
         categories: ["reddit"],
         notes: [
-            "`subreddit` is required, without the r/. `t` only applies to top and controversial. `after` takes the cursor of the previous page unchanged.",
+            "`subreddit` is required, without the r/. `t` is accepted only with `sort` top or controversial; with another sort, or none, the vendor answers 422. `after` takes the cursor of the previous page unchanged.",
         ],
     },
     request: { method: "GET", path: "/reddit/subreddit/posts" },

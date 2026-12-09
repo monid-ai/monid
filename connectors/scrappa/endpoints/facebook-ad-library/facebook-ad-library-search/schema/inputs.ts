@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** `GET /facebook-ad-library/search` query parameters (mirror of the vendor OpenAPI, read 2026-12-09). */
 export const zFacebookAdLibrarySearchQueryParams = z.object({
-    query: z.string().max(500).describe(
+    query: z.string().min(1).max(500).describe(
         "One of query or page_id is required. Keyword to search for in public ads. Either query or page_id is required.",
     ).optional(),
     page_id: z.string().max(30).regex(new RegExp("^\\d+$")).describe(
@@ -49,6 +49,16 @@ export const zFacebookAdLibrarySearchQueryParams = z.object({
     ).optional(),
     search_type: z.enum(["keyword_unordered", "keyword_exact_phrase"]).describe(
         "keyword_unordered (default) or keyword_exact_phrase. Keyword search only.",
+    ).optional(),
+    "sort_data[mode]": z.enum([
+        "total_impressions",
+        "relevancy_monthly_grouped",
+    ])
+        .describe(
+            "Sort by total_impressions (default order) or relevancy_monthly_grouped.",
+        ).optional(),
+    "sort_data[direction]": z.enum(["desc", "asc"]).describe(
+        "Sort direction: desc (default) or asc.",
     ).optional(),
     cursor: z.string().max(8192).describe(
         "Pagination cursor taken from pagination.next_cursor of the previous response. Pass it unchanged. Cursors for deep pages are short tokens that stay valid for 24 hours.",
