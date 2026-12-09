@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** `GET /facebook-ad-library/advertisers` query parameters (mirror of the vendor OpenAPI, read 2026-12-09). */
 export const zFacebookAdLibraryAdvertisersQueryParams = z.object({
-    query: z.string().max(200).describe(
+    query: z.string().min(1).max(200).describe(
         "Name or name fragment of the advertiser to look up.",
     ),
     country: z.string().max(2).regex(new RegExp("^[A-Za-z]{2}$")).describe(

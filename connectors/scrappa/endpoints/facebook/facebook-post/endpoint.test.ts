@@ -22,7 +22,7 @@ const INPUT: RunInput = {
     },
 };
 /** Where the endpoint's main result sits in the vendor body. */
-const RESULT_PATH = "$.post.text";
+const RESULT_PATH = "$.post";
 
 const present = (value: Json | undefined): boolean =>
     typeof value === "string"
@@ -50,10 +50,12 @@ Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () 
     // no fromResponse: the body arrives exactly as the vendor sent it
     const body = fixture.calls[0].res.body;
     assertEquals(result.output, body);
+    const main = getPath(body, RESULT_PATH);
     assert(
-        present(getPath(body, RESULT_PATH)),
-        "the fixture carries the result",
+        typeof main === "object" && main !== null && !Array.isArray(main),
+        "the result is an object",
     );
+    assert(present(main), "the fixture carries the result");
 });
 
 Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
@@ -85,9 +87,11 @@ Deno.test({
             JSON.stringify(result.output),
         );
         assertUsageShape(result.usage);
+        const main = getPath(result.output, RESULT_PATH);
         assert(
-            present(getPath(result.output, RESULT_PATH)),
-            "the result is present",
+            typeof main === "object" && main !== null && !Array.isArray(main),
+            "the result is an object",
         );
+        assert(present(main), "the result is present");
     },
 });

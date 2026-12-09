@@ -13,7 +13,7 @@ export default defineEndpoint({
         docsUrl: "https://scrappa.co/docs/tiktok/tiktok_transcript",
         categories: ["tiktok", "video-search"],
         notes: [
-            "Send either `url` (a video URL or short link) or `video_id` (digits). `language` is a code such as `en`, `de` or `en-US`; it defaults to the video's own language.",
+            "Send either `url` (a video URL or short link) or `video_id` (digits), not both: with both the vendor answers 422. `language` is a code such as `en`, `de` or `en-US`; it defaults to the video's own language.",
             "A video without captions answers 404 `no_captions`, and a language the video lacks answers 404 `language_not_available`. Both are free.",
         ],
     },

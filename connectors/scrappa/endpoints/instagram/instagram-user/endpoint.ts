@@ -13,7 +13,7 @@ export default defineEndpoint({
         docsUrl: "https://scrappa.co/docs/instagram-api/instagram_user",
         categories: ["instagram", "people-enrichment"],
         notes: [
-            "Send either `username` (without the @) or `user_id`. A private account returns only what Instagram shows publicly. Public data only: no private accounts, no login-only content. Use it on public figures, brands and organisations; do not use it to profile private individuals.",
+            "Send either `username` (without the @) or `user_id`, not both: the vendor answers 422 when both are present. A private account returns only what Instagram shows publicly. Public data only: no private accounts, no login-only content. Use it on public figures, brands and organisations; do not use it to profile private individuals.",
         ],
     },
     request: { method: "GET", path: "/instagram/user" },

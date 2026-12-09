@@ -19,7 +19,7 @@
                         "name": "Microsoft",
                         "slug": "microsoft",
                         "url": "https://www.linkedin.com/company/microsoft/",
-                        "logo": "https://media.licdn.com/dms/image/v2/D560BAQH32RJQCl3dDQ/company-logo_200_200/B56ZYQ0mrGGoAM-/0/1744038948046/microsoft_logo?e=2147483647&v=beta&t=ts9MGrTk7Lz3R1bmAfzCL8euuuuPWPCoXfdiLA2_IzM"
+                        "logo": "https://example.com/logo.png"
                     },
                     "posts": [
                         {
@@ -36,7 +36,7 @@
                             "media": [
                                 {
                                     "type": "article",
-                                    "url": "https://media.licdn.com/dms/image/sync/v2/D4E27AQH8QQGfu082gg/articleshare-shrink_1280_800/B4EaJWhCQ5HgAg-/0/1796747830812?e=2147483647&v=beta&t=D00uiFGHQTvjTCjOq7q6-uopT-ez3BUM2Vpe4IRFZC0",
+                                    "url": "https://example.com/media.jpg",
                                     "thumbnail": null,
                                     "title": "AI safety can't wait—We need bold action now to protect the public - The Official Microsoft Blog",
                                     "subtitle": "blogs.microsoft.com",

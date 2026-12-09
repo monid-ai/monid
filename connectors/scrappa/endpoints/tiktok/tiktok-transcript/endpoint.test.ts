@@ -20,16 +20,10 @@ const INPUT: RunInput = {
     "queryParams": { "video_id": "7714103616696667423" },
 };
 /** Where the endpoint's main result sits in the vendor body. */
-const RESULT_PATH = "$.text";
+const RESULT_PATH = "$.segments";
 
-const present = (value: Json | undefined): boolean =>
-    typeof value === "string"
-        ? value.length > 0
-        : Array.isArray(value)
-        ? value.length > 0
-        : typeof value === "object" && value !== null
-        ? Object.keys(value).length > 0
-        : typeof value === "number" || typeof value === "boolean";
+const isList = (value: Json | undefined): boolean =>
+    Array.isArray(value) && value.length > 0;
 
 Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () => {
     const fixture = await loadFixture(`${FIXTURES}happy.json`);
@@ -49,7 +43,7 @@ Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () 
     const body = fixture.calls[0].res.body;
     assertEquals(result.output, body);
     assert(
-        present(getPath(body, RESULT_PATH)),
+        isList(getPath(body, RESULT_PATH)),
         "the fixture carries the result",
     );
 });
@@ -65,7 +59,11 @@ Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, asy
 Deno.test(`${ID} input gate: a transcript needs a url or a video_id`, async () => {
     await assertInputGate(
         ID,
-        [{ queryParams: {} }],
+        [
+            { queryParams: {} },
+            { queryParams: { url: "" } },
+            { queryParams: { video_id: "" } },
+        ],
         [
             {
                 queryParams: {
@@ -105,7 +103,7 @@ Deno.test({
         );
         assertUsageShape(result.usage);
         assert(
-            present(getPath(result.output, RESULT_PATH)),
+            isList(getPath(result.output, RESULT_PATH)),
             "the result is present",
         );
     },

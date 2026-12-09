@@ -48,10 +48,9 @@ Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () 
     // no fromResponse: the body arrives exactly as the vendor sent it
     const body = fixture.calls[0].res.body;
     assertEquals(result.output, body);
-    assert(
-        present(getPath(body, RESULT_PATH)),
-        "the fixture carries the result",
-    );
+    const main = getPath(body, RESULT_PATH);
+    assert(Array.isArray(main), "the result is a list");
+    assert(present(main), "the fixture carries the result");
 });
 
 Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
@@ -65,10 +64,20 @@ Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, asy
 Deno.test(`${ID} input gate: version is optional, a search without it is accepted`, async () => {
     await assertInputGate(
         ID,
-        [{ queryParams: { version: "v3", query: "scraping" } }],
+        [
+            { queryParams: { version: "v3", query: "scraping" } },
+            { queryParams: { query: "scraping", mentions: "x".repeat(513) } },
+        ],
         [
             { queryParams: { query: "scraping" } },
             { queryParams: { query: "scraping", version: "v1" } },
+            { queryParams: { query: "scraping", mentions: "bsky.app" } },
+            {
+                queryParams: {
+                    query: "scraping",
+                    threadRootUri: "at://did:plc:abc/app.bsky.feed.post/3k",
+                },
+            },
         ],
     );
 });
@@ -94,9 +103,8 @@ Deno.test({
             JSON.stringify(result.output),
         );
         assertUsageShape(result.usage);
-        assert(
-            present(getPath(result.output, RESULT_PATH)),
-            "the result is present",
-        );
+        const main = getPath(result.output, RESULT_PATH);
+        assert(Array.isArray(main), "the result is a list");
+        assert(present(main), "the result is present");
     },
 });

@@ -19,14 +19,8 @@ const INPUT: RunInput = { "queryParams": { "keywords": "nasa", "count": 5 } };
 /** Where the endpoint's main result sits in the vendor body. */
 const RESULT_PATH = "$.data.user_list";
 
-const present = (value: Json | undefined): boolean =>
-    typeof value === "string"
-        ? value.length > 0
-        : Array.isArray(value)
-        ? value.length > 0
-        : typeof value === "object" && value !== null
-        ? Object.keys(value).length > 0
-        : typeof value === "number" || typeof value === "boolean";
+const isList = (value: Json | undefined): boolean =>
+    Array.isArray(value) && value.length > 0;
 
 Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () => {
     const fixture = await loadFixture(`${FIXTURES}happy.json`);
@@ -46,7 +40,7 @@ Deno.test(`${ID} happy (recorded): the vendor body relayed untouched`, async () 
     const body = fixture.calls[0].res.body;
     assertEquals(result.output, body);
     assert(
-        present(getPath(body, RESULT_PATH)),
+        isList(getPath(body, RESULT_PATH)),
         "the fixture carries the result",
     );
 });
@@ -57,6 +51,10 @@ Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
 
 Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, async () => {
     await assertSchemaGate(ID, { count: 51 }, { count: 50 });
+});
+
+Deno.test(`${ID} schema gate: an empty keywords is refused, a real one passes`, async () => {
+    await assertSchemaGate(ID, { keywords: "" }, { keywords: "nasa" });
 });
 
 Deno.test({
@@ -81,7 +79,7 @@ Deno.test({
         );
         assertUsageShape(result.usage);
         assert(
-            present(getPath(result.output, RESULT_PATH)),
+            isList(getPath(result.output, RESULT_PATH)),
             "the result is present",
         );
     },

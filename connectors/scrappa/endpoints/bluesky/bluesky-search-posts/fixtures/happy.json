@@ -32,7 +32,7 @@
                                     },
                                     "germ": {
                                         "showButtonTo": "none",
-                                        "messageMeUrl": "https://landing.ger.mx/newUser"
+                                        "messageMeUrl": "https://example.com/media"
                                     }
                                 },
                                 "labels": [

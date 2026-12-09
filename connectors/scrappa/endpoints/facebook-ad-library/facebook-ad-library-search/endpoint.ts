@@ -15,6 +15,7 @@ export default defineEndpoint({
         categories: ["facebook"],
         notes: [
             "Send `query` or `page_id` (one of the two is required). `country` is a two-letter code. `ad_type`, `media_type`, `active_status` and `search_type` take the values in the schema. The cursor in the response is opaque: pass it back unchanged to the same endpoint to get the next page.",
+            "`search_type` applies to keyword search only. `sort_data[mode]` and `sort_data[direction]` set the order; without them Meta orders by total impressions. `include_total` adds `total_results` on the first page only.",
             "Spend and reach are only filled for political and issue ads and for EU and UK reach; other ads leave them null.",
         ],
     },
