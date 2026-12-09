@@ -1,0 +1,75 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /youtube/comments?video_id=dQw4w9WgXcQ&limit=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data. Then hand-minimized: comment authors replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/youtube/comments?video_id=dQw4w9WgXcQ&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "videoId": "dQw4w9WgXcQ",
+                    "videoTitle": "Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)",
+                    "sort": "TOP_COMMENTS",
+                    "comments": [
+                        {
+                            "id": "comment-id-1",
+                            "text": "Comment text 1",
+                            "publishedTime": "7 years ago",
+                            "likeCount": 572000,
+                            "replyCount": 745,
+                            "isLiked": false,
+                            "isPinned": false,
+                            "isHearted": false,
+                            "isOwner": false,
+                            "author": {
+                                "id": null,
+                                "name": "Commenter",
+                                "thumbnail": "https://example.com/commenter.png",
+                                "isVerified": false,
+                                "isOwner": false
+                            },
+                            "replies": []
+                        },
+                        {
+                            "id": "comment-id-2",
+                            "text": "Comment text 2",
+                            "publishedTime": "7 years ago",
+                            "likeCount": 74000,
+                            "replyCount": 752,
+                            "isLiked": false,
+                            "isPinned": false,
+                            "isHearted": false,
+                            "isOwner": false,
+                            "author": {
+                                "id": null,
+                                "name": "Commenter",
+                                "thumbnail": "https://example.com/commenter.png",
+                                "isVerified": false,
+                                "isOwner": false
+                            },
+                            "replies": []
+                        }
+                    ],
+                    "pagination": {
+                        "continuationToken": "eyJ2aWRlb0lkIjoiZFF3NHc5V2dYY1EiLCJzb3J0IjoiVE9QX0NPTU1FTlRTIiwicGFnZSI6MX0.a87b7fcd",
+                        "hasMore": true
+                    },
+                    "metadata": {
+                        "commentsDisabled": false,
+                        "commentsAvailable": true,
+                        "message": "Comments loaded successfully",
+                        "totalComments": 20,
+                        "returnedComments": 5,
+                        "limit": 5
+                    }
+                }
+            }
+        }
+    ]
+}

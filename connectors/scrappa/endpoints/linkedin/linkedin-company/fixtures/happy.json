@@ -1,0 +1,75 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /linkedin/company?url=https://www.linkedin.com/company/anthropicresearch (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data. Then hand-minimized: sampled employees replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/linkedin/company?url=https%3A%2F%2Fwww.linkedin.com%2Fcompany%2Fanthropicresearch"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "company_id": "74126343",
+                    "url": "https://www.linkedin.com/company/anthropicresearch",
+                    "name": "Anthropic",
+                    "tagline": "Anthropic is an AI safety and research company working to build reliable, interpretable, and steerable AI systems.",
+                    "description": "We're an AI research company that builds reliable, interpretable, and steerable AI systems. Our first product is Claude, an AI assistant for tasks at any scale.\n\nOur research interests span multiple areas including natural language, human feedback, scaling laws, reinforcement learning, code generation, and interpretability. ",
+                    "logo": "https://example.com/linkedin/logo.jpg",
+                    "website": "https://www.anthropic.com/",
+                    "phone": null,
+                    "employee_count": 6688,
+                    "employee_growth": null,
+                    "address": [],
+                    "posts": [],
+                    "followers": 5837073,
+                    "similar_pages": [
+                        {
+                            "name": "OpenAI",
+                            "url": "https://www.linkedin.com/company/openai?trk=similar-pages",
+                            "industry": "Research Services",
+                            "location": "San Francisco, CA",
+                            "logo": "https://example.com/linkedin/logo.jpg"
+                        },
+                        {
+                            "name": "Perplexity",
+                            "url": "https://www.linkedin.com/company/perplexity-ai?trk=similar-pages",
+                            "industry": "Software Development",
+                            "location": "San Francisco, California",
+                            "logo": "https://example.com/linkedin/logo.jpg"
+                        }
+                    ],
+                    "specialties": [],
+                    "employees": [
+                        {
+                            "name": "Member 1",
+                            "title": null,
+                            "url": "https://www.linkedin.com/in/example-1"
+                        },
+                        {
+                            "name": "Member 2",
+                            "title": null,
+                            "url": "https://www.linkedin.com/in/example-2"
+                        }
+                    ],
+                    "funding": null,
+                    "industry": "Research Services",
+                    "size": "501-1,000 employees",
+                    "type": "Privately Held",
+                    "headquarters": null,
+                    "founded": null,
+                    "locations": [],
+                    "about": "We're an AI research company that builds reliable, interpretable, and steerable AI systems. Our first product is Claude, an AI assistant for tasks at any scale.\n\nOur research interests span multiple areas including natural language, human feedback, scaling laws, reinforcement learning, code generation, and interpretability. ",
+                    "company_size": "501-1,000 employees",
+                    "company_type": "Privately Held",
+                    "employees_on_linkedin": 6688,
+                    "cached": false
+                }
+            }
+        }
+    ]
+}

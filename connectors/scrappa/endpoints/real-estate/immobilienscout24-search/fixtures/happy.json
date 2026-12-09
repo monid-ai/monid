@@ -1,0 +1,58 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /immobilienscout24/search?location=Berlin&type=apartment-rent&per_page=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/immobilienscout24/search?location=Berlin&type=apartment-rent&per_page=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "total_results": 12975,
+                    "page": 1,
+                    "total_pages": 2595,
+                    "results": [
+                        {
+                            "id": "1234567890",
+                            "title": "Example studio 1",
+                            "price": 1100,
+                            "is_tenant_network": false,
+                            "price_formatted": "1.100 €",
+                            "rooms": 1,
+                            "size_m2": 30.88,
+                            "address": "Example street 1, 10115 Berlin, Mitte",
+                            "lat": 52.5,
+                            "lon": 13.4,
+                            "image_url": "https://example.com/image.jpg",
+                            "url": "https://www.immobilienscout24.de/expose/1234567890",
+                            "is_private": false,
+                            "published": "vor 5 Tagen"
+                        },
+                        {
+                            "id": "1234567891",
+                            "title": "Example studio 2",
+                            "price": 1100,
+                            "is_tenant_network": false,
+                            "price_formatted": "1.100 €",
+                            "rooms": 1,
+                            "size_m2": 33.95,
+                            "address": "Example street 1, 10115 Berlin, Mitte",
+                            "lat": 52.5,
+                            "lon": 13.4,
+                            "image_url": "https://example.com/image.jpg",
+                            "url": "https://www.immobilienscout24.de/expose/1234567891",
+                            "is_private": false,
+                            "published": "vor 6 Tagen"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

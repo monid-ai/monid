@@ -1,0 +1,109 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /threads/profile?username=zuck (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/threads/profile?username=zuck"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "search_parameters": {
+                        "engine": "threads_profile",
+                        "username": "zuck"
+                    },
+                    "user": {
+                        "pk": "63055343223",
+                        "username": "zuck",
+                        "full_name": "Mark Zuckerberg",
+                        "biography": "Mostly superintelligence and MMA takes",
+                        "profile_pic_url": "https://example.com/media.jpg",
+                        "is_verified": true,
+                        "text_post_app_is_private": false,
+                        "follower_count": 5792798,
+                        "profile_tags": [
+                            {
+                                "id": "18399895213044171",
+                                "name": "aithreads",
+                                "display_name": "aithreads",
+                                "is_community": false,
+                                "tag_cluster_name": "AI Threads",
+                                "community_favicon_url": "https://example.com/media.png"
+                            },
+                            {
+                                "id": "18398478472015746",
+                                "name": "ufcthreads",
+                                "display_name": "UFCThreads",
+                                "is_community": false,
+                                "tag_cluster_name": "UFC Threads",
+                                "community_favicon_url": "https://example.com/media.png"
+                            }
+                        ],
+                        "show_text_post_app_badge": true
+                    },
+                    "posts": [
+                        {
+                            "code": "Dgps-VkkfXs",
+                            "pk": "4046963537985271276",
+                            "username": "zuck",
+                            "text": "Shipped 🚀",
+                            "permalink": "https://www.threads.com/@zuck/post/Dgps-VkkfXs",
+                            "media_type": 2,
+                            "taken_at": 1796655870,
+                            "like_count": 6593,
+                            "quote_count": 52,
+                            "repost_count": 240,
+                            "detected_language": "en",
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "url": "https://example.com/media.jpg"
+                                },
+                                {
+                                    "type": "image",
+                                    "url": "https://example.com/media.jpg"
+                                }
+                            ],
+                            "video_dash_manifest": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" type=\"static\" mediaPresentationDuration=\"PT1S\"></MPD>"
+                        },
+                        {
+                            "code": "DgptW7FER5k",
+                            "pk": "4046965227526364772",
+                            "username": "zuck",
+                            "text": "Get your Muse Charm now. https://www.meta.com/muse-charm/",
+                            "permalink": "https://www.threads.com/@zuck/post/DgptW7FER5k",
+                            "media_type": 2,
+                            "taken_at": 1796655876,
+                            "like_count": 228,
+                            "quote_count": 1,
+                            "repost_count": 18,
+                            "detected_language": "en",
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "url": "https://example.com/media.jpg"
+                                },
+                                {
+                                    "type": "image",
+                                    "url": "https://example.com/media.jpg"
+                                }
+                            ],
+                            "video_dash_manifest": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" type=\"static\" mediaPresentationDuration=\"PT1S\"></MPD>"
+                        }
+                    ],
+                    "meta": {
+                        "endpoint_family": "threads_profile",
+                        "proxy_tier": "mobile-proxies",
+                        "attempts": 1,
+                        "duration_ms": 1577
+                    }
+                }
+            }
+        }
+    ]
+}

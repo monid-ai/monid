@@ -1,0 +1,54 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /instagram/post/comments?shortcode=DgqSvVqn29N (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/instagram/post/comments?shortcode=DgqSvVqn29N"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "found": true,
+                    "shortcode": "DgqSvVqn29N",
+                    "comments": [
+                        {
+                            "id": "18024670469732574",
+                            "text": "",
+                            "taken_at": "2026-12-09T08:54:38+00:00",
+                            "taken_at_timestamp": 1796806478,
+                            "like_count": 0,
+                            "author": {
+                                "id": "01",
+                                "username": "user-1",
+                                "profile_pic_url": "https://example.com/avatar.png",
+                                "is_verified": false
+                            }
+                        },
+                        {
+                            "id": "18124386146058695",
+                            "text": "Slide 4 😮",
+                            "taken_at": "2026-12-09T08:53:43+00:00",
+                            "taken_at_timestamp": 1796806423,
+                            "like_count": 0,
+                            "author": {
+                                "id": "02",
+                                "username": "user-2",
+                                "profile_pic_url": "https://example.com/avatar.png",
+                                "is_verified": false
+                            }
+                        }
+                    ],
+                    "comments_count": 20,
+                    "more_available": true,
+                    "next_max_id": "{\"is_server_cursor_inverse\":true,\"server_cursor\":\"AQHT4-2A_8DwGzJNZ-2oe9s7FzdS7emTrQ0MSQVn15LabMvAyHtXA05Pwpg8JztDukUA2XCIRgZk3kUQNHkUpSs-oA\"}"
+                }
+            }
+        }
+    ]
+}

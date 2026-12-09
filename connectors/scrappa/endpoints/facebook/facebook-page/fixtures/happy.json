@@ -1,0 +1,43 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /facebook/page?handle=nasa (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/facebook/page?handle=nasa"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "page": {
+                        "name": "NASA - National Aeronautics and Space Administration",
+                        "description": "NASA - National Aeronautics and Space Administration. 28,718,642 followers · 157,996 talking about this. Explore the universe and discover our home planet. \nThere's space for everybody. ✨",
+                        "url": "https://www.facebook.com/NASA",
+                        "type": "video.other",
+                        "image": "https://example.com/media.png",
+                        "category": null,
+                        "follower_count": 28718642,
+                        "following_count": null,
+                        "talking_about_count": 157996,
+                        "like_count": null,
+                        "id": "100044561550831",
+                        "locale": "en_US",
+                        "image_alt": "NASA - National Aeronautics and Space Administration",
+                        "tagline": "Explore the universe and discover our home planet. \nThere's space for everybody. ✨"
+                    },
+                    "meta": {
+                        "duration_ms": 1712,
+                        "endpoint_family": "facebook_page",
+                        "classification": "ok",
+                        "billable": true
+                    }
+                }
+            }
+        }
+    ]
+}

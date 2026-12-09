@@ -1,0 +1,131 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /trustpilot/company-search?query=zalando (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data. Then hand-minimized: business phone numbers replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/trustpilot/company-search?query=zalando"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "query": "zalando",
+                    "containsSpecialCharacters": false,
+                    "legalUrl": "https://corporate.trustpilot.com/legal",
+                    "hasMore": false,
+                    "businessUnits": [
+                        {
+                            "businessUnitId": "4dd9898200006400050fbe25",
+                            "stars": 1.5,
+                            "identifyingName": "zalando.it",
+                            "displayName": "Zalando",
+                            "numberOfReviews": 7300,
+                            "trustScore": 1.4,
+                            "location": {
+                                "address": null,
+                                "city": null,
+                                "zipCode": null,
+                                "country": null
+                            },
+                            "isRecommendedInCategories": false,
+                            "contact": {
+                                "website": "https://zalando.it",
+                                "email": null,
+                                "phone": null
+                            },
+                            "categories": [
+                                {
+                                    "categoryId": "shoe_store",
+                                    "displayName": "Shoe Store",
+                                    "isPredicted": false,
+                                    "isPrimary": false
+                                },
+                                {
+                                    "categoryId": "clothing_store",
+                                    "displayName": "Clothing Store",
+                                    "isPredicted": false,
+                                    "isPrimary": false
+                                }
+                            ]
+                        },
+                        {
+                            "businessUnitId": "4e806c830000640005111892",
+                            "stars": 2,
+                            "identifyingName": "zalando.dk",
+                            "displayName": "Zalando",
+                            "logoUrl": "//s3-eu-west-1.amazonaws.com/tpd/logos/4e806c830000640005111892/0x0.png",
+                            "numberOfReviews": 13772,
+                            "trustScore": 1.9,
+                            "location": {
+                                "address": "Tamara-Danz-Str. 1",
+                                "city": "Berlin",
+                                "zipCode": "10243",
+                                "country": "Germany"
+                            },
+                            "isRecommendedInCategories": false,
+                            "contact": {
+                                "website": "https://zalando.dk",
+                                "email": null,
+                                "phone": "+00 00 00 00 00"
+                            },
+                            "categories": [
+                                {
+                                    "categoryId": "shoe_store",
+                                    "displayName": "Shoe Store",
+                                    "isPredicted": false,
+                                    "isPrimary": false
+                                }
+                            ]
+                        }
+                    ],
+                    "categories": [
+                        {
+                            "categoryId": "clothing_store",
+                            "displayName": "Clothing Store",
+                            "topLevelCategoryDisplayName": "Shopping & Fashion",
+                            "iconCategoryId": "shopping_fashion"
+                        },
+                        {
+                            "categoryId": "shoe_store",
+                            "displayName": "Shoe Store",
+                            "topLevelCategoryDisplayName": "Shopping & Fashion",
+                            "iconCategoryId": "shopping_fashion"
+                        }
+                    ],
+                    "defaultFilters": {
+                        "numberOfReviews": null,
+                        "trustscore": null,
+                        "address": "",
+                        "countryCode": "",
+                        "claimed": false,
+                        "location": "",
+                        "variant": ""
+                    },
+                    "filters": {
+                        "numberOfReviews": null,
+                        "trustscore": null,
+                        "address": "",
+                        "countryCode": "",
+                        "claimed": false,
+                        "location": "",
+                        "variant": ""
+                    },
+                    "hasActiveFilters": false,
+                    "pagination": {
+                        "currentPage": 1,
+                        "totalPages": 17,
+                        "totalResults": 167,
+                        "pageSize": 10
+                    },
+                    "searchMode": "keyword",
+                    "brandRefreshEnabled": true,
+                    "_source": "persistent_browser_primary_json"
+                }
+            }
+        }
+    ]
+}

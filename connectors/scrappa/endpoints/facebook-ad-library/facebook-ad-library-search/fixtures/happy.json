@@ -1,0 +1,163 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /facebook-ad-library/search?query=nike&country=US&active_status=ACTIVE (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/facebook-ad-library/search?query=nike&country=US&active_status=ACTIVE"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "search_parameters": {
+                        "engine": "facebook_ad_library",
+                        "query": "nike",
+                        "page_id": null,
+                        "country": "US",
+                        "ad_type": "ALL",
+                        "media_type": null,
+                        "active_status": "ACTIVE",
+                        "start_date": null,
+                        "publisher_platforms": null,
+                        "search_type": "keyword_unordered",
+                        "sort_data": null,
+                        "cursor": null
+                    },
+                    "ads": [
+                        {
+                            "ad_archive_id": "1550534860016399",
+                            "collation_id": null,
+                            "collation_count": null,
+                            "page_id": "115939511520844",
+                            "page_name": "Perfect themes",
+                            "page_profile_uri": "https://facebook.com/100093512920259",
+                            "page_profile_picture_url": "https://example.com/media.jpg",
+                            "page_like_count": 18473,
+                            "page_categories": [
+                                "Topic"
+                            ],
+                            "page_is_deleted": false,
+                            "publisher_platform": null,
+                            "publisher_platforms": [
+                                "facebook",
+                                "instagram"
+                            ],
+                            "is_active": true,
+                            "ad_delivery_start_time": "2026-05-19T07:00:00+00:00",
+                            "ad_delivery_stop_time": "2026-12-09T08:00:00+00:00",
+                            "total_active_time": null,
+                            "text": "🔥🍭Themepack is a FREE and personalized APP😍 various styles of Theme💎 、Weather💖、Photo😊、Clock、Calendar to pick any widget to dress up your home screen！",
+                            "title": "𝕊𝕦𝕡𝕖𝕣 𝕙𝕠𝕥 𝕨𝕚𝕕𝕘𝕖𝕥𝕤 𝕒𝕡𝕡 ！",
+                            "caption": "play.google.com",
+                            "cta_text": "Install now",
+                            "cta_type": "INSTALL_MOBILE_APP",
+                            "link_url": "http://play.google.com/store/apps/details?id=com.iconchanger.widget.theme.shortcut",
+                            "link_description": null,
+                            "display_format": "IMAGE",
+                            "images": [
+                                "https://example.com/media.jpg"
+                            ],
+                            "videos": [],
+                            "cards": [],
+                            "extra_links": [],
+                            "disclaimer_label": null,
+                            "country_iso_code": null,
+                            "is_reshared": false,
+                            "targeted_or_reached_countries": [],
+                            "categories": [
+                                "UNKNOWN"
+                            ],
+                            "currency": null,
+                            "gated_type": "ELIGIBLE",
+                            "spend": null,
+                            "impressions_with_index": null,
+                            "reach_estimate": null,
+                            "reach_estimate_bucket": null,
+                            "reach_estimate_is_coarse_bucket": true,
+                            "platform_delivery": []
+                        },
+                        {
+                            "ad_archive_id": "962050096457659",
+                            "collation_id": null,
+                            "collation_count": null,
+                            "page_id": "156405867784232",
+                            "page_name": "Depop",
+                            "page_profile_uri": "https://facebook.com/depop",
+                            "page_profile_picture_url": "https://example.com/media.jpg",
+                            "page_like_count": 100794,
+                            "page_categories": [
+                                "Shopping"
+                            ],
+                            "page_is_deleted": false,
+                            "publisher_platform": null,
+                            "publisher_platforms": [
+                                "facebook",
+                                "instagram"
+                            ],
+                            "is_active": true,
+                            "ad_delivery_start_time": "2026-05-22T07:00:00+00:00",
+                            "ad_delivery_stop_time": "2026-12-09T08:00:00+00:00",
+                            "total_active_time": null,
+                            "text": "Free Depop Shipping just dropped. Go find something you love.",
+                            "title": "{{product.name}}",
+                            "caption": "itunes.apple.com",
+                            "cta_text": "Download",
+                            "cta_type": "DOWNLOAD",
+                            "link_url": "http://itunes.apple.com/app/id518684914",
+                            "link_description": null,
+                            "display_format": "DPA",
+                            "images": [],
+                            "videos": [],
+                            "cards": [
+                                {
+                                    "title": "LOFT Women's Blouse",
+                                    "body": "Free Depop Shipping just dropped. Go find something you love.",
+                                    "link_url": "https://www.depop.com/products/seller-1-striped-wrap-blouse/",
+                                    "image_url": "https://example.com/media.jpg",
+                                    "video_hd_url": null,
+                                    "video_sd_url": null,
+                                    "video_preview_image_url": null
+                                },
+                                {
+                                    "title": "Coach Women's Hoodie",
+                                    "body": "Free Depop Shipping just dropped. Go find something you love.",
+                                    "link_url": "https://www.depop.com/products/seller-2-cropped-top/",
+                                    "image_url": "https://example.com/media.jpg",
+                                    "video_hd_url": null,
+                                    "video_sd_url": null,
+                                    "video_preview_image_url": null
+                                }
+                            ],
+                            "extra_links": [],
+                            "disclaimer_label": null,
+                            "country_iso_code": null,
+                            "is_reshared": false,
+                            "targeted_or_reached_countries": [],
+                            "categories": [
+                                "UNKNOWN"
+                            ],
+                            "currency": null,
+                            "gated_type": "ELIGIBLE",
+                            "spend": null,
+                            "impressions_with_index": null,
+                            "reach_estimate": null,
+                            "reach_estimate_bucket": null,
+                            "reach_estimate_is_coarse_bucket": true,
+                            "platform_delivery": []
+                        }
+                    ],
+                    "ads_count": 10,
+                    "pagination": {
+                        "next_cursor": "AQHTMPMKxjvFRhEc1TgdnCPPjGzE4-gkVpcpNUx0z1NqsGaM8jPaJR2NsB5hafuFybj1",
+                        "has_more": true
+                    },
+                    "response_time_ms": 970
+                }
+            }
+        }
+    ]
+}

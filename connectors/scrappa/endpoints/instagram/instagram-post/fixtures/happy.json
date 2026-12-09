@@ -1,0 +1,68 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /instagram/post?shortcode=DgqSvVqn29N (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/instagram/post?shortcode=DgqSvVqn29N"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "id": "4047129633062088525",
+                        "shortcode": "DgqSvVqn29N",
+                        "media_type": "carousel",
+                        "caption": "The Nancy Grace Roman Space Telescope’s first images are here! Scroll through to see these seven breathtaking images, starting with the Carina Nebula Complex, like never seen before.\n\nIn just nine hours, Roman was able to capture this billion-pixel image of the inside of our Milky Way galaxy.\n\nAlmost one million pixels from this image were adopted by you! You can now see which piece of Carina is yours. Go to go.nasa.gov/RomanPixels or check the link in @NASARoman’s Instagram story. If you haven’",
+                        "hashtags": [],
+                        "taken_at": "2026-12-07T20:31:10+00:00",
+                        "taken_at_timestamp": 1796675470,
+                        "like_count": 892459,
+                        "comment_count": 4075,
+                        "play_count": null,
+                        "view_count": null,
+                        "media": [
+                            {
+                                "type": "image",
+                                "thumbnail_url": "https://example.com/media.jpg"
+                            },
+                            {
+                                "type": "image",
+                                "thumbnail_url": "https://example.com/media.jpg"
+                            }
+                        ],
+                        "location": null,
+                        "author": {
+                            "id": "528817151",
+                            "username": "nasa",
+                            "full_name": "NASA",
+                            "profile_pic_url": "https://example.com/media.jpg",
+                            "is_verified": true
+                        },
+                        "collaborators": [
+                            {
+                                "username": "user-1",
+                                "full_name": "User 1"
+                            },
+                            {
+                                "username": "nasa-administrator",
+                                "full_name": "NASA Administrator"
+                            }
+                        ],
+                        "tagged_users": [],
+                        "is_paid_partnership": false,
+                        "product_type": "carousel_container",
+                        "permalink": "https://www.instagram.com/nasa/p/DgqSvVqn29N/",
+                        "accessibility_caption": "Photo by NASA on December 07, 2026. May be an image of text."
+                    },
+                    "found": true
+                }
+            }
+        }
+    ]
+}

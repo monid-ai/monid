@@ -1,0 +1,466 @@
+{
+    "maps/simple-search": {
+        "queryParams": {
+            "query": "coffee roasters in Berlin",
+            "limit": 5
+        }
+    },
+    "maps/advanced-search": {
+        "queryParams": {
+            "query": "pizza",
+            "lat": 40.758,
+            "lon": -73.9855,
+            "zoom": 14,
+            "limit": 5
+        }
+    },
+    "maps/reviews": {
+        "queryParams": {
+            "business_id": "0x47a84fc5bf21b03b:0xf818de9470d552a1",
+            "limit": 5,
+            "sort": "2"
+        }
+    },
+    "maps/business-details": {
+        "queryParams": {
+            "business_id": "0x47a84fc5bf21b03b:0xf818de9470d552a1"
+        }
+    },
+    "google/news": {
+        "queryParams": {
+            "q": "openai"
+        }
+    },
+    "images": {
+        "queryParams": {
+            "q": "golden retriever puppy"
+        }
+    },
+    "search-light/autocomplete": {
+        "queryParams": {
+            "query": "how to cook",
+            "limit": 5
+        }
+    },
+    "google-trends/interest": {
+        "queryParams": {
+            "q": "espresso",
+            "geo": "US",
+            "time_range": "30d"
+        }
+    },
+    "google-trends/trending-now": {
+        "queryParams": {
+            "geo": "US",
+            "hours": "4",
+            "only_active": true
+        }
+    },
+    "flights/one-way": {
+        "queryParams": {
+            "origin": "BER",
+            "destination": "LHR",
+            "departure_date": "2027-03-10"
+        }
+    },
+    "flights/v2/round-trip": {
+        "queryParams": {
+            "origin": "BER",
+            "destination": "LHR",
+            "departure_date": "2027-03-10",
+            "return_date": "2027-03-17"
+        }
+    },
+    "google-hotels/search": {
+        "queryParams": {
+            "q": "Berlin",
+            "check_in_date": "2027-03-10",
+            "check_out_date": "2027-03-12"
+        }
+    },
+    "google/jobs": {
+        "queryParams": {
+            "q": "barista new york"
+        }
+    },
+    "google/shopping": {
+        "queryParams": {
+            "q": "espresso machine",
+            "gl": "de",
+            "hl": "de"
+        }
+    },
+    "youtube/search": {
+        "queryParams": {
+            "query": "espresso tutorial",
+            "limit": 5
+        }
+    },
+    "youtube/video": {
+        "queryParams": {
+            "video_id": "dQw4w9WgXcQ"
+        }
+    },
+    "youtube/transcript": {
+        "queryParams": {
+            "video_id": "dQw4w9WgXcQ"
+        }
+    },
+    "youtube/comments": {
+        "queryParams": {
+            "video_id": "dQw4w9WgXcQ",
+            "limit": 5
+        }
+    },
+    "trustpilot/company-reviews": {
+        "queryParams": {
+            "company_domain": "zalando.de",
+            "per_page": 5
+        }
+    },
+    "trustpilot/company-search": {
+        "queryParams": {
+            "query": "zalando"
+        }
+    },
+    "trustpilot/company-details": {
+        "queryParams": {
+            "company_domain": "zalando.de"
+        }
+    },
+    "linkedin/company": {
+        "queryParams": {
+            "url": "https://www.linkedin.com/company/anthropicresearch"
+        }
+    },
+    "linkedin/profile": {
+        "queryParams": {
+            "url": "https://www.linkedin.com/in/williamhgates"
+        }
+    },
+    "amazon/search": {
+        "queryParams": {
+            "query": "wireless earbuds",
+            "domain": "US"
+        }
+    },
+    "amazon/product/{asin}": {
+        "pathParams": {
+            "asin": "B0BQPNMXQV"
+        },
+        "queryParams": {
+            "domain": "US"
+        }
+    },
+    "indeed/jobs": {
+        "queryParams": {
+            "query": "software engineer",
+            "location": "Berlin",
+            "country": "DE",
+            "limit": 5
+        }
+    },
+    "kununu/reviews": {
+        "queryParams": {
+            "country": "de",
+            "company_slug": "zalando"
+        }
+    },
+    "kununu/search": {
+        "queryParams": {
+            "query": "zalando",
+            "limit": 5
+        }
+    },
+    "vinted/search": {
+        "queryParams": {
+            "q": "levis 501",
+            "country": "DE",
+            "per_page": 5
+        }
+    },
+    "geizhals/search": {
+        "queryParams": {
+            "query": "kaffeevollautomat",
+            "pagesize": 5
+        }
+    },
+    "geizhals/product": {
+        "queryParams": {
+            "product_id": 3063703
+        }
+    },
+    "idealo/search": {
+        "queryParams": {
+            "query": "kaffeemaschine"
+        }
+    },
+    "immobilienscout24/search": {
+        "queryParams": {
+            "location": "Berlin",
+            "type": "apartment-rent",
+            "per_page": 5
+        }
+    },
+    "idealista/search": {
+        "queryParams": {
+            "country": "es",
+            "operation": "rent",
+            "property_type": "homes",
+            "location_id": "0-EU-ES-28",
+            "max_items": 5
+        }
+    },
+    "immowelt/search": {
+        "queryParams": {
+            "location": "Berlin",
+            "type": "apartment-rent",
+            "per_page": 5
+        }
+    },
+    "taobao/search": {
+        "queryParams": {
+            "query": "keyboard"
+        }
+    },
+    "baidu/search": {
+        "queryParams": {
+            "query": "人工智能",
+            "limit": 5
+        }
+    },
+    "tiktok/user/profile": {
+        "queryParams": {
+            "unique_id": "tiktok"
+        }
+    },
+    "tiktok/user/posts": {
+        "queryParams": {
+            "unique_id": "tiktok",
+            "count": 5
+        }
+    },
+    "tiktok/video": {
+        "queryParams": {
+            "url": "https://www.tiktok.com/@tiktok/video/7715596235788307725"
+        }
+    },
+    "tiktok/comments/list": {
+        "queryParams": {
+            "url": "https://www.tiktok.com/@tiktok/video/7715596235788307725",
+            "count": 5
+        }
+    },
+    "tiktok/feed/search": {
+        "queryParams": {
+            "keywords": "web scraping",
+            "count": 5
+        }
+    },
+    "tiktok/user/search": {
+        "queryParams": {
+            "keywords": "nasa",
+            "count": 5
+        }
+    },
+    "tiktok/challenges/posts": {
+        "queryParams": {
+            "challenge_name": "fyp",
+            "count": 5
+        }
+    },
+    "tiktok/trending/hashtags": {
+        "queryParams": {
+            "country_code": "US"
+        }
+    },
+    "tiktok/transcript": {
+        "queryParams": {
+            "video_id": "7714103616696667423"
+        }
+    },
+    "instagram/user": {
+        "queryParams": {
+            "username": "nasa"
+        }
+    },
+    "instagram/user/posts": {
+        "queryParams": {
+            "username": "nasa"
+        }
+    },
+    "instagram/user/reels": {
+        "queryParams": {
+            "username": "nasa"
+        }
+    },
+    "instagram/post": {
+        "queryParams": {
+            "shortcode": "DgqSvVqn29N"
+        }
+    },
+    "instagram/post/comments": {
+        "queryParams": {
+            "shortcode": "DgqSvVqn29N"
+        }
+    },
+    "x-twitter/profile": {
+        "queryParams": {
+            "handle": "NASA"
+        }
+    },
+    "x-twitter/user/tweets": {
+        "queryParams": {
+            "handle": "NASA",
+            "count": 5
+        }
+    },
+    "x-twitter/tweet": {
+        "queryParams": {
+            "id": "2130430880464470440"
+        }
+    },
+    "x-twitter/tweet/conversation": {
+        "queryParams": {
+            "id": "2130430880464470440",
+            "count": 5
+        }
+    },
+    "facebook/page": {
+        "queryParams": {
+            "handle": "nasa"
+        }
+    },
+    "facebook/profile/feed": {
+        "queryParams": {
+            "handle": "nasa"
+        }
+    },
+    "facebook/post": {
+        "queryParams": {
+            "permalink": "https://www.facebook.com/NASA/posts/pfbid0PGy2czk6PXLYxzZMKVNu7gmkwD3GTkWgGsEyFB7MqjbyGvHAVMpPsGHY5kbHvseSl"
+        }
+    },
+    "facebook-ad-library/search": {
+        "queryParams": {
+            "query": "nike",
+            "country": "US",
+            "active_status": "ACTIVE"
+        }
+    },
+    "facebook-ad-library/advertisers": {
+        "queryParams": {
+            "query": "nike",
+            "country": "US"
+        }
+    },
+    "reddit/search/posts": {
+        "queryParams": {
+            "query": "web scraping",
+            "limit": 5
+        }
+    },
+    "reddit/subreddit/posts": {
+        "queryParams": {
+            "subreddit": "programming",
+            "limit": 5
+        }
+    },
+    "reddit/post/comments": {
+        "queryParams": {
+            "id": "1yg0uf4"
+        }
+    },
+    "reddit/subreddit": {
+        "queryParams": {
+            "subreddit": "programming"
+        }
+    },
+    "reddit/search/subreddits": {
+        "queryParams": {
+            "query": "python"
+        }
+    },
+    "reddit/user/profile": {
+        "queryParams": {
+            "username": "spez"
+        }
+    },
+    "reddit/user/posts": {
+        "queryParams": {
+            "username": "spez",
+            "limit": 5
+        }
+    },
+    "threads/profile": {
+        "queryParams": {
+            "username": "zuck"
+        }
+    },
+    "threads/search": {
+        "queryParams": {
+            "query": "scraping"
+        }
+    },
+    "bluesky/profile": {
+        "queryParams": {
+            "actor": "bsky.app"
+        }
+    },
+    "bluesky/search-posts": {
+        "queryParams": {
+            "query": "scraping",
+            "version": "v2",
+            "limit": 5
+        }
+    },
+    "bluesky/user-posts": {
+        "queryParams": {
+            "actor": "bsky.app",
+            "limit": 5
+        }
+    },
+    "linkedin/company/posts": {
+        "queryParams": {
+            "slug": "microsoft"
+        }
+    },
+    "web-scraper": {
+        "queryParams": {
+            "url": "https://en.wikipedia.org/wiki/Web_scraping",
+            "response_type": "markdown"
+        }
+    },
+    "web-scraper/map": {
+        "queryParams": {
+            "url": "https://scrappa.co",
+            "limit": 20
+        }
+    },
+    "web-scraper/impressum": {
+        "queryParams": {
+            "domain": "scrappa.co",
+            "fields": "company_name,address,email",
+            "language": "en"
+        }
+    },
+    "pinterest/search": {
+        "queryParams": {
+            "query": "home office design",
+            "limit": 5
+        }
+    },
+    "telegram/channels/{username}/posts": {
+        "pathParams": {
+            "username": "durov"
+        }
+    },
+    "web-scraper/crawl": {
+        "body": {
+            "url": "https://scrappa.co/docs",
+            "limit": 2,
+            "max_depth": 1,
+            "format": "markdown"
+        }
+    }
+}

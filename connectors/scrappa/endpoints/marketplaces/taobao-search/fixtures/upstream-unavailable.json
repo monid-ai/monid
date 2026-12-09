@@ -1,0 +1,30 @@
+{
+    "name": "upstream-unavailable",
+    "description": "Recorded live 2026-12-08 from GET /taobao/search?query=mechanical+keyboard: the catalogue was briefly unavailable and Scrappa answered 503 with a nested error object, retryable true and X-Credits-Charged 0. Headers dropped except X-Credits-Charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/taobao/search?query=mechanical+keyboard"
+            },
+            "res": {
+                "status": 503,
+                "headers": {
+                    "x-credits-charged": "0"
+                },
+                "body": {
+                    "success": false,
+                    "error": {
+                        "code": "UPSTREAM_UNAVAILABLE",
+                        "message": "The catalogue is temporarily unavailable. Please retry."
+                    },
+                    "meta": {
+                        "endpoint_family": "search",
+                        "billable": false,
+                        "retryable": true
+                    }
+                }
+            }
+        }
+    ]
+}

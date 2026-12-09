@@ -1,0 +1,118 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /amazon/product/B0BQPNMXQV?domain=US (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/amazon/product/B0BQPNMXQV?domain=US"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "asin": "B0BQPNMXQV",
+                        "domain": "US",
+                        "product": {
+                            "asin": "B0BQPNMXQV",
+                            "title": "JBL Vibe Beam - True Wireless Earbuds - Black",
+                            "brand": "JBL",
+                            "description": "\"Bring your sound everywhere. With bass you can feel, up to 32 total hours of battery life, and a secure, comfortable stick-closed design, the splash and dust resistant JBL Vibe Beam are designed for your daily entertainment\".",
+                            "price": {
+                                "amount": 29.95,
+                                "currency": "USD",
+                                "formatted": "$29.95"
+                            },
+                            "rating": {
+                                "score": 4.2,
+                                "count": 42178
+                            },
+                            "features": [
+                                "JBL Deep Bass Sound: Get the most from your mixes with high-quality audio from secure, reliable earbuds with 8mm drivers featuring JBL Deep Bass Sound.",
+                                "Comfortable fit: The ergonomic, stick-closed design of the JBL Vibe Beam fits so comfortably you may forget you're wearing them. The closed design excludes external sounds, enhancing the bass performance."
+                            ],
+                            "images": [
+                                "https://example.com/images/product.jpg",
+                                "https://example.com/images/product.jpg"
+                            ],
+                            "specifications": {
+                                "Brand Name": "JBL",
+                                "Model Number": "JBLVBEAMBLKAM",
+                                "Model Name": "JBL Vibe Beam",
+                                "Built-In Media": "1 x 3 sizes of eartips, 1 x Charging case, 1 x JBL Vibe Beam earbuds, 1 x Quick Start Guide / Safety Sheet, 1 x Type-C to Type-A charging cable, 1 x Warranty / Warning",
+                                "Age Range Description": "Adult",
+                                "Warranty Description": "1 year warranty",
+                                "Number of Items": "1",
+                                "Item Highlight": "Wireless Bluetooth earbuds with JBL Deep Bass Sound, up to 32h, Smart Ambient and splash and dust resistance",
+                                "UPC": "050036391290",
+                                "Generation": "1",
+                                "Global Trade Identification Number": "00050036391290",
+                                "Number of Packs": "1",
+                                "Manufacturer": "JBL",
+                                "Mfr Part Number": "JBLVBEAMBLKAM",
+                                "Best Sellers Rank": "#16 in Electronics (See Top 100 in Electronics) #3 in Earbud & In-Ear Headphones",
+                                "ASIN": "B0BQPNMXQV",
+                                "Headphones Ear Placement": "In Ear",
+                                "Headphone Folding Features": "In Ear",
+                                "Earpiece Shape": "Bud",
+                                "Color": "Black",
+                                "Style Name": "Earbuds",
+                                "Control Type": "Touch Control",
+                                "Control Method": "Touch",
+                                "Battery Charge Time": "2 hours",
+                                "Battery Average Life": "32 hours",
+                                "Impedance": "16 ohm",
+                                "Noise Control": "Sound Isolation",
+                                "Frequency Response": "20000 hertz",
+                                "Sensitivity": "99 db",
+                                "Audio Driver Type": "Dynamic Driver",
+                                "Audio Latency": "100 milliseconds",
+                                "Noise Control Features": "active_noise_cancellation",
+                                "Frequency Range": "20-20000 hertz",
+                                "Enclosure Material": "Plastic",
+                                "Specific Uses For Product": "Music",
+                                "Antenna Location": "Calling",
+                                "Compatible Devices": "Laptops, Personal Computer, Smartphone, Tablets",
+                                "Cable Features": "Without Cable",
+                                "Water Resistance Level": "Water Resistant",
+                                "Carrying Case Material": "plastic or aluminum",
+                                "Additional Features": "True Wireless, Long Battery Life",
+                                "Headphone Jack": "No Jack",
+                                "Connectivity Technology": "Bluetooth",
+                                "Wireless Technology": "Bluetooth",
+                                "Bluetooth Range": "10 meters",
+                                "Bluetooth Version": "5",
+                                "Hardware Interface": "Bluetooth 5",
+                                "Input-Device Interface": "Bluetooth",
+                                "Item Weight": "1.7 ounces",
+                                "Carrying Case Weight": "1.4 ounces",
+                                "Unit Count": "1 Count",
+                                "Brand": "JBL",
+                                "Ear Placement": "In Ear",
+                                "Form Factor": "In Ear"
+                            },
+                            "categories": [
+                                "Electronics",
+                                "Headphones, Earbuds & Accessories"
+                            ],
+                            "availability": "In Stock",
+                            "is_prime": false
+                        }
+                    },
+                    "meta": {
+                        "domain": "US",
+                        "currency": "USD",
+                        "language": "en_US",
+                        "cached": false,
+                        "response_time_ms": 4287,
+                        "timestamp": "2026-12-08T22:12:44.429567Z"
+                    }
+                }
+            }
+        }
+    ]
+}

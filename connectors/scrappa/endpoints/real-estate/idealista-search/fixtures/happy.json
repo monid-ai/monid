@@ -1,0 +1,257 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /idealista/search?country=es&operation=rent&property_type=homes&location_id=0-EU-ES-28&max_items=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data. Then hand-minimized: the private advertiser's name and phone number replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/idealista/search?country=es&operation=rent&property_type=homes&location_id=0-EU-ES-28&max_items=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "elementList": [
+                            {
+                                "propertyCode": "100000001",
+                                "thumbnail": "https://img4.idealista.com/s/v1/placeholder-1",
+                                "numPhotos": 27,
+                                "floor": "2",
+                                "price": 1790,
+                                "priceInfo": {
+                                    "price": {
+                                        "amount": 1790,
+                                        "currencySuffix": "€/mes"
+                                    }
+                                },
+                                "propertyType": "flat",
+                                "operation": "rent",
+                                "size": 110,
+                                "exterior": true,
+                                "rooms": 3,
+                                "bathrooms": 2,
+                                "address": "Piso en Madrid",
+                                "province": "Madrid",
+                                "municipality": "Madrid",
+                                "district": "Centro",
+                                "country": "es",
+                                "neighborhood": "Centro",
+                                "locationId": "0-EU-ES-28-07-001-079-01-001",
+                                "latitude": 40.4168,
+                                "longitude": -3.7038,
+                                "showAddress": false,
+                                "url": "https://www.idealista.com/inmueble/100000001/",
+                                "description": "Piso de 3 habitaciones con salón exterior y aire acondicionado.",
+                                "hasVideo": false,
+                                "status": "good",
+                                "firstActivationDate": 1796767164000,
+                                "newDevelopment": false,
+                                "favourite": false,
+                                "newProperty": false,
+                                "multimedia": {
+                                    "images": [
+                                        {
+                                            "url": "https://img4.idealista.com/s/v1/placeholder-2",
+                                            "tag": "swimmingPool"
+                                        },
+                                        {
+                                            "url": "https://img4.idealista.com/s/v1/placeholder-3",
+                                            "tag": "garden"
+                                        }
+                                    ]
+                                },
+                                "contactInfo": {
+                                    "phone1": {
+                                        "phoneNumber": "000000000",
+                                        "formattedPhone": "000 00 00 00",
+                                        "prefix": "34",
+                                        "phoneNumberForMobileDialing": "+15550000000",
+                                        "nationalNumber": true
+                                    },
+                                    "contactName": "Seller",
+                                    "userType": "private",
+                                    "contactMethod": "phone",
+                                    "totalAds": 0,
+                                    "needLoginForContact": true,
+                                    "needLoginForPhone": true
+                                },
+                                "hasLift": true,
+                                "parkingSpace": {
+                                    "hasParkingSpace": true,
+                                    "isParkingSpaceIncludedInPrice": false,
+                                    "parkingSpacePrice": 125
+                                },
+                                "priceByArea": 16,
+                                "features": {
+                                    "hasSwimmingPool": true,
+                                    "hasTerrace": false,
+                                    "hasAirConditioning": true,
+                                    "hasBoxRoom": false,
+                                    "hasGarden": true
+                                },
+                                "detailedType": {
+                                    "typology": "flat"
+                                },
+                                "suggestedTexts": {
+                                    "title": "Piso en Madrid"
+                                },
+                                "hasPlan": true,
+                                "has3DTour": false,
+                                "has360": false,
+                                "hasStaging": false,
+                                "isOnlineBookingActive": false,
+                                "savedAd": [],
+                                "ribbons": [],
+                                "notes": [],
+                                "maxTenantsAllowed": 3,
+                                "newDevelopmentHighlight": false,
+                                "preferenceHighlight": false,
+                                "topHighlight": false,
+                                "topNewDevelopment": false,
+                                "topPlus": false,
+                                "urgentVisualHighlight": false,
+                                "visualHighlight": false
+                            },
+                            {
+                                "propertyCode": "100000002",
+                                "thumbnail": "https://img4.idealista.com/s/v1/placeholder-4",
+                                "numPhotos": 20,
+                                "floor": "bj",
+                                "price": 1900,
+                                "priceInfo": {
+                                    "price": {
+                                        "amount": 1900,
+                                        "currencySuffix": "€/mes"
+                                    }
+                                },
+                                "propertyType": "flat",
+                                "operation": "rent",
+                                "size": 55,
+                                "exterior": true,
+                                "rooms": 1,
+                                "bathrooms": 1,
+                                "address": "Piso en Calle Example 1, Madrid",
+                                "province": "Madrid",
+                                "municipality": "Madrid",
+                                "district": "Chamberí",
+                                "country": "es",
+                                "neighborhood": "Arapiles",
+                                "locationId": "0-EU-ES-28-07-001-079-07-002",
+                                "latitude": 40.4168,
+                                "longitude": -3.7038,
+                                "showAddress": true,
+                                "url": "https://www.idealista.com/inmueble/100000002/",
+                                "description": "Exclusivo apartamento de diseño de 1 dormitorio, en la Calle Example 1. Una vivienda a estrenar. Única, elegante, totalmente reformada y lista para entrar a vivir. Este apartamento es una auténtica joya en una de las zonas más demandadas para quienes buscan diseño, ubicación y exclusividad en Madrid. UNA VIVIENDA ÚNICA QUE IMPACTA DESDE EL PRIMER MOMENTO Luz natural durante todo el día gracias a su orientación sur, la vivienda disfr",
+                                "hasVideo": true,
+                                "status": "good",
+                                "newDevelopment": false,
+                                "favourite": false,
+                                "newProperty": false,
+                                "multimedia": {
+                                    "images": [
+                                        {
+                                            "url": "https://img4.idealista.com/s/v1/placeholder-5",
+                                            "tag": "livingRoom"
+                                        },
+                                        {
+                                            "url": "https://img4.idealista.com/s/v1/placeholder-6",
+                                            "tag": "livingRoom"
+                                        }
+                                    ],
+                                    "videos": [
+                                        {
+                                            "url": "https://example.com/video.mp4",
+                                            "thumbnail": "https://example.com/thumbnail.jpg",
+                                            "multimediaId": 1234567890,
+                                            "hasExternalVideoPlayer": false
+                                        }
+                                    ]
+                                },
+                                "contactInfo": {
+                                    "commercialName": "Example Agency",
+                                    "phone1": {
+                                        "phoneNumber": "000000000",
+                                        "formattedPhone": "000 00 00 00",
+                                        "prefix": "34",
+                                        "phoneNumberForMobileDialing": "+15550000000",
+                                        "nationalNumber": true
+                                    },
+                                    "contactName": "Seller",
+                                    "userType": "professional",
+                                    "contactMethod": "all",
+                                    "micrositeShortName": "example-agency",
+                                    "totalAds": 0,
+                                    "needLoginForContact": false,
+                                    "needLoginForPhone": false
+                                },
+                                "hasLift": true,
+                                "priceByArea": 35,
+                                "features": {
+                                    "hasSwimmingPool": false,
+                                    "hasTerrace": false,
+                                    "hasAirConditioning": true,
+                                    "hasBoxRoom": false,
+                                    "hasGarden": false
+                                },
+                                "detailedType": {
+                                    "typology": "flat"
+                                },
+                                "suggestedTexts": {
+                                    "title": "Piso en Calle Example 1, Madrid"
+                                },
+                                "hasPlan": true,
+                                "has3DTour": false,
+                                "has360": false,
+                                "hasStaging": false,
+                                "labels": [
+                                    {
+                                        "name": "apartamentoType",
+                                        "text": "Apartamento"
+                                    }
+                                ],
+                                "isOnlineBookingActive": false,
+                                "savedAd": [],
+                                "ribbons": [],
+                                "notes": [],
+                                "maxTenantsAllowed": 2,
+                                "newDevelopmentHighlight": false,
+                                "preferenceHighlight": false,
+                                "topHighlight": false,
+                                "topNewDevelopment": false,
+                                "topPlus": false,
+                                "urgentVisualHighlight": false,
+                                "visualHighlight": false
+                            }
+                        ],
+                        "total": 10361,
+                        "totalPages": 2073,
+                        "actualPage": 1,
+                        "itemsPerPage": 5,
+                        "numPaginations": 0,
+                        "summary": [
+                            "Alquilar casas y pisos en Madrid provincia",
+                            "Todos los precios"
+                        ],
+                        "filter": {
+                            "locationName": "Madrid"
+                        },
+                        "alertName": "Viviendas en Madrid",
+                        "totalAppliedFilters": 0,
+                        "searchTitle": "Madrid provincia",
+                        "lowerRangePosition": 0,
+                        "upperRangePosition": 5,
+                        "paginable": true
+                    },
+                    "meta": {
+                        "duration_ms": 1058,
+                        "endpoint_family": "search"
+                    }
+                }
+            }
+        }
+    ]
+}

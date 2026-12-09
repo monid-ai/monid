@@ -1,0 +1,117 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /tiktok/trending/hashtags?country_code=US (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/tiktok/trending/hashtags?country_code=US"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "code": 0,
+                    "BaseResp": {
+                        "StatusCode": 0,
+                        "StatusMessage": ""
+                    },
+                    "items": [
+                        {
+                            "hashtagID": "1704665010935813",
+                            "hashtagName": "lunchinmycity",
+                            "industryIDs": [
+                                27000000000
+                            ],
+                            "popularityCurve": [
+                                {
+                                    "timestamp": "1796083200",
+                                    "value": 0
+                                },
+                                {
+                                    "timestamp": "1796169600",
+                                    "value": 72.6345168193067
+                                }
+                            ],
+                            "publishCnt": 530114,
+                            "rankIndex": 1,
+                            "topCreators": [
+                                {
+                                    "aioCreatorID": "01",
+                                    "avatarURL": "https://example.com/avatar.png",
+                                    "countryCode": "US",
+                                    "creatorRank": 1,
+                                    "followedCnt": 1157958,
+                                    "handleName": "user-1",
+                                    "nickname": "User 1",
+                                    "ttUID": "01"
+                                },
+                                {
+                                    "aioCreatorID": "",
+                                    "avatarURL": "https://example.com/avatar.png",
+                                    "countryCode": "US",
+                                    "creatorRank": 2,
+                                    "followedCnt": 11202,
+                                    "handleName": "user-2",
+                                    "nickname": "User 2",
+                                    "ttUID": "02"
+                                }
+                            ],
+                            "vv": 496683963
+                        },
+                        {
+                            "hashtagID": "1650591697016837",
+                            "hashtagName": "spotifywrapped",
+                            "industryIDs": [
+                                23000000000
+                            ],
+                            "popularityCurve": [
+                                {
+                                    "timestamp": "1796083200",
+                                    "value": 0
+                                },
+                                {
+                                    "timestamp": "1796169600",
+                                    "value": 93.97146956133294
+                                }
+                            ],
+                            "publishCnt": 407937,
+                            "rankIndex": 2,
+                            "topCreators": [
+                                {
+                                    "aioCreatorID": "",
+                                    "avatarURL": "https://example.com/avatar.png",
+                                    "countryCode": "US",
+                                    "creatorRank": 1,
+                                    "followedCnt": 2598,
+                                    "handleName": "user-3",
+                                    "nickname": "User 3",
+                                    "ttUID": "03"
+                                },
+                                {
+                                    "aioCreatorID": "04",
+                                    "avatarURL": "https://example.com/avatar.png",
+                                    "countryCode": "US",
+                                    "creatorRank": 2,
+                                    "followedCnt": 2671410,
+                                    "handleName": "user-4",
+                                    "nickname": "User 4",
+                                    "ttUID": "04"
+                                }
+                            ],
+                            "vv": 850560171
+                        }
+                    ],
+                    "pagination": {
+                        "hasMore": false,
+                        "limit": 3,
+                        "page": 1,
+                        "totalCount": 3
+                    }
+                }
+            }
+        }
+    ]
+}
