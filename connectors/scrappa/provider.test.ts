@@ -614,23 +614,25 @@ Deno.test("scrappa input: a cursor the recorded response returned passes the inp
     }
 });
 
-Deno.test("scrappa#x-twitter/tweet/conversation input: the vendor's own 200-character cursor bound refuses the cursor it returns", async () => {
+Deno.test("scrappa#x-twitter/tweet/conversation input: the returned cursor passes the compiled schema unchanged", async () => {
     // Verified live 2026-12-09: the response cursor is 394-410 characters
     // and the vendor answers a free 422 ("must not be greater than 200
-    // characters") when it comes back. The mirror keeps the vendor's bound;
-    // the endpoint notes say the next page cannot be requested.
+    // characters") when it comes back. The mirror sets no length limit, so
+    // the engine never refuses the token before the request; the endpoint
+    // notes state the vendor's bound.
     const id = "scrappa#x-twitter/tweet/conversation";
     const fixture = await loadFixture(
         `${ENDPOINTS}x-twitter/x-twitter-tweet-conversation/fixtures/happy.json`,
     );
     const cursor = getPath(fixture.calls[0].res.body, "$.cursor");
     assert(typeof cursor === "string" && cursor.length > 200);
-    await rejects(id, {
+    const estimate = await estimateEndpoint(await testSealedUnit(id), {
         queryParams: {
             ...(inputFor(id).queryParams as Record<string, Json>),
             cursor,
         },
     });
+    assert(Object.keys(estimate.credits).length > 0, id);
 });
 
 // ---------------------------------------------------------------------------
