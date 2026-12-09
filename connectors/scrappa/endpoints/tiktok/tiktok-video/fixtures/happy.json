@@ -1,0 +1,89 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /tiktok/video?url=https%3A%2F%2Fwww.tiktok.com%2F%40tiktok%2Fvideo%2F7715596235788307725 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/tiktok/video?url=https%3A%2F%2Fwww.tiktok.com%2F%40tiktok%2Fvideo%2F7715596235788307725"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "code": 0,
+                    "msg": "success",
+                    "processed_time": 0.8266,
+                    "data": {
+                        "aweme_id": "",
+                        "id": "7715596235788307725",
+                        "region": "US",
+                        "title": "you loved, remixed and reimagined them, these are your top 10 global songs of #TheYearOnTikTok 👏",
+                        "content_desc": [],
+                        "cover": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-i-photomode-tx2/06f9acd922484fa1974e0f61394c6d83~tplv-photomode-image-cover:640:0:q70.webp?dr=12229&refresh_token=v3_fa021b74&x-expires=1798099200&x-signature=1aqBRvLRdDwvViB0ll2Vq7aDd%2FU%3D&t=5897f7ec&ps=d5b8ac02&shp=d05b14bd&shcp=1d1a97fc&idc=useast5&s=AWEME_DETAIL&biz_tag=tt_photomode&sc=cover",
+                        "ai_dynamic_cover": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-i-photomode-tx2/06f9acd922484fa1974e0f61394c6d83~tplv-photomode-image-cover:640:0:q70.webp?dr=12229&refresh_token=v3_fa021b74&x-expires=1798099200&x-signature=1aqBRvLRdDwvViB0ll2Vq7aDd%2FU%3D&t=5897f7ec&ps=d5b8ac02&shp=d05b14bd&shcp=1d1a97fc&idc=useast5&s=AWEME_DETAIL&biz_tag=tt_photomode&sc=cover",
+                        "origin_cover": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-i-photomode-tx2/06f9acd922484fa1974e0f61394c6d83~tplv-photomode-image-cover:640:0:q70.webp?dr=12229&refresh_token=v3_fa021b74&x-expires=1798099200&x-signature=1aqBRvLRdDwvViB0ll2Vq7aDd%2FU%3D&t=5897f7ec&ps=d5b8ac02&shp=d05b14bd&shcp=1d1a97fc&idc=useast5&s=AWEME_DETAIL&biz_tag=tt_photomode&sc=cover",
+                        "duration": 0,
+                        "play": "https://sf16.tiktokcdn-us.com/obj/tos-alisg-ve-2774/oQT3DwebgGEZCglykrwWIq8VtlBeQwbAB2HUna",
+                        "wmplay": "https://sf16.tiktokcdn-us.com/obj/tos-alisg-ve-2774/oQT3DwebgGEZCglykrwWIq8VtlBeQwbAB2HUna",
+                        "size": 0,
+                        "wm_size": 0,
+                        "music": "",
+                        "music_info": {
+                            "id": "",
+                            "title": "",
+                            "play": "",
+                            "cover": "",
+                            "author": "Original sound",
+                            "original": false,
+                            "duration": "",
+                            "album": "",
+                            "create_time": ""
+                        },
+                        "play_count": 641119,
+                        "digg_count": 21438,
+                        "comment_count": 2726,
+                        "share_count": 1777,
+                        "download_count": 79,
+                        "collect_count": 1936,
+                        "create_time": 1796427247,
+                        "anchors": null,
+                        "anchors_extras": "",
+                        "is_ad": false,
+                        "commerce_info": {
+                            "adv_promotable": false,
+                            "auction_ad_invited": false,
+                            "branded_content_type": 0,
+                            "is_diversion_ad": 0,
+                            "organic_log_extra": "{\"req_id\":\"202612090855035313B5DADEFFBA2434DB\"}",
+                            "with_comment_filter_words": false
+                        },
+                        "commercial_video_info": "",
+                        "item_comment_settings": 0,
+                        "mentioned_users": "",
+                        "author": {
+                            "id": "107955",
+                            "unique_id": "tiktok",
+                            "nickname": "TikTok",
+                            "avatar": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/ba67b11de451691939223e9d978e613a~tplv-tiktokx-cropcenter-q:300:300:q70.jpeg?dr=8834&refresh_token=v3_adfaf816&x-expires=1796889600&x-signature=dHd3fzbS2vf3FJgB%2FRB99Jn96eg%3D&t=223449c4&ps=87d6e48a&shp=d05b14bd&shcp=1d1a97fc&idc=useast5&sc=avatar&s=AWEME_DETAIL",
+                            "url": "https://www.tiktok.com/@tiktok"
+                        },
+                        "is_nff_or_nr": false,
+                        "images": [
+                            "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-i-photomode-tx2/06f9acd922484fa1974e0f61394c6d83~tplv-photomode-image.jpeg?dr=9616&x-expires=1796976000&x-signature=SaCf5Hs7n7YRZ%2BLZ0GPPcKIJPrM%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=useast8&ftpl=1"
+                        ],
+                        "hdplay": null,
+                        "hd_size": null,
+                        "hashtags": [
+                            "TheYearOnTikTok"
+                        ],
+                        "mentions": [],
+                        "url": "https://www.tiktok.com/@tiktok/video/7715596235788307725"
+                    }
+                }
+            }
+        }
+    ]
+}

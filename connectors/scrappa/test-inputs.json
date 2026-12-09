@@ -228,5 +228,239 @@
             "query": "人工智能",
             "limit": 5
         }
+    },
+    "tiktok/user/profile": {
+        "queryParams": {
+            "unique_id": "tiktok"
+        }
+    },
+    "tiktok/user/posts": {
+        "queryParams": {
+            "unique_id": "tiktok",
+            "count": 5
+        }
+    },
+    "tiktok/video": {
+        "queryParams": {
+            "url": "https://www.tiktok.com/@tiktok/video/7715596235788307725"
+        }
+    },
+    "tiktok/comments/list": {
+        "queryParams": {
+            "url": "https://www.tiktok.com/@tiktok/video/7715596235788307725",
+            "count": 5
+        }
+    },
+    "tiktok/feed/search": {
+        "queryParams": {
+            "keywords": "web scraping",
+            "count": 5
+        }
+    },
+    "tiktok/user/search": {
+        "queryParams": {
+            "keywords": "nasa",
+            "count": 5
+        }
+    },
+    "tiktok/challenges/posts": {
+        "queryParams": {
+            "challenge_name": "fyp",
+            "count": 5
+        }
+    },
+    "tiktok/trending/hashtags": {
+        "queryParams": {
+            "country_code": "US"
+        }
+    },
+    "tiktok/transcript": {
+        "queryParams": {
+            "video_id": "7714103616696667423"
+        }
+    },
+    "instagram/user": {
+        "queryParams": {
+            "username": "nasa"
+        }
+    },
+    "instagram/user/posts": {
+        "queryParams": {
+            "username": "nasa"
+        }
+    },
+    "instagram/user/reels": {
+        "queryParams": {
+            "username": "nasa"
+        }
+    },
+    "instagram/post": {
+        "queryParams": {
+            "shortcode": "DgqSvVqn29N"
+        }
+    },
+    "instagram/post/comments": {
+        "queryParams": {
+            "shortcode": "DgqSvVqn29N"
+        }
+    },
+    "x-twitter/profile": {
+        "queryParams": {
+            "handle": "NASA"
+        }
+    },
+    "x-twitter/user/tweets": {
+        "queryParams": {
+            "handle": "NASA",
+            "count": 5
+        }
+    },
+    "x-twitter/tweet": {
+        "queryParams": {
+            "id": "2130430880464470440"
+        }
+    },
+    "x-twitter/tweet/conversation": {
+        "queryParams": {
+            "id": "2130430880464470440",
+            "count": 5
+        }
+    },
+    "facebook/page": {
+        "queryParams": {
+            "handle": "nasa"
+        }
+    },
+    "facebook/profile/feed": {
+        "queryParams": {
+            "handle": "nasa"
+        }
+    },
+    "facebook/post": {
+        "queryParams": {
+            "permalink": "https://www.facebook.com/NASA/posts/pfbid0PGy2czk6PXLYxzZMKVNu7gmkwD3GTkWgGsEyFB7MqjbyGvHAVMpPsGHY5kbHvseSl"
+        }
+    },
+    "facebook-ad-library/search": {
+        "queryParams": {
+            "query": "nike",
+            "country": "US",
+            "active_status": "ACTIVE"
+        }
+    },
+    "facebook-ad-library/advertisers": {
+        "queryParams": {
+            "query": "nike",
+            "country": "US"
+        }
+    },
+    "reddit/search/posts": {
+        "queryParams": {
+            "query": "web scraping",
+            "limit": 5
+        }
+    },
+    "reddit/subreddit/posts": {
+        "queryParams": {
+            "subreddit": "programming",
+            "limit": 5
+        }
+    },
+    "reddit/post/comments": {
+        "queryParams": {
+            "id": "1yg0uf4"
+        }
+    },
+    "reddit/subreddit": {
+        "queryParams": {
+            "subreddit": "programming"
+        }
+    },
+    "reddit/search/subreddits": {
+        "queryParams": {
+            "query": "python"
+        }
+    },
+    "reddit/user/profile": {
+        "queryParams": {
+            "username": "spez"
+        }
+    },
+    "reddit/user/posts": {
+        "queryParams": {
+            "username": "spez",
+            "limit": 5
+        }
+    },
+    "threads/profile": {
+        "queryParams": {
+            "username": "zuck"
+        }
+    },
+    "threads/search": {
+        "queryParams": {
+            "query": "scraping"
+        }
+    },
+    "bluesky/profile": {
+        "queryParams": {
+            "actor": "bsky.app"
+        }
+    },
+    "bluesky/search-posts": {
+        "queryParams": {
+            "query": "scraping",
+            "version": "v2",
+            "limit": 5
+        }
+    },
+    "bluesky/user-posts": {
+        "queryParams": {
+            "actor": "bsky.app",
+            "limit": 5
+        }
+    },
+    "linkedin/company/posts": {
+        "queryParams": {
+            "slug": "microsoft"
+        }
+    },
+    "web-scraper": {
+        "queryParams": {
+            "url": "https://en.wikipedia.org/wiki/Web_scraping",
+            "response_type": "markdown"
+        }
+    },
+    "web-scraper/map": {
+        "queryParams": {
+            "url": "https://scrappa.co",
+            "limit": 20
+        }
+    },
+    "web-scraper/impressum": {
+        "queryParams": {
+            "domain": "scrappa.co",
+            "fields": "company_name,address,email",
+            "language": "en"
+        }
+    },
+    "pinterest/search": {
+        "queryParams": {
+            "query": "home office design",
+            "limit": 5
+        }
+    },
+    "telegram/channels/{username}/posts": {
+        "pathParams": {
+            "username": "durov"
+        }
+    },
+    "web-scraper/crawl": {
+        "body": {
+            "url": "https://scrappa.co/docs",
+            "limit": 2,
+            "max_depth": 1,
+            "format": "markdown"
+        }
     }
 }

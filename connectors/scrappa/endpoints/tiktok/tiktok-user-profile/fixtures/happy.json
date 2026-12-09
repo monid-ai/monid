@@ -1,0 +1,68 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /tiktok/user/profile?unique_id=tiktok (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/tiktok/user/profile?unique_id=tiktok"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "code": 0,
+                    "msg": "success",
+                    "processed_time": 0.5011,
+                    "data": {
+                        "user": {
+                            "id": "107955",
+                            "uniqueId": "tiktok",
+                            "nickname": "TikTok",
+                            "avatarThumb": "https://p16-common-sign.tiktokcdn-eu.com/tos-maliva-avt-0068/ba67b11de451691939223e9d978e613a~tplv-tiktokx-cropcenter:100:100.jpeg?dr=10399&refresh_token=1e15c6ce&x-expires=1796976000&x-signature=iKAptWes5Xn2puq9XCRlMyF%2FFVE%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast2b",
+                            "avatarMedium": "https://p16-common-sign.tiktokcdn-eu.com/tos-maliva-avt-0068/ba67b11de451691939223e9d978e613a~tplv-tiktokx-cropcenter:720:720.jpeg?dr=10399&refresh_token=72676fa0&x-expires=1796976000&x-signature=5Pu7jDW1E0lcam0iyhvP%2FmroCsA%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast2b",
+                            "avatarLarger": "https://p16-common-sign.tiktokcdn-eu.com/tos-maliva-avt-0068/ba67b11de451691939223e9d978e613a~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=10399&refresh_token=3f554826&x-expires=1796976000&x-signature=rNn7RfRZfMwd1f%2BFb7oRNO0V0JM%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast2b",
+                            "signature": "Your next discovery is waiting on TikTok.",
+                            "verified": true,
+                            "secUid": "MS4wLjABAAAAv7iSuuXDJGDvJkmH_vz1qkDZYo1apxgzaxdBSeIuPiM",
+                            "secret": false,
+                            "ftc": false,
+                            "relation": 0,
+                            "openFavorite": false,
+                            "commentSetting": 0,
+                            "duetSetting": 0,
+                            "stitchSetting": 0,
+                            "privateAccount": false,
+                            "isADVirtual": false,
+                            "isUnderAge18": null,
+                            "ins_id": null,
+                            "twitter_id": null,
+                            "youtube_channel_title": null,
+                            "youtube_channel_id": null,
+                            "UserStoryStatus": 0,
+                            "createTime": 1425144149,
+                            "language": "en",
+                            "region": null,
+                            "isOrganization": 1,
+                            "ttSeller": false,
+                            "commerceUser": true,
+                            "category": "Others",
+                            "downloadSetting": 0
+                        },
+                        "stats": {
+                            "followingCount": 2,
+                            "followerCount": 97626884,
+                            "heartCount": 471010928,
+                            "videoCount": 1514,
+                            "diggCount": 0,
+                            "heart": 471010928,
+                            "friendCount": 2
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
