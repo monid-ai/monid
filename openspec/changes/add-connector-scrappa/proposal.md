@@ -87,8 +87,8 @@ reason this change is more than a transcription:
   `{message, errors}`) into `{message, code?, raw}`.
 - **Strict mirrors.** Every input is `.strict()` and generated from the
   vendor OpenAPI (read 2026-12-08), optionality only, no `.default()`.
-  The vendor's alias parameters (`videoId` beside `video_id`, `company_id`
-  beside `url`, `query` beside `q`) are not mirrored: one spelling each.
+  The vendor's alias parameters (`videoId` beside `video_id`, `query`
+  beside `q`) are not mirrored: one spelling each.
   The `x-required-one-of` rules that survive as optional fields are stated
   in the endpoint notes.
 - **Categories.** Two leaves are added to `connectors/categories.ts`:

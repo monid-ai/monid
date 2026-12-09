@@ -8,6 +8,7 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 import {
+    assertInputGate,
     assertProviderError,
     assertSchemaGate,
     assertUsageShape,
@@ -56,6 +57,25 @@ Deno.test(`${ID} provider error: a 401 is data and bills nothing`, async () => {
 
 Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, async () => {
     await assertSchemaGate(ID, { max_items: 6 }, { max_items: 5 });
+});
+
+Deno.test(`${ID} input gate: a search needs a location selector`, async () => {
+    const base = { country: "es", operation: "rent", property_type: "homes" };
+    await assertInputGate(
+        ID,
+        [{ queryParams: base }, { queryParams: { ...base, max_items: 5 } }],
+        [
+            { queryParams: { ...base, location_id: "0-EU-ES-28" } },
+            {
+                queryParams: {
+                    ...base,
+                    center: "40.4168,-3.7038",
+                    distance: 1000,
+                },
+            },
+            { queryParams: { ...base, microsite_short_name: "agency-x" } },
+        ],
+    );
 });
 
 Deno.test({

@@ -1,4 +1,5 @@
 import { defineEndpoint } from "@shared/core";
+import { z } from "zod";
 import { zIdealistaSearchQueryParams } from "./schema/inputs.ts";
 
 /** GET /idealista/search — Idealista Property Search. */
@@ -20,7 +21,16 @@ export default defineEndpoint({
     request: { method: "GET", path: "/idealista/search" },
     input: {
         schema: {
-            queryParams: zIdealistaSearchQueryParams,
+            queryParams: z.union([
+                zIdealistaSearchQueryParams.required({ location_id: true }),
+                zIdealistaSearchQueryParams.required({ center: true }),
+                zIdealistaSearchQueryParams.required({
+                    microsite_short_name: true,
+                }),
+                zIdealistaSearchQueryParams.required({ shape: true }),
+            ]).describe(
+                "Provide a location_id, a center (with distance), a microsite_short_name or a shape.",
+            ),
         },
     },
 });

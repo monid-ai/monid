@@ -58,15 +58,25 @@ Deno.test(`${ID} schema gate: a bad value is refused, its near-twin passes`, asy
     await assertSchemaGate(ID, { url: "" }, {
         url: "https://www.linkedin.com/company/anthropicresearch",
     });
-    await assertSchemaGate(ID, { company_id: "0" }, { company_id: "74126343" });
 });
 
 Deno.test(`${ID} input gate: a call needs a url or a company_id`, async () => {
     await assertInputGate(
         ID,
-        [{ queryParams: {} }, { queryParams: { url: "" } }, {
-            queryParams: { use_cache: true },
-        }],
+        [
+            { queryParams: {} },
+            { queryParams: { url: "" } },
+            {
+                queryParams: { use_cache: true },
+            },
+            { queryParams: { company_id: "0" } },
+            {
+                queryParams: {
+                    url: "https://www.linkedin.com/company/anthropicresearch",
+                    company_id: "74126343",
+                },
+            },
+        ],
         [{
             queryParams: {
                 url: "https://www.linkedin.com/company/anthropicresearch",
