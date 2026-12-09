@@ -28,7 +28,12 @@ const BASE_URL = "https://worker.unlimitedscrapers.com/v1";
  * hashtag), 7 (feed), 5 (followers, following, video, comment replies,
  * music videos, hashtag videos), 4 (posts, comments, user search), 2
  * (profile). Errors and empty results (nothing found / an empty list) cost
- * 0. The Monid deployment reports exactly that on `credits_used`, and the
+ * 0. SOURCE: the vendor's Monid-only rate card, set 2026-12-09 and
+ * submitted with this connector (PR #308). It has no public pricing page
+ * (unlimitedscrapers.com prices its own plans differently); the card is
+ * what the Monid deployment's `credits_used` reports, verified live on
+ * 2026-12-09 for profile, posts, comments, music videos and user search.
+ * The Monid deployment reports exactly that on `credits_used`, and the
  * meter is AUTHORITATIVE, 0 included:
  *   - `consolidate` claims `credits_used` as-is;
  *   - a 0 claim prunes to an empty claim, which falls back to the derived

@@ -15,7 +15,10 @@ const HERE = fromFileUrl(new URL("./", import.meta.url));
  * Every UnlimitedScrapers endpoint and the folder holding its happy chain.
  * `credits` is the Monid card — credits of $0.0001 per call that returns
  * data, 2-9 by endpoint — written as LITERALS (deriving them from the docs
- * would make the test a tautology). A new endpoint must add its row here.
+ * would make the test a tautology). Source: the vendor's Monid-only rate
+ * card, set 2026-12-09 (no public page; see provider.ts BILLING), checked
+ * live against `credits_used` on 2026-12-09. A new endpoint must add its
+ * row here.
  */
 const ENDPOINTS: Record<
     string,
