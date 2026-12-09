@@ -1,0 +1,35 @@
+{
+    "name": "provider-error",
+    "description": "Recorded 2026-12-09: 400 invalid_filter. followers.min 1234 passes the mirror (an integer) but Leewou filters followers in steps of 1,000 below 5,000. Zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/search",
+                "body": {
+                    "platform": "instagram",
+                    "filters": {
+                        "creator": {
+                            "followers": {
+                                "min": 1234
+                            }
+                        }
+                    },
+                    "page_size": 2
+                }
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "invalid_filter",
+                        "message": "Follower bounds go in steps of 1,000 below 5,000 and of 5,000 from there: the index can't filter in between (it would add creators outside your range or miss some inside it). Use 1,000 or 2,000.",
+                        "param": "filters.creator.followers.min",
+                        "request_id": "req_b3d666ebe9d1714ee685"
+                    }
+                }
+            }
+        }
+    ]
+}

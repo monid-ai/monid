@@ -1,0 +1,185 @@
+# Design: add-connector-leewou
+
+Decision record for the Leewou connector. Leewou has two run shapes on
+one host, sync reads and jobs, and bills both by a receipt it states
+itself. The entries below are the choices that follow from that, and the
+one construct with no precedent in this repo (D5).
+
+## D1 - Scope: sixteen endpoints
+
+Ported: search, report and contacts (sync, billed); audience overlap,
+email lookup, reach estimate, purchase intent and brand collaborations
+(jobs, billed); lookup and the seven dictionaries (sync, free).
+
+Not ported, and why:
+
+- `/v1/live/*`: raw platform reads, which the catalog already carries.
+- `/v1/creators/profile`: a subset of the report. `/v1/creators/report/pdf`
+  returns the report as a PDF file.
+- Lists, exports, `/v1/account/*`: they read and write the operator's own
+  Leewou workspace, shared by every caller of the operator's key.
+- `filters.creator.exclude_saved` and `exclude_hidden` on search: they
+  filter against that same shared workspace (D8).
+
+## D2 - The receipt is the evidence, for both run shapes
+
+Leewou states what each request cost:
+
+- a billed sync answer carries `X-Credits-Charged` (free routes carry
+  none);
+- a finished job carries `credits_charged` in its body.
+
+Both land in one state field, `state.data.creditsCharged`. The sync
+relay is the provider's `lifecycle.start`, the cloro pattern. The job
+lifecycle writes the same field (D3). Every billed doc is a leaf
+`PER_UNIT` in `CREDIT` units consuming 1 Leewou credit each, and the
+provider's `usage.evidence` counts the receipt as those units. Its
+`usage.consolidate` claims the same number and plucks `credits_charged`
+out of a job's output. That is orbit's posture, chosen for the same
+reason: a pruned zero claim falls back to the derived fold, so only a
+receipt-derived evidence lets a zero receipt settle zero, and Leewou
+answers zero often by design:
+
+- a search page with no creators;
+- contacts for a creator who lists none;
+- a report already bought for the same creator in the last 30 days;
+- an email lookup where no email matches;
+- a brand search that finds no post;
+- a job reused within Leewou's reuse window (D5).
+
+The rates appear only in each endpoint's `usage.estimate`, the pre-run
+ceiling, from the published card. A rate change on Leewou's side moves
+the settle with it.
+
+The job receipt is read from the body, not the header, because an
+idempotent replay (D4) answers `X-Credits-Charged: 0` while its body still
+states the job's own charge.
+
+## D3 - One job lifecycle, typed against the untyped core ctx
+
+The five analyses share one contract: a POST that answers with a job,
+read back at `GET /v1/jobs/{id}`. `submitJob` and `pollJob` live in
+`connectors/leewou/schema/job-lifecycle.ts` and each endpoint names them,
+so they intern to one fnTable entry each (heygen `video.ts`, saperly
+`call-lifecycle.ts`).
+
+The job endpoints declare no `lifecycle.state`: the provider's schema
+resolves for them (endpoint ?? provider). It is one schema for both
+shapes, the receipt plus the job-only `reused` flag (D5). The shared fns
+are typed against the untyped core ctx so one fn value serves all five
+docs, the saperly posture.
+
+## D4 - The submit answers at once, under the run's idempotency key
+
+By default a job POST holds the connection up to 30 seconds waiting for
+the result. The submit sends `Prefer: respond-async`, so it answers in
+well under a second and the run polls. It also sends
+`Idempotency-Key: {runId}:submit` (orbit, D34): a retried start replays
+the job the first attempt created instead of paying for a second one.
+The two belong together. Leewou answers `409 conflict` to a repeated key
+whose first request is still running; with a 30-second hold, a start
+retried after a dropped connection would likely land inside it.
+
+The poll follows `Retry-After` (Leewou sends 2 to 15 seconds, clamped to
+1-60). A status read answering 408, 429 or 5xx says nothing about the
+job, which keeps running and is still charged, so the run keeps polling
+(15 seconds without `Retry-After`). Any other non-2xx on the read is
+relayed as data.
+
+## D5 - Reused jobs, and `x-reused-job` in RECORDED_RES_HEADERS
+
+The same request from the same workspace within Leewou's reuse window
+(24 hours; 30 minutes for brand searches) is answered with the earlier
+job and costs nothing, flagged `X-Reused-Job: true`. A reused job that
+has finished says `credits_charged: 0` in the submit's body, which D2
+already settles. A reused job still running is the gap: the submit
+answers 202, and the job body the poll reads states the charge of the
+request that started it. On a shared operator key that is a different
+caller's request, so settling on it would bill this caller for work it
+did not cause.
+
+The submit therefore records `reused: true` and `creditsCharged: 0` in
+state when the header is present, and the poll keeps that receipt. The
+header is the only signal: `X-Credits-Charged: 0` on the 202 would also
+match an idempotent replay of this run's own job (D4), which is charged.
+
+To replay that chain, `x-reused-job` joins `RECORDED_RES_HEADERS` in
+`shared/testing/fixtures.ts`. It is a one-line edit in its own commit,
+the same move cloro made for `x-credits-charged`. The header carries a
+boolean and no account data.
+
+## D6 - A failed job settles a synthesized error
+
+A job that fails while the run polls answers `200` with `status:
+"failed"` and `error: {code, message, details}`. The poll settles it as a
+synthesized error (ours/theirs, D12): `httpStatus` is the status Leewou's
+error table gives that code when a POST answers it (`not_enough_creators`
+422; `creator_not_found`, `not_found`, `report_unavailable` and
+`content_unavailable` 404; `data_collecting` and `temporarily_unavailable`
+503; anything else 500), `providerHttpStatus` is 200, and the output is
+Leewou's own error envelope with the `job_id` added, so the provider's one
+`fromError` reads both. The engine zero-bills it, which is what Leewou
+charged.
+
+A submit never answers 2xx with a failed job (a job that fails before the
+POST answers returns the error itself), so the submit has no such branch.
+
+## D7 - Run budgets from Leewou's job runner
+
+Leewou's job runner tries an overlap, email lookup, reach or brand job
+on up to three backends, each with its own budget, before it fails the
+job: 4, 3, 2 and 4 minutes. The runs get three budgets plus a minute: 13, 10,
+7 and 13 minutes. Purchase intent runs on one backend for up to 45
+minutes; its run gets 47. A run that times out would leave a job running
+on Leewou's side that is still charged, so the budgets cover the slowest
+case. Measured on 2026-12-09: overlap 3 s, reach 5 s, brand
+collaborations 6 s, purchase intent about 27 minutes for a 7M-follower
+account.
+
+Sync reads keep the provider's 60 s request and 90 s run: search answers
+in 1-5 s (up to about 20 s with exclusions) and an uncached report in
+4-10 s.
+
+## D8 - Mirrors
+
+Each `schema/inputs.ts` is the OpenAPI 3.1 request, as strict objects:
+Leewou refuses unknown fields and query parameters with
+`400 invalid_request`. Descriptions are Leewou's own, with "Default: X."
+where the spec states a default; there is no `.default()`. Two edits:
+
+- `filters.creator.exclude_saved` and `exclude_hidden` are left out of
+  search (D1).
+- The report's `format` description said "the CreatorReport below",
+  pointing at Leewou's response schema; here it says "the complete
+  report".
+
+Brand collaborations takes exactly one of `brand` or `creator`: the
+binding is a union of two `.required` arms, each `.omit()`-ing the other
+field.
+
+A report for a creator analysed for the first time answers
+`503 data_collecting` (free, Retry-After about 20 minutes). It is relayed
+as the error it is. `Prefer: respond-async` would turn it into a free
+`202 preparing`, a success that carries no report.
+
+## D9 - Fixtures
+
+Every chain except three was recorded live against
+`https://api.leewou.com/v1` on 2026-12-09, with `deno task record`, using
+brand accounts (`@liquiddeath`, `@redbull`) where a creator was needed.
+The provider-error chains for the free endpoints, email lookup and
+purchase intent were recorded with a key that does not exist (401). The
+purchase-intent chain was minimized from 108 calls to 4.
+
+Private individuals who appear in a recorded answer (a search row, the
+posting creators of a brand search, small lookalike accounts in the
+report, a lookup row) are pseudonymized; brands and verified public
+figures are kept. The recorder scrubbed the one contact email.
+
+Three chains are synthetic, each built from a recorded one:
+
+- `synthetic-matched` (email lookup): a positive match, shaped on
+  Leewou's documented example.
+- `synthetic-reused-running` (audience overlap): D5's still-running
+  reused job.
+- `synthetic-transient` (reach estimate): a 503 on one status read.

@@ -1,0 +1,86 @@
+{
+    "name": "happy",
+    "description": "Recorded 2026-12-09: a 2-creator page (Instagram business accounts, keywords \"energy drink\"). X-Credits-Charged: 2, 1 per creator returned. The individual on the page is pseudonymized.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/search",
+                "body": {
+                    "platform": "instagram",
+                    "filters": {
+                        "creator": {
+                            "account_types": [
+                                "business"
+                            ],
+                            "followers": {
+                                "min": 1000000
+                            }
+                        },
+                        "content": {
+                            "keywords": "energy drink"
+                        }
+                    },
+                    "page_size": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "2"
+                },
+                "body": {
+                    "total": 281,
+                    "page": 1,
+                    "page_size": 2,
+                    "has_more": true,
+                    "max_results": 10000,
+                    "creators": [
+                        {
+                            "id": "6231587801",
+                            "username": "liquiddeath",
+                            "full_name": "Liquid Death",
+                            "url": "https://www.instagram.com/liquiddeath/",
+                            "picture": "https://imgp.sptds.icu/v2?mb0KwpL92uYofJiSjDn1%2F6peL1lBwv3s%2BUvShHERlDZj4UrfWGAy5Wf6hqrZWyBGLLtCwdVeF9A9%2BN3tHiufdS5UdtCpvoqhUaNTAHnn1W%2BhrVrbBpVQiejSCHJDejPcWwq5%2BhsabX0Nc9aXCBbcsw%3D%3D",
+                            "is_verified": true,
+                            "account_type": "business",
+                            "followers": 6894135,
+                            "engagement_rate": 0.0003423924828858153,
+                            "avg_likes": 2360,
+                            "avg_views": null,
+                            "bio": "We make bad things good. ⁣\n⁣🫀Low Calorie 🤘Low Sugar 🥤Huge Flavor⁣\n#MurderYourThirst",
+                            "gender": null,
+                            "age_group": null,
+                            "language": null,
+                            "location": null,
+                            "contacts": null,
+                            "livestream": null,
+                            "match": null
+                        },
+                        {
+                            "id": "10000000001",
+                            "username": "example.creator",
+                            "full_name": "Example Creator",
+                            "url": "https://www.instagram.com/example.creator/",
+                            "picture": "https://example.com/example.creator.jpg",
+                            "is_verified": false,
+                            "account_type": "business",
+                            "followers": 2685348,
+                            "engagement_rate": 0.012320935685058324,
+                            "avg_likes": 33086,
+                            "avg_views": null,
+                            "bio": "Founder of an example brand. Business query: +15550000000",
+                            "gender": null,
+                            "age_group": null,
+                            "language": null,
+                            "location": null,
+                            "contacts": null,
+                            "livestream": null,
+                            "match": null
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

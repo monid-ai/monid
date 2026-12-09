@@ -1,0 +1,27 @@
+{
+    "name": "provider-error",
+    "description": "Recorded 2026-12-09: 404 creator_not_found for a handle that does not exist. Zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/report",
+                "body": {
+                    "platform": "instagram",
+                    "username": "zz_no_such_handle_q8x2v"
+                }
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "type": "not_found_error",
+                        "code": "creator_not_found",
+                        "message": "No creator with this handle on this platform, or the account is private or unavailable.",
+                        "request_id": "req_d43d2391a47e858e6c94"
+                    }
+                }
+            }
+        }
+    ]
+}

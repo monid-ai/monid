@@ -62,6 +62,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Person data: profiles, contact discovery, and enrichment.",
     },
     {
+        id: "influencers",
+        displayName: "Influencers",
+        description: "Influencer and creator data: discovery, audience " +
+            "analytics, contacts, and brand collaborations.",
+    },
+    {
         id: "linkedin",
         displayName: "LinkedIn",
         description: "LinkedIn data: profiles, jobs, posts, and companies.",

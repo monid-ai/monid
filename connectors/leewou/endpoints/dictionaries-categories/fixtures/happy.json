@@ -1,0 +1,25 @@
+{
+    "name": "happy",
+    "description": "Recorded 2026-12-09: the categories dictionary. Free: no credits header.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/dictionaries/categories?query=fitness&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "categories": [
+                        {
+                            "name": "Fitness Trainer"
+                        },
+                        {
+                            "name": "Gym/Physical Fitness Center"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
