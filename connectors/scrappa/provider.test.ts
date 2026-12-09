@@ -331,7 +331,7 @@ Deno.test("scrappa input: unknown keys, missing required keys and bad values are
 
 Deno.test("scrappa error: 401 bad key is data, zero usage, digested", async () => {
     const fixture = await loadFixture(
-        `${ENDPOINTS}google/google-news/fixtures/unauthorized.json`,
+        `${HERE}fixtures/unauthorized.json`,
     );
     const result = await runEndpoint({
         unit: await testSealedUnit("scrappa#google/news"),
