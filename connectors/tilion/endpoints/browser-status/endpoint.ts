@@ -21,8 +21,9 @@ export default defineEndpoint({
             "in the background ('verifying' with retry_after_s, or " +
             "'finished' with outcome cleared, still_blocked or interrupted). " +
             "Free, and it does not reset the idle clock, so poll it from a " +
-            "monitor. The terminal record is readable for one hour after " +
-            "the session ended; after that the id answers 404.",
+            "monitor. A session that ended by idle or ttl keeps its record " +
+            "readable for up to one hour; after Close Browser the id " +
+            "answers 404.",
         docsUrl: "https://docs.tilion.dev/sessions/sessions",
         categories: ["browser-automation"],
         notes: [

@@ -23,8 +23,7 @@ export default defineEndpoint({
             "by name (from Downloads: List), up to 1 GB. A still-writing " +
             ".crdownload file answers 409 in_progress. The bytes bill as " +
             "egress at the session's exit tier. Textual files come back as " +
-            "text; binary files arrive base64-ish through the JSON " +
-            "transport (see the transport note on this endpoint).",
+            "text; binary files are not byte-exact (see the notes).",
         docsUrl: "https://docs.tilion.dev/sessions/files",
         categories: ["browser-automation"],
         notes: [

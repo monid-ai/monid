@@ -1,4 +1,10 @@
 import type { OwnedResource } from "@shared/core";
+import {
+    loadResource,
+    runEndpoint,
+    testResourceUnit,
+    testSealedUnit,
+} from "@shared/testing";
 
 /**
  * Shared fixtures of the Tilion replay tests: the ONE session every chain
@@ -24,3 +30,41 @@ export const OWNED: OwnedResource[] = [{
 }];
 
 export const ZERO_USAGE = { credits: {}, evidence: {} };
+
+/**
+ * One live session for a credential-gated live test: opened through the
+ * compiled Open Browser unit on example.com, handed to `fn` as its owned
+ * row, and released through the resource's release op (the real DELETE)
+ * whatever `fn` does.
+ */
+export async function withLiveSession(
+    fn: (owned: OwnedResource[], sessionId: string) => Promise<void>,
+): Promise<void> {
+    const opened = await runEndpoint({
+        unit: await testSealedUnit("tilion#session"),
+        input: { body: { start_url: "https://example.com/" } },
+        mode: "live",
+        resources: [],
+    });
+    const seed = opened.resources?.provisions?.[0];
+    if (!seed) {
+        throw new Error(
+            "live open failed: " + JSON.stringify(opened.output),
+        );
+    }
+    const row: OwnedResource = {
+        resource: seed.resource,
+        externalId: seed.externalId,
+        data: seed.data,
+        syncedAt: new Date().toISOString(),
+    };
+    try {
+        await fn([row], seed.externalId);
+    } finally {
+        const resource = await loadResource({
+            unit: await testResourceUnit("tilion/browser-session"),
+            mode: "live",
+        });
+        await resource.release(row);
+    }
+}

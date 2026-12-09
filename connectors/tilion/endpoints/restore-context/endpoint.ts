@@ -25,8 +25,8 @@ export default defineEndpoint({
         notes: [
             "One of url or context.url is required and must be an http(s) " +
             "origin; neither answers 400 context requires an HTTP(S) origin.",
-            "A restore with url drives the session; without url the call is " +
-            "free of browser time but still runs through the session.",
+            "The call itself is free with or without url; the open session " +
+            "keeps billing browser time.",
         ],
     },
     endpoint: "/session/{session_id}/context/restore",

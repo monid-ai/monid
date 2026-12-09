@@ -1,11 +1,17 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { RunInput } from "@shared/core";
-import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
+import {
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
 import {
     FOREIGN_SESSION_ID,
     OWNED,
     SESSION_ID,
+    withLiveSession,
     ZERO_USAGE,
 } from "../../test-support.ts";
 
@@ -79,4 +85,26 @@ Deno.test(`${ID}: the schema gate refuses malformed input before the wire`, asyn
             "INVALID_INPUT",
         );
     }
+});
+
+Deno.test({
+    name: `${ID} live (gated on TILION_API_KEY)`,
+    ignore: liveSkip("tilion"),
+    fn: () =>
+        withLiveSession(async (owned, sessionId) => {
+            const result = await runEndpoint({
+                unit: await testSealedUnit(ID),
+                input: { pathParams: { session_id: sessionId } },
+                mode: "live",
+                resources: owned,
+            });
+            assertEquals(
+                result.isProviderError,
+                false,
+                JSON.stringify(result.output),
+            );
+            const out = result.output as Record<string, unknown>;
+            assertEquals(typeof out.state, "string");
+            assertEquals(typeof out.created_at, "number");
+        }),
 });

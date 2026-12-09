@@ -62,7 +62,8 @@ export default defineProvider({
             "5-minute idle timeout and 1-hour lifetime.",
             "Browser time costs $0.03/hour, billed per started minute; " +
             "close sessions when finished. Calls have no per-action " +
-            "charge; traffic is currently unbilled through Monid.",
+            "charge; exit traffic bills $5/GB residential or $0.10/GB " +
+            "datacenter.",
             "Run one drive operation at a time. An attached CDP/Playwright " +
             "client blocks HTTP drives with 409; status reads still work.",
             "Profiles and saved logins are account-wide under Monid’s " +

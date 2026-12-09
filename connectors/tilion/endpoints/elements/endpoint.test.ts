@@ -1,11 +1,17 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { RunInput } from "@shared/core";
-import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
+import {
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
 import {
     FOREIGN_SESSION_ID,
     OWNED,
     SESSION_ID,
+    withLiveSession,
     ZERO_USAGE,
 } from "../../test-support.ts";
 
@@ -68,4 +74,46 @@ Deno.test(`${ID}: the schema gate refuses malformed input before the wire`, asyn
             "INVALID_INPUT",
         );
     }
+});
+
+Deno.test(`${ID} a selector that matches nothing is a vendor 404 (captured 2026-12-08): digested slug, zero usage`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}not-found.json`);
+    const result = await runEndpoint({
+        unit,
+        input: {
+            pathParams: { session_id: SESSION_ID },
+            body: { selector: "a[[" },
+        },
+        mode: "replay",
+        fixture,
+        resources: OWNED,
+    });
+    assertEquals(result.httpStatus, 404);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, ZERO_USAGE);
+    const out = result.output as Record<string, unknown>;
+    assertEquals(out.error, "element_not_found");
+});
+
+Deno.test({
+    name: `${ID} live (gated on TILION_API_KEY)`,
+    ignore: liveSkip("tilion"),
+    fn: () =>
+        withLiveSession(async (owned, sessionId) => {
+            const result = await runEndpoint({
+                unit: await testSealedUnit(ID),
+                input: { pathParams: { session_id: sessionId }, body: {} },
+                mode: "live",
+                resources: owned,
+            });
+            assertEquals(
+                result.isProviderError,
+                false,
+                JSON.stringify(result.output),
+            );
+            const out = result.output as Record<string, unknown>;
+            assert(Array.isArray(out.elements));
+            assertEquals(typeof out.matched, "number");
+        }),
 });

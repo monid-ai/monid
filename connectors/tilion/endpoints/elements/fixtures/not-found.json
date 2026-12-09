@@ -1,0 +1,24 @@
+{
+    "name": "not-found",
+    "description": "Entered by hand from a live response on 2026-12-08 (back.tilion.dev), not written by deno task record: a selector that matches nothing answers 404.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/elements",
+                "body": {
+                    "selector": "a[["
+                }
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "detail": {
+                        "error": "element_not_found",
+                        "selector": "a[["
+                    }
+                }
+            }
+        }
+    ]
+}

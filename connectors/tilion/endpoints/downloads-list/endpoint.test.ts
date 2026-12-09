@@ -1,10 +1,16 @@
-import { assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
-import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
+import {
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
 import {
     FOREIGN_SESSION_ID,
     OWNED,
     SESSION_ID,
+    withLiveSession,
     ZERO_USAGE,
 } from "../../test-support.ts";
 
@@ -41,4 +47,40 @@ Deno.test(`${ID} foreign session: the ownership gate answers 404 as data, zero u
     assertEquals(result.usage, ZERO_USAGE);
     assertEquals(result.resources, undefined);
     assertEquals((result.output as Record<string, unknown>).error, "not_found");
+});
+
+Deno.test(`${ID}: the schema gate refuses a missing session_id before the wire (the happy case above is its passing twin)`, async () => {
+    const unit = await testSealedUnit(ID);
+    await assertRejects(
+        () =>
+            runEndpoint({
+                unit,
+                input: { pathParams: {} },
+                mode: "replay",
+                resources: OWNED,
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+});
+
+Deno.test({
+    name: `${ID} live (gated on TILION_API_KEY)`,
+    ignore: liveSkip("tilion"),
+    fn: () =>
+        withLiveSession(async (owned, sessionId) => {
+            const result = await runEndpoint({
+                unit: await testSealedUnit(ID),
+                input: { pathParams: { session_id: sessionId } },
+                mode: "live",
+                resources: owned,
+            });
+            assertEquals(
+                result.isProviderError,
+                false,
+                JSON.stringify(result.output),
+            );
+            const out = result.output as Record<string, unknown>;
+            assert(Array.isArray(out.files));
+        }),
 });

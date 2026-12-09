@@ -22,9 +22,8 @@ export default defineEndpoint({
         docsUrl: "https://docs.tilion.dev/sessions/sessions",
         categories: ["browser-automation"],
         notes: [
-            "After the close, the session id answers 410 on every drive " +
-            "route and 200 (terminal record) on Browser Status for one " +
-            "hour, then 404.",
+            "After the close, the session id answers 404 on every route, " +
+            "Browser Status included.",
             "The teardown is run by the host through the resource's release " +
             "op; a 503 there means the host could not be reached and the " +
             "browser is not confirmed gone (the release retries).",

@@ -1,0 +1,137 @@
+# tilion-connector (delta)
+
+## ADDED Requirements
+
+### Requirement: Tilion provider definition
+The tilion provider SHALL declare name `tilion`, `request.baseUrl`
+`https://back.tilion.dev/v1`, auth `presets.auth.bearer()`, timeouts 30 s
+request / 60 s run, the category `browser-automation`, and a provider-level
+`output.fromError`. The provider SHALL NOT declare a credit pool or a
+lifecycle.
+
+#### Scenario: Vendor non-2xx is zero-billed data
+- **WHEN** any endpoint receives a non-2xx response from Tilion
+- **THEN** `isProviderError` is true and usage is
+  `{credits: {}, evidence: {}}`
+
+#### Scenario: A string detail is digested
+- **WHEN** Tilion answers 400 `{detail: "unsafe url: ..."}`
+- **THEN** the output is `{error: "request_refused", message, raw}` with the
+  detail as `message`
+
+#### Scenario: An object detail keeps its slug
+- **WHEN** Tilion answers 404 `{detail: {error: "element_not_found"}}`
+- **THEN** the output's `error` is `element_not_found`
+
+#### Scenario: Host account fields never reach the buyer
+- **WHEN** an error body carries `plan`, `tier`, `wallet`, `balance`,
+  `credits`, `owner`, `upgrade` or `upgrade_url` at any depth
+- **THEN** none of those keys is present in the output or under `raw`
+
+### Requirement: The browser session is an owned resource
+The connector SHALL define the resource `tilion/browser-session`.
+`tilion#session` SHALL provision it with a seed of `session_id`, `created_at`,
+`region`, `exit_tier` and `persona`; `tilion#session/{session_id}` SHALL
+release it; every other endpoint that takes a session id SHALL declare `uses`
+keyed on that id.
+
+#### Scenario: Open provisions
+- **WHEN** `tilion#session` receives 201 from Tilion
+- **THEN** `resources.provisions` carries one `tilion/browser-session` seed
+  whose `externalId` is the returned `session_id`
+
+#### Scenario: A foreign session never reaches the vendor
+- **WHEN** an endpoint runs with a `session_id` outside the ownership window
+- **THEN** it answers 404 `not_found` with empty usage and makes no upstream
+  call
+
+#### Scenario: List Browsers is local
+- **WHEN** `tilion#sessions` runs
+- **THEN** it returns the owned rows only and makes no upstream call
+
+### Requirement: Close Browser acknowledges locally and the resource releases
+`tilion#session/{session_id}` SHALL make no upstream call, answer 202 and emit
+one `releases` effect. The resource's `release` op SHALL send
+`DELETE /session/{id}` and treat 204, 404 and 410 as released.
+
+#### Scenario: Local acknowledgement
+- **WHEN** Close Browser runs on an owned session
+- **THEN** the result is 202 with `status: "close_requested"` and
+  `resources.releases` names that session
+
+#### Scenario: Release is idempotent
+- **WHEN** the `release` op receives 404 or 410
+- **THEN** it reports the session released
+
+### Requirement: Resource state follows the vendor's session state
+The resource's `verify` and `refresh` ops SHALL read
+`GET /session/{id}/status`, report active for `starting` and `ready`, report
+inactive for `closed`, `expired`, `closing` and `dead`, and throw on any other
+state.
+
+#### Scenario: A closed session is inactive
+- **WHEN** the status record says `state: "closed"`
+- **THEN** `verify` returns `active: false`
+
+#### Scenario: An unknown state is not guessed
+- **WHEN** the status record carries a state outside the six known ones
+- **THEN** the op throws
+
+### Requirement: Every call is free and the resource is metered
+Every tilion endpoint SHALL declare `UsageModelKind.FREE`. The resource SHALL
+declare three `reconcileUsage` meters on the `default` credit: `browser-time`
+at 0.25 credit per started minute, `egress-premium` at 2500 credits per GiB of
+residential, ISP and mobile bytes, and `egress-datacenter` at 50 credits per
+GiB of datacenter bytes.
+
+#### Scenario: A call settles nothing
+- **WHEN** any endpoint completes with 2xx
+- **THEN** usage is `{credits: {}, evidence: {}}`
+
+#### Scenario: Browser time rounds up to the started minute
+- **WHEN** a session was open for 61 seconds inside the window
+- **THEN** `browser-time` consumes 0.5 credit
+
+#### Scenario: A failed meter read does not bill zero
+- **WHEN** the status read is non-2xx, or the record has no
+  `egress_bytes_by_tier`
+- **THEN** the meter throws
+
+### Requirement: Open Browser defaults to a residential exit
+`tilion#session` SHALL send `residential: true` when the input omits it and
+SHALL send the caller's value unchanged when it is present. The input schema
+SHALL NOT expose `profile`, `profile_id` or `proxy`, and `proxy_type` SHALL
+accept `residential` and `isp` only.
+
+#### Scenario: Default
+- **WHEN** Open Browser runs with `{region: "us"}`
+- **THEN** the wire body is `{residential: true, region: "us"}`
+
+#### Scenario: Explicit datacenter
+- **WHEN** Open Browser runs with `{region: "us", residential: false}`
+- **THEN** the wire body carries `residential: false`
+
+#### Scenario: Profiles are refused before the wire
+- **WHEN** Open Browser runs with a `profile` key
+- **THEN** the run fails INVALID_INPUT
+
+### Requirement: Inputs are strict mirrors of the vendor contract
+Every input schema SHALL be a `.strict()` mirror of the Tilion request model
+with optionality only, and SHALL reject unknown keys before the wire.
+
+#### Scenario: Unknown key
+- **WHEN** an endpoint runs with a key its schema does not declare
+- **THEN** the run fails INVALID_INPUT
+
+#### Scenario: View Token takes no body fields
+- **WHEN** `tilion#session/{session_id}/view-token` runs with
+  `{readonly: true}`
+- **THEN** the run fails INVALID_INPUT
+
+### Requirement: Disabled endpoints are not compiled
+`viewport` and `files-upload` SHALL be authored as `endpoint.disabled.ts` with
+a `DISABLED.md` stating why, and SHALL NOT appear in the compiled catalog.
+
+#### Scenario: Catalog count
+- **WHEN** the connector is compiled
+- **THEN** it yields 26 endpoints and 1 resource

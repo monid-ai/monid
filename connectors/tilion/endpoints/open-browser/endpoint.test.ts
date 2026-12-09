@@ -1,8 +1,19 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { RunInput } from "@shared/core";
-import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
-import { OWNED, SESSION_ID, ZERO_USAGE } from "../../test-support.ts";
+import {
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
+import { directTransport, Engine } from "@monid/connector-engine";
+import {
+    OWNED,
+    SESSION_ID,
+    withLiveSession,
+    ZERO_USAGE,
+} from "../../test-support.ts";
 
 const ID = "tilion#session";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
@@ -61,6 +72,34 @@ Deno.test(`${ID} a 422 ttl_exceeds_plan is data: digested slug, zero usage, noth
     assertEquals(result.resources, undefined);
 });
 
+Deno.test(`${ID} the residential switch on the wire: true when omitted, false when the caller sends false`, async () => {
+    // replay matches method and URL only, so capture the issued body
+    const fixture = await loadFixture(`${fixturesDir}happy.json`);
+    const bodies: unknown[] = [];
+    const engine = new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (_input, init) => {
+                bodies.push(JSON.parse(String(init?.body)));
+                return Promise.resolve(
+                    new Response(JSON.stringify(fixture.calls[0].res.body), {
+                        status: 201,
+                        headers: { "content-type": "application/json" },
+                    }),
+                );
+            },
+        }),
+        resources: { owned: () => Promise.resolve([]) },
+    });
+    const loaded = await engine.load(await testSealedUnit(ID));
+    await loaded.run({ body: { region: "us" } });
+    await loaded.run({ body: { region: "us", residential: false } });
+    assertEquals(bodies, [
+        { residential: true, region: "us" },
+        { residential: false, region: "us" },
+    ]);
+});
+
 Deno.test(`${ID}: the schema gate refuses malformed input before the wire`, async () => {
     const unit = await testSealedUnit(ID);
     const bads: RunInput[] = [
@@ -102,4 +141,19 @@ Deno.test(`${ID} residential false asks for a datacenter session: the switch goe
         (seed?.data as Record<string, unknown>).exit_tier,
         "datacenter",
     );
+});
+
+Deno.test({
+    name: `${ID} live (gated on TILION_API_KEY)`,
+    ignore: liveSkip("tilion"),
+    // withLiveSession opens through this endpoint and releases the session
+    fn: () =>
+        withLiveSession((owned, sessionId) => {
+            const data = owned[0].data as Record<string, unknown>;
+            assertEquals(owned[0].resource, "tilion/browser-session");
+            assertEquals(data.session_id, sessionId);
+            assertEquals(data.exit_tier, "residential");
+            assertEquals(typeof data.created_at, "number");
+            return Promise.resolve();
+        }),
 });

@@ -1,7 +1,12 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import type { RunInput } from "@shared/core";
-import { runEndpoint, testSealedUnit } from "@shared/testing";
-import { OWNED, SESSION_ID, ZERO_USAGE } from "../../test-support.ts";
+import { liveSkip, runEndpoint, testSealedUnit } from "@shared/testing";
+import {
+    OWNED,
+    SESSION_ID,
+    withLiveSession,
+    ZERO_USAGE,
+} from "../../test-support.ts";
 
 const ID = "tilion#sessions";
 
@@ -60,4 +65,27 @@ Deno.test(`${ID} with nothing owned: an empty list, never the pooled vendor list
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.output, { sessions: [], count: 0 });
+});
+
+Deno.test({
+    name: `${ID} live (gated on TILION_API_KEY)`,
+    ignore: liveSkip("tilion"),
+    fn: () =>
+        withLiveSession(async (owned, sessionId) => {
+            const result = await runEndpoint({
+                unit: await testSealedUnit(ID),
+                input: {},
+                mode: "live",
+                resources: owned,
+            });
+            assertEquals(
+                result.isProviderError,
+                false,
+                JSON.stringify(result.output),
+            );
+            const out = result.output as Record<string, unknown>;
+            // served from the ownership window: the one live row, no upstream call
+            assertEquals(out.count, 1);
+            assert(Array.isArray(out.sessions));
+        }),
 });

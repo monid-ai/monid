@@ -1,11 +1,17 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { RunInput } from "@shared/core";
-import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
+import {
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
 import {
     FOREIGN_SESSION_ID,
     OWNED,
     SESSION_ID,
+    withLiveSession,
     ZERO_USAGE,
 } from "../../test-support.ts";
 
@@ -147,4 +153,28 @@ Deno.test(`${ID} a 404 from the vendor is data: digested slug, zero usage`, asyn
         assertEquals(out.error, slug, name);
         assertEquals(out.raw, fixture.calls[0].res.body, name);
     }
+});
+
+Deno.test({
+    name: `${ID} live (gated on TILION_API_KEY)`,
+    ignore: liveSkip("tilion"),
+    fn: () =>
+        withLiveSession(async (owned, sessionId) => {
+            const result = await runEndpoint({
+                unit: await testSealedUnit(ID),
+                input: {
+                    pathParams: { session_id: sessionId },
+                    body: { action: "scroll", dy: 200 },
+                },
+                mode: "live",
+                resources: owned,
+            });
+            assertEquals(
+                result.isProviderError,
+                false,
+                JSON.stringify(result.output),
+            );
+            const out = result.output as Record<string, unknown>;
+            assertEquals(out.ok, true);
+        }),
 });

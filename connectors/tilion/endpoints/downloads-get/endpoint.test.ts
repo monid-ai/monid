@@ -1,18 +1,24 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { RunInput } from "@shared/core";
-import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
+import {
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
 import {
     FOREIGN_SESSION_ID,
     OWNED,
     SESSION_ID,
+    withLiveSession,
     ZERO_USAGE,
 } from "../../test-support.ts";
 
 const ID = "tilion#session/{session_id}/downloads/{name}";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 
-Deno.test(`${ID} a captured download (harness summary shape): free, egress billed by Tilion`, async () => {
+Deno.test(`${ID} a JSON file comes back as its content: free, egress billed by Tilion`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}happy.json`);
     const result = await runEndpoint({
@@ -25,7 +31,7 @@ Deno.test(`${ID} a captured download (harness summary shape): free, egress bille
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, ZERO_USAGE);
-    assertEquals((result.output as Record<string, unknown>).bytes, 128);
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
 Deno.test(`${ID} foreign session: the ownership gate answers 404 as data, zero usage, no upstream call`, async () => {
@@ -63,4 +69,28 @@ Deno.test(`${ID}: the schema gate refuses malformed input before the wire`, asyn
             "INVALID_INPUT",
         );
     }
+});
+
+Deno.test({
+    name: `${ID} live (gated on TILION_API_KEY)`,
+    ignore: liveSkip("tilion"),
+    fn: () =>
+        withLiveSession(async (owned, sessionId) => {
+            const result = await runEndpoint({
+                unit: await testSealedUnit(ID),
+                input: {
+                    pathParams: {
+                        session_id: sessionId,
+                        name: "no-such-file.txt",
+                    },
+                },
+                mode: "live",
+                resources: owned,
+            });
+
+            const out = result.output as Record<string, unknown>;
+            // a fresh session has no download: the vendor's own 404, digested
+            assertEquals(result.httpStatus, 404);
+            assertEquals(out.error, "not_found");
+        }),
 });
