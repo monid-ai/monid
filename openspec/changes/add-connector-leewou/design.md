@@ -81,15 +81,18 @@ whose first request is still running; with a 30-second hold, a start
 retried after a dropped connection would likely land inside it.
 
 If it happens anyway, the two `409 conflict` answers are told apart by
-`Retry-After`, which Leewou sends only with "still running". That one
-means the first attempt may have created a job that will be charged, so
-the submit throws an ordinary error: the engine maps it to
-`EXECUTION_FAILED` (retriable), the host retries the start under the same
-key, and Leewou replays the first attempt's answer. heygen keeps the run
-`RUNNING` and re-submits from the poll instead; with the submit answering
-in about a second, the host's own retry covers the window without the
-extra state. A `409 conflict` without `Retry-After` is the key reused
-with a different body: Leewou's answer, settled as zero-billed data.
+`Retry-After`, which Leewou sends only with "still running". That one,
+like a submit lost in transit, means a job may exist and be charged that
+no answer has named. The run stays `RUNNING` with `stage: "submit"` and
+no job id, and the poll sends the same submit again under the same key
+until Leewou names the job or replays its answer (the heygen pattern).
+This works without the host retrying a failed start: the OSS `run()`
+calls `start()` once. Re-sends wait `Retry-After` (1-60 seconds), else 5
+seconds. After 10 polls the run settles the last 409 as zero-billed data
+(a lost call throws), because Leewou accepts a submit in about a second
+and a key still "running" by then is stuck. A `409 conflict` without
+`Retry-After` is the key reused with a different body: Leewou's answer,
+settled as zero-billed data.
 
 The poll follows `Retry-After` (Leewou sends 2 to 15 seconds, clamped to
 1-60). A status read answering 408, 429 or 5xx says nothing about the

@@ -79,15 +79,44 @@ Deno.test(`${ID} synthetic-reused-completed-charged: a reused finished job settl
     assertEquals(result.usage, { credits: {}, evidence: { CREDIT: 0 } });
 });
 
-Deno.test(`${ID} synthetic-submit-in-progress: a 409 for a key still running throws a retriable error, so the host retries under the same key`, async () => {
-    const error = await assertRejects(
-        () => replay("synthetic-submit-in-progress"),
+Deno.test(`${ID} synthetic-submit-in-progress: a 409 for a key still running keeps the run open; the poll re-sends under the same key, recovers the job and settles its 80`, async () => {
+    const { fixture, result } = await replay("synthetic-submit-in-progress");
+    // 409, then the same POST again, then the job read
+    assertEquals(
+        fixture.calls.map((call) => `${call.req.method} ${call.res.status}`),
+        ["POST 409", "POST 202", "GET 200"],
+    );
+    assertEquals(fixture.calls[0].res.headers?.["retry-after"], "2");
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 80 },
+        evidence: { CREDIT: 80 },
+    });
+});
+
+Deno.test(`${ID} synthetic-submit-stuck: a key still running after 11 re-sends settles the 409 as data, zero usage`, async () => {
+    const { fixture, result } = await replay("synthetic-submit-stuck");
+    assertEquals(result.httpStatus, 409);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals((result.output as { code: string }).code, "conflict");
+    // exactly 12 sends (the submit, then 11 re-sends): with one fewer
+    // recorded answer the last send is lost in transit, and a lost call at
+    // the cap ends the run (no answer to settle as data)
+    assertEquals(fixture.calls.length, 12);
+    const unit = await testSealedUnit(ID);
+    await assertRejects(
+        () =>
+            runEndpoint({
+                unit,
+                input: INPUT,
+                mode: "replay",
+                fixture: { ...fixture, calls: fixture.calls.slice(0, 11) },
+            }),
         Error,
-        "still running",
-    ) as Error & { code?: string; retriable?: boolean };
-    // not FN_CONTRACT (terminal): the host retries the start
-    assertEquals(error.code, "EXECUTION_FAILED");
-    assertEquals(error.retriable, true);
+        "leewou job submit never answered",
+    );
 });
 
 Deno.test(`${ID} synthetic-key-conflict: a 409 for a key used with another body is Leewou's answer, settled as data with zero usage`, async () => {

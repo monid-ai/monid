@@ -1,0 +1,342 @@
+{
+    "name": "synthetic-submit-stuck",
+    "description": "Synthetic, from synthetic-submit-in-progress.json's 409: the key stays \"still running\" through the submit and 11 re-sends. The run then settles the last 409 as zero-billed data instead of re-sending until its budget runs out.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 409,
+                "headers": {
+                    "retry-after": "2"
+                },
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "conflict",
+                        "message": "A request with this Idempotency-Key is still running. Retry in a few seconds.",
+                        "param": "Idempotency-Key",
+                        "request_id": "req_000000000000000000a1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 409,
+                "headers": {
+                    "retry-after": "2"
+                },
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "conflict",
+                        "message": "A request with this Idempotency-Key is still running. Retry in a few seconds.",
+                        "param": "Idempotency-Key",
+                        "request_id": "req_000000000000000000a1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 409,
+                "headers": {
+                    "retry-after": "2"
+                },
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "conflict",
+                        "message": "A request with this Idempotency-Key is still running. Retry in a few seconds.",
+                        "param": "Idempotency-Key",
+                        "request_id": "req_000000000000000000a1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 409,
+                "headers": {
+                    "retry-after": "2"
+                },
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "conflict",
+                        "message": "A request with this Idempotency-Key is still running. Retry in a few seconds.",
+                        "param": "Idempotency-Key",
+                        "request_id": "req_000000000000000000a1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 409,
+                "headers": {
+                    "retry-after": "2"
+                },
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "conflict",
+                        "message": "A request with this Idempotency-Key is still running. Retry in a few seconds.",
+                        "param": "Idempotency-Key",
+                        "request_id": "req_000000000000000000a1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 409,
+                "headers": {
+                    "retry-after": "2"
+                },
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "conflict",
+                        "message": "A request with this Idempotency-Key is still running. Retry in a few seconds.",
+                        "param": "Idempotency-Key",
+                        "request_id": "req_000000000000000000a1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 409,
+                "headers": {
+                    "retry-after": "2"
+                },
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "conflict",
+                        "message": "A request with this Idempotency-Key is still running. Retry in a few seconds.",
+                        "param": "Idempotency-Key",
+                        "request_id": "req_000000000000000000a1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 409,
+                "headers": {
+                    "retry-after": "2"
+                },
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "conflict",
+                        "message": "A request with this Idempotency-Key is still running. Retry in a few seconds.",
+                        "param": "Idempotency-Key",
+                        "request_id": "req_000000000000000000a1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 409,
+                "headers": {
+                    "retry-after": "2"
+                },
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "conflict",
+                        "message": "A request with this Idempotency-Key is still running. Retry in a few seconds.",
+                        "param": "Idempotency-Key",
+                        "request_id": "req_000000000000000000a1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 409,
+                "headers": {
+                    "retry-after": "2"
+                },
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "conflict",
+                        "message": "A request with this Idempotency-Key is still running. Retry in a few seconds.",
+                        "param": "Idempotency-Key",
+                        "request_id": "req_000000000000000000a1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 409,
+                "headers": {
+                    "retry-after": "2"
+                },
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "conflict",
+                        "message": "A request with this Idempotency-Key is still running. Retry in a few seconds.",
+                        "param": "Idempotency-Key",
+                        "request_id": "req_000000000000000000a1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 409,
+                "headers": {
+                    "retry-after": "2"
+                },
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "conflict",
+                        "message": "A request with this Idempotency-Key is still running. Retry in a few seconds.",
+                        "param": "Idempotency-Key",
+                        "request_id": "req_000000000000000000a1"
+                    }
+                }
+            }
+        }
+    ]
+}

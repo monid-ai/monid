@@ -116,15 +116,24 @@ set by the endpoint and never by the caller.
 - **WHEN** `leewou#creators/search` runs with any valid input
 - **THEN** the request body sent to Leewou has `exclude_hidden: false`
 
-### Requirement: A submit still running under the same key is retried
-A job submit answered `409 conflict` with `Retry-After` SHALL throw a
-retriable error so the host retries the start under the same
-`Idempotency-Key`. A `409 conflict` without `Retry-After` SHALL settle as
+### Requirement: An unanswered submit is sent again by the run itself
+A job submit lost in transit, or answered `409 conflict` with
+`Retry-After`, SHALL keep the run open, and the poll SHALL send the same
+submit again under the same `Idempotency-Key` until Leewou names the job.
+After 10 polls still unanswered, the run SHALL settle the last answer as
+zero-billed data. A `409 conflict` without `Retry-After` SHALL settle as
 zero-billed data.
 
 #### Scenario: The first attempt is still being accepted
-- **WHEN** the submit answers 409 `conflict` with `Retry-After: 2`
-- **THEN** the start fails with `EXECUTION_FAILED`, retriable
+- **WHEN** the submit answers 409 `conflict` with `Retry-After: 2`, the
+  re-sent submit answers 202 with the job, and the next poll reads it
+  completed with `credits_charged: 80`
+- **THEN** usage is `{credits: {default: 80}, evidence: {CREDIT: 80}}`
+
+#### Scenario: The key stays stuck
+- **WHEN** the submit and 11 re-sends all answer 409 `conflict` with
+  `Retry-After`
+- **THEN** the run settles 409 as a provider error with zero usage
 
 #### Scenario: The key was used with a different body
 - **WHEN** the submit answers 409 `conflict` without `Retry-After`
