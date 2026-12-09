@@ -135,8 +135,9 @@ enforced by the vendor's 4xx, which costs nothing.
 
 - **WHEN** an input fills a parameter group the endpoint declares no schema
   for (for example `pathParams` on `google/news`)
-- **THEN** the engine skips that group and the request carries none of its
-  keys; the strict check applies only to declared parameter objects
+- **THEN** that group is not validated, because no schema is declared for
+  it, and its keys may still reach the request; the strict check applies
+  only to declared parameter objects, so callers send only declared groups
 
 ### Requirement: Errors are digested
 

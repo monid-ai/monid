@@ -21,8 +21,12 @@ export default defineEndpoint({
     input: {
         schema: {
             queryParams: z.union([
-                zLinkedinCompanyQueryParams.required({ url: true }),
-                zLinkedinCompanyQueryParams.required({ company_id: true }),
+                zLinkedinCompanyQueryParams.omit({ company_id: true }).required(
+                    { url: true },
+                ),
+                zLinkedinCompanyQueryParams.omit({ url: true }).required({
+                    company_id: true,
+                }),
             ]).describe("Provide a url or a company_id."),
         },
     },
