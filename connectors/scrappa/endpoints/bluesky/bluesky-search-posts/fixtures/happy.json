@@ -1,0 +1,161 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /bluesky/search-posts?query=scraping&version=v2&limit=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/bluesky/search-posts?query=scraping&version=v2&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "posts": [
+                        {
+                            "uri": "at://did:plc:placeholder1/app.bsky.feed.post/3n42lvkza7k2p",
+                            "cid": "bafyreiddosq53ylibdokknzfxskq46hbdd5df7g4znskgynlo35jop43ay",
+                            "author": {
+                                "did": "did:plc:placeholder1",
+                                "handle": "user-1",
+                                "displayName": "User 1",
+                                "pronouns": "she/her",
+                                "avatar": "https://example.com/avatar.png",
+                                "associated": {
+                                    "chat": {
+                                        "allowIncoming": "all"
+                                    },
+                                    "activitySubscription": {
+                                        "allowSubscriptions": "followers"
+                                    },
+                                    "germ": {
+                                        "showButtonTo": "none",
+                                        "messageMeUrl": "https://landing.ger.mx/newUser"
+                                    }
+                                },
+                                "labels": [
+                                    {
+                                        "src": "did:plc:placeholder1",
+                                        "uri": "at://did:plc:placeholder1/app.bsky.actor.profile/self",
+                                        "cid": "bafyreialx6oi5lh2b4nqfm3ib7nmesg76cqucv4ye6iijxqlfyoug5vtgi",
+                                        "val": "!no-unauthenticated",
+                                        "cts": "1970-01-01T00:00:00.000Z"
+                                    }
+                                ],
+                                "createdAt": "2023-06-01T02:22:54.319Z"
+                            },
+                            "record": {
+                                "$type": "app.bsky.feed.post",
+                                "createdAt": "2026-12-07T05:26:17.167Z",
+                                "langs": [
+                                    "en"
+                                ],
+                                "reply": {
+                                    "parent": {
+                                        "cid": "bafyreie4tev5lwbgklyjv7pmhvhek6lyb42j4y5knlhxzx3prganwq4lvm",
+                                        "uri": "at://did:plc:placeholder1/app.bsky.feed.post/3n42lqkl3ak2p"
+                                    },
+                                    "root": {
+                                        "cid": "bafyreie4tev5lwbgklyjv7pmhvhek6lyb42j4y5knlhxzx3prganwq4lvm",
+                                        "uri": "at://did:plc:placeholder1/app.bsky.feed.post/3n42lqkl3ak2p"
+                                    }
+                                },
+                                "text": "give your guests the festive sound of metal scraping foil"
+                            },
+                            "bookmarkCount": 0,
+                            "replyCount": 8,
+                            "repostCount": 3,
+                            "likeCount": 312,
+                            "quoteCount": 0,
+                            "indexedAt": "2026-12-07T05:26:17.696Z",
+                            "labels": []
+                        },
+                        {
+                            "uri": "at://did:plc:placeholder2/app.bsky.feed.post/3n3sxwx5bss26",
+                            "cid": "bafyreihrl25djo7ksrwoaw3zjgehxfx4dvvl7hub4qrhnzqsntmun2yaju",
+                            "author": {
+                                "did": "did:plc:placeholder2",
+                                "handle": "user-2",
+                                "displayName": "User 2",
+                                "avatar": "https://example.com/avatar.png",
+                                "associated": {
+                                    "activitySubscription": {
+                                        "allowSubscriptions": "mutuals"
+                                    }
+                                },
+                                "labels": [],
+                                "createdAt": "2023-05-05T13:59:22.771Z"
+                            },
+                            "record": {
+                                "$type": "app.bsky.feed.post",
+                                "createdAt": "2026-12-04T04:40:30.431Z",
+                                "embed": {
+                                    "$type": "app.bsky.embed.record",
+                                    "record": {
+                                        "cid": "bafyreia6mvv26hicjkzcoqlruiuvixf4dbwxpc2hdvg74j3j76sourhw3i",
+                                        "uri": "at://did:plc:5o5nn77iqcqq5hkx74y2lspe/app.bsky.feed.post/3n3sabab2722n"
+                                    }
+                                },
+                                "langs": [
+                                    "en"
+                                ],
+                                "text": "this will not work to prevent scraping and is completely inaccessible"
+                            },
+                            "embed": {
+                                "record": {
+                                    "uri": "at://did:plc:5o5nn77iqcqq5hkx74y2lspe/app.bsky.feed.post/3n3sabab2722n",
+                                    "notFound": true,
+                                    "$type": "app.bsky.embed.record#viewNotFound"
+                                },
+                                "$type": "app.bsky.embed.record#view"
+                            },
+                            "bookmarkCount": 3,
+                            "replyCount": 13,
+                            "repostCount": 61,
+                            "likeCount": 349,
+                            "quoteCount": 3,
+                            "indexedAt": "2026-12-04T04:40:30.651Z",
+                            "labels": [],
+                            "threadgate": {
+                                "uri": "at://did:plc:placeholder2/app.bsky.feed.threadgate/3n3sxwx5bss26",
+                                "cid": "bafyreig42hybj45ga2nkgbxtarm5jgsnqpnht544kfjqyp2phgkvjspq3y",
+                                "record": {
+                                    "$type": "app.bsky.feed.threadgate",
+                                    "allow": [
+                                        {
+                                            "$type": "app.bsky.feed.threadgate#followerRule"
+                                        }
+                                    ],
+                                    "createdAt": "2026-12-04T04:40:30.444Z",
+                                    "hiddenReplies": [],
+                                    "post": "at://did:plc:placeholder2/app.bsky.feed.post/3n3sxwx5bss26"
+                                },
+                                "lists": []
+                            }
+                        }
+                    ],
+                    "cursor": "eyJzIjpbMTQuMTE1NTMyLCJkaWQ6cGxjOnJjZmRuNDV3Z2l6NXlmbHVqYzR4bWIyMiIsIjNuNDQyNDJ2NW4yMmkiXSwibyI6IjIwMjYtMTItMDlUMDg6NTk6MjBaIn0",
+                    "hitsTotal": 5043,
+                    "detectedQueryLanguages": [],
+                    "success": true,
+                    "endpoint": "search-posts",
+                    "labels": [
+                        {
+                            "src": "did:plc:placeholder1",
+                            "uri": "at://did:plc:placeholder1/app.bsky.actor.profile/self",
+                            "cid": "bafyreialx6oi5lh2b4nqfm3ib7nmesg76cqucv4ye6iijxqlfyoug5vtgi",
+                            "val": "!no-unauthenticated",
+                            "cts": "1970-01-01T00:00:00.000Z"
+                        }
+                    ],
+                    "hits_total": 5043,
+                    "hits_total_approximate": true,
+                    "hits_total_note": "Upstream estimate. Saturates near 10000 and is not an exact total.",
+                    "detected_query_languages": []
+                }
+            }
+        }
+    ]
+}
