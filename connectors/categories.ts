@@ -203,6 +203,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description: "Reddit data: posts, comments, and communities.",
     },
     {
+        id: "social-media",
+        displayName: "Social Media",
+        description:
+            "Public data from social networks: profiles, posts, comments, and search results on platforms without a dedicated category.",
+    },
+    {
         id: "snapchat",
         displayName: "Snapchat",
         description: "Snapchat data: profiles, stories, and spotlight videos.",
