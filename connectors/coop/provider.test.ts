@@ -2,7 +2,6 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json, RunInput } from "@shared/core";
 import {
-    liveSkip,
     loadFixture,
     runEndpoint,
     testBundle,
@@ -353,21 +352,4 @@ Deno.test("coop: inputs are validated before anything is sent", async () => {
     await reject("coop#update_task", { code: MAYA, id: 2, status: "doing" });
     await reject("coop#send_message", { code: MAYA, text: "x" });
     await reject("coop#add_task", { code: MAYA, title: "x".repeat(121) });
-});
-
-Deno.test({
-    name:
-        "coop live: list_tasks (gated on COOP_API_KEY and COOP_LIVE_SEAT_CODE)",
-    ignore: liveSkip("coop") || !Deno.env.get("COOP_LIVE_SEAT_CODE"),
-    fn: async () => {
-        const result = await runEndpoint({
-            unit: await testSealedUnit("coop#list_tasks"),
-            input: { body: { code: Deno.env.get("COOP_LIVE_SEAT_CODE")! } },
-            mode: "live",
-        });
-        assertEquals(result.isProviderError, false);
-        const output = result.output as Record<string, Json>;
-        assertEquals(output.ok, true, JSON.stringify(output));
-        assert(Array.isArray(output.tasks));
-    },
 });

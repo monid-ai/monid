@@ -30,8 +30,13 @@
       failure and JSON-RPC error as `ok: false`, 401 as provider error,
       input validation
 - [x] 3.3 endpoint.test.ts per endpoint: the exact recorded structured
-      output, ok and text
-- [x] 3.4 Live test gated on `COOP_API_KEY` + `COOP_LIVE_SEAT_CODE`
+      output with ok and text, the 401 provider error, a schema gate (a
+      near-valid rejection plus its accepted twin, and `code` required)
+      and a gated live check of the shape
+- [x] 3.4 Live checks gated on `COOP_API_KEY` + `COOP_LIVE_SEAT_CODE`;
+      the four writes also need `COOP_LIVE_WRITE=1` (update_task also
+      `COOP_LIVE_TASK_ID`), so a live run never writes to a board by
+      accident
 
 ## 4. Verification
 
