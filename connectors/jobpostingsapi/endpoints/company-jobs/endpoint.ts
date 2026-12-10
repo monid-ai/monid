@@ -28,10 +28,13 @@ export default defineEndpoint({
     },
     endpoint: "/v1/companies/jobs",
     request: { method: "GET", path: "/v1/companies/{slug}/jobs" },
+    // `limit` REQUIRED at the binding (design D25 — the mirror stays the
+    // faithful vendor contract, optional there): it is the estimate's
+    // whole basis, so the caller states it.
     input: {
         schema: {
             pathParams: zCompanyJobsPathParams,
-            queryParams: zCompanyJobsQueryParams,
+            queryParams: zCompanyJobsQueryParams.required({ limit: true }),
         },
     },
     usage: {
@@ -61,8 +64,8 @@ export default defineEndpoint({
             },
         },
         estimate: ({ data }) => {
-            const limit = data.input.queryParams?.limit ?? 20;
-            const isRefresh = data.input.queryParams?.refresh === true;
+            const limit = data.input.queryParams.limit;
+            const isRefresh = data.input.queryParams.refresh === true;
             return {
                 counts: {
                     jobs: limit,

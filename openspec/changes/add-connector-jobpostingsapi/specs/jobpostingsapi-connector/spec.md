@@ -20,7 +20,8 @@ endpoint states its own basis), and a provider-level `output.fromError` reading 
 ### Requirement: Native-credit, zero-on-empty billing
 Endpoints SHALL bill the `default` JobPostings-credit pool as follows:
 `v1/jobs/search` is `PER_UNIT` (`Unit.RESULT`) at `1` credit per returned job
-(`$.data` length, estimate `limit ?? 20`); `v1/jobs/detail` is `PER_UNIT` at
+(`$.data` length; `limit` required at the endpoint binding, `estimate = limit`);
+`v1/jobs/detail` is `PER_UNIT` at
 `1` credit per resolved record (non-empty `$.data.id`); `v1/companies/jobs` is
 `COMPOSITE` with `jobs` (`1` credit per returned job) and
 `refresh_minimum_topup` (`max(0, 5 - delivered)` credits, only when

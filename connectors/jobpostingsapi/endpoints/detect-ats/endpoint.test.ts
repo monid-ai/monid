@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
-import type { Json, RunInput } from "@shared/core";
+import type { Json } from "@shared/core";
 import {
     liveSkip,
     loadFixture,
@@ -56,7 +56,13 @@ Deno.test(`${ID} provider error (400): zero usage & structured digest`, async ()
 Deno.test(`${ID}: schema gate — company is required, unknown fields rejected`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await fx("happy");
-    for (const bad of [{}, { company: "" }, { unknown_param: "x" }]) {
+    for (
+        const bad of [
+            {},
+            { company: "" },
+            { company: "stripe.com", unknown_param: "x" },
+        ]
+    ) {
         await assertRejects(
             () =>
                 runEndpoint({
@@ -84,6 +90,8 @@ Deno.test({
         assertEquals(result.isProviderError, false);
         assertEquals(result.usage, { credits: {}, evidence: {} });
         const output = result.output as Record<string, Json>;
-        assert(typeof output.data === "object" && output.data !== null);
+        const data = output.data as Record<string, Json>;
+        assert(typeof data === "object" && data !== null);
+        assertEquals(typeof data.detected, "boolean");
     },
 });

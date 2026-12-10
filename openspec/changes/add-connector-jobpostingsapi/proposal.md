@@ -20,7 +20,8 @@ company hiring activity, and ATS career-board detection.
   { label: "JobPostings credits" } }`; tariff
   <https://jobpostingsapi.com/pricing>, verified 2026-12-10):
   - `jobpostingsapi#v1/jobs/search` (`GET /v1/jobs/search`) — `1` credit per
-    returned job (`$.data` length; `0` on `data: []`); estimate = `limit ?? 20`.
+    returned job (`$.data` length; `0` on `data: []`); `limit` required at the
+    endpoint binding (`estimate = limit`, D25).
   - `jobpostingsapi#v1/jobs/detail` (`GET /v1/jobs/{id}`) — `1` credit per
     resolved job record (`$.data.id` non-empty).
   - `jobpostingsapi#v1/companies/jobs` (`GET /v1/companies/{slug}/jobs`) —

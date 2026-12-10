@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.jobpostingsapi.com/v1/companies/stripe/jobs?country=Atlantis"
+                "url": "https://api.jobpostingsapi.com/v1/companies/stripe/jobs?country=Atlantis&limit=2"
             },
             "res": {
                 "status": 422,

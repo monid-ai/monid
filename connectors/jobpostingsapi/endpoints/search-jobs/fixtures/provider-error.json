@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.jobpostingsapi.com/v1/jobs/search?posted_since=20260230"
+                "url": "https://api.jobpostingsapi.com/v1/jobs/search?posted_since=20260230&limit=2"
             },
             "res": {
                 "status": 422,
