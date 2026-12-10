@@ -128,6 +128,30 @@ Deno.test(`${ID} estimate: token ceiling counts UTF-8 bytes and max_tokens`, asy
     assert(estimate.credits.default > 0.3);
 });
 
+Deno.test(`${ID} estimate: tool and response_format definitions count as prompt bytes`, async () => {
+    const unit = await testSealedUnit(ID);
+    const tools = [{
+        type: "function",
+        function: {
+            name: "lookup",
+            description: "x".repeat(50000),
+            parameters: { type: "object", properties: {} },
+        },
+    }];
+    const response_format = { type: "json_object" };
+    const size = (value: unknown) =>
+        new TextEncoder().encode(JSON.stringify(value)).length;
+    const estimate = await estimateEndpoint(unit, {
+        body: { ...INPUT, tools, response_format },
+    });
+    assertEquals(estimate.evidence, {
+        CREDIT: (size(INPUT.messages) + size(tools) + size(response_format)) *
+                3500 + 64 * 15000,
+    });
+    // the definitions alone lift the hold past the per-request floor
+    assert(estimate.evidence.CREDIT > 120000000);
+});
+
 Deno.test(`${ID} schema gate: model, messages and max_tokens are required; unknown keys rejected`, async () => {
     const fixture = await loadFixture(`${chains}synthetic-chat-ok.json`);
     const unit = await testSealedUnit(ID);
@@ -213,6 +237,17 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
+        // shape, not amounts: one assistant completion with text content
+        const output = result.output as {
+            choices?: {
+                message?: { role?: unknown; content?: unknown };
+                finish_reason?: unknown;
+            }[];
+        };
+        assert(Array.isArray(output.choices) && output.choices.length > 0);
+        assertEquals(output.choices[0].message?.role, "assistant");
+        assertEquals(typeof output.choices[0].message?.content, "string");
+        assertEquals(typeof output.choices[0].finish_reason, "string");
         // a live success always carries a receipt (else it is a 502),
         // and the fold agrees with it
         assertEquals("mismatch" in result.usage, false);

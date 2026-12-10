@@ -47,8 +47,9 @@ export default defineEndpoint<typeof chatUsageModel, typeof zBody>({
             "(`usage.cost`), which depends on the model: per token, per " +
             "request, or free. Errors bill zero.",
             "The estimate is a ceiling, not a quote: the larger of $0.12 " +
-            "(the highest per-request price) and the prompt's UTF-8 bytes " +
-            "at $3.50/M plus `max_tokens` at $15/M (the highest token " +
+            "(the highest per-request price) and the UTF-8 bytes of " +
+            "`messages`, `tools` and `response_format` at $3.50/M plus " +
+            "`max_tokens` at $15/M (the highest token " +
             "rates, December 2026). Actual cost is usually far lower.",
             "Responses are never streamed; long reasoning generations can " +
             "take a few minutes.",
@@ -72,12 +73,19 @@ export default defineEndpoint<typeof chatUsageModel, typeof zBody>({
     usage: {
         model: chatUsageModel,
         /** Ceiling hold in nano-USD: max($0.12 per request, prompt bytes at
-         *  $3.50/M + max_tokens at $15/M). One token per UTF-8 byte is the
-         *  worst-case tokenizer. */
+         *  $3.50/M + max_tokens at $15/M). The prompt is everything billed
+         *  as input: `messages`, plus `tools` and `response_format` when
+         *  present (models bill tool and schema definitions as input
+         *  tokens). One token per UTF-8 byte is the worst-case tokenizer. */
         estimate: ({ data }) => {
             const body = data.input.body;
+            const prompt = JSON.stringify(body.messages) +
+                (body.tools === undefined ? "" : JSON.stringify(body.tools)) +
+                (body.response_format === undefined
+                    ? ""
+                    : JSON.stringify(body.response_format));
             let promptBytes = 0;
-            for (const character of JSON.stringify(body.messages)) {
+            for (const character of prompt) {
                 const code = character.codePointAt(0) ?? 0;
                 promptBytes += code <= 0x7f
                     ? 1

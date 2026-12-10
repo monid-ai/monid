@@ -46,7 +46,8 @@ a numeric, non-negative `usage.cost` SHALL complete as a 502
 ### Requirement: Ceiling estimate
 The chat estimate SHALL count
 `max(120000000, promptBytes × 3500 + max_tokens × 15000)` credits, where
-`promptBytes` is the UTF-8 length of `JSON.stringify(messages)`.
+`promptBytes` is the UTF-8 length of `JSON.stringify(messages)`, plus
+`JSON.stringify(tools)` and `JSON.stringify(response_format)` when present.
 
 #### Scenario: Small call
 - **WHEN** a short prompt asks for 64 tokens

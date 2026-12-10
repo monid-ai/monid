@@ -43,7 +43,8 @@ adds the `llm` leaf category.
 - **Estimate is a ceiling**: `max(120 000 000, promptBytes × 3 500 +
   max_tokens × 15 000)` nano-dollars, i.e. the larger of the highest
   per-request price ($0.12) and the highest token rates ($3.50/M in,
-  $15/M out, December 2026) with one token per UTF-8 byte of `messages`.
+  $15/M out, December 2026) with one token per UTF-8 byte of `messages`, `tools` and
+  `response_format`.
   Documented in `notes`.
 - **connectors/categories.ts**: new leaf `llm` ("LLM Inference").
 - **connectors/ids.lock.json**: the two new ids.
