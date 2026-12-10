@@ -23,12 +23,15 @@
 - [x] 3.1 Eleven fixtures recorded with `deno task record` against a
       self-hosted Coop with a two-person demo team: one happy answer per
       tool, a task held by another person, an unknown seat code, an unknown
-      client key; urls rewritten to `https://coopwork.ai/mcp`
+      client key; urls bound to `{{request.url}}`, seat codes and the
+      preview token replaced with inert placeholders
 - [x] 3.2 provider.test.ts: catalog shape, wire envelope and headers
       (spy transport), every endpoint's replay, English statuses, tool
       failure and JSON-RPC error as `ok: false`, 401 as provider error,
       input validation
-- [x] 3.3 Live test gated on `COOP_API_KEY` + `COOP_LIVE_SEAT_CODE`
+- [x] 3.3 endpoint.test.ts per endpoint: the exact recorded structured
+      output, ok and text
+- [x] 3.4 Live test gated on `COOP_API_KEY` + `COOP_LIVE_SEAT_CODE`
 
 ## 4. Verification
 

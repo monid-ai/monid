@@ -81,12 +81,19 @@ export default defineProvider({
          *  clients show. A JSON-RPC error or a result flagged `isError`
          *  becomes `{ok: false, error}`. */
         fromResponse: ({ data, utils }) => {
-            const rpcError = utils.json.optionalStr(
-                data.output,
-                "$.error.message",
-            );
-            if (rpcError !== undefined) {
-                return utils.json.merge({ ok: false }, { error: rpcError });
+            // Any JSON-RPC `error` object fails the call, even one whose
+            // message is empty or missing.
+            const rpcError = utils.json.optionalGet(data.output, "$.error");
+            if (rpcError !== null && rpcError !== undefined) {
+                const message = utils.json.optionalGet(
+                    data.output,
+                    "$.error.message",
+                );
+                return utils.json.merge({ ok: false }, {
+                    error: typeof message === "string" && message !== ""
+                        ? message
+                        : "JSON-RPC error",
+                });
             }
             const parts = utils.json.optionalGet(
                 data.output,

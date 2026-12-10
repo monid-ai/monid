@@ -13,15 +13,15 @@ import { directTransport, Engine } from "@monid/connector-engine";
 /**
  * The coop provider suite. All eight endpoints share one wire (a JSON-RPC
  * `tools/call` POST to https://coopwork.ai/mcp), one output hook and one
- * billing shape (FREE), so they are tested here from one table rather than
- * in eight near-identical endpoint files (the channel3 / litescrape layout).
+ * billing shape (FREE): those shared checks live here, one table for all
+ * eight; each endpoint's exact happy output is in its endpoint.test.ts.
  * Fixtures were recorded against a self-hosted Coop holding a two-person
  * demo team (Maya, the owner, on Claude; Leo on ChatGPT).
  */
 
 const FIXTURES = fromFileUrl(new URL("./fixtures/", import.meta.url));
-const MAYA = "coop-u3w4h74kp2wpn9rh62gk";
-const LEO = "coop-53bffhwjq6b598vupagf";
+const MAYA = "coop-demo-maya-seat-code";
+const LEO = "coop-demo-leo-seat-code";
 
 /** endpoint id -> the MCP tool it calls, a happy input, its fixture, and
  *  the structured fields the tool returns (besides `ok` and `text`). */
@@ -226,7 +226,7 @@ Deno.test("coop#join: the briefing names the project, the seat and the chat code
         id: "bakery-website-0beed3",
         name: "Bakery website",
         preview_url:
-            "https://ver.coopwork.ai/bakery-website-0beed3-FfIwUwd3DElA/",
+            "https://ver.coopwork.ai/bakery-website-0beed3-demo-preview/",
     });
     assertEquals(out.you, { name: "Maya", role: "owner" });
     assert(String(out.chat_code).startsWith(`${MAYA}~`));
@@ -314,6 +314,14 @@ Deno.test("coop: a JSON-RPC error in a 200 is also ok false", async () => {
         ok: false,
         error: "Tool list_notes not found",
     });
+
+    // an error object with no message still fails the call
+    const bare = await capture("coop#list_notes", { code: MAYA }, {
+        jsonrpc: "2.0",
+        id: 1,
+        error: { code: -32603, message: "" },
+    });
+    assertEquals(bare.result.output, { ok: false, error: "JSON-RPC error" });
 });
 
 Deno.test("coop: an unknown client key is a 401 provider error, zero usage", async () => {

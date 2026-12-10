@@ -1,11 +1,11 @@
 {
     "name": "send-message-happy",
-    "description": "recorded 2026-12-10 against a self-hosted Coop (github.com/coopwork-ai/coop, the server that runs coopwork.ai) holding a two-person demo team; the url is rewritten to the hosted endpoint and the seat codes belong to that throwaway instance",
+    "description": "recorded 2026-12-10 against a self-hosted Coop (github.com/coopwork-ai/coop, the server that runs coopwork.ai) holding a two-person demo team; the url is bound to {{request.url}}, and seat codes, chat code and preview token are replaced with inert placeholders",
     "calls": [
         {
             "req": {
                 "method": "POST",
-                "url": "https://coopwork.ai/mcp",
+                "url": "{{request.url}}",
                 "body": {
                     "jsonrpc": "2.0",
                     "id": 1,
@@ -13,7 +13,7 @@
                     "params": {
                         "name": "send_message",
                         "arguments": {
-                            "code": "coop-53bffhwjq6b598vupagf",
+                            "code": "coop-demo-leo-seat-code",
                             "text": "Contact page is done, Maya can review it."
                         }
                     }
