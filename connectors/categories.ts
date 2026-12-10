@@ -220,6 +220,13 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Hosted multi-step research agents that plan, search, and synthesize.",
     },
     {
+        id: "llm",
+        displayName: "LLM Inference",
+        description:
+            "Chat completions from large language models across labs: " +
+            "delegate a sub-task, get a second opinion, or compare models.",
+    },
+    {
         // The GENERATIVE leaves: every other id above names data that
         // already exists somewhere and is retrieved. These name an artifact
         // the call creates.

@@ -1,0 +1,66 @@
+{
+    "name": "synthetic-models-ok",
+    "description": "SYNTHETIC: the /v1/models list for a key, trimmed to two entries (one token-billed, one request-billed).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "list",
+                    "data": [
+                        {
+                            "id": "anthropic/claude-sonnet-5.5",
+                            "object": "model",
+                            "owned_by": "anubis",
+                            "created": 1790000000,
+                            "name": "Claude Sonnet 5.5",
+                            "context_length": 1000000,
+                            "max_output": 65536,
+                            "pricing": {
+                                "prompt": "0.000003",
+                                "completion": "0.000015",
+                                "input_cache_read": "0.0000003",
+                                "input_cache_write": "0.00000375",
+                                "currency": "USD"
+                            },
+                            "endpoints": [
+                                "chat_completions",
+                                "messages",
+                                "responses"
+                            ],
+                            "capabilities": [
+                                "streaming",
+                                "vision",
+                                "tools"
+                            ]
+                        },
+                        {
+                            "id": "openai/gpt-6-sol",
+                            "object": "model",
+                            "owned_by": "anubis",
+                            "created": 1790000000,
+                            "name": "GPT-6 Sol",
+                            "context_length": 400000,
+                            "max_output": 65536,
+                            "pricing": {
+                                "per_request": "0.0225",
+                                "currency": "USD"
+                            },
+                            "endpoints": [
+                                "chat_completions"
+                            ],
+                            "capabilities": [
+                                "streaming",
+                                "tools"
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
