@@ -1,0 +1,40 @@
+{
+    "name": "synthetic-get-status",
+    "description": "GET /status on a post this profile created: tagged monid:<profile>.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/uploadposts/status?request_id=7b2c2f5e-1234-4a6f-9f1d-a1b2c3d4e5f6"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "request_id": "7b2c2f5e-1234-4a6f-9f1d-a1b2c3d4e5f6",
+                    "external_id": "monid:monid-run-1",
+                    "status": "completed",
+                    "completed": 2,
+                    "total": 2,
+                    "results": [
+                        {
+                            "platform": "x",
+                            "success": true,
+                            "post_url": "https://x.com/acme/status/1850",
+                            "upload_timestamp": "2026-12-10T18:01:00Z",
+                            "user_email": "pool@example.com",
+                            "profile_username": "monid-run-1"
+                        },
+                        {
+                            "platform": "linkedin",
+                            "success": false,
+                            "error_message": "Profile has no linkedin account configured",
+                            "status": "skipped",
+                            "error_code": "profile_platform_not_configured",
+                            "skipped": true
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
