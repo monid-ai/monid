@@ -19,7 +19,7 @@ export default defineEndpoint({
             "cloro#monitor/google. Up to 10 pages per request. Use it for " +
             "rank tracking on Bing and to see which pages Bing's AI " +
             "summary cites. For Bing AI Mode use cloro#monitor/bing/aimode.",
-        docsUrl: "https://cloro.dev/docs/api-reference/endpoint/monitor-bing",
+        docsUrl: "https://cloro.com/docs/api-reference/endpoint/monitor-bing",
         categories: ["web-search", "seo", "geo"],
         notes: [
             "Billing: 5 credits per request (3 base + 2 sync surcharge), " +
