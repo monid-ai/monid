@@ -1,4 +1,4 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
     liveSkip,
@@ -46,6 +46,23 @@ Deno.test(`${ID} foreign session: the ownership gate answers 404 as data, zero u
     assertEquals(result.usage, ZERO_USAGE);
     assertEquals(result.resources, undefined);
     assertEquals((result.output as Record<string, unknown>).error, "not_found");
+});
+
+Deno.test(`${ID}: the schema gate refuses malformed input before the wire`, async () => {
+    const unit = await testSealedUnit(ID);
+    await assertRejects(
+        () =>
+            runEndpoint({
+                unit,
+                input: {
+                    pathParams: { session_id: SESSION_ID, unexpected: "x" },
+                },
+                mode: "replay",
+                resources: OWNED,
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
 });
 
 Deno.test({

@@ -16,7 +16,7 @@ traffic over its lifetime, not a price per call.
 ## What Changes
 
 - **connectors/tilion** - 26 endpoints against `https://back.tilion.dev/v1`,
-  bearer auth, all under the existing `browser-automation` category.
+  bearer auth, all under the new `browser-automation` category.
   - Session (8): open, close, status, list, regions, CDP endpoint, view
     token, rotate IP.
   - Drive (11): navigate, act, elements, screenshot, tabs list / open /
@@ -53,9 +53,8 @@ traffic over its lifetime, not a price per call.
 - `viewport` and `files-upload` are defined but disabled
   (`endpoint.disabled.ts`, each with a `DISABLED.md`).
 - Bring-your-own proxy, the VNC desktop routes, and mobile exits as an input.
-- No new category leaf: `browser-automation` already exists.
 
 ## Impact
 
-New connector tree and a README row. No new `Unit`, preset or hook, and no
-engine, compiler or schema change.
+New connector tree, one category leaf (`browser-automation`) and a README
+row. No new `Unit`, preset or hook, and no engine, compiler or schema change.

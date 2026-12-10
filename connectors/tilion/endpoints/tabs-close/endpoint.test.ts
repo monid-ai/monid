@@ -1,6 +1,7 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import type { RunInput } from "@shared/core";
 import { liveSkip, runEndpoint, testSealedUnit } from "@shared/testing";
+import { directTransport, Engine } from "@monid/connector-engine";
 import {
     FOREIGN_SESSION_ID,
     OWNED,
@@ -10,6 +11,34 @@ import {
 } from "../../test-support.ts";
 
 const ID = "tilion#session/{session_id}/tabs/{tab_id}";
+const TAB_ID = "ECF6AC58F29C6F89E7D3A686C9E0BB9B";
+
+Deno.test(`${ID} happy (204 as production answered 2026-12-09): DELETE on the tab's path, no body, free`, async () => {
+    // a replay fixture cannot hold a 204 (no body), so answer it here and
+    // capture what the engine issued
+    const issued: string[] = [];
+    const engine = new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (input, init) => {
+                issued.push(`${init?.method} ${String(input)}`);
+                return Promise.resolve(new Response(null, { status: 204 }));
+            },
+        }),
+        resources: { owned: () => Promise.resolve(OWNED) },
+    });
+    const loaded = await engine.load(await testSealedUnit(ID));
+    const result = await loaded.run({
+        pathParams: { session_id: SESSION_ID, tab_id: TAB_ID },
+    });
+    assertEquals(issued, [
+        `DELETE https://back.tilion.dev/v1/session/${SESSION_ID}/tabs/${TAB_ID}`,
+    ]);
+    assertEquals(result.httpStatus, 204);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, ZERO_USAGE);
+    assertEquals(result.output, null);
+});
 
 Deno.test(`${ID} foreign session: the ownership gate answers 404 as data, zero usage, no upstream call`, async () => {
     const unit = await testSealedUnit(ID);

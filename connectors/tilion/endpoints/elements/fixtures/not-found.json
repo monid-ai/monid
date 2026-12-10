@@ -1,6 +1,6 @@
 {
     "name": "not-found",
-    "description": "Entered by hand from a live response on 2026-12-08 (back.tilion.dev), not written by deno task record: a selector that matches nothing answers 404.",
+    "description": "Entered by hand from a live response on 2026-12-08 (back.tilion.dev), not written by deno task record: a selector the browser cannot parse answers 404 element_not_found.",
     "calls": [
         {
             "req": {

@@ -33,8 +33,9 @@
 
 ## 4. Fixtures + tests
 
-- [x] 4.1 Fixtures from production captures (2026-12-07, 2026-12-08); the
-      hand-built ones are prefixed `synthetic-` and say so
+- [x] 4.1 Fixtures entered by hand from production responses (2026-12-07,
+      2026-12-08), each saying so in its description; the ones with no
+      capture behind them are prefixed `synthetic-`
 - [x] 4.2 Per-endpoint replay tests: happy, ownership gate, schema gate,
       vendor error where the endpoint has one captured
 - [x] 4.3 `resource.test.ts`: verify / refresh / release and the meters,

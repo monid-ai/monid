@@ -82,7 +82,9 @@ Every tilion endpoint SHALL declare `UsageModelKind.FREE`. The resource SHALL
 declare three `reconcileUsage` meters on the `default` credit: `browser-time`
 at 0.25 credit per started minute, `egress-premium` at 2500 credits per GiB of
 residential, ISP and mobile bytes, and `egress-datacenter` at 50 credits per
-GiB of datacenter bytes.
+GiB of datacenter bytes. The status record carries lifetime byte totals, so
+an egress meter SHALL answer 0 for a window that starts a day or more after
+`created_at`.
 
 #### Scenario: A call settles nothing
 - **WHEN** any endpoint completes with 2xx
@@ -93,9 +95,14 @@ GiB of datacenter bytes.
 - **THEN** `browser-time` consumes 0.5 credit
 
 #### Scenario: A failed meter read does not bill zero
-- **WHEN** the status read is non-2xx, or the record has no
-  `egress_bytes_by_tier`
+- **WHEN** any meter's status read is non-2xx, or an egress meter reads a
+  record with no `egress_bytes_by_tier`
 - **THEN** the meter throws
+
+#### Scenario: Egress is not billed again in a later period
+- **WHEN** an egress meter runs for a window that starts a day or more after
+  `created_at`
+- **THEN** it consumes 0
 
 ### Requirement: Open Browser defaults to a residential exit
 `tilion#session` SHALL send `residential: true` when the input omits it and

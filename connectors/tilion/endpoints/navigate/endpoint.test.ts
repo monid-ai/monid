@@ -81,6 +81,7 @@ Deno.test(`${ID}: the schema gate refuses malformed input before the wire`, asyn
     const unit = await testSealedUnit(ID);
     const bads: RunInput[] = [
         { pathParams: { session_id: SESSION_ID }, body: {} },
+        // other schemes are refused; the happy test passes with https
         {
             pathParams: { session_id: SESSION_ID },
             body: { url: "https://example.com/", wait_ms: 1000 },
@@ -88,6 +89,14 @@ Deno.test(`${ID}: the schema gate refuses malformed input before the wire`, asyn
         {
             pathParams: { session_id: SESSION_ID },
             body: { url: "https://example.com/", tab_id: 7 },
+        },
+        {
+            pathParams: { session_id: SESSION_ID },
+            body: { url: "ftp://example.com/" },
+        },
+        {
+            pathParams: { session_id: SESSION_ID },
+            body: { url: "javascript:alert(1)" },
         },
     ];
     for (const bad of bads) {

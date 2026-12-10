@@ -28,7 +28,7 @@ export default defineEndpoint({
         categories: ["browser-automation"],
         notes: [
             "A selector that matches nothing answers 200 with count 0; a " +
-            "selector the browser cannot parse answers 400 bad_selector.",
+            "selector the browser cannot parse answers 404 element_not_found.",
             "409 'session has no open tab': navigate first.",
         ],
     },

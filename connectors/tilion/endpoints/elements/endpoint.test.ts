@@ -76,7 +76,7 @@ Deno.test(`${ID}: the schema gate refuses malformed input before the wire`, asyn
     }
 });
 
-Deno.test(`${ID} a selector that matches nothing is a vendor 404 (captured 2026-12-08): digested slug, zero usage`, async () => {
+Deno.test(`${ID} a selector the browser cannot parse is a vendor 404 (captured 2026-12-08): digested slug, zero usage`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}not-found.json`);
     const result = await runEndpoint({
