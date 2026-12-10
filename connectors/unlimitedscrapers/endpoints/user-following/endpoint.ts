@@ -26,6 +26,8 @@ export default defineEndpoint({
             "Send username or user_id; one of them is required (a call " +
             "with neither returns 400, uncharged).",
             "An empty page (data: []) costs 0.",
+            "If the user hides their following list the call returns " +
+            "403 following_hidden (retryable false), uncharged.",
         ],
     },
     request: { method: "GET", path: "/tiktok/user/following" },

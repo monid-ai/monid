@@ -45,7 +45,12 @@ const BASE_URL = "https://worker.unlimitedscrapers.com/v1";
  *
  * ERRORS. `{ok: false, error: {code, message, retryable}}`; 503s
  * (`upstream_failed`, `timeout`, `auth_unavailable`, `lease_unavailable`)
- * are retryable. Non-2xx is zero-billed by the engine.
+ * are retryable. Final answers, not retryable (deployment of 2026-12-11):
+ * 403 `following_hidden` / `followers_hidden` (the user hides that list),
+ * 404 `not_found` for music when no video uses exactly the requested
+ * music_id, and for hashtag / hashtag videos when no hashtag has exactly
+ * that name (no fallback to a similar one). Non-2xx is zero-billed by
+ * the engine.
  */
 export default defineProvider({
     name: "unlimitedscrapers",
@@ -81,6 +86,9 @@ export default defineProvider({
             "digits; missing item fields are null.",
             "A 503 (upstream_failed, timeout, auth_unavailable, " +
             "lease_unavailable) is retryable and not charged.",
+            "403 following_hidden / followers_hidden (the user hides " +
+            "that list) and 404 not_found are final answers: not " +
+            "retryable and not charged.",
             "Typical latency is 1.5-4.5 s per call (measured on every " +
             "endpoint, username and URL lookups included); video, music " +
             "and feed are the slowest at about 4 s.",

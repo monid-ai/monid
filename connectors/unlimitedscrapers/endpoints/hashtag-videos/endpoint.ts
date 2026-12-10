@@ -26,6 +26,8 @@ export default defineEndpoint({
         notes: [
             "Send hashtag or ch_id; one of them is required (a call with " +
             "neither returns 400, uncharged).",
+            "A hashtag name must match exactly (case-insensitive); with " +
+            "no exact match the call returns 404 not_found, uncharged.",
         ],
     },
     request: { method: "GET", path: "/tiktok/hashtag/videos" },

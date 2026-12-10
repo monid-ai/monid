@@ -14,8 +14,8 @@ export default defineEndpoint({
         description:
             "$0.0009 per call. Returns one TikTok hashtag: id, name, " +
             "desc, view_count, user_count and use_count. Input: hashtag " +
-            "name (without #) or numeric ch_id. A name is matched " +
-            "exactly, else the top search result is used. For the " +
+            "name (without #) or numeric ch_id. A name must match a " +
+            "hashtag exactly (case-insensitive). For the " +
             "hashtag's videos use " +
             "unlimitedscrapers#tiktok/hashtag/videos.",
         docsUrl: "https://unlimitedscrapers.com/docs",
@@ -23,6 +23,8 @@ export default defineEndpoint({
         notes: [
             "Send hashtag or ch_id; one of them is required (a call with " +
             "neither returns 400, uncharged).",
+            "A name with no exact match returns 404 not_found, " +
+            "uncharged; a similar hashtag is never substituted.",
         ],
     },
     request: { method: "GET", path: "/tiktok/hashtag" },

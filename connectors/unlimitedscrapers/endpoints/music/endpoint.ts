@@ -22,6 +22,9 @@ export default defineEndpoint({
         notes: [
             "The song is read from a video that uses it, so user_count " +
             "and owner can be 0 or null.",
+            "Only the requested sound is returned: if TikTok lists no " +
+            "video using exactly this music_id (only variants of it), " +
+            "the call returns 404 not_found, uncharged.",
         ],
     },
     request: { method: "GET", path: "/tiktok/music" },

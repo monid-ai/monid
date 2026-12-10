@@ -104,3 +104,38 @@ Deno.test({
         assertEquals(Object.keys(result.usage.evidence), ["RESULT"]);
     },
 });
+
+Deno.test(`${ID} no video uses exactly this music_id: final 404, uncharged`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(
+        `${fixturesDir}../../../fixtures/synthetic-provider-error.json`,
+    );
+    const happy = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    fixture.calls[0].req.url = happy.calls[0].req.url;
+    const body = {
+        ok: false,
+        error: {
+            code: "not_found",
+            message: "TikTok returned no sound with that music_id",
+            retryable: false,
+        },
+        request_id: "00000000-0000-4000-8000-000000000001",
+    };
+    fixture.calls[0].res.status = 404;
+    fixture.calls[0].res.body = body;
+    const result = await runEndpoint({
+        unit,
+        input: INPUT,
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 404);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.output, {
+        message: "TikTok returned no sound with that music_id",
+        code: "not_found",
+        retryable: false,
+        raw: body,
+    });
+});

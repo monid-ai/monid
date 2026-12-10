@@ -261,6 +261,8 @@ Deno.test("unlimitedscrapers: every documented error is data, zero usage, digest
         [401, "invalid_api_key", false],
         [402, "insufficient_credits", false],
         [403, "account_suspended", false],
+        [403, "following_hidden", false],
+        [403, "followers_hidden", false],
         [404, "not_found", false],
         [429, "concurrency_limit", true],
         [503, "upstream_failed", true],
