@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-profile-release",
+    "description": "The resource doc's release: DELETE /users removes the profile and its connections.",
+    "calls": [
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/api/uploadposts/users"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "message": "Perfil eliminado correctamente"
+                }
+            }
+        }
+    ]
+}

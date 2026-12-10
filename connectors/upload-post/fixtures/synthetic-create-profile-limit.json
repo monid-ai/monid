@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-create-profile-limit",
+    "description": "POST /users refused: the pooled account hit its plan's profile limit.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/api/uploadposts/users"
+            },
+            "res": {
+                "status": 403,
+                "body": {
+                    "success": false,
+                    "message": "Profile limit reached for your plan",
+                    "error_code": "PROFILE_LIMIT_REACHED",
+                    "email": "pool@example.com"
+                }
+            }
+        }
+    ]
+}

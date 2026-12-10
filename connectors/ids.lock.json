@@ -826,6 +826,14 @@
         "unlimitedscrapers#tiktok/song",
         "unlimitedscrapers#tiktok/song-videos",
         "unlimitedscrapers#tiktok/video",
+        "upload-post#cancel-post",
+        "upload-post#connect-account",
+        "upload-post#create-post",
+        "upload-post#create-profile",
+        "upload-post#get-status",
+        "upload-post#list-accounts",
+        "upload-post#list-profiles",
+        "upload-post#release-profile",
         "vaquill#us/cases/batch",
         "vaquill#us/cases/changes",
         "vaquill#us/cases/list",
@@ -864,6 +872,7 @@
     "resources": [
         "heygen/voice",
         "saperly/phone-number",
-        "tilion/browser-session"
+        "tilion/browser-session",
+        "upload-post/profile"
     ]
 }
