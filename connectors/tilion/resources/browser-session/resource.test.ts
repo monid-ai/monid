@@ -87,7 +87,7 @@ Deno.test("tilion resource: a meter read on an aged-out record THROWS instead of
     const resource = await loadResource({
         unit: await testResourceUnit("tilion/browser-session"),
         mode: "replay",
-        fixture: await fixture("resource-gone"),
+        fixture: await fixture("synthetic-resource-gone"),
     });
     await assertRejects(
         () =>
@@ -155,7 +155,7 @@ Deno.test("tilion resource: an egress read on an aged-out record THROWS instead 
     const resource = await loadResource({
         unit: await testResourceUnit("tilion/browser-session"),
         mode: "replay",
-        fixture: await fixture("resource-gone"),
+        fixture: await fixture("synthetic-resource-gone"),
     });
     await assertRejects(
         () =>

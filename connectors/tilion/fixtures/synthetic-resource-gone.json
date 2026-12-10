@@ -1,5 +1,5 @@
 {
-    "name": "resource-gone",
+    "name": "synthetic-resource-gone",
     "description": "SYNTHETIC, from the documented answer: a session id whose record aged out (one hour after close) answers 404 No such session; the meter must throw, not bill zero.",
     "calls": [
         {

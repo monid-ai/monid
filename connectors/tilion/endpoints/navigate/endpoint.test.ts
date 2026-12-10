@@ -81,7 +81,6 @@ Deno.test(`${ID}: the schema gate refuses malformed input before the wire`, asyn
     const unit = await testSealedUnit(ID);
     const bads: RunInput[] = [
         { pathParams: { session_id: SESSION_ID }, body: {} },
-        // other schemes are refused; the happy test passes with https
         {
             pathParams: { session_id: SESSION_ID },
             body: { url: "https://example.com/", wait_ms: 1000 },
@@ -90,6 +89,7 @@ Deno.test(`${ID}: the schema gate refuses malformed input before the wire`, asyn
             pathParams: { session_id: SESSION_ID },
             body: { url: "https://example.com/", tab_id: 7 },
         },
+        // other schemes are refused; the next test passes with HTTPS
         {
             pathParams: { session_id: SESSION_ID },
             body: { url: "ftp://example.com/" },
@@ -112,6 +112,23 @@ Deno.test(`${ID}: the schema gate refuses malformed input before the wire`, asyn
             "INVALID_INPUT",
         );
     }
+});
+
+Deno.test(`${ID} an upper-case scheme passes the schema gate, as production accepts it (checked 2026-12-10)`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}happy.json`);
+    const result = await runEndpoint({
+        unit,
+        input: {
+            pathParams: { session_id: SESSION_ID },
+            body: { url: "HTTPS://en.wikipedia.org/wiki/Main_Page" },
+        },
+        mode: "replay",
+        fixture,
+        resources: OWNED,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
 });
 
 Deno.test(`${ID} a private address is refused upstream with 400 (captured 2026-12-08): digested, zero usage`, async () => {

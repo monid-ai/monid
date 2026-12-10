@@ -83,8 +83,8 @@ declare three `reconcileUsage` meters on the `default` credit: `browser-time`
 at 0.25 credit per started minute, `egress-premium` at 2500 credits per GiB of
 residential, ISP and mobile bytes, and `egress-datacenter` at 50 credits per
 GiB of datacenter bytes. The status record carries lifetime byte totals, so
-an egress meter SHALL answer 0 for a window that starts a day or more after
-`created_at`.
+an egress meter SHALL answer 0 for a window whose start, taken to the whole
+second, is a day or more after `created_at`.
 
 #### Scenario: A call settles nothing
 - **WHEN** any endpoint completes with 2xx
@@ -96,12 +96,13 @@ an egress meter SHALL answer 0 for a window that starts a day or more after
 
 #### Scenario: A failed meter read does not bill zero
 - **WHEN** any meter's status read is non-2xx, or an egress meter reads a
-  record with no `egress_bytes_by_tier`
+  record with no `egress_bytes_by_tier` for a window that starts less than a
+  day after `created_at`
 - **THEN** the meter throws
 
 #### Scenario: Egress is not billed again in a later period
-- **WHEN** an egress meter runs for a window that starts a day or more after
-  `created_at`
+- **WHEN** an egress meter's status read is 2xx for a window whose start,
+  taken to the whole second, is a day or more after `created_at`
 - **THEN** it consumes 0
 
 ### Requirement: Open Browser defaults to a residential exit

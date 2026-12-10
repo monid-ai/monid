@@ -16,12 +16,12 @@ export const zSessionId = z.string().min(1).max(128).describe(
 
 export const zSessionPathParams = z.object({ session_id: zSessionId }).strict();
 
-/** http(s) only, as Tilion itself accepts; private and link-local hosts
- *  are refused upstream with 400. The regex compiles to a JSON Schema
- *  `pattern`, which the engine enforces; the protocol option does not
- *  compile. */
+/** http(s) only, in any scheme casing, as Tilion itself accepts; private
+ *  and link-local hosts are refused upstream with 400. The regex compiles
+ *  to a JSON Schema `pattern`, which the engine enforces; the protocol
+ *  option does not compile. */
 export const zHttpUrl = z.url({ protocol: /^https?$/ }).regex(
-    /^https?:\/\/\S+$/,
+    /^[Hh][Tt][Tt][Pp][Ss]?:\/\/\S+$/,
 );
 
 /** `GET /v1/regions` today: us, de, sg. */
