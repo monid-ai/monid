@@ -1,0 +1,26 @@
+{
+    "name": "click-no-match",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: click by_text that matched no clickable element: 404 with the ok false detail object.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/act",
+                "body": {
+                    "action": "click",
+                    "by_text": "Medium"
+                }
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "detail": {
+                        "ok": false,
+                        "action": "click",
+                        "error": "no_clickable_element_matching_text"
+                    }
+                }
+            }
+        }
+    ]
+}

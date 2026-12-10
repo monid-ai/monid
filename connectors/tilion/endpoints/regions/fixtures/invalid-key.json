@@ -1,0 +1,18 @@
+{
+    "name": "invalid-key",
+    "description": "Entered by hand from a live response on 2026-12-08 (back.tilion.dev), not written by deno task record: a key Tilion does not know answers 401.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/regions"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "detail": "Invalid API key"
+                }
+            }
+        }
+    ]
+}

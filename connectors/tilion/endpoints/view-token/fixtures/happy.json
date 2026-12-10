@@ -1,0 +1,24 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: a view token (REDACTED) and the live_view_url path, expires_in 1800.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/view-token",
+                "body": {}
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "token": "REDACTED",
+                    "expires_in": 1800,
+                    "readonly": false,
+                    "quality": null,
+                    "viewport_width": null,
+                    "live_view_url": "/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/live-view?token=REDACTED"
+                }
+            }
+        }
+    ]
+}

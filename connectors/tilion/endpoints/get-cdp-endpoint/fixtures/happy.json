@@ -1,0 +1,22 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: fresh connect_url and playwright_url, protocol raw_cdp, expires_in 1800 (tokens REDACTED at capture).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/connect"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "connect_url": "wss://east.back.tilion.dev/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/cdp?token=REDACTED",
+                    "playwright_url": "wss://east.back.tilion.dev/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/playwright?token=REDACTED",
+                    "expires_in": 1800.0,
+                    "protocol": "raw_cdp"
+                }
+            }
+        }
+    ]
+}

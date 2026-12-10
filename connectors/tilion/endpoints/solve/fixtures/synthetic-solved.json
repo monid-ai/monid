@@ -1,0 +1,29 @@
+{
+    "name": "synthetic-solved",
+    "description": "SYNTHETIC, not recorded: the documented solved answer (REST reference, Solve) on a real widget (accounts.hcaptcha.com demo): solved true, reason cleared, free (CAPTCHA solves are unlimited on Tilion's standard pricing). Not run live (a solve spends solver credit).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/solve",
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "url": "https://accounts.hcaptcha.com/demo"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "solved": true,
+                    "already_clear": false,
+                    "kind": "hcaptcha",
+                    "reason": "cleared",
+                    "elapsed_ms": 8421,
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "timeout_s": 45.0,
+                    "timeout_clamped": false
+                }
+            }
+        }
+    ]
+}

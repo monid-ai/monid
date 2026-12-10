@@ -391,4 +391,14 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to pull public government records, including financial " +
             "disclosures, filings, registries, and more.",
     },
+    {
+        // Cloud browsers an agent opens and drives: sessions, page actions,
+        // profiles and saved logins, captcha solving (tilion).
+        id: "browser-automation",
+        displayName: "Browser Automation",
+        description:
+            "Cloud browsers an agent opens and drives: sessions, page " +
+            "navigation and actions, versioned profiles and saved logins, " +
+            "and captcha solving.",
+    },
 ]);

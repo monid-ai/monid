@@ -1,0 +1,20 @@
+{
+    "name": "happy",
+    "description": "Entered by hand from a live run through the engine on 2026-12-08 (back.tilion.dev), not written by deno task record: the route streams the file itself, so the response body is the content of bench.json, a 128-byte JSON file the browser downloaded. The session id is the one the other fixtures use.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/downloads/bench.json"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "Content-Disposition": "attachment; filename=bench.json",
+                    "Content-Length": "128",
+                    "Content-Type": "application/json"
+                }
+            }
+        }
+    ]
+}

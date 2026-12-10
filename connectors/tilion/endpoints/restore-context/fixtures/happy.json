@@ -1,0 +1,37 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: one cookie applied then a navigate to httpbin /cookies (cookie value REDACTED at capture).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/context",
+                "body": {
+                    "context": {
+                        "cookies": [
+                            {
+                                "name": "bench2",
+                                "value": "REDACTED",
+                                "path": "/",
+                                "url": "https://httpbin.org/"
+                            }
+                        ]
+                    },
+                    "url": "https://httpbin.org/cookies"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "applied": {
+                        "cookies": 1,
+                        "localStorage": 0,
+                        "sessionStorage": 0
+                    },
+                    "final_url": "https://httpbin.org/cookies"
+                }
+            }
+        }
+    ]
+}

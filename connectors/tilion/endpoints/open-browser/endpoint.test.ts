@@ -1,0 +1,159 @@
+import { assertEquals, assertRejects } from "@std/assert";
+import { fromFileUrl } from "@std/path";
+import type { RunInput } from "@shared/core";
+import {
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
+import { directTransport, Engine } from "@monid/connector-engine";
+import {
+    OWNED,
+    SESSION_ID,
+    withLiveSession,
+    ZERO_USAGE,
+} from "../../test-support.ts";
+
+const ID = "tilion#session";
+const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+
+Deno.test(`${ID} happy (captured 2026-12-07, residential by default): 201 provisions the browser-session seed, free call`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}happy.json`);
+    const result = await runEndpoint({
+        unit,
+        // no residential field: toRequest adds residential true (the
+        // fixture request body carries it)
+        input: { body: { region: "us" } },
+        mode: "replay",
+        fixture,
+        resources: OWNED,
+    });
+    assertEquals(result.httpStatus, 201);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, ZERO_USAGE);
+    assertEquals(result.output, fixture.calls[0].res.body);
+    const seed = result.resources?.provisions?.[0];
+    assertEquals(seed?.resource, "tilion/browser-session");
+    assertEquals(seed?.externalId, SESSION_ID);
+    assertEquals(seed?.identifier, SESSION_ID);
+    assertEquals(seed?.data, {
+        session_id: SESSION_ID,
+        created_at: 1796626755.4034765,
+        region: "us",
+        exit_tier: "residential",
+        persona: "tenant-314e5055eb398f3f9fd71446",
+        expires_at: 1796627055.413898,
+    });
+});
+
+Deno.test(`${ID} a 422 ttl_exceeds_plan is data: digested slug, zero usage, nothing provisioned`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-ttl-exceeds-plan.json`,
+    );
+    const result = await runEndpoint({
+        unit,
+        input: { body: { ttl: 50000 } },
+        mode: "replay",
+        fixture,
+        resources: OWNED,
+    });
+    assertEquals(result.httpStatus, 422);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, ZERO_USAGE);
+    const out = result.output as Record<string, unknown>;
+    assertEquals(out.error, "ttl_exceeds_plan");
+    assertEquals(
+        out.message,
+        "ttl is above your plan's maximum of 1800 seconds",
+    );
+    assertEquals(result.resources, undefined);
+});
+
+Deno.test(`${ID} the residential switch on the wire: true when omitted, false when the caller sends false`, async () => {
+    // replay matches method and URL only, so capture the issued body
+    const fixture = await loadFixture(`${fixturesDir}happy.json`);
+    const bodies: unknown[] = [];
+    const engine = new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (_input, init) => {
+                bodies.push(JSON.parse(String(init?.body)));
+                return Promise.resolve(
+                    new Response(JSON.stringify(fixture.calls[0].res.body), {
+                        status: 201,
+                        headers: { "content-type": "application/json" },
+                    }),
+                );
+            },
+        }),
+        resources: { owned: () => Promise.resolve([]) },
+    });
+    const loaded = await engine.load(await testSealedUnit(ID));
+    await loaded.run({ body: { region: "us" } });
+    await loaded.run({ body: { region: "us", residential: false } });
+    assertEquals(bodies, [
+        { residential: true, region: "us" },
+        { residential: false, region: "us" },
+    ]);
+});
+
+Deno.test(`${ID}: the schema gate refuses malformed input before the wire`, async () => {
+    const unit = await testSealedUnit(ID);
+    const bads: RunInput[] = [
+        { body: { stealth: false } },
+        { body: { region: "zz" } },
+        { body: { proxy: { server: "http://proxy:8080" } } },
+        { body: { ttl: 2 } },
+        { body: { geo: { zip: "123" } } },
+    ];
+    for (const bad of bads) {
+        await assertRejects(
+            () =>
+                runEndpoint({
+                    unit,
+                    input: bad,
+                    mode: "replay",
+                    resources: OWNED,
+                }),
+            Error,
+            "INVALID_INPUT",
+        );
+    }
+});
+
+Deno.test(`${ID} residential false asks for a datacenter session: the switch goes on the wire as sent and the seed is datacenter`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}datacenter.json`);
+    const result = await runEndpoint({
+        unit,
+        input: { body: { region: "us", residential: false } },
+        mode: "replay",
+        fixture,
+        resources: OWNED,
+    });
+    assertEquals(result.httpStatus, 201);
+    assertEquals(result.usage, ZERO_USAGE);
+    const seed = result.resources?.provisions?.[0];
+    assertEquals(
+        (seed?.data as Record<string, unknown>).exit_tier,
+        "datacenter",
+    );
+});
+
+Deno.test({
+    name: `${ID} live (gated on TILION_API_KEY)`,
+    ignore: liveSkip("tilion"),
+    // withLiveSession opens through this endpoint and releases the session
+    fn: () =>
+        withLiveSession((owned, sessionId) => {
+            const data = owned[0].data as Record<string, unknown>;
+            assertEquals(owned[0].resource, "tilion/browser-session");
+            assertEquals(data.session_id, sessionId);
+            assertEquals(data.exit_tier, "residential");
+            assertEquals(typeof data.created_at, "number");
+            return Promise.resolve();
+        }),
+});

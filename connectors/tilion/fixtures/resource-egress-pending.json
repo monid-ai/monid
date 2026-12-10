@@ -1,0 +1,37 @@
+{
+    "name": "resource-egress-pending",
+    "description": "Hand-built on the captured terminal record shape: the few seconds after close while cleanup is still writing the final figures, egress_bytes and egress_bytes_by_tier are null. The meter must throw (settle late), never bill $0.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "state": "closed",
+                    "mode": "ephemeral",
+                    "region": "us",
+                    "reason": "closed",
+                    "origin": "customer",
+                    "cause": null,
+                    "created_at": 1796626755.4034765,
+                    "last_active": 1796626840.869974,
+                    "idle_timeout": 300.0,
+                    "ttl": 3600.0,
+                    "closed_at": 1796626840.8700397,
+                    "cleanup": "pending",
+                    "cleaned_at": null,
+                    "cleanup_finished_at": null,
+                    "retained_until": 1796630440.8700397,
+                    "profile_save": null,
+                    "egress_bytes": null,
+                    "egress_bytes_by_tier": null,
+                    "exit_tier": "residential"
+                }
+            }
+        }
+    ]
+}
