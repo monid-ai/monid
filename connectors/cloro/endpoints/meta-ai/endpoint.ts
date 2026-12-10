@@ -12,7 +12,7 @@ export default defineEndpoint({
             "with optional markdown and HTML. Use it to see whether and how " +
             "Meta AI mentions or cites a brand, a product or a page.",
         docsUrl:
-            "https://cloro.dev/docs/api-reference/endpoint/monitor-meta-ai",
+            "https://cloro.com/docs/api-reference/endpoint/monitor-meta-ai",
         categories: ["ai-search", "geo"],
         notes: [
             "Billing: 6 credits per request (4 base + 2 sync " +
