@@ -35,6 +35,8 @@ export default defineEndpoint({
             "A channel without the tab returns an empty page. A tab in a " +
             "pasted link is ignored: set tab. With meta.source page, " +
             "only those 15 come back.",
+            "since and until are not taken with tab=shorts (the Shorts tab " +
+            "shows no upload times): that returns invalid_input.",
         ],
     },
     request: { method: "GET", path: "/v1/youtube/posts" },

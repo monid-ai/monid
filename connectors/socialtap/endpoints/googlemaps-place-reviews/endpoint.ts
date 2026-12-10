@@ -26,6 +26,8 @@ export default defineEndpoint({
             "text is the review as written; translated_text is Google's " +
             "translation into lang, set only when the two languages " +
             "differ.",
+            "contains and topic each take sort=relevance only, and not " +
+            "together: other combinations return invalid_input.",
         ],
     },
     request: { method: "GET", path: "/v1/googlemaps/place_reviews" },

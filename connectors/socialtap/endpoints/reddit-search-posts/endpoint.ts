@@ -32,6 +32,8 @@ export default defineEndpoint({
             "socialtap#v1/reddit/post returns what search leaves out: a " +
             "video's media[].url, always null here, and the text of a " +
             "post include_body couldn't read.",
+            "media is not taken with site:, url: or self:yes in query: " +
+            "that returns invalid_input.",
         ],
     },
     request: { method: "GET", path: "/v1/reddit/search_posts" },

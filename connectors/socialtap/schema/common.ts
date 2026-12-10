@@ -38,9 +38,9 @@ export const zCommonShape = {
  *  the endpoint's page size, which is also its default. */
 export const listShape = (max: number) => ({
     limit: z.number().int().min(1).max(max).describe(
-        "Items per page, up to the endpoint's page size (the default; " +
-            "larger values are reduced to it). Every page costs the same, " +
-            `so a smaller limit makes a walk cost more. Default and maximum: ${max}.`,
+        `Items per page: up to ${max}, which is also the default; a larger ` +
+            "value is rejected. Every page costs the same, so a smaller " +
+            "limit makes a walk cost more.",
     ).optional(),
     cursor: z.string().describe(
         "page.next_cursor from the previous response, with the other " +

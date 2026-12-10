@@ -30,6 +30,9 @@ export default defineEndpoint({
             "An ad LinkedIn deleted stays listed with is_active false. " +
             "is_active is null on every other ad, as the library shows " +
             "no status.",
+            "advertiser and advertiser_id narrow a keyword or payer search " +
+            "only, and not together; country and countries not together " +
+            "either. Those combinations return invalid_input.",
         ],
     },
     request: { method: "GET", path: "/v1/linkedin/search_ads" },

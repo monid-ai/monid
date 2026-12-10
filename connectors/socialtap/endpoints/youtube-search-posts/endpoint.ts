@@ -33,6 +33,9 @@ export default defineEndpoint({
             "A channel that doesn't exist returns not_found. No match, or " +
             "a channel without search (YouTube's Music channel, an " +
             "artist's Topic channel), returns an empty page.",
+            "duration is not taken with kind=short or kind=live, and " +
+            "author not with kind, duration or sort=popular: those " +
+            "combinations return invalid_input.",
         ],
     },
     request: { method: "GET", path: "/v1/youtube/search_posts" },
