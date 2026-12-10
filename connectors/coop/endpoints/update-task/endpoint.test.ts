@@ -73,7 +73,7 @@ Deno.test(`${ID} schema gate: id is an integer, and code is required`, async () 
 
 Deno.test({
     name:
-        `${ID} live (gated on COOP_API_KEY and COOP_LIVE_SEAT_CODE, COOP_LIVE_WRITE=1, COOP_LIVE_TASK_ID)`,
+        `${ID} live (gated on the coop credential and COOP_LIVE_SEAT_CODE, COOP_LIVE_WRITE=1, COOP_LIVE_TASK_ID)`,
     ignore: liveSkip("coop") || !SEAT ||
         Deno.env.get("COOP_LIVE_WRITE") !== "1" ||
         !Deno.env.get("COOP_LIVE_TASK_ID"),

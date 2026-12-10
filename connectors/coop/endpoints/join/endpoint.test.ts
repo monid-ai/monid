@@ -72,7 +72,7 @@ Deno.test(`${ID} schema gate: ai is at most 40 characters, and code is required`
 });
 
 Deno.test({
-    name: `${ID} live (gated on COOP_API_KEY and COOP_LIVE_SEAT_CODE)`,
+    name: `${ID} live (gated on the coop credential and COOP_LIVE_SEAT_CODE)`,
     ignore: liveSkip("coop") || !SEAT,
     fn: async () => {
         const result = await runEndpoint({

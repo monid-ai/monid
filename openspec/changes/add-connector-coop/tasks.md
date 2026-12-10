@@ -33,7 +33,9 @@
       output with ok and text, the 401 provider error, a schema gate (a
       near-valid rejection plus its accepted twin, and `code` required)
       and a gated live check of the shape
-- [x] 3.4 Live checks gated on `COOP_API_KEY` + `COOP_LIVE_SEAT_CODE`;
+- [x] 3.4 Live checks gated on the coop credential (`liveSkip("coop")`:
+      `COOP_CREDENTIALS_API_KEY`, or its alias `COOP_API_KEY`; the first
+      wins when both are set) + `COOP_LIVE_SEAT_CODE`;
       the four writes also need `COOP_LIVE_WRITE=1` (update_task also
       `COOP_LIVE_TASK_ID`), so a live run never writes to a board by
       accident

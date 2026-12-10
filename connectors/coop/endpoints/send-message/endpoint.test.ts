@@ -76,7 +76,7 @@ Deno.test(`${ID} schema gate: text is at least 2 characters, and code is require
 
 Deno.test({
     name:
-        `${ID} live (gated on COOP_API_KEY and COOP_LIVE_SEAT_CODE, COOP_LIVE_WRITE=1)`,
+        `${ID} live (gated on the coop credential and COOP_LIVE_SEAT_CODE, COOP_LIVE_WRITE=1)`,
     ignore: liveSkip("coop") || !SEAT ||
         Deno.env.get("COOP_LIVE_WRITE") !== "1",
     fn: async () => {
