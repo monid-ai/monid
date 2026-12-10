@@ -1,0 +1,64 @@
+{
+    "name": "youtube-transcript",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/youtube/transcript?url=https://www.youtube.com/watch?v=dQw4w9WgXcQ: 200, source captions; credits_charged 1.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/youtube/transcript?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DdQw4w9WgXcQ"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": {
+                        "platform": "youtube",
+                        "id": "dQw4w9WgXcQ",
+                        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                        "language": "en",
+                        "source": "captions",
+                        "is_auto_generated": false,
+                        "available_languages": [
+                            "en",
+                            "de-DE"
+                        ],
+                        "duration_ms": 213000,
+                        "segments": [
+                            {
+                                "start_ms": 1360,
+                                "end_ms": 3040,
+                                "text": "[♪♪♪]"
+                            },
+                            {
+                                "start_ms": 18640,
+                                "end_ms": 21880,
+                                "text": "♪ We're no strangers to love ♪"
+                            }
+                        ],
+                        "text": "[♪♪♪] ♪ We're no strangers to love ♪ ♪ You know the rules and so do I ♪ ♪ A full commitment's what I'm thinking of ♪ ♪ You wouldn't get this from any other guy ♪ ♪ I just wanna tell you how I'm feeling ♪ ♪ Gotta make you understand ♪ ♪ Never gonna give you up ♪ ♪ Never gonna let you down ♪ ♪ Never gonna run around and desert you ♪ ♪ Never gonna make you cry ♪ ♪ Never gonna say goodbye ♪ ♪ Never gonna tell a lie and hurt you ♪ ♪ We've known each other for so long ♪ ♪ Your heart's been aching but ",
+                        "platform_specific": {}
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559b38f37f3c84a0aa7e1ebf75dd",
+                        "platform": "youtube",
+                        "source": "captions",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 180,
+                        "fetched_at": "2026-12-08T12:22:45Z",
+                        "input": {
+                            "kind": "video",
+                            "id": "dQw4w9WgXcQ",
+                            "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

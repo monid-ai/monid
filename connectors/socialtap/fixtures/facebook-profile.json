@@ -1,0 +1,117 @@
+{
+    "name": "facebook-profile",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/facebook/profile?handle=NASA: 200, source api; credits_charged 1.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/facebook/profile?handle=NASA"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": {
+                        "platform": "facebook",
+                        "id": "100044561550831",
+                        "username": "NASA",
+                        "display_name": "NASA - National Aeronautics and Space Administration",
+                        "url": "https://www.facebook.com/NASA",
+                        "type": "organization",
+                        "bio": "Explore the universe and discover our home planet. \nThere's space for everybody. ✨",
+                        "avatar_url": "https://scontent-atl3-2.xx.fbcdn.net/v/t39.30808-1/243095782_416661036495945_3843362260429099279_n.png?stp=dst-png&cstp=mx800x800&ctp=s800x800&_nc_cat=1&ccb=1-7&_nc_sid=11a88f&_nc_ohc=mjiV-ImQgigQ7kNvwGjlwfo&_nc_oc=AdpSUH2SBweUfLNshl0nbM8WdvCaDWdMtdac2Ns2iy8h2VTcooWa2RCrTW-5ndJ7F-M&_nc_zt=24&_nc_ht=scontent-atl3-2.xx&_nc_gid=ychjCYevQqudoyt4g20ewA&_nc_ss=7b389&oh=00_AQXHpK1bkV3boTbb50PXHxdGwIbwwqiBnxPkbUpSVOtlOg&oe=6B1DBAD5",
+                        "banner_url": "https://scontent-atl3-1.xx.fbcdn.net/v/t39.99422-6/932091840_1945406129963075_7972917374333365418_n.png?stp=dst-jpg_tt6&cstp=mx2000x1414&ctp=s2000x1414&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=cc71e4&_nc_ohc=SViOFZOONe8Q7kNvwEp1or-&_nc_oc=Adpa3gGbqBwkrhbFOmr9XkwNvoT8lwNmXhxr8TkOK0pJfNbFPGIAbSMqpaedFIqQQwg&_nc_zt=14&_nc_ht=scontent-atl3-1.xx&_nc_gid=zBgO-D4fPDWp4RtiDiZBEA&_nc_ss=7b389&oh=00_AQU8q_uN8gy8pXU2npQEB55Svo1plLDl3nbCQccWwvLvxA&oe=6B1DCB90",
+                        "is_verified": true,
+                        "is_private": null,
+                        "category": "Government organization",
+                        "external_links": [
+                            {
+                                "url": "https://www.nasa.gov/nasa-app/",
+                                "title": "nasa.gov/nasa-app"
+                            },
+                            {
+                                "url": "https://www.nasa.gov/",
+                                "title": "nasa.gov"
+                            }
+                        ],
+                        "location": null,
+                        "country_code": null,
+                        "created_at": "2009-03-04T21:45:25Z",
+                        "metrics": {
+                            "follower_count": 28709297,
+                            "following_count": 52,
+                            "post_count": null,
+                            "total_like_count": null,
+                            "total_view_count": null
+                        },
+                        "platform_specific": {
+                            "facebook": {
+                                "page_id": "54971236771",
+                                "gender": null,
+                                "alternate_name": null,
+                                "is_memorialized": false,
+                                "talking_about_count": 91212,
+                                "were_here_count": null,
+                                "email": "user@example.com",
+                                "phone": null,
+                                "price_range": null,
+                                "rating": null,
+                                "recommend_percent": null,
+                                "review_count": null,
+                                "services": [],
+                                "hours_status": null,
+                                "business_hours": [],
+                                "work": [],
+                                "education": [],
+                                "hometown": null,
+                                "relationship": null,
+                                "owner_name": "NATIONAL AERONAUTICS AND SPACE ADMINISTRATION",
+                                "owner_location": "WASHINGTON DC, 20024 United States of America",
+                                "is_running_ads": false,
+                                "is_political_advertiser": false,
+                                "admin_countries": [
+                                    {
+                                        "country": "United States",
+                                        "count": 15
+                                    }
+                                ],
+                                "name_changes": [
+                                    {
+                                        "name": "NASA - National Aeronautics and Space Administration",
+                                        "changed_at": "2014-04-07T19:49:21Z"
+                                    }
+                                ],
+                                "instagram_username": null,
+                                "instagram_follower_count": null,
+                                "is_instagram_verified": null,
+                                "is_deleted": null,
+                                "ad_library_entity_type": null
+                            }
+                        },
+                        "approximate_fields": [],
+                        "unknown_fields": []
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559bd6a177feab9c906fa043335a",
+                        "platform": "facebook",
+                        "source": "api",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 2077,
+                        "fetched_at": "2026-12-08T12:23:27Z",
+                        "input": {
+                            "kind": "profile",
+                            "id": "100044561550831",
+                            "url": "https://www.facebook.com/NASA"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,173 @@
+{
+    "name": "reddit-search-posts",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/reddit/search_posts?query=golang&sort=popular&limit=2: 200, source page; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/reddit/search_posts?query=golang&sort=popular&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "reddit",
+                            "id": "t3_1o87cy4",
+                            "url": "https://www.reddit.com/r/dataisbeautiful/comments/1o87cy4/oc_i_analyzed_15_years_of_comments_on/",
+                            "type": "link",
+                            "platform_type": null,
+                            "title": "[OC] I analyzed 15 years of comments on r/relationship_advice",
+                            "text": null,
+                            "link_url": null,
+                            "language": null,
+                            "published_at": "2025-10-16T14:17:17Z",
+                            "author": {
+                                "id": "t2_h5d7otp",
+                                "username": "GeorgeDaGreat123",
+                                "display_name": null,
+                                "url": "https://www.reddit.com/user/GeorgeDaGreat123/",
+                                "avatar_url": null,
+                                "is_verified": null
+                            },
+                            "coauthors": [],
+                            "duration_ms": null,
+                            "thumbnail_url": "https://b.thumbs.redditmedia.com/KNjx12MlQ9DFOnj_WHgL5SB72oN-mfnZWR2q4oOW1Go.jpg",
+                            "media": [],
+                            "hashtags": [],
+                            "mentions": [],
+                            "sound": null,
+                            "is_pinned": null,
+                            "is_sponsored": null,
+                            "is_nsfw": false,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": null,
+                                "like_count": 28913,
+                                "comment_count": 1194,
+                                "share_count": null,
+                                "repost_count": null,
+                                "quote_count": null,
+                                "save_count": null
+                            },
+                            "platform_specific": {
+                                "reddit": {
+                                    "subreddit": {
+                                        "id": "t5_2tk95",
+                                        "name": "dataisbeautiful",
+                                        "url": "https://www.reddit.com/r/dataisbeautiful/"
+                                    },
+                                    "score": 28913,
+                                    "upvote_ratio": null,
+                                    "award_count": null,
+                                    "flair": null,
+                                    "domain": null,
+                                    "link_url": null,
+                                    "is_spoiler": false,
+                                    "is_locked": null,
+                                    "is_archived": null,
+                                    "crosspost_of": null
+                                }
+                            },
+                            "approximate_fields": [
+                                "type"
+                            ],
+                            "unknown_fields": [
+                                "mentions",
+                                "media"
+                            ]
+                        },
+                        {
+                            "platform": "reddit",
+                            "id": "t3_1qspau9",
+                            "url": "https://www.reddit.com/r/Terraria/comments/1qspau9/welcome_back_100_pickaxe_power_reaver_shark/",
+                            "type": "link",
+                            "platform_type": null,
+                            "title": "welcome back, 100% pickaxe power reaver shark",
+                            "text": null,
+                            "link_url": null,
+                            "language": null,
+                            "published_at": "2026-02-01T05:07:18Z",
+                            "author": {
+                                "id": "t2_xdr3c",
+                                "username": "PremiumMeats",
+                                "display_name": null,
+                                "url": "https://www.reddit.com/user/PremiumMeats/",
+                                "avatar_url": null,
+                                "is_verified": null
+                            },
+                            "coauthors": [],
+                            "duration_ms": null,
+                            "thumbnail_url": "https://a.thumbs.redditmedia.com/9uF17zO2j_PCGq9IlJvjb2cmICxdG7y-6W2oc7z_ei0.jpg",
+                            "media": [],
+                            "hashtags": [],
+                            "mentions": [],
+                            "sound": null,
+                            "is_pinned": null,
+                            "is_sponsored": null,
+                            "is_nsfw": false,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": null,
+                                "like_count": 8656,
+                                "comment_count": 100,
+                                "share_count": null,
+                                "repost_count": null,
+                                "quote_count": null,
+                                "save_count": null
+                            },
+                            "platform_specific": {
+                                "reddit": {
+                                    "subreddit": {
+                                        "id": "t5_2sg5b",
+                                        "name": "Terraria",
+                                        "url": "https://www.reddit.com/r/Terraria/"
+                                    },
+                                    "score": 8656,
+                                    "upvote_ratio": null,
+                                    "award_count": null,
+                                    "flair": null,
+                                    "domain": null,
+                                    "link_url": null,
+                                    "is_spoiler": false,
+                                    "is_locked": null,
+                                    "is_archived": null,
+                                    "crosspost_of": null
+                                }
+                            },
+                            "approximate_fields": [
+                                "type"
+                            ],
+                            "unknown_fields": [
+                                "mentions",
+                                "media"
+                            ]
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.AK_3lzT2O5bS91qlf435dt_hOBitbuRK0T6NYzdwr2ll6vrxoq1lsvA9aK-HuoU3GmUFt6mp8Ce2hbE-lrNw_UZ22ESGx5OiOujrIVdUO97B6UqWDvvJOPyGAqTkDCmsaNLFKT0jsEUwiRGb2_dv4w5odbL3",
+                        "next_cursor_expires_at": "2026-12-08T13:23:22Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559bca08708abd7d53689b7724d1",
+                        "platform": "reddit",
+                        "source": "page",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 432,
+                        "fetched_at": "2026-12-08T12:23:22Z",
+                        "input": null,
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

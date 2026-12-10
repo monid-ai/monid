@@ -1,0 +1,73 @@
+{
+    "name": "threads-profile",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/threads/profile?handle=https://www.threads.com/@zuck: 200, source api; credits_charged 1.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/threads/profile?handle=https%3A%2F%2Fwww.threads.com%2F%40zuck"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": {
+                        "platform": "threads",
+                        "id": "63055343223",
+                        "username": "zuck",
+                        "display_name": "Mark Zuckerberg",
+                        "url": "https://www.threads.com/@zuck",
+                        "type": "unknown",
+                        "bio": "Mostly superintelligence and MMA takes",
+                        "avatar_url": "https://scontent-dfw5-1.cdninstagram.com/v/t51.82787-19/825322135_17989325280103224_1252773933700107438_n.jpg?stp=dst-jpg_s640x640_tt6&_nc_cat=1&ig_cache_key=GJdqMTE4yxEvMuk-AK5MEFZBv2IRbmNDAQAB6406400j-ccb7-5&ccb=7-5&_nc_sid=43db74&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=xIL1SKI87nEQ7kNvwFd4z_u&_nc_oc=Adp4IW_UOSjRNvcL3zGjz1z3DBye_lIUHCf0pHcsa8R85v4QSB6dF0schjUr1KpjB9U&_nc_zt=24&_nc_ht=scontent-dfw5-1.cdninstagram.com&_nc_gid=EC4wmlgNihDym7zK4-B5lw&_nc_ss=7b389&_nc",
+                        "banner_url": null,
+                        "is_verified": true,
+                        "is_private": false,
+                        "category": null,
+                        "external_links": [],
+                        "location": null,
+                        "country_code": null,
+                        "created_at": null,
+                        "metrics": {
+                            "follower_count": 5791310,
+                            "following_count": null,
+                            "post_count": null,
+                            "total_like_count": null,
+                            "total_view_count": null
+                        },
+                        "platform_specific": {
+                            "threads": {
+                                "interest_tags": [
+                                    "aithreads",
+                                    "UFCThreads"
+                                ],
+                                "verified_link_urls": []
+                            }
+                        },
+                        "approximate_fields": [],
+                        "unknown_fields": []
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559c305e79acb0c7101b285ea45a",
+                        "platform": "threads",
+                        "source": "api",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 9977,
+                        "fetched_at": "2026-12-08T12:23:58Z",
+                        "input": {
+                            "kind": "profile",
+                            "id": "63055343223",
+                            "url": "https://www.threads.com/@zuck"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

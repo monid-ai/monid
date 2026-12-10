@@ -1,0 +1,197 @@
+{
+    "name": "linkedin-search-ads",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/linkedin/search_ads?query=hiring&limit=2: 200, source page; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/linkedin/search_ads?query=hiring&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "linkedin",
+                            "id": "1654094083",
+                            "url": "https://www.linkedin.com/ad-library/detail/1654094083",
+                            "advertiser": {
+                                "id": null,
+                                "username": null,
+                                "display_name": "Molly McClure",
+                                "url": null,
+                                "avatar_url": null,
+                                "is_verified": null
+                            },
+                            "paid_by": null,
+                            "is_active": null,
+                            "first_shown_at": null,
+                            "last_shown_at": null,
+                            "type": "other",
+                            "publisher_platforms": [],
+                            "creatives": [
+                                {
+                                    "title": "The Real Reason SMBs Are Losing the AI Race Has Nothing to Do With Money",
+                                    "body": "Last week, my team redesigned the cover images for 250+ blog articles in about an hour. A year ago, that would have take…",
+                                    "link_url": null,
+                                    "link_description": "Last week, our team redesigned the cover art for more than 250 blog ar...",
+                                    "cta_text": null,
+                                    "media": [
+                                        {
+                                            "type": "image",
+                                            "url": "https://media.licdn.com/dms/image/v2/D5612AQFD8ZLhSeXUZA/article-cover_image-shrink_720_1280/B56aJNXimBH0AQ-/0/1796594346787?e=2147483647&v=beta&t=EuV_r4Iyg9Jyjoje_O9xEm-_w7C1msy1p-SVYHuho18",
+                                            "expires_at": null,
+                                            "thumbnail_url": null,
+                                            "width": null,
+                                            "height": null,
+                                            "duration_ms": null,
+                                            "alt_text": "The Real Reason SMBs Are Losing the AI Race Has Nothing to Do With Money"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "languages": [],
+                            "country_codes": [],
+                            "is_political": null,
+                            "impressions": null,
+                            "reach": null,
+                            "audience_size": null,
+                            "spend": null,
+                            "platform_specific": {
+                                "linkedin": {
+                                    "creative_type": "SPONSORED_UPDATE_LINKEDIN_ARTICLE",
+                                    "format": "Article Ad",
+                                    "is_deleted": false,
+                                    "poster": {
+                                        "id": null,
+                                        "username": null,
+                                        "display_name": "Molly McClure",
+                                        "url": null,
+                                        "avatar_url": null,
+                                        "is_verified": null
+                                    },
+                                    "poster_title": "Award-Winning Marketing Executive | Fractional CMO | Strategic Growth Partner",
+                                    "impressions_by_country": [],
+                                    "targeting": null,
+                                    "message": null,
+                                    "job": null,
+                                    "event": null,
+                                    "document": null,
+                                    "newsletter": null,
+                                    "company": null
+                                }
+                            },
+                            "approximate_fields": [
+                                "creatives[].body"
+                            ],
+                            "unknown_fields": [
+                                "country_codes",
+                                "languages"
+                            ]
+                        },
+                        {
+                            "platform": "linkedin",
+                            "id": "1654026123",
+                            "url": "https://www.linkedin.com/ad-library/detail/1654026123",
+                            "advertiser": {
+                                "id": null,
+                                "username": null,
+                                "display_name": "Nearform",
+                                "url": null,
+                                "avatar_url": "https://media.licdn.com/dms/image/v2/D4D0BAQFAc7UltY3ilw/company-logo_100_100/B4DZ9A.JWZHEAM-/0/1783501461236/nearform_logo?e=1798070400&v=beta&t=D10YuCT8oR0yaTTVjMA2cji5uRuteNL6QemNF5VhcxI",
+                                "is_verified": null
+                            },
+                            "paid_by": null,
+                            "is_active": null,
+                            "first_shown_at": null,
+                            "last_shown_at": null,
+                            "type": "other",
+                            "publisher_platforms": [],
+                            "creatives": [
+                                {
+                                    "title": "Your agents are probably automating the wrong process",
+                                    "body": "Most AI agent roadmaps are ranked by complaints, and that's where the return goes missing. The process everyone wants g…",
+                                    "link_url": null,
+                                    "link_description": "_By __[Alfonso Graziano]<https://www.linkedin.com/in/alfonso-graziano/...",
+                                    "cta_text": null,
+                                    "media": [
+                                        {
+                                            "type": "image",
+                                            "url": "https://media.licdn.com/dms/image/v2/D4D12AQHxlIG4WdZQBg/article-cover_image-shrink_720_1280/B4DaI2yY70GQAQ-/0/1796215511107?e=2147483647&v=beta&t=Y1oD1-JYytyg9FFMlCkOM7oKCUFhraXT_ut4xZ8ZX0Q",
+                                            "expires_at": null,
+                                            "thumbnail_url": null,
+                                            "width": null,
+                                            "height": null,
+                                            "duration_ms": null,
+                                            "alt_text": "Your agents are probably automating the wrong process"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "languages": [],
+                            "country_codes": [],
+                            "is_political": null,
+                            "impressions": null,
+                            "reach": null,
+                            "audience_size": null,
+                            "spend": null,
+                            "platform_specific": {
+                                "linkedin": {
+                                    "creative_type": "SPONSORED_UPDATE_LINKEDIN_ARTICLE",
+                                    "format": "Article Ad",
+                                    "is_deleted": false,
+                                    "poster": {
+                                        "id": null,
+                                        "username": null,
+                                        "display_name": "Nearform",
+                                        "url": null,
+                                        "avatar_url": "https://media.licdn.com/dms/image/v2/D4D0BAQFAc7UltY3ilw/company-logo_100_100/B4DZ9A.JWZHEAM-/0/1783501461236/nearform_logo?e=1798070400&v=beta&t=D10YuCT8oR0yaTTVjMA2cji5uRuteNL6QemNF5VhcxI",
+                                        "is_verified": null
+                                    },
+                                    "poster_title": null,
+                                    "impressions_by_country": [],
+                                    "targeting": null,
+                                    "message": null,
+                                    "job": null,
+                                    "event": null,
+                                    "document": null,
+                                    "newsletter": "Nearform Edge",
+                                    "company": null
+                                }
+                            },
+                            "approximate_fields": [
+                                "creatives[].body"
+                            ],
+                            "unknown_fields": [
+                                "country_codes",
+                                "languages"
+                            ]
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.ADUinYd8u_wSNGMB-7KeXJ0yj-R84fJSQzsqRxTHRuit0dH1lKcjrRnXSs5PIQBG657pvmXjspV_4LJsuhGP7esIJi9FthJHVVYZWKVcou-iUHZ9JIhcBb_38crTXH-A63QLViOzP05HNMm7HGOqFGdC-10R0C8",
+                        "next_cursor_expires_at": "2026-12-09T12:23:09Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559b90a0757a9fbc6b2759fdc622",
+                        "platform": "linkedin",
+                        "source": "page",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 2078,
+                        "fetched_at": "2026-12-08T12:23:09Z",
+                        "input": null,
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,137 @@
+{
+    "name": "reddit-comments",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/reddit/comments?url=https://www.reddit.com/r/IAmA/comments/z1c9z/i_am_barack_obama_president_of_the_united_states/&limit=2: 200, source page; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/reddit/comments?url=https%3A%2F%2Fwww.reddit.com%2Fr%2FIAmA%2Fcomments%2Fz1c9z%2Fi_am_barack_obama_president_of_the_united_states%2F&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "reddit",
+                            "id": "t1_c60mmaf",
+                            "post_id": "t3_z1c9z",
+                            "parent_id": null,
+                            "url": "https://www.reddit.com/r/IAmA/comments/z1c9z/comment/c60mmaf/",
+                            "text": "How do you balance family life and hobbies with, well, being the POTUS?",
+                            "author": {
+                                "id": "t2_60d4r",
+                                "username": "gobearss",
+                                "display_name": null,
+                                "url": "https://www.reddit.com/user/gobearss/",
+                                "avatar_url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_3.png",
+                                "is_verified": null
+                            },
+                            "published_at": "2012-08-29T20:05:19Z",
+                            "edited_at": null,
+                            "is_edited": false,
+                            "is_pinned": false,
+                            "is_liked_by_author": null,
+                            "is_by_post_author": false,
+                            "metrics": {
+                                "like_count": 1556,
+                                "reply_count": null
+                            },
+                            "platform_specific": {
+                                "reddit": {
+                                    "subreddit": {
+                                        "id": "t5_2qzb6",
+                                        "name": "IAmA",
+                                        "url": "https://www.reddit.com/r/IAmA/"
+                                    },
+                                    "score": 1556,
+                                    "depth": 0,
+                                    "award_count": null,
+                                    "distinguished": null,
+                                    "is_collapsed": false,
+                                    "is_deleted": false,
+                                    "more_replies_count": 8,
+                                    "reply_to_author": null,
+                                    "post": null
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        },
+                        {
+                            "platform": "reddit",
+                            "id": "t1_c60nmtc",
+                            "post_id": "t3_z1c9z",
+                            "parent_id": "t1_c60mmaf",
+                            "url": "https://www.reddit.com/r/IAmA/comments/z1c9z/comment/c60nmtc/",
+                            "text": "It's hard - truthfully the main thing other than work is just making sure that I'm spending enough time with michelle and the girls. The big advantage I have is that I live above the store - so I have no commute! So we make sure that when I'm in DC I never miss dinner with them at 6:30 pm - even if I have to go back down to the Oval for work later in the evening. I do work out every morning as well, and try to get a basketball or golf game in on the weekends just to get out of the bubble. Speaki",
+                            "author": {
+                                "id": "t2_8t1cq",
+                                "username": "PresidentObama",
+                                "display_name": null,
+                                "url": "https://www.reddit.com/user/PresidentObama/",
+                                "avatar_url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_2.png",
+                                "is_verified": null
+                            },
+                            "published_at": "2012-08-29T21:04:58Z",
+                            "edited_at": null,
+                            "is_edited": false,
+                            "is_pinned": false,
+                            "is_liked_by_author": null,
+                            "is_by_post_author": true,
+                            "metrics": {
+                                "like_count": 2951,
+                                "reply_count": null
+                            },
+                            "platform_specific": {
+                                "reddit": {
+                                    "subreddit": {
+                                        "id": "t5_2qzb6",
+                                        "name": "IAmA",
+                                        "url": "https://www.reddit.com/r/IAmA/"
+                                    },
+                                    "score": 2951,
+                                    "depth": 1,
+                                    "award_count": null,
+                                    "distinguished": null,
+                                    "is_collapsed": false,
+                                    "is_deleted": false,
+                                    "more_replies_count": 285,
+                                    "reply_to_author": null,
+                                    "post": null
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.AB5hCAMsDzlcU5C7GrjdftR_PzSEPeSuJD22qxhlOCYHQvOWdw5wx19lLcwXP2aztkCMpzprbcOBTokokbAUKto339LST82oFDzWQp57_bY0u4bZtZQR4jIHj0VzcVwdJ3slVt9BN77iW1Wm309Z8d6uZYyPeZQ",
+                        "next_cursor_expires_at": "2026-12-09T12:23:19Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559bbc1d7709830dc535163a2e6e",
+                        "platform": "reddit",
+                        "source": "page",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 669,
+                        "fetched_at": "2026-12-08T12:23:19Z",
+                        "input": {
+                            "kind": "post",
+                            "id": "t3_z1c9z",
+                            "url": "https://www.reddit.com/comments/z1c9z/"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

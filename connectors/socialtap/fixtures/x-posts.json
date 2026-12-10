@@ -1,0 +1,289 @@
+{
+    "name": "x-posts",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/x/posts?handle=NASA&limit=2: 200, source api; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/x/posts?handle=NASA&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "x",
+                            "id": "2130037478379663637",
+                            "url": "https://x.com/NASA/status/2130037478379663637",
+                            "type": "carousel",
+                            "platform_type": "post",
+                            "title": null,
+                            "text": "Seven images. Hundreds of thousands of light-years in view. Take it all in.\n\nThis is our first look at @NASARoman's view of the cosmos. Dive in further: https://www.nasa.gov/RomanFirstImages/",
+                            "link_url": null,
+                            "language": "en",
+                            "published_at": "2026-12-07T20:31:23Z",
+                            "author": {
+                                "id": "11348282",
+                                "username": "NASA",
+                                "display_name": "NASA",
+                                "url": "https://x.com/NASA",
+                                "avatar_url": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB.jpg",
+                                "is_verified": true
+                            },
+                            "coauthors": [],
+                            "duration_ms": null,
+                            "thumbnail_url": "https://pbs.twimg.com/media/HY9oPZjW8AA6ZJJ.jpg?name=orig",
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "url": "https://pbs.twimg.com/media/HY9oPZjW8AA6ZJJ.jpg?name=orig",
+                                    "expires_at": null,
+                                    "thumbnail_url": null,
+                                    "width": 1080,
+                                    "height": 1350,
+                                    "duration_ms": null,
+                                    "alt_text": "A Roman image of the Carina Nebula Complex reveals a celestial scene covered in patches of primary colors. It’s blanketed by millions of stars, giving the background a sandpapery appearance. Most of the stars are little pinpoints, but a handful are quite large, appearing as colorful sparklers. Their hues range from cool-toned blue and frosty white to coppery orange and fiery scarlet, and each has 12 diffraction spikes extending outward, making them resemble cosmic sea urchins. Just upper left of"
+                                },
+                                {
+                                    "type": "image",
+                                    "url": "https://pbs.twimg.com/media/HY9m9ZOXMAAfqak.jpg?name=orig",
+                                    "expires_at": null,
+                                    "thumbnail_url": null,
+                                    "width": 1080,
+                                    "height": 1350,
+                                    "duration_ms": null,
+                                    "alt_text": "Millions of tiny, mustard-hued stars cover a faded charcoal colored background. Zooming in reveals even more miniscule white dots, which are mostly very distant stars, packed between spiky tangerine stars, like holes pinpricked in the heavens. Panning around reveals several points of interest. Nebulous splotches glow more brightly than their surroundings, and several balls of tightly bound stars appear like celestial snow globes or glitter bombs. In the upper right, a faint S-shape has a vaporou"
+                                }
+                            ],
+                            "hashtags": [],
+                            "mentions": [
+                                "NASARoman"
+                            ],
+                            "sound": null,
+                            "is_pinned": true,
+                            "is_sponsored": null,
+                            "is_nsfw": false,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": 2180250,
+                                "like_count": 37181,
+                                "comment_count": 673,
+                                "share_count": null,
+                                "repost_count": 7959,
+                                "quote_count": 1110,
+                                "save_count": 4726
+                            },
+                            "platform_specific": {
+                                "x": {
+                                    "author_metrics": {
+                                        "follower_count": 92014120,
+                                        "following_count": 115,
+                                        "post_count": 74630,
+                                        "total_like_count": null,
+                                        "total_view_count": null
+                                    },
+                                    "is_author_blue_verified": true,
+                                    "author_verified_type": "government",
+                                    "conversation_id": "2130037478379663637",
+                                    "reply_to_post_id": null,
+                                    "reply_to_author": null,
+                                    "quoted_post_id": null,
+                                    "quoted_post": null,
+                                    "reposted_post_id": null,
+                                    "reposted_post": null,
+                                    "edit_post_ids": [
+                                        "2130037478379663637"
+                                    ],
+                                    "is_edited": false,
+                                    "source": null,
+                                    "cashtags": [],
+                                    "links": [
+                                        {
+                                            "url": "https://www.nasa.gov/RomanFirstImages/",
+                                            "title": "nasa.gov/RomanFirstImag…"
+                                        }
+                                    ],
+                                    "media_variants": [],
+                                    "poll": null,
+                                    "card": null,
+                                    "article": null,
+                                    "community": null
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        },
+                        {
+                            "platform": "x",
+                            "id": "2130149614431223988",
+                            "url": "https://x.com/NASA/status/2130149614431223988",
+                            "type": "carousel",
+                            "platform_type": "repost",
+                            "title": null,
+                            "text": "Today, we celebrate a new chapter of discovery with @NASA.\n \nThe @NASARoman Space Telescope delivers unprecedented views of our universe, helping scientists unlock new insights into dark energy, distant galaxies, and worlds beyond our own. \n \nHere's to expanding the boundaries of knowledge and powering the next frontier of exploration.",
+                            "link_url": null,
+                            "language": "en",
+                            "published_at": "2026-12-08T03:56:59Z",
+                            "author": {
+                                "id": "11348282",
+                                "username": "NASA",
+                                "display_name": "NASA",
+                                "url": "https://x.com/NASA",
+                                "avatar_url": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB.jpg",
+                                "is_verified": true
+                            },
+                            "coauthors": [],
+                            "duration_ms": null,
+                            "thumbnail_url": "https://pbs.twimg.com/media/HY-nOCeWQAAKgsz.jpg?name=orig",
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "url": "https://pbs.twimg.com/media/HY-nOCeWQAAKgsz.jpg?name=orig",
+                                    "expires_at": null,
+                                    "thumbnail_url": null,
+                                    "width": 7783,
+                                    "height": 5188,
+                                    "duration_ms": null,
+                                    "alt_text": null
+                                },
+                                {
+                                    "type": "image",
+                                    "url": "https://pbs.twimg.com/media/HY-nQZqWUAAHTE7.jpg?name=orig",
+                                    "expires_at": null,
+                                    "thumbnail_url": null,
+                                    "width": 7783,
+                                    "height": 5188,
+                                    "duration_ms": null,
+                                    "alt_text": null
+                                }
+                            ],
+                            "hashtags": [],
+                            "mentions": [
+                                "NASA",
+                                "NASARoman"
+                            ],
+                            "sound": null,
+                            "is_pinned": false,
+                            "is_sponsored": null,
+                            "is_nsfw": false,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": 118366,
+                                "like_count": 416,
+                                "comment_count": 12,
+                                "share_count": null,
+                                "repost_count": 60,
+                                "quote_count": 4,
+                                "save_count": 18
+                            },
+                            "platform_specific": {
+                                "x": {
+                                    "author_metrics": {
+                                        "follower_count": 92014120,
+                                        "following_count": 115,
+                                        "post_count": 74630,
+                                        "total_like_count": null,
+                                        "total_view_count": null
+                                    },
+                                    "is_author_blue_verified": true,
+                                    "author_verified_type": "government",
+                                    "conversation_id": "2130149614431223988",
+                                    "reply_to_post_id": null,
+                                    "reply_to_author": null,
+                                    "quoted_post_id": null,
+                                    "quoted_post": null,
+                                    "reposted_post_id": "2130105104011329597",
+                                    "reposted_post": {
+                                        "id": "2130105104011329597",
+                                        "url": "https://x.com/Nasdaq/status/2130105104011329597",
+                                        "text": "Today, we celebrate a new chapter of discovery with @NASA.\n \nThe @NASARoman Space Telescope delivers unprecedented views of our universe, helping scientists unlock new insights into dark energy, distant galaxies, and worlds beyond our own. \n \nHere's to expanding the boundaries of knowledge and powering the next frontier of exploration.",
+                                        "published_at": "2026-12-08T01:00:06Z",
+                                        "author": {
+                                            "id": "17033995",
+                                            "username": "Nasdaq",
+                                            "display_name": "Nasdaq",
+                                            "url": "https://x.com/Nasdaq",
+                                            "avatar_url": "https://pbs.twimg.com/profile_images/1521140484512620544/Ev6EIPlD.jpg",
+                                            "is_verified": true
+                                        },
+                                        "media": [
+                                            {
+                                                "type": "image",
+                                                "url": "https://pbs.twimg.com/media/HY-nOCeWQAAKgsz.jpg?name=orig",
+                                                "expires_at": null,
+                                                "thumbnail_url": null,
+                                                "width": 7783,
+                                                "height": 5188,
+                                                "duration_ms": null,
+                                                "alt_text": null
+                                            },
+                                            {
+                                                "type": "image",
+                                                "url": "https://pbs.twimg.com/media/HY-nQZqWUAAHTE7.jpg?name=orig",
+                                                "expires_at": null,
+                                                "thumbnail_url": null,
+                                                "width": 7783,
+                                                "height": 5188,
+                                                "duration_ms": null,
+                                                "alt_text": null
+                                            }
+                                        ],
+                                        "metrics": {
+                                            "view_count": 118366,
+                                            "like_count": 416,
+                                            "comment_count": 12,
+                                            "share_count": null,
+                                            "repost_count": 60,
+                                            "quote_count": 4,
+                                            "save_count": 18
+                                        }
+                                    },
+                                    "edit_post_ids": [
+                                        "2130149614431223988"
+                                    ],
+                                    "is_edited": false,
+                                    "source": "Twitter for iPhone",
+                                    "cashtags": [],
+                                    "links": [],
+                                    "media_variants": [],
+                                    "poll": null,
+                                    "card": null,
+                                    "article": null,
+                                    "community": null
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.AJaEGqmBHkblL77WDrB9GfCwOw4fegniBLKyMYgkS8hUBWaN_prrBKyQZzTyGi2totuMmTu8eO1sG15zXIyrmHDTEnnbWjgvWFH-LRQVRYvBvavbbObm3IAisUxL3LqIqaF5F0riM18-mW6CQZXd60auocVn9YM",
+                        "next_cursor_expires_at": "2026-12-09T12:22:54Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559b5c79770f8f6f0076ff3c4745",
+                        "platform": "x",
+                        "source": "api",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 662,
+                        "fetched_at": "2026-12-08T12:22:54Z",
+                        "input": {
+                            "kind": "profile",
+                            "id": "11348282",
+                            "url": "https://x.com/nasa"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}
