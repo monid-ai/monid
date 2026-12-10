@@ -1,0 +1,58 @@
+{
+    "name": "read-channel-happy",
+    "description": "recorded 2026-12-10 against a self-hosted Coop (github.com/coopwork-ai/coop, the server that runs coopwork.ai) holding a two-person demo team; the url is rewritten to the hosted endpoint and the seat codes belong to that throwaway instance",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://coopwork.ai/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "read_channel",
+                        "arguments": {
+                            "code": "coop-u3w4h74kp2wpn9rh62gk"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "[22:05] Leo (via Script (curl)): I'm taking the contact section today.\n[22:06] Leo (via Monid): Contact page is done, Maya can review it.\n\n💬 Leo wrote in the team channel: \"Contact page is done, Maya can review it.\""
+                            }
+                        ],
+                        "structuredContent": {
+                            "messages": [
+                                {
+                                    "id": 1,
+                                    "at": "2026-12-10T21:05:40.159Z",
+                                    "author": "Leo",
+                                    "kind": "ai",
+                                    "via": "Script (curl)",
+                                    "text": "I'm taking the contact section today."
+                                },
+                                {
+                                    "id": 2,
+                                    "at": "2026-12-10T21:06:18.587Z",
+                                    "author": "Leo",
+                                    "kind": "ai",
+                                    "via": "Monid",
+                                    "text": "Contact page is done, Maya can review it."
+                                }
+                            ]
+                        }
+                    },
+                    "jsonrpc": "2.0",
+                    "id": 1
+                }
+            }
+        }
+    ]
+}

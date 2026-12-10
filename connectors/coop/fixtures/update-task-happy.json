@@ -1,0 +1,65 @@
+{
+    "name": "update-task-happy",
+    "description": "recorded 2026-12-10 against a self-hosted Coop (github.com/coopwork-ai/coop, the server that runs coopwork.ai) holding a two-person demo team; the url is rewritten to the hosted endpoint and the seat codes belong to that throwaway instance",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://coopwork.ai/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "update_task",
+                        "arguments": {
+                            "code": "coop-u3w4h74kp2wpn9rh62gk",
+                            "id": 2,
+                            "take": true
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Task #2 → in progress.\n\n#2 [in progress · Maya] Choose colours and fonts\n#3 [in progress · Leo] Add a contact section\n#4 [in progress · Leo] Add a map to the contact page — Embed the bakery's location from Google Maps\n#1 [todo] Write the homepage copy"
+                            }
+                        ],
+                        "structuredContent": {
+                            "task": {
+                                "id": 2,
+                                "title": "Choose colours and fonts",
+                                "detail": "",
+                                "status": "in_progress",
+                                "assignee": "Maya"
+                            },
+                            "open_tasks": [
+                                {
+                                    "id": 2,
+                                    "title": "Choose colours and fonts",
+                                    "detail": "",
+                                    "status": "in_progress",
+                                    "assignee": "Maya"
+                                },
+                                {
+                                    "id": 3,
+                                    "title": "Add a contact section",
+                                    "detail": "",
+                                    "status": "in_progress",
+                                    "assignee": "Leo"
+                                }
+                            ]
+                        }
+                    },
+                    "jsonrpc": "2.0",
+                    "id": 1
+                }
+            }
+        }
+    ]
+}

@@ -385,6 +385,13 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "dates, venues, and more.",
     },
     {
+        id: "team-collaboration",
+        displayName: "Team Collaboration",
+        description:
+            "Shared team workspaces an agent can read and write: a team's " +
+            "task board, notes, channel messages, and who is working on what.",
+    },
+    {
         id: "government-data",
         displayName: "Government Data",
         description:

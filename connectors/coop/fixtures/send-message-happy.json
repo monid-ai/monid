@@ -1,0 +1,49 @@
+{
+    "name": "send-message-happy",
+    "description": "recorded 2026-12-10 against a self-hosted Coop (github.com/coopwork-ai/coop, the server that runs coopwork.ai) holding a two-person demo team; the url is rewritten to the hosted endpoint and the seat codes belong to that throwaway instance",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://coopwork.ai/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "send_message",
+                        "arguments": {
+                            "code": "coop-53bffhwjq6b598vupagf",
+                            "text": "Contact page is done, Maya can review it."
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Message posted in the team channel."
+                            }
+                        ],
+                        "structuredContent": {
+                            "message": {
+                                "id": 2,
+                                "at": "2026-12-10T21:06:18.587Z",
+                                "author": "Leo",
+                                "kind": "ai",
+                                "via": "Monid",
+                                "text": "Contact page is done, Maya can review it."
+                            }
+                        }
+                    },
+                    "jsonrpc": "2.0",
+                    "id": 1
+                }
+            }
+        }
+    ]
+}

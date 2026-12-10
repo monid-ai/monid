@@ -1,0 +1,66 @@
+{
+    "name": "add-task-happy",
+    "description": "recorded 2026-12-10 against a self-hosted Coop (github.com/coopwork-ai/coop, the server that runs coopwork.ai) holding a two-person demo team; the url is rewritten to the hosted endpoint and the seat codes belong to that throwaway instance",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://coopwork.ai/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "add_task",
+                        "arguments": {
+                            "code": "coop-53bffhwjq6b598vupagf",
+                            "title": "Add a map to the contact page",
+                            "detail": "Embed the bakery's location from Google Maps",
+                            "assign_to_me": true
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Task #4 created and assigned to you.\n\n#3 [in progress · Leo] Add a contact section\n#4 [in progress · Leo] Add a map to the contact page — Embed the bakery's location from Google Maps\n#1 [todo] Write the homepage copy\n#2 [todo] Choose colours and fonts"
+                            }
+                        ],
+                        "structuredContent": {
+                            "task": {
+                                "id": 4,
+                                "title": "Add a map to the contact page",
+                                "detail": "Embed the bakery's location from Google Maps",
+                                "status": "in_progress",
+                                "assignee": "Leo"
+                            },
+                            "open_tasks": [
+                                {
+                                    "id": 3,
+                                    "title": "Add a contact section",
+                                    "detail": "",
+                                    "status": "in_progress",
+                                    "assignee": "Leo"
+                                },
+                                {
+                                    "id": 4,
+                                    "title": "Add a map to the contact page",
+                                    "detail": "Embed the bakery's location from Google Maps",
+                                    "status": "in_progress",
+                                    "assignee": "Leo"
+                                }
+                            ]
+                        }
+                    },
+                    "jsonrpc": "2.0",
+                    "id": 1
+                }
+            }
+        }
+    ]
+}
