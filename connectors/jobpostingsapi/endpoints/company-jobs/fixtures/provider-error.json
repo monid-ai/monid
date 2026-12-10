@@ -1,0 +1,28 @@
+{
+    "name": "provider-error",
+    "description": "recorded production HTTP 422 invalid_parameter response for jobpostingsapi#v1/companies/jobs",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobpostingsapi.com/v1/companies/stripe/jobs?country=Atlantis&limit=2"
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "code": -1,
+                    "provider": "https://jobpostingsapi.com",
+                    "status": "error",
+                    "error": "invalid_parameter",
+                    "msg": "Unrecognized country filter: \"Atlantis\".",
+                    "hint": "Pass an ISO-2 country code (e.g. US, GB, DE, CA, IN, SG, AU) or English country name.",
+                    "meta": {
+                        "request_id": "0a823259-e1d3-4fd8-a62c-40787cf5a2e2",
+                        "provenance": "live",
+                        "report_issue_url": "https://api.jobpostingsapi.com/v1/feedback"
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,105 @@
+{
+    "name": "happy",
+    "description": "recorded production response for jobpostingsapi#v1/jobs/detail (GET /v1/jobs/{id})",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobpostingsapi.com/v1/jobs/j_o77mgqbdikjahoh3?include_description=false"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 0,
+                    "provider": "https://jobpostingsapi.com",
+                    "status": "ok",
+                    "msg": "success",
+                    "data": {
+                        "id": "j_o77mgqbdikjahoh3",
+                        "data_tier": "standard",
+                        "status": "active",
+                        "title": "Associate Software Engineer / Software Engineer",
+                        "company": {
+                            "id": "c_fcbqawnwll46k",
+                            "name": "TCS",
+                            "slug": "tcs-inc",
+                            "domain": "tcs-inc.com",
+                            "is_staffing_agency": false,
+                            "industry": null
+                        },
+                        "department": "IBCS",
+                        "location": {
+                            "raw": "NG Bradford",
+                            "city": null,
+                            "region": null,
+                            "region_code": null,
+                            "country": "US",
+                            "remote_scope": null
+                        },
+                        "work_arrangement": null,
+                        "employment_type": "full_time",
+                        "seniority": "entry",
+                        "experience_years_min": 1,
+                        "education": [
+                            "bachelor"
+                        ],
+                        "visa_sponsorship": false,
+                        "job_function": "engineering",
+                        "skills": [
+                            "agile",
+                            "comptia security+",
+                            "git",
+                            "security clearance",
+                            "bash",
+                            "c++",
+                            "ci/cd",
+                            "confluence",
+                            "devops",
+                            "distributed systems",
+                            "gitlab",
+                            "java",
+                            "jira",
+                            "linux",
+                            "oop",
+                            "python",
+                            "scrum",
+                            "siem"
+                        ],
+                        "salary": null,
+                        "language": "en",
+                        "description_snippet": "At Technical Consulting Solutions (TCS), Inc., our team of professionals tackles many of our country\u2019s most difficult engineering and technology challenges to further our country\u2019s defense and space programs. At TCS, we strive to provide ou",
+                        "has_description": true,
+                        "url": "https://tcs.clearcompany.com/careers/jobs/7f2c880e-3839-77e1-e281-c7af43457070",
+                        "apply_url": "https://tcs.clearcompany.com/careers/jobs/7f2c880e-3839-77e1-e281-c7af43457070",
+                        "link_type": "direct",
+                        "source": {
+                            "name": "clearcompany",
+                            "display_name": "ClearCompany",
+                            "type": "ats",
+                            "board": "tcs",
+                            "job_id": "7f2c880e-3839-77e1-e281-c7af43457070"
+                        },
+                        "redistribution_allowed": true,
+                        "attribution": null,
+                        "license": null,
+                        "posted_at": "2026-10-01T04:00:00.000Z",
+                        "first_seen_at": "2026-10-08T22:49:24.000Z",
+                        "last_seen_at": "2026-10-22T07:20:43.000Z",
+                        "updated_at": null,
+                        "closed_at": null,
+                        "completeness": 0.6,
+                        "description": "At Technical Consulting Solutions (TCS), Inc., our team of professionals tackles many of our country\u2019s most difficult engineering and technology challenges to further our country\u2019s defense and space programs. At TCS, we strive to provide ou"
+                    },
+                    "meta": {
+                        "request_id": "54b263c5-536b-4095-8ae8-e5ec92112803",
+                        "applied": {
+                            "id": "j_o77mgqbdikjahoh3"
+                        },
+                        "took_ms": 3,
+                        "provenance": "live"
+                    }
+                }
+            }
+        }
+    ]
+}

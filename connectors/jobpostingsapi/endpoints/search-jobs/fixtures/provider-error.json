@@ -1,0 +1,28 @@
+{
+    "name": "provider-error",
+    "description": "recorded production HTTP 422 invalid_parameter response for jobpostingsapi#v1/jobs/search",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobpostingsapi.com/v1/jobs/search?posted_since=20260230&limit=2"
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "code": -1,
+                    "provider": "https://jobpostingsapi.com",
+                    "status": "error",
+                    "error": "invalid_parameter",
+                    "msg": "Invalid date/timestamp in \"posted_since\": \"20260230\".",
+                    "hint": "Use ISO-8601 (e.g. ?posted_since=2026-12-07 or ?posted_since=2026-12-07T00:00:00Z), compact YYYYMMDD (?posted_since=20261207), or relative window (?posted_since=24h, 7d, 30d).",
+                    "meta": {
+                        "request_id": "0a823259-e1d3-4fd8-a62c-40787cf5a2e1",
+                        "provenance": "live",
+                        "report_issue_url": "https://api.jobpostingsapi.com/v1/feedback"
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,27 @@
+{
+    "name": "synthetic-empty",
+    "description": "SYNTHETIC defensive empty-data HTTP 200 check for jobpostingsapi#v1/jobs/detail (data: null -> settles 0)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobpostingsapi.com/v1/jobs/j_empty_000000"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 0,
+                    "provider": "https://jobpostingsapi.com",
+                    "status": "ok",
+                    "msg": "success",
+                    "data": null,
+                    "meta": {
+                        "request_id": "00000000-0000-4000-8000-000000000001",
+                        "took_ms": 2,
+                        "provenance": "live"
+                    }
+                }
+            }
+        }
+    ]
+}
