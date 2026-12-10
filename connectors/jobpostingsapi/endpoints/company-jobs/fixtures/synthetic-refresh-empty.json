@@ -1,0 +1,43 @@
+{
+    "name": "synthetic-refresh-empty",
+    "description": "synthetic: empty.json response body replayed under refresh=true URL (0 jobs -> 0 credits)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobpostingsapi.com/v1/companies/xyznonexistentcorp999111/jobs?limit=2&refresh=true"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 0,
+                    "provider": "https://jobpostingsapi.com",
+                    "status": "ok",
+                    "msg": "success",
+                    "data": [],
+                    "meta": {
+                        "request_id": "f5ed4cbd-939f-477e-807d-d26b49ccc44a",
+                        "company_slug": "xyznonexistentcorp999111",
+                        "count": 0,
+                        "total": 0,
+                        "total_relation": "eq",
+                        "has_more": false,
+                        "next_cursor": null,
+                        "live_refreshed": false,
+                        "refresh_result": null,
+                        "applied": {
+                            "slug": "xyznonexistentcorp999111",
+                            "limit": 2,
+                            "offset": 0,
+                            "page": 1,
+                            "refresh": false
+                        },
+                        "took_ms": 27,
+                        "provenance": "live",
+                        "report_issue_url": "https://api.jobpostingsapi.com/v1/feedback"
+                    }
+                }
+            }
+        }
+    ]
+}

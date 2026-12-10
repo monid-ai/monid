@@ -5,9 +5,10 @@
 ### Requirement: JobPostings API provider definition
 The `jobpostingsapi` provider SHALL declare name `jobpostingsapi`,
 `request.baseUrl` `https://api.jobpostingsapi.com`, auth
-`presets.auth.header("x-api-key")`, a single `default` credit pool labelled
-`"US dollars"`, a provider-level `usage.estimate` promising `RESULT: 1`, and
-a provider-level `output.fromError` reading `msg`, then `message`, then
+`presets.auth.header("x-api-key")`, a single native `default` credit pool labelled
+`"JobPostings credits"` (https://jobpostingsapi.com/pricing, verified
+2026-12-10), a provider-level `usage.evidence` that counts nothing (each
+endpoint states its own basis), and a provider-level `output.fromError` reading `msg`, then `message`, then
 `error` from error envelopes.
 
 #### Scenario: Catalog surface
@@ -16,27 +17,33 @@ a provider-level `output.fromError` reading `msg`, then `message`, then
   `jobpostingsapi#v1/companies/jobs`, and
   `jobpostingsapi#v1/tools/ats-detector` exist
 
-### Requirement: Zero-on-empty hit-based USD billing
-Each endpoint SHALL declare a `PER_UNIT` (`Unit.RESULT`) model against the
-`default` US-dollar credit pool (`$0.0015` on `v1/jobs/search` and
-`v1/companies/jobs`; `$0.0010` on `v1/jobs/detail` and
-`v1/tools/ats-detector`) and settle `1` only when the HTTP 200 payload carries
-a non-empty result (`$.data.length > 0`, non-empty `$.data.id`, or
-`$.data.detected === true`), settling `0` (`$0`) on empty HTTP 200 responses
-and zero usage on non-2xx responses.
+### Requirement: Native-credit, zero-on-empty billing
+Endpoints SHALL bill the `default` JobPostings-credit pool as follows:
+`v1/jobs/search` is `PER_UNIT` (`Unit.RESULT`) at `1` credit per returned job
+(`$.data` length, estimate `limit ?? 20`); `v1/jobs/detail` is `PER_UNIT` at
+`1` credit per resolved record (non-empty `$.data.id`); `v1/companies/jobs` is
+`COMPOSITE` with `jobs` (`1` credit per returned job) and
+`refresh_minimum_topup` (`max(0, 5 - delivered)` credits, only when
+`refresh === true` and `delivered > 0`); `v1/tools/ats-detector` is `FREE`.
+Empty HTTP 200 responses draw `0` credits and non-2xx responses record zero
+usage.
 
-#### Scenario: Non-empty search hit settles $0.0015
-- **WHEN** `jobpostingsapi#v1/jobs/search` returns HTTP 200 with a non-empty
-  `data` array
-- **THEN** usage is `{credits: {default: 0.0015}, evidence: {RESULT: 1}}`
+#### Scenario: Search settles one credit per returned job
+- **WHEN** `jobpostingsapi#v1/jobs/search` returns HTTP 200 with two jobs
+- **THEN** usage is `{credits: {default: 2}, evidence: {RESULT: 2}}`
 
-#### Scenario: Empty search or undetected ATS settles $0
-- **WHEN** `jobpostingsapi#v1/jobs/search` returns HTTP 200 with `data: []`
-  or `jobpostingsapi#v1/tools/ats-detector` returns HTTP 200 with
-  `data.detected: false`
-- **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
+#### Scenario: Company refresh applies the 5-credit minimum
+- **WHEN** `jobpostingsapi#v1/companies/jobs` is called with `refresh: true`
+  and returns two jobs
+- **THEN** usage credits are `{default: 5}` (`jobs: 2`,
+  `refresh_minimum_topup: 3`)
 
-#### Scenario: Provider errors settle $0
+#### Scenario: Empty results and ATS detection settle zero credits
+- **WHEN** a list endpoint returns HTTP 200 with `data: []` (with or without
+  `refresh`), or `jobpostingsapi#v1/tools/ats-detector` returns any HTTP 200
+- **THEN** usage credits are `{}`
+
+#### Scenario: Provider errors settle zero credits
 - **WHEN** the vendor returns HTTP 404 or HTTP 422
 - **THEN** the run completes as provider-error data with
   `{credits: {}, evidence: {}}`

@@ -20,7 +20,10 @@ export default defineEndpoint({
         categories: ["jobs", "company-enrichment"],
         notes: [
             "Companies with zero active postings return HTTP 200 `data: []` " +
-            "and settle `RESULT: 0` ($0).",
+            "and settle 0 credits.",
+            "`refresh=true` carries a 5-credit minimum, applied only when " +
+            "at least one live job is returned (pricing verified 2026-12-10, " +
+            "https://jobpostingsapi.com/pricing).",
         ],
     },
     endpoint: "/v1/companies/jobs",
@@ -32,20 +35,55 @@ export default defineEndpoint({
         },
     },
     usage: {
+        /** 1 credit per returned job + a 5-credit minimum only when
+         *  `refresh=true` returns >= 1 job (verified 2026-12-10,
+         *  https://jobpostingsapi.com/pricing). Empty results = 0. */
         model: {
-            kind: UsageModelKind.PER_UNIT,
-            unit: Unit.RESULT,
-            label: "calls with results",
-            description:
-                "company job lookups that returned at least one active job posting",
-            consumes: { credit: "default", amount: 0.0015 },
-        },
-        evidence: ({ data, utils }) => ({
-            counts: {
-                RESULT: (utils.json.optionalLen(data.output, "$.data") ?? 0) > 0
-                    ? 1
-                    : 0,
+            kind: UsageModelKind.COMPOSITE,
+            components: {
+                jobs: {
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.RESULT,
+                    label: "jobs",
+                    description: "active company job postings returned",
+                    consumes: { credit: "default", amount: 1 },
+                },
+                refresh_minimum_topup: {
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.CREDIT,
+                    label: "refresh minimum top-up credits",
+                    description:
+                        "additional credits to reach the 5-credit minimum when refresh=true " +
+                        "returns 1-4 active jobs (0 when refresh is false/omitted, when " +
+                        ">=5 jobs are returned, or when 0 jobs are returned)",
+                    consumes: { credit: "default", amount: 1 },
+                },
             },
-        }),
+        },
+        estimate: ({ data }) => {
+            const limit = data.input.queryParams?.limit ?? 20;
+            const isRefresh = data.input.queryParams?.refresh === true;
+            return {
+                counts: {
+                    jobs: limit,
+                    refresh_minimum_topup: isRefresh
+                        ? Math.max(0, 5 - limit)
+                        : 0,
+                },
+            };
+        },
+        evidence: ({ data, utils }) => {
+            const delivered = utils.json.optionalLen(data.output, "$.data") ??
+                0;
+            const isRefresh = data.input.queryParams?.refresh === true;
+            return {
+                counts: {
+                    jobs: delivered,
+                    refresh_minimum_topup: isRefresh && delivered > 0
+                        ? Math.max(0, 5 - delivered)
+                        : 0,
+                },
+            };
+        },
     },
 });

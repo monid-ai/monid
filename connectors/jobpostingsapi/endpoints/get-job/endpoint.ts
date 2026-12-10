@@ -17,7 +17,8 @@ export default defineEndpoint({
         categories: ["jobs"],
         notes: [
             "Unknown or expired job IDs return HTTP 404 (`job_not_found`) " +
-            "and settle with zero usage.",
+            "and settle with zero usage. A resolved record draws 1 credit " +
+            "(verified 2026-12-10, https://jobpostingsapi.com/pricing).",
         ],
     },
     endpoint: "/v1/jobs/detail",
@@ -34,8 +35,9 @@ export default defineEndpoint({
             unit: Unit.RESULT,
             label: "job records",
             description: "lookups that returned a resolved job posting record",
-            consumes: { credit: "default", amount: 0.0010 },
+            consumes: { credit: "default", amount: 1 },
         },
+        estimate: () => ({ counts: { RESULT: 1 } }),
         evidence: ({ data, utils }) => {
             const id = utils.json.optionalGet(data.output, "$.data.id");
             return {

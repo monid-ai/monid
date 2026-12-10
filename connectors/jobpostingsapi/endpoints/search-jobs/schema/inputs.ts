@@ -25,12 +25,37 @@ export const zSearchJobsQueryParams = z.object({
         "Workplace arrangement filter.",
     ).optional(),
     employment_type: z.enum([
+        "full-time",
+        "part-time",
         "full_time",
         "part_time",
         "contract",
         "internship",
         "temporary",
     ]).describe("Employment contract type.").optional(),
+    remote: z.boolean().describe(
+        "Filter to remote roles (true) or non-remote roles (false).",
+    ).optional(),
+    title: z.string().min(1).describe(
+        "Job title substring or phrase filter.",
+    ).optional(),
+    state: z.string().min(1).describe(
+        "US state or region code filter (e.g. 'CA', 'NY').",
+    ).optional(),
+    experience_level: z.enum(["entry", "mid", "senior", "lead", "executive"])
+        .describe("Normalized experience/seniority level filter.").optional(),
+    category: z.string().min(1).describe(
+        "Job category / department slug (e.g. 'engineering', 'data', 'sales').",
+    ).optional(),
+    skill: z.string().min(1).describe(
+        "Skill tag filter (single tag or comma-separated tags, e.g. 'typescript').",
+    ).optional(),
+    has_salary: z.boolean().describe(
+        "When true, restrict results to postings with disclosed compensation.",
+    ).optional(),
+    posted_after: z.string().min(1).describe(
+        "ISO-8601 timestamp or YYYY-MM-DD lower bound on posted_at.",
+    ).optional(),
     seniority: z.enum(["entry", "mid", "senior", "lead", "executive"]).describe(
         "Normalized seniority level.",
     ).optional(),

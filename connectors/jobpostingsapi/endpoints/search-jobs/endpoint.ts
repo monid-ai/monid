@@ -19,7 +19,10 @@ export default defineEndpoint({
         notes: [
             "Returns up to 100 job postings per call (`limit`, default 20) " +
             "with `meta.next_cursor` for deterministic pagination.",
-            "An HTTP 200 response with `data: []` settles `RESULT: 0` ($0).",
+            "An HTTP 200 response with `data: []` settles `RESULT: 0` (0 credits).",
+            "Pass `include_attributed=false` when you only want direct-employer " +
+            "ATS and corporate career-portal records marked " +
+            "`redistribution_allowed: true`.",
         ],
     },
     request: { method: "GET", path: "/v1/jobs/search" },
@@ -29,19 +32,22 @@ export default defineEndpoint({
         },
     },
     usage: {
+        /** 1 JobPostings credit per returned job record (pricing verified
+         *  2026-12-10, https://jobpostingsapi.com/pricing); `data: []` = 0. */
         model: {
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.RESULT,
-            label: "calls with results",
-            description:
-                "search calls that returned at least one matching job posting",
-            consumes: { credit: "default", amount: 0.0015 },
+            label: "jobs",
+            description: "active job postings returned",
+            consumes: { credit: "default", amount: 1 },
         },
+        // vendor default `limit` is 20
+        estimate: ({ data }) => ({
+            counts: { RESULT: data.input.queryParams?.limit ?? 20 },
+        }),
         evidence: ({ data, utils }) => ({
             counts: {
-                RESULT: (utils.json.optionalLen(data.output, "$.data") ?? 0) > 0
-                    ? 1
-                    : 0,
+                RESULT: utils.json.optionalLen(data.output, "$.data") ?? 0,
             },
         }),
     },

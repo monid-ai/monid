@@ -18,6 +18,9 @@ export const zCompanyJobsQueryParams = z.object({
     work_arrangement: z.enum(["remote", "hybrid", "onsite"]).describe(
         "Workplace arrangement filter.",
     ).optional(),
+    remote: z.boolean().describe(
+        "Filter to remote roles (true) or non-remote roles (false).",
+    ).optional(),
     include_description: z.boolean().describe(
         "Include full job descriptions in returned items (default true).",
     ).optional(),
