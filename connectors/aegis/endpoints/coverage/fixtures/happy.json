@@ -1,0 +1,31 @@
+{
+    "name": "happy",
+    "description": "raw recording (aegis#coverage, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://aegis.int-tech.solutions/api/public/v1/coverage"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "countries": [
+                        {
+                            "code": "DE",
+                            "events_last_90_days": 50075
+                        },
+                        {
+                            "code": "TR",
+                            "events_last_90_days": 47116
+                        }
+                    ],
+                    "earliest_event": "2024-11-27",
+                    "country_filter_from": "2024-11-27",
+                    "max_lookback_days": 1095,
+                    "max_window_days": 365
+                }
+            }
+        }
+    ]
+}

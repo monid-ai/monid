@@ -1,5 +1,10 @@
 {
     "endpoints": [
+        "aegis#coverage",
+        "aegis#events/get",
+        "aegis#events/search",
+        "aegis#events/stats",
+        "aegis#taxonomy",
         "ahrefs#batch-analysis/batch-analysis",
         "ahrefs#keywords-explorer/matching-terms",
         "ahrefs#keywords-explorer/overview",
