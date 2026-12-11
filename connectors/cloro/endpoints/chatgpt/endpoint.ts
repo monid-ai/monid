@@ -18,9 +18,10 @@ export default defineEndpoint({
             "https://cloro.dev/docs/api-reference/endpoint/monitor-chatgpt",
         categories: ["ai-search", "geo"],
         notes: [
-            "Billing: 7 credits per request (5 base + 2 sync surcharge), " +
-            "plus 2 credits for the raw-data add-on (any of rawResponse, " +
-            "searchQueries, ads, shopping), plus 2 credits when state is set.",
+            "Billing: 7 credits per request (5 base + 2 sync surcharge). " +
+            "rawResponse, searchQueries and ads are included. shopping " +
+            "adds 0.5 credits for each product whose offers load. state " +
+            "adds 2 credits.",
         ],
     },
     request: { method: "POST", path: "/monitor/chatgpt" },
@@ -35,11 +36,13 @@ export default defineEndpoint({
         poll: async ({ utils }) => {
             const response = await utils.request();
             const raw = response.headers["x-credits-charged"];
-            const parsed = raw !== undefined && /^\d+$/.test(raw.trim())
+            // A shopping charge can be fractional (0.5 per product).
+            const parsed = raw !== undefined &&
+                    /^\d+(\.\d+)?$/.test(raw.trim())
                 ? Number(raw)
                 : undefined;
             const creditsCharged =
-                parsed !== undefined && Number.isSafeInteger(parsed)
+                parsed !== undefined && parsed <= Number.MAX_SAFE_INTEGER
                     ? parsed
                     : undefined;
             return {
@@ -62,13 +65,13 @@ export default defineEndpoint({
                     description: "5 base credits + 2 sync surcharge",
                     consumes: { credit: "default", amount: 7 },
                 },
-                raw_data: {
+                shopping_product: {
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.RESULT,
-                    label: "raw data",
-                    description: "one shared add-on for rawResponse, " +
-                        "searchQueries, ads and shopping",
-                    consumes: { credit: "default", amount: 2 },
+                    label: "shopping product",
+                    description: "each product whose offers load, when " +
+                        "shopping is set",
+                    consumes: { credit: "default", amount: 0.5 },
                 },
                 state_targeting: {
                     kind: UsageModelKind.PER_UNIT,
@@ -79,31 +82,27 @@ export default defineEndpoint({
                 },
             },
         },
+        /** The product count is known only after the scrape; the hold
+         *  covers 4 products. */
         estimate: ({ data }) => {
             const body = data.input.body;
-            const include = body.include ?? {};
-            const rawData = include.rawResponse === true ||
-                include.searchQueries === true || include.ads === true ||
-                include.shopping === true;
             return {
                 counts: {
-                    ...(rawData ? { raw_data: 1 } : {}),
+                    ...(body.include?.shopping === true
+                        ? { shopping_product: 4 }
+                        : {}),
                     ...(body.state !== undefined ? { state_targeting: 1 } : {}),
                 },
             };
         },
-        evidence: ({ data }) => {
-            const body = data.input.body;
-            const include = body.include ?? {};
-            const rawData = include.rawResponse === true ||
-                include.searchQueries === true || include.ads === true ||
-                include.shopping === true;
-            return {
-                counts: {
-                    ...(rawData ? { raw_data: 1 } : {}),
-                    ...(body.state !== undefined ? { state_targeting: 1 } : {}),
-                },
-            };
-        },
+        /** The response does not carry the count of products that loaded:
+         *  X-Credits-Charged settles the shopping charge. */
+        evidence: ({ data }) => ({
+            counts: {
+                ...(data.input.body.state !== undefined
+                    ? { state_targeting: 1 }
+                    : {}),
+            },
+        }),
     },
 });

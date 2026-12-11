@@ -40,13 +40,23 @@ const CHATGPT_BODY = {
 };
 
 Deno.test("cloro billing: the X-Credits-Charged claim settles the bill", async () => {
-    const result = await run(CHATGPT, CHATGPT_BODY, { [METER]: "11" });
+    const result = await run(CHATGPT, CHATGPT_BODY, { [METER]: "9" });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    // 7 base + 2 raw data (shopping and ads share one add-on) + 2 state
+    // 7 base + 2 state; ads are free and no shopping product loaded
     assertEquals(result.usage, {
-        credits: { default: 11 },
-        evidence: { call: 1, raw_data: 1, state_targeting: 1 },
+        credits: { default: 9 },
+        evidence: { call: 1, state_targeting: 1 },
+    });
+});
+
+Deno.test("cloro billing: a fractional claim for shopping products settles the bill", async () => {
+    // 3 products whose offers loaded, 0.5 credits each
+    const result = await run(CHATGPT, CHATGPT_BODY, { [METER]: "10.5" });
+    assertEquals(result.usage, {
+        credits: { default: 10.5 },
+        evidence: { call: 1, state_targeting: 1 },
+        mismatch: { derived: { default: 9 } },
     });
 });
 
@@ -55,8 +65,8 @@ Deno.test("cloro billing: a claim that differs from the card wins, the card ride
     const result = await run(CHATGPT, CHATGPT_BODY, { [METER]: "8" });
     assertEquals(result.usage, {
         credits: { default: 8 },
-        evidence: { call: 1, raw_data: 1, state_targeting: 1 },
-        mismatch: { derived: { default: 11 } },
+        evidence: { call: 1, state_targeting: 1 },
+        mismatch: { derived: { default: 9 } },
     });
 });
 
@@ -67,14 +77,16 @@ Deno.test("cloro billing: missing or malformed meters fall back to the card", as
             { [METER]: "" },
             { [METER]: "-1" },
             { [METER]: "1e2" },
+            { [METER]: ".5" },
+            { [METER]: "1.5.0" },
             { [METER]: "NaN" },
             { [METER]: "9007199254740992" },
         ]
     ) {
         const result = await run(CHATGPT, CHATGPT_BODY, headers);
         assertEquals(result.usage, {
-            credits: { default: 11 },
-            evidence: { call: 1, raw_data: 1, state_targeting: 1 },
+            credits: { default: 9 },
+            evidence: { call: 1, state_targeting: 1 },
         }, JSON.stringify(headers));
     }
 });
