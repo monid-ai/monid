@@ -13,22 +13,22 @@ export const zChatgptBody = z.strictObject({
             "Include the answer as markdown.",
         ),
         rawResponse: z.boolean().optional().describe(
-            "Include ChatGPT's raw response payload. Raw-data add-on.",
+            "Include ChatGPT's raw response payload. Free.",
         ),
         searchQueries: z.boolean().optional().describe(
-            "Include the query fan-out ChatGPT used. Raw-data add-on.",
+            "Include the query fan-out ChatGPT used. Free.",
         ),
         ads: z.boolean().optional().describe(
-            "Include the ads shown in the answer. Raw-data add-on.",
+            "Include the ads shown in the answer. Free.",
         ),
         shopping: z.boolean().optional().describe(
             "Include shopping cards and inline products with prices and " +
-                "offers. Raw-data add-on.",
+                "offers. Adds 0.5 credits for each product whose offers " +
+                "load.",
         ),
     }).optional().describe(
-        "Optional response parts. rawResponse, searchQueries, ads and " +
-            "shopping share ONE raw-data add-on of 2 credits: any one or " +
-            "any combination adds the same 2 credits.",
+        "Optional response parts. All are free, except shopping: it " +
+            "adds 0.5 credits for each product whose offers load.",
     ),
     legacy: z.boolean().optional().describe(
         "Serve ChatGPT's legacy desktop interface, which populates " +

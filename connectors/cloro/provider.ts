@@ -16,10 +16,10 @@ import { z } from "zod";
  * BILLING. cloro bills one pool of credits per organization. A sync
  * request costs the engine's base credits, plus a flat 2-credit sync
  * surcharge, plus the add-ons the request turns on (state targeting,
- * ChatGPT raw data, Google AI Overview, extra Google pages, AI Mode
- * expanded products). Each endpoint states that card as a COMPOSITE: one
+ * ChatGPT shopping products, Google AI Overview, extra Google pages, AI
+ * Mode expanded products). Each endpoint states that card as a COMPOSITE: one
  * `call` line (base + sync surcharge) and one PER_UNIT line per add-on.
- * Rate card: https://cloro.dev/docs/guides/providers (checked 2026-09-21).
+ * Rate card: https://cloro.dev/docs/guides/providers (checked 2026-12-11).
  *
  * The actual charge is the vendor claim (design D27): every 200 carries
  * `X-Credits-Charged`, the credits cloro took for the request, AI Mode
@@ -72,11 +72,13 @@ export default defineProvider({
         start: async ({ utils }) => {
             const response = await utils.request();
             const raw = response.headers["x-credits-charged"];
-            const parsed = raw !== undefined && /^\d+$/.test(raw.trim())
+            // A shopping charge can be fractional (0.5 per product).
+            const parsed = raw !== undefined &&
+                    /^\d+(\.\d+)?$/.test(raw.trim())
                 ? Number(raw)
                 : undefined;
             const creditsCharged =
-                parsed !== undefined && Number.isSafeInteger(parsed)
+                parsed !== undefined && parsed <= Number.MAX_SAFE_INTEGER
                     ? parsed
                     : undefined;
             return {
