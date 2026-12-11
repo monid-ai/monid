@@ -110,7 +110,10 @@ Deno.test({
         );
         const output = result.output as Record<string, unknown>;
         assertEquals(
-            ["ok", "not_found", "no_board"].includes(output.status as string),
+            // the documented HTTP 200 statuses (openapi.json v0.5.0)
+            ["ok", "no_open_jobs", "unreachable", "not_found"].includes(
+                output.status as string,
+            ),
             true,
             `unexpected status ${String(output.status)}`,
         );

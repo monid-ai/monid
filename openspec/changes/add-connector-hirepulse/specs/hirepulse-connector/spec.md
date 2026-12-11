@@ -23,7 +23,8 @@ the `default` (US dollar) pool per result. The rate card is the
 https://api.gethirepulse.xyz/openapi.json (fixed, USD 0.010000, verified
 2026-12-11). The estimate SHALL be 1 RESULT. The evidence SHALL count
 1 RESULT only when the response's top-level `status` is `ok`, and SHALL
-omit the key otherwise. There is no `consolidate`, because the derived
+omit the key for the other documented statuses (`no_open_jobs`,
+`unreachable`, `not_found`). There is no `consolidate`, because the derived
 fold is the bill.
 
 #### Scenario: Result with data

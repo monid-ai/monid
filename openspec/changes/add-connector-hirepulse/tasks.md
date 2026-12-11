@@ -9,8 +9,9 @@
       provider level
 - [x] 1.3 `company-intent` endpoint def: `PER_UNIT` RESULT at 0.01,
       evidence 1 only for `status: "ok"`
-- [x] 1.4 Real fixtures recorded against the live API with a vendor key
-      (trimmed): happy, `not_found`, 401
+- [x] 1.4 Fixtures recorded from the live API on 2026-12-11 (trimmed):
+      happy on the free tier without a key, so it does not show a
+      prepaid-key charge; `not_found`; 401 with an unknown credit key
 - [x] 1.5 Replay, schema-gate and gated-live tests
 - [x] 1.6 `deno task check` and the connector's tests pass with no
       network

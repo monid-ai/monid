@@ -12,8 +12,9 @@ import { defineProvider, presets } from "@shared/core";
  * billable result deducts its price.
  *
  * BILLING: THE POOL IS DOLLARS. HirePulse charges only results whose
- * top-level `status` is `ok`. `not_found`, `no_board`, `failed` and
- * invalid input are free. Each endpoint counts one RESULT when
+ * top-level `status` is `ok`. The other documented statuses
+ * (`no_open_jobs`, `unreachable`, `not_found`) and invalid input are
+ * free. Each endpoint counts one RESULT when
  * `status == "ok"`, else zero. The charge is also stated in the
  * `X-Usage-Charged-Micro-Usd` response header.
  *

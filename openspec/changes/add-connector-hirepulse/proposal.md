@@ -21,7 +21,8 @@ hiring-signal source to the company-enrichment and jobs categories.
     https://api.gethirepulse.xyz/openapi.json (fixed, USD 0.010000,
     verified 2026-12-11).
   - **Free answers.** Evidence counts 1 RESULT only when the response's
-    top-level `status` is `ok`. `not_found` and `no_board` are free, and
+    top-level `status` is `ok`. The other documented statuses
+    (`no_open_jobs`, `unreachable`, `not_found`) are free, and
     HirePulse charges nothing for them either.
   - **Errors.** The vendor's RFC 9457 problem JSON is normalised by
     provider-level `output.fromError`, which reads `detail`, then `code`.

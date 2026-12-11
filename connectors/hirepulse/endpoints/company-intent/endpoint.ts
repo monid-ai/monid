@@ -4,8 +4,9 @@ import { zDomainBody } from "../../schema/domain.ts";
 /**
  * `POST /company-intent`: hiring-intent score for one company domain.
  *
- * BILLED PER RESULT WITH DATA: $0.01 when `status` is `ok`. `not_found`
- * and `no_board` are free, so the evidence counts 1 or 0 from the body.
+ * BILLED PER RESULT WITH DATA: $0.01 when `status` is `ok`. The other
+ * documented statuses (`no_open_jobs`, `unreachable`, `not_found`) are
+ * free, so the evidence counts 1 or 0 from the body.
  */
 export default defineEndpoint({
     meta: {
@@ -18,7 +19,8 @@ export default defineEndpoint({
             "function breakdown and the technologies named in postings. " +
             "It is a heuristic signal, not confirmed buying intent. Use it " +
             "to rank accounts by hiring activity. A domain with no board or " +
-            "no jobs answers `status: not_found` and costs nothing.",
+            "no open jobs answers `not_found` or `no_open_jobs` and costs " +
+            "nothing.",
         docsUrl: "https://api.gethirepulse.xyz/openapi.json",
         categories: ["company-enrichment", "jobs"],
     },
