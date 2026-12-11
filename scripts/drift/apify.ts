@@ -190,11 +190,21 @@ export function selectPricing(
     infos: PricingInfo[],
     now: string,
 ): { effective?: PricingInfo; upcoming: PricingInfo[] } {
-    const effective = infos.filter((info) => (info.startedAt ?? "") <= now);
-    return {
-        effective: effective[effective.length - 1],
-        upcoming: infos.filter((info) => (info.startedAt ?? "") > now),
-    };
+    const cutoff = Date.parse(now);
+    let effective: PricingInfo | undefined;
+    let latest = -Infinity;
+    const upcoming: PricingInfo[] = [];
+    for (const info of infos) {
+        // Undated legacy entries are a baseline until a dated card takes effect.
+        const start = info.startedAt ? Date.parse(info.startedAt) : -Infinity;
+        if (start > cutoff) {
+            upcoming.push(info);
+        } else if (start <= cutoff && start >= latest) {
+            effective = info;
+            latest = start;
+        }
+    }
+    return { effective, upcoming };
 }
 
 function eventsOf(info: PricingInfo | undefined): Record<string, ChargeEvent> {
