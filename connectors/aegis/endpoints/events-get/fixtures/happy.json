@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://aegis-backend-fxhtgxfvesadg7d4.northeurope-01.azurewebsites.net/public/v1/events/ffb9fcaf-c24b-4573-99bb-820697229f8e"
+                "url": "https://aegis.int-tech.solutions/api/public/v1/events/ffb9fcaf-c24b-4573-99bb-820697229f8e"
             },
             "res": {
                 "status": 200,

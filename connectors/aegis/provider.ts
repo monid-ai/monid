@@ -56,8 +56,7 @@ export default defineProvider({
         inject: presets.auth.bearer(),
     },
     request: {
-        baseUrl:
-            "https://aegis-backend-fxhtgxfvesadg7d4.northeurope-01.azurewebsites.net/public/v1",
+        baseUrl: "https://aegis.int-tech.solutions/api/public/v1",
         headers: { Accept: "application/json" },
     },
     // meaning search rewrites non-English or short queries first (an LLM

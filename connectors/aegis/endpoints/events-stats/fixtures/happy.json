@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://aegis-backend-fxhtgxfvesadg7d4.northeurope-01.azurewebsites.net/public/v1/events/stats",
+                "url": "https://aegis.int-tech.solutions/api/public/v1/events/stats",
                 "body": {
                     "group_by": "country"
                 }
