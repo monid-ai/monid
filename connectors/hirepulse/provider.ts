@@ -17,6 +17,11 @@ import { defineProvider, presets } from "@shared/core";
  * `status == "ok"`, else zero. The charge is also stated in the
  * `X-Usage-Charged-Micro-Usd` response header.
  *
+ * Rate card (https://api.gethirepulse.xyz/openapi.json, the
+ * `x-payment-info` price on `POST /v1/company-intent`: fixed, USD
+ * 0.010000; verified 2026-12-11): $0.01 per result with `status` `ok`.
+ * A credit key is charged the same per-result price as an x402 payment.
+ *
  * ERRORS: RFC 9457 problem JSON `{type, title, status, detail, code,
  * hint, retryable}`. Nothing is charged on an error.
  */
