@@ -62,7 +62,11 @@ Deno.test(`${ID} schema gate: near-valid bodies are INVALID_INPUT, their twins p
         );
     }
     await assertRejects(
-        () => estimateEndpoint(unit, { body: {}, queryParams: { x: "1" } }),
+        () =>
+            estimateEndpoint(unit, {
+                body: { query: "x" },
+                queryParams: { x: "1" },
+            }),
         Error,
         "INVALID_INPUT",
     );
