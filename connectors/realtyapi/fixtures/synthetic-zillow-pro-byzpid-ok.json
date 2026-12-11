@@ -1,0 +1,33 @@
+{
+    "name": "synthetic-zillow-pro-byzpid-ok",
+    "description": "SYNTHETIC happy chain for realtyapi#zillow/pro/byzpid: HTTP 200 with the endpoint's result, 1 RESULT. Shapes from RealtyAPI's handler code (2026-12-11); values synthetic, trimmed to the fields the evidence reads plus a few for context. Replace via `deno task record` with REALTYAPI_API_KEY.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?zpid=44471319"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "200: Success",
+                    "source": "zillow",
+                    "zillowURL": "https://www.zillow.com/homedetails/44471319_zpid/",
+                    "propertyDetails": {
+                        "zpid": 44471319,
+                        "streetAddress": "1875 Avondale Cir",
+                        "city": "Jacksonville",
+                        "state": "FL",
+                        "zipcode": "32205",
+                        "homeStatus": "FOR_SALE",
+                        "price": 1450000,
+                        "zestimate": 1398700,
+                        "bedrooms": 5,
+                        "bathrooms": 4,
+                        "livingArea": 4214
+                    }
+                }
+            }
+        }
+    ]
+}

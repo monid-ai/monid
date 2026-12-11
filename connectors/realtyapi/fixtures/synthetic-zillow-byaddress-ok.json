@@ -1,0 +1,34 @@
+{
+    "name": "synthetic-zillow-byaddress-ok",
+    "description": "SYNTHETIC happy chain for realtyapi#zillow/byaddress: HTTP 200 with the endpoint's result, 1 RESULT. Shapes from RealtyAPI's handler code (2026-12-11); values synthetic, trimmed to the fields the evidence reads plus a few for context. Replace via `deno task record` with REALTYAPI_API_KEY.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?propertyaddress=1875+AVONDALE+Circle%2C+Jacksonville%2C+FL+32205"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "200: Success",
+                    "Source": "zillow",
+                    "PropertyAddress": {
+                        "streetAddress": "1875 Avondale Cir",
+                        "city": "Jacksonville",
+                        "state": "FL",
+                        "zipcode": "32205"
+                    },
+                    "zestimate": 1398700,
+                    "Bedrooms": 5,
+                    "Bathrooms": 4,
+                    "Area(sqft)": 4214,
+                    "PropertyZPID": 44471319,
+                    "Price": 1450000,
+                    "yearBuilt": 1925,
+                    "daysOnZillow": 12,
+                    "PropertyZillowURL": "https://www.zillow.com/homedetails/44471319_zpid/"
+                }
+            }
+        }
+    ]
+}

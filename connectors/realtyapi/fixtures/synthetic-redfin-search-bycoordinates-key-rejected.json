@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-redfin-search-bycoordinates-key-rejected",
+    "description": "SYNTHETIC key-check failure for realtyapi#redfin/search/bycoordinates: Redfin answers a key it rejects (invalid, or out of credits) with HTTP 401 {error}. The body text is the middleware's own fallback message. Zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?latitude=30.2672&longitude=-97.7431&radius=1&searchType=For_Sale&resultCount=1"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "No credits remaining"
+                }
+            }
+        }
+    ]
+}

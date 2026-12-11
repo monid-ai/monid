@@ -1,0 +1,57 @@
+{
+    "name": "synthetic-zillow-search-byaddress-ok",
+    "description": "SYNTHETIC happy chain for realtyapi#zillow/search/byaddress: HTTP 200 with the endpoint's result, 1 RESULT. Shapes from RealtyAPI's handler code (2026-12-11); values synthetic, trimmed to the fields the evidence reads plus a few for context. Replace via `deno task record` with REALTYAPI_API_KEY.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?location=Austin%2C+TX&listingStatus=For_Sale"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "200",
+                    "source": "zillow",
+                    "resultsCount": {
+                        "totalMatchingCount": 2,
+                        "ungroupedResultCount": 2,
+                        "scrapeable_count": 2
+                    },
+                    "pagesInfo": {
+                        "totalPages": 1,
+                        "currentPage": 1,
+                        "resultsPerPage": 200
+                    },
+                    "searchResults": [
+                        {
+                            "property": {
+                                "zpid": 29384157,
+                                "address": {
+                                    "streetAddress": "100 Example St",
+                                    "city": "Austin",
+                                    "state": "TX",
+                                    "zipcode": "78701"
+                                },
+                                "price": {
+                                    "value": 525000
+                                },
+                                "bedrooms": 3,
+                                "bathrooms": 2,
+                                "livingArea": 1650,
+                                "zestimate": 518200,
+                                "listing": {
+                                    "listingStatus": "forSale"
+                                },
+                                "daysOnZillow": 4,
+                                "location": {
+                                    "latitude": 30.2672,
+                                    "longitude": -97.7431
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

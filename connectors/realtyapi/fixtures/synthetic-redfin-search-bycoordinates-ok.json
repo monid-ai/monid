@@ -1,0 +1,49 @@
+{
+    "name": "synthetic-redfin-search-bycoordinates-ok",
+    "description": "SYNTHETIC happy chain for realtyapi#redfin/search/bycoordinates: HTTP 200 with the endpoint's result, 1 RESULT. Shapes from RealtyAPI's handler code (2026-12-11); values synthetic, trimmed to the fields the evidence reads plus a few for context. Replace via `deno task record` with REALTYAPI_API_KEY.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?latitude=30.2672&longitude=-97.7431&radius=1&searchType=For_Sale&resultCount=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "200",
+                    "source": "redfin",
+                    "nextPage": true,
+                    "resultCount": 1,
+                    "searchResults": [
+                        {
+                            "homeData": {
+                                "propertyId": "20739181",
+                                "listingId": "192575318",
+                                "addressInfo": {
+                                    "formattedStreetLine": "100 Example St",
+                                    "city": "Austin",
+                                    "state": "TX",
+                                    "zip": "78701",
+                                    "centroid": {
+                                        "centroid": {
+                                            "latitude": 30.2672,
+                                            "longitude": -97.7431
+                                        }
+                                    }
+                                },
+                                "priceInfo": {
+                                    "amount": {
+                                        "amount": "525000"
+                                    }
+                                },
+                                "beds": 3,
+                                "baths": 2,
+                                "url": "/TX/Austin/100-Example-St-78701/home/20739181"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
