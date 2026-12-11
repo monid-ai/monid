@@ -1,0 +1,101 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded. The documented success envelope for GET /tiktok/user/posts (https://unlimitedscrapers.com/llms.txt) with credits_used 4 (the Monid card); every value is a placeholder, no real account data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?username=tiktok&count=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": [
+                        {
+                            "id": "7300000000000000001",
+                            "desc": "Example caption 1 #example",
+                            "create_time": 1764000001,
+                            "stats": {
+                                "views": 1000,
+                                "likes": 100,
+                                "comments": 10,
+                                "shares": 1,
+                                "saves": 2
+                            },
+                            "author": {
+                                "user_id": "6000000000000000001",
+                                "username": "example.creator1",
+                                "nickname": "Example Creator 1",
+                                "sec_uid": "MS4wLjABAAAAexampleSecUid1",
+                                "verified": false,
+                                "avatar": "https://example.com/avatars/1.jpeg"
+                            },
+                            "music": {
+                                "id": "7200000000000000001",
+                                "title": "Example Sound",
+                                "author": "Example Artist"
+                            },
+                            "hashtags": [
+                                "example"
+                            ],
+                            "duration_ms": 15000,
+                            "cover": "https://example.com/covers/1.jpeg",
+                            "is_pinned": false,
+                            "region": "US",
+                            "url": "https://www.tiktok.com/@example.creator1/video/7300000000000000001"
+                        },
+                        {
+                            "id": "7300000000000000002",
+                            "desc": "Example caption 2 #example",
+                            "create_time": 1764000002,
+                            "stats": {
+                                "views": 2000,
+                                "likes": 200,
+                                "comments": 20,
+                                "shares": 2,
+                                "saves": 4
+                            },
+                            "author": {
+                                "user_id": "6000000000000000002",
+                                "username": "example.creator2",
+                                "nickname": "Example Creator 2",
+                                "sec_uid": "MS4wLjABAAAAexampleSecUid2",
+                                "verified": false,
+                                "avatar": "https://example.com/avatars/2.jpeg"
+                            },
+                            "music": {
+                                "id": "7200000000000000002",
+                                "title": "Example Sound",
+                                "author": "Example Artist"
+                            },
+                            "hashtags": [
+                                "example"
+                            ],
+                            "duration_ms": 15000,
+                            "cover": "https://example.com/covers/2.jpeg",
+                            "is_pinned": false,
+                            "region": "US",
+                            "url": "https://www.tiktok.com/@example.creator2/video/7300000000000000002"
+                        }
+                    ],
+                    "cursor": "1764000001000",
+                    "has_more": true,
+                    "credits_used": 4,
+                    "credits_remaining": 99999,
+                    "request_id": "00000000-0000-4000-8000-000000000001",
+                    "endpoint": "posts",
+                    "target": {
+                        "username": "example.creator1",
+                        "user_id": "6000000000000000001",
+                        "sec_uid": "MS4wLjABAAAAexampleSecUid1"
+                    },
+                    "meta": {
+                        "attempts": 1,
+                        "duration_ms": 1200
+                    }
+                }
+            }
+        }
+    ]
+}
