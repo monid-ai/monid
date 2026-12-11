@@ -321,3 +321,37 @@ Deno.test("checkPricing (D2): pinning only the FIRST of two joined events is a r
     assert(findings[0].message.includes("apify-actor-start + actor_start"));
     assertEquals(repins.map((repin) => repin.live), [0.00006]);
 });
+
+Deno.test("checkPricing: scheduled totals use all events from the same pricing card", () => {
+    const history = [
+        { startedAt: "2026-06-01", a: 0.01, b: 0.02 },
+        { startedAt: "2026-10-01", a: 0.03, b: 0.04 },
+    ].map(({ startedAt, a, b }) => ({
+        startedAt,
+        pricingModel: "PAY_PER_EVENT",
+        pricingPerEvent: {
+            actorChargeEvents: {
+                "apify-actor-start": gold(a),
+                actor_start: gold(b),
+            },
+        },
+    }));
+    for (const amount of [0.07, 0.05]) {
+        const repins: Repin[] = [];
+        const { findings } = checkPricing(
+            docWith({ actor_start: { kind: "PER_CALL", amount } }),
+            actorBody(history),
+            NOW,
+            repins,
+            () => {},
+        );
+        assertEquals(
+            findings.map((f) => f.check),
+            amount === 0.07 ? [] : ["rate"],
+        );
+        assertEquals(
+            repins[0]?.effectiveAt,
+            amount === 0.07 ? "2026-10-01" : undefined,
+        );
+    }
+});
