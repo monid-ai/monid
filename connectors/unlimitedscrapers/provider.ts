@@ -1,12 +1,13 @@
 import { defineProvider, presets } from "@shared/core";
 
 /**
- * THE one place the API origin lives. Monid calls a Monid-dedicated
- * deployment with the same paths and envelope as the public
- * `https://api.unlimitedscrapers.com/v1`; swap this value to repoint every
- * endpoint (fixtures bind `{{request.url}}`, so tests need no edit).
+ * THE one place the API origin lives: the public API, the same host and
+ * behaviour every UnlimitedScrapers customer gets. Monid's key belongs to a
+ * Monid account there whose only difference is billing (the per-endpoint
+ * card below, postpaid). Swap this value to repoint every endpoint
+ * (fixtures bind `{{request.url}}`, so tests need no edit).
  */
-const BASE_URL = "https://worker.unlimitedscrapers.com/v1";
+const BASE_URL = "https://api.unlimitedscrapers.com/v1";
 
 /**
  * UnlimitedScrapers (unlimitedscrapers.com) — public TikTok data as JSON:
@@ -28,13 +29,13 @@ const BASE_URL = "https://worker.unlimitedscrapers.com/v1";
  * hashtag), 5 (followers, following, video, comment replies,
  * music videos, hashtag videos), 4 (posts, comments, user search), 2
  * (profile). Errors and empty results (nothing found / an empty list) cost
- * 0. SOURCE: the vendor's Monid-only rate card, set 2026-12-09 and
- * submitted with this connector (PR #308). It has no public pricing page
+ * 0. SOURCE: the vendor's Monid rate card, set 2026-12-09 and submitted
+ * with this connector (PR #308). It has no public pricing page
  * (unlimitedscrapers.com prices its own plans differently); the card is
- * what the Monid deployment's `credits_used` reports, verified live on
- * 2026-12-09 for profile, posts, comments, music videos and user search.
- * The Monid deployment reports exactly that on `credits_used`, and the
- * meter is AUTHORITATIVE, 0 included:
+ * the Monid account's price card on the vendor's API, so `credits_used`
+ * reports it for Monid's key (verified live on 2026-12-11 for all fifteen
+ * endpoints on api.unlimitedscrapers.com). The meter is AUTHORITATIVE,
+ * 0 included:
  *   - `consolidate` claims `credits_used` as-is;
  *   - a 0 claim prunes to an empty claim, which falls back to the derived
  *     fold, so every endpoint is leaf PER_UNIT (RESULT) and the provider
