@@ -29,8 +29,9 @@
                             "success": false,
                             "error_message": "Profile has no linkedin account configured",
                             "status": "skipped",
-                            "error_code": "profile_platform_not_configured",
-                            "skipped": true
+                            "error_code": "profile_platform_mapping_invalid",
+                            "skipped": true,
+                            "skip_reason": "profile_platform_not_configured"
                         }
                     ]
                 }
