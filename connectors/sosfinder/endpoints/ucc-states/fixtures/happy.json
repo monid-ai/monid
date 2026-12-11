@@ -1,0 +1,56 @@
+{
+    "name": "happy",
+    "description": "Recorded 2026-12-08 against production: GET /ucc/states, the free UCC coverage list (14 live states). Exempt from SOSfinder's key middleware, zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.sosfinder.com/ucc/states"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 14,
+                    "states": [
+                        {
+                            "state": "AK",
+                            "stateName": "Alaska",
+                            "searchBy": [
+                                "debtor",
+                                "securedParty"
+                            ],
+                            "debtorTypes": [
+                                "organization",
+                                "individual"
+                            ],
+                            "documents": true,
+                            "source": {
+                                "name": "Alaska DNR Recorder's Office UCC Central File search",
+                                "url": "https://dnr.alaska.gov/ssd/recoff/Ucc/search/Index",
+                                "kind": "live"
+                            }
+                        },
+                        {
+                            "state": "AL",
+                            "stateName": "Alabama",
+                            "searchBy": [
+                                "debtor",
+                                "fileNumber"
+                            ],
+                            "debtorTypes": [
+                                "organization",
+                                "individual"
+                            ],
+                            "documents": false,
+                            "source": {
+                                "name": "Alabama Secretary of State UCC simple search (no images)",
+                                "url": "https://arc-sos.state.al.us/CGI/UCCNAME.MBR/INPUT",
+                                "kind": "live"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
