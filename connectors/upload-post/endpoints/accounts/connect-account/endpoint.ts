@@ -25,7 +25,8 @@ export default defineEndpoint({
             "Get a 48-hour link the account owner opens to connect social accounts to your profile.",
         description:
             "Start connecting social accounts (TikTok, Instagram, YouTube, " +
-            "LinkedIn, Facebook, X, Threads, Google Business) to a profile " +
+            "LinkedIn, Facebook, X, Threads, Pinterest, Reddit, Bluesky, " +
+            "Google Business) to a profile " +
             "you own. Returns 'url', a link valid for 48 hours: send it to " +
             "the person who owns the social accounts. They log in to each " +
             "network there; no Upload-Post signup. Then call " +

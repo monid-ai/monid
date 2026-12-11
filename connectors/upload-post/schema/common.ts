@@ -32,5 +32,8 @@ export const zConnectPlatform = z.enum([
     "facebook",
     "x",
     "threads",
+    "pinterest",
+    "reddit",
+    "bluesky",
     "google_business",
 ]);

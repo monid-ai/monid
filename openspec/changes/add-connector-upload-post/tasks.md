@@ -23,8 +23,16 @@
 
 ## 4. Tests
 
-- [x] 4.1 19 replay tests over synthetic chains: seeds, window reads,
-      foreign profile / post / job refusals, reserved options, publish-now,
-      scheduled video, release and verify ops
-- [x] 4.2 Live gate (`UPLOAD_POST_API_KEY`): unknown status id is a 404
+- [x] 4.1 One `endpoint.test.ts` per endpoint (heygen layout, shared
+      `test-data.ts`): happy with the whole `{credits, evidence}` usage,
+      Upload-Post's own error as provider data with zero usage, the schema
+      gate with passing near twins, plus seeds, window reads, foreign
+      profile / post / job refusals, reserved options, publish-now and
+      scheduled video. `list-profiles` and `release-profile` never call
+      Upload-Post, so they have no provider-error case.
+- [x] 4.2 `provider.test.ts`: the profile resource's release and verify ops
+- [x] 4.2b Live gate (`UPLOAD_POST_API_KEY`), one per endpoint, asserting
+      shape: create-then-release a profile, and refusal probes that cannot
+      publish (absent profile, unknown job or status id). Run against
+      Upload-Post's staging API: 8/8 green.
 - [x] 4.3 ids.lock.json: the 8 endpoint ids and `upload-post/profile`
