@@ -1,0 +1,21 @@
+{
+    "name": "not-found",
+    "description": "raw recording (aegis#events/get, scenario not-found) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://aegis-backend-fxhtgxfvesadg7d4.northeurope-01.azurewebsites.net/public/v1/events/00000000-0000-0000-0000-000000000000"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "type": "not_found",
+                        "message": "event not found"
+                    }
+                }
+            }
+        }
+    ]
+}

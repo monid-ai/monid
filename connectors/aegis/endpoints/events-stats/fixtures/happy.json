@@ -1,0 +1,40 @@
+{
+    "name": "happy",
+    "description": "raw recording (aegis#events/stats, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://aegis-backend-fxhtgxfvesadg7d4.northeurope-01.azurewebsites.net/public/v1/events/stats",
+                "body": {
+                    "group_by": "country"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "group_by": "country",
+                    "buckets": [
+                        {
+                            "key": "DE",
+                            "label": null,
+                            "count": 15963
+                        },
+                        {
+                            "key": "TR",
+                            "label": null,
+                            "count": 8748
+                        }
+                    ],
+                    "total": 65523,
+                    "applied_filters": {
+                        "date_from": "2026-11-11",
+                        "date_to": "2026-12-11",
+                        "group_by": "country"
+                    },
+                    "notes": []
+                }
+            }
+        }
+    ]
+}

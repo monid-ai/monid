@@ -1,0 +1,79 @@
+{
+    "name": "happy",
+    "description": "raw recording (aegis#taxonomy, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://aegis-backend-fxhtgxfvesadg7d4.northeurope-01.azurewebsites.net/public/v1/taxonomy"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "categories": [
+                        {
+                            "slug": "armed-conflict-military-threats",
+                            "name": "Armed Conflict & Military Threats",
+                            "name_tr": "Silahlı Çatışma ve Askeri Tehditler",
+                            "level": "main",
+                            "children": [
+                                {
+                                    "slug": "military-activity",
+                                    "name": "Military Activity",
+                                    "name_tr": "Askeri Faaliyet",
+                                    "level": "event",
+                                    "children": [
+                                        {
+                                            "slug": "airspace-violation",
+                                            "name": "Airspace violation",
+                                            "name_tr": "Hava sahası ihlali",
+                                            "level": "sub",
+                                            "children": []
+                                        },
+                                        {
+                                            "slug": "airstrike",
+                                            "name": "Airstrike",
+                                            "name_tr": "Hava saldırısı",
+                                            "level": "sub",
+                                            "children": []
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "audits-controls",
+                            "name": "Audits / Controls",
+                            "name_tr": "Denetimler / Kontroller",
+                            "level": "main",
+                            "children": [
+                                {
+                                    "slug": "audits-controls-event",
+                                    "name": "Audits / Controls",
+                                    "name_tr": "Denetimler / Kontroller",
+                                    "level": "event",
+                                    "children": [
+                                        {
+                                            "slug": "animal-control",
+                                            "name": "Animal control",
+                                            "name_tr": "Hayvan kontrolü",
+                                            "level": "sub",
+                                            "children": []
+                                        },
+                                        {
+                                            "slug": "fire-earthquake-safety-audit",
+                                            "name": "Fire / Earthquake safety audit",
+                                            "name_tr": "Yangın / Deprem güvenliği denetimi",
+                                            "level": "sub",
+                                            "children": []
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

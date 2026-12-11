@@ -1,0 +1,24 @@
+{
+    "name": "provider-error",
+    "description": "raw recording (aegis#events/search, scenario provider-error) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://aegis-backend-fxhtgxfvesadg7d4.northeurope-01.azurewebsites.net/public/v1/events/search",
+                "body": {
+                    "query": "anything"
+                }
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "type": "not_found",
+                        "message": "Not Found"
+                    }
+                }
+            }
+        }
+    ]
+}
