@@ -1,0 +1,255 @@
+{
+    "name": "happy",
+    "description": "recorded 2026-12-11 from api.gethirepulse.xyz (free-tier call, no key), scenario 'happy'",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.gethirepulse.xyz/v1/company-intent",
+                "body": {
+                    "domain": "ramp.com"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": "ramp.com",
+                    "status": "ok",
+                    "ats_type": "ashby",
+                    "confidence": "unverified",
+                    "intent_score": 100,
+                    "hiring_status": "hypergrowth",
+                    "total_open_roles": 185,
+                    "remote_roles": 169,
+                    "roles_posted_last_30_days": 55,
+                    "roles_with_known_post_date": 185,
+                    "function_breakdown": {
+                        "engineering": 32,
+                        "sales": 39,
+                        "finance_legal": 10,
+                        "design": 7,
+                        "other": 52,
+                        "marketing": 14,
+                        "operations": 12,
+                        "people": 5,
+                        "data_ai": 6,
+                        "customer_success": 5,
+                        "product": 3
+                    },
+                    "department_breakdown": {
+                        "Sales": 88,
+                        "Engineering": 39,
+                        "Marketing": 13,
+                        "People & Talent": 12,
+                        "Design": 6,
+                        "Customer Experience": 5,
+                        "Data": 4,
+                        "Compliance": 4,
+                        "Risk": 4,
+                        "Product": 3
+                    },
+                    "top_locations": {
+                        "New York, NY (HQ)": 137,
+                        "Remote (US)": 22,
+                        "San Francisco, CA": 9,
+                        "London, UK": 9,
+                        "Toronto, ON": 5,
+                        "Remote (Canada)": 1,
+                        "Stockholm, SWE": 1,
+                        "Washington, D.C.": 1
+                    },
+                    "top_demanded_technologies": {
+                        "Salesforce": 34,
+                        "Python": 22,
+                        "LLMs": 18,
+                        "SQL": 16,
+                        "React": 10,
+                        "Looker": 10,
+                        "AWS": 9,
+                        "TypeScript": 7,
+                        "Figma": 7,
+                        "Flask": 6,
+                        "Snowflake": 6,
+                        "JavaScript": 6,
+                        "Machine Learning": 4,
+                        "CI/CD": 4,
+                        "Azure": 3
+                    },
+                    "buying_signals": {
+                        "cloud_infra": [
+                            "AWS",
+                            "CI/CD",
+                            "Azure"
+                        ],
+                        "data_ai": [
+                            "LLMs",
+                            "Looker",
+                            "Snowflake",
+                            "Machine Learning"
+                        ],
+                        "databases": [],
+                        "observability": [],
+                        "sales_tools": [
+                            "Salesforce"
+                        ]
+                    },
+                    "notable_open_roles": [
+                        {
+                            "title": "Senior Scaled Customer Activation Manager | Canada",
+                            "function": "other",
+                            "department": "Sales",
+                            "location": "Toronto, ON",
+                            "is_remote": false,
+                            "posted_date": "2026-12-10T16:07:35.202+00:00",
+                            "apply_url": "https://jobs.ashbyhq.com/ramp/70958953-f10f-4dba-a606-80a10f80a8f6"
+                        },
+                        {
+                            "title": "Manager, Technical Consulting | Enterprise",
+                            "function": "other",
+                            "department": "Sales",
+                            "location": "New York, NY (HQ)",
+                            "is_remote": true,
+                            "posted_date": "2026-12-10T03:46:21.809+00:00",
+                            "apply_url": "https://jobs.ashbyhq.com/ramp/398a73d4-e10f-491f-884e-4ab0b5560bc6"
+                        },
+                        {
+                            "title": "Associate Channel Partner Manager | Accounting",
+                            "function": "finance_legal",
+                            "department": "Sales",
+                            "location": "New York, NY (HQ)",
+                            "is_remote": true,
+                            "posted_date": "2026-12-08T22:50:10.223+00:00",
+                            "apply_url": "https://jobs.ashbyhq.com/ramp/822faa12-5483-4b4a-8b93-786a5733dbcf"
+                        },
+                        {
+                            "title": "Program Manager, Fraud Operations",
+                            "function": "product",
+                            "department": "Risk",
+                            "location": "Remote (US)",
+                            "is_remote": true,
+                            "posted_date": "2026-12-08T21:59:39.354+00:00",
+                            "apply_url": "https://jobs.ashbyhq.com/ramp/20e8c294-5cbb-45b4-ad1d-61adb804c516"
+                        },
+                        {
+                            "title": "Office Manager, SF",
+                            "function": "operations",
+                            "department": "People & Talent",
+                            "location": "San Francisco, CA",
+                            "is_remote": false,
+                            "posted_date": "2026-12-08T17:50:14.999+00:00",
+                            "apply_url": "https://jobs.ashbyhq.com/ramp/24e4023e-6923-4ada-8af3-4716d047fc29"
+                        },
+                        {
+                            "title": "Web Design Manager",
+                            "function": "design",
+                            "department": "Marketing",
+                            "location": "New York, NY (HQ)",
+                            "is_remote": true,
+                            "posted_date": "2026-12-07T19:41:18.450+00:00",
+                            "apply_url": "https://jobs.ashbyhq.com/ramp/adcef3bb-54a8-48e1-a63f-5a22051f2917"
+                        },
+                        {
+                            "title": "Senior Web Designer, Growth",
+                            "function": "marketing",
+                            "department": "Design",
+                            "location": "San Francisco, CA",
+                            "is_remote": true,
+                            "posted_date": "2026-12-04T22:42:02.708+00:00",
+                            "apply_url": "https://jobs.ashbyhq.com/ramp/71d6bbfc-95dd-4e20-9876-8f732207abc5"
+                        },
+                        {
+                            "title": "Staff Motion Designer, Growth",
+                            "function": "marketing",
+                            "department": "Marketing",
+                            "location": "San Francisco, CA",
+                            "is_remote": true,
+                            "posted_date": "2026-12-04T22:40:51.674+00:00",
+                            "apply_url": "https://jobs.ashbyhq.com/ramp/182baee3-b452-4ec2-a73b-7d626a0b6d55"
+                        },
+                        {
+                            "title": "Staff Web Designer",
+                            "function": "design",
+                            "department": "Marketing",
+                            "location": "New York, NY (HQ)",
+                            "is_remote": true,
+                            "posted_date": "2026-12-04T22:39:25.614+00:00",
+                            "apply_url": "https://jobs.ashbyhq.com/ramp/0f820e50-5036-4f16-afb3-e944e524242d"
+                        },
+                        {
+                            "title": "Senior Motion Designer, Campaigns",
+                            "function": "design",
+                            "department": "Marketing",
+                            "location": "London, UK",
+                            "is_remote": false,
+                            "posted_date": "2026-12-04T22:32:07.329+00:00",
+                            "apply_url": "https://jobs.ashbyhq.com/ramp/5decb4c1-dcc0-495b-a7d3-24df50b3fee9"
+                        }
+                    ],
+                    "jobs_truncated": false,
+                    "checked_at": "2026-12-11T11:39:28Z",
+                    "note": "intent_score = hiring size (max 50) + roles posted in the last 30 days (max 35) + sales/marketing/customer-success hiring (max 15). Computed only from the public job board.",
+                    "recommended_next_step": {
+                        "tool": "extract_company_contacts",
+                        "url": "https://gethirepulse.xyz/v1/extract-contacts",
+                        "body": {
+                            "domain": "ramp.com"
+                        },
+                        "price_usd": 0.01,
+                        "zero_result_zero_charge": true
+                    },
+                    "next_steps": [
+                        {
+                            "tool": "tech-stack",
+                            "mcp_tool": "detect_website_tech_stack",
+                            "url": "https://gethirepulse.xyz/v1/tech-stack",
+                            "body": {
+                                "domain": "ramp.com"
+                            },
+                            "price_usd": 0.005,
+                            "why": "See which ad pixels, analytics and marketing tools its website runs."
+                        },
+                        {
+                            "tool": "google-ads",
+                            "mcp_tool": "get_google_ads_by_domain",
+                            "url": "https://gethirepulse.xyz/v1/google-ads",
+                            "body": {
+                                "domain": "ramp.com"
+                            },
+                            "price_usd": 0.01,
+                            "why": "See whether it spends on Google Ads and what it advertises."
+                        },
+                        {
+                            "tool": "company-profile",
+                            "mcp_tool": "get_company_profile",
+                            "url": "https://gethirepulse.xyz/v1/company-profile",
+                            "body": {
+                                "domain": "ramp.com"
+                            },
+                            "price_usd": 0.01,
+                            "why": "Next time: tech stack, hiring intent and Google Ads in one call."
+                        },
+                        {
+                            "tool": "batch",
+                            "mcp_tool": "batch_lookup",
+                            "url": "https://gethirepulse.xyz/v1/batch",
+                            "body": {
+                                "tool": "company-intent",
+                                "domains": [
+                                    "ramp.com"
+                                ]
+                            },
+                            "price_usd": 0.01,
+                            "why": "Checking many domains? Add up to 50 to domains: one free quote, then one payment for the rows with data only."
+                        }
+                    ],
+                    "apify_alternative": {
+                        "url": "https://apify.com/hirepulse/company-intent-radar",
+                        "when": "Need thousands of domains, schedules, or card billing? Use the matching HirePulse Actor on Apify."
+                    },
+                    "served_from_cache": false,
+                    "age_seconds": 0
+                }
+            }
+        }
+    ]
+}

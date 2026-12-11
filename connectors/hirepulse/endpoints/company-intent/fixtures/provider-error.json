@@ -1,0 +1,27 @@
+{
+    "name": "provider-error",
+    "description": "recorded 2026-12-11, scenario 'provider-error' (unknown credit key)",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.gethirepulse.xyz/v1/company-intent",
+                "body": {
+                    "domain": "ramp.com"
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "type": "/errors#invalid_credit_key",
+                    "title": "Unauthorized",
+                    "status": 401,
+                    "detail": "Unknown credit key. Buy one with POST /v1/credits, or remove the header to use free calls or x402.",
+                    "code": "invalid_credit_key",
+                    "hint": "Fix the request as the detail says, then send it again. Do not pay again for it.",
+                    "retryable": false
+                }
+            }
+        }
+    ]
+}
