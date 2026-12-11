@@ -1,4 +1,5 @@
 import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { zNoQuery } from "../../schema/common.ts";
 
 /** `/taxonomy` — the category tree. FREE. */
 export default defineEndpoint({
@@ -13,5 +14,6 @@ export default defineEndpoint({
         categories: ["risk-events"],
     },
     request: { method: "GET", path: "/taxonomy" },
+    input: { schema: { queryParams: zNoQuery } },
     usage: { model: { kind: UsageModelKind.FREE } },
 });

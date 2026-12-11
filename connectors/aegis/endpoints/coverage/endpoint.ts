@@ -1,4 +1,5 @@
 import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { zNoQuery } from "../../schema/common.ts";
 
 /** `/coverage` — which countries and dates can be queried. FREE. */
 export default defineEndpoint({
@@ -14,5 +15,6 @@ export default defineEndpoint({
         categories: ["risk-events"],
     },
     request: { method: "GET", path: "/coverage" },
+    input: { schema: { queryParams: zNoQuery } },
     usage: { model: { kind: UsageModelKind.FREE } },
 });

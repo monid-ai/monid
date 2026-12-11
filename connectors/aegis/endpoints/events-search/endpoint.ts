@@ -1,4 +1,5 @@
 import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { zNoQuery } from "../../schema/common.ts";
 import { zAegisSearchBody } from "./schema/inputs.ts";
 
 /** `/events/search` — meaning, literal-name and filter search over events. */
@@ -28,7 +29,7 @@ export default defineEndpoint({
         ],
     },
     request: { method: "POST", path: "/events/search" },
-    input: { schema: { body: zAegisSearchBody } },
+    input: { schema: { body: zAegisSearchBody, queryParams: zNoQuery } },
     usage: {
         model: {
             kind: UsageModelKind.PER_CALL,

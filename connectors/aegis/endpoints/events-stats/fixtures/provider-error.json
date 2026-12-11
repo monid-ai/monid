@@ -1,0 +1,24 @@
+{
+    "name": "provider-error",
+    "description": "raw recording (aegis#events/stats, scenario provider-error) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://aegis.int-tech.solutions/api/public/v1/events/stats",
+                "body": {
+                    "group_by": "country"
+                }
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "type": "not_found",
+                        "message": "Not Found"
+                    }
+                }
+            }
+        }
+    ]
+}

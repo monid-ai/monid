@@ -1,7 +1,8 @@
-import { assertEquals } from "@std/assert";
-import type { Json } from "@shared/core";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
+import type { Json } from "@shared/core";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -10,14 +11,13 @@ import {
 
 const ID = "aegis#events/search";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
-const INPUT = { body: { location: { countries: ["TR"] }, limit: 2 } };
 
-Deno.test(`${ID} happy (recorded): one request billed, body passes through`, async () => {
+Deno.test(`${ID} happy (recorded): one request billed, body passes through whole`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}happy.json`);
     const result = await runEndpoint({
         unit,
-        input: INPUT,
+        input: { body: { location: { countries: ["TR"] }, limit: 2 } },
         mode: "replay",
         fixture,
     });
@@ -26,16 +26,12 @@ Deno.test(`${ID} happy (recorded): one request billed, body passes through`, asy
         credits: { default: 1 },
         evidence: { CALL: 1 },
     });
-    const output = result.output as Record<string, unknown>;
-    assertEquals((output.events as unknown[]).length, 2);
-    assertEquals(typeof output.next_cursor, "string");
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
 Deno.test(`${ID} provider error (recorded): a bad key is a hidden 404, zero usage`, async () => {
     const unit = await testSealedUnit(ID);
-    const fixture = await loadFixture(
-        `${fixturesDir}provider-error.json`,
-    );
+    const fixture = await loadFixture(`${fixturesDir}provider-error.json`);
     const result = await runEndpoint({
         unit,
         input: { body: { query: "anything" } },
@@ -45,30 +41,42 @@ Deno.test(`${ID} provider error (recorded): a bad key is a hidden 404, zero usag
     assertEquals(result.httpStatus, 404);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.output, {
+        error: { type: "not_found", message: "Not Found" },
+    });
 });
 
-Deno.test(`${ID}: unknown fields and bad country codes are rejected before the wire`, async () => {
+Deno.test(`${ID} schema gate: near-valid bodies are INVALID_INPUT, their twins pass`, async () => {
     const unit = await testSealedUnit(ID);
-    const fixture = await loadFixture(`${fixturesDir}happy.json`);
     const bad: Json[] = [
         { query: "x", guessed: true },
         { location: { countries: ["TUR"] } },
         { limit: 500 },
     ];
     for (const body of bad) {
-        let failed = false;
-        try {
-            await runEndpoint({
-                unit,
-                input: { body },
-                mode: "replay",
-                fixture,
-            });
-        } catch (err) {
-            failed = String(err).includes("INVALID_INPUT");
-            if (!failed) console.log(String(err).slice(0, 300));
-        }
-        assertEquals(failed, true, JSON.stringify(body));
+        await assertRejects(
+            () => estimateEndpoint(unit, { body }),
+            Error,
+            "INVALID_INPUT",
+            JSON.stringify(body),
+        );
+    }
+    await assertRejects(
+        () => estimateEndpoint(unit, { body: {}, queryParams: { x: "1" } }),
+        Error,
+        "INVALID_INPUT",
+    );
+    const good: Json[] = [
+        { query: "x" },
+        { location: { countries: ["TR"] } },
+        { limit: 100 },
+    ];
+    for (const body of good) {
+        assertEquals(
+            await estimateEndpoint(unit, { body }),
+            { credits: { default: 1 }, evidence: { CALL: 1 } },
+            JSON.stringify(body),
+        );
     }
 });
 
@@ -87,6 +95,8 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(result.usage.evidence, { CALL: 1 });
+        const output = result.output as Record<string, Json>;
+        assert(Array.isArray(output.events));
+        assert(typeof output.applied_filters === "object");
     },
 });

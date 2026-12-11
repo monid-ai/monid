@@ -1,4 +1,5 @@
 import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { zNoQuery } from "../../schema/common.ts";
 import { zAegisStatsBody } from "./schema/inputs.ts";
 
 /** `/events/stats` — event counts bucketed by time, category or country. */
@@ -18,7 +19,7 @@ export default defineEndpoint({
         notes: ["One request is billed per call."],
     },
     request: { method: "POST", path: "/events/stats" },
-    input: { schema: { body: zAegisStatsBody } },
+    input: { schema: { body: zAegisStatsBody, queryParams: zNoQuery } },
     usage: {
         model: {
             kind: UsageModelKind.PER_CALL,

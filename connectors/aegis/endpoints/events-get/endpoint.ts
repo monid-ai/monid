@@ -1,4 +1,5 @@
 import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { zNoQuery } from "../../schema/common.ts";
 import { zAegisEventPathParams } from "./schema/inputs.ts";
 
 /** `/events/{event_id}` — one event with all its sources. */
@@ -19,7 +20,9 @@ export default defineEndpoint({
      *  placeholder, which an endpoint identity cannot. */
     endpoint: "/events/get",
     request: { method: "GET", path: "/events/{event_id}" },
-    input: { schema: { pathParams: zAegisEventPathParams } },
+    input: {
+        schema: { pathParams: zAegisEventPathParams, queryParams: zNoQuery },
+    },
     usage: {
         model: {
             kind: UsageModelKind.PER_CALL,
