@@ -11,8 +11,8 @@ const BASE_URL = "https://worker.unlimitedscrapers.com/v1";
 /**
  * UnlimitedScrapers (unlimitedscrapers.com) — public TikTok data as JSON:
  * profiles, posts, followers, following, videos, comments and replies,
- * music, hashtags, search and the For You feed. Sixteen synchronous GETs,
- * key in `x-api-key`. Vendor docs: https://unlimitedscrapers.com/docs and
+ * music, hashtags and search. Fifteen synchronous GETs, key in
+ * `x-api-key`. Vendor docs: https://unlimitedscrapers.com/docs and
  * the machine-readable https://unlimitedscrapers.com/llms.txt.
  *
  * ENVELOPE. Every success answers `{ok, data, cursor, has_more,
@@ -25,7 +25,7 @@ const BASE_URL = "https://worker.unlimitedscrapers.com/v1";
  * BILLING (design D26/D27). One pool: UnlimitedScrapers credits at
  * $0.0001 each ($0.10 per 1,000) — the Monid card, priced per endpoint:
  * 9 credits (music, video search, search suggestions, hashtag search,
- * hashtag), 7 (feed), 5 (followers, following, video, comment replies,
+ * hashtag), 5 (followers, following, video, comment replies,
  * music videos, hashtag videos), 4 (posts, comments, user search), 2
  * (profile). Errors and empty results (nothing found / an empty list) cost
  * 0. SOURCE: the vendor's Monid-only rate card, set 2026-12-09 and
@@ -61,10 +61,10 @@ export default defineProvider({
             "call; empty results free.",
         description: "UnlimitedScrapers is a TikTok scraper API: $0.0002 " +
             "to $0.0009 per call depending on the endpoint, and empty " +
-            "results and errors cost nothing. Sixteen GET " +
+            "results and errors cost nothing. Fifteen GET " +
             "endpoints return clean JSON for public TikTok data: a user's " +
             "profile, posts, followers and following; one video, its " +
-            "comments and comment replies; the For You / trending feed; a " +
+            "comments and comment replies; a " +
             "song and the videos using it; keyword search over videos, " +
             "accounts and autocomplete suggestions; and hashtag search, " +
             "hashtag details and hashtag videos. Look users up by username " +
@@ -90,8 +90,8 @@ export default defineProvider({
             "that list) and 404 not_found are final answers: not " +
             "retryable and not charged.",
             "Typical latency is 1.5-4.5 s per call (measured on every " +
-            "endpoint, username and URL lookups included); video, music " +
-            "and feed are the slowest at about 4 s.",
+            "endpoint, username and URL lookups included); video and " +
+            "music are the slowest at about 4 s.",
         ],
     },
     auth: { inject: presets.auth.header("x-api-key") },

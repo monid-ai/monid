@@ -10,7 +10,7 @@
       provider `fromError`, 45 s timeouts (vendor: 25 s shared upstream
       deadline + up to 15 s username / short-link lookup)
 - [x] 1.2 `schema/common.ts`: shared query fragments
-- [x] 1.3 Sixteen endpoint defs + strict per-endpoint query schemas; leaf
+- [x] 1.3 Fifteen endpoint defs + strict per-endpoint query schemas; leaf
       PER_UNIT at the per-endpoint card (2-9 credits)
 - [x] 1.4 Synthetic fixtures (one happy chain per endpoint, one shared
       error chain), all well under the 32 KiB warning
@@ -21,5 +21,5 @@
       the missing-meter fallback, mismatch,
       every documented error status, and fn interning
 - [x] 1.6 `deno task check && deno task test` pass with no network
-- [x] 1.7 One live run per endpoint against the Monid deployment (all 16
+- [x] 1.7 One live run per endpoint against the Monid deployment (all 15
       settle their card; an empty user search and a 404 settle 0)

@@ -65,7 +65,6 @@ const ENDPOINTS: Record<
             },
         },
     },
-    "unlimitedscrapers#tiktok/feed": { folder: "feed", credits: 7, input: {} },
     "unlimitedscrapers#tiktok/music": {
         folder: "music",
         credits: 9,
@@ -124,9 +123,9 @@ const ids = async (): Promise<string[]> => {
         .sort();
 };
 
-Deno.test("unlimitedscrapers: the table covers exactly the 16 compiled endpoints", async () => {
+Deno.test("unlimitedscrapers: the table covers exactly the 15 compiled endpoints", async () => {
     const compiled = await ids();
-    assertEquals(compiled.length, 16);
+    assertEquals(compiled.length, 15);
     assertEquals(compiled, Object.keys(ENDPOINTS).sort());
 });
 
@@ -198,7 +197,7 @@ Deno.test("unlimitedscrapers: the meter is authoritative — a 0 settles 0 even 
 Deno.test("unlimitedscrapers: a missing meter falls back to the endpoint's card", async () => {
     for (
         const id of [
-            "unlimitedscrapers#tiktok/feed",
+            "unlimitedscrapers#tiktok/music",
             "unlimitedscrapers#tiktok/user/posts",
         ]
     ) {
@@ -224,7 +223,7 @@ Deno.test("unlimitedscrapers: a missing meter falls back to the endpoint's card"
 });
 
 Deno.test("unlimitedscrapers: a meter that disagrees with the card wins, the fold rides as mismatch", async () => {
-    const id = "unlimitedscrapers#tiktok/feed";
+    const id = "unlimitedscrapers#tiktok/video";
     const unit = await testSealedUnit(id);
     const fixture = await happyFixture(id);
     (fixture.calls[0].res.body as Record<string, Json>).credits_used = 9;
@@ -237,7 +236,7 @@ Deno.test("unlimitedscrapers: a meter that disagrees with the card wins, the fol
     assertEquals(result.usage, {
         credits: { default: 9 },
         evidence: { RESULT: 1 },
-        mismatch: { derived: { default: 7 } },
+        mismatch: { derived: { default: 5 } },
     });
 });
 
@@ -254,7 +253,7 @@ Deno.test("unlimitedscrapers: the pre-run estimate is one billed call at the car
 });
 
 Deno.test("unlimitedscrapers: every documented error is data, zero usage, digested by fromError", async () => {
-    const id = "unlimitedscrapers#tiktok/feed";
+    const id = "unlimitedscrapers#tiktok/user/profile";
     const unit = await testSealedUnit(id);
     const cases: [number, string, boolean][] = [
         [400, "bad_request", false],
@@ -271,6 +270,9 @@ Deno.test("unlimitedscrapers: every documented error is data, zero usage, digest
         const fixture = await loadFixture(
             `${HERE}fixtures/synthetic-provider-error.json`,
         );
+        // the shared chain binds only the path; bind the happy chain's wire
+        // URL (with the input's query string)
+        fixture.calls[0].req.url = (await happyFixture(id)).calls[0].req.url;
         const res = fixture.calls[0].res;
         res.status = status;
         res.body = {
@@ -279,7 +281,7 @@ Deno.test("unlimitedscrapers: every documented error is data, zero usage, digest
         };
         const result = await runEndpoint({
             unit,
-            input: {},
+            input: ENDPOINTS[id].input,
             mode: "replay",
             fixture,
         });
@@ -295,9 +297,9 @@ Deno.test("unlimitedscrapers: every documented error is data, zero usage, digest
     }
 });
 
-Deno.test("unlimitedscrapers: one origin, one set of usage fns across all 16; price-led descriptions", async () => {
+Deno.test("unlimitedscrapers: one origin, one set of usage fns across all 15; price-led descriptions", async () => {
     const bundle = await testBundle();
-    const first = bundle.endpoints["unlimitedscrapers#tiktok/feed"];
+    const first = bundle.endpoints["unlimitedscrapers#tiktok/user/profile"];
     const origin = first.request.url.slice(
         0,
         first.request.url.indexOf("/tiktok/"),

@@ -14,16 +14,16 @@ credit pool labelled "UnlimitedScrapers credits", and a provider-level
 
 #### Scenario: Catalog surface
 - **WHEN** the bundle is compiled
-- **THEN** exactly sixteen `unlimitedscrapers#tiktok/...` endpoints exist:
+- **THEN** exactly fifteen `unlimitedscrapers#tiktok/...` endpoints exist:
   `user/posts`, `user/profile`, `user/followers`, `user/following`,
-  `video`, `video/comments`, `video/comment/replies`, `feed`, `music`,
+  `video`, `video/comments`, `video/comment/replies`, `music`,
   `music/videos`, `search/videos`, `search/users`, `search/suggestions`,
   `hashtag/search`, `hashtag`, `hashtag/videos`
 
 ### Requirement: Per-endpoint billing from the vendor's meter
 Every endpoint SHALL be leaf PER_UNIT (`RESULT`) at its card in `default`
 credits ($0.0001 each): 9 for `music`, `search/videos`,
-`search/suggestions`, `hashtag/search`, `hashtag`; 7 for `feed`; 5 for
+`search/suggestions`, `hashtag/search`, `hashtag`; 5 for
 `user/followers`, `user/following`, `video`, `video/comment/replies`,
 `music/videos`, `hashtag/videos`; 4 for `user/posts`, `video/comments`,
 `search/users`; 2 for `user/profile`. The vendor meter `credits_used` SHALL be
@@ -44,9 +44,9 @@ be one call at the card.
 - **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
 
 #### Scenario: Missing meter settles the card
-- **WHEN** `unlimitedscrapers#tiktok/feed` returns 200 without
+- **WHEN** `unlimitedscrapers#tiktok/music` returns 200 without
   `credits_used`
-- **THEN** usage is `{credits: {default: 7}, evidence: {RESULT: 1}}`
+- **THEN** usage is `{credits: {default: 9}, evidence: {RESULT: 1}}`
 
 #### Scenario: Errors are free
 - **WHEN** the vendor answers 400, 401, 402, 403, 404, 429 or 503
