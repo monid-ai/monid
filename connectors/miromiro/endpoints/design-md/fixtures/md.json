@@ -1,0 +1,16 @@
+{
+    "name": "md",
+    "description": "Recorded from the live MiroMiro API on 2026-12-11 with deno task record (a text answer (the file itself, no usage envelope)), long arrays and strings trimmed. The account figures in usage (creditsThisMonth, monthlyLimit, remaining) are placeholders; creditsSpent is as recorded.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://miromiro.app/api/v1/design-md?url=https%3A%2F%2Fresend.com&format=md"
+            },
+            "res": {
+                "status": 200,
+                "body": "---\nversion: alpha\nname: \"Resend · Email for developers\"\ndescription: \"The best way to reach humans instead of spam folders. Deliver transactional and marketing emails at scale.\"\ncolors:\n  primary: \"#44ffa4\"\n  accent: \"#eb7616\"\n  background: \"#000000\"\n  text: \"#a1a4a5\"\n  heading: \"#f0f0f0\"\n  text-muted: \"#6e727a\"\n  border: \"#292d30\"\n  link: \"#ffffff\"\n  yellow: \"#ffc446\"\n  green: \"#3ad389\"\n  indigo: \"#baa7ff\"\n  red: \"#ff9592\"\n  blue: \"#70b8ff\"\ntypography:\n  h1:\n    fontFamily: \"domaine, ui-sans-s"
+            }
+        }
+    ]
+}

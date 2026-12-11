@@ -1,0 +1,60 @@
+{
+    "name": "happy",
+    "description": "Recorded from the live MiroMiro API on 2026-12-11 with deno task record (a 200 answer), long arrays and strings trimmed. The account figures in usage (creditsThisMonth, monthlyLimit, remaining) are placeholders; creditsSpent is as recorded.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://miromiro.app/api/v1/fonts?url=https%3A%2F%2Fresend.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "url": "https://resend.com/",
+                    "fonts": [
+                        {
+                            "source": "preload",
+                            "url": "https://resend.com/_next/static/immutable/media/abc_favorit_book.p.2svqvtuar83ra.woff2",
+                            "format": "woff2"
+                        },
+                        {
+                            "source": "preload",
+                            "url": "https://resend.com/_next/static/immutable/media/abc_favorit_medium.p.25jbl6miwtyjw.woff2",
+                            "format": "woff2"
+                        }
+                    ],
+                    "families": [
+                        {
+                            "family": "inter",
+                            "source": "font-face",
+                            "weights": [
+                                "100 900"
+                            ],
+                            "styles": [],
+                            "files": 1
+                        },
+                        {
+                            "family": "aBCFavorit",
+                            "source": "font-face",
+                            "weights": [
+                                "400",
+                                "500"
+                            ],
+                            "styles": [],
+                            "files": 2
+                        }
+                    ],
+                    "googleFontsLinks": [],
+                    "count": 19,
+                    "usage": {
+                        "creditsThisMonth": 100,
+                        "monthlyLimit": 5000,
+                        "remaining": 4900,
+                        "creditsSpent": 5,
+                        "cached": false
+                    }
+                }
+            }
+        }
+    ]
+}
