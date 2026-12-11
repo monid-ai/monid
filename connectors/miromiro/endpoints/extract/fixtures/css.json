@@ -1,0 +1,16 @@
+{
+    "name": "css",
+    "description": "Recorded from the live MiroMiro API on 2026-12-11 with deno task record (a text answer (the file itself, no usage envelope)), long arrays and strings trimmed. The account figures in usage (creditsThisMonth, monthlyLimit, remaining) are placeholders; creditsSpent is as recorded.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://miromiro.app/api/v1/extract?url=https%3A%2F%2Fresend.com&format=css"
+            },
+            "res": {
+                "status": 200,
+                "body": "/* Design tokens extracted from https://resend.com via the MiroMiro API */\n:root {\n  /* Color roles */\n  --color-primary: #44ffa4; /* Inferred: the strong color the stylesheet uses most. Check it against the logo. */\n  --color-accent: #eb7616; /* Inferred: the next strong color after primary. */\n  --color-background: #fdfdfd; /* Declared by the site as a CSS variable. */\n  --color-text: #000000; /* Inferred from the most-used light and dark colors. */\n  /* Colors, most-used first */\n  --color-1:"
+            }
+        }
+    ]
+}

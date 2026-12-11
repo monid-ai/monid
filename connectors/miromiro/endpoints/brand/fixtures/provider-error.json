@@ -1,0 +1,26 @@
+{
+    "name": "provider-error",
+    "description": "Recorded from the live MiroMiro API on 2026-12-11 with deno task record (an error answer (400)), long arrays and strings trimmed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://miromiro.app/api/v1/brand?url=https%3A%2F%2Fno-such-host.invalid"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": true,
+                    "url": "https://miromiro.app/api/v1/brand?url=https%3A%2F%2Fno-such-host.invalid",
+                    "statusCode": 400,
+                    "statusMessage": "Unable to resolve the host.",
+                    "message": "Unable to resolve the host.",
+                    "data": {
+                        "code": "invalid_request",
+                        "requestId": "req_6e89eae760754192b76a"
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,108 @@
+{
+    "name": "happy",
+    "description": "Recorded from the live MiroMiro API on 2026-12-11 with deno task record (a 200 answer), long arrays and strings trimmed. The account figures in usage (creditsThisMonth, monthlyLimit, remaining) are placeholders; creditsSpent is as recorded.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://miromiro.app/api/v1/brand?url=https%3A%2F%2Fresend.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "url": "https://resend.com/",
+                    "title": "Resend · Email for developers",
+                    "description": "The best way to reach humans instead of spam folders. Deliver transactional and marketing emails at scale.",
+                    "siteName": null,
+                    "themeColor": "#000000",
+                    "theme": "light",
+                    "colors": {
+                        "primary": "#44ffa4",
+                        "accent": "#eb7616",
+                        "background": "#fdfdfd",
+                        "text": "#a1a4a5"
+                    },
+                    "colorNames": {
+                        "primary": "Turquoise",
+                        "accent": "Chocolate",
+                        "background": "White",
+                        "text": "Dark Gray"
+                    },
+                    "palette": [
+                        {
+                            "color": "#44ffa4",
+                            "count": 13,
+                            "name": "Turquoise"
+                        },
+                        {
+                            "color": "#eb7616",
+                            "count": 12,
+                            "name": "Chocolate"
+                        }
+                    ],
+                    "fonts": [
+                        "domaine",
+                        "Inter Website"
+                    ],
+                    "typography": {
+                        "primary": "domaine",
+                        "mono": "commitMono"
+                    },
+                    "logo": "https://srsdivgjehttuypggmvl.supabase.co/storage/v1/object/public/code-assets/logos/45413013f5f21b03421c2c19.svg",
+                    "logos": [
+                        {
+                            "source": "header",
+                            "width": 80,
+                            "height": 17,
+                            "url": "https://srsdivgjehttuypggmvl.supabase.co/storage/v1/object/public/code-assets/logos/45413013f5f21b03421c2c19.svg",
+                            "format": "svg",
+                            "background": "dark"
+                        },
+                        {
+                            "source": "header",
+                            "width": 80,
+                            "height": 17,
+                            "url": "https://srsdivgjehttuypggmvl.supabase.co/storage/v1/object/public/code-assets/logos/67ea61d7e34ab7308539c28b.svg",
+                            "format": "svg",
+                            "background": "light",
+                            "variant": true
+                        }
+                    ],
+                    "logoVariants": {
+                        "onLight": "https://srsdivgjehttuypggmvl.supabase.co/storage/v1/object/public/code-assets/logos/67ea61d7e34ab7308539c28b.svg",
+                        "onDark": "https://srsdivgjehttuypggmvl.supabase.co/storage/v1/object/public/code-assets/logos/45413013f5f21b03421c2c19.svg"
+                    },
+                    "ogImage": "https://resend.com/static/cover.jpg",
+                    "socials": [
+                        {
+                            "platform": "youtube",
+                            "url": "https://www.youtube.com/@resendlabs",
+                            "handle": "@resendlabs"
+                        },
+                        {
+                            "platform": "linkedin",
+                            "url": "https://www.linkedin.com/company/resend",
+                            "handle": "@resend"
+                        }
+                    ],
+                    "confidence": 0.75,
+                    "signals": {
+                        "primarySource": "usage",
+                        "declaredBackground": true,
+                        "declaredText": false,
+                        "declaredLogo": true,
+                        "fontsFound": 4,
+                        "explanation": "No brand color variable or theme-color was recognized, so the role colors were inferred from how often each color appears in the stylesheet - treat them as an approximation, not the official palette. Also: the background role is declared too, a real logo was found, 4 font families came from the CSS cascade."
+                    },
+                    "usage": {
+                        "creditsThisMonth": 100,
+                        "monthlyLimit": 5000,
+                        "remaining": 4900,
+                        "creditsSpent": 10,
+                        "cached": false
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,79 @@
+{
+    "name": "happy",
+    "description": "Recorded from the live MiroMiro API on 2026-12-11 with deno task record (a 200 answer), long arrays and strings trimmed. The account figures in usage (creditsThisMonth, monthlyLimit, remaining) are placeholders; creditsSpent is as recorded.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://miromiro.app/api/v1/code?url=https%3A%2F%2Fresend.com&section=hero&fields=code%2Cselector%2Csections%2Ctokens"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "url": "https://resend.com/",
+                    "selector": "section.pb-8",
+                    "sections": [
+                        {
+                            "selector": "section.pb-8",
+                            "label": "Email for developers",
+                            "elements": 24,
+                            "hasHeading": true,
+                            "preview": "Email for developers The best way to reach humans instead of spam folders. Deliver transactional and marketing…",
+                            "order": 2
+                        },
+                        {
+                            "selector": "section.mx-auto:nth-of-type(3)",
+                            "label": "First-class developer experience",
+                            "elements": 187,
+                            "hasHeading": true,
+                            "preview": "First-class developer experience We are a team of engineers who love building tools for other engineers. Our g…",
+                            "order": 5
+                        }
+                    ],
+                    "code": "<!-- Extracted from https://resend.com/ with MiroMiro (https://miromiro.app/api) -->\n<section class=\"bg-black text-[#f0f0f0] font-['Inter_Website',ui-sans-serif,system-ui,sans-serif,'Apple_Color_Emoji','Segoe_UI_Emoji','Segoe_UI_Symbol','Noto_Color_Emoji'] mx-auto max-w-5xl px-6 pb-8 md:h-screen md:max-h-[950px] md:max-w-7xl\" style=\"isolation: isolate\">\n  <div class=\"flex h-full flex-col items-center justify-between md:flex-row md:pb-12\">\n    <div class=\"max-w-3xl animate-[hero-text-slide-up-fad",
+                    "tokens": {
+                        "colors": [
+                            "#a1a4a5",
+                            "#fff"
+                        ],
+                        "fontFamilies": [
+                            "domaine",
+                            "Inter Website"
+                        ],
+                        "fontSizes": [
+                            "4rem",
+                            "6rem"
+                        ],
+                        "spacing": [
+                            "1.5rem",
+                            "2rem"
+                        ],
+                        "radii": [
+                            "1rem",
+                            "2147483647px"
+                        ],
+                        "shadows": [
+                            "0 1px 3px 0 #0000001a, 0 1px 2px -1px #0000001a"
+                        ]
+                    },
+                    "summary": {
+                        "elements": 27,
+                        "declarations": 228,
+                        "mappedToTailwind": 147,
+                        "arbitrary": 48,
+                        "styledCoverage": 100,
+                        "repeatedGroups": 0,
+                        "truncated": false
+                    },
+                    "usage": {
+                        "creditsThisMonth": 100,
+                        "monthlyLimit": 5000,
+                        "remaining": 4900,
+                        "creditsSpent": 10,
+                        "cached": false
+                    }
+                }
+            }
+        }
+    ]
+}
