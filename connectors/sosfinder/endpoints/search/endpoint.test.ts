@@ -2,6 +2,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json } from "@shared/core";
 import {
+    estimateEndpoint,
     type Fixture,
     liveSkip,
     loadFixture,
@@ -209,6 +210,18 @@ Deno.test(`${ID}: the schema gate — required fields and strictness`, async () 
                 }),
             Error,
             "INVALID_INPUT",
+        );
+    }
+    // the passing near-twins (pure estimate — no fixture, no IO)
+    for (
+        const good of <Record<string, Json>[]> [
+            { state: "FL", business_name: "Tesla" },
+            { state: "new york", business_name: "123456", by: "entityId" },
+        ]
+    ) {
+        assertEquals(
+            await estimateEndpoint(unit, { queryParams: good }),
+            CHARGED,
         );
     }
 });

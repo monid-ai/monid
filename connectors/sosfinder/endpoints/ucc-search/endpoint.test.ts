@@ -2,6 +2,8 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json } from "@shared/core";
 import {
+    estimateEndpoint,
+    type Fixture,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -32,6 +34,37 @@ Deno.test(`${ID} happy (synthetic, real shape): one search is one lookup`, async
     assertEquals(result.output, fixture.calls[0].res.body);
 });
 
+Deno.test(`${ID} provider error (synthetic 402): zero usage, the {error} envelope digested`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture: Fixture = {
+        name: "synthetic-provider-error",
+        description: "SYNTHETIC — SOSfinder's key middleware answer when the " +
+            "key's credit pool is exhausted with no overage (api/main.py): " +
+            "402 {error}.",
+        calls: [{
+            req: {
+                method: "GET",
+                url: "https://api.sosfinder.com/ucc/search?state=CO&value=" +
+                    "Acme+Holdings+LLC&limit=2",
+            },
+            res: { status: 402, body: { error: "No credits remaining" } },
+        }],
+    };
+    const result = await runEndpoint({
+        unit,
+        input: INPUT,
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 402);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(
+        (result.output as { message: string }).message,
+        "No credits remaining",
+    );
+});
+
 Deno.test(`${ID}: the schema gate — enums, the 1-100 limit, strictness`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
@@ -56,6 +89,27 @@ Deno.test(`${ID}: the schema gate — enums, the 1-100 limit, strictness`, async
                 }),
             Error,
             "INVALID_INPUT",
+        );
+    }
+    // the passing near-twins: every enum value and both limit bounds clear
+    // the gate (proven through the pure estimate — no fixture, no IO)
+    for (
+        const good of <Record<string, Json>[]> [
+            { state: "CO", value: "Example Bank", by: "securedParty" },
+            { state: "CO", value: "20250000001", by: "fileNumber" },
+            {
+                state: "CO",
+                value: "Doe, Jane",
+                by: "debtor",
+                debtor_type: "individual",
+            },
+            { state: "CO", value: "Acme", limit: 1, include_lapsed: true },
+            { state: "CO", value: "Acme", limit: 100 },
+        ]
+    ) {
+        assertEquals(
+            await estimateEndpoint(unit, { queryParams: good }),
+            { credits: { default: 1 }, evidence: { RESULT: 1 } },
         );
     }
 });
