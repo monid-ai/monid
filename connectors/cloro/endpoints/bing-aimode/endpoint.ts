@@ -31,11 +31,13 @@ export default defineEndpoint({
         poll: async ({ utils }) => {
             const response = await utils.request();
             const raw = response.headers["x-credits-charged"];
-            const parsed = raw !== undefined && /^\d+$/.test(raw.trim())
+            // A shopping charge can be fractional (0.5 per product).
+            const parsed = raw !== undefined &&
+                    /^\d+(\.\d+)?$/.test(raw.trim())
                 ? Number(raw)
                 : undefined;
             const creditsCharged =
-                parsed !== undefined && Number.isSafeInteger(parsed)
+                parsed !== undefined && parsed <= Number.MAX_SAFE_INTEGER
                     ? parsed
                     : undefined;
             return {
