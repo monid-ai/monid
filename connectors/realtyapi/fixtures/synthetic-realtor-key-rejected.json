@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-realtor-key-rejected",
+    "description": "SYNTHETIC key-check failure for realtyapi#realtor/details/byaddress: Realtor.com answers a key it rejects with HTTP 401 {error}. The body text is the middleware's own fallback message. Zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?address=9504+Quail+Village+Ln%2C+Austin%2C+TX+78758"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "No credits remaining"
+                }
+            }
+        }
+    ]
+}

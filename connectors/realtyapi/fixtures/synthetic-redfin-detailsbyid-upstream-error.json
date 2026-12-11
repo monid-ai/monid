@@ -1,0 +1,30 @@
+{
+    "name": "synthetic-redfin-detailsbyid-upstream-error",
+    "description": "SYNTHETIC upstream failure for realtyapi#redfin/detailsbyid: when Redfin fails half the detail reads, the handler answers HTTP 200 with status `error`, `500: Redfin temporarily unavailable. Please retry.`, and whatever parts it did read under `details`. The evidence reads the coded failure first, so it records 0 even though aboveTheFold is non-empty. Shapes from RealtyAPI's handler code (2026-12-11); values synthetic, trimmed to the fields the evidence reads plus a few for context. Replace via `deno task record` with REALTYAPI_API_KEY.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?property_id=20739181&listing_id=192575318"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "error",
+                    "message": "500: Redfin temporarily unavailable. Please retry.",
+                    "details": {
+                        "aboveTheFold": {
+                            "addressSectionInfo": {
+                                "city": "New York",
+                                "state": "NY"
+                            }
+                        },
+                        "belowTheFold": {
+                            "publicRecordsInfo": null
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

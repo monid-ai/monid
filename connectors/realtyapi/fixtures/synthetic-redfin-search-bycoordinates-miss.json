@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-redfin-search-bycoordinates-miss",
+    "description": "SYNTHETIC miss chain for realtyapi#redfin/search/bycoordinates: no listings in the square: an empty searchResults. RealtyAPI answers HTTP 200 and charges its credit; the evidence records 0. Shapes from RealtyAPI's handler code (2026-12-11); values synthetic, trimmed to the fields the evidence reads plus a few for context. Replace via `deno task record` with REALTYAPI_API_KEY.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?latitude=30.2672&longitude=-97.7431&radius=1&searchType=For_Sale&resultCount=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "200",
+                    "source": "redfin",
+                    "nextPage": false,
+                    "resultCount": 0,
+                    "searchResults": []
+                }
+            }
+        }
+    ]
+}

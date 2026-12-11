@@ -1,0 +1,26 @@
+{
+    "name": "synthetic-zillow-pro-byzpid-miss",
+    "description": "SYNTHETIC miss chain for realtyapi#zillow/pro/byzpid: an unknown zpid: `200: Success` with every propertyDetails field null. RealtyAPI answers HTTP 200 and charges its credit; the evidence records 0. Shapes from RealtyAPI's handler code (2026-12-11); values synthetic, trimmed to the fields the evidence reads plus a few for context. Replace via `deno task record` with REALTYAPI_API_KEY.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?zpid=44471319"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "200: Success",
+                    "source": "zillow",
+                    "zillowURL": null,
+                    "propertyDetails": {
+                        "zpid": null,
+                        "streetAddress": null,
+                        "price": null,
+                        "zestimate": null
+                    }
+                }
+            }
+        }
+    ]
+}

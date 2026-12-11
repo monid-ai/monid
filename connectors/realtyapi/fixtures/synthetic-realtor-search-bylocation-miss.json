@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-realtor-search-bylocation-miss",
+    "description": "SYNTHETIC miss chain for realtyapi#realtor/search/bylocation: a place Realtor.com cannot match: `500: GeoParser API (...)` and no results. RealtyAPI answers HTTP 200 and charges its credit; the evidence records 0. Shapes from RealtyAPI's handler code (2026-12-11); values synthetic, trimmed to the fields the evidence reads plus a few for context. Replace via `deno task record` with REALTYAPI_API_KEY.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?location=Austin%2C+TX&resultCount=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "500: GeoParser API (Location not found or supported)",
+                    "source": "realtor.com",
+                    "total": 0,
+                    "nextPage": false,
+                    "resultCount": 0,
+                    "searchResults": []
+                }
+            }
+        }
+    ]
+}
