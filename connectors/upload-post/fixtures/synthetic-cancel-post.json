@@ -1,0 +1,39 @@
+{
+    "name": "synthetic-cancel-post",
+    "description": "GET then DELETE /schedule/{job_id}: the job belongs to the gated profile.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/uploadposts/schedule/b1b2c3d4e5f67890a1b2c3d4e5f67890"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "job_id": "b1b2c3d4e5f67890a1b2c3d4e5f67890",
+                    "profile_username": "monid-run-1",
+                    "platforms": [
+                        "tiktok"
+                    ],
+                    "scheduled_date": "2026-12-24T10:00:00+00:00",
+                    "editable": true
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/api/uploadposts/schedule/b1b2c3d4e5f67890a1b2c3d4e5f67890"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "message": "Job cancelled and assets deleted.",
+                    "credits_refunded": 1
+                }
+            }
+        }
+    ]
+}

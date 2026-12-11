@@ -1,0 +1,24 @@
+{
+    "name": "synthetic-create-profile",
+    "description": "POST /users provisions the profile: the upstream username is derived from the run id (usernames are unique across the pooled account), the caller's name rides as display_name.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/api/uploadposts/users"
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "success": true,
+                    "profile": {
+                        "username": "monid-run-1",
+                        "display_name": "Acme",
+                        "created_at": "Thu, 10 Dec 2026 18:00:00 GMT",
+                        "social_accounts": {}
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -698,10 +698,19 @@
         "suzanne#v1/models/download",
         "suzanne#v1/uploads",
         "tinyfish#fetch",
-        "tinyfish#search"
+        "tinyfish#search",
+        "upload-post#cancel-post",
+        "upload-post#connect-account",
+        "upload-post#create-post",
+        "upload-post#create-profile",
+        "upload-post#get-status",
+        "upload-post#list-accounts",
+        "upload-post#list-profiles",
+        "upload-post#release-profile"
     ],
     "resources": [
         "heygen/voice",
-        "saperly/phone-number"
+        "saperly/phone-number",
+        "upload-post/profile"
     ]
 }
