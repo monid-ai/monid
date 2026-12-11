@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-zillow-byaddress-key-rejected",
+    "description": "SYNTHETIC key-check failure for realtyapi#zillow/byaddress: Zillow answers a key it rejects (invalid, or out of credits) with HTTP 402 {error}. The body text is the middleware's own fallback message. Zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?propertyaddress=1875+AVONDALE+Circle%2C+Jacksonville%2C+FL+32205"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "error": "No credits remaining"
+                }
+            }
+        }
+    ]
+}

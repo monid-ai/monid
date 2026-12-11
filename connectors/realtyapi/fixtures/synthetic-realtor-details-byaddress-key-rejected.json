@@ -1,6 +1,6 @@
 {
-    "name": "synthetic-realtor-key-rejected",
-    "description": "SYNTHETIC key-check failure for realtyapi#realtor/details/byaddress: Realtor.com answers a key it rejects with HTTP 401 {error}. The body text is the middleware's own fallback message. Zero usage.",
+    "name": "synthetic-realtor-details-byaddress-key-rejected",
+    "description": "SYNTHETIC key-check failure for realtyapi#realtor/details/byaddress: Realtor.com answers a key it rejects (invalid, or out of credits) with HTTP 401 {error}. The body text is the middleware's own fallback message. Zero usage.",
     "calls": [
         {
             "req": {

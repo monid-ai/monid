@@ -1,6 +1,6 @@
 {
-    "name": "synthetic-zillow-key-rejected",
-    "description": "SYNTHETIC key-check failure for realtyapi#zillow/autocomplete: Zillow answers a key it rejects (invalid, or out of credits) with HTTP 402 {error}; Realtor.com and Redfin use 401. The body text is the middleware's own fallback message. Zero usage.",
+    "name": "synthetic-zillow-autocomplete-key-rejected",
+    "description": "SYNTHETIC key-check failure for realtyapi#zillow/autocomplete: Zillow answers a key it rejects (invalid, or out of credits) with HTTP 402 {error}. The body text is the middleware's own fallback message. Zero usage.",
     "calls": [
         {
             "req": {

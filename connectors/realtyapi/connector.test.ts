@@ -15,8 +15,9 @@ import {
  * — a PER_UNIT·RESULT line of one RealtyAPI request credit, settled 0|1 by
  * the provider's evidence — so the tests live once here and iterate the
  * catalog. Replay matches the exact wire URL, so every endpoint has its own
- * happy and miss chains in `fixtures/`, named after its id (slashes as
- * dashes); inputs come from `test-inputs.json`, keyed by the id's path.
+ * happy, miss and key-rejected chains in `fixtures/`, named after its id
+ * (slashes as dashes); inputs come from `test-inputs.json`, keyed by the id's
+ * path.
  */
 
 const HERE = fromFileUrl(new URL("./", import.meta.url));
@@ -224,20 +225,11 @@ Deno.test("realtyapi: a coded failure records 0 even with a partial result", asy
     assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
 });
 
-Deno.test("realtyapi: a rejected key is data — zero usage, the {error} body digested", async () => {
-    for (
-        const [id, name, status] of [
-            ["realtyapi#zillow/autocomplete", "zillow-key-rejected", 402],
-            [
-                "realtyapi#realtor/details/byaddress",
-                "realtor-key-rejected",
-                401,
-            ],
-        ] as const
-    ) {
-        const fixture = await loadFixture(
-            `${HERE}fixtures/synthetic-${name}.json`,
-        );
+Deno.test("realtyapi: every endpoint's rejected key is data — zero usage, the {error} body digested", async () => {
+    for (const id of await realtyapiIds()) {
+        // Zillow answers a key it refuses with 402; Realtor.com and Redfin with 401.
+        const status = id.startsWith("realtyapi#zillow/") ? 402 : 401;
+        const fixture = await fixtureFor(id, "key-rejected");
         const result = await runEndpoint({
             unit: await testSealedUnit(id),
             input: inputFor(id),
@@ -288,6 +280,20 @@ Deno.test("realtyapi gates: ids, page bounds and the price-history handles", asy
         resultCount: 201,
     });
     await rejects("realtyapi#redfin/detailsbyid", { property_id: "20739181" });
+    // the numeric ids are digits only
+    await rejects("realtyapi#realtor/details/byid", { property_id: "abc" });
+    await rejects("realtyapi#redfin/detailsbyid", {
+        property_id: "abc",
+        listing_id: "192575318",
+    });
+    await rejects("realtyapi#redfin/detailsbyid", {
+        property_id: "20739181",
+        listing_id: "abc",
+    });
+    await rejects("realtyapi#zillow/pricehistory", { byzpid: "abc" });
+    // a price-history handle is never empty
+    await rejects("realtyapi#zillow/pricehistory", { byurl: "" });
+    await rejects("realtyapi#zillow/pricehistory", { byaddress: "" });
     // at least one of byzpid / byurl / byaddress
     await estimateEndpoint(
         await testSealedUnit("realtyapi#zillow/pricehistory"),
@@ -311,7 +317,8 @@ Deno.test("realtyapi gates: ids, page bounds and the price-history handles", asy
 // ---------------------------------------------------------------------------
 
 Deno.test({
-    name: "realtyapi live: every endpoint's test input returns a result",
+    name:
+        "realtyapi live: every endpoint answers, and its usage settles to 0 or 1",
     ignore: liveSkip("realtyapi"),
     fn: async () => {
         for (const id of await realtyapiIds()) {
@@ -325,7 +332,16 @@ Deno.test({
                 false,
                 `${id}: ${JSON.stringify(result.output).slice(0, 300)}`,
             );
-            assertEquals(result.usage.evidence, { RESULT: 1 }, id);
+            // Live listings come and go, so a test input can miss on the
+            // day: check the answer's shape and that the evidence settled
+            // to 0 or 1, not that it found something.
+            const records = result.usage.evidence.RESULT;
+            assert(records === 0 || records === 1, `${id}: RESULT ${records}`);
+            assertEquals(
+                result.usage.credits,
+                records === 1 ? { default: 1 } : {},
+                id,
+            );
         }
     },
 });

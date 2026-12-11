@@ -7,11 +7,11 @@ export const zZillowPriceHistoryQueryParams = z.object({
     byzpid: z.string().regex(/^\d+$/).describe(
         "Zillow home id, digits only, e.g. '44466838'.",
     ).optional(),
-    byurl: z.string().describe(
+    byurl: z.string().min(1).describe(
         "A Zillow home URL, e.g. 'https://www.zillow.com/homedetails/" +
             "3-W-Forest-Dr-Rochester-NY-14624/30907787_zpid/'.",
     ).optional(),
-    byaddress: z.string().describe(
+    byaddress: z.string().min(1).describe(
         "Street address with city, state and ZIP.",
     ).optional(),
 }).strict();
