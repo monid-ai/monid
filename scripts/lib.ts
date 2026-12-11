@@ -1,4 +1,4 @@
-import { join } from "@std/path";
+import { dirname, fromFileUrl, join } from "@std/path";
 import { ensureDir, walk } from "@std/fs";
 import {
     type Bundle,
@@ -11,7 +11,7 @@ import {
 import type { Json } from "@shared/core";
 import { compileBundle } from "@shared/compiler";
 
-export const REPO_ROOT = new URL("../", import.meta.url).pathname;
+export const REPO_ROOT = fromFileUrl(new URL("../", import.meta.url));
 export const OUTPUT_DIR = join(REPO_ROOT, ".output");
 
 /** Versions read as DATA (scripts do not need the packages' code). */
@@ -164,7 +164,7 @@ export async function findEndpointDir(
             match: [/endpoint\.ts$/],
         })
     ) {
-        const dir = entry.path.slice(0, -"/endpoint.ts".length);
+        const dir = dirname(entry.path);
         const source = await Deno.readTextFile(entry.path);
         if (source.includes(`endpoint: "/${endpoint}"`)) return dir;
         if (
@@ -173,7 +173,7 @@ export async function findEndpointDir(
         ) {
             return dir;
         }
-        if (dir.endsWith(`/${endpoint}`)) leafMatch = dir;
+        if (dir.replaceAll("\\", "/").endsWith(`/${endpoint}`)) leafMatch = dir;
     }
     return leafMatch;
 }
