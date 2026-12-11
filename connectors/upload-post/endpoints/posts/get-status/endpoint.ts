@@ -27,6 +27,10 @@ export default defineEndpoint({
             "after a publish; a video can take a few minutes.",
         docsUrl: "https://docs.upload-post.com/api/upload-status",
         categories: ["social-publishing"],
+        notes: [
+            "Send exactly one of requestId or jobId; neither or both " +
+            "answers 400 before any call, with nothing billed.",
+        ],
     },
     endpoint: "/get-status",
     request: { method: "GET", path: "/api/uploadposts/status" },
