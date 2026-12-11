@@ -105,6 +105,25 @@ Deno.test("selectPricing: an all-past history selects its last entry, upcoming e
     assertEquals(upcoming, []);
 });
 
+Deno.test("selectPricing: order by instant across offsets and unordered history", () => {
+    const legacy = { pricingModel: "legacy" };
+    const active = { startedAt: "2026-09-09T01:00:00+01:00" };
+    const earlier = { startedAt: "2026-09-08T23:59:59Z" };
+    const future = { startedAt: "2026-09-08T20:00:01-04:00" };
+    for (
+        const infos of [
+            [future, active, earlier, legacy],
+            [legacy, earlier, active, future],
+        ]
+    ) {
+        assertEquals(selectPricing(infos, NOW), {
+            effective: active,
+            upcoming: [future],
+        });
+    }
+    assertEquals(selectPricing([future, legacy], NOW).effective, legacy);
+});
+
 // ---------------------------------------------------------------------------
 // checkPricing (D29): scheduled-pin reconciliation + the coverage check
 // ---------------------------------------------------------------------------
