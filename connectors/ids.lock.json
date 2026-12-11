@@ -451,6 +451,7 @@
         "heygen#voices/clone",
         "heygen#voices/delete",
         "heygen#voices/get",
+        "hirepulse#company-intent",
         "keenable#v1/fetch",
         "keenable#v1/fetch-answer",
         "keenable#v1/search",
