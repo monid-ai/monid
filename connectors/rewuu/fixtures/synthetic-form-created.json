@@ -1,0 +1,39 @@
+{
+    "name": "synthetic-form-created",
+    "description": "POST /forms answered 201 with the published form and its link. Synthetic: ids, names, links and times are invented.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "id": "8d3f5a1e-2b7c-4e9d-8a6f-1c0b3d5e7f92",
+                    "product": "feedback",
+                    "name": "Cafe visits",
+                    "purpose": "How guests found their visit",
+                    "link": "https://rewuu.com/f/M4o34z9b",
+                    "status": "active",
+                    "created_at": "2026-12-12T10:15:00.000Z",
+                    "opening_question_language": "en",
+                    "tone": "warm",
+                    "customer_disclosure": null,
+                    "validity": {
+                        "mode": "indefinite",
+                        "valid_from": null,
+                        "valid_until": null
+                    },
+                    "response_limit": null,
+                    "rules": {
+                        "set_ids": [],
+                        "excluded_set_ids": [],
+                        "sets": [],
+                        "excluded_sets": []
+                    }
+                }
+            }
+        }
+    ]
+}

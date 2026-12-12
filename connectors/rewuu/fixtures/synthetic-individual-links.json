@@ -1,0 +1,36 @@
+{
+    "name": "synthetic-individual-links",
+    "description": "GET /individual-links with one current link and its notice id. Synthetic: ids, links, references and times are invented.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?form_id=2b9e7c1f-4d5a-4e8b-a3c6-7f0d1e2b9a58"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "1e7b9d3c-5a2f-4c8e-b6d0-8f4a2c9e1b73",
+                            "product": "feedback",
+                            "link": "https://rewuu.com/e/sample-token",
+                            "expires_at": "2026-12-26T10:15:00.000Z",
+                            "form": {
+                                "id": "2b9e7c1f-4d5a-4e8b-a3c6-7f0d1e2b9a58",
+                                "name": "Cafe visits"
+                            },
+                            "event": {
+                                "id": "77590774-cf91-483b-ab4a-5c6968cc60cc",
+                                "type": "visit.completed",
+                                "references": {
+                                    "visit_id": "visit_42"
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

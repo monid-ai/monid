@@ -1,0 +1,80 @@
+{
+    "name": "synthetic-conversations-page",
+    "description": "GET /conversations with two conversations and a next cursor. Synthetic: ids, names, messages, links and times are invented.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "6f1d2c4a-8b3e-4f7a-9c21-5d0e8a7b3f14",
+                            "product": "feedback",
+                            "response_id": "6f1d2c4a-8b3e-4f7a-9c21-5d0e8a7b3f14",
+                            "form": {
+                                "id": "2b9e7c1f-4d5a-4e8b-a3c6-7f0d1e2b9a58",
+                                "name": "Cafe visits"
+                            },
+                            "status": "finished",
+                            "submitted_at": "2026-11-21T09:42:17.000Z",
+                            "customer": null,
+                            "event": {
+                                "id": "77590774-cf91-483b-ab4a-5c6968cc60cc",
+                                "type": "visit.completed",
+                                "references": {
+                                    "visit_id": "visit_42"
+                                }
+                            },
+                            "messages": [
+                                {
+                                    "from": "rewuu",
+                                    "text": "Hi! This is a quick feedback chat about a visit to Corner Bean Cafe. How did your visit go?",
+                                    "sent_at": "2026-11-21T09:40:02.000Z"
+                                },
+                                {
+                                    "from": "customer",
+                                    "text": "Good",
+                                    "sent_at": "2026-11-21T09:40:20.000Z"
+                                }
+                            ],
+                            "rules_carried": [],
+                            "url": "https://rewuu.com/dashboard/private-feedback/6f1d2c4a-8b3e-4f7a-9c21-5d0e8a7b3f14"
+                        },
+                        {
+                            "id": "a4e8c2d6-1f3b-4a7c-9e5d-0b8f2a6c4e13",
+                            "product": "feedback",
+                            "response_id": "a4e8c2d6-1f3b-4a7c-9e5d-0b8f2a6c4e13",
+                            "form": {
+                                "id": "5a1c8e3d-9f2b-4c6a-8d0e-1b7a3c5f9e21",
+                                "name": "Shop visits"
+                            },
+                            "status": "unfinished",
+                            "submitted_at": "2026-11-20T16:05:00.000Z",
+                            "customer": null,
+                            "event": null,
+                            "messages": [
+                                {
+                                    "from": "rewuu",
+                                    "text": "Hi! This is a quick feedback chat about a visit to the shop. How did your visit go?",
+                                    "sent_at": "2026-11-20T14:03:00.000Z"
+                                },
+                                {
+                                    "from": "customer",
+                                    "text": "Fine",
+                                    "sent_at": "2026-11-20T14:03:40.000Z"
+                                }
+                            ],
+                            "rules_carried": [],
+                            "url": "https://rewuu.com/dashboard/private-feedback/a4e8c2d6-1f3b-4a7c-9e5d-0b8f2a6c4e13"
+                        }
+                    ],
+                    "next_cursor": "cursor-synthetic-2"
+                }
+            }
+        }
+    ]
+}

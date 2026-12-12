@@ -1,0 +1,32 @@
+{
+    "name": "synthetic-withdrawals-page",
+    "description": "GET /withdrawals with two withdrawn conversations and a next cursor. Synthetic: ids, forms and times are invented.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "6f1d2c4a-8b3e-4f7a-9c21-5d0e8a7b3f14",
+                            "product": "feedback",
+                            "form_id": "2b9e7c1f-4d5a-4e8b-a3c6-7f0d1e2b9a58",
+                            "withdrawn_at": "2026-11-22T08:10:00.000Z"
+                        },
+                        {
+                            "id": "a4e8c2d6-1f3b-4a7c-9e5d-0b8f2a6c4e13",
+                            "product": "feedback",
+                            "form_id": "5a1c8e3d-9f2b-4c6a-8d0e-1b7a3c5f9e21",
+                            "withdrawn_at": "2026-11-21T19:45:00.000Z"
+                        }
+                    ],
+                    "next_cursor": "cursor-synthetic-2"
+                }
+            }
+        }
+    ]
+}

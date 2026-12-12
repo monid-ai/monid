@@ -1,0 +1,26 @@
+{
+    "name": "synthetic-me",
+    "description": "GET /me for a business whose key can read forms and conversations. Synthetic: ids and names are invented.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "business": {
+                        "id": "9c4f0b2e-7d1a-4c3b-8e5f-2a6d9b1c0e47",
+                        "name": "Corner Bean Cafe"
+                    },
+                    "scopes": [
+                        "forms:read",
+                        "conversations:read",
+                        "events:write"
+                    ]
+                }
+            }
+        }
+    ]
+}

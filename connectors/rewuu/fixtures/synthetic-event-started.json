@@ -1,0 +1,29 @@
+{
+    "name": "synthetic-event-started",
+    "description": "POST /events that started a conversation: the event, started true, and the link with its expiry. Synthetic: ids, references, links and times are invented.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "event": {
+                        "id": "77590774-cf91-483b-ab4a-5c6968cc60cc",
+                        "type": "visit.completed",
+                        "references": {
+                            "visit_id": "visit_42"
+                        }
+                    },
+                    "started": true,
+                    "conversation": {
+                        "link": "https://rewuu.com/e/sample-token",
+                        "expires_at": "2026-12-26T10:15:00.000Z"
+                    }
+                }
+            }
+        }
+    ]
+}
