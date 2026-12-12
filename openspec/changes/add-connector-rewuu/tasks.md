@@ -8,8 +8,8 @@
       `GET /conversations/{id}`, `GET /withdrawals`
 - [x] 1.2 Billing is BYOK: every doc FREE, no credits pool, no
       `consolidate` (design D2)
-- [x] 1.3 The two POSTs carry `data.run.runId` as `Idempotency-Key`
-      through one shared lifecycle start (design D4)
+- [x] 1.3 The two POSTs carry `UUIDv5(namespace, data.run.runId)` as
+      `Idempotency-Key` through one shared lifecycle start (design D4)
 - [x] 1.4 Explicit identities only where the path or the method collides:
       `rewuu#forms/create` and `rewuu#forms/options` (design D3)
 - [x] 1.5 One new leaf, `customer-feedback` (design D7)

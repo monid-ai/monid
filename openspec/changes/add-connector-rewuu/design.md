@@ -63,10 +63,19 @@ A declarative request cannot carry a caller-supplied header, and a static
 header would make every run look like a retry of the first. Both docs
 therefore declare ONE shared `lifecycle.start` fn
 (`schema/idempotent-start.ts`) that sends the compiled request with
-`Idempotency-Key: data.run.runId`. The engine mints a UUID per run:
+`Idempotency-Key: UUIDv5(DNS namespace, data.run.runId)`. The host's run
+identity may be any non-empty string (`order-42`, a string with spaces, or
+a minted UUID), so the fn derives an RFC 9562 UUID from it rather than
+trusting its shape:
 
 - 36 visible ASCII characters, no commas — valid for `POST /events`;
-- exactly the UUID shape `POST /forms` demands.
+- exactly the UUID shape `POST /forms` demands;
+- deterministic: the same host identity yields the same key on every
+  attempt, and different identities yield different keys.
+
+The derivation is SHA-1 over the public DNS namespace and the run id's
+UTF-8 bytes, computed inline because a hook fn is a closed term whose
+whitelisted globals do not include `crypto`. No private salt is involved.
 
 A host that retries a whole run with a new run id starts a new idempotency
 identity; the engine documents that hosts needing retry-stable keys pass

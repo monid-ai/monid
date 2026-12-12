@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://rewuu.com/api/rest/v1/forms/2b9e7c1f-4d5a-4e8b-a3c6-7f0d1e2b9a58"
+                "url": "{{request.origin}}/api/rest/v1/forms/2b9e7c1f-4d5a-4e8b-a3c6-7f0d1e2b9a58"
             },
             "res": {
                 "status": 200,

@@ -20,7 +20,8 @@ export default defineEndpoint({
         docsUrl: "https://rewuu.com/docs/api#events",
         categories: ["customer-feedback"],
         notes: [
-            "A run sends its own UUID as `Idempotency-Key`, as Rewuu " +
+            "A run sends a UUID derived from its own identity as " +
+            "`Idempotency-Key`, as Rewuu " +
             "requires, so a retry of the same run replays its recorded " +
             "result instead of recording a second event.",
             "Send only what the conversation is about in `details`; put " +

@@ -19,7 +19,8 @@ export default defineEndpoint({
         docsUrl: "https://rewuu.com/docs/api#forms",
         categories: ["customer-feedback"],
         notes: [
-            "A run sends its own UUID as `Idempotency-Key`; a retry of the " +
+            "A run sends a UUID derived from its own identity as " +
+            "`Idempotency-Key`; a retry of the " +
             "same run returns the form it already made rather than a " +
             "second one.",
             "Rewuu allows 30 tries at making a form an hour per key; the " +

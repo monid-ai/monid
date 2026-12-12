@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://rewuu.com/api/rest/v1/forms/00000000-0000-4000-8000-000000000000"
+                "url": "{{request.origin}}/api/rest/v1/forms/00000000-0000-4000-8000-000000000000"
             },
             "res": {
                 "status": 404,
