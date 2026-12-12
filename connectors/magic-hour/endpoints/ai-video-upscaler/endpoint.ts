@@ -16,8 +16,6 @@ export default defineEndpoint({
     request: { method: "POST", path: "/v1/ai-video-upscaler" },
     input: {
         schema: {
-            // The vendor OpenAPI leaves body/assets additionalProperties unrestricted.
-            // Magic Hour ignores unknown properties; keep the input mirror permissive.
             body: z.object({
                 name: z.string().optional(),
                 start_seconds: z.number().min(0).describe(
@@ -33,8 +31,8 @@ export default defineEndpoint({
                     video_file_path: z.string().min(1).describe(
                         "Direct video URL with a supported file extension or uploaded file_path.",
                     ),
-                }),
-            }),
+                }).strict(),
+            }).strict(),
         },
     },
     usage: {

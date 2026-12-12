@@ -1,7 +1,7 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { z } from "zod";
 
-// API schema: Magic Hour OpenAPI at 2e0bbe9; price inputs: web-app at 595e4b9.
+// API schema: Magic Hour OpenAPI at 2e0bbe9; price inputs: see the provider.ts header.
 export default defineEndpoint({
     meta: {
         displayName: "Magic Hour AI Video Editor",
