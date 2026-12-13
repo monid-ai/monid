@@ -1,18 +1,20 @@
 {
     "name": "synthetic-categories-validate-ok",
-    "description": "A free-text term resolves to its canonical category.",
+    "description": "A free-text term resolves to its canonical category, checked for Canada.",
     "calls": [
         {
             "req": {
                 "method": "GET",
-                "url": "{{request.url}}?name=plumbers"
+                "url": "{{request.url}}?name=plumbers&country=ca"
             },
             "res": {
                 "status": 200,
                 "body": {
                     "valid": true,
                     "canonical": "Plumber",
-                    "suggestions": []
+                    "suggestions": [],
+                    "rare_in_country": false,
+                    "local_alternatives": []
                 }
             }
         }

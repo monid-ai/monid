@@ -1,6 +1,6 @@
 {
     "name": "synthetic-job-no-emails",
-    "description": "The job completes but no business had a deliverable email: email_count=0 and no csv file. Nothing is fetched and nothing bills.",
+    "description": "The job completes but no business had a deliverable email: email_count=0, and only the all-businesses files exist. Settles at 0; there is no csv link to wait for.",
     "calls": [
         {
             "req": {
@@ -24,6 +24,7 @@
                         }
                     ],
                     "total_limit": 50,
+                    "limit_basis": "emails",
                     "lead_count": 0,
                     "email_count": 0,
                     "stop_reason": null,
@@ -39,7 +40,10 @@
                         "xlsx_all": false,
                         "filtered_csv": false,
                         "filtered_xlsx": false
-                    }
+                    },
+                    "download_urls": null,
+                    "download_urls_expire_at": null,
+                    "warnings": []
                 }
             }
         },
@@ -65,7 +69,8 @@
                         }
                     ],
                     "total_limit": 50,
-                    "lead_count": 4,
+                    "limit_basis": "emails",
+                    "lead_count": 12,
                     "email_count": 0,
                     "stop_reason": "coverage_exhausted",
                     "error_message": null,
@@ -76,11 +81,21 @@
                     "downloads": {
                         "csv": false,
                         "xlsx": false,
-                        "csv_all": false,
-                        "xlsx_all": false,
+                        "csv_all": true,
+                        "xlsx_all": true,
                         "filtered_csv": false,
                         "filtered_xlsx": false
-                    }
+                    },
+                    "download_urls": {
+                        "csv": null,
+                        "xlsx": null,
+                        "csv_all": "https://files.example.com/org_test/JOB1/Plumber-all.csv?signature=REDACTED",
+                        "xlsx_all": "https://files.example.com/org_test/JOB1/Plumber-all.xlsx?signature=REDACTED",
+                        "filtered_csv": null,
+                        "filtered_xlsx": null
+                    },
+                    "download_urls_expire_at": "2026-10-10T18:07:00+00:00",
+                    "warnings": []
                 }
             }
         }

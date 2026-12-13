@@ -1,5 +1,5 @@
-import { z } from "zod";
 import { defineEndpoint } from "@shared/core";
+import { zCountry } from "../../schema/common.ts";
 import { zRegionsQueryParams } from "./schema/inputs.ts";
 
 /**
@@ -22,10 +22,7 @@ export default defineEndpoint({
     input: {
         schema: {
             queryParams: zRegionsQueryParams.extend({
-                // the vendor mirror is a free string; the four markets
-                // MapsData serves are the enforced set (an enum compiles to
-                // JSON Schema, a pipe would not)
-                country: z.enum(["us", "ca", "uk", "au"]).describe(
+                country: zCountry.describe(
                     "One of us, ca, uk, au. The vendor defaults to us.",
                 ).optional(),
             }),

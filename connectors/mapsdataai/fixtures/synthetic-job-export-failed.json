@@ -1,6 +1,6 @@
 {
     "name": "synthetic-job-export-failed",
-    "description": "The job completes with email_count=3 but its export failed: no csv file and export_error set. Nothing is fetched and nothing bills, because billing email_count would charge for leads the caller never receives.",
+    "description": "The job completes with email_count=3 but its export failed: no csv file and export_error set. Nothing bills, because billing email_count would charge for leads the caller never receives.",
     "calls": [
         {
             "req": {
@@ -24,6 +24,7 @@
                         }
                     ],
                     "total_limit": 50,
+                    "limit_basis": "emails",
                     "lead_count": 0,
                     "email_count": 0,
                     "stop_reason": null,
@@ -40,7 +41,9 @@
                         "filtered_csv": false,
                         "filtered_xlsx": false
                     },
-                    "limit_basis": "emails"
+                    "download_urls": null,
+                    "download_urls_expire_at": null,
+                    "warnings": []
                 }
             }
         },
@@ -66,6 +69,7 @@
                         }
                     ],
                     "total_limit": 50,
+                    "limit_basis": "emails",
                     "lead_count": 12,
                     "email_count": 3,
                     "stop_reason": "limit_reached",
@@ -82,7 +86,9 @@
                         "filtered_csv": false,
                         "filtered_xlsx": false
                     },
-                    "limit_basis": "emails"
+                    "download_urls": null,
+                    "download_urls_expire_at": null,
+                    "warnings": []
                 }
             }
         }

@@ -16,16 +16,22 @@ publishes a stable REST API (`/api/v1`, OpenAPI at
 - **connectors/mapsdataai**: 4 endpoints, `Authorization: Bearer` auth,
   base `https://mapsdata.ai/api/v1`:
   - `mapsdataai#jobs` (`POST /jobs`): ASYNC. Submit, poll the job to a
-    terminal status, then fetch the emails-scope CSV through the vendor's
-    15-minute signed link and return `{job, leads}`. PER_UNIT `RESULT`,
-    1 MapsData lead per delivered row, with `job.email_count` (the vendor's
-    own billing figure) as the D27 claim. `total_limit` required (the
-    estimate). `dry_run` settles on the submit and bills 0. Idempotency-Key
-    derived from the run id. 2-hour run budget, 30 s poll cadence.
+    terminal status, and return it with the vendor's 24-hour signed link to
+    the emails-only CSV (design D2), without the other files and what
+    describes the platform's account (design D3). PER_UNIT `RESULT`,
+    1 MapsData lead per email, counted from `email_count`, the vendor's own
+    billing figure. `total_limit` required (the estimate), at most 50,000.
+    A stop cancels the scrape, then settles and returns what it delivered
+    (design D5). `dry_run` settles on the submit and bills 0.
+    Idempotency-Key derived from the run id. 2-hour run budget, 30 s poll
+    cadence.
   - `mapsdataai#categories` (`GET /categories`),
     `mapsdataai#categories/validate` (`GET /categories/validate`),
     `mapsdataai#regions` (`GET /regions`): the free lookups that make a
-    valid submission. FREE.
+    valid submission, each for one of the four countries `/jobs` takes.
+    FREE.
+- **Account errors**: the four MapsData codes about the platform's own
+  account answer as the provider being unavailable (design D7).
 - **One credit pool** `default` ("MapsData leads"): a lead is a delivered
   row carrying a deliverable email, the unit the vendor bills its own
   subscribers in. Provider-level model FREE; `/jobs` overrides.
@@ -42,7 +48,9 @@ publishes a stable REST API (`/api/v1`, OpenAPI at
 - `GET /jobs`, `GET /jobs/{id}`, `GET /jobs/{id}/download`,
   `POST /jobs/{id}/cancel`, `GET /usage`, `GET /clients` (see design D1).
 - `client_id` on the submit body (design D1).
-- The all-rows and xlsx exports (design D3).
+- The CSV's rows in the output (design D2), and the all-rows and xlsx
+  exports (design D3).
+- A fresh link once the 24 hours are over (design D1).
 
 ## Impact
 

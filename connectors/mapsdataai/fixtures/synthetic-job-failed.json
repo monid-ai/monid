@@ -24,6 +24,7 @@
                         }
                     ],
                     "total_limit": 50,
+                    "limit_basis": "emails",
                     "lead_count": 0,
                     "email_count": 0,
                     "stop_reason": null,
@@ -39,7 +40,10 @@
                         "xlsx_all": false,
                         "filtered_csv": false,
                         "filtered_xlsx": false
-                    }
+                    },
+                    "download_urls": null,
+                    "download_urls_expire_at": null,
+                    "warnings": []
                 }
             }
         },
@@ -65,6 +69,7 @@
                         }
                     ],
                     "total_limit": 50,
+                    "limit_basis": "emails",
                     "lead_count": 0,
                     "email_count": 0,
                     "stop_reason": null,
@@ -80,7 +85,10 @@
                         "xlsx_all": false,
                         "filtered_csv": false,
                         "filtered_xlsx": false
-                    }
+                    },
+                    "download_urls": null,
+                    "download_urls_expire_at": null,
+                    "warnings": []
                 }
             }
         }

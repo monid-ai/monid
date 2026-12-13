@@ -1,21 +1,23 @@
 {
     "name": "synthetic-categories-ok",
-    "description": "Category search for q=plumb.",
+    "description": "Category search for q=plumb in Canada: each name carries its rare_in_country flag.",
     "calls": [
         {
             "req": {
                 "method": "GET",
-                "url": "{{request.url}}?q=plumb"
+                "url": "{{request.url}}?q=plumb&country=ca"
             },
             "res": {
                 "status": 200,
                 "body": {
                     "data": [
                         {
-                            "name": "Plumber"
+                            "name": "Plumber",
+                            "rare_in_country": false
                         },
                         {
-                            "name": "Plumbing supply store"
+                            "name": "Plumbing supply store",
+                            "rare_in_country": true
                         }
                     ]
                 }

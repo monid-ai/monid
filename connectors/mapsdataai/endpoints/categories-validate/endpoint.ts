@@ -1,4 +1,5 @@
 import { defineEndpoint } from "@shared/core";
+import { zCountry } from "../../schema/common.ts";
 import { zCategoriesValidateQueryParams } from "./schema/inputs.ts";
 
 /**
@@ -14,11 +15,22 @@ export default defineEndpoint({
             "Maps category mapsdataai#jobs accepts. Returns `{valid, " +
             "canonical, suggestions}`: when `valid` is true, submit " +
             "`canonical` verbatim (casing matters); when false, pick from " +
-            "`suggestions`. An unrecognised category is the most common " +
-            "reason a scrape is rejected, so call this before mapsdataai#jobs " +
-            "whenever the category came from free text. Free.",
+            "`suggestions`. Give `country` to also get `rare_in_country` " +
+            "and `local_alternatives`. An unrecognised category is the most " +
+            "common reason a scrape is rejected, so call this before " +
+            "mapsdataai#jobs whenever the category came from free text. Free.",
         categories: ["maps"],
     },
     request: { method: "GET", path: "/categories/validate" },
-    input: { schema: { queryParams: zCategoriesValidateQueryParams } },
+    input: {
+        schema: {
+            queryParams: zCategoriesValidateQueryParams.extend({
+                country: zCountry.describe(
+                    "One of us, ca, uk, au. Also reports whether Google " +
+                        "rarely uses the category in this country, with " +
+                        "local alternatives.",
+                ).optional(),
+            }),
+        },
+    },
 });

@@ -1,6 +1,6 @@
 {
     "name": "synthetic-dry-run",
-    "description": "dry_run=true answers 200 with the resolved plan and creates no job. Settles at once, bills 0.",
+    "description": "dry_run=true answers 200 with the resolved plan and creates no job. Settles at once, bills 0. The plan's limits show the account's allowance, so they must not reach the caller.",
     "calls": [
         {
             "req": {
@@ -22,11 +22,11 @@
                         }
                     ],
                     "country": "us",
-                    "scrape_mode": "cities",
-                    "total_limit": 50,
+                    "total_limit": 40,
                     "requested_total_limit": 50,
-                    "clamped_to_allowance": false,
-                    "email_only": false
+                    "limit_basis": "emails",
+                    "clamped_to_allowance": true,
+                    "warnings": []
                 }
             }
         }
