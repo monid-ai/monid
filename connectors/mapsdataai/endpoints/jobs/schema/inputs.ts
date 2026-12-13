@@ -22,14 +22,14 @@ export const zJobsBody = z.strictObject({
         "One to three comma-separated canonical Google Maps categories, " +
             "e.g. 'Plumber' or 'Plumber, Electrician'. Free text is rejected " +
             "with suggestions; resolve terms with " +
-            "mapsdata#categories/validate first.",
+            "mapsdataai#categories/validate first.",
     ),
     country: z.string().describe(
         "One of us, ca, uk, au. The vendor defaults to us.",
     ).optional(),
     states: z.array(z.string()).max(200).describe(
         "Full region names for the chosen country, e.g. ['Texas']. " +
-            "Abbreviations are rejected; mapsdata#regions lists the exact " +
+            "Abbreviations are rejected; mapsdataai#regions lists the exact " +
             "strings. Omit when passing `cities`.",
     ).optional(),
     cities: z.array(zCityRef).max(50).describe(

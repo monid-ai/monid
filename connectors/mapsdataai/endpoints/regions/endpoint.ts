@@ -3,7 +3,7 @@ import { defineEndpoint } from "@shared/core";
 import { zRegionsQueryParams } from "./schema/inputs.ts";
 
 /**
- * `GET /api/v1/regions` — the exact region names mapsdata#jobs accepts in
+ * `GET /api/v1/regions` — the exact region names mapsdataai#jobs accepts in
  * `states`. FREE (inherits the provider model).
  */
 export default defineEndpoint({
@@ -11,7 +11,7 @@ export default defineEndpoint({
         displayName: "MapsData Regions",
         summary: "List the region names a MapsData scrape accepts for a " +
             "country.",
-        description: "List the exact region names mapsdata#jobs accepts in " +
+        description: "List the exact region names mapsdataai#jobs accepts in " +
             "`states` for one country: US states, Canadian provinces and " +
             "territories, UK nations and regions, or Australian states and " +
             "territories. Submit them verbatim; abbreviations such as 'TX' " +

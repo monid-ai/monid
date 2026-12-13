@@ -1,12 +1,12 @@
-# mapsdata-connector (delta)
+# mapsdataai-connector (delta)
 
 ## ADDED Requirements
 
 ### Requirement: MapsData provider definition
-The mapsdata provider SHALL declare name `mapsdata`, `request.baseUrl`
+The mapsdataai provider SHALL declare name `mapsdataai`, `request.baseUrl`
 `https://mapsdata.ai/api/v1`, auth `presets.auth.bearer()`, timeouts
 30 s / 30 s, one credit pool `default` ("MapsData leads"), and a
-provider-level `usage.model` of FREE. `mapsdata#jobs` SHALL override the
+provider-level `usage.model` of FREE. `mapsdataai#jobs` SHALL override the
 model with PER_UNIT `RESULT`, 1 lead per delivered row.
 
 #### Scenario: A vendor error is data, zero usage
@@ -16,7 +16,7 @@ model with PER_UNIT `RESULT`, 1 lead per delivered row.
   `code` and `raw`
 
 ### Requirement: Scrape job
-`mapsdata#jobs` SHALL submit `POST /jobs` with an `Idempotency-Key`
+`mapsdataai#jobs` SHALL submit `POST /jobs` with an `Idempotency-Key`
 derived from the run id, poll `GET /jobs/{id}` until the status is
 terminal, and on `completed` with `downloads.csv` true and a non-zero
 `email_count`, fetch `GET /jobs/{id}/download?format=csv&scope=emails` and

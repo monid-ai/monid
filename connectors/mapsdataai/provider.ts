@@ -27,7 +27,7 @@ import { defineProvider, presets, UsageModelKind } from "@shared/core";
  * broker card's job. The three lookups are FREE.
  */
 export default defineProvider({
-    name: "mapsdata",
+    name: "mapsdataai",
     meta: {
         displayName: "MapsData",
         summary: "Google Maps business leads with verified emails, by " +
@@ -41,7 +41,7 @@ export default defineProvider({
             "URL and a verified email. Built for outbound lead lists: a " +
             "single job can cover a whole state, deduplicated by business. " +
             "Categories must be canonical Google Maps categories, so resolve " +
-            "free-text terms with mapsdata#categories/validate first.",
+            "free-text terms with mapsdataai#categories/validate first.",
         homepageUrl: "https://mapsdata.ai",
         docsUrl: "https://mapsdata.ai/api/v1/openapi.json",
         categories: ["maps"],

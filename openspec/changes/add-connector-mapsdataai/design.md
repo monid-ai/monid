@@ -1,4 +1,4 @@
-# Design: mapsdata connector
+# Design: mapsdataai connector
 
 ## D1: No by-id job endpoints
 
@@ -53,3 +53,11 @@ delivered when a RUNNING job is cancelled; `stop` returns void
 (`STOPPED_UNSETTLED`), so that partial draw is not settled to the caller.
 Accepted for a first version: cancelling mid-scrape is rare, and settling it
 properly needs a post-cancel read of the final `email_count`.
+
+## D6: The slug is `mapsdataai`
+
+The folder, the provider name and the four ids use `mapsdataai`: the
+vendor's domain, mapsdata.ai, without the dot. The bare `mapsdata` is
+ambiguous, because mapsdata.io is a different company with its own connector
+proposal, and ids are public API, so this is settled before the first
+release. The display name stays "MapsData".

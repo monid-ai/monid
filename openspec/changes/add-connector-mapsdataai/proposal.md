@@ -1,4 +1,4 @@
-# Proposal: add-connector-mapsdata
+# Proposal: add-connector-mapsdataai
 
 ## Why
 
@@ -13,18 +13,19 @@ publishes a stable REST API (`/api/v1`, OpenAPI at
 
 ## What Changes
 
-- **connectors/mapsdata**: 4 endpoints, `Authorization: Bearer` auth,
+- **connectors/mapsdataai**: 4 endpoints, `Authorization: Bearer` auth,
   base `https://mapsdata.ai/api/v1`:
-  - `mapsdata#jobs` (`POST /jobs`): ASYNC. Submit, poll the job to a
+  - `mapsdataai#jobs` (`POST /jobs`): ASYNC. Submit, poll the job to a
     terminal status, then fetch the emails-scope CSV through the vendor's
     15-minute signed link and return `{job, leads}`. PER_UNIT `RESULT`,
     1 MapsData lead per delivered row, with `job.email_count` (the vendor's
     own billing figure) as the D27 claim. `total_limit` required (the
     estimate). `dry_run` settles on the submit and bills 0. Idempotency-Key
     derived from the run id. 2-hour run budget, 30 s poll cadence.
-  - `mapsdata#categories` (`GET /categories`), `mapsdata#categories/validate`
-    (`GET /categories/validate`), `mapsdata#regions` (`GET /regions`):
-    the free lookups that make a valid submission. FREE.
+  - `mapsdataai#categories` (`GET /categories`),
+    `mapsdataai#categories/validate` (`GET /categories/validate`),
+    `mapsdataai#regions` (`GET /regions`): the free lookups that make a
+    valid submission. FREE.
 - **One credit pool** `default` ("MapsData leads"): a lead is a delivered
   row carrying a deliverable email, the unit the vendor bills its own
   subscribers in. Provider-level model FREE; `/jobs` overrides.
@@ -34,7 +35,7 @@ publishes a stable REST API (`/api/v1`, OpenAPI at
 
 ## Capabilities
 
-- `mapsdata-connector`.
+- `mapsdataai-connector`.
 
 ## Non-goals
 

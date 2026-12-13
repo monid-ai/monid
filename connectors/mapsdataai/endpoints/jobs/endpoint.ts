@@ -46,8 +46,8 @@ export default defineEndpoint({
             "(`limit_basis: emails`), and a sparse area can stop early, " +
             "which `job.stop_reason` explains. `query` must be a canonical Google " +
             "Maps category: resolve free text with " +
-            "mapsdata#categories/validate and region names with " +
-            "mapsdata#regions before submitting, or send `dry_run: true` to " +
+            "mapsdataai#categories/validate and region names with " +
+            "mapsdataai#regions before submitting, or send `dry_run: true` to " +
             "check everything for free. A durable job: minutes for a city, " +
             "up to hours for a large state, polled to completion and " +
             "stoppable mid-run. For contacts at companies you already know, " +
@@ -89,7 +89,7 @@ export default defineEndpoint({
     timeouts: { requestMs: 30_000, runMs: 7_200_000, pollMs: 30_000 },
     lifecycle: {
         start: async ({ data, utils, logger }) => {
-            logger.info("submitting mapsdata job", { url: data.request.url });
+            logger.info("submitting mapsdataai job", { url: data.request.url });
             const res = await utils.request({
                 headers: {
                     ...data.request.headers,
@@ -123,7 +123,7 @@ export default defineEndpoint({
             const jobId = data.lifecycle.state.externalRunId;
             if (jobId === undefined) {
                 throw Object.assign(
-                    new Error("mapsdata poll without externalRunId in state"),
+                    new Error("mapsdataai poll without externalRunId in state"),
                     { retriable: false },
                 );
             }
@@ -137,7 +137,7 @@ export default defineEndpoint({
                 // The status LOOKUP failed, not the scrape, which keeps
                 // running and keeps delivering leads. Back off; bounded by
                 // runMs.
-                logger.warn("mapsdata status lookup transient", {
+                logger.warn("mapsdataai status lookup transient", {
                     jobId,
                     status: res.status,
                 });
@@ -165,7 +165,7 @@ export default defineEndpoint({
                     res.body,
                     "$.error_message",
                 );
-                logger.warn("mapsdata job did not complete", {
+                logger.warn("mapsdataai job did not complete", {
                     jobId,
                     status: String(status),
                 });
@@ -209,7 +209,7 @@ export default defineEndpoint({
                     job,
                     "$.export_error",
                 );
-                logger.warn("mapsdata job completed without a file", {
+                logger.warn("mapsdataai job completed without a file", {
                     jobId,
                 });
                 return {
@@ -336,7 +336,7 @@ export default defineEndpoint({
             const jobId = data.lifecycle.state.externalRunId;
             if (jobId === undefined) {
                 throw Object.assign(
-                    new Error("mapsdata stop without externalRunId in state"),
+                    new Error("mapsdataai stop without externalRunId in state"),
                     { retriable: false },
                 );
             }
@@ -347,7 +347,7 @@ export default defineEndpoint({
             });
             if (res.status < 200 || res.status >= 300) {
                 // 409 job_not_cancellable: it already finished
-                logger.warn("mapsdata job cancel failed (ignored)", {
+                logger.warn("mapsdataai job cancel failed (ignored)", {
                     jobId,
                     status: res.status,
                 });

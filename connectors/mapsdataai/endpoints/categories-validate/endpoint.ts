@@ -11,11 +11,11 @@ export default defineEndpoint({
         summary: "Check a term against Google Maps categories and get the " +
             "exact spelling to scrape.",
         description: "Resolve a business-type term to the canonical Google " +
-            "Maps category mapsdata#jobs accepts. Returns `{valid, " +
+            "Maps category mapsdataai#jobs accepts. Returns `{valid, " +
             "canonical, suggestions}`: when `valid` is true, submit " +
             "`canonical` verbatim (casing matters); when false, pick from " +
             "`suggestions`. An unrecognised category is the most common " +
-            "reason a scrape is rejected, so call this before mapsdata#jobs " +
+            "reason a scrape is rejected, so call this before mapsdataai#jobs " +
             "whenever the category came from free text. Free.",
         categories: ["maps"],
     },

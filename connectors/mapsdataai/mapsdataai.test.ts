@@ -12,7 +12,7 @@ import {
 } from "@shared/testing";
 
 /**
- * The mapsdata suite (fixture strategy v2): provider-level chains under
+ * The mapsdataai suite (fixture strategy v2): provider-level chains under
  * `fixtures/`, bound per endpoint through `{{request.url}}`. Every fixture is
  * `synthetic-` until `deno task record` runs against a real key.
  */
@@ -20,7 +20,7 @@ import {
 const chains = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const chain = (name: string) => loadFixture(`${chains}${name}.json`);
 
-const JOBS = "mapsdata#jobs";
+const JOBS = "mapsdataai#jobs";
 const SCRAPE: RunInput = {
     body: {
         query: "Plumber",
@@ -39,18 +39,20 @@ const run = async (id: string, input: RunInput, fixture: string) =>
 
 // --- provenance -------------------------------------------------------------
 
-Deno.test("mapsdata: one leads pool, bearer auth, the v1 base url", async () => {
+Deno.test("mapsdataai: one leads pool, bearer auth, the v1 base url", async () => {
     const bundle = await testBundle();
-    const provider = bundle.providers["mapsdata"];
-    assert(provider, "mapsdata provider compiled");
+    const provider = bundle.providers["mapsdataai"];
+    assert(provider, "mapsdataai provider compiled");
     assertEquals(
-        Object.keys(bundle.endpoints).filter((id) => id.startsWith("mapsdata#"))
+        Object.keys(bundle.endpoints).filter((id) =>
+            id.startsWith("mapsdataai#")
+        )
             .sort(),
         [
-            "mapsdata#categories",
-            "mapsdata#categories/validate",
-            "mapsdata#jobs",
-            "mapsdata#regions",
+            "mapsdataai#categories",
+            "mapsdataai#categories/validate",
+            "mapsdataai#jobs",
+            "mapsdataai#regions",
         ],
     );
     assertEquals(
@@ -59,23 +61,23 @@ Deno.test("mapsdata: one leads pool, bearer auth, the v1 base url", async () => 
     );
 });
 
-Deno.test("mapsdata: only /jobs carries a lifecycle", async () => {
+Deno.test("mapsdataai: only /jobs carries a lifecycle", async () => {
     const bundle = await testBundle();
     assert(bundle.endpoints[JOBS].lifecycle?.poll, "jobs is async");
     for (
         const id of [
-            "mapsdata#categories",
-            "mapsdata#categories/validate",
-            "mapsdata#regions",
+            "mapsdataai#categories",
+            "mapsdataai#categories/validate",
+            "mapsdataai#regions",
         ]
     ) {
         assertEquals(bundle.endpoints[id].lifecycle, undefined, id);
     }
 });
 
-// --- mapsdata#jobs ----------------------------------------------------------
+// --- mapsdataai#jobs --------------------------------------------------------
 
-Deno.test("mapsdata#jobs: polls to completed, fetches the CSV, settles on email_count", async () => {
+Deno.test("mapsdataai#jobs: polls to completed, fetches the CSV, settles on email_count", async () => {
     const result = await run(JOBS, SCRAPE, "synthetic-job-succeeded");
 
     assertEquals(result.httpStatus, 200);
@@ -112,7 +114,7 @@ Deno.test("mapsdata#jobs: polls to completed, fetches the CSV, settles on email_
     assertEquals(output.leads[1].zip_code, "78702");
 });
 
-Deno.test("mapsdata#jobs: transient status and download failures keep the run alive", async () => {
+Deno.test("mapsdataai#jobs: transient status and download failures keep the run alive", async () => {
     const result = await run(JOBS, SCRAPE, "synthetic-job-transient");
 
     assertEquals(result.httpStatus, 200);
@@ -123,7 +125,7 @@ Deno.test("mapsdata#jobs: transient status and download failures keep the run al
     );
 });
 
-Deno.test("mapsdata#jobs: a completed job with no emails returns no leads and bills 0", async () => {
+Deno.test("mapsdataai#jobs: a completed job with no emails returns no leads and bills 0", async () => {
     const result = await run(JOBS, SCRAPE, "synthetic-job-no-emails");
 
     assertEquals(result.httpStatus, 200);
@@ -134,7 +136,7 @@ Deno.test("mapsdata#jobs: a completed job with no emails returns no leads and bi
     assertEquals(result.usage.credits, {});
 });
 
-Deno.test("mapsdata#jobs: billed rows without a file are an error, never a charge", async () => {
+Deno.test("mapsdataai#jobs: billed rows without a file are an error, never a charge", async () => {
     const result = await run(JOBS, SCRAPE, "synthetic-job-export-failed");
 
     // the chain lists no download call: fetching one would fail the replay
@@ -147,7 +149,7 @@ Deno.test("mapsdata#jobs: billed rows without a file are an error, never a charg
     assertEquals(output.message, "The result file could not be saved.");
 });
 
-Deno.test("mapsdata#jobs: a failed scrape is zero-billed error data with the vendor's reason", async () => {
+Deno.test("mapsdataai#jobs: a failed scrape is zero-billed error data with the vendor's reason", async () => {
     const result = await run(JOBS, SCRAPE, "synthetic-job-failed");
 
     assertEquals(result.httpStatus, 500);
@@ -162,7 +164,7 @@ Deno.test("mapsdata#jobs: a failed scrape is zero-billed error data with the ven
     assertEquals(output.code, "job_failed");
 });
 
-Deno.test("mapsdata#jobs: a rejected submit is data, never a job", async () => {
+Deno.test("mapsdataai#jobs: a rejected submit is data, never a job", async () => {
     const result = await run(
         JOBS,
         {
@@ -187,7 +189,7 @@ Deno.test("mapsdata#jobs: a rejected submit is data, never a job", async () => {
     assertEquals(output.field, "query");
 });
 
-Deno.test("mapsdata#jobs: a 401 is data, zero usage", async () => {
+Deno.test("mapsdataai#jobs: a 401 is data, zero usage", async () => {
     const result = await run(JOBS, SCRAPE, "synthetic-unauthorized");
 
     assertEquals(result.httpStatus, 401);
@@ -199,7 +201,7 @@ Deno.test("mapsdata#jobs: a 401 is data, zero usage", async () => {
     );
 });
 
-Deno.test("mapsdata#jobs: dry_run settles on the submit and bills 0", async () => {
+Deno.test("mapsdataai#jobs: dry_run settles on the submit and bills 0", async () => {
     const result = await run(
         JOBS,
         { body: { ...SCRAPE.body as object, dry_run: true } },
@@ -216,7 +218,7 @@ Deno.test("mapsdata#jobs: dry_run settles on the submit and bills 0", async () =
     );
 });
 
-Deno.test("mapsdata#jobs: the estimate is total_limit, and 0 for a dry run", async () => {
+Deno.test("mapsdataai#jobs: the estimate is total_limit, and 0 for a dry run", async () => {
     const unit = await testSealedUnit(JOBS);
     const promised = await estimateEndpoint(unit, SCRAPE);
     assertEquals(promised.evidence, { RESULT: 50 });
@@ -235,7 +237,7 @@ Deno.test("mapsdata#jobs: the estimate is total_limit, and 0 for a dry run", asy
     assertEquals(rows.credits, { default: 50 });
 });
 
-Deno.test("mapsdata#jobs: schema gates", async () => {
+Deno.test("mapsdataai#jobs: schema gates", async () => {
     const unit = await testSealedUnit(JOBS);
     const fixture = await chain("synthetic-dry-run");
     const rejects = (body: Record<string, Json>) =>
@@ -294,9 +296,9 @@ Deno.test("mapsdata#jobs: schema gates", async () => {
 
 // --- lookups ----------------------------------------------------------------
 
-Deno.test("mapsdata#categories/validate: resolves a term, free", async () => {
+Deno.test("mapsdataai#categories/validate: resolves a term, free", async () => {
     const result = await run(
-        "mapsdata#categories/validate",
+        "mapsdataai#categories/validate",
         { queryParams: { name: "plumbers" } },
         "synthetic-categories-validate-ok",
     );
@@ -308,9 +310,9 @@ Deno.test("mapsdata#categories/validate: resolves a term, free", async () => {
     );
 });
 
-Deno.test("mapsdata#categories: searches, free, q required", async () => {
+Deno.test("mapsdataai#categories: searches, free, q required", async () => {
     const result = await run(
-        "mapsdata#categories",
+        "mapsdataai#categories",
         { queryParams: { q: "plumb" } },
         "synthetic-categories-ok",
     );
@@ -321,7 +323,7 @@ Deno.test("mapsdata#categories: searches, free, q required", async () => {
         2,
     );
 
-    const unit = await testSealedUnit("mapsdata#categories");
+    const unit = await testSealedUnit("mapsdataai#categories");
     await assertRejects(
         async () =>
             runEndpoint({
@@ -335,9 +337,9 @@ Deno.test("mapsdata#categories: searches, free, q required", async () => {
     );
 });
 
-Deno.test("mapsdata#regions: lists a country's regions, free", async () => {
+Deno.test("mapsdataai#regions: lists a country's regions, free", async () => {
     const result = await run(
-        "mapsdata#regions",
+        "mapsdataai#regions",
         { queryParams: { country: "ca" } },
         "synthetic-regions-ok",
     );
@@ -353,11 +355,11 @@ Deno.test("mapsdata#regions: lists a country's regions, free", async () => {
 
 Deno.test({
     name:
-        "mapsdata live: category check and a dry run (shape only, spends nothing)",
-    ignore: liveSkip("mapsdata"),
+        "mapsdataai live: category check and a dry run (shape only, spends nothing)",
+    ignore: liveSkip("mapsdataai"),
     fn: async () => {
         const check = await runEndpoint({
-            unit: await testSealedUnit("mapsdata#categories/validate"),
+            unit: await testSealedUnit("mapsdataai#categories/validate"),
             input: { queryParams: { name: "plumbers" } },
             mode: "live",
         });

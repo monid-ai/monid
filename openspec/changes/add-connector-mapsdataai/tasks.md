@@ -1,4 +1,4 @@
-# Tasks: add-connector-mapsdata
+# Tasks: add-connector-mapsdataai
 
 ## 1. Provider + schemas
 
@@ -26,7 +26,7 @@
 - [x] 3.2 Tests: provenance, lifecycle placement, CSV parse edge cases,
       settle and estimate, zero-billed errors, schema gates and their
       complement, live (category check and dry run, gated on
-      `MAPSDATA_API_KEY`)
+      `MAPSDATAAI_API_KEY`)
 - [ ] 3.3 Replace synthetic fixtures via `deno task record` once the
       platform's MapsData key exists
 
