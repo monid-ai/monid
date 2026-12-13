@@ -275,3 +275,12 @@ artifact-storage integration boundary.
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+## Ukiyo GPU connector
+
+[Native-payment implementation and test instructions](connectors/ukiyo/README.md).
+No Ukiyo account or separate funding is required by the proposed flow. The x402
+transport is implemented and tested locally; private Monid wallet/ledger/vault
+bindings and hosted publication remain pending. `deno task ukiyo` lists the
+native definitions. `deno task ukiyo:native:test` exercises the no-spend
+journey.

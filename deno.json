@@ -22,7 +22,10 @@
         "webhook": "deno run --unstable-kv --allow-read --allow-write --allow-env --allow-net --allow-run=git,cloudflared,tailscale scripts/webhook.ts",
         "apify:scaffold": "deno run --allow-read --allow-write --allow-env --allow-net=api.apify.com scripts/apify-scaffold.ts",
         "engine:estimate": "deno run --allow-read --allow-write --allow-env scripts/estimate.ts",
-        "drift": "deno run --allow-read --allow-write --allow-env --allow-net=api.apify.com --allow-run=deno,git scripts/drift.ts"
+        "drift": "deno run --allow-read --allow-write --allow-env --allow-net=api.apify.com --allow-run=deno,git scripts/drift.ts",
+        "ukiyo": "deno run --allow-read --allow-env --allow-write --allow-run=git scripts/catalog.ts endpoints --provider ukiyo",
+        "ukiyo:native:test": "deno test --allow-read --allow-env --allow-write examples/ukiyo-native/transport.test.ts",
+        "ukiyo:native:probe": "deno run --allow-read --allow-env --allow-net=pay.u-kiyo.ai,api.monid.ai examples/ukiyo-native/probe.ts"
     },
     "imports": {
         "@cliffy/command": "jsr:@cliffy/command@^1.2.1",
@@ -43,7 +46,12 @@
         "@shared/core": "./shared/core/mod.ts",
         "@shared/logging": "./shared/logging/mod.ts",
         "pino": "npm:pino@^10.3.1",
-        "canonicalize": "npm:canonicalize@^2.1.0"
+        "canonicalize": "npm:canonicalize@^2.1.0",
+        "@x402/fetch": "npm:@x402/fetch@2.28.0",
+        "@x402/evm/exact/client": "npm:@x402/evm@2.28.0/exact/client",
+        "jose": "npm:jose@6.2.2",
+        "viem/accounts": "npm:viem@2.57.7/accounts",
+        "viem": "npm:viem@2.57.7"
     },
     "fmt": {
         "indentWidth": 4,
