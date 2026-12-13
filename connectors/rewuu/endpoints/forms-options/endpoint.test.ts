@@ -49,5 +49,21 @@ Deno.test({
             JSON.stringify(result.output),
         );
         assertEquals(result.usage, FREE);
+        // shape, not counts: a live business's own choices move
+        const output = result.output as Record<string, unknown>;
+        for (
+            const key of [
+                "opening_question_languages",
+                "tones",
+                "customer_name_formats",
+                "rule_sets",
+            ]
+        ) {
+            assertEquals(
+                Array.isArray(output[key]),
+                true,
+                `${key}: ${JSON.stringify(result.output)}`,
+            );
+        }
     },
 });

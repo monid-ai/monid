@@ -54,5 +54,26 @@ Deno.test({
             JSON.stringify(result.output),
         );
         assertEquals(result.usage, FREE);
+        // shape, not account-specific values: the business behind the key
+        // and its scopes are what the caller can rely on
+        const output = result.output as Record<string, unknown>;
+        const business = output.business as
+            | Record<string, unknown>
+            | undefined;
+        assertEquals(
+            typeof business?.id,
+            "string",
+            JSON.stringify(result.output),
+        );
+        assertEquals(
+            typeof business?.name,
+            "string",
+            JSON.stringify(result.output),
+        );
+        assertEquals(
+            Array.isArray(output.scopes),
+            true,
+            JSON.stringify(result.output),
+        );
     },
 });
