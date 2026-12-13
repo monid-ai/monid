@@ -1,4 +1,4 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
     liveSkip,
@@ -50,6 +50,33 @@ Deno.test("pageparse#v1/parse/url provider error: zero usage", async () => {
     assertEquals(result.httpStatus, 415);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("pageparse#v1/parse/url: only http(s) links pass input validation", async () => {
+    const unit = await testSealedUnit("pageparse#v1/parse/url");
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    for (const url of ["ftp://example.com/invoice-48213.pdf", "not-a-url"]) {
+        await assertRejects(
+            () =>
+                runEndpoint({
+                    unit,
+                    input: { body: { url } },
+                    mode: "replay",
+                    fixture,
+                }),
+            Error,
+            "INVALID_INPUT",
+            url,
+        );
+    }
+    // the same link over https passes validation and runs
+    const result = await runEndpoint({
+        unit,
+        input: { body: { url: "https://example.com/invoice-48213.pdf" } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
 });
 
 Deno.test({
