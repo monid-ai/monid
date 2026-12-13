@@ -32,6 +32,13 @@ const SCRAPE: RunInput = {
     },
 };
 
+/** The three free lookups, each with an input it accepts. */
+const LOOKUPS: [string, { queryParams: Record<string, Json> }][] = [
+    ["mapsdataai#categories", { queryParams: { q: "plumb" } }],
+    ["mapsdataai#categories/validate", { queryParams: { name: "plumbers" } }],
+    ["mapsdataai#regions", { queryParams: {} }],
+];
+
 const run = async (id: string, input: RunInput, fixture: string) =>
     runEndpoint({
         unit: await testSealedUnit(id),
@@ -145,16 +152,25 @@ Deno.test("mapsdataai: one leads pool, bearer auth, the v1 base url", async () =
     );
 });
 
+Deno.test("mapsdataai: usage fn provenance — one inject, one fromError", async () => {
+    const bundle = await testBundle();
+    const jobs = bundle.endpoints[JOBS];
+    assert(jobs.output.fromError, "fromError compiled");
+    for (const id of [JOBS, ...LOOKUPS.map(([id]) => id)]) {
+        const doc = bundle.endpoints[id];
+        assertEquals(doc.auth.inject.$fn.key, jobs.auth.inject.$fn.key, id);
+        assertEquals(
+            doc.output.fromError?.$fn.key,
+            jobs.output.fromError.$fn.key,
+            id,
+        );
+    }
+});
+
 Deno.test("mapsdataai: only /jobs carries a lifecycle", async () => {
     const bundle = await testBundle();
     assert(bundle.endpoints[JOBS].lifecycle?.poll, "jobs is async");
-    for (
-        const id of [
-            "mapsdataai#categories",
-            "mapsdataai#categories/validate",
-            "mapsdataai#regions",
-        ]
-    ) {
+    for (const [id] of LOOKUPS) {
         assertEquals(bundle.endpoints[id].lifecycle, undefined, id);
     }
 });
@@ -425,6 +441,7 @@ Deno.test("mapsdataai#jobs: a stop reads on through lost calls and a link not si
     const done = await ended({});
     const { stopped, seen, slept, allowed } = await stopAfter([
         "lost", // the cancel: the next round sends it again
+        "lost",
         { status: 503, body: {} }, // not taken: so does the next
         { status: 503, body: {} },
         CANCELLING, // taken: never sent again
@@ -434,7 +451,16 @@ Deno.test("mapsdataai#jobs: a stop reads on through lost calls and a link not si
     ]);
     assert(stopped.kind === "COMPLETED");
     assertEquals(stopped.usage.credits, { default: 2 });
-    assertEquals(seen, [CANCEL, CANCEL, READ, CANCEL, READ, READ, READ]);
+    assertEquals(seen, [
+        CANCEL,
+        READ,
+        CANCEL,
+        READ,
+        CANCEL,
+        READ,
+        READ,
+        READ,
+    ]);
     assertEquals(slept, [5_000, 5_000, 5_000, 5_000]);
     assertEquals(new Set(allowed), new Set([5_000]));
 
@@ -451,13 +477,35 @@ Deno.test("mapsdataai#jobs: a stop reads on through lost calls and a link not si
     assertEquals(late.seen, [CANCEL, READ]);
 });
 
+Deno.test("mapsdataai#jobs: every stop round reads the job, the last included, even when no cancel gets through", async () => {
+    const done = await ended({ status: "completed" });
+    for (const cancel of ["lost", { status: 429, body: {} }] as Answer[]) {
+        const first = await stopAfter([cancel, done]);
+        assert(first.stopped.kind === "COMPLETED");
+        assertEquals(first.stopped.usage.credits, { default: 2 });
+        assertEquals(first.seen, [CANCEL, READ]);
+
+        // 23 rounds find it running, the 24th and last finds it ended
+        const last = await stopAfter([
+            ...Array.from({ length: 23 }, () => [cancel, CANCELLING]).flat(),
+            cancel,
+            done,
+        ]);
+        assert(last.stopped.kind === "COMPLETED");
+        assertEquals(last.stopped.usage.credits, { default: 2 });
+        assertEquals(last.seen, Array(24).fill([CANCEL, READ]).flat());
+        assertEquals(last.slept, Array(23).fill(5_000));
+    }
+});
+
 Deno.test("mapsdataai#jobs: a job still running after the last stop read is UNRESOLVED, never settled at nothing", async () => {
     for (const answer of [CANCELLING, "lost"] as Answer[]) {
         const { stopped, seen, slept } = await stopAfter([answer]);
         assertEquals(stopped.kind, "UNRESOLVED");
         // 24 rounds, inside the engine's 120 s sleep budget
         assertEquals(slept, Array(23).fill(5_000));
-        assertEquals(seen.length, answer === "lost" ? 24 : 25);
+        // a cancel taken at once is one call, one never taken is 24
+        assertEquals(seen.length, answer === "lost" ? 48 : 25);
     }
 });
 
@@ -505,11 +553,11 @@ Deno.test("mapsdataai: an error about the platform's account reads as the provid
         ] as const
     ) {
         for (
-            // on the submit, on a status read, and on a lookup
+            // on the submit, on a status read, and on each lookup
             const [id, input, answers] of [
                 [JOBS, SCRAPE, []],
                 [JOBS, SCRAPE, [accepted]],
-                ["mapsdataai#regions", { queryParams: {} }, []],
+                ...LOOKUPS.map(([id, input]) => [id, input, []]),
             ] as [string, RunInput, Answer[]][]
         ) {
             const { engine, logged } = fake([
@@ -716,11 +764,7 @@ Deno.test("mapsdataai: every endpoint takes the same four countries", async () =
     for (
         const [id, input] of [
             [JOBS, SCRAPE],
-            ["mapsdataai#categories", { queryParams: { q: "plumb" } }],
-            ["mapsdataai#categories/validate", {
-                queryParams: { name: "plumbers" },
-            }],
-            ["mapsdataai#regions", { queryParams: {} }],
+            ...LOOKUPS,
         ] as [string, { [part: string]: Record<string, Json> }][]
     ) {
         const unit = await testSealedUnit(id);
@@ -740,10 +784,29 @@ Deno.test("mapsdataai#regions: lists a country's regions, free", async () => {
     );
     assertEquals(result.httpStatus, 200);
     assertEquals(result.usage, { credits: {}, evidence: {} });
-    assertEquals(
-        (result.output as { regions: string[] }).regions[0],
-        "Alberta",
-    );
+    assertEquals(result.output, {
+        country: "ca",
+        country_name: "Canada",
+        regions: ["Alberta", "British Columbia"],
+    });
+});
+
+Deno.test("mapsdataai: a lookup MapsData refuses is data, zero usage", async () => {
+    const { calls: [{ res }] } = await chain("synthetic-unauthorized");
+    for (const [id, input] of LOOKUPS) {
+        const { engine, seen } = fake([{ status: res.status, body: res.body }]);
+        const loaded = await engine.load(await testSealedUnit(id));
+        const result = await loaded.run(input);
+        assertEquals(result.httpStatus, 401, id);
+        assertEquals(result.isProviderError, true, id);
+        assertEquals(result.usage, { credits: {}, evidence: {} }, id);
+        assertEquals(result.output, {
+            message: "That API key is not valid.",
+            code: "invalid_api_key",
+            raw: res.body,
+        }, id);
+        assertEquals(seen.length, 1, id);
+    }
 });
 
 // --- live -------------------------------------------------------------------
@@ -775,5 +838,34 @@ Deno.test({
             true,
         );
         assertEquals(dry.usage.credits, {});
+    },
+});
+
+Deno.test({
+    name:
+        "mapsdataai live: category search and regions (shape only, spends nothing)",
+    ignore: liveSkip("mapsdataai"),
+    fn: async () => {
+        const found = await runEndpoint({
+            unit: await testSealedUnit("mapsdataai#categories"),
+            input: { queryParams: { q: "plumb", country: "ca", limit: 5 } },
+            mode: "live",
+        });
+        assertEquals(found.httpStatus, 200);
+        assertEquals(found.usage, { credits: {}, evidence: {} });
+        const { data } = found.output as { data: { name: string }[] };
+        assert(data.length > 0 && data.length <= 5);
+        assertEquals(typeof data[0].name, "string");
+
+        const listed = await runEndpoint({
+            unit: await testSealedUnit("mapsdataai#regions"),
+            input: { queryParams: { country: "ca" } },
+            mode: "live",
+        });
+        assertEquals(listed.httpStatus, 200);
+        assertEquals(listed.usage, { credits: {}, evidence: {} });
+        const { regions } = listed.output as { regions: string[] };
+        assert(regions.length > 0);
+        assertEquals(typeof regions[0], "string");
     },
 });

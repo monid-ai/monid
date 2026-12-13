@@ -259,7 +259,8 @@ export default defineEndpoint({
          * one (change design D5). MapsData bills a cancelled scrape for the
          * emails it delivered, so the caller pays for them and gets the CSV;
          * a job that delivered none settles at zero. The reads are 5 s apart
-         * and fill the engine's 120 s sleep budget: 24 of them.
+         * and fill the engine's 120 s sleep budget: 24 of them, one in every
+         * round, the last included.
          */
         stop: async ({ data, utils, logger }) => {
             const jobId = data.lifecycle.state.externalRunId;
@@ -279,21 +280,23 @@ export default defineEndpoint({
                 // never ends.
                 try {
                     if (!isCancelAnswered) {
+                        // A lost cancel must not cost the round its read:
+                        // the job may have ended, and only a read settles it.
                         const cancel = await utils.http({
                             method: "POST",
                             url: jobUrl + "/cancel",
                             requestMs: 5_000,
-                        });
+                        }).catch(() => undefined);
                         // Sent again only when MapsData could not take it.
                         // A 409 is a job that already ended, and one refused
                         // for another reason ends on its own: read it either
                         // way.
-                        isCancelAnswered = cancel.status < 500 &&
-                            cancel.status !== 408 && cancel.status !== 425 &&
-                            cancel.status !== 429;
+                        isCancelAnswered = cancel !== undefined &&
+                            cancel.status < 500 && cancel.status !== 408 &&
+                            cancel.status !== 425 && cancel.status !== 429;
                         logger.info("mapsdataai job cancel", {
                             jobId,
-                            status: cancel.status,
+                            status: cancel?.status ?? 0,
                         });
                     }
                     const res = await utils.http({

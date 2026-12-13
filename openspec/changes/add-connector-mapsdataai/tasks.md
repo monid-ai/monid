@@ -30,8 +30,8 @@
 - [x] 3.2 Tests: provenance, lifecycle placement, the whole output of every
       ending, settle and estimate, status reads that fail, a stop that
       settles, reads on or ends unresolved, account errors, zero-billed
-      errors, schema gates and their complement, live (category check and dry
-      run, gated on `MAPSDATAAI_API_KEY`)
+      errors, schema gates and their complement, live (the three lookups and
+      a dry run, gated on `MAPSDATAAI_API_KEY`)
 - [ ] 3.3 Replace synthetic fixtures via `deno task record` once the
       platform's MapsData key exists
 

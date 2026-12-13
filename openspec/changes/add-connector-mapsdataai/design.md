@@ -75,9 +75,11 @@ zero usage.
 
 The engine sets no clock on a stop, only 120 seconds of `utils.sleep`: 24 reads,
 5 seconds apart, each call cut at 5 seconds. The cancel is sent again only while
-MapsData cannot take it (408, 425, 429, 5xx, or a call lost in transit). A lost
-call never ends the stop, because the engine reads a throw as nothing owed. A
-job that has not settled by the last read is `UNRESOLVED`: it may still charge.
+MapsData cannot take it (408, 425, 429, 5xx, or a call lost in transit), and
+every round reads the job whatever became of its cancel, the last round
+included: only a read settles a job that has ended. A lost call never ends the
+stop, because the engine reads a throw as nothing owed. A job that has not
+settled by the last read is `UNRESOLVED`: it may still charge.
 
 A run past its 2-hour budget goes through the same `stop`, so it settles the
 same way.

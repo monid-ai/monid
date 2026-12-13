@@ -36,7 +36,7 @@ publishes a stable REST API (`/api/v1`, OpenAPI at
   row carrying a deliverable email, the unit the vendor bills its own
   subscribers in. Provider-level model FREE; `/jobs` overrides.
 - Fixtures are all `synthetic-` (shaped from the vendor's published
-  response models); the live test runs only a category check and a dry run,
+  response models); the live tests run only the three lookups and a dry run,
   which spend nothing.
 
 ## Capabilities

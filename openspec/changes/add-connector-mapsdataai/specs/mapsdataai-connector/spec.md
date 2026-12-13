@@ -83,7 +83,8 @@ settle it as a finished one.
 
 #### Scenario: Lost calls do not end the stop
 - **WHEN** the cancel or a read is lost in transit or answers 503
-- **THEN** the stop goes on, and the cancel is sent again
+- **THEN** the stop goes on, the cancel is sent again, and every round still
+  reads the job, the last one included
 
 #### Scenario: A job that does not end in time
 - **WHEN** the job has not settled after 24 reads, 5 seconds apart
