@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://mdfromx.com/api/v1/posts?url=https%3A%2F%2Fx.com%2Fjack%2Fstatus%2F20&thread=off&format=json"
+                "url": "{{request.url}}?url=https%3A%2F%2Fx.com%2Fjack%2Fstatus%2F20&thread=off"
             },
             "res": {
                 "status": 200,

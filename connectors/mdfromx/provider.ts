@@ -10,7 +10,7 @@ export default defineProvider({
             "Read posts, threads, replies and profiles, browse followers and following, search X, or build an oEmbed card. No API key or X login required.",
         homepageUrl: "https://mdfromx.com",
         docsUrl: "https://mdfromx.com/docs",
-        categories: ["web-scraping"],
+        categories: ["twitter"],
     },
     auth: {
         // The engine may resolve a fallback apiKey for an empty shape.

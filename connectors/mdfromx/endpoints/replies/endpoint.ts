@@ -1,5 +1,5 @@
 import { defineEndpoint } from "@shared/core";
-import { z } from "zod";
+import { zRepliesPath } from "./schema/inputs.ts";
 import { zReadQuery } from "../../schema/inputs.ts";
 
 export default defineEndpoint({
@@ -12,9 +12,7 @@ export default defineEndpoint({
     request: { method: "GET", path: "/posts/{id}/replies" },
     input: {
         schema: {
-            pathParams: z.strictObject({
-                id: z.string().regex(/^[0-9]{1,25}$/),
-            }),
+            pathParams: zRepliesPath,
             queryParams: zReadQuery,
         },
     },

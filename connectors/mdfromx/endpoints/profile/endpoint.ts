@@ -1,5 +1,6 @@
 import { defineEndpoint } from "@shared/core";
-import { zDate, zFlag, zPageQuery, zProfilePath } from "../../schema/inputs.ts";
+import { zProfilePath } from "../../schema/inputs.ts";
+import { zProfileQuery } from "./schema/inputs.ts";
 
 export default defineEndpoint({
     meta: {
@@ -12,12 +13,7 @@ export default defineEndpoint({
     input: {
         schema: {
             pathParams: zProfilePath,
-            queryParams: zPageQuery.extend({
-                include_posts: zFlag.optional(),
-                with_replies: zFlag.optional(),
-                with_reposts: zFlag.optional(),
-                until: zDate.optional(),
-            }),
+            queryParams: zProfileQuery,
         },
     },
 });

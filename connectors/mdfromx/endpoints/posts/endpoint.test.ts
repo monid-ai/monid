@@ -1,6 +1,12 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assertEquals, assertObjectMatch, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
-import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
+import {
+    assertInputAccepted,
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
 
 const url = "https://x.com/jack/status/20";
 
@@ -31,7 +37,7 @@ Deno.test("mdfromx#posts forwards the thread limit and preserves rate limit erro
             calls: [{
                 req: {
                     method: "GET",
-                    url: "https://mdfromx.com/api/v1/posts?url=https%3A%2F%2Fx.com%2Fjack%2Fstatus%2F20&thread=2&format=json",
+                    url: "{{request.url}}?url=https%3A%2F%2Fx.com%2Fjack%2Fstatus%2F20&thread=2",
                 },
                 res: { status: 429, body: problem },
             }],
@@ -43,18 +49,46 @@ Deno.test("mdfromx#posts forwards the thread limit and preserves rate limit erro
     assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 
-Deno.test("mdfromx#posts rejects non-post links and invalid counts before fetching", async () => {
+Deno.test("mdfromx#posts rejects malformed URLs and invalid counts before fetching", async () => {
     const unit = await testSealedUnit("mdfromx#posts");
     for (
         const queryParams of [
-            { url: "https://x.com/jack", thread: "off" },
+            { url: "not a URL", thread: "off" },
             { url, thread: "101" },
         ]
     ) {
         await assertRejects(
             () => runEndpoint({ unit, input: { queryParams }, mode: "replay" }),
             Error,
-            "pattern",
+            "INVALID_INPUT",
         );
     }
+    await assertInputAccepted({
+        unit,
+        mode: "replay",
+        input: {
+            queryParams: {
+                url: "https://mdfromx.com/jack/status/20",
+                handle: "jack",
+                id: "20",
+                thread: "100",
+            },
+        },
+    });
+});
+
+Deno.test({
+    name: "mdfromx#posts live",
+    ignore: liveSkip("mdfromx"),
+    async fn() {
+        const result = await runEndpoint({
+            unit: await testSealedUnit("mdfromx#posts"),
+            mode: "live",
+            input: {
+                queryParams: { url, handle: "other", id: "21", thread: "2" },
+            },
+        });
+        assertEquals(result.httpStatus, 200);
+        assertObjectMatch(result.output as Record<string, unknown>, { url });
+    },
 });

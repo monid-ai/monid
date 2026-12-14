@@ -16,7 +16,6 @@ export default defineEndpoint({
             queryParams: {
                 ...data.input.queryParams,
                 thread: data.input.queryParams?.thread ?? "off",
-                format: data.input.queryParams?.format ?? "json",
             },
         }),
     },

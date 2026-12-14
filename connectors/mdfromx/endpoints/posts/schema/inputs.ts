@@ -16,9 +16,11 @@ const zPostOptions = z.strictObject({
 
 export const zPostsQueryParams = z.union([
     zPostOptions.extend({
-        url: z.string().regex(
-            /^https?:\/\/(?:(?:www\.)?x|(?:www\.|mobile\.)?twitter)\.com\/[a-zA-Z0-9_]{1,15}\/status\/[0-9]+(?:\/(?:video|photo)\/[1-9][0-9]*)?\/?(?:[?#].*)?$/,
-        ).describe("Public post link, e.g. https://x.com/jack/status/20"),
+        handle: zHandle.optional(),
+        id: z.string().regex(/^[0-9]+$/).optional(),
+        url: z.url().describe(
+            "Public post link, e.g. https://x.com/jack/status/20",
+        ),
     }),
     zPostOptions.extend({ handle: zHandle, id: z.string().regex(/^[0-9]+$/) }),
 ]);

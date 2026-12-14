@@ -1,6 +1,5 @@
 import { defineEndpoint } from "@shared/core";
-import { z } from "zod";
-import { zHandle } from "../../schema/inputs.ts";
+import { zOembedQuery } from "./schema/inputs.ts";
 
 export default defineEndpoint({
     meta: {
@@ -12,13 +11,7 @@ export default defineEndpoint({
     request: { method: "GET", path: "/oembed" },
     input: {
         schema: {
-            queryParams: z.strictObject({
-                url: z.url().optional(),
-                text: z.string().max(255).optional(),
-                author: zHandle.optional(),
-                status: z.string().regex(/^[0-9]{1,25}$/).optional(),
-                provider: z.string().optional(),
-            }),
+            queryParams: zOembedQuery,
         },
     },
 });

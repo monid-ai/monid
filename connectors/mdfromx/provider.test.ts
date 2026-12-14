@@ -1,4 +1,4 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assertEquals, assertNotEquals, assertRejects } from "@std/assert";
 import { directTransport, Engine } from "@monid/connector-engine";
 import type { RunInput } from "@shared/core";
 import { runEndpoint, testBundle, testSealedUnit } from "@shared/testing";
@@ -50,10 +50,17 @@ const reads: [string, RunInput, string][] = [
 ];
 
 Deno.test("mdfromx exposes only the seven public reads", async () => {
-    const ids = Object.keys((await testBundle()).endpoints).filter((id) =>
+    const { endpoints } = await testBundle();
+    const ids = Object.keys(endpoints).filter((id) =>
         id.startsWith("mdfromx#")
     );
     assertEquals(ids.sort(), reads.map(([path]) => `mdfromx#${path}`).sort());
+    const shared = endpoints["mdfromx#posts"]!.auth.inject.$fn.key;
+    for (const id of ids) {
+        const key = endpoints[id]!.auth.inject.$fn.key;
+        if (id === "mdfromx#search") assertNotEquals(key, shared);
+        else assertEquals(key, shared);
+    }
 });
 
 for (const [path, input, wire] of reads) {
