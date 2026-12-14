@@ -1,6 +1,6 @@
 {
     "name": "synthetic-happy",
-    "description": "SYNTHETIC — not recorded. The documented success envelope for GET /tiktok/hashtag/search (https://unlimitedscrapers.com/llms.txt) with credits_used 9 (the Monid card); every value is a placeholder, no real account data.",
+    "description": "SYNTHETIC — not recorded. The documented v2 success envelope for GET /v2/tiktok/hashtag/search (https://api.unlimitedscrapers.com/openapi.json): data is TikTok's own objects plus the vendor's id/url, credits_used 1; every value is a placeholder, no real account data.",
     "calls": [
         {
             "req": {
@@ -13,25 +13,31 @@
                     "ok": true,
                     "data": [
                         {
-                            "id": "1000001",
-                            "name": "example",
-                            "desc": "",
+                            "id": "20431",
+                            "url": "https://www.tiktok.com/tag/pasta",
+                            "cid": "20431",
+                            "cha_name": "pasta",
+                            "desc": "Example hashtag",
                             "view_count": 1000000,
-                            "user_count": 0,
-                            "use_count": 1000
+                            "user_count": 1000,
+                            "use_count": 1000,
+                            "search_card": {}
                         },
                         {
-                            "id": "2000001",
-                            "name": "example2",
-                            "desc": "",
+                            "id": "20432",
+                            "url": "https://www.tiktok.com/tag/pastarecipe",
+                            "cid": "20432",
+                            "cha_name": "pastarecipe",
+                            "desc": "Example hashtag",
                             "view_count": 2000000,
-                            "user_count": 0,
-                            "use_count": 2000
+                            "user_count": 2000,
+                            "use_count": 2000,
+                            "search_card": {}
                         }
                     ],
                     "cursor": "eyJvZmZzZXQiOiIyIn0",
                     "has_more": true,
-                    "credits_used": 9,
+                    "credits_used": 1,
                     "credits_remaining": 99999,
                     "request_id": "00000000-0000-4000-8000-000000000001",
                     "endpoint": "hashtag_search",

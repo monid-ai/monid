@@ -2,13 +2,14 @@ import { z } from "zod";
 import {
     zCount,
     zCursor,
+    zFields,
     zRaw,
     zUserId,
     zUsername,
 } from "../../../schema/common.ts";
 
 /** GET /tiktok/user/followers query params — the vendor mirror
- *  (https://unlimitedscrapers.com/llms.txt, 2026-11-28). */
+ *  (https://api.unlimitedscrapers.com/openapi.json, v2, 2026-12-14). */
 export const zUserFollowersQueryParams = z.object({
     username: zUsername.optional(),
     user_id: zUserId.optional(),
@@ -20,4 +21,5 @@ export const zUserFollowersQueryParams = z.object({
     cursor: zCursor.optional(),
     count: zCount(50).optional(),
     raw: zRaw.optional(),
+    fields: zFields.optional(),
 }).strict();

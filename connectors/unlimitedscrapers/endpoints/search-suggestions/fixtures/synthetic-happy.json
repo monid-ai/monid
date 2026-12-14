@@ -1,6 +1,6 @@
 {
     "name": "synthetic-happy",
-    "description": "SYNTHETIC — not recorded. The documented success envelope for GET /tiktok/search/suggestions (https://unlimitedscrapers.com/llms.txt) with credits_used 9 (the Monid card); every value is a placeholder, no real account data.",
+    "description": "SYNTHETIC — not recorded. The documented v2 success envelope for GET /v2/tiktok/search/suggestions (https://api.unlimitedscrapers.com/openapi.json): data is TikTok's own objects plus the vendor's id/url, credits_used 1; every value is a placeholder, no real account data.",
     "calls": [
         {
             "req": {
@@ -13,21 +13,29 @@
                     "ok": true,
                     "data": [
                         {
-                            "text": "example recipe",
-                            "position": 0,
-                            "language": "en",
-                            "score": 0.9
+                            "content": "pasta example 1",
+                            "word_record": {
+                                "position": 1,
+                                "language": "en"
+                            },
+                            "extra_info": {
+                                "ctr_score": "0.5"
+                            }
                         },
                         {
-                            "text": "example recipe easy",
-                            "position": 1,
-                            "language": "en",
-                            "score": 0.8
+                            "content": "pasta example 2",
+                            "word_record": {
+                                "position": 2,
+                                "language": "en"
+                            },
+                            "extra_info": {
+                                "ctr_score": "0.5"
+                            }
                         }
                     ],
                     "cursor": null,
                     "has_more": false,
-                    "credits_used": 9,
+                    "credits_used": 1,
                     "credits_remaining": 99999,
                     "request_id": "00000000-0000-4000-8000-000000000001",
                     "endpoint": "suggestions",

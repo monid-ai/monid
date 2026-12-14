@@ -1,6 +1,6 @@
 {
     "name": "synthetic-happy",
-    "description": "SYNTHETIC — not recorded. The documented success envelope for GET /tiktok/hashtag/videos (https://unlimitedscrapers.com/llms.txt) with credits_used 5 (the Monid card); every value is a placeholder, no real account data.",
+    "description": "SYNTHETIC — not recorded. The documented v2 success envelope for GET /v2/tiktok/hashtag/videos (https://api.unlimitedscrapers.com/openapi.json): data is TikTok's own objects plus the vendor's id/url, credits_used 1; every value is a placeholder, no real account data.",
     "calls": [
         {
             "req": {
@@ -14,74 +14,232 @@
                     "data": [
                         {
                             "id": "7300000000000000001",
-                            "desc": "Example caption 1 #example",
-                            "create_time": 1764000001,
-                            "stats": {
-                                "views": 1000,
-                                "likes": 100,
-                                "comments": 10,
-                                "shares": 1,
-                                "saves": 2
-                            },
+                            "url": "https://www.tiktok.com/@example.creator1/video/7300000000000000001",
+                            "aweme_id": "7300000000000000001",
+                            "desc": "Example caption 1 #pasta",
+                            "create_time": 1765000001,
+                            "region": "US",
+                            "is_top": 0,
+                            "share_url": "https://www.tiktok.com/@example.creator1/video/7300000000000000001",
                             "author": {
-                                "user_id": "6000000000000000001",
-                                "username": "example.creator1",
-                                "nickname": "Example Creator 1",
+                                "id": "6000000000000000001",
+                                "url": "https://www.tiktok.com/@example.user1",
+                                "uid": "6000000000000000001",
+                                "unique_id": "example.user1",
+                                "nickname": "Example User 1",
                                 "sec_uid": "MS4wLjABAAAAexampleSecUid1",
-                                "verified": false,
-                                "avatar": "https://example.com/avatars/1.jpeg"
+                                "signature": "Example bio",
+                                "region": "US",
+                                "follower_count": 100,
+                                "following_count": 10,
+                                "total_favorited": 1000,
+                                "aweme_count": 5,
+                                "custom_verify": "",
+                                "verification_type": 0,
+                                "avatar_thumb": {
+                                    "uri": "example/avatars/1",
+                                    "url_list": [
+                                        "https://example.com/avatars/1.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                },
+                                "avatar_larger": {
+                                    "uri": "example/avatars/1-large",
+                                    "url_list": [
+                                        "https://example.com/avatars/1-large.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                }
                             },
                             "music": {
-                                "id": "7200000000000000001",
-                                "title": "Example Sound",
-                                "author": "Example Artist"
+                                "id": 7200000000000000001,
+                                "id_str": "7200000000000000001",
+                                "title": "Example sound 1",
+                                "author": "Example Artist",
+                                "album": "",
+                                "duration": 30,
+                                "is_original": false,
+                                "user_count": 0,
+                                "owner_id": "",
+                                "owner_handle": "",
+                                "play_url": {
+                                    "uri": "example/sound",
+                                    "url_list": [
+                                        "https://example.com/sound.mp3"
+                                    ]
+                                },
+                                "cover_large": {
+                                    "uri": "example/covers/sound",
+                                    "url_list": [
+                                        "https://example.com/covers/sound.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                }
                             },
-                            "hashtags": [
-                                "example"
+                            "statistics": {
+                                "play_count": 1000,
+                                "digg_count": 100,
+                                "comment_count": 10,
+                                "share_count": 1,
+                                "collect_count": 1
+                            },
+                            "video": {
+                                "duration": 15000,
+                                "width": 720,
+                                "height": 1280,
+                                "play_addr": {
+                                    "uri": "example/videos/1",
+                                    "url_list": [
+                                        "https://example.com/videos/1.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                },
+                                "download_addr": {
+                                    "uri": "example/videos/1-dl",
+                                    "url_list": [
+                                        "https://example.com/videos/1-dl.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                },
+                                "cover": {
+                                    "uri": "example/covers/1",
+                                    "url_list": [
+                                        "https://example.com/covers/1.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                }
+                            },
+                            "text_extra": [
+                                {
+                                    "type": 1,
+                                    "hashtag_name": "pasta",
+                                    "hashtag_id": "20431"
+                                }
                             ],
-                            "duration_ms": 15000,
-                            "cover": "https://example.com/covers/1.jpeg",
-                            "is_pinned": false,
-                            "region": "US",
-                            "url": "https://www.tiktok.com/@example.creator1/video/7300000000000000001"
+                            "image_post_info": null
                         },
                         {
                             "id": "7300000000000000002",
-                            "desc": "Example caption 2 #example",
-                            "create_time": 1764000002,
-                            "stats": {
-                                "views": 2000,
-                                "likes": 200,
-                                "comments": 20,
-                                "shares": 2,
-                                "saves": 4
-                            },
+                            "url": "https://www.tiktok.com/@example.creator1/video/7300000000000000002",
+                            "aweme_id": "7300000000000000002",
+                            "desc": "Example caption 2 #pasta",
+                            "create_time": 1765000002,
+                            "region": "US",
+                            "is_top": 0,
+                            "share_url": "https://www.tiktok.com/@example.creator1/video/7300000000000000002",
                             "author": {
-                                "user_id": "6000000000000000002",
-                                "username": "example.creator2",
-                                "nickname": "Example Creator 2",
-                                "sec_uid": "MS4wLjABAAAAexampleSecUid2",
-                                "verified": false,
-                                "avatar": "https://example.com/avatars/2.jpeg"
+                                "id": "6000000000000000001",
+                                "url": "https://www.tiktok.com/@example.user1",
+                                "uid": "6000000000000000001",
+                                "unique_id": "example.user1",
+                                "nickname": "Example User 1",
+                                "sec_uid": "MS4wLjABAAAAexampleSecUid1",
+                                "signature": "Example bio",
+                                "region": "US",
+                                "follower_count": 100,
+                                "following_count": 10,
+                                "total_favorited": 1000,
+                                "aweme_count": 5,
+                                "custom_verify": "",
+                                "verification_type": 0,
+                                "avatar_thumb": {
+                                    "uri": "example/avatars/1",
+                                    "url_list": [
+                                        "https://example.com/avatars/1.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                },
+                                "avatar_larger": {
+                                    "uri": "example/avatars/1-large",
+                                    "url_list": [
+                                        "https://example.com/avatars/1-large.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                }
                             },
                             "music": {
-                                "id": "7200000000000000002",
-                                "title": "Example Sound",
-                                "author": "Example Artist"
+                                "id": 7200000000000000001,
+                                "id_str": "7200000000000000001",
+                                "title": "Example sound 1",
+                                "author": "Example Artist",
+                                "album": "",
+                                "duration": 30,
+                                "is_original": false,
+                                "user_count": 0,
+                                "owner_id": "",
+                                "owner_handle": "",
+                                "play_url": {
+                                    "uri": "example/sound",
+                                    "url_list": [
+                                        "https://example.com/sound.mp3"
+                                    ]
+                                },
+                                "cover_large": {
+                                    "uri": "example/covers/sound",
+                                    "url_list": [
+                                        "https://example.com/covers/sound.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                }
                             },
-                            "hashtags": [
-                                "example"
+                            "statistics": {
+                                "play_count": 2000,
+                                "digg_count": 200,
+                                "comment_count": 20,
+                                "share_count": 2,
+                                "collect_count": 2
+                            },
+                            "video": {
+                                "duration": 15000,
+                                "width": 720,
+                                "height": 1280,
+                                "play_addr": {
+                                    "uri": "example/videos/2",
+                                    "url_list": [
+                                        "https://example.com/videos/2.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                },
+                                "download_addr": {
+                                    "uri": "example/videos/2-dl",
+                                    "url_list": [
+                                        "https://example.com/videos/2-dl.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                },
+                                "cover": {
+                                    "uri": "example/covers/2",
+                                    "url_list": [
+                                        "https://example.com/covers/2.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                }
+                            },
+                            "text_extra": [
+                                {
+                                    "type": 1,
+                                    "hashtag_name": "pasta",
+                                    "hashtag_id": "20431"
+                                }
                             ],
-                            "duration_ms": 15000,
-                            "cover": "https://example.com/covers/2.jpeg",
-                            "is_pinned": false,
-                            "region": "US",
-                            "url": "https://www.tiktok.com/@example.creator2/video/7300000000000000002"
+                            "image_post_info": null
                         }
                     ],
                     "cursor": "2",
                     "has_more": true,
-                    "credits_used": 5,
+                    "credits_used": 1,
                     "credits_remaining": 99999,
                     "request_id": "00000000-0000-4000-8000-000000000001",
                     "endpoint": "hashtag_videos",

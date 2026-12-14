@@ -1,8 +1,14 @@
 import { z } from "zod";
-import { zCount, zCursor, zQuery, zRaw } from "../../../schema/common.ts";
+import {
+    zCount,
+    zCursor,
+    zFields,
+    zQuery,
+    zRaw,
+} from "../../../schema/common.ts";
 
 /** GET /tiktok/hashtag/search query params — the vendor mirror
- *  (https://unlimitedscrapers.com/llms.txt, 2026-11-28). */
+ *  (https://api.unlimitedscrapers.com/openapi.json, v2, 2026-12-14). */
 export const zHashtagSearchQueryParams = z.object({
     query: zQuery.describe(
         "Search keywords, up to 200 characters; a leading # is ignored.",
@@ -10,4 +16,5 @@ export const zHashtagSearchQueryParams = z.object({
     cursor: zCursor.optional(),
     count: zCount(30).optional(),
     raw: zRaw.optional(),
+    fields: zFields.optional(),
 }).strict();

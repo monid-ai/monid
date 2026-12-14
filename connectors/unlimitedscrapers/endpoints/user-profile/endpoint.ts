@@ -1,39 +1,36 @@
-import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { defineEndpoint } from "@shared/core";
+import { zObjectOutput, zTikTokProfile } from "../../schema/outputs.ts";
 import { zUserProfileQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/user/profile — 2 credits ($0.0002) per call that
- *  returns data; an empty result or an error settles 0. Leaf PER_UNIT so
- *  the provider evidence can count the call 0 when the vendor's
- *  `credits_used` meter reports 0 (a zero claim alone would fall back to
- *  the fold). */
+/** GET /tiktok/user/profile (v2: every field TikTok returns) — the provider's flat
+ *  $0.0005 per successful call, empty results included; errors are free. */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok User Profile",
-        summary: "$0.0002/call: one public TikTok profile with follower, " +
-            "following, like and video counts.",
-        description: "$0.0002 per call. Returns one public TikTok profile: " +
-            "user_id, username, nickname, sec_uid, bio, avatar, private " +
-            "flag, stats {followers, following, likes, videos} and url. " +
-            "Input: username (handle without @) or numeric user_id. Use " +
-            "it to read an account's follower and like counts, or to turn " +
-            "a handle into its user_id and sec_uid. For the account's " +
-            "videos use unlimitedscrapers#tiktok/user/posts.",
+        summary:
+            "$0.0005/call: one public TikTok profile with every field TikTok returns: " +
+            "counts, bio, avatar, verification.",
+        description:
+            "$0.0005 per call. Returns one public TikTok profile: TikTok's whole " +
+            "profile answer (common {user_profile_info, user_statics_info, " +
+            "user_account_info}, header with the follower, following and like counts, " +
+            "nav_bar with the bio, profile_tab), every field, plus id (the user id) " +
+            "and url. fields=clean returns a compact {user_id, username, nickname, " +
+            "sec_uid, bio, avatar, private, stats {followers, following, likes, " +
+            "videos}, url} instead. Input: username (handle without @) or numeric " +
+            "user_id. Use it to read an account's counts, or to turn a handle into " +
+            "its user_id and sec_uid. For the account's videos use " +
+            "unlimitedscrapers#tiktok/user/posts.",
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
-            "Send username or user_id; one of them is required (a call " +
-            "with neither returns 400, uncharged).",
+            "Send username or user_id; one of them is required (a call with neither " +
+            "returns 400, uncharged).",
         ],
     },
     request: { method: "GET", path: "/tiktok/user/profile" },
     input: { schema: { queryParams: zUserProfileQueryParams } },
-    usage: {
-        model: {
-            kind: UsageModelKind.PER_UNIT,
-            unit: Unit.RESULT,
-            label: "calls with results",
-            description: "one call that returned data, $0.0002",
-            consumes: { credit: "default", amount: 2 },
-        },
-    },
+    // Passthrough documentation of the v2 envelope (AGENT.md: typed
+    // TikTok fields, every object loose, any record accepted.
+    output: { schema: zObjectOutput(zTikTokProfile) },
 });

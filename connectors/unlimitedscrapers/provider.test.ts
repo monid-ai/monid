@@ -1,7 +1,8 @@
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json, RunInput } from "@shared/core";
 import {
+    assertInputAccepted,
     estimateEndpoint,
     loadFixture,
     runEndpoint,
@@ -13,50 +14,44 @@ const HERE = fromFileUrl(new URL("./", import.meta.url));
 
 /**
  * Every UnlimitedScrapers endpoint and the folder holding its happy chain.
- * `credits` is the Monid card — credits of $0.0001 per call that returns
- * data, 2-9 by endpoint — written as LITERALS (deriving them from the docs
- * would make the test a tautology). Source: the vendor's Monid-only rate
- * card, set 2026-12-09 (no public page; see provider.ts BILLING), checked
- * live against `credits_used` on 2026-12-09. A new endpoint must add its
- * row here.
+ * The price is FLAT: $0.0005 per successful call on every endpoint, empty
+ * results included, written as a LITERAL (deriving it from provider.ts would
+ * make the test a tautology). Source: the vendor's Monid rate, set
+ * 2026-12-14 ($0.50 per 1,000 calls; see provider.ts BILLING). A new
+ * endpoint must add its row here.
  */
+const PRICE = 0.0005;
+
 const ENDPOINTS: Record<
     string,
-    { folder: string; credits: number; input: RunInput }
+    { folder: string; input: RunInput }
 > = {
     "unlimitedscrapers#tiktok/user/posts": {
         folder: "user-posts",
-        credits: 4,
         input: { queryParams: { username: "tiktok", count: 2 } },
     },
     "unlimitedscrapers#tiktok/user/profile": {
         folder: "user-profile",
-        credits: 2,
         input: { queryParams: { username: "tiktok" } },
     },
     "unlimitedscrapers#tiktok/user/followers": {
         folder: "user-followers",
-        credits: 5,
         input: { queryParams: { username: "tiktok", count: 2 } },
     },
     "unlimitedscrapers#tiktok/user/following": {
         folder: "user-following",
-        credits: 5,
         input: { queryParams: { username: "tiktok", count: 2 } },
     },
     "unlimitedscrapers#tiktok/video": {
         folder: "video",
-        credits: 5,
         input: { queryParams: { video_id: "7300000000000000001" } },
     },
     "unlimitedscrapers#tiktok/video/comments": {
         folder: "video-comments",
-        credits: 4,
         input: { queryParams: { video_id: "7300000000000000001", count: 2 } },
     },
     "unlimitedscrapers#tiktok/video/comment/replies": {
         folder: "video-comment-replies",
-        credits: 5,
         input: {
             queryParams: {
                 video_id: "7300000000000000001",
@@ -67,44 +62,36 @@ const ENDPOINTS: Record<
     },
     "unlimitedscrapers#tiktok/music": {
         folder: "music",
-        credits: 9,
         input: { queryParams: { music_id: "7200000000000000001" } },
     },
     "unlimitedscrapers#tiktok/music/videos": {
         folder: "music-videos",
-        credits: 5,
         input: { queryParams: { music_id: "7200000000000000001" } },
     },
     "unlimitedscrapers#tiktok/search/videos": {
         folder: "search-videos",
-        credits: 9,
         input: {
             queryParams: { query: "pasta recipe", sort_by: "most-liked" },
         },
     },
     "unlimitedscrapers#tiktok/search/users": {
         folder: "search-users",
-        credits: 4,
         input: { queryParams: { query: "example creator" } },
     },
     "unlimitedscrapers#tiktok/search/suggestions": {
         folder: "search-suggestions",
-        credits: 9,
         input: { queryParams: { query: "pasta" } },
     },
     "unlimitedscrapers#tiktok/hashtag/search": {
         folder: "hashtag-search",
-        credits: 9,
         input: { queryParams: { query: "pasta", count: 2 } },
     },
     "unlimitedscrapers#tiktok/hashtag": {
         folder: "hashtag",
-        credits: 9,
         input: { queryParams: { hashtag: "pasta" } },
     },
     "unlimitedscrapers#tiktok/hashtag/videos": {
         folder: "hashtag-videos",
-        credits: 5,
         input: { queryParams: { hashtag: "pasta", count: 2 } },
     },
 };
@@ -129,8 +116,8 @@ Deno.test("unlimitedscrapers: the table covers exactly the 15 compiled endpoints
     assertEquals(compiled, Object.keys(ENDPOINTS).sort());
 });
 
-Deno.test("unlimitedscrapers: every happy run settles its card and strips both billing fields", async () => {
-    for (const [id, { input, credits }] of Object.entries(ENDPOINTS)) {
+Deno.test("unlimitedscrapers: every happy run settles $0.0005 and strips both billing fields", async () => {
+    for (const [id, { input }] of Object.entries(ENDPOINTS)) {
         const unit = await testSealedUnit(id);
         const fixture = await happyFixture(id);
         const result = await runEndpoint({
@@ -143,17 +130,19 @@ Deno.test("unlimitedscrapers: every happy run settles its card and strips both b
         assertEquals(result.isProviderError, false, id);
         assertEquals(
             result.usage,
-            { credits: { default: credits }, evidence: { RESULT: 1 } },
+            { credits: { default: PRICE }, evidence: { CALL: 1 } },
             id,
         );
         const output = result.output as Record<string, Json>;
         assertEquals("credits_used" in output, false, id);
         assertEquals("credits_remaining" in output, false, id);
         assertEquals(output.ok, true, id);
+        const body = fixture.calls[0].res.body as Record<string, Json>;
+        assertEquals(output.data, body.data, id);
     }
 });
 
-Deno.test("unlimitedscrapers: an empty result with credits_used 0 settles 0 on every endpoint", async () => {
+Deno.test("unlimitedscrapers: an empty result is a successful call and settles $0.0005 on every endpoint", async () => {
     for (const [id, { input }] of Object.entries(ENDPOINTS)) {
         const unit = await testSealedUnit(id);
         const fixture = await happyFixture(id);
@@ -161,7 +150,6 @@ Deno.test("unlimitedscrapers: an empty result with credits_used 0 settles 0 on e
         body.data = Array.isArray(body.data) ? [] : null;
         body.has_more = false;
         body.cursor = null;
-        body.credits_used = 0;
         const result = await runEndpoint({
             unit,
             input,
@@ -172,7 +160,7 @@ Deno.test("unlimitedscrapers: an empty result with credits_used 0 settles 0 on e
         assertEquals(result.isProviderError, false, id);
         assertEquals(
             result.usage,
-            { credits: {}, evidence: { RESULT: 0 } },
+            { credits: { default: PRICE }, evidence: { CALL: 1 } },
             id,
         );
         const output = result.output as Record<string, Json>;
@@ -180,31 +168,14 @@ Deno.test("unlimitedscrapers: an empty result with credits_used 0 settles 0 on e
     }
 });
 
-Deno.test("unlimitedscrapers: the meter is authoritative — a 0 settles 0 even when data came back", async () => {
-    const id = "unlimitedscrapers#tiktok/search/videos";
-    const unit = await testSealedUnit(id);
-    const fixture = await happyFixture(id);
-    (fixture.calls[0].res.body as Record<string, Json>).credits_used = 0;
-    const result = await runEndpoint({
-        unit,
-        input: ENDPOINTS[id].input,
-        mode: "replay",
-        fixture,
-    });
-    assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
-});
-
-Deno.test("unlimitedscrapers: a missing meter falls back to the endpoint's card", async () => {
-    for (
-        const id of [
-            "unlimitedscrapers#tiktok/music",
-            "unlimitedscrapers#tiktok/user/posts",
-        ]
-    ) {
+Deno.test("unlimitedscrapers: the vendor meter never moves the price — stripped, not claimed", async () => {
+    const id = "unlimitedscrapers#tiktok/video";
+    for (const meter of [0, 9, undefined]) {
         const unit = await testSealedUnit(id);
         const fixture = await happyFixture(id);
-        delete (fixture.calls[0].res.body as Record<string, Json>)
-            .credits_used;
+        const body = fixture.calls[0].res.body as Record<string, Json>;
+        if (meter === undefined) delete body.credits_used;
+        else body.credits_used = meter;
         const result = await runEndpoint({
             unit,
             input: ENDPOINTS[id].input,
@@ -213,42 +184,57 @@ Deno.test("unlimitedscrapers: a missing meter falls back to the endpoint's card"
         });
         assertEquals(
             result.usage,
-            {
-                credits: { default: ENDPOINTS[id].credits },
-                evidence: { RESULT: 1 },
-            },
+            { credits: { default: PRICE }, evidence: { CALL: 1 } },
+            String(meter),
+        );
+        const output = result.output as Record<string, Json>;
+        assertEquals("credits_used" in output, false, String(meter));
+    }
+});
+
+Deno.test("unlimitedscrapers: the pre-run estimate is one call at $0.0005", async () => {
+    for (const [id, { input }] of Object.entries(ENDPOINTS)) {
+        const unit = await testSealedUnit(id);
+        const estimate = await estimateEndpoint(unit, input);
+        assertEquals(
+            estimate,
+            { credits: { default: PRICE }, evidence: { CALL: 1 } },
             id,
         );
     }
 });
 
-Deno.test("unlimitedscrapers: a meter that disagrees with the card wins, the fold rides as mismatch", async () => {
-    const id = "unlimitedscrapers#tiktok/video";
-    const unit = await testSealedUnit(id);
-    const fixture = await happyFixture(id);
-    (fixture.calls[0].res.body as Record<string, Json>).credits_used = 9;
-    const result = await runEndpoint({
-        unit,
-        input: ENDPOINTS[id].input,
-        mode: "replay",
-        fixture,
-    });
-    assertEquals(result.usage, {
-        credits: { default: 9 },
-        evidence: { RESULT: 1 },
-        mismatch: { derived: { default: 5 } },
-    });
-});
-
-Deno.test("unlimitedscrapers: the pre-run estimate is one billed call at the card", async () => {
-    for (const [id, { input, credits }] of Object.entries(ENDPOINTS)) {
+Deno.test("unlimitedscrapers: every endpoint takes raw and fields (full|clean) and rejects any other fields", async () => {
+    for (const [id, { input }] of Object.entries(ENDPOINTS)) {
         const unit = await testSealedUnit(id);
-        const estimate = await estimateEndpoint(unit, input);
-        assertEquals(
-            estimate,
-            { credits: { default: credits }, evidence: { RESULT: 1 } },
+        const fixture = await happyFixture(id);
+        const base = input.queryParams as Record<string, Json>;
+        await assertRejects(
+            () =>
+                runEndpoint({
+                    unit,
+                    input: { queryParams: { ...base, fields: "small" } },
+                    mode: "replay",
+                    fixture,
+                }),
+            Error,
+            "INVALID_INPUT",
             id,
         );
+        for (
+            const extra of [
+                { fields: "full" },
+                { fields: "clean" },
+                { raw: true },
+            ] as Record<string, Json>[]
+        ) {
+            await assertInputAccepted({
+                unit,
+                input: { queryParams: { ...base, ...extra } },
+                mode: "replay",
+                fixture,
+            });
+        }
     }
 });
 
@@ -263,8 +249,10 @@ Deno.test("unlimitedscrapers: every documented error is data, zero usage, digest
         [403, "following_hidden", false],
         [403, "followers_hidden", false],
         [404, "not_found", false],
-        [429, "concurrency_limit", true],
+        [403, "endpoint_disabled", false],
+        [404, "gone", false],
         [503, "upstream_failed", true],
+        [503, "timeout", true],
     ];
     for (const [status, code, retryable] of cases) {
         const fixture = await loadFixture(
@@ -297,14 +285,14 @@ Deno.test("unlimitedscrapers: every documented error is data, zero usage, digest
     }
 });
 
-Deno.test("unlimitedscrapers: one origin, one set of usage fns across all 15; price-led descriptions", async () => {
+Deno.test("unlimitedscrapers: one origin (/v2), one set of usage fns across all 15; price-led descriptions", async () => {
     const bundle = await testBundle();
     const first = bundle.endpoints["unlimitedscrapers#tiktok/user/profile"];
     const origin = first.request.url.slice(
         0,
         first.request.url.indexOf("/tiktok/"),
     );
-    for (const [id, { credits }] of Object.entries(ENDPOINTS)) {
+    for (const id of Object.keys(ENDPOINTS)) {
         const doc = bundle.endpoints[id];
         assertEquals(doc.auth.inject.$fn.key, first.auth.inject.$fn.key, id);
         assertEquals(
@@ -313,8 +301,8 @@ Deno.test("unlimitedscrapers: one origin, one set of usage fns across all 15; pr
             id,
         );
         assertEquals(
-            doc.usage.evidence.$fn.key,
-            first.usage.evidence.$fn.key,
+            doc.usage.evidence?.$fn.key,
+            first.usage.evidence?.$fn.key,
             id,
         );
         assertEquals(
@@ -323,18 +311,24 @@ Deno.test("unlimitedscrapers: one origin, one set of usage fns across all 15; pr
             id,
         );
         assertEquals(doc.meta.categories, ["tiktok"], id);
+        assertEquals(origin, "https://api.unlimitedscrapers.com/v2", id);
         assertEquals(doc.timeouts, { requestMs: 45_000, runMs: 45_000 }, id);
         assertEquals(
             doc.request.url,
             origin + "/" + id.split("#")[1],
             id,
         );
-        const dollars = `$${(credits / 10000).toFixed(4)}`;
+        const dollars = `$${PRICE.toFixed(4)}`;
         assertEquals(
             doc.meta.description?.startsWith(`${dollars} per call.`),
             true,
             id,
         );
         assertEquals(doc.meta.summary.startsWith(`${dollars}/call:`), true, id);
+        assertEquals(
+            /empty (page|result)s? costs? 0/i.test(JSON.stringify(doc.meta)),
+            false,
+            id,
+        );
     }
 });

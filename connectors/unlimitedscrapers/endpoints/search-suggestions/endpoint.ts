@@ -1,21 +1,23 @@
-import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { defineEndpoint } from "@shared/core";
+import { zListOutput, zTikTokSuggestion } from "../../schema/outputs.ts";
 import { zSearchSuggestionsQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/search/suggestions — 9 credits ($0.0009) per call that
- *  returns data; an empty result or an error settles 0. Leaf PER_UNIT so
- *  the provider evidence can count the call 0 when the vendor's
- *  `credits_used` meter reports 0 (a zero claim alone would fall back to
- *  the fold). */
+/** GET /tiktok/search/suggestions (v2: every field TikTok returns) — the provider's flat
+ *  $0.0005 per successful call, empty results included; errors are free. */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Search Suggestions",
-        summary: "$0.0009/call: TikTok search autocomplete suggestions for a " +
-            "keyword, about 10.",
-        description: "$0.0009 per call. Returns TikTok's search autocomplete " +
-            "suggestions for a query, about 10, each with text, position, " +
-            "language and score. Input: query. Use it to expand a seed " +
-            "keyword into what TikTok users actually search, then run " +
-            "unlimitedscrapers#tiktok/search/videos on the results.",
+        summary:
+            "$0.0005/call: TikTok search autocomplete suggestions for a keyword, " +
+            "about 10.",
+        description:
+            "$0.0005 per call. Returns TikTok's search autocomplete suggestions for a " +
+            "query, about 10. Each item is TikTok's suggestion object, every field: " +
+            "content (the suggested text), word_record (position, language), " +
+            "extra_info (predicted click-through score, recall reasons) and the rest; " +
+            "fields=clean gives {text, position, language, score}. Input: query. Use " +
+            "it to expand a seed keyword into what TikTok users actually search, then " +
+            "run unlimitedscrapers#tiktok/search/videos on the results.",
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
@@ -24,13 +26,7 @@ export default defineEndpoint({
     },
     request: { method: "GET", path: "/tiktok/search/suggestions" },
     input: { schema: { queryParams: zSearchSuggestionsQueryParams } },
-    usage: {
-        model: {
-            kind: UsageModelKind.PER_UNIT,
-            unit: Unit.RESULT,
-            label: "calls with results",
-            description: "one call that returned data, $0.0009",
-            consumes: { credit: "default", amount: 9 },
-        },
-    },
+    // Passthrough documentation of the v2 envelope (AGENT.md: typed
+    // TikTok fields, every object loose, any record accepted.
+    output: { schema: zListOutput(zTikTokSuggestion) },
 });

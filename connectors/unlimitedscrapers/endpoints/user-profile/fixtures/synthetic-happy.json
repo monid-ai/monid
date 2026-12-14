@@ -1,6 +1,6 @@
 {
     "name": "synthetic-happy",
-    "description": "SYNTHETIC — not recorded. The documented success envelope for GET /tiktok/user/profile (https://unlimitedscrapers.com/llms.txt) with credits_used 2 (the Monid card); every value is a placeholder, no real account data.",
+    "description": "SYNTHETIC — not recorded. The documented v2 success envelope for GET /v2/tiktok/user/profile (https://api.unlimitedscrapers.com/openapi.json): data is TikTok's own objects plus the vendor's id/url, credits_used 1; every value is a placeholder, no real account data.",
     "calls": [
         {
             "req": {
@@ -12,24 +12,46 @@
                 "body": {
                     "ok": true,
                     "data": {
-                        "user_id": "6000000000000000001",
-                        "username": "example.creator1",
-                        "nickname": "Example Creator 1",
-                        "sec_uid": "MS4wLjABAAAAexampleSecUid1",
-                        "bio": "Example bio",
-                        "avatar": "https://example.com/avatars/1.jpeg",
-                        "private": false,
-                        "stats": {
-                            "followers": 1000,
-                            "following": 10,
-                            "likes": 50000,
-                            "videos": 42
+                        "id": "6000000000000000001",
+                        "url": "https://www.tiktok.com/@example.creator1",
+                        "common": {
+                            "user_profile_info": {
+                                "uid": "6000000000000000001",
+                                "username": "example.creator1",
+                                "nickname": "Example Creator 1",
+                                "sec_uid": "MS4wLjABAAAAexampleSecUid1",
+                                "avatar": {
+                                    "uri": "example/avatars/1",
+                                    "url_list": [
+                                        "https://example.com/avatars/1.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                }
+                            },
+                            "user_statics_info": {
+                                "follower_count": 100,
+                                "following_count": 10,
+                                "heart_count": 1000,
+                                "video_count": 5
+                            },
+                            "user_account_info": {
+                                "is_private_account": false
+                            }
                         },
-                        "url": "https://www.tiktok.com/@example.creator1"
+                        "header": {
+                            "follower_count": 100,
+                            "following_count": 10,
+                            "total_favorited": 1000
+                        },
+                        "nav_bar": {
+                            "signature": "Example bio"
+                        },
+                        "profile_tab": {}
                     },
                     "cursor": null,
                     "has_more": false,
-                    "credits_used": 2,
+                    "credits_used": 1,
                     "credits_remaining": 99999,
                     "request_id": "00000000-0000-4000-8000-000000000001",
                     "endpoint": "profile",

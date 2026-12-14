@@ -1,49 +1,44 @@
-import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { defineEndpoint } from "@shared/core";
+import { zListOutput, zTikTokPost } from "../../schema/outputs.ts";
 import { zSearchVideosQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/search/videos — 9 credits ($0.0009) per call that
- *  returns data; an empty result or an error settles 0. Leaf PER_UNIT so
- *  the provider evidence can count the call 0 when the vendor's
- *  `credits_used` meter reports 0 (a zero claim alone would fall back to
- *  the fold). */
+/** GET /tiktok/search/videos (v2: every field TikTok returns) — the provider's flat
+ *  $0.0005 per successful call, empty results included; errors are free. */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Video Search",
-        summary: "$0.0009/call: keyword search over TikTok videos, about 10 " +
-            "per page, with sort and date filters.",
+        summary:
+            "$0.0005/call: keyword search over TikTok videos with every field TikTok " +
+            "returns, about 10 per page, with sort and date filters.",
         description:
-            "$0.0009 per call. Keyword search over TikTok videos (the " +
-            "Videos tab), about 10 per page, each with id, caption " +
-            "(desc), create_time, stats {views, likes, comments, shares, " +
-            "saves}, author {user_id, username, nickname, sec_uid, " +
-            "verified, avatar}, music {id, title, author}, hashtags, " +
-            "duration_ms, cover, is_pinned, region and url. Input: query " +
-            "(up to 200 characters); optional sort_by (relevance, " +
-            "most-liked, date-posted), date_posted (all-time, yesterday, " +
-            "this-week, this-month, last-3-months, last-6-months) and " +
-            "cursor for the next page. For accounts use " +
+            "$0.0005 per call. Keyword search over TikTok videos (the Videos tab), " +
+            "about 10 per page. Each item is TikTok's full post object, every field " +
+            "TikTok returns: id, url, aweme_id, desc (caption), create_time, " +
+            "statistics {play_count, digg_count, comment_count, share_count, " +
+            "collect_count}, author (full user), music (full sound), video {duration, " +
+            "play_addr, download_addr, cover, bit_rate}, text_extra (hashtags and " +
+            "mentions), plus location, ad and AI labels, duet/stitch settings, " +
+            "captions and the rest; the rest of TikTok's search card is under " +
+            "search_card. Input: query (up to 200 characters); optional sort_by " +
+            "(relevance, most-liked, date-posted), date_posted (all-time, yesterday, " +
+            "this-week, this-month, last-3-months, last-6-months), cursor for the " +
+            "next page, fields=clean for a compact shape. For accounts use " +
             "unlimitedscrapers#tiktok/search/users; for hashtags " +
             "unlimitedscrapers#tiktok/hashtag/search.",
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
-            "The cursor carries the search session but not sort_by or " +
-            "date_posted: send the same values on every page.",
-            "Each page is sorted on its own, so neighboring pages can " +
-            "overlap a little; de-duplicate by id.",
-            "Page through gently: rapid bursts of next-page calls can hit " +
-            "TikTok's rate wall, which shows up as a retryable 503.",
+            "The cursor carries the search session but not sort_by or date_posted: " +
+            "send the same values on every page.",
+            "Each page is sorted on its own, so neighboring pages can overlap a " +
+            "little; de-duplicate by id.",
+            "Page through gently: rapid bursts of next-page calls can hit TikTok's " +
+            "rate wall, which shows up as a retryable 503.",
         ],
     },
     request: { method: "GET", path: "/tiktok/search/videos" },
     input: { schema: { queryParams: zSearchVideosQueryParams } },
-    usage: {
-        model: {
-            kind: UsageModelKind.PER_UNIT,
-            unit: Unit.RESULT,
-            label: "calls with results",
-            description: "one call that returned data, $0.0009",
-            consumes: { credit: "default", amount: 9 },
-        },
-    },
+    // Passthrough documentation of the v2 envelope (AGENT.md: typed
+    // TikTok fields, every object loose, any record accepted.
+    output: { schema: zListOutput(zTikTokPost) },
 });

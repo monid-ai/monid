@@ -1,10 +1,11 @@
 import { z } from "zod";
-import { zRaw, zUserId, zUsername } from "../../../schema/common.ts";
+import { zFields, zRaw, zUserId, zUsername } from "../../../schema/common.ts";
 
 /** GET /tiktok/user/profile query params — the vendor mirror
- *  (https://unlimitedscrapers.com/llms.txt, 2026-11-28). */
+ *  (https://api.unlimitedscrapers.com/openapi.json, v2, 2026-12-14). */
 export const zUserProfileQueryParams = z.object({
     username: zUsername.optional(),
     user_id: zUserId.optional(),
     raw: zRaw.optional(),
+    fields: zFields.optional(),
 }).strict();

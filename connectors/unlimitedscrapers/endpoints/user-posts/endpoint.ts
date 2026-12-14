@@ -1,44 +1,41 @@
-import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { defineEndpoint } from "@shared/core";
+import { zListOutput, zTikTokPost } from "../../schema/outputs.ts";
 import { zUserPostsQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/user/posts — 4 credits ($0.0004) per call that
- *  returns data; an empty result or an error settles 0. Leaf PER_UNIT so
- *  the provider evidence can count the call 0 when the vendor's
- *  `credits_used` meter reports 0 (a zero claim alone would fall back to
- *  the fold). */
+/** GET /tiktok/user/posts (v2: every field TikTok returns) — the provider's flat
+ *  $0.0005 per successful call, empty results included; errors are free. */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok User Posts",
-        summary: "$0.0004/call: a TikTok creator's public videos, newest " +
-            "first, by username or user_id.",
+        summary:
+            "$0.0005/call: a TikTok creator's public videos with every field TikTok " +
+            "returns, newest first, by username or user_id.",
         description:
-            "$0.0004 per call. Returns a TikTok creator's public videos, " +
-            "newest first, up to 35 per page. Each video has id, caption " +
-            "(desc), create_time, stats {views, likes, comments, shares, " +
-            "saves}, author {user_id, username, nickname, sec_uid, " +
-            "verified, avatar}, music {id, title, author}, hashtags, " +
-            "duration_ms, cover, is_pinned, region and url. Input: " +
-            "username (handle without @) or numeric user_id; optional " +
-            "count (1-35, default 30) and cursor for the next page. For " +
-            "one video by id or URL use unlimitedscrapers#tiktok/video; " +
-            "for follower counts and bio use " +
+            "$0.0005 per call. Returns a TikTok creator's public videos and photo " +
+            "posts, newest first, up to 35 per page. Each item is TikTok's full post " +
+            "object, every field TikTok returns: id, url, aweme_id, desc (caption), " +
+            "create_time, statistics {play_count, digg_count, comment_count, " +
+            "share_count, collect_count}, author (full user), music (full sound), " +
+            "video {duration, play_addr, download_addr, cover, bit_rate}, text_extra " +
+            "(hashtags and mentions), plus location, ad and AI labels, duet/stitch " +
+            "settings, captions and the rest. Input: username (handle without @) or " +
+            "numeric user_id; optional count (1-35, default 30), cursor for the next " +
+            "page, fields=clean for a compact shape. For one video by id or URL use " +
+            "unlimitedscrapers#tiktok/video; for follower counts and bio use " +
             "unlimitedscrapers#tiktok/user/profile.",
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
-            "Send username or user_id; one of them is required (a call " +
-            "with neither returns 400, uncharged).",
+            "Send username or user_id; one of them is required (a call with neither " +
+            "returns 400, uncharged).",
+            "A private or audience-restricted account, or one whose posts TikTok " +
+            "hides from signed-out viewers, returns 404 not_found (uncharged; the " +
+            "message names the reason).",
         ],
     },
     request: { method: "GET", path: "/tiktok/user/posts" },
     input: { schema: { queryParams: zUserPostsQueryParams } },
-    usage: {
-        model: {
-            kind: UsageModelKind.PER_UNIT,
-            unit: Unit.RESULT,
-            label: "calls with results",
-            description: "one call that returned data, $0.0004",
-            consumes: { credit: "default", amount: 4 },
-        },
-    },
+    // Passthrough documentation of the v2 envelope (AGENT.md: typed
+    // TikTok fields, every object loose, any record accepted.
+    output: { schema: zListOutput(zTikTokPost) },
 });

@@ -4,11 +4,11 @@
 
 ### Requirement: UnlimitedScrapers provider definition
 The unlimitedscrapers provider SHALL declare name `unlimitedscrapers`,
-`request.baseUrl` from a single `BASE_URL` constant (the Monid
-deployment's origin, same paths as `https://api.unlimitedscrapers.com/v1`),
-auth
+`request.baseUrl` from a single `BASE_URL` constant
+(`https://api.unlimitedscrapers.com/v2`, the version whose `data` is
+TikTok's own objects), auth
 `presets.auth.header("x-api-key")`, category `tiktok`, a single `default`
-credit pool labelled "UnlimitedScrapers credits", and a provider-level
+credit pool in US dollars, and a provider-level
 `output.fromError` that reads `error.message`, `error.code` and
 `error.retryable` and keeps the raw body under `raw`.
 
@@ -20,42 +20,41 @@ credit pool labelled "UnlimitedScrapers credits", and a provider-level
   `music/videos`, `search/videos`, `search/users`, `search/suggestions`,
   `hashtag/search`, `hashtag`, `hashtag/videos`
 
-### Requirement: Per-endpoint billing from the vendor's meter
-Every endpoint SHALL be leaf PER_UNIT (`RESULT`) at its card in `default`
-credits ($0.0001 each): 9 for `music`, `search/videos`,
-`search/suggestions`, `hashtag/search`, `hashtag`; 5 for
-`user/followers`, `user/following`, `video`, `video/comment/replies`,
-`music/videos`, `hashtag/videos`; 4 for `user/posts`, `video/comments`,
-`search/users`; 2 for `user/profile`. The vendor meter `credits_used` SHALL be
-authoritative including 0: `consolidate` claims it as-is and strips
-`credits_used` and `credits_remaining`; `evidence` counts 1 when the meter
-is positive, 0 when it is 0, and 1 when it is absent. The estimate SHALL
-be one call at the card.
+### Requirement: Flat price per successful call
+Every endpoint SHALL settle the provider's flat `PER_CALL` model: $0.0005
+of `default` per successful (2xx) call, empty results included. The vendor
+meter `credits_used` SHALL NOT be claimed: `consolidate` strips
+`credits_used` and `credits_remaining` and claims nothing, so the vendor's
+account pricing never moves the settled amount. The estimate SHALL be one
+call at $0.0005.
 
 #### Scenario: Happy settle
-- **WHEN** `unlimitedscrapers#tiktok/search/videos` returns 200 with
-  `credits_used: 9`
-- **THEN** usage is `{credits: {default: 9}, evidence: {RESULT: 1}}` and
+- **WHEN** `unlimitedscrapers#tiktok/search/videos` returns 200 with data
+- **THEN** usage is `{credits: {default: 0.0005}, evidence: {CALL: 1}}` and
   the output carries neither `credits_used` nor `credits_remaining`
 
-#### Scenario: Empty result settles 0
-- **WHEN** any endpoint returns 200 with an empty `data` and
-  `credits_used: 0`
-- **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
+#### Scenario: Empty result is billed
+- **WHEN** any endpoint returns 200 with an empty `data`
+- **THEN** usage is `{credits: {default: 0.0005}, evidence: {CALL: 1}}`
 
-#### Scenario: Missing meter settles the card
-- **WHEN** `unlimitedscrapers#tiktok/music` returns 200 without
-  `credits_used`
-- **THEN** usage is `{credits: {default: 9}, evidence: {RESULT: 1}}`
+#### Scenario: The vendor meter never moves the price
+- **WHEN** `unlimitedscrapers#tiktok/video` returns 200 with
+  `credits_used` 0, 9 or absent
+- **THEN** usage is `{credits: {default: 0.0005}, evidence: {CALL: 1}}`
 
 #### Scenario: Errors are free
-- **WHEN** the vendor answers 400, 401, 402, 403, 404, 429 or 503
+- **WHEN** the vendor answers 400, 401, 402 (`insufficient_credits`,
+  final, not retryable), 403 (`account_suspended`, `followers_hidden`,
+  `following_hidden`, `endpoint_disabled`), 404 (`not_found`, `gone`) or
+  503 (`upstream_failed`, `timeout`, retryable)
 - **THEN** the run completes as provider-error data with
   `{credits: {}, evidence: {}}` and output `{message, code, retryable, raw}`
 
 ### Requirement: Faithful input mirrors
 Each endpoint's query schema SHALL mirror the parameters
-https://unlimitedscrapers.com/llms.txt documents for it, with vendor
+the vendor's OpenAPI spec (https://api.unlimitedscrapers.com/openapi.json)
+documents for it, including `raw` and `fields` (`full` | `clean`) on every
+endpoint, with vendor
 bounds as JSON Schema constraints (numeric-id patterns, `count` ranges per
 endpoint, `query` max 200 characters, the `sort_by` / `date_posted`
 enums), and SHALL be strict. Either-or inputs (username / user_id,
@@ -64,4 +63,16 @@ video_id / url, hashtag / ch_id) SHALL be optional fields documented in
 
 #### Scenario: Unknown key rejected
 - **WHEN** a caller passes an undocumented query key
+- **THEN** the run fails with INVALID_INPUT before any network call
+
+### Requirement: Loose output documentation
+Each endpoint SHALL declare an `output.schema` describing the v2 envelope
+(`ok`, `data`, `cursor`, `has_more`, `request_id`, `endpoint`, `target`,
+`meta`) and its TikTok objects (post, user, comment, sound, hashtag,
+profile, suggestion) with every field optional, every object loose, and
+each level also accepting any record, so `fields=clean`, `raw=true` or
+vendor drift can never fail a paid run.
+
+#### Scenario: fields is a closed enum
+- **WHEN** a caller passes `fields=small`
 - **THEN** the run fails with INVALID_INPUT before any network call

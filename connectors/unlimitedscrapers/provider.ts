@@ -1,152 +1,136 @@
-import { defineProvider, presets } from "@shared/core";
+import { defineProvider, presets, UsageModelKind } from "@shared/core";
 
 /**
- * THE one place the API origin lives: the public API, the same host and
- * behaviour every UnlimitedScrapers customer gets. Monid's key belongs to a
- * Monid account there whose only difference is billing (the per-endpoint
- * card below, postpaid). Swap this value to repoint every endpoint
- * (fixtures bind `{{request.url}}`, so tests need no edit).
+ * THE one place the API origin lives: the public API's v2, the same host
+ * and behaviour every UnlimitedScrapers customer gets. v2 returns every
+ * field TikTok sends for each item (v1, its compact cleaned shape, is
+ * frozen; v2 is the same 15 endpoints, params, envelope, paging and
+ * errors). Monid's key belongs to a Monid account there. Swap this value to
+ * repoint every endpoint (fixtures bind `{{request.url}}`, so tests need no
+ * edit).
  */
-const BASE_URL = "https://api.unlimitedscrapers.com/v1";
+const BASE_URL = "https://api.unlimitedscrapers.com/v2";
 
 /**
  * UnlimitedScrapers (unlimitedscrapers.com) — public TikTok data as JSON:
  * profiles, posts, followers, following, videos, comments and replies,
  * music, hashtags and search. Fifteen synchronous GETs, key in
- * `x-api-key`. Vendor docs: https://unlimitedscrapers.com/docs and
- * the machine-readable https://unlimitedscrapers.com/llms.txt.
+ * `x-api-key`. Vendor docs: https://unlimitedscrapers.com/docs, the
+ * machine-readable https://unlimitedscrapers.com/llms.txt and the OpenAPI
+ * 3.1 spec https://api.unlimitedscrapers.com/openapi.json; changes are
+ * announced at https://unlimitedscrapers.com/changelog.
  *
  * ENVELOPE. Every success answers `{ok, data, cursor, has_more,
- * credits_used, credits_remaining, request_id, endpoint, target, meta}` —
- * `data` is an item list, or one object on profile / video / music /
- * hashtag (then cursor null, has_more false). The connector keeps the
- * envelope (the caller needs `cursor` and `has_more` to page) and strips
- * the two billing fields.
+ * credits_used, request_id, endpoint, target, meta}` — `data` is an item
+ * list, or one object on profile / video / music / hashtag (then cursor
+ * null, has_more false). By default (v2 `fields=full`) each item is
+ * TikTok's own object, every field kept, plus the vendor's `id`/`url`;
+ * TikTok's other top-level fields ride in `meta.tiktok`. `fields=clean`
+ * gives the compact v1 shape, `raw=true` TikTok's whole answer. The
+ * connector keeps the envelope (the caller needs `cursor` and `has_more`
+ * to page) and strips the billing fields (`credits_used`, and
+ * `credits_remaining` should it appear).
  *
- * BILLING (design D26/D27). One pool: UnlimitedScrapers credits at
- * $0.0001 each ($0.10 per 1,000) — the Monid card, priced per endpoint:
- * 9 credits (music, video search, search suggestions, hashtag search,
- * hashtag), 5 (followers, following, video, comment replies,
- * music videos, hashtag videos), 4 (posts, comments, user search), 2
- * (profile). Errors and empty results (nothing found / an empty list) cost
- * 0. SOURCE: the vendor's Monid rate card, set 2026-12-09 and submitted
- * with this connector (PR #308). It has no public pricing page
- * (unlimitedscrapers.com prices its own plans differently); the card is
- * the Monid account's price card on the vendor's API, so `credits_used`
- * reports it for Monid's key (verified live on 2026-12-11 for all fifteen
- * endpoints on api.unlimitedscrapers.com). The meter is AUTHORITATIVE,
- * 0 included:
- *   - `consolidate` claims `credits_used` as-is;
- *   - a 0 claim prunes to an empty claim, which falls back to the derived
- *     fold, so every endpoint is leaf PER_UNIT (RESULT) and the provider
- *     `evidence` counts the call 1 when the meter is positive and 0 when it
- *     reads 0 — the fold is then 0 too (the Vaquill "empty = 0" posture);
- *   - only a MISSING meter falls back to the endpoint's fixed amount
- *     (evidence counts 1, the fold bills the card).
+ * BILLING. A flat $0.0005 per successful call on all fifteen endpoints
+ * ($0.50 per 1,000), empty results included (`data: []` is a successful
+ * answer the vendor bills); errors — 4xx, 404 not_found and 5xx — are
+ * free (the engine zero-bills every non-2xx). The pool is US dollars and
+ * the model is PER_CALL at $0.0005 (the keenable posture): the bill is the
+ * derived fold, never the vendor's meter. `credits_used` counts the
+ * vendor's own credits on Monid's account (1 per success on the Monid
+ * account's prepaid price, $0.50 per 1,000 — the same $0.0005), which is
+ * the vendor's ledger with Monid, not what the buyer owes: it leaves the
+ * output and the claim stays empty. SOURCE: the vendor's Monid price,
+ * agreed 2026-12-14 for PR #308 (no public page prices Monid's account).
  *
- * ERRORS. `{ok: false, error: {code, message, retryable}}`; 503s
- * (`upstream_failed`, `timeout`, `auth_unavailable`, `lease_unavailable`)
- * are retryable. Final answers, not retryable (deployment of 2026-12-11):
- * 403 `following_hidden` / `followers_hidden` (the user hides that list),
- * 404 `not_found` for music when no video uses exactly the requested
- * music_id, and for hashtag / hashtag videos when no hashtag has exactly
- * that name (no fallback to a similar one). Non-2xx is zero-billed by
- * the engine.
+ * ERRORS. `{ok: false, error: {code, message, retryable}, request_id}`.
+ * Retryable: 503 `upstream_failed` / `timeout` (the vendor already retried
+ * on fresh routes; Retry-After). Final, not retryable, all free:
+ * 400 `bad_request`; 401 `invalid_api_key`; 402 `insufficient_credits`
+ * (the account is out of credits — top up, then call again; Monid's
+ * account may run negative, so this should not happen); 403
+ * `account_suspended`, `following_hidden` / `followers_hidden` (the user
+ * hides that list); 404 `not_found` (no such user, video, comment, sound
+ * or hashtag; deleted; a private, suspended or audience-restricted
+ * account; posts hidden from signed-out viewers; a hashtag name with no
+ * exact match). Non-2xx is zero-billed by the engine.
  */
 export default defineProvider({
     name: "unlimitedscrapers",
     meta: {
         displayName: "UnlimitedScrapers",
         summary: "Public TikTok data as JSON — profiles, posts, followers, " +
-            "videos, comments, music, hashtags, search — from $0.0002 per " +
-            "call; empty results free.",
-        description: "UnlimitedScrapers is a TikTok scraper API: $0.0002 " +
-            "to $0.0009 per call depending on the endpoint, and empty " +
-            "results and errors cost nothing. Fifteen GET " +
-            "endpoints return clean JSON for public TikTok data: a user's " +
-            "profile, posts, followers and following; one video, its " +
-            "comments and comment replies; a " +
-            "song and the videos using it; keyword search over videos, " +
-            "accounts and autocomplete suggestions; and hashtag search, " +
-            "hashtag details and hashtag videos. Look users up by username " +
-            "or numeric user_id, videos by video_id or URL. List endpoints " +
-            "page with an opaque cursor. Only public data; no login.",
+            "videos, comments, music, hashtags, search — with every field " +
+            "TikTok returns, $0.0005 per call.",
+        description: "UnlimitedScrapers is a TikTok scraper API: $0.0005 " +
+            "per successful call on every endpoint, errors free. Fifteen " +
+            "GET endpoints return public TikTok data with every field " +
+            "TikTok sends for each item: a user's profile, posts, " +
+            "followers and following; one video, its comments and comment " +
+            "replies; a sound and the videos using it; keyword search over " +
+            "videos, accounts and autocomplete suggestions; and hashtag " +
+            "search, hashtag details and hashtag videos. Items are " +
+            "TikTok's own objects (play and download URLs, mentions, " +
+            "location, ad and AI labels, duet/stitch settings, captions " +
+            "and more) with an id and url added; fields=clean returns a " +
+            "compact shape instead. Look users up by username or numeric " +
+            "user_id, videos by video_id or URL. List endpoints page with " +
+            "an opaque cursor. Only public data; no login.",
         homepageUrl: "https://unlimitedscrapers.com",
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
-            "Priced per endpoint in credits of $0.0001: 2-9 credits " +
-            "($0.0002-$0.0009) per call that returns data. Empty results " +
-            "(nothing found, data: []) and errors cost 0. The response's " +
-            "own credits_used settles the bill.",
+            "$0.0005 per successful call on every endpoint, empty results " +
+            "(data: []) included. Errors cost nothing: 4xx, 404 not_found " +
+            "and 5xx.",
+            "Items are TikTok's own objects with every field TikTok " +
+            "returns (large: a 30-post page is about 2.8 MB). Pass " +
+            "fields=clean for a compact shape (about 40 KB for the same " +
+            "page) when ids, text, counts, author, music and url are " +
+            "enough; raw=true returns TikTok's whole answer.",
             "List endpoints paginate: while has_more is true and cursor " +
             "is not null, call again with cursor set to the returned " +
             "value, unchanged. Fetch only the pages the task needs; each " +
             "page is a billed call.",
-            "Ids (user, video, comment, music, hashtag) are strings of " +
-            "digits; missing item fields are null.",
-            "A 503 (upstream_failed, timeout, auth_unavailable, " +
-            "lease_unavailable) is retryable and not charged.",
-            "403 following_hidden / followers_hidden (the user hides " +
-            "that list) and 404 not_found are final answers: not " +
-            "retryable and not charged.",
-            "Typical latency is 1.5-4.5 s per call (measured on every " +
-            "endpoint, username and URL lookups included); video and " +
-            "music are the slowest at about 4 s.",
+            "Ids are strings, except a sound's own numeric music.id " +
+            "(up to 19 digits): read music.id_str.",
+            "A 503 (upstream_failed, timeout) is retryable and not " +
+            "charged.",
+            "Final answers, not retryable and not charged: 402 " +
+            "insufficient_credits, 403 following_hidden / " +
+            "followers_hidden (the user hides that list), 404 not_found.",
+            "Typical latency is 1-4 s per call (username and URL lookups " +
+            "included).",
         ],
     },
     auth: { inject: presets.auth.header("x-api-key") },
     request: { baseUrl: BASE_URL },
     // The vendor's shared deadline for all upstream attempts is 25 s, plus
     // up to 15 s resolving a username or short link before it starts.
+    // v2 bodies are large (a 30-post page is ~2.8 MB, ~570 KB gzipped).
     timeouts: { requestMs: 45_000, runMs: 45_000 },
     usage: {
-        /** THE credit system (design D26): ONE pool of UnlimitedScrapers
-         *  credits, $0.0001 each on the Monid card; each endpoint pins its
-         *  own per-call draw (2-9). */
-        credits: {
-            default: {
-                label: "UnlimitedScrapers credits",
-                description: "$0.0001 each ($0.10 per 1,000); 2-9 per " +
-                    "call that returns data depending on the endpoint, 0 " +
-                    "for empty results and errors",
-            },
+        /** THE credit system (design D26 / D9): the price is in dollars, so
+         *  the pool is USD (exa, keenable). One flat line for every
+         *  endpoint: $0.0005 per successful call. */
+        credits: { default: { label: "US dollars" } },
+        model: {
+            kind: UsageModelKind.PER_CALL,
+            label: "call",
+            consumes: { credit: "default", amount: 0.0005 },
         },
-        /** A pre-run promise cannot know whether TikTok has a match: every
-         *  endpoint is promised at one billed call (its card amount). */
-        estimate: () => ({ counts: { RESULT: 1 } }),
-        /** The settle-side quantity, read off the vendor's meter on the RAW
-         *  envelope: 1 billed call when `credits_used` is positive, 0 when
-         *  it reads 0 (an empty result), and 1 — the card — only when the
-         *  meter is missing. This is what makes a 0 meter settle 0: the
-         *  engine prunes a zero claim and falls back to this fold. */
-        evidence: ({ data, utils }) => {
-            const used = utils.json.optionalGet(data.output, "$.credits_used");
-            return {
-                counts: {
-                    RESULT: typeof used === "number" ? (used > 0 ? 1 : 0) : 1,
-                },
-            };
-        },
-        /** The vendor's OWN claim (design D27), authoritative: pluck
-         *  `credits_used` (read + strip, one motion) and claim it as-is. A
-         *  0 claim prunes to nothing and the evidence above settles 0; an
-         *  absent meter claims nothing and the card settles.
-         *  `credits_remaining` is the operator account's balance, not the
-         *  caller's business: stripped too. */
+        /** The vendor's `credits_used` (and `credits_remaining`, should it
+         *  ever ride along) is Monid's account state with the vendor, so it
+         *  leaves the output here. The claim stays EMPTY: those are the
+         *  vendor's credits, not dollars, so the derived fold ($0.0005 per
+         *  2xx) settles (keenable posture). `pluck` is exact: only the
+         *  top-level fields go. */
         consolidate: ({ data, utils }) => {
             const used = utils.json.pluck(data.output, "$.credits_used");
-            const remaining = utils.json.pluck(
-                used.rest,
-                "$.credits_remaining",
-            );
             return {
-                credits: {
-                    ...(typeof used.value === "number"
-                        ? { default: used.value }
-                        : {}),
-                },
-                output: remaining.rest,
+                credits: {},
+                output: utils.json.pluck(used.rest, "$.credits_remaining")
+                    .rest,
             };
         },
     },

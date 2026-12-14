@@ -5,10 +5,12 @@
 [UnlimitedScrapers](https://unlimitedscrapers.com) is a TikTok scraper API:
 public profiles, posts, followers, following, videos, comments and
 replies, music, hashtags and search as clean JSON over fifteen simple
-GETs. Submitted by the vendor, who runs a deployment
-dedicated to Monid (same paths and envelope as the public
-https://api.unlimitedscrapers.com/v1) priced per endpoint at $0.0002 to
-$0.0009 per call, with empty results and errors free. It fills the
+GETs. Submitted by the vendor. The connector calls the public API's v2
+(https://api.unlimitedscrapers.com/v2, described by the vendor's OpenAPI
+3.1 spec at https://api.unlimitedscrapers.com/openapi.json), whose `data`
+is TikTok's own objects with every field TikTok returns. Monid pays a flat
+$0.0005 per successful call on every endpoint, empty results included;
+errors are free. It fills the
 `tiktok` category with a provider that covers the whole public TikTok read
 surface.
 
@@ -23,23 +25,23 @@ surface.
   `tiktok/video/comment/replies`, `tiktok/music`,
   `tiktok/music/videos`, `tiktok/search/{videos,users,suggestions}`,
   `tiktok/hashtag/search`, `tiktok/hashtag`, `tiktok/hashtag/videos`.
-  One `default` pool ("UnlimitedScrapers credits", $0.0001 each); every
-  endpoint is leaf `PER_UNIT` (`RESULT`) at its own card: 9 credits
-  (`music`, `search/videos`, `search/suggestions`, `hashtag/search`,
-  `hashtag`), 5 (`user/followers`, `user/following`,
-  `video`, `video/comment/replies`, `music/videos`, `hashtag/videos`),
-  4 (`user/posts`, `video/comments`, `search/users`), 2
-  (`user/profile`). The vendor's `credits_used` meter is authoritative,
-  0 included: the provider `consolidate` claims it as-is (and strips
-  `credits_used` and `credits_remaining`, the operator's balance), and the
-  provider `evidence` counts the call 1 when the meter is positive, 0 when
-  it reads 0 (an empty result — the engine prunes a zero claim to the
-  fold, so the fold must be 0 too), and 1 when it is missing (the card
-  settles). Provider-level `output.fromError` digests the vendor's
+  One `default` pool in US dollars; the provider declares one flat
+  `PER_CALL` model at $0.0005, so every successful call settles $0.0005
+  whatever it returned (an empty page included) and every error settles
+  nothing. The vendor's `credits_used`/`credits_remaining` (the operator's
+  own account) are stripped by `consolidate` and not claimed, so the
+  account's price card can never move what a Monid caller pays.
+  Every endpoint takes `raw` (TikTok's untouched answer) and `fields`
+  (`full`, the default, or `clean` for the compact v1 shape), and
+  documents its output with a loose `output.schema` (typed TikTok fields,
+  every object loose, any record accepted, so validation cannot fail a
+  paid run).
+Provider-level `output.fromError` digests the vendor's
   `{ok: false, error: {code, message, retryable}}` envelope.
 - **Shared schema** — `schema/common.ts` holds the query fragments two or
   more endpoints use (username, user_id, video_id, url, cursor, count,
-  query, raw, hashtag, ch_id, music_id). Every query object is
+  query, raw, fields, hashtag, ch_id, music_id); `schema/outputs.ts`
+  holds the output documentation. Every query object is
   `.strict()`.
 - **Fixtures** — synthetic only (`synthetic-` prefix; placeholder values,
   no real account data): one happy chain per endpoint plus one
@@ -55,6 +57,8 @@ surface.
 ## Non-goals
 
 - `/v1/usage` and `/v1/health` (account plumbing, not agent capability).
+- The vendor's v1 (`/v1/tiktok/*`, the compact shape): v2 with
+  `fields=clean` returns the same shape.
 - The vendor's MCP endpoint (`/mcp`) — same calls, already covered.
 
 ## Impact

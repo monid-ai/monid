@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 /** Shared query-param fragments for the UnlimitedScrapers endpoint schemas —
- *  the vendor mirror of https://unlimitedscrapers.com/llms.txt (2026-11-28).
+ *  the vendor mirror of https://unlimitedscrapers.com/llms.txt and
+ *  https://api.unlimitedscrapers.com/openapi.json (v2, 2026-12-14).
  *  Only what two or more endpoints use lives here. Every endpoint is a GET,
  *  so every field is a query parameter. */
 
@@ -53,15 +54,24 @@ export const zQuery = z.string().min(1).max(200).describe(
 
 /** The vendor's documented raw switch on every TikTok endpoint. */
 export const zRaw = z.boolean().describe(
-    "true returns TikTok's own decoded JSON unchanged in `data` instead of " +
-        "the clean items. Much larger; only for fields the clean shape " +
-        "omits.",
+    "true returns TikTok's whole answer for the call unchanged in `data` " +
+        "(the full response body, not just the items). Paging, price and " +
+        "errors are unchanged. Rarely needed: the default already returns " +
+        "every field of each item.",
+);
+
+/** v2's shape switch on every TikTok endpoint (the vendor's `fields`). */
+export const zFields = z.enum(["full", "clean"]).describe(
+    "full (default): every field TikTok returns for each item. clean: a " +
+        "compact fixed shape (ids, text, counts, author, music, hashtags, " +
+        "url), about 10-70x smaller; use it when those fields are enough. " +
+        "Same price either way.",
 );
 
 /** Hashtag name (a leading # is ignored, max 100 chars). */
 export const zHashtagName = z.string().regex(/^#?[^\s#]{1,100}$/).describe(
-    "Hashtag name without the #, e.g. 'pasta'. An exact match is used, " +
-        "else the top search result. Send this OR ch_id.",
+    "Hashtag name without the #, e.g. 'pasta'. It must match a hashtag " +
+        "exactly (else 404, uncharged). Send this OR ch_id.",
 );
 
 /** TikTok's numeric hashtag (challenge) id. */
@@ -72,5 +82,5 @@ export const zChId = z.string().regex(/^\d+$/).describe(
 
 /** TikTok's numeric music id. */
 export const zMusicId = z.string().regex(/^\d+$/).describe(
-    "Numeric song id, e.g. a post's `music.id`.",
+    "Numeric sound id, e.g. a post's `music.id_str`.",
 );
