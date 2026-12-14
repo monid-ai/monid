@@ -324,6 +324,13 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to extract page content, including clean markdown from any URL, and more.",
     },
     {
+        id: "document-extraction",
+        displayName: "Document Extraction",
+        description:
+            "Tools to extract tables, fields, and structured data from PDFs " +
+            "and other documents.",
+    },
+    {
         id: "seo",
         displayName: "SEO",
         description:
@@ -334,6 +341,20 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         displayName: "GEO",
         description:
             "Tools to measure visibility in AI answers, including brand mentions, cited pages, prompts, and more.",
+    },
+    {
+        id: "content-analysis",
+        displayName: "Content Analysis",
+        description:
+            "Tools to analyze written content, including authorship, style, " +
+            "readability, and more.",
+    },
+    {
+        id: "brand-assets",
+        displayName: "Brand Assets",
+        description:
+            "Tools to extract a brand's logo, colours, and fonts from its " +
+            "website.",
     },
     {
         id: "legal-research",
