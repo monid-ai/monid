@@ -235,6 +235,9 @@ export default defineProvider({
     },
     auth: { inject: presets.auth.bearer() },
     request: { baseUrl: "https://api.apify.com" },
+    // Actor runs share one Apify account; reject caller-supplied run-control
+    // queryParams (memory, timeout, build, webhooks) before hitting the wire.
+    input: { schema: { queryParams: z.strictObject({}) } },
     // mirrors services/workflows/endpointExecution/config.yml (apify):
     // request 30s, run 300s, poll every 2s
     timeouts: { requestMs: 30_000, runMs: 300_000, pollMs: 2_000 },

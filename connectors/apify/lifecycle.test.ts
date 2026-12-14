@@ -984,3 +984,40 @@ Deno.test("apify typed state: a poll fed corrupt state.data fails closed (INVALI
     }
     assert(threw, "corrupt state.data must fail closed");
 });
+
+Deno.test("apify: caller-supplied run-control queryParams are rejected before transport (#259)", async () => {
+    const id = "apify#apidojo/tweet-scraper";
+    const unit = await testSealedUnit(id);
+    const base = inputFor(id);
+    let fetchCalls = 0;
+    const loaded = await new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: () => {
+                fetchCalls++;
+                return Promise.reject(new Error("must not reach the wire"));
+            },
+        }),
+    }).load(unit);
+
+    let threw = false;
+    try {
+        await loaded.start({
+            ...base,
+            queryParams: {
+                memory: "32768",
+                timeout: "0",
+                webhooks: "example",
+            },
+        });
+    } catch (error) {
+        threw = true;
+        assert(String(error).includes("INVALID_INPUT"), String(error));
+    }
+    assert(threw, "caller queryParams must fail before transport");
+    assertEquals(fetchCalls, 0);
+
+    // Omitted or empty queryParams still pass schema validation cleanly
+    const est = loaded.estimate({ ...base, queryParams: {} });
+    assert(typeof est.credits.default === "number");
+});
