@@ -286,7 +286,11 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 resource: target.resource,
                 externalId: target.externalId,
             });
-            if (rows.length === 0) {
+            const matched = rows.find((row) =>
+                row.resource === target.resource &&
+                row.externalId === target.externalId
+            );
+            if (!matched) {
                 if (lenient) continue;
                 const at = this.now().toISOString();
                 return {
@@ -312,7 +316,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
                     },
                 };
             }
-            instances[alias] = rows[0];
+            instances[alias] = matched;
         }
         return { targets, instances };
     }
@@ -514,6 +518,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
         }
         const prevState = this.parseThreadedState(state);
         const t0 = this.now();
+        let settlingCompleted = false;
         try {
             const input = this.deriveInput(runInput);
             const request = this.requestInfo(input);
@@ -539,6 +544,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 return { kind: StopKind.STOPPED_UNSETTLED };
             }
             if (outcome.kind === RunKind.COMPLETED) {
+                settlingCompleted = true;
                 return this.fromOutcome(
                     outcome,
                     input,
@@ -568,8 +574,12 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 id: this.doc.id,
                 error: String(error),
             });
-            // a metered doc's failed teardown is a money question — flag it
-            if (this.doc.usage.updateEstimateEveryMs !== undefined) {
+            // a metered doc's failed teardown or a completed stop whose
+            // settlement failed is a money/reconciliation question — flag it
+            if (
+                settlingCompleted ||
+                this.doc.usage.updateEstimateEveryMs !== undefined
+            ) {
                 return {
                     kind: StopKind.UNRESOLVED,
                     reason: `lifecycle.stop failed: ${error}`,
