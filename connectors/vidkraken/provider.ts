@@ -25,6 +25,11 @@ import { defineProvider, presets } from "@shared/core";
  * terminal poll carries `billedBandwidthMb` (whole MB, minimum applied),
  * which the endpoint's evidence reads; the derived fold IS the bill. No
  * `usage.consolidate`.
+ *
+ * Rate source: Vid Kraken's marketplace rate ($2/GB, the same rate as its
+ * Apify Store listing, https://apify.com/vidkraken/youtube-video-audio-downloader-reliable), confirmed by the vendor
+ * (the author of this connector) on 2026-12-08. 20 MB minimum per
+ * https://vidkraken.com/openapi.yaml (`billedBandwidthMb`), checked the same day.
  */
 export default defineProvider({
     name: "vidkraken",

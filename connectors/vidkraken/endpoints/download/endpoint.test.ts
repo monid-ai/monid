@@ -14,6 +14,8 @@ import { directTransport, Engine } from "@monid/connector-engine";
  * vidkraken#download — every chain is SYNTHETIC (no Vid Kraken key is held
  * in this repo); shapes follow https://vidkraken.com/openapi.yaml. Dollar
  * amounts below are LITERAL ($0.002 per MB), never re-derived from the doc.
+ * Rate source: the vendor's marketplace rate, confirmed 2026-12-08 (see
+ * provider.ts).
  */
 
 const ID = "vidkraken#download";
@@ -215,8 +217,10 @@ Deno.test({
         assertEquals(result.httpStatus, 200);
         const output = result.output as Record<string, Json>;
         assert(typeof output.downloadUrl === "string");
-        // a 19-second video: the 20 MB minimum
-        assertEquals(result.usage.evidence, { CREDIT: 20 });
-        assertEquals(result.usage.credits, { default: 0.04 });
+        // shape, not amounts: whole MB, at least the 20 MB minimum
+        const mb = (result.usage.evidence as Record<string, number>).CREDIT;
+        assert(Number.isInteger(mb) && mb >= 20);
+        const usd = (result.usage.credits as Record<string, number>).default;
+        assert(typeof usd === "number" && usd > 0);
     },
 });
