@@ -8,7 +8,7 @@ import { zCategoriesValidateQueryParams } from "./schema/inputs.ts";
  */
 export default defineEndpoint({
     meta: {
-        displayName: "MapsData Category Check",
+        displayName: "Validate Business Category",
         summary: "Check a term against Google Maps categories and get the " +
             "exact spelling to scrape.",
         description: "Resolve a business-type term to the canonical Google " +

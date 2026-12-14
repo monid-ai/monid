@@ -11,7 +11,7 @@ import { zCategoriesQueryParams } from "./schema/inputs.ts";
  */
 export default defineEndpoint({
     meta: {
-        displayName: "MapsData Category Search",
+        displayName: "Search Business Categories",
         summary: "Search the Google Maps categories a MapsData scrape " +
             "accepts.",
         description: "Search Google Maps business categories by substring " +

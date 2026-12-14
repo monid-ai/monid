@@ -9,9 +9,9 @@ import { defineProvider, presets, UsageModelKind } from "@shared/core";
  * One endpoint runs as a durable job (`/jobs`, a scrape that takes minutes
  * to hours) and three answer synchronously (`/categories`,
  * `/categories/validate`, `/regions`): the free lookups an agent needs to
- * build a submission the vendor will accept. The job lifecycle is authored on
- * `/jobs` itself, because a provider-level `start` would be inherited by the
- * three lookups and replace their declarative execution.
+ * build a submission the vendor will accept. `/jobs` authors its own job
+ * lifecycle; the `start` here is the lookups' alone, one request and one
+ * answer.
  *
  * DELIBERATELY NOT EXPOSED: `GET /jobs`, `GET /jobs/{id}`,
  * `GET /jobs/{id}/download` and `POST /jobs/{id}/cancel`. On the hosted
@@ -20,11 +20,11 @@ import { defineProvider, presets, UsageModelKind } from "@shared/core";
  * would enumerate all of them. The `/jobs` run returns what a caller paid
  * for: a signed link to the CSV of the billed rows.
  *
- * BILLING is in MapsData's own unit: one lead = one delivered row carrying a
- * deliverable email, the same figure the vendor bills its own subscribers
- * on. The pool is that unit rather than dollars because MapsData sells it
- * through plans, not a public per-call price; the conversion stays the
- * broker card's job. The three lookups are FREE.
+ * BILLING — THE POOL IS DOLLARS (the exa / outbound.dev posture): $0.0019 per
+ * email delivered, MapsData's published "$1.90 per 1,000 leads with emails"
+ * (Starter, billed monthly, https://mapsdata.ai/pricing, read 2026-12-13). One
+ * email is one CSV row and one unit of the figure MapsData bills its own
+ * subscribers on. The three lookups are FREE.
  */
 export default defineProvider({
     name: "mapsdataai",
@@ -44,25 +44,42 @@ export default defineProvider({
             "Maps categories, so resolve free-text terms with " +
             "mapsdataai#categories/validate first.",
         homepageUrl: "https://mapsdata.ai",
-        docsUrl: "https://mapsdata.ai/api/v1/openapi.json",
+        docsUrl: "https://mapsdata.ai/api-scrapes",
         categories: ["maps"],
         notes: [
-            "Every non-2xx answers `{error: {code, message, field, details, " +
-            "request_id}}`; `error.code` is a stable machine string (for " +
-            "example `unsupported_query` or `unknown_regions`) and " +
-            "`details` carries suggestions where the vendor has them.",
+            "Every error answers `{message, code, field, raw}`; `code` is a " +
+            "stable machine string (for example `unsupported_query` or " +
+            "`unknown_regions`) and `raw.error.details` carries suggestions " +
+            "where the vendor has them.",
             "`billing_required` is not about the caller's balance: the " +
             "provider is temporarily unavailable, so try again later.",
         ],
     },
     auth: { inject: presets.auth.bearer() },
     request: { baseUrl: "https://mapsdata.ai/api/v1" },
-    timeouts: { requestMs: 30_000, runMs: 30_000 },
+    timeouts: { requestMs: 15_000, runMs: 30_000 },
+    lifecycle: {
+        /** The lookups' one request (`/jobs` states its own start), a plain
+         *  relay but for the status of a refusal about the platform's account
+         *  (change design D7): MapsData's 403 answers as the 402 that
+         *  `output.fromError`'s `billing_required` goes with. */
+        start: async ({ utils }) => {
+            const res = await utils.request();
+            const code = utils.json.optionalGet(res.body, "$.error.code");
+            return {
+                kind: "COMPLETED",
+                ...(res.status === 403 &&
+                        (code === "org_cancelled" || code === "org_blocked")
+                    ? { httpStatus: 402, providerHttpStatus: 403 }
+                    : { httpStatus: res.status }),
+                output: res.body,
+            };
+        },
+    },
     usage: {
-        /** THE credit system (design D26): MapsData's billable unit is a
-         *  lead with a deliverable email. One pool, `default`. */
-        credits: { default: { label: "MapsData leads" } },
-        /** The lookups are free; `/jobs` overrides with its per-lead model. */
+        /** THE credit system (design D26): dollars. One pool, `default`. */
+        credits: { default: { label: "US dollars" } },
+        /** The lookups are free; `/jobs` overrides with its per-email model. */
         model: { kind: UsageModelKind.FREE },
     },
     output: {

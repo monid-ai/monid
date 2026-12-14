@@ -8,7 +8,7 @@ import { zRegionsQueryParams } from "./schema/inputs.ts";
  */
 export default defineEndpoint({
     meta: {
-        displayName: "MapsData Regions",
+        displayName: "List Scrape Regions",
         summary: "List the region names a MapsData scrape accepts for a " +
             "country.",
         description: "List the exact region names mapsdataai#jobs accepts in " +

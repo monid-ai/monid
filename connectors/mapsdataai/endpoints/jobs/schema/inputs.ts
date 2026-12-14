@@ -6,9 +6,11 @@ import { z } from "zod";
  * (design D25). The vendor's own defaults: `country` "us",
  * `include_variants` true, `min_reviews` 0, `dry_run` false.
  *
- * `client_id` is OMITTED on purpose: it routes a scrape between the clients
- * of a multi-client MapsData workspace, and on the hosted platform there is
- * one workspace with one client, so the field can only ever be wrong.
+ * `client_id` and `list_name` are OMITTED on purpose. `client_id` routes a
+ * scrape between the clients of a multi-client MapsData workspace, and on the
+ * hosted platform there is one workspace with one client, so the field can
+ * only ever be wrong. `list_name` is a label in that workspace's dashboard,
+ * which no caller sees.
  */
 export const zCityRef = z.strictObject({
     city: z.string().min(1).max(80).describe("City name, e.g. 'Austin'."),
@@ -27,7 +29,7 @@ export const zJobsBody = z.strictObject({
     country: z.string().describe(
         "One of us, ca, uk, au. The vendor defaults to us.",
     ).optional(),
-    states: z.array(z.string()).max(200).describe(
+    states: z.array(z.string().min(1)).max(200).describe(
         "Full region names for the chosen country, e.g. ['Texas']. " +
             "Abbreviations are rejected; mapsdataai#regions lists the exact " +
             "strings. Omit when passing `cities`.",
@@ -54,9 +56,6 @@ export const zJobsBody = z.strictObject({
     ).optional(),
     max_reviews: z.number().int().min(0).describe(
         "Skip businesses with more Google reviews than this.",
-    ).optional(),
-    list_name: z.string().max(120).describe(
-        "Label for the list. Defaults to the query.",
     ).optional(),
     include_variants: z.boolean().describe(
         "Also search up to four closely related categories, which usually " +

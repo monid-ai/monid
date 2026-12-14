@@ -32,6 +32,9 @@ const SCRAPE: RunInput = {
     },
 };
 
+/** What the chains' 2 emails cost: $1.90 per 1,000 (provider.ts). */
+const TWO_EMAILS = { default: 0.0038 };
+
 /** The three free lookups, each with an input it accepts. */
 const LOOKUPS: [string, { queryParams: Record<string, Json> }][] = [
     ["mapsdataai#categories", { queryParams: { q: "plumb" } }],
@@ -53,11 +56,13 @@ type Answer = { status: number; body: unknown } | "lost";
 
 /** An engine whose fetch answers `responses` in order (the last one again
  *  once they run out) and records what a replay cannot show: every request
- *  in order, how long each may take, every wait, and what was logged. Only
+ *  in order, what it sent, how long it may take, every wait, and what was
+ *  logged. Only
  *  the waits move its clock (and 1 ms a look, as the engine asks to be past
  *  the deadline, not at it), so a run that never ends meets its budget. */
 const fake = (responses: Answer[]) => {
     const seen: string[] = [];
+    const sent: { headers: Headers; body: unknown }[] = [];
     const slept: number[] = [];
     const allowed: number[] = [];
     let clock = Date.parse("2026-10-09T18:00:00Z");
@@ -78,6 +83,10 @@ const fake = (responses: Answer[]) => {
             const url = target instanceof Request ? target.url : String(target);
             const next = responses[Math.min(seen.length, responses.length - 1)];
             seen.push(`${init?.method ?? "GET"} ${new URL(url).pathname}`);
+            sent.push({
+                headers: new Headers(init?.headers),
+                body: init?.body ? JSON.parse(String(init.body)) : undefined,
+            });
             return next === "lost"
                 ? Promise.reject(new TypeError("connection lost"))
                 : Promise.resolve(
@@ -103,7 +112,7 @@ const fake = (responses: Answer[]) => {
         now: () => new Date(clock += 1),
         logger,
     });
-    return { engine, seen, slept, allowed, logged };
+    return { engine, seen, sent, slept, allowed, logged };
 };
 
 /** Run `/jobs` over a fixture chain on the fake engine, and check it made
@@ -130,7 +139,7 @@ const runJob = async (fixture: string) => {
 
 // --- provenance -------------------------------------------------------------
 
-Deno.test("mapsdataai: one leads pool, bearer auth, the v1 base url", async () => {
+Deno.test("mapsdataai: one dollar pool, four endpoints, the v1 base url", async () => {
     const bundle = await testBundle();
     const provider = bundle.providers["mapsdataai"];
     assert(provider, "mapsdataai provider compiled");
@@ -150,6 +159,9 @@ Deno.test("mapsdataai: one leads pool, bearer auth, the v1 base url", async () =
         bundle.endpoints[JOBS].request.url,
         "https://mapsdata.ai/api/v1/jobs",
     );
+    assertEquals(bundle.endpoints[JOBS].usage.credits, {
+        default: { label: "US dollars" },
+    });
 });
 
 Deno.test("mapsdataai: usage fn provenance — one inject, one fromError", async () => {
@@ -167,12 +179,18 @@ Deno.test("mapsdataai: usage fn provenance — one inject, one fromError", async
     }
 });
 
-Deno.test("mapsdataai: only /jobs carries a lifecycle", async () => {
+Deno.test("mapsdataai: only /jobs polls and stops; the lookups share one start", async () => {
     const bundle = await testBundle();
-    assert(bundle.endpoints[JOBS].lifecycle?.poll, "jobs is async");
-    for (const [id] of LOOKUPS) {
-        assertEquals(bundle.endpoints[id].lifecycle, undefined, id);
-    }
+    const { lifecycle: jobs } = bundle.endpoints[JOBS];
+    assert(jobs?.poll && jobs.stop, "jobs is async");
+    const starts = LOOKUPS.map(([id]) => {
+        const { lifecycle } = bundle.endpoints[id];
+        assert(lifecycle, id);
+        assertEquals(Object.keys(lifecycle), ["start"], id);
+        return lifecycle.start.$fn.key;
+    });
+    assertEquals(new Set(starts).size, 1);
+    assert(starts[0] !== jobs.start.$fn.key, "jobs states its own start");
 });
 
 // --- mapsdataai#jobs --------------------------------------------------------
@@ -203,6 +221,20 @@ const DELIVERED = {
     warnings: [],
 };
 
+const ACCEPTED: Answer = {
+    status: 202,
+    body: { id: "JOB1", status: "queued" },
+};
+
+/** The job as `synthetic-job-stopped` ends it, with `changes`. */
+const ended = async (changes: Record<string, unknown>): Promise<Answer> => {
+    const { calls } = await chain("synthetic-job-stopped");
+    return {
+        status: 200,
+        body: { ...calls[calls.length - 1].res.body as object, ...changes },
+    };
+};
+
 Deno.test("mapsdataai#jobs: polls to completed and returns the emails-only CSV link, settled on email_count", async () => {
     const { result } = await runJob("synthetic-job-succeeded");
 
@@ -210,7 +242,7 @@ Deno.test("mapsdataai#jobs: polls to completed and returns the emails-only CSV l
     assertEquals(result.isProviderError, false);
     // 2 emails of 12 businesses: the emails are what bills
     assertEquals(result.usage, {
-        credits: { default: 2 },
+        credits: TWO_EMAILS,
         evidence: { RESULT: 2 },
     });
     // the WHOLE output: no job id, file flags or limits, and no other link
@@ -221,11 +253,11 @@ Deno.test("mapsdataai#jobs: a status outage and a link not signed yet keep the r
     const { result } = await runJob("synthetic-job-transient");
 
     assertEquals(result.httpStatus, 200);
-    assertEquals(result.usage.credits, { default: 2 });
+    assertEquals(result.usage.credits, TWO_EMAILS);
     assertEquals(result.output, DELIVERED);
 });
 
-Deno.test("mapsdataai#jobs: a status read lost in transit, or not answered, keeps the run alive", async () => {
+Deno.test("mapsdataai#jobs: a status read lost in transit, not answered or not understood keeps the run alive", async () => {
     const { calls } = await chain("synthetic-job-succeeded");
     const [submit, , done] = calls.map(({ res }) => ({
         status: res.status,
@@ -235,19 +267,32 @@ Deno.test("mapsdataai#jobs: a status read lost in transit, or not answered, keep
         const answer of [
             "lost",
             { status: 408, body: {} },
+            { status: 425, body: {} },
             { status: 429, body: {} },
             { status: 500, body: {} },
             { status: 522, body: {} },
+            // a status MapsData does not document is not an ending
+            { status: 200, body: { id: "JOB1", status: "paused" } },
+            { status: 200, body: {} },
         ] as Answer[]
     ) {
-        const { engine, seen, slept } = fake([submit, answer, done]);
+        const { engine, seen, slept, allowed, logged } = fake([
+            submit,
+            answer,
+            done,
+        ]);
         const loaded = await engine.load(await testSealedUnit(JOBS));
         const result = await loaded.run(SCRAPE);
         assertEquals(result.httpStatus, 200, JSON.stringify(answer));
-        assertEquals(result.usage.credits, { default: 2 });
+        assertEquals(result.usage.credits, TWO_EMAILS);
         assertEquals(seen.length, 3);
-        // the read after it waits a minute, not the usual cadence
-        assertEquals(slept, [30_000, 60_000]);
+        assertEquals(slept, [60_000, 60_000]);
+        assertEquals(allowed, [120_000, 30_000, 30_000]);
+        assertEquals(
+            logged.filter(({ level }) => level === "warn").length,
+            1,
+            JSON.stringify(answer),
+        );
     }
 
     // any other refusal is MapsData's answer: the run ends on it
@@ -271,10 +316,14 @@ Deno.test("mapsdataai#jobs: a scrape the account allowance cut short says so in 
 
     const { stop_reason: _, ...rest } = DELIVERED;
     assertEquals(result.output, rest);
-    assertEquals(result.usage.credits, { default: 2 });
+    assertEquals(result.usage.credits, TWO_EMAILS);
     assertEquals(
         logged.filter(({ level }) => level === "warn"),
-        [{ level: "warn", fields: { requested: 50, granted: 40 } }],
+        [
+            // on the submit, then when the scrape ended at the allowance
+            { level: "warn", fields: { requested: 50, granted: 40 } },
+            { level: "warn", fields: undefined },
+        ],
     );
 });
 
@@ -292,19 +341,33 @@ Deno.test("mapsdataai#jobs: a completed job with no emails bills 0 and links not
     assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
 });
 
+const EXPORT_FAILED = {
+    code: "export_failed",
+    message:
+        "The scrape finished but its CSV file could not be built. Run mapsdataai#jobs again.",
+};
+
 Deno.test("mapsdataai#jobs: billed rows without a file are an error, never a charge", async () => {
-    const { result } = await runJob("synthetic-job-export-failed");
+    const { result, logged } = await runJob("synthetic-job-export-failed");
 
     assertEquals(result.httpStatus, 500);
     assertEquals(result.providerHttpStatus, 200);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     // the WHOLE output: the job itself is not in it
-    const error = {
-        code: "export_unavailable",
-        message: "The result file could not be saved.",
-    };
-    assertEquals(result.output, { ...error, raw: { error } });
+    assertEquals(result.output, {
+        ...EXPORT_FAILED,
+        raw: { error: EXPORT_FAILED },
+    });
+    // the operator learns how many emails MapsData counted, and why
+    assertEquals(logged.filter(({ level }) => level === "error"), [{
+        level: "error",
+        fields: {
+            jobId: "JOB1",
+            emailCount: 3,
+            exportError: "The result file could not be saved.",
+        },
+    }]);
 });
 
 Deno.test("mapsdataai#jobs: a failed scrape is zero-billed error data with the vendor's reason", async () => {
@@ -319,6 +382,23 @@ Deno.test("mapsdataai#jobs: a failed scrape is zero-billed error data with the v
         message: "The scrape stopped unexpectedly. No leads were billed.",
     };
     assertEquals(result.output, { ...error, raw: { error } });
+
+    // with no reason given, and for a cancel this run did not ask for
+    for (const status of ["failed", "cancelled"]) {
+        const { engine } = fake([
+            ACCEPTED,
+            await ended({ status, error_message: null }),
+        ]);
+        const loaded = await engine.load(await testSealedUnit(JOBS));
+        const ending = await loaded.run(SCRAPE);
+        assertEquals(ending.httpStatus, 500, status);
+        assertEquals(ending.usage, { credits: {}, evidence: {} }, status);
+        const error = {
+            code: `job_${status}`,
+            message: `The scrape ended ${status}.`,
+        };
+        assertEquals(ending.output, { ...error, raw: { error } });
+    }
 });
 
 Deno.test("mapsdataai#jobs: a stopped scrape settles the emails it delivered and returns their CSV", async () => {
@@ -335,7 +415,7 @@ Deno.test("mapsdataai#jobs: a stopped scrape settles the emails it delivered and
     assert(stopped.kind === "COMPLETED");
     assertEquals(stopped.httpStatus, 200);
     assertEquals(stopped.usage, {
-        credits: { default: 2 },
+        credits: TWO_EMAILS,
         evidence: { RESULT: 2 },
     });
     assertEquals(stopped.output, {
@@ -345,19 +425,10 @@ Deno.test("mapsdataai#jobs: a stopped scrape settles the emails it delivered and
     });
 });
 
-/** The job as `synthetic-job-stopped` ends it, with `changes`. */
-const ended = async (changes: Record<string, unknown>): Promise<Answer> => {
-    const { calls } = await chain("synthetic-job-stopped");
-    return {
-        status: 200,
-        body: { ...calls[calls.length - 1].res.body as object, ...changes },
-    };
-};
-
 /** Start a scrape, stop it, and say what the stop answered and did. */
 const stopAfter = async (answers: Answer[]) => {
-    const { engine, seen, slept, allowed } = fake([
-        { status: 202, body: { id: "JOB1", status: "queued" } },
+    const { engine, seen, slept, allowed, logged } = fake([
+        ACCEPTED,
         ...answers,
     ]);
     const loaded = await engine.load(await testSealedUnit(JOBS));
@@ -368,6 +439,9 @@ const stopAfter = async (answers: Answer[]) => {
         seen: seen.slice(1),
         slept,
         allowed: allowed.slice(1),
+        problems: logged.filter(({ level }) =>
+            level === "warn" || level === "error"
+        ),
     };
 };
 const CANCEL = "POST /api/v1/jobs/JOB1/cancel";
@@ -377,64 +451,157 @@ const CANCELLING: Answer = {
     body: { id: "JOB1", status: "cancelling", email_count: 0 },
 };
 
-Deno.test("mapsdataai#jobs: a stop that delivered no email bills 0", async () => {
+Deno.test("mapsdataai#jobs: a stop with no CSV to hand over ends free, and only a lost file is an error in the log", async () => {
+    const lost = (exportError: string | null) => ({
+        level: "error",
+        fields: { jobId: "JOB1", emailCount: 2, exportError },
+    });
+    for (
+        const [changes, problem] of [
+            [{ email_count: 0, downloads: {}, download_urls: null }, undefined],
+            [
+                { status: "failed", error_message: "Lost." },
+                { level: "warn", fields: { jobId: "JOB1" } },
+            ],
+            [{ downloads: { csv: false } }, lost(null)],
+            [{ export_error: "Not saved." }, lost("Not saved.")],
+            [
+                { status: "completed", export_error: "Not saved." },
+                lost("Not saved."),
+            ],
+        ] as const
+    ) {
+        const { stopped, seen, problems } = await stopAfter([
+            CANCELLING,
+            await ended(changes),
+        ]);
+        const label = JSON.stringify(changes);
+        assertEquals(stopped, { kind: "STOPPED_UNSETTLED" }, label);
+        assertEquals(seen, [CANCEL, READ], label);
+        assertEquals(problems, problem === undefined ? [] : [problem], label);
+    }
+});
+
+Deno.test("mapsdataai#jobs: a job that finished without emails before the stop is returned, for 0", async () => {
     const { stopped } = await stopAfter([
         CANCELLING,
         await ended({
-            lead_count: 0,
+            status: "completed",
+            stop_reason: "coverage_exhausted",
             email_count: 0,
             downloads: {},
             download_urls: null,
+            download_urls_expire_at: null,
         }),
     ]);
     assert(stopped.kind === "COMPLETED");
     assertEquals(stopped.httpStatus, 200);
     assertEquals(stopped.usage, { credits: {}, evidence: { RESULT: 0 } });
+    assertEquals(stopped.output, {
+        ...DELIVERED,
+        email_count: 0,
+        download_urls: null,
+        download_urls_expire_at: null,
+    });
 });
 
-Deno.test("mapsdataai#jobs: a stopped job that failed, or lost its file, bills 0", async () => {
-    for (
-        const [changes, code, message] of [
-            [
-                { status: "failed", error_message: "Lost." },
-                "job_failed",
-                "Lost.",
-            ],
-            [
-                { downloads: { csv: false } },
-                "export_unavailable",
-                "MapsData ended the job without a result file",
-            ],
-            [
-                { export_error: "Not saved." },
-                "export_unavailable",
-                "Not saved.",
-            ],
-        ] as const
-    ) {
-        const { stopped } = await stopAfter([CANCELLING, await ended(changes)]);
-        assert(stopped.kind === "COMPLETED", message);
-        assertEquals(stopped.httpStatus, 500, message);
-        assertEquals(stopped.usage, { credits: {}, evidence: {} }, message);
-        // the WHOLE output: the job itself is not in it
-        const error = { code, message };
-        assertEquals(stopped.output, { ...error, raw: { error } });
+Deno.test("mapsdataai#jobs: an email_count that is not a whole number bills 0, with a warning in the log", async () => {
+    for (const count of [undefined, null, "2", -1, 1.5]) {
+        const job = await ended({ status: "completed", email_count: count });
+        const problem = {
+            level: "warn",
+            fields: { jobId: "JOB1", emailCount: String(count) },
+        };
+
+        const { engine, logged } = fake([ACCEPTED, job]);
+        const loaded = await engine.load(await testSealedUnit(JOBS));
+        const result = await loaded.run(SCRAPE);
+        assertEquals(result.httpStatus, 200, String(count));
+        assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
+        assertEquals(
+            (result.output as { download_urls: Json }).download_urls,
+            DELIVERED.download_urls,
+        );
+        assertEquals(logged.filter(({ level }) => level === "warn"), [problem]);
+
+        // a job that had finished when the stop read it: the same
+        const late = await stopAfter([CANCELLING, job]);
+        assert(late.stopped.kind === "COMPLETED", String(count));
+        assertEquals(late.stopped.usage, result.usage);
+        assertEquals(late.stopped.output, result.output);
+        assertEquals(late.problems, [problem]);
+
+        // one our cancel ended has nothing to hand over
+        const cut = await stopAfter([
+            CANCELLING,
+            await ended({ email_count: count }),
+        ]);
+        assertEquals(cut.stopped, { kind: "STOPPED_UNSETTLED" }, String(count));
+        assertEquals(cut.problems, [problem]);
     }
 });
 
-Deno.test("mapsdataai#jobs: an export MapsData says failed bills 0, whatever its file flag", async () => {
+Deno.test("mapsdataai#jobs: emails without a file are an error on either sign of it", async () => {
+    for (
+        const changes of [
+            { export_error: "Not saved." },
+            { downloads: { csv: false } },
+            { downloads: {} },
+        ]
+    ) {
+        const { engine } = fake([
+            ACCEPTED,
+            await ended({ status: "completed", ...changes }),
+        ]);
+        const loaded = await engine.load(await testSealedUnit(JOBS));
+        const result = await loaded.run(SCRAPE);
+        assertEquals(result.httpStatus, 500, JSON.stringify(changes));
+        assertEquals(result.usage, { credits: {}, evidence: {} });
+        assertEquals(result.output, {
+            ...EXPORT_FAILED,
+            raw: { error: EXPORT_FAILED },
+        });
+    }
+});
+
+Deno.test("mapsdataai#jobs: the submit's warnings reach the caller, finished or stopped", async () => {
+    const warnings = ["'Plumber' is rarely used in this country."];
+    const accepted: Answer = {
+        status: 202,
+        body: { id: "JOB1", status: "queued", warnings },
+    };
     const { engine } = fake([
-        { status: 202, body: { id: "JOB1", status: "queued" } },
-        await ended({ status: "completed", export_error: "Not saved." }),
+        accepted,
+        CANCELLING, // any read that finds the job running
+        await ended({ status: "completed" }),
     ]);
     const loaded = await engine.load(await testSealedUnit(JOBS));
     const result = await loaded.run(SCRAPE);
-    assertEquals(result.httpStatus, 500);
-    assertEquals(result.usage, { credits: {}, evidence: {} });
-    assertEquals(
-        (result.output as { code: string }).code,
-        "export_unavailable",
-    );
+    assertEquals((result.output as { warnings: Json }).warnings, warnings);
+
+    const other = fake([accepted, CANCELLING, await ended({})]);
+    const stoppable = await other.engine.load(await testSealedUnit(JOBS));
+    const started = await stoppable.start(SCRAPE);
+    assert(started.kind === "RUNNING");
+    const stopped = await stoppable.stop(SCRAPE, started.state);
+    assert(stopped.kind === "COMPLETED");
+    assertEquals((stopped.output as { warnings: Json }).warnings, warnings);
+});
+
+Deno.test("mapsdataai#jobs: the submit counts emails unless told otherwise, under one key per run", async () => {
+    for (
+        const [given, sentBasis] of [
+            [{}, "emails"],
+            [{ limit_basis: "rows" }, "rows"],
+        ] as const
+    ) {
+        const { engine, sent } = fake([ACCEPTED, await ended({})]);
+        const loaded = await engine.load(await testSealedUnit(JOBS));
+        const body = { ...SCRAPE.body as object, ...given };
+        await loaded.start({ body }, { runId: "run_1" });
+        assertEquals(sent[0].body, { ...body, limit_basis: sentBasis });
+        assertEquals(sent[0].headers.get("idempotency-key"), "run_1:submit");
+    }
 });
 
 Deno.test("mapsdataai#jobs: a stop reads on through lost calls and a link not signed yet", async () => {
@@ -450,7 +617,7 @@ Deno.test("mapsdataai#jobs: a stop reads on through lost calls and a link not si
         done,
     ]);
     assert(stopped.kind === "COMPLETED");
-    assertEquals(stopped.usage.credits, { default: 2 });
+    assertEquals(stopped.usage.credits, TWO_EMAILS);
     assertEquals(seen, [
         CANCEL,
         READ,
@@ -473,7 +640,7 @@ Deno.test("mapsdataai#jobs: a stop reads on through lost calls and a link not si
         await ended({ status: "completed" }),
     ]);
     assert(late.stopped.kind === "COMPLETED");
-    assertEquals(late.stopped.usage.credits, { default: 2 });
+    assertEquals(late.stopped.usage.credits, TWO_EMAILS);
     assertEquals(late.seen, [CANCEL, READ]);
 });
 
@@ -482,19 +649,19 @@ Deno.test("mapsdataai#jobs: every stop round reads the job, the last included, e
     for (const cancel of ["lost", { status: 429, body: {} }] as Answer[]) {
         const first = await stopAfter([cancel, done]);
         assert(first.stopped.kind === "COMPLETED");
-        assertEquals(first.stopped.usage.credits, { default: 2 });
+        assertEquals(first.stopped.usage.credits, TWO_EMAILS);
         assertEquals(first.seen, [CANCEL, READ]);
 
-        // 23 rounds find it running, the 24th and last finds it ended
+        // 8 rounds find it running, the 9th and last finds it ended
         const last = await stopAfter([
-            ...Array.from({ length: 23 }, () => [cancel, CANCELLING]).flat(),
+            ...Array.from({ length: 8 }, () => [cancel, CANCELLING]).flat(),
             cancel,
             done,
         ]);
         assert(last.stopped.kind === "COMPLETED");
-        assertEquals(last.stopped.usage.credits, { default: 2 });
-        assertEquals(last.seen, Array(24).fill([CANCEL, READ]).flat());
-        assertEquals(last.slept, Array(23).fill(5_000));
+        assertEquals(last.stopped.usage.credits, TWO_EMAILS);
+        assertEquals(last.seen, Array(9).fill([CANCEL, READ]).flat());
+        assertEquals(last.slept, Array(8).fill(5_000));
     }
 });
 
@@ -502,10 +669,10 @@ Deno.test("mapsdataai#jobs: a job still running after the last stop read is UNRE
     for (const answer of [CANCELLING, "lost"] as Answer[]) {
         const { stopped, seen, slept } = await stopAfter([answer]);
         assertEquals(stopped.kind, "UNRESOLVED");
-        // 24 rounds, inside the engine's 120 s sleep budget
-        assertEquals(slept, Array(23).fill(5_000));
-        // a cancel taken at once is one call, one never taken is 24
-        assertEquals(seen.length, answer === "lost" ? 48 : 25);
+        // the last read comes 40 s of waiting after the stop
+        assertEquals(slept, Array(8).fill(5_000));
+        // a cancel taken at once is one call, one never taken is 9
+        assertEquals(seen.length, answer === "lost" ? 18 : 10);
     }
 });
 
@@ -543,7 +710,6 @@ Deno.test("mapsdataai: an error about the platform's account reads as the provid
             request_id: "req_test",
         },
     });
-    const accepted = { status: 202, body: { id: "JOB1", status: "queued" } };
     for (
         const [status, code] of [
             [402, "lead_limit_reached"],
@@ -556,7 +722,7 @@ Deno.test("mapsdataai: an error about the platform's account reads as the provid
             // on the submit, on a status read, and on each lookup
             const [id, input, answers] of [
                 [JOBS, SCRAPE, []],
-                [JOBS, SCRAPE, [accepted]],
+                [JOBS, SCRAPE, [ACCEPTED]],
                 ...LOOKUPS.map(([id, input]) => [id, input, []]),
             ] as [string, RunInput, Answer[]][]
         ) {
@@ -566,7 +732,12 @@ Deno.test("mapsdataai: an error about the platform's account reads as the provid
             ]);
             const loaded = await engine.load(await testSealedUnit(id));
             const result = await loaded.run(input);
-            assertEquals(result.httpStatus, status);
+            assertEquals(result.httpStatus, 402, `${id} ${code}`);
+            // MapsData's own status, when it was another one
+            assertEquals(
+                result.providerHttpStatus,
+                status === 402 ? undefined : status,
+            );
             assertEquals(result.isProviderError, true);
             assertEquals(result.usage, { credits: {}, evidence: {} });
             // the WHOLE output: nothing of the vendor's answer is left
@@ -583,17 +754,27 @@ Deno.test("mapsdataai: an error about the platform's account reads as the provid
         }
     }
 
-    // a full queue is the caller's to retry: as MapsData sent it
-    const full = refusal("queue_depth_exceeded");
-    const { engine } = fake([{ status: 409, body: full }]);
-    const loaded = await engine.load(await testSealedUnit(JOBS));
-    const result = await loaded.run(SCRAPE);
-    assertEquals(result.httpStatus, 409);
-    assertEquals(result.output, {
-        message: full.error.message,
-        code: "queue_depth_exceeded",
-        raw: full,
-    });
+    // a full queue is the caller's to retry, and any other 403 its own to
+    // read: as MapsData sent them
+    for (
+        const [status, code] of [
+            [409, "queue_depth_exceeded"],
+            [403, "insufficient_scope"],
+        ] as const
+    ) {
+        for (const [id, input] of [[JOBS, SCRAPE], LOOKUPS[0]] as const) {
+            const body = refusal(code);
+            const { engine } = fake([{ status, body }]);
+            const loaded = await engine.load(await testSealedUnit(id));
+            const result = await loaded.run(input);
+            assertEquals(result.httpStatus, status, `${id} ${code}`);
+            assertEquals(result.output, {
+                message: body.error.message,
+                code,
+                raw: body,
+            });
+        }
+    }
 });
 
 Deno.test("mapsdataai#jobs: a 401 is data, zero usage", async () => {
@@ -634,7 +815,7 @@ Deno.test("mapsdataai#jobs: the estimate is total_limit, and 0 for a dry run", a
     const unit = await testSealedUnit(JOBS);
     const promised = await estimateEndpoint(unit, SCRAPE);
     assertEquals(promised.evidence, { RESULT: 50 });
-    assertEquals(promised.credits, { default: 50 });
+    assertEquals(promised.credits, { default: 0.095 });
 
     const dry = await estimateEndpoint(unit, {
         body: { ...SCRAPE.body as object, dry_run: true },
@@ -646,7 +827,7 @@ Deno.test("mapsdataai#jobs: the estimate is total_limit, and 0 for a dry run", a
     const rows = await estimateEndpoint(unit, {
         body: { ...SCRAPE.body as object, limit_basis: "rows" },
     });
-    assertEquals(rows.credits, { default: 50 });
+    assertEquals(rows.credits, { default: 0.095 });
 });
 
 Deno.test("mapsdataai#jobs: schema gates", async () => {
@@ -668,7 +849,7 @@ Deno.test("mapsdataai#jobs: schema gates", async () => {
         (await estimateEndpoint(unit, {
             body: { query: "Plumber", states: ["Texas"], total_limit: 50_000 },
         })).credits,
-        { default: 50_000 },
+        { default: 95 },
     );
     // only the four supported countries
     await rejects({
@@ -684,13 +865,37 @@ Deno.test("mapsdataai#jobs: schema gates", async () => {
         total_limit: 10,
         limit_basis: "businesses",
     });
-    // client_id is deliberately not exposed (one shared workspace)
-    await rejects({
-        query: "Plumber",
-        states: ["Texas"],
-        total_limit: 10,
-        client_id: "other",
-    });
+    // client_id and list_name are deliberately not exposed (one shared
+    // workspace)
+    for (const field of ["client_id", "list_name"]) {
+        await rejects({
+            query: "Plumber",
+            states: ["Texas"],
+            total_limit: 10,
+            [field]: "other",
+        });
+    }
+    // exactly one of states and cities, and something in it
+    const area = { query: "Plumber", total_limit: 10 };
+    const cities = [{ city: "Austin", state: "Texas" }];
+    await rejects(area);
+    await rejects({ ...area, states: ["Texas"], cities });
+    await rejects({ ...area, states: [] });
+    await rejects({ ...area, states: [""] });
+    await rejects({ ...area, cities: [] });
+    for (
+        const body of [
+            { ...area, states: ["Texas"], dry_run: true },
+            { ...area, cities, dry_run: true },
+        ] as Json[]
+    ) {
+        await assertInputAccepted({
+            unit,
+            input: { body },
+            mode: "replay",
+            fixture,
+        });
+    }
     // and the complement: a full, valid body clears validation
     await assertInputAccepted({
         unit,
@@ -704,7 +909,6 @@ Deno.test("mapsdataai#jobs: schema gates", async () => {
                 max_emails_per_company: 1,
                 min_reviews: 5,
                 max_reviews: 500,
-                list_name: "Ontario trades",
                 include_variants: false,
                 dry_run: true,
             },
