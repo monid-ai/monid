@@ -1,0 +1,311 @@
+{
+    "airbnb/homes/get": {
+        "options": {
+            "home": "1013402113840724461",
+            "checkin": "2026-12-14",
+            "checkout": "2026-12-17",
+            "adults": 2
+        }
+    },
+    "airbnb/homes/search": {
+        "options": {
+            "search": "https://www.airbnb.com/s/Paris--France/homes?place_id=ChIJD7fiBh9u5kcRYJSMaMOCCwQ&checkin=2026-12-10&checkout=2026-12-13&adults=2"
+        }
+    },
+    "airbnb/reviews/list": {
+        "options": {
+            "home": "4152752",
+            "sort": "most_relevant"
+        }
+    },
+    "bienici/listings/get": {
+        "options": {
+            "listing": "apimo-10000001"
+        }
+    },
+    "bienici/listings/search": {
+        "options": {
+            "locations": [
+                "Lyon"
+            ],
+            "price_max": 500000,
+            "sort": "newest"
+        }
+    },
+    "booking/hotels/get": {
+        "options": {
+            "hotel": "https://www.booking.com/hotel/us/harbor-view-hotel-san-diego.html",
+            "check_in": "2026-12-14",
+            "check_out": "2026-12-15"
+        }
+    },
+    "booking/hotels/search": {
+        "options": {
+            "destination": "San Diego",
+            "check_in": "2026-12-14",
+            "check_out": "2026-12-15",
+            "stars": [
+                4
+            ]
+        }
+    },
+    "booking/reviews/list": {
+        "options": {
+            "hotel": "https://www.booking.com/hotel/us/doubletree-san-diego-del-mar.html",
+            "query": "parking"
+        }
+    },
+    "expedia/reviews/list": {
+        "options": {
+            "place": "https://www.expedia.com/Harbor-View-Hotel.h1000001.Hotel-Information",
+            "query": "pool"
+        }
+    },
+    "facebook-marketplace/listings/get": {
+        "options": {
+            "listing": "1154690644140004"
+        }
+    },
+    "facebook-marketplace/listings/search": {
+        "options": {
+            "search": "https://www.facebook.com/marketplace/nyc/vehicles/?minYear=2018&maxMileage=80000&sortBy=creation_time_descend"
+        }
+    },
+    "google-lens/matches/search": {
+        "options": {
+            "image_url": "https://www.example.com/sofa.jpg"
+        }
+    },
+    "google-maps/photos/list": {
+        "options": {
+            "place": "15777584755905447489"
+        }
+    },
+    "google-maps/places/get": {
+        "options": {
+            "place": "ChIJ39Y-tdg1fYcRQcZcBb499do"
+        }
+    },
+    "google-maps/places/search": {
+        "options": {
+            "query": "restaurants in Lyon",
+            "page": 1
+        }
+    },
+    "google-maps/reviews/list": {
+        "options": {
+            "place": "ChIJ39Y-tdg1fYcRQcZcBb499do",
+            "sort": "newest"
+        }
+    },
+    "google-news/articles/search": {
+        "options": {
+            "query": "artificial intelligence",
+            "when": "1d"
+        }
+    },
+    "google-shopping/products/search": {
+        "options": {
+            "query": "office chair"
+        }
+    },
+    "idealista/listings/get": {
+        "options": {
+            "listing": "https://www.idealista.com/inmueble/113247432/"
+        }
+    },
+    "idealista/listings/search": {
+        "options": {
+            "location": "Madrid",
+            "operation": "sale",
+            "sort": "newest"
+        }
+    },
+    "lacentrale/listings/check": {
+        "options": {
+            "listing": "https://www.lacentrale.fr/auto-occasion-annonce-87103592947.html"
+        }
+    },
+    "lacentrale/listings/get": {
+        "options": {
+            "listing": "E100000001"
+        }
+    },
+    "lacentrale/listings/search": {
+        "options": {
+            "url": "https://www.lacentrale.fr/listing?energies=dies&sortBy=firstOnlineDateDesc"
+        }
+    },
+    "leboncoin/listings/check": {
+        "options": {
+            "listing": "https://www.leboncoin.fr/ad/voitures/3000000001"
+        }
+    },
+    "leboncoin/listings/get": {
+        "options": {
+            "listing": "https://www.leboncoin.fr/ad/ventes_immobilieres/3000000001"
+        }
+    },
+    "leboncoin/listings/search": {
+        "options": {
+            "url": "https://www.leboncoin.fr/recherche?category=9&locations=Lyon__45.76_4.83_7308_5000__d69&sort=time&order=desc"
+        }
+    },
+    "linkedin/jobs/get": {
+        "options": {
+            "job": "4488225103"
+        }
+    },
+    "linkedin/jobs/search": {
+        "options": {
+            "keywords": "Data Engineer",
+            "location": "United States"
+        }
+    },
+    "pinterest/pins/get": {
+        "options": {
+            "pin": "1109855901966859324"
+        }
+    },
+    "pinterest/pins/search": {
+        "options": {
+            "query": "scandinavian living room"
+        }
+    },
+    "realtor/listings/get": {
+        "options": {
+            "listing": "6113301329"
+        }
+    },
+    "realtor/listings/search": {
+        "options": {
+            "url": "https://www.realtor.com/realestateandhomes-search/Austin_TX"
+        }
+    },
+    "seloger/listings/get": {
+        "options": {
+            "listing": "26EXAMPLE001"
+        }
+    },
+    "seloger/listings/search": {
+        "options": {
+            "locations": [
+                "Paris"
+            ],
+            "sort": "newest"
+        }
+    },
+    "stackoverflow/questions/get": {
+        "options": {
+            "question": "https://stackoverflow.com/questions/10000001/how-do-i-set-a-timeout-on-an-httpx-request"
+        }
+    },
+    "stackoverflow/questions/search": {
+        "options": {
+            "query": "httpx timeout",
+            "tags": [
+                "python"
+            ],
+            "sort": "votes"
+        }
+    },
+    "tripadvisor/reviews/list": {
+        "options": {
+            "place": "https://www.tripadvisor.com/Hotel_Review-g60750-d119768-Reviews-Doubletree_By_Hilton_Hotel_San_Diego_Del_Mar-San_Diego_California.html",
+            "ratings": [
+                1,
+                2
+            ]
+        }
+    },
+    "websites/contacts/get": {
+        "options": {
+            "website": "https://www.example-plumber.fr/",
+            "country": "fr"
+        }
+    },
+    "x/profiles/get": {
+        "options": {
+            "profile": "nasa"
+        }
+    },
+    "yelp/businesses/get": {
+        "options": {
+            "business": "https://www.yelp.com/biz/acme-pizza-brooklyn"
+        }
+    },
+    "yelp/businesses/search": {
+        "options": {
+            "query": "pizza",
+            "location": "Brooklyn, NY",
+            "page": 2
+        }
+    },
+    "yelp/photos/list": {
+        "options": {
+            "business": "https://www.yelp.com/biz/acme-pizza-brooklyn",
+            "tab": "food"
+        }
+    },
+    "yelp/questions/list": {
+        "options": {
+            "business": "https://www.yelp.com/biz/acme-pizza-brooklyn"
+        }
+    },
+    "yelp/reviews/list": {
+        "options": {
+            "business": "https://www.yelp.com/biz/doubletree-by-hilton-hotel-san-diego-del-mar-san-diego",
+            "ratings": [
+                1,
+                2
+            ]
+        }
+    },
+    "youtube/channels/get": {
+        "options": {
+            "channel": "@acmekitchen"
+        }
+    },
+    "youtube/channels/search": {
+        "options": {
+            "query": "cooking recipes"
+        }
+    },
+    "youtube/comments/list": {
+        "options": {
+            "video": "https://www.youtube.com/watch?v=k7Rt2mVxQ4s"
+        }
+    },
+    "youtube/transcripts/get": {
+        "options": {
+            "video": "https://www.youtube.com/watch?v=k7Rt2mVxQ4s"
+        }
+    },
+    "youtube/videos/get": {
+        "options": {
+            "video": "https://youtu.be/k7Rt2mVxQ4s"
+        }
+    },
+    "youtube/videos/list": {
+        "options": {
+            "channel": "@acmekitchen"
+        }
+    },
+    "youtube/videos/search": {
+        "options": {
+            "query": "n8n tutorial",
+            "upload_date": "this_month",
+            "duration": "over_20_minutes"
+        }
+    },
+    "zillow/homes/get": {
+        "options": {
+            "home": "58299358"
+        }
+    },
+    "zillow/homes/search": {
+        "options": {
+            "location": "Austin, TX"
+        }
+    }
+}

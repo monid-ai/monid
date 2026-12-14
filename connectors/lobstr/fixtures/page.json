@@ -1,0 +1,101 @@
+{
+    "name": "page",
+    "description": "RECORDED 2026-12-08 (google_maps/places/search, `fields` name+rating, `limit` 2) through the lobstr.io MCP, which serves POST /v2/run in process: the same body. A page with records and a `next`: 1 credit claimed in `cost.credits`. The `balance` value is a PLACEHOLDER (the account's real balance is never committed). Shared chain: {{request.url}} binds per endpoint.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "source": "google_maps",
+                    "operation": "places/search",
+                    "options": {
+                        "query": "restaurants in Lyon"
+                    },
+                    "fields": [
+                        "name",
+                        "rating"
+                    ],
+                    "limit": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "run",
+                    "id": "run_ejte5lp26vbyperrfmjq6jt5ae",
+                    "created_at": "2026-12-08T10:17:15.643Z",
+                    "livemode": true,
+                    "source": "google_maps",
+                    "operation": "places/search",
+                    "version": "1.4.0",
+                    "schema_url": "https://api.lobstr.io/v2/catalog/google_maps/places/search",
+                    "options": {
+                        "query": "restaurants in Lyon",
+                        "zoom": 14,
+                        "language": "en",
+                        "country": "us",
+                        "page": 1
+                    },
+                    "fields": [
+                        "name",
+                        "rating"
+                    ],
+                    "limit": 2,
+                    "status": "succeeded",
+                    "count": 2,
+                    "has_more": true,
+                    "next": {
+                        "operation": "google_maps/places/search",
+                        "options": {
+                            "query": "restaurants in Lyon",
+                            "zoom": 14,
+                            "language": "en",
+                            "country": "us",
+                            "cursor": "cur_ma2e6leidnzlvbf2nothm3uvjwhaoy3r67qq"
+                        },
+                        "fields": [
+                            "name",
+                            "rating"
+                        ],
+                        "limit": 2
+                    },
+                    "cost": {
+                        "credits": 1
+                    },
+                    "balance": {
+                        "credits": 9999
+                    },
+                    "duration_ms": 1079,
+                    "request_id": "req_ucpbgn3asndhzfbngoucgs3vou",
+                    "results": [
+                        {
+                            "object": "place",
+                            "id": "ChIJbYYf6Yfr9EcRZuuTuaufYgk",
+                            "position": 1,
+                            "name": "Carmelo",
+                            "rating": {
+                                "value": 4.8,
+                                "scale": 5,
+                                "count": 42063,
+                                "distribution": null
+                            }
+                        },
+                        {
+                            "object": "place",
+                            "id": "ChIJcWGBffjq9EcRS5caI8cccUQ",
+                            "position": 2,
+                            "name": "Le Bouchon des Cordeliers",
+                            "rating": {
+                                "value": 4.7,
+                                "scale": 5,
+                                "count": 3048,
+                                "distribution": null
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
