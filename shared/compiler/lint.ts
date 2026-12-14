@@ -44,32 +44,39 @@ const FORBIDDEN_PROPERTIES = new Set([
 interface Scope {
     kind: "function" | "block";
     bindings: Set<string>;
+    constStrings: Map<string, string>;
 }
 
-function staticString(expr: ts.Expression): string | undefined {
+function staticString(
+    expr: ts.Expression,
+    resolveConst?: (name: string) => string | undefined,
+): string | undefined {
     if (
         ts.isStringLiteral(expr) || ts.isNoSubstitutionTemplateLiteral(expr)
     ) {
         return expr.text;
     }
+    if (ts.isIdentifier(expr) && resolveConst) {
+        return resolveConst(expr.text);
+    }
     if (ts.isTemplateExpression(expr)) {
         let out = expr.head.text;
         for (const span of expr.templateSpans) {
-            const part = staticString(span.expression);
+            const part = staticString(span.expression, resolveConst);
             if (part === undefined) return undefined;
             out += part + span.literal.text;
         }
         return out;
     }
     if (ts.isParenthesizedExpression(expr)) {
-        return staticString(expr.expression);
+        return staticString(expr.expression, resolveConst);
     }
     if (
         ts.isBinaryExpression(expr) &&
         expr.operatorToken.kind === ts.SyntaxKind.PlusToken
     ) {
-        const left = staticString(expr.left);
-        const right = staticString(expr.right);
+        const left = staticString(expr.left, resolveConst);
+        const right = staticString(expr.right, resolveConst);
         return left !== undefined && right !== undefined
             ? left + right
             : undefined;
@@ -97,7 +104,7 @@ function isBlockScopeNode(node: ts.Node): boolean {
         ts.isForStatement(node) ||
         ts.isForInStatement(node) ||
         ts.isForOfStatement(node) ||
-        ts.isSwitchStatement(node) ||
+        ts.isCaseBlock(node) ||
         ts.isCatchClause(node)
     );
 }
@@ -113,6 +120,7 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
     const scopes: Scope[] = [{
         kind: "function",
         bindings: new Set<string>(["__fn"]),
+        constStrings: new Map<string, string>(),
     }];
     const references: string[] = [];
     const forbidden: string[] = [];
@@ -130,6 +138,16 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
             if (scopes[i].bindings.has(name)) return true;
         }
         return false;
+    };
+
+    const resolveConstString = (name: string): string | undefined => {
+        for (let i = scopes.length - 1; i >= 0; i--) {
+            if (scopes[i].constStrings.has(name)) {
+                return scopes[i].constStrings.get(name);
+            }
+            if (scopes[i].bindings.has(name)) return undefined;
+        }
+        return undefined;
     };
 
     const collectBinding = (
@@ -150,11 +168,15 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
         }
     };
 
-    /** Pre-collect `var` declarations within the current function (stopping at
-     *  nested function boundaries) so hoisted `var`s stay function-scoped. */
+    /** Pre-collect `var` declarations within the current function/static block
+     *  (stopping at nested function/static-block boundaries) so hoisted `var`s
+     *  stay scoped to their enclosing function or class static block. */
     const hoistVarsInFunction = (node: ts.Node, fnBindings: Set<string>) => {
         ts.forEachChild(node, (child) => {
-            if (isFunctionLike(child)) return;
+            if (
+                isFunctionLike(child) ||
+                ts.isClassStaticBlockDeclaration(child)
+            ) return;
             if (ts.isVariableDeclarationList(child)) {
                 const isBlockScoped = (child.flags & ts.NodeFlags.Let) !== 0 ||
                     (child.flags & ts.NodeFlags.Const) !== 0;
@@ -168,12 +190,15 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
         });
     };
 
-    /** Pre-collect block-scoped declarations directly owned by a block/loop/switch
-     *  (stopping at nested blocks and functions) so forward refs inside the same
-     *  block work while never leaking out of the block. */
+    /** Pre-collect block-scoped declarations directly owned by a block/loop/caseBlock
+     *  (stopping at nested blocks, functions, and class static blocks) so forward
+     *  refs inside the same block work while never leaking out of the block. */
     const collectBlockDecls = (node: ts.Node, blockBindings: Set<string>) => {
         ts.forEachChild(node, (child) => {
-            if (isFunctionLike(child)) {
+            if (
+                isFunctionLike(child) ||
+                ts.isClassStaticBlockDeclaration(child)
+            ) {
                 if (ts.isFunctionDeclaration(child) && child.name) {
                     blockBindings.add(child.name.text);
                 }
@@ -237,6 +262,44 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
         return false;
     };
 
+    const checkAssignmentTarget = (expr: ts.Expression) => {
+        if (ts.isParenthesizedExpression(expr)) {
+            checkAssignmentTarget(expr.expression);
+            return;
+        }
+        if (ts.isArrayLiteralExpression(expr)) {
+            for (const el of expr.elements) {
+                if (ts.isSpreadElement(el)) checkAssignmentTarget(el.expression);
+                else checkAssignmentTarget(el);
+            }
+            return;
+        }
+        if (ts.isObjectLiteralExpression(expr)) {
+            for (const prop of expr.properties) {
+                if (ts.isSpreadAssignment(prop)) {
+                    checkAssignmentTarget(prop.expression);
+                } else if (ts.isShorthandPropertyAssignment(prop)) {
+                    if (FORBIDDEN_PROPERTIES.has(prop.name.text)) {
+                        forbidden.push(`{ ${prop.name.text} }`);
+                    }
+                } else if (ts.isPropertyAssignment(prop)) {
+                    if (
+                        ts.isIdentifier(prop.name) ||
+                        ts.isStringLiteral(prop.name) ||
+                        ts.isNoSubstitutionTemplateLiteral(prop.name)
+                    ) {
+                        if (FORBIDDEN_PROPERTIES.has(prop.name.text)) {
+                            forbidden.push(`{ ${prop.name.text} }`);
+                        }
+                    } else if (ts.isComputedPropertyName(prop.name)) {
+                        forbidden.push("{ [computed] }");
+                    }
+                    checkAssignmentTarget(prop.initializer);
+                }
+            }
+        }
+    };
+
     const checkForbiddenAccess = (node: ts.Node) => {
         if (
             ts.isPropertyAccessExpression(node) &&
@@ -244,9 +307,28 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
         ) {
             forbidden.push(`.${node.name.text}`);
         } else if (ts.isElementAccessExpression(node)) {
-            const prop = staticString(node.argumentExpression);
+            const prop = staticString(
+                node.argumentExpression,
+                resolveConstString,
+            );
             if (prop !== undefined && FORBIDDEN_PROPERTIES.has(prop)) {
                 forbidden.push(`[${JSON.stringify(prop)}]`);
+            } else if (
+                prop === undefined &&
+                !ts.isNumericLiteral(node.argumentExpression)
+            ) {
+                let target: ts.Expression = node.expression;
+                while (ts.isParenthesizedExpression(target)) {
+                    target = target.expression;
+                }
+                if (
+                    (ts.isIdentifier(target) &&
+                        GLOBAL_WHITELIST.has(target.text) &&
+                        !isDeclared(target.text)) ||
+                    isFunctionLike(target)
+                ) {
+                    forbidden.push("[computed]");
+                }
             }
         } else if (
             ts.isBindingElement(node) &&
@@ -261,7 +343,7 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
                 ) {
                     propName = node.propertyName.text;
                 } else if (ts.isComputedPropertyName(node.propertyName)) {
-                    propName = staticString(node.propertyName.expression);
+                    forbidden.push("{ [computed] }");
                 }
             } else if (ts.isIdentifier(node.name)) {
                 propName = node.name.text;
@@ -269,6 +351,16 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
             if (propName !== undefined && FORBIDDEN_PROPERTIES.has(propName)) {
                 forbidden.push(`{ ${propName} }`);
             }
+        } else if (
+            ts.isBinaryExpression(node) &&
+            node.operatorToken.kind === ts.SyntaxKind.EqualsToken
+        ) {
+            checkAssignmentTarget(node.left);
+        } else if (
+            (ts.isForInStatement(node) || ts.isForOfStatement(node)) &&
+            !ts.isVariableDeclarationList(node.initializer)
+        ) {
+            checkAssignmentTarget(node.initializer);
         }
     };
 
@@ -279,20 +371,65 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
             if (ts.isFunctionDeclaration(node) && node.name) {
                 currentScope().bindings.add(node.name.text);
             }
-            const fnBindings = new Set<string>();
+            // Computed method/accessor names evaluate in the enclosing scope
+            if (
+                (ts.isMethodDeclaration(node) ||
+                    ts.isGetAccessorDeclaration(node) ||
+                    ts.isSetAccessorDeclaration(node)) &&
+                node.name && ts.isComputedPropertyName(node.name)
+            ) {
+                walk(node.name);
+            }
+
+            const paramBindings = new Set<string>();
             if (ts.isFunctionExpression(node) && node.name) {
-                fnBindings.add(node.name.text);
+                paramBindings.add(node.name.text);
             }
             for (const param of node.parameters) {
-                collectBinding(param.name, fnBindings);
+                collectBinding(param.name, paramBindings);
             }
-            if (node.body) {
-                hoistVarsInFunction(node.body, fnBindings);
-                if (ts.isBlock(node.body)) {
-                    collectBlockDecls(node.body, fnBindings);
+
+            scopes.push({
+                kind: "function",
+                bindings: paramBindings,
+                constStrings: new Map<string, string>(),
+            });
+            try {
+                for (const param of node.parameters) {
+                    walk(param);
                 }
+                if (node.body) {
+                    const bodyBindings = new Set<string>();
+                    hoistVarsInFunction(node.body, bodyBindings);
+                    if (ts.isBlock(node.body)) {
+                        collectBlockDecls(node.body, bodyBindings);
+                    }
+                    scopes.push({
+                        kind: "function",
+                        bindings: bodyBindings,
+                        constStrings: new Map<string, string>(),
+                    });
+                    try {
+                        walk(node.body);
+                    } finally {
+                        scopes.pop();
+                    }
+                }
+            } finally {
+                scopes.pop();
             }
-            scopes.push({ kind: "function", bindings: fnBindings });
+            return;
+        }
+
+        if (ts.isClassStaticBlockDeclaration(node)) {
+            const staticBindings = new Set<string>();
+            hoistVarsInFunction(node.body, staticBindings);
+            collectBlockDecls(node.body, staticBindings);
+            scopes.push({
+                kind: "function",
+                bindings: staticBindings,
+                constStrings: new Map<string, string>(),
+            });
             try {
                 ts.forEachChild(node, walk);
             } finally {
@@ -310,7 +447,11 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
                 );
             }
             collectBlockDecls(node, blockBindings);
-            scopes.push({ kind: "block", bindings: blockBindings });
+            scopes.push({
+                kind: "block",
+                bindings: blockBindings,
+                constStrings: new Map<string, string>(),
+            });
             try {
                 ts.forEachChild(node, walk);
             } finally {
@@ -321,7 +462,11 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
 
         if (ts.isClassExpression(node) && node.name) {
             const classBindings = new Set<string>([node.name.text]);
-            scopes.push({ kind: "block", bindings: classBindings });
+            scopes.push({
+                kind: "block",
+                bindings: classBindings,
+                constStrings: new Map<string, string>(),
+            });
             try {
                 ts.forEachChild(node, walk);
             } finally {
@@ -330,15 +475,25 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
             return;
         }
 
-        // Top-level source bindings (e.g. `const __fn = ...`)
+        // Top-level source bindings & const string alias tracking
         if (ts.isVariableDeclarationList(node)) {
-            const isBlockScoped = (node.flags & ts.NodeFlags.Let) !== 0 ||
-                (node.flags & ts.NodeFlags.Const) !== 0;
-            const target = isBlockScoped
-                ? currentScope().bindings
-                : currentFnScope().bindings;
+            const isConst = (node.flags & ts.NodeFlags.Const) !== 0;
+            const isBlockScoped = isConst ||
+                (node.flags & ts.NodeFlags.Let) !== 0;
+            const target = isBlockScoped ? currentScope() : currentFnScope();
             for (const decl of node.declarations) {
-                collectBinding(decl.name, target);
+                collectBinding(decl.name, target.bindings);
+                if (
+                    isConst && ts.isIdentifier(decl.name) && decl.initializer
+                ) {
+                    const val = staticString(
+                        decl.initializer,
+                        resolveConstString,
+                    );
+                    if (val !== undefined) {
+                        target.constStrings.set(decl.name.text, val);
+                    }
+                }
             }
         }
 

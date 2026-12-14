@@ -190,6 +190,15 @@ Deno.test("closed-term lint blocks prototype escapes and decoy scope shadowing (
         `(data) => { if (data) { const fetch = 1; } return typeof fetch; }`,
         `(data) => { const f = () => { var Deno = 1; return Deno; }; return typeof Deno; }`,
         `(data) => { for (const fetch of [1]) {} return typeof fetch; }`,
+        `() => { switch (fetch) { default: let fetch; } }`,
+        `() => { class C { static { var fetch; } } return fetch; }`,
+        `({ data }, stolen = fetch) => { var fetch; return stolen; }`,
+        `() => ({ [fetch](fetch) {} })`,
+        `() => { let F; ({ constructor: F } = Array); return F; }`,
+        `() => { let F; for ({ constructor: F } of [Array]) {} return F; }`,
+        `() => { const k = "constructor"; return Array[k]("return globalThis")(); }`,
+        `() => { const k = "con" + "structor"; return ({})[k]; }`,
+        `() => { const k = "constructor"; const { [k]: F } = Array; return F; }`,
     ];
     for (const src of blocked) {
         let threw = false;
