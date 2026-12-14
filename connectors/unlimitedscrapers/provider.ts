@@ -5,8 +5,9 @@ import { defineProvider, presets, UsageModelKind } from "@shared/core";
  * and behaviour every UnlimitedScrapers customer gets. v2 returns every
  * field TikTok sends for each item (v1, its compact cleaned shape, is
  * frozen; v2 is the same 15 endpoints, params, envelope, paging and
- * errors). Monid's key belongs to a Monid account there. Swap this value to
- * repoint every endpoint (fixtures bind `{{request.url}}`, so tests need no
+ * errors). The key is an ordinary API key of a normal prepaid account
+ * (any customer's key behaves the same). Swap this value to repoint every
+ * endpoint (fixtures bind `{{request.url}}`, so tests need no
  * edit).
  */
 const BASE_URL = "https://api.unlimitedscrapers.com/v2";
@@ -36,19 +37,18 @@ const BASE_URL = "https://api.unlimitedscrapers.com/v2";
  * answer the vendor bills); errors — 4xx, 404 not_found and 5xx — are
  * free (the engine zero-bills every non-2xx). The pool is US dollars and
  * the model is PER_CALL at $0.0005 (the keenable posture): the bill is the
- * derived fold, never the vendor's meter. `credits_used` counts the
- * vendor's own credits on Monid's account (1 per success on the Monid
- * account's prepaid price, $0.50 per 1,000 — the same $0.0005), which is
- * the vendor's ledger with Monid, not what the buyer owes: it leaves the
- * output and the claim stays empty. SOURCE: the vendor's Monid price,
- * agreed 2026-12-14 for PR #308 (no public page prices Monid's account).
+ * derived fold, never the vendor's meter. `credits_used` is the vendor
+ * account's own credit count (1 per successful call, empty results
+ * included; 0 on errors), i.e. the operator's balance with the vendor, not
+ * what the buyer owes: it leaves the output and the claim stays empty.
+ * SOURCE: the vendor's price for this listing, $0.50 per 1,000 calls,
+ * agreed 2026-12-14 for PR #308.
  *
  * ERRORS. `{ok: false, error: {code, message, retryable}, request_id}`.
  * Retryable: 503 `upstream_failed` / `timeout` (the vendor already retried
  * on fresh routes; Retry-After). Final, not retryable, all free:
  * 400 `bad_request`; 401 `invalid_api_key`; 402 `insufficient_credits`
- * (the account is out of credits — top up, then call again; Monid's
- * account may run negative, so this should not happen); 403
+ * (the account is out of credits — top up, then call again); 403
  * `account_suspended`, `following_hidden` / `followers_hidden` (the user
  * hides that list); 404 `not_found` (no such user, video, comment, sound
  * or hashtag; deleted; a private, suspended or audience-restricted
@@ -120,7 +120,7 @@ export default defineProvider({
             consumes: { credit: "default", amount: 0.0005 },
         },
         /** The vendor's `credits_used` (and `credits_remaining`, should it
-         *  ever ride along) is Monid's account state with the vendor, so it
+         *  ever ride along) is the operator's account state with the vendor, so it
          *  leaves the output here. The claim stays EMPTY: those are the
          *  vendor's credits, not dollars, so the derived fold ($0.0005 per
          *  2xx) settles (keenable posture). `pluck` is exact: only the

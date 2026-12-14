@@ -29,8 +29,9 @@ surface.
   `PER_CALL` model at $0.0005, so every successful call settles $0.0005
   whatever it returned (an empty page included) and every error settles
   nothing. The vendor's `credits_used`/`credits_remaining` (the operator's
-  own account) are stripped by `consolidate` and not claimed, so the
-  account's price card can never move what a Monid caller pays.
+  own account, 1 credit per successful call) are stripped by
+  `consolidate` and not claimed, so the vendor-side balance never moves
+  what a Monid caller pays.
   Every endpoint takes `raw` (TikTok's untouched answer) and `fields`
   (`full`, the default, or `clean` for the compact v1 shape), and
   documents its output with a loose `output.schema` (typed TikTok fields,

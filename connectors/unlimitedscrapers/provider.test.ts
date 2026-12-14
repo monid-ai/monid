@@ -16,7 +16,7 @@ const HERE = fromFileUrl(new URL("./", import.meta.url));
  * Every UnlimitedScrapers endpoint and the folder holding its happy chain.
  * The price is FLAT: $0.0005 per successful call on every endpoint, empty
  * results included, written as a LITERAL (deriving it from provider.ts would
- * make the test a tautology). Source: the vendor's Monid rate, set
+ * make the test a tautology). Source: the vendor's price for this listing, set
  * 2026-12-14 ($0.50 per 1,000 calls; see provider.ts BILLING). A new
  * endpoint must add its row here.
  */
