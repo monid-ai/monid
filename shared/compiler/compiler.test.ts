@@ -175,6 +175,39 @@ Deno.test("closed-term lint rejects free identifiers, allows params/locals/white
     assert(threw, "expected free-identifier error");
 });
 
+Deno.test("closed-term lint blocks prototype escapes and decoy scope shadowing (#178)", () => {
+    const blocked: string[] = [
+        `(data) => [].constructor.constructor("return globalThis")()`,
+        `(data) => Object.constructor("return typeof Deno")()`,
+        `(data) => ""["constructor"]`,
+        `(data) => ""["con" + "structor"]`,
+        `(data) => ""[\`con\${"structor"}\`]`,
+        `(data) => ({}).__proto__`,
+        `(data) => Object.getPrototypeOf(() => {})`,
+        `(data) => { const { constructor: F } = []; return F; }`,
+        `(data) => { const { constructor } = []; return constructor; }`,
+        `(data) => { const unused = () => { const fetch = 1; return fetch; }; return typeof fetch; }`,
+        `(data) => { if (data) { const fetch = 1; } return typeof fetch; }`,
+        `(data) => { const f = () => { var Deno = 1; return Deno; }; return typeof Deno; }`,
+        `(data) => { for (const fetch of [1]) {} return typeof fetch; }`,
+    ];
+    for (const src of blocked) {
+        let threw = false;
+        try {
+            lintClosedTerm(src, "bypass");
+        } catch {
+            threw = true;
+        }
+        assert(threw, `expected closed-term lint to reject: ${src}`);
+    }
+
+    // Valid lexical scoping cases still pass
+    lintClosedTerm(
+        `({ data }) => { if (data) { var ok = 1; } const fn = () => ok + helper(); function helper() { return 2; } return fn(); }`,
+        "valid-hoist",
+    );
+});
+
 // ---------------------------------------------------------------------------
 // compilation
 // ---------------------------------------------------------------------------
