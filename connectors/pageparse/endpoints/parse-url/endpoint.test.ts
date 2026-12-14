@@ -55,7 +55,13 @@ Deno.test("pageparse#v1/parse/url provider error: zero usage", async () => {
 Deno.test("pageparse#v1/parse/url: only http(s) links pass input validation", async () => {
     const unit = await testSealedUnit("pageparse#v1/parse/url");
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
-    for (const url of ["ftp://example.com/invoice-48213.pdf", "not-a-url"]) {
+    for (
+        const url of [
+            "ftp://example.com/invoice-48213.pdf",
+            "not-a-url",
+            "https://example.com/a b.pdf",
+        ]
+    ) {
         await assertRejects(
             () =>
                 runEndpoint({
@@ -69,14 +75,22 @@ Deno.test("pageparse#v1/parse/url: only http(s) links pass input validation", as
             url,
         );
     }
-    // the same link over https passes validation and runs
-    const result = await runEndpoint({
-        unit,
-        input: { body: { url: "https://example.com/invoice-48213.pdf" } },
-        mode: "replay",
-        fixture,
-    });
-    assertEquals(result.httpStatus, 200);
+    // the same link over https passes validation and runs; the scheme
+    // check is case-insensitive (RFC 3986), so HTTPS:// passes too
+    for (
+        const url of [
+            "https://example.com/invoice-48213.pdf",
+            "HTTPS://example.com/invoice-48213.pdf",
+        ]
+    ) {
+        const result = await runEndpoint({
+            unit,
+            input: { body: { url } },
+            mode: "replay",
+            fixture,
+        });
+        assertEquals(result.httpStatus, 200, url);
+    }
 });
 
 Deno.test({
