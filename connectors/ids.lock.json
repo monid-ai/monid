@@ -474,6 +474,7 @@
         "mapsdataai#categories/validate",
         "mapsdataai#jobs",
         "mapsdataai#regions",
+        "mdfromx#posts",
         "minimax#v1/image_generation",
         "minimax#v1/music_generation",
         "minimax#v1/t2a_v2",
