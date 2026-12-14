@@ -210,10 +210,14 @@ Deno.test("closed-term lint blocks prototype escapes and decoy scope shadowing (
         assert(threw, `expected closed-term lint to reject: ${src}`);
     }
 
-    // Valid lexical scoping cases still pass
+    // Valid lexical scoping and statically safe computed keys still pass
     lintClosedTerm(
         `({ data }) => { if (data) { var ok = 1; } const fn = () => ok + helper(); function helper() { return 2; } return fn(); }`,
         "valid-hoist",
+    );
+    lintClosedTerm(
+        `({ data }) => { const { ["parse"]: p } = JSON; let q; ({ ["parse"]: q } = JSON); function run(s) { return JSON[k](s); } const k = "parse"; return [p, q, run(data.raw)]; }`,
+        "valid-safe-computed-keys",
     );
 });
 
