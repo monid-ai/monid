@@ -5,19 +5,22 @@ export default defineProvider({
     name: "mdfromx",
     meta: {
         displayName: "mdfromx",
-        summary: "Read public X posts as Markdown and JSON.",
+        summary: "Read and search public X posts and profiles.",
         description:
-            "Turn a public X or Twitter link into readable Markdown and structured post data. No API key or X login required.",
+            "Read posts, threads, replies and profiles, browse followers and following, search X, or build an oEmbed card. No API key or X login required.",
         homepageUrl: "https://mdfromx.com",
         docsUrl: "https://mdfromx.com/docs",
         categories: ["web-scraping"],
     },
     auth: {
         // The engine may resolve a fallback apiKey for an empty shape.
-        // This public endpoint never forwards credentials.
+        // Only search opts into sending a key.
         credentials: z.looseObject({}),
         inject: ({ data }) => data.request,
     },
-    request: { baseUrl: "https://mdfromx.com/api/v1" },
+    request: {
+        baseUrl: "https://mdfromx.com/api/v1",
+        headers: { accept: "application/json" },
+    },
     usage: { model: { kind: UsageModelKind.FREE } },
 });
