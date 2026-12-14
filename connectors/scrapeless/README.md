@@ -1,10 +1,7 @@
-# Scrapeless connector — review preparation, not published
+# Scrapeless connector
 
-Baseline: `09d54479142e36eff876383beacfbd37b33b5908`.
-
-The current owner-approved review batch is **five products, 22 endpoints**. This
-directory loads through Monid's normal compiler without imports from `local/`,
-vendor SDKs, framework changes, or paid resource registration.
+The connector provides 22 endpoints across five products. Run the offline checks
+below to exercise all 22 without a Scrapeless account.
 
 | Product           | Operations                                                              | Count |
 | ----------------- | ----------------------------------------------------------------------- | ----: |
@@ -14,11 +11,20 @@ vendor SDKs, framework changes, or paid resource registration.
 | Amazon            | product, seller, keywords, Rufus                                        |     4 |
 | TikTok            | user detail, user work, Shop product                                    |     3 |
 
-All 22 have retained representative successful native responses. The mapping is
-in `review-cases.ts`. Shared and per-product tests verify the compiled inputs,
-native outputs, usage declarations and failure handling. This is not a claim
-that every parameter combination, production SLA or actual invoice has been
-verified. See `REVIEW.md` for validation and maintenance details.
+## Verify the connector
+
+From the repository root, replay the recorded requests and responses without a
+key or a live API call.
+
+```sh
+deno task test --parallel connectors/scrapeless
+```
+
+For a focused review, start with `review-cases.ts`. It maps each endpoint to a
+fixture and its expected cost. For example, `scrapeless#ai/chatgpt` uses
+`fixtures/recorded-2026-10-22-ai.json`. Check the initial POST and subsequent
+GET requests against the same task ID. The tests in `shopping.test.ts` cover how
+product data changes the final charge.
 
 ## Rates and settlement
 
@@ -91,16 +97,8 @@ credential-free redirect resolution before submission.
 
 ## Local checks and opt-in live testing
 
-Required PR CI commands at the pinned baseline:
-
-```sh
-deno task check
-deno task test
-```
-
-Compile separately with `deno task compiler:compile`. No key or network is
-required for replay tests. The auxiliary ID-lock baseline issue is disclosed in
-`REVIEW.md`; it is not part of the pinned PR CI workflow.
+Run the repository checks from the root with `deno task check` and
+`deno task test`. Use `deno task compiler:compile` to build the catalog.
 
 Keys come from the runtime. `SCRAPELESS_CREDENTIALS_API_KEY` takes precedence
 over legacy `SCRAPELESS_API_KEY`, including when the canonical value is empty.
@@ -119,12 +117,3 @@ target; otherwise the recorded representative body is used. Live tests make a
 paid vendor call only for the selected endpoint, do not load `.env`
 automatically, and never overwrite fixtures. Run them only with a suitable
 account and budget.
-
-## Review and rollout are separate
-
-A local package and passing tests are not a submission, approval or launch.
-After explicit authorization, open the PR and provide the company name,
-corresponding API docs and PR URL through Monid's documented review process.
-Review/merge, catalog publication, Tools page listing and production acceptance
-must be tracked separately. Credential supply, production limits, failure-cost
-policy, contacts and release timing are coordinated before production rollout.

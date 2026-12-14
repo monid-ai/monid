@@ -9,8 +9,4 @@
 - [x] Add compiled replay, authentication, validation, error and metering tests.
 - [x] Keep live calls individually selected and credential-gated.
 - [x] Verify independent Rufus flags and safe AI Mode share resolution.
-- [x] Prepare portable docs, review draft and maintenance instructions.
-- [x] Check the latest official contribution rules and upstream baseline.
-- [ ] Create PR after explicit owner authorization.
-- [ ] Record reviewer feedback and merge outcome.
-- [ ] Complete catalog, Tools listing and production acceptance after review.
+- [x] Document replay tests, live-test safeguards and billing assumptions.

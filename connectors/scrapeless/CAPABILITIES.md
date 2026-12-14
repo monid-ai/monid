@@ -25,7 +25,3 @@ Primary references:
 - [AI Mode](https://docs.scrapeless.com/en/docs/ai-scraper/scrapers/google-ai-mode/)
 - [Google vendor README](https://github.com/scrapeless-ai/google-scraper) and
   [parameter reference](https://apidocs.scrapeless.com/doc-800321)
-
-A public document, a native result, a synthetic regression, a list-rate fold and
-a supplier invoice are distinct kinds of evidence. Catalog publication and
-production acceptance have not happened.

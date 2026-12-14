@@ -18,6 +18,4 @@ No engine, compiler, ABI or category-registry change is required. Source is
 self-contained under connectors/scrapeless; generated artifacts and credentials
 are excluded. The ID lock adds only the 22 Scrapeless identities.
 
-Validation uses Deno 2, deno task check and deno task test with no network.
-Review, merge, catalog publication and production acceptance are tracked as
-separate milestones. This preparation has not created a commit or PR.
+Run `deno task check` and `deno task test` with Deno 2 to validate the change.

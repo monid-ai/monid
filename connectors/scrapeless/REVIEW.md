@@ -3,7 +3,7 @@
 Scope: Google Search API, AI Scraper, Web Unlocker, Amazon Scraper and TikTok
 Scraper: 22 endpoints.
 
-## Evidence and latest branch checks
+## Replay coverage
 
 Every endpoint has a representative redacted native-success fixture indexed by
 `review-cases.ts`. `review-readiness.test.ts` checks exact compiled requests,
@@ -54,7 +54,7 @@ binding. Internal raw_url failures and arbitrary Google URLs are not turned into
 a universal success promise.
 
 Google batch modes are regular, images, local, video, shopping and news. These
-are the six registered Google endpoints in this review batch.
+are the six registered Google endpoints in the connector.
 
 ## Billing and production boundaries
 
@@ -66,25 +66,3 @@ maintenance contacts belong to the later production handoff. These bindings
 retrieve AI output during a run; they do not promise durable external task
 storage or upstream cancellation. Documented retention is four minutes after
 completion. Small samples do not establish throughput or SLA.
-
-## Pinned-baseline auxiliary check
-
-Official pinned PR CI runs `deno task check` and `deno task test`. The extra
-`deno task ids:check` finds pre-existing unrelated drift: 78 unlocked additions
-/ seven removed or renamed IDs. This package adds only Scrapeless's 22 stable
-IDs; no other provider lock entry is rewritten. Disclose the auxiliary failure
-and recheck latest upstream rules before any authorized PR.
-
-## Maintenance and release
-
-Connector maintainer: schemas, rate pins, fixtures and regression tests.
-Scrapeless API owner: API contracts, service changes and supplier-side incident
-support. Runtime operator: credential rotation, run budgets and durable output
-retention. Named contacts remain coordination work; none are invented. No
-automatic resubmission of ambiguous requests.
-
-After explicit authorization, follow Monid's connector process: PR first, then
-company **Scrapeless**, corresponding [API docs](https://docs.scrapeless.com/)
-and PR URL to support@monid.ai. No outreach is performed here. Review/merge,
-production catalog, Tools listing and real production acceptance are separate
-milestones. Local readiness is not approval or a claim of full product coverage.
