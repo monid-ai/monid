@@ -1,0 +1,204 @@
+{
+    "name": "happy",
+    "description": "recorded production response for jobpostingsapi#v1/jobs/search (2 matching US software engineer postings)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobpostingsapi.com/v1/jobs/search?q=software+engineer&country=US&include_description=false&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 0,
+                    "provider": "https://jobpostingsapi.com",
+                    "status": "ok",
+                    "msg": "success",
+                    "data": [
+                        {
+                            "id": "j_o77mgqbdikjahoh3",
+                            "data_tier": "standard",
+                            "status": "active",
+                            "title": "Associate Software Engineer / Software Engineer",
+                            "company": {
+                                "id": "c_fcbqawnwll46k",
+                                "name": "TCS",
+                                "slug": "tcs-inc",
+                                "domain": "tcs-inc.com",
+                                "is_staffing_agency": false,
+                                "industry": null
+                            },
+                            "department": "IBCS",
+                            "location": {
+                                "raw": "NG Bradford",
+                                "city": null,
+                                "region": null,
+                                "region_code": null,
+                                "country": "US",
+                                "remote_scope": null
+                            },
+                            "work_arrangement": null,
+                            "employment_type": "full_time",
+                            "seniority": "entry",
+                            "experience_years_min": 1,
+                            "education": [
+                                "bachelor"
+                            ],
+                            "visa_sponsorship": false,
+                            "job_function": "engineering",
+                            "skills": [
+                                "agile",
+                                "comptia security+",
+                                "git",
+                                "security clearance",
+                                "bash",
+                                "c++",
+                                "ci/cd",
+                                "confluence",
+                                "devops",
+                                "distributed systems",
+                                "gitlab",
+                                "java",
+                                "jira",
+                                "linux",
+                                "oop",
+                                "python",
+                                "scrum",
+                                "siem"
+                            ],
+                            "salary": null,
+                            "language": "en",
+                            "description_snippet": "At Technical Consulting Solutions (TCS), Inc., our team of professionals tackles many of our country\u2019s most difficult engineering and technology challenges to further our country\u2019s defense and space programs. At TCS, we strive to provide ou",
+                            "has_description": true,
+                            "url": "https://tcs.clearcompany.com/careers/jobs/7f2c880e-3839-77e1-e281-c7af43457070",
+                            "apply_url": "https://tcs.clearcompany.com/careers/jobs/7f2c880e-3839-77e1-e281-c7af43457070",
+                            "link_type": "direct",
+                            "source": {
+                                "name": "clearcompany",
+                                "display_name": "ClearCompany",
+                                "type": "ats",
+                                "board": "tcs",
+                                "job_id": "7f2c880e-3839-77e1-e281-c7af43457070"
+                            },
+                            "redistribution_allowed": true,
+                            "attribution": null,
+                            "license": null,
+                            "posted_at": "2026-10-01T04:00:00.000Z",
+                            "first_seen_at": "2026-10-08T22:49:24.000Z",
+                            "last_seen_at": "2026-10-22T07:20:43.000Z",
+                            "updated_at": null,
+                            "closed_at": null,
+                            "completeness": 0.6
+                        },
+                        {
+                            "id": "j_fyoykuywgcgiblys",
+                            "data_tier": "premium",
+                            "status": "active",
+                            "title": "Software and Data Engineer - Software Engineer III- Agentic Pricing",
+                            "company": {
+                                "id": "c_uc7jlyqzws2ue",
+                                "name": "JPMC",
+                                "slug": "jpmc",
+                                "domain": null,
+                                "is_staffing_agency": false,
+                                "industry": null
+                            },
+                            "department": "Software Engineering",
+                            "location": {
+                                "raw": "Jersey City, NJ, United States",
+                                "city": "Jersey City",
+                                "region": "NJ",
+                                "region_code": "US-NJ",
+                                "country": "US",
+                                "remote_scope": null
+                            },
+                            "work_arrangement": "onsite",
+                            "employment_type": "full_time",
+                            "seniority": "senior",
+                            "experience_years_min": 3,
+                            "education": [
+                                "master"
+                            ],
+                            "visa_sponsorship": null,
+                            "job_function": "data",
+                            "skills": [
+                                "aws",
+                                "llm",
+                                "agile",
+                                "azure",
+                                "kubernetes",
+                                "data analysis",
+                                "data structures",
+                                "machine learning",
+                                "sql",
+                                "statistics",
+                                "web development",
+                                "ci/cd",
+                                "confluence",
+                                "databricks",
+                                "elasticsearch",
+                                "git",
+                                "javascript",
+                                "next.js",
+                                "nosql",
+                                "postgresql"
+                            ],
+                            "salary": null,
+                            "language": "en",
+                            "description_snippet": "We have an exciting and rewarding opportunity for you to take your software engineering career to the next level. As a Software Engineer III at JPMorganChase within the Commercial and Investment bank Digital & Platform Services, Data Analyt",
+                            "has_description": true,
+                            "url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210795946",
+                            "apply_url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210795946",
+                            "link_type": "direct",
+                            "source": {
+                                "name": "oracle",
+                                "display_name": "Oracle Recruiting Cloud",
+                                "type": "ats",
+                                "board": "jpmc.fa.oraclecloud.com",
+                                "job_id": "210795946"
+                            },
+                            "redistribution_allowed": true,
+                            "attribution": null,
+                            "license": null,
+                            "posted_at": "2026-10-15T00:00:00.000Z",
+                            "first_seen_at": "2026-10-20T17:18:48.000Z",
+                            "last_seen_at": "2026-10-24T04:56:09.000Z",
+                            "updated_at": "2026-10-25T02:31:45.000Z",
+                            "closed_at": null,
+                            "completeness": 0.6
+                        }
+                    ],
+                    "meta": {
+                        "request_id": "e332c029-ee6c-4e10-afe3-f62a59d7e762",
+                        "count": 2,
+                        "total": 10000,
+                        "total_relation": "gte",
+                        "has_more": true,
+                        "next_cursor": "eyJrIjoibG9jYWwiLCJvIjoyfQ",
+                        "took_ms": 156,
+                        "redistribution_filter": "redistributable_only",
+                        "applied": {
+                            "limit": 2,
+                            "offset": 0,
+                            "page": 1,
+                            "q": "software engineer",
+                            "country": "US",
+                            "include_attributed": false,
+                            "sort": "relevance"
+                        },
+                        "query": {
+                            "q": "software engineer",
+                            "country": "US",
+                            "source": null,
+                            "company": null,
+                            "work_arrangement": null,
+                            "include_attributed": false,
+                            "sort": "relevance"
+                        },
+                        "provenance": "live"
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,52 @@
+{
+    "name": "empty",
+    "description": "recorded production empty HTTP 200 response for jobpostingsapi#v1/jobs/search (data: [] -> settles 0)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobpostingsapi.com/v1/jobs/search?q=xyznonexistentjobtitle999111&country=US&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 0,
+                    "provider": "https://jobpostingsapi.com",
+                    "status": "ok",
+                    "msg": "success",
+                    "data": [],
+                    "meta": {
+                        "request_id": "f91b0ff3-d136-4210-9975-4ba165ea6308",
+                        "count": 0,
+                        "total": 0,
+                        "total_relation": "eq",
+                        "has_more": false,
+                        "next_cursor": null,
+                        "took_ms": 3,
+                        "redistribution_filter": "all_sources_with_attribution",
+                        "applied": {
+                            "limit": 2,
+                            "offset": 0,
+                            "page": 1,
+                            "q": "xyznonexistentjobtitle999111",
+                            "country": "US",
+                            "include_attributed": true,
+                            "sort": "relevance"
+                        },
+                        "query": {
+                            "q": "xyznonexistentjobtitle999111",
+                            "country": "US",
+                            "source": null,
+                            "company": null,
+                            "work_arrangement": null,
+                            "include_attributed": true,
+                            "sort": "relevance"
+                        },
+                        "provenance": "live",
+                        "report_issue_url": "https://api.jobpostingsapi.com/v1/feedback"
+                    }
+                }
+            }
+        }
+    ]
+}

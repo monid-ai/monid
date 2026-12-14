@@ -1,0 +1,29 @@
+{
+    "name": "provider-error",
+    "description": "recorded production HTTP 404 job_not_found response for jobpostingsapi#v1/jobs/detail",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobpostingsapi.com/v1/jobs/j_nonexistent_000000"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "code": -1,
+                    "error": "job_not_found",
+                    "provider": "https://jobpostingsapi.com",
+                    "status": "error",
+                    "msg": "Job \"j_nonexistent_000000\" not found. Pass the canonical \"id\" field (e.g. \"j_...\") from /v1/jobs/search or a full ATS job URL.",
+                    "hint": "Pass the job \"id\" field from /v1/jobs/search (or full ATS job URL). No credits were charged for this 404.",
+                    "credits_charged": 0,
+                    "meta": {
+                        "request_id": "459c23c5-751e-4cb9-9a88-c8ba61268955",
+                        "provenance": "live",
+                        "report_issue_url": "https://api.jobpostingsapi.com/v1/feedback"
+                    }
+                }
+            }
+        }
+    ]
+}

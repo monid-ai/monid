@@ -1,0 +1,151 @@
+{
+    "name": "happy",
+    "description": "recorded production response for jobpostingsapi#v1/companies/jobs (Stripe open roles)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobpostingsapi.com/v1/companies/stripe/jobs?include_description=false&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 0,
+                    "provider": "https://jobpostingsapi.com",
+                    "status": "ok",
+                    "msg": "success",
+                    "data": [
+                        {
+                            "id": "j_gh_stripe_8397983",
+                            "data_tier": "premium",
+                            "status": "active",
+                            "title": "Deal Pricing Lead",
+                            "company": {
+                                "id": "c_stripe",
+                                "name": "Stripe",
+                                "slug": "stripe",
+                                "domain": "stripe.com",
+                                "is_staffing_agency": false,
+                                "industry": null
+                            },
+                            "department": "1510 Global Business Services",
+                            "location": {
+                                "raw": "SF, NYC, Seattle, Chicago, Remote",
+                                "city": null,
+                                "region": null,
+                                "region_code": null,
+                                "country": "US",
+                                "remote_scope": null
+                            },
+                            "work_arrangement": "remote",
+                            "employment_type": "full_time",
+                            "seniority": null,
+                            "experience_years_min": null,
+                            "education": "none",
+                            "visa_sponsorship": null,
+                            "job_function": null,
+                            "skills": [],
+                            "salary": null,
+                            "language": "en",
+                            "description_snippet": "<h1><strong>Who We Are</strong></h1>\n<h1><strong>About Stripe</strong></h1>\n<p>Stripe is a financial infrastructure platform for businesses. Millions of companies\u2014from the world\u2019s largest enterprises to the most ambitious startups\u2014use Strip",
+                            "has_description": true,
+                            "url": "https://stripe.com/jobs/search?gh_jid=8397983",
+                            "apply_url": "https://stripe.com/jobs/search?gh_jid=8397983",
+                            "link_type": "direct",
+                            "source": {
+                                "name": "greenhouse",
+                                "display_name": "Greenhouse",
+                                "type": "ats",
+                                "board": "stripe",
+                                "job_id": "8397983"
+                            },
+                            "redistribution_allowed": true,
+                            "attribution": null,
+                            "license": null,
+                            "posted_at": "2026-12-08T05:51:26.000Z",
+                            "first_seen_at": "2026-12-08T09:05:31.993Z",
+                            "last_seen_at": "2026-12-08T09:05:31.993Z",
+                            "updated_at": "2026-12-08T05:51:26.000Z",
+                            "closed_at": null,
+                            "completeness": 0.85
+                        },
+                        {
+                            "id": "j_gh_stripe_8257502",
+                            "data_tier": "premium",
+                            "status": "active",
+                            "title": "Growth Marketing Manager, Lifecycle",
+                            "company": {
+                                "id": "c_stripe",
+                                "name": "Stripe",
+                                "slug": "stripe",
+                                "domain": "stripe.com",
+                                "is_staffing_agency": false,
+                                "industry": null
+                            },
+                            "department": "2315 Marketing - Marketing Operations",
+                            "location": {
+                                "raw": "Remote, US",
+                                "city": null,
+                                "region": null,
+                                "region_code": null,
+                                "country": "US",
+                                "remote_scope": null
+                            },
+                            "work_arrangement": "remote",
+                            "employment_type": "full_time",
+                            "seniority": null,
+                            "experience_years_min": null,
+                            "education": "none",
+                            "visa_sponsorship": null,
+                            "job_function": null,
+                            "skills": [],
+                            "salary": null,
+                            "language": "en",
+                            "description_snippet": "<h2><strong>Who we are</strong></h2>\n<h3><strong>About Stripe</strong></h3>\n<p>Stripe is a financial infrastructure platform for businesses. Millions of companies\u2014from the world\u2019s largest enterprises to the most ambitious startups\u2014use Strip",
+                            "has_description": true,
+                            "url": "https://stripe.com/jobs/search?gh_jid=8257502",
+                            "apply_url": "https://stripe.com/jobs/search?gh_jid=8257502",
+                            "link_type": "direct",
+                            "source": {
+                                "name": "greenhouse",
+                                "display_name": "Greenhouse",
+                                "type": "ats",
+                                "board": "stripe",
+                                "job_id": "8257502"
+                            },
+                            "redistribution_allowed": true,
+                            "attribution": null,
+                            "license": null,
+                            "posted_at": "2026-12-08T03:08:22.000Z",
+                            "first_seen_at": "2026-12-08T09:05:31.993Z",
+                            "last_seen_at": "2026-12-08T09:05:31.993Z",
+                            "updated_at": "2026-12-08T03:08:22.000Z",
+                            "closed_at": null,
+                            "completeness": 0.85
+                        }
+                    ],
+                    "meta": {
+                        "request_id": "31aa4767-7d50-4386-86ae-8b10668aa201",
+                        "company_slug": "stripe",
+                        "count": 2,
+                        "total": 1156,
+                        "total_relation": "eq",
+                        "has_more": true,
+                        "next_cursor": "eyJrIjoibG9jYWwiLCJvIjoyfQ",
+                        "live_refreshed": false,
+                        "refresh_result": null,
+                        "applied": {
+                            "slug": "stripe",
+                            "limit": 2,
+                            "offset": 0,
+                            "page": 1,
+                            "refresh": false
+                        },
+                        "took_ms": 28,
+                        "provenance": "live"
+                    }
+                }
+            }
+        }
+    ]
+}
