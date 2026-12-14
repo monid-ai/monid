@@ -7,7 +7,8 @@ export const zChatgptBody = z.strictObject({
     country: zCountry,
     include: z.strictObject({
         html: z.boolean().optional().describe(
-            "Include a URL to the full HTML of the response.",
+            "Include a URL to the full HTML of the response. The URL expires " +
+                "after 24 hours.",
         ),
         markdown: z.boolean().optional().describe(
             "Include the answer as markdown.",
@@ -19,7 +20,9 @@ export const zChatgptBody = z.strictObject({
             "Include the query fan-out ChatGPT used. Free.",
         ),
         ads: z.boolean().optional().describe(
-            "Include the ads shown in the answer. Free.",
+            "Include the ads shown in the answer. Free. ChatGPT currently " +
+                "shows ads only in answers to a follow-up prompt, which " +
+                "this endpoint does not send, so ads is almost always empty.",
         ),
         shopping: z.boolean().optional().describe(
             "Include shopping cards and inline products with prices and " +
