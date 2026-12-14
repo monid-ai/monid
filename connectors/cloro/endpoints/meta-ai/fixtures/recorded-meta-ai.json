@@ -1,0 +1,88 @@
+{
+    "name": "recorded-meta-ai",
+    "description": "Real recording, 2026-12-13, cut down: sources, pills and searchedPages are shortened, the text and markdown keep their first lines, and picture links are removed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.cloro.dev/v1/monitor/meta-ai",
+                "body": {
+                    "prompt": "Which CRM do small agencies use most?",
+                    "country": "US",
+                    "include": {
+                        "markdown": true
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "6"
+                },
+                "body": {
+                    "success": true,
+                    "result": {
+                        "text": "HubSpot — by a clear margin.\nFor small businesses generally, and for small agencies specifically, HubSpot is the most commonly used / most recommended CRM in 2026. It leads on customer count in the SMB/mid-market segment, with ~299,000 paying customers, despite holding only ~5-6% of total CRM revenue globally (because Salesforce dominates enterprise revenue at ~20.7%).",
+                        "sources": [
+                            {
+                                "label": "Best CRM for small business 2026: what small firms really run",
+                                "url": "https://www.runsonwhat.com/blog/best-crm-for-small-business",
+                                "position": 1
+                            },
+                            {
+                                "label": "Best CRM for Small Business in 2026",
+                                "url": "https://www.layer3labs.io/comparisons/best-crm-for-small-business",
+                                "position": 2
+                            }
+                        ],
+                        "citationPills": [
+                            {
+                                "label": "CRM Companies 2026: Vendor Landscape & Share",
+                                "citationPillId": 1,
+                                "url": "http://flectic.com/blog/crm-companies",
+                                "domain": "flectic.com",
+                                "position": 7
+                            },
+                            {
+                                "label": "The Long Tail of CRM: Why 20+ CRMs Still Thrive Beyond Salesforce & HubSpot (2026)",
+                                "citationPillId": 1,
+                                "url": "http://addtocrm.com/blog/crm-long-tail-beyond-salesforce-hubspot",
+                                "domain": "addtocrm.com",
+                                "position": 8
+                            }
+                        ],
+                        "searchQueries": [
+                            "Searching CRM popularity data"
+                        ],
+                        "searchedPages": [
+                            {
+                                "label": "Best CRM for Small Business in 2026",
+                                "url": "https://www.layer3labs.io/comparisons/best-crm-for-small-business",
+                                "position": 1
+                            },
+                            {
+                                "label": "9 Best CRM for Small Teams and Agencies in 2026 (Tested by AFFiNCO)",
+                                "url": "https://affinco.com/crm-small-teams-agencies/",
+                                "position": 2
+                            },
+                            {
+                                "label": "10 Best CRM Software for Small Businesses in 2026",
+                                "url": "https://blog.salesflare.com/best-small-business-crm",
+                                "position": 3
+                            }
+                        ],
+                        "socialEntities": [
+                            {
+                                "position": 1,
+                                "entityType": "IG_PROFILE",
+                                "entityName": "hubspot",
+                                "entityUrl": "https://www.instagram.com/hubspot"
+                            }
+                        ],
+                        "markdown": "**HubSpot — by a clear margin.**"
+                    }
+                }
+            }
+        }
+    ]
+}

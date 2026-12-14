@@ -1,0 +1,71 @@
+{
+    "name": "recorded-google-product",
+    "description": "Real recording, 2026-12-13, cut down: one product with 2 of its stores. The token, reviews, pictures and /goto links are removed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.cloro.dev/v1/monitor/google/product",
+                "body": {
+                    "productResultToken": "removed-from-the-recording"
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "3"
+                },
+                "body": {
+                    "success": true,
+                    "result": {
+                        "productResults": [
+                            {
+                                "title": "Nike Men's Vomero 18",
+                                "brand": "Nike",
+                                "rating": 4.690000057220459,
+                                "reviews": "4.2K",
+                                "aboutTheProduct": {
+                                    "description": "Go farther, push past your limits, and love every run."
+                                },
+                                "stores": [
+                                    {
+                                        "name": "Nike",
+                                        "price": {
+                                            "value": 124.97,
+                                            "currency": "USD",
+                                            "raw": "$124.97"
+                                        },
+                                        "shipping": "Free delivery between Wed - Fri",
+                                        "rating": 4.65,
+                                        "reviews": "5.2K"
+                                    },
+                                    {
+                                        "name": "Foot Locker",
+                                        "price": {
+                                            "value": 116.25,
+                                            "currency": "USD",
+                                            "raw": "$116.25"
+                                        },
+                                        "shipping": "Free delivery",
+                                        "rating": 4.504,
+                                        "reviews": "150"
+                                    }
+                                ],
+                                "variants": [
+                                    {
+                                        "label": "Color",
+                                        "value": "Black/Coconut Milk/Light Iron Ore/Summit White"
+                                    },
+                                    {
+                                        "label": "Color",
+                                        "value": "Black/Dark Smoke Grey/Anthracite/Metallic Dark Grey"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

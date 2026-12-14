@@ -31,7 +31,9 @@ export default defineEndpoint({
             "results but any other block, ads included, is billed.",
             "A shopping card can carry a productResultToken only in a " +
             "desktop search (device: desktop, the default), on the first " +
-            "page, and not every card does.",
+            "page, and not every card does. Pass it to " +
+            "cloro#monitor/google/product within 5 minutes for the store " +
+            "offers.",
         ],
     },
     request: { method: "POST", path: "/monitor/google" },

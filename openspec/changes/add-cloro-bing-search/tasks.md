@@ -19,5 +19,7 @@
 - [x] 3.2 `ids.lock.json`: add `cloro#monitor/bing` (see
       remove-cloro-copilot-perplexity design D2)
 - [x] 3.3 `deno check` and `deno test -A connectors/cloro` pass
-- [ ] 3.4 Record a real `cloro#monitor/bing` fixture and measure the sync
-      latency (needs a cloro API key)
+- [x] 3.4 Record a real `cloro#monitor/bing` fixture and measure the sync
+      latency (2-8 s for 1-2 pages)
+- [x] 3.5 A page with nothing on it is free; a country Bing does not serve
+      is cloro's own 400

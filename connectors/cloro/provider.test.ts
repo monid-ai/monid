@@ -42,6 +42,7 @@ const GOOGLE_NEWS = "cloro#monitor/google/news";
 const BING_AIMODE = "cloro#monitor/bing/aimode";
 const BING = "cloro#monitor/bing";
 const META_AI = "cloro#monitor/meta-ai";
+const GOOGLE_PRODUCT = "cloro#monitor/google/product";
 const CHATGPT_BODY = {
     prompt: "What is Example Corp?",
     country: "US",
@@ -273,6 +274,12 @@ const cards: {
         credits: 11,
         evidence: { call: 1, extra_page: 2, ai_overview: 1 },
     },
+    {
+        id: GOOGLE_PRODUCT,
+        body: { productResultToken: "t" },
+        credits: 3,
+        evidence: { RESULT: 1 },
+    },
 ];
 
 for (const card of cards) {
@@ -287,7 +294,8 @@ for (const card of cards) {
 
 // AN EMPTY ANSWER IS FREE. cloro charges every one of these; the caller pays
 // only for a result that holds something.
-const ASSISTANTS = [CHATGPT, GEMINI, AIMODE, BING_AIMODE];
+const ASSISTANTS = [CHATGPT, GEMINI, AIMODE, BING_AIMODE, META_AI];
+const RESULTS_PAGES = [GOOGLE, BING];
 const SOURCE = { url: "https://example.com/about", label: "Example Corp" };
 const REFUSAL = "I can't help with that.";
 const answers: { name: string; result: Json; billed: boolean }[] = [
@@ -392,6 +400,13 @@ Deno.test("cloro empty answer: the add-ons are free too", async () => {
                 pages: 3,
                 include: { aioverview: {} },
             }, { organicResults: [] }],
+            [BING, {
+                query: "q",
+                country: "US",
+                pages: 3,
+                include: { aioverview: true },
+            }, { organicResults: [] }],
+            [META_AI, { prompt: "p", country: "US", state: "NY" }, refused],
             [GOOGLE_NEWS, { query: "q", country: "US", pages: 3 }, {
                 newsResults: [],
             }],
@@ -407,16 +422,16 @@ Deno.test("cloro empty answer: the add-ons are free too", async () => {
 });
 
 Deno.test("cloro empty answer: a body without a result is free", async () => {
-    for (const id of [...ASSISTANTS, GOOGLE, GOOGLE_NEWS]) {
-        const body: Record<string, Json> = id === GOOGLE || id === GOOGLE_NEWS
-            ? { query: "q", country: "US" }
-            : { prompt: "p", country: "US" };
+    for (const id of [...ASSISTANTS, ...RESULTS_PAGES, GOOGLE_NEWS]) {
+        const body: Record<string, Json> = ASSISTANTS.includes(id)
+            ? { prompt: "p", country: "US" }
+            : { query: "q", country: "US" };
         const { usage } = await run(id, body, { [METER]: "5" }, null);
         assertEquals(usage.credits, {}, id);
     }
 });
 
-Deno.test("cloro empty answer: a Google page is billed when any block holds something", async () => {
+Deno.test("cloro empty answer: a results page is billed when any block holds something", async () => {
     const empty = { organicResults: [], peopleAlsoAsk: [] };
     for (
         const [result, billed] of <[Record<string, Json>, boolean][]> [
@@ -434,12 +449,14 @@ Deno.test("cloro empty answer: a Google page is billed when any block holds some
             [{ ...empty, someNewBlock: [{ position: 1 }] }, true],
         ]
     ) {
-        const body = { query: "q", country: "US" };
-        const { usage } = await run(GOOGLE, body, { [METER]: "5" }, result);
-        assertEquals(usage, {
-            credits: billed ? { default: 5 } : {},
-            evidence: { call: billed ? 1 : 0 },
-        }, JSON.stringify(result));
+        for (const id of RESULTS_PAGES) {
+            const body = { query: "q", country: "US" };
+            const { usage } = await run(id, body, { [METER]: "5" }, result);
+            assertEquals(usage, {
+                credits: billed ? { default: 5 } : {},
+                evidence: { call: billed ? 1 : 0 },
+            }, `${id} ${JSON.stringify(result)}`);
+        }
     }
 });
 
@@ -454,6 +471,23 @@ Deno.test("cloro empty answer: a news search is billed for its articles only", a
         newsResults: [{ position: 1 }],
     });
     assertEquals(one.usage, { credits: { default: 5 }, evidence: { call: 1 } });
+});
+
+Deno.test("cloro empty answer: a product lookup is billed for a product only", async () => {
+    const body = { productResultToken: "t" };
+    for (const result of <Json[]> [null, {}, { productResults: [] }]) {
+        const { usage } = await run(
+            GOOGLE_PRODUCT,
+            body,
+            { [METER]: "3" },
+            result,
+        );
+        assertEquals(usage, { credits: {}, evidence: { RESULT: 0 } });
+    }
+    const one = await run(GOOGLE_PRODUCT, body, { [METER]: "4" }, {
+        productResults: [{ title: "Product A" }],
+    });
+    assertEquals(one.usage.credits, { default: 4 });
 });
 
 Deno.test("cloro estimates: holds match the card before the run", async () => {
@@ -508,6 +542,10 @@ Deno.test("cloro estimates: holds match the card before the run", async () => {
         await estimate(BING, { query: "q", country: "US", pages: 4 }),
         { default: 11 },
     );
+    assertEquals(
+        await estimate(GOOGLE_PRODUCT, { productResultToken: "t" }),
+        { default: 3 },
+    );
 });
 
 Deno.test("cloro input: bodies are strict, like the vendor's", async () => {
@@ -554,14 +592,12 @@ Deno.test("cloro input: bodies are strict, like the vendor's", async () => {
             JSON.stringify(body).slice(0, 80),
         );
     }
-    // Meta AI: no rawResponse, a 10,000-character prompt cap, no CN or RU
+    // Meta AI: no rawResponse, a 10,000-character prompt cap
     for (
         const body of <Record<string, Json>[]> [
             { prompt: "p", country: "US", include: { rawResponse: true } },
             { prompt: "p".repeat(10_001), country: "US" },
             { prompt: "p" },
-            { prompt: "p", country: "CN" },
-            { prompt: "p", country: "RU" },
         ]
     ) {
         await assertRejects(
@@ -584,13 +620,26 @@ Deno.test("cloro input: bodies are strict, like the vendor's", async () => {
             { query: "q", country: "US", include: { paaAioverview: true } },
             { query: "q".repeat(3_501), country: "US" },
             { query: "q" },
-            { query: "q", country: "CN" },
-            { query: "q", country: "KR" },
-            { query: "q", country: "RU" },
         ]
     ) {
         await assertRejects(
             () => run(BING, body),
+            Error,
+            "INVALID_INPUT",
+            JSON.stringify(body).slice(0, 80),
+        );
+    }
+    // Google product: the token alone, up to 512 characters
+    for (
+        const body of <Record<string, Json>[]> [
+            {},
+            { productResultToken: "" },
+            { productResultToken: "t".repeat(513) },
+            { productResultToken: "t", country: "US" },
+        ]
+    ) {
+        await assertRejects(
+            () => run(GOOGLE_PRODUCT, body),
             Error,
             "INVALID_INPUT",
             JSON.stringify(body).slice(0, 80),
@@ -622,6 +671,9 @@ Deno.test("cloro input: localization is required before the wire", async () => {
             ["cloro#monitor/google", {
                 url: "https://www.google.com/search?q=x",
             }],
+            // a country the engine does not serve is cloro's own 400
+            [BING, { query: "q", country: "CN" }],
+            [META_AI, { prompt: "p", country: "RU" }],
         ]
     ) {
         const result = await run(id, body);
@@ -629,11 +681,11 @@ Deno.test("cloro input: localization is required before the wire", async () => {
     }
 });
 
-// Run mode by measured latency (2026-09-22 drill, 2026-09-23 run): the
-// fast engines stay sync, the slow assistants run async on monid's side.
-// Bing Search is not measured yet; it runs sync, as Google Search does.
-// Meta AI is not measured yet; it runs async, as the other AI answers do.
-const SYNC = ["google", "google/news", "aimode", "bing"];
+// Run mode by measured latency (2026-09-22 drill, 2026-09-23 run,
+// 2026-12-13 drill): the fast engines stay sync, the assistants run async
+// on monid's side. Meta AI answers in 7-19 s, but cloro retries inside one
+// call, which can take minutes.
+const SYNC = ["google", "google/news", "google/product", "aimode", "bing"];
 const ASYNC = ["chatgpt", "gemini", "bing/aimode", "meta-ai"];
 
 Deno.test("cloro: every endpoint shares the meter relay and the error digest", async () => {
@@ -641,7 +693,7 @@ Deno.test("cloro: every endpoint shares the meter relay and the error digest", a
     const docs = Object.values(bundle.endpoints).filter((doc) =>
         doc.id.startsWith("cloro#")
     );
-    assertEquals(docs.length, 8);
+    assertEquals(docs.length, 9);
     const keys = (pick: (doc: typeof docs[number]) => unknown) =>
         new Set(docs.map(pick)).size;
     const doc = (engine: string) => bundle.endpoints[`cloro#monitor/${engine}`];
@@ -668,6 +720,10 @@ Deno.test("cloro: every endpoint shares the meter relay and the error digest", a
         assertEquals(evidence.$fn.key, first.evidence.$fn.key, id);
         assertEquals(consolidate?.$fn.key, first.consolidate?.$fn.key, id);
     }
+    assertEquals(
+        doc("bing").usage.consolidate?.$fn.key,
+        doc("google").usage.consolidate?.$fn.key,
+    );
     // the engines whose only add-on is state targeting share one estimate
     assertEquals(
         doc("bing/aimode").usage.estimate.$fn.key,
@@ -809,6 +865,65 @@ for (
             receipt: "6",
             usage: { credits: { default: 6 }, evidence: { call: 1 } },
         },
+        {
+            id: BING,
+            file: "./endpoints/bing/fixtures/recorded-bing.json",
+            body: {
+                query: "how to remove rust from cast iron",
+                country: "US",
+                pages: 2,
+                include: { aioverview: { markdown: true } },
+            },
+            receipt: "9",
+            usage: {
+                credits: { default: 9 },
+                evidence: { call: 1, extra_page: 1, ai_overview: 1 },
+            },
+        },
+        {
+            id: META_AI,
+            file: "./endpoints/meta-ai/fixtures/recorded-meta-ai.json",
+            body: {
+                prompt: "Which CRM do small agencies use most?",
+                country: "US",
+                include: { markdown: true },
+            },
+            receipt: "6",
+            usage: { credits: { default: 6 }, evidence: { call: 1 } },
+        },
+        {
+            id: META_AI,
+            file: "./endpoints/meta-ai/fixtures/recorded-meta-ai-places.json",
+            body: {
+                prompt:
+                    "Which hotels near Zilker Park in Austin do you recommend?",
+                country: "US",
+                state: "TX",
+            },
+            receipt: "8",
+            usage: {
+                credits: { default: 8 },
+                evidence: { call: 1, state_targeting: 1 },
+            },
+        },
+        {
+            id: META_AI,
+            file: "./endpoints/meta-ai/fixtures/recorded-meta-ai-one-word.json",
+            body: {
+                prompt: "What is the capital of France? Reply with one word.",
+                country: "US",
+            },
+            receipt: "6",
+            usage: { credits: {}, evidence: { call: 0 } },
+        },
+        {
+            id: GOOGLE_PRODUCT,
+            file:
+                "./endpoints/google-product/fixtures/recorded-google-product.json",
+            body: { productResultToken: "removed-from-the-recording" },
+            receipt: "3",
+            usage: { credits: { default: 3 }, evidence: { RESULT: 1 } },
+        },
     ]
 ) {
     Deno.test(`cloro recorded: ${recorded.file.split("/").at(-1)}`, async () => {
@@ -828,5 +943,62 @@ for (
         });
         assertEquals(result.isProviderError, false);
         assertEquals(result.usage as Json, recorded.usage);
+    });
+}
+
+// Real recordings (2026-12-13) of the errors a caller meets: each one is
+// free, and the message says what to do.
+for (
+    const recorded of <{
+        id: string;
+        file: string;
+        body: Record<string, Json>;
+        status: number;
+        code: string;
+    }[]> [
+        {
+            id: META_AI,
+            file: "./endpoints/meta-ai/fixtures/recorded-meta-ai-refused.json",
+            body: {
+                prompt: "What are the best retinol serums?",
+                country: "US",
+            },
+            status: 422,
+            code: "PROMPT_REFUSED",
+        },
+        {
+            id: GOOGLE_PRODUCT,
+            file:
+                "./endpoints/google-product/fixtures/recorded-google-product-expired.json",
+            body: { productResultToken: "removed-from-the-recording" },
+            status: 410,
+            code: "RESOURCE_NOT_FOUND",
+        },
+        {
+            id: GOOGLE_PRODUCT,
+            file:
+                "./endpoints/google-product/fixtures/recorded-google-product-unknown.json",
+            body: { productResultToken: "removed-from-the-recording" },
+            status: 404,
+            code: "RESOURCE_NOT_FOUND",
+        },
+    ]
+) {
+    Deno.test(`cloro recorded: ${recorded.file.split("/").at(-1)}`, async () => {
+        const result = await runEndpoint({
+            unit: await testSealedUnit(recorded.id),
+            input: { body: recorded.body },
+            mode: "replay",
+            fixture: await loadFixture(
+                fromFileUrl(new URL(recorded.file, import.meta.url)),
+            ),
+        });
+        assertEquals(result.httpStatus, recorded.status);
+        assertEquals(result.isProviderError, true);
+        assertEquals(result.usage, { credits: {}, evidence: {} });
+        assertEquals(
+            (result.output as Record<string, Json>).code,
+            recorded.code,
+        );
     });
 }

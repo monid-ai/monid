@@ -9,10 +9,11 @@ export const zBingBody = z.strictObject({
             "characters; a longer query is a 400. JSON Schema cannot check " +
             "the encoded length, so this schema caps raw characters only.",
     ),
-    country: zCountry.regex(/^(?!(?:CN|KR|RU)$)/).describe(
-        "ISO 3166-1 alpha-2 country code (for example US). It sets Bing's " +
-            "market. All countries except CN, KR and RU. The supported set " +
-            "is at GET https://api.cloro.dev/v1/countries?model=bing.",
+    country: zCountry.describe(
+        "Uppercase ISO 3166-1 alpha-2 country code (for example US). It " +
+            "sets Bing's market. Bing Search is not available in CN, KR and " +
+            "RU: a 400. The supported set is at GET " +
+            "https://api.cloro.dev/v1/countries?model=bing.",
     ),
     pages: z.number().int().min(1).max(10).describe(
         "Result pages to scrape (1-10). Default 1. Each page after the " +
@@ -25,7 +26,8 @@ export const zBingBody = z.strictObject({
     ),
     include: z.strictObject({
         html: z.boolean().optional().describe(
-            "Include a URL to the full HTML of each Bing result page.",
+            "Include a URL to the full HTML of each Bing result page. The " +
+                "URLs expire after 24 hours.",
         ),
         aioverview: z.union([
             z.boolean(),

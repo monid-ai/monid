@@ -18,5 +18,8 @@
 - [x] 3.2 `ids.lock.json`: add `cloro#monitor/meta-ai` (see
       remove-cloro-copilot-perplexity design D2)
 - [x] 3.3 `deno check` and `deno test -A connectors/cloro` pass
-- [ ] 3.4 Record a real `cloro#monitor/meta-ai` fixture and measure the
-      latency (needs a cloro API key and the live endpoint)
+- [x] 3.4 Record real `cloro#monitor/meta-ai` fixtures (an answer, an
+      answer about places, a one-word answer, a refusal) and measure the
+      latency (7-19 s)
+- [x] 3.5 An empty answer is free; a country Meta AI does not serve is
+      cloro's own 400; the receipt is read as a decimal number

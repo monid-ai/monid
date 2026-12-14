@@ -34,6 +34,11 @@
                                 "title": "Example Corp in the news",
                                 "link": "https://example.com/news"
                             }
+                        ],
+                        "productResults": [
+                            {
+                                "title": "Product A"
+                            }
                         ]
                     }
                 }

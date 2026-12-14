@@ -1,44 +1,57 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { assistantConsolidate, assistantEvidence } from "../../schema/usage.ts";
 import { zMetaAiBody } from "./schema/inputs.ts";
 
 export default defineEndpoint({
     meta: {
-        displayName: "cloro Meta AI",
+        displayName: "Ask Meta AI",
         summary:
             "Get Meta AI's answer and cited sources for a prompt, in a chosen country.",
-        description: "Run a prompt on Meta AI (meta.ai) as a real user in " +
-            "a chosen country, and get the answer as structured JSON: the " +
-            "answer text, the cited sources and the inline citation pills, " +
-            "with optional markdown and HTML. Use it to see whether and how " +
-            "Meta AI mentions or cites a brand, a product or a page.",
+        description: "Run a prompt on Meta AI (meta.ai) as a logged-out " +
+            "user in a chosen country, and get the answer as structured " +
+            "JSON: the answer text, the cited sources, the inline citation " +
+            "pills, and when the answer has them searchedPages (every page " +
+            "Meta AI found, cited or not), searchQueries (labels of its " +
+            "search steps), map and places, and socialEntities, with " +
+            "optional markdown and HTML. Use it to see whether and how Meta " +
+            "AI mentions or cites a brand, a product or a page.",
         docsUrl:
             "https://cloro.com/docs/api-reference/endpoint/monitor-meta-ai",
         categories: ["ai-search", "geo"],
         notes: [
             "Billing: 6 credits per request (4 base + 2 sync " +
-            "surcharge), plus 2 credits when state is set.",
-            "cloro uses Meta AI without a login. Meta AI does not answer " +
-            'some product prompts ("best X") then, and those requests ' +
-            "fail. A retry does not help.",
+            "surcharge), plus 2 credits when state is set. An answer " +
+            "under 160 characters with no sources, searchedPages, map or " +
+            "places (a canned message) costs nothing.",
+            "A prompt Meta AI refuses is a 422 PROMPT_REFUSED. It costs " +
+            "nothing, and a retry does not help. cloro uses Meta AI without " +
+            "a login, and Meta AI then refuses most English 'best X' " +
+            "prompts, such as 'What are the best retinol serums?'. It " +
+            "answered 'Which CRM do small agencies use most?'.",
+            "An answer about places carries map and places, and its " +
+            "sources can be empty.",
         ],
     },
     request: { method: "POST", path: "/monitor/meta-ai" },
     input: { schema: { body: zMetaAiBody } },
-    // ASYNC RUN, as the other AI answer engines (the latency is not
-    // measured yet). The run is async on monid's side: start acknowledges
-    // it, and the first poll makes the one /v1/monitor call. The poll is
-    // the provider's header relay.
+    // ASYNC RUN. Measured 7-19 s per call (monid drill, 2026-12-13), but
+    // cloro retries an engine up to 5 times inside one call, which can take
+    // minutes. The run is async on monid's side: start acknowledges it, and
+    // the first poll makes the one /v1/monitor call. The poll is the
+    // provider's header relay.
     timeouts: { pollMs: 1_000 },
     lifecycle: {
         start: async () => ({ kind: "RUNNING" }),
         poll: async ({ utils }) => {
             const response = await utils.request();
             const raw = response.headers["x-credits-charged"];
-            const parsed = raw !== undefined && /^\d+$/.test(raw.trim())
+            // A shopping charge can be fractional (0.5 per product).
+            const parsed = raw !== undefined &&
+                    /^\d+(\.\d+)?$/.test(raw.trim())
                 ? Number(raw)
                 : undefined;
             const creditsCharged =
-                parsed !== undefined && Number.isSafeInteger(parsed)
+                parsed !== undefined && parsed <= Number.MAX_SAFE_INTEGER
                     ? parsed
                     : undefined;
             return {
@@ -56,9 +69,12 @@ export default defineEndpoint({
             kind: UsageModelKind.COMPOSITE,
             components: {
                 call: {
-                    kind: UsageModelKind.PER_CALL,
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.RESULT,
                     label: "base fee",
-                    description: "4 base credits + 2 sync surcharge",
+                    description:
+                        "4 base credits + 2 sync surcharge; an empty " +
+                        "answer is free",
                     consumes: { credit: "default", amount: 6 },
                 },
                 state_targeting: {
@@ -72,17 +88,13 @@ export default defineEndpoint({
         },
         estimate: ({ data }) => ({
             counts: {
+                call: 1,
                 ...(data.input.body.state !== undefined
                     ? { state_targeting: 1 }
                     : {}),
             },
         }),
-        evidence: ({ data }) => ({
-            counts: {
-                ...(data.input.body.state !== undefined
-                    ? { state_targeting: 1 }
-                    : {}),
-            },
-        }),
+        evidence: assistantEvidence,
+        consolidate: assistantConsolidate,
     },
 });

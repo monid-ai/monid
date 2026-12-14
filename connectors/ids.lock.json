@@ -160,6 +160,7 @@
         "cloro#monitor/gemini",
         "cloro#monitor/google",
         "cloro#monitor/google/news",
+        "cloro#monitor/google/product",
         "cloro#monitor/meta-ai",
         "contactout#v1/company/search",
         "contactout#v1/domain/enrich",
