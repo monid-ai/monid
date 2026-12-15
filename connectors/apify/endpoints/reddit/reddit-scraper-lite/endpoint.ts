@@ -54,7 +54,7 @@ export default defineEndpoint({
          *  at the binding, so the estimate is pure arithmetic, no
          *  fallbacks (D24). */
         estimate: ({ data }) => ({
-            counts: { "result": data.input.body.maxItems },
+            counts: { "RESULT": data.input.body.maxItems },
         }),
     },
 });
