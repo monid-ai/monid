@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "SYNTHETIC — not recorded (no Village key). Shape from Village's OpenAPI response schema `search_people` 400: Village's problem body (type, title, status, detail, traceId) for an unknown filter key.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.village.ai/v2/people/search"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "type": "bad_request",
+                    "title": "Bad request",
+                    "status": 400,
+                    "detail": "Unknown filter: favoriteColor",
+                    "traceId": "trace-synthetic-0001"
+                }
+            }
+        }
+    ]
+}

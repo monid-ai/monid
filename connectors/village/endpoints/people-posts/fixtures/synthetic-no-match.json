@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-no-match",
+    "description": "SYNTHETIC — not recorded (no Village key). Shape from Village's OpenAPI response schema `get_person_posts` 404 'Profile not found or has no posts' as Village's problem body (type, title, status, detail, traceId).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.village.ai/v2/people/posts"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "type": "not_found",
+                    "title": "Resource not found",
+                    "status": 404,
+                    "detail": "Profile not found or has no posts",
+                    "traceId": "trace-synthetic-0001"
+                }
+            }
+        }
+    ]
+}
