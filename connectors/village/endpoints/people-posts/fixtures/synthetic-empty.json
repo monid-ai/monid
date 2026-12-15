@@ -1,0 +1,31 @@
+{
+    "name": "synthetic-empty",
+    "description": "SYNTHETIC — not recorded (no Village key). Shape from Village's OpenAPI response schema `get_person_posts` 200 with an empty page (the end of the feed), which Village does not bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.village.ai/v2/people/posts",
+                "body": {
+                    "linkedin_url": "https://www.linkedin.com/in/alex-sample-example",
+                    "cursor": "synthetic-posts-cursor",
+                    "limit": 50
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [],
+                    "metadata": {
+                        "request_id": "req_synthetic_0002"
+                    },
+                    "pagination": {
+                        "cursor": null,
+                        "has_next_page": false,
+                        "count": 0
+                    }
+                }
+            }
+        }
+    ]
+}

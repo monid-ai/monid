@@ -705,7 +705,14 @@
         "suzanne#v1/models/download",
         "suzanne#v1/uploads",
         "tinyfish#fetch",
-        "tinyfish#search"
+        "tinyfish#search",
+        "village#v2/companies/enrich",
+        "village#v2/companies/search",
+        "village#v2/people/enrich",
+        "village#v2/people/enrich/by-email",
+        "village#v2/people/enrich/emails",
+        "village#v2/people/posts",
+        "village#v2/people/search"
     ],
     "resources": [
         "heygen/voice",

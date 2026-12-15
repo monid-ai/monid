@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-no-match",
+    "description": "SYNTHETIC — not recorded (no Village key). Shape from Village's OpenAPI response schema `enrich_person_by_email` 404 'No person found for this email address' as Village's problem body (type, title, status, detail, traceId).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.village.ai/v2/people/enrich/by-email"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "type": "not_found",
+                    "title": "Resource not found",
+                    "status": 404,
+                    "detail": "Person not found",
+                    "traceId": "trace-synthetic-0001"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "SYNTHETIC — not recorded (no Village key). Shape from Village's OpenAPI response schema `search_companies` 401: Village's problem body (type, title, status, detail, traceId) for a missing or revoked key.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.village.ai/v2/companies/search"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "type": "authentication_error",
+                    "title": "Authentication required",
+                    "status": 401,
+                    "detail": "Invalid or missing API key",
+                    "traceId": "trace-synthetic-0001"
+                }
+            }
+        }
+    ]
+}
