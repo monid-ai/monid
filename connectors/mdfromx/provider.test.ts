@@ -4,6 +4,7 @@ import type { RunInput } from "@shared/core";
 import { runEndpoint, testBundle, testSealedUnit } from "@shared/testing";
 
 const profile = { handle: "jack" };
+const longStatus = "12345678901234567890123456";
 const reads: [string, RunInput, string][] = [
     [
         "posts",
@@ -44,8 +45,8 @@ const reads: [string, RunInput, string][] = [
     }, "search?q=x+%26+y&feed=users&require_live=1"],
     [
         "oembed",
-        { queryParams: { author: "jack", status: "20", text: "a & b" } },
-        "oembed?author=jack&status=20&text=a+%26+b",
+        { queryParams: { author: "jack", status: longStatus, text: "a & b" } },
+        `oembed?author=jack&status=${longStatus}&text=a+%26+b`,
     ],
 ];
 
@@ -113,6 +114,7 @@ Deno.test("mdfromx rejects invalid reads before sending a request", async () => 
             pathParams: { id: "20" },
             queryParams: { cursor: "no" },
         }],
+        ["posts/{id}/replies", { pathParams: { id: longStatus } }],
         ["search", { queryParams: { q: "" } }],
         ["search", { queryParams: { q: "test", page: 11 } }],
     ];

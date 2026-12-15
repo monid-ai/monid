@@ -1,6 +1,12 @@
 import { assertEquals, assertObjectMatch, assertRejects } from "@std/assert";
+import { fromFileUrl } from "@std/path";
 import type { RunInput } from "@shared/core";
-import { liveSkip, runEndpoint, testSealedUnit } from "@shared/testing";
+import {
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
 
 export function testRead(
     path: string,
@@ -12,29 +18,26 @@ export function testRead(
     const id = `mdfromx#${path}`;
     for (const status of [200, 429]) {
         Deno.test(`${id} replays HTTP ${status} without charging`, async () => {
-            const body = status === 200
-                ? sample
-                : { status, code: "rate_limited", retry_after: 30 };
+            const name = status === 200
+                ? "synthetic-read"
+                : "synthetic-rate-limit";
+            const fixture = await loadFixture(
+                fromFileUrl(
+                    new URL(`./fixtures/${name}.json`, import.meta.url),
+                ),
+            );
+            const call = fixture.calls[0]!;
+            call.req.url = call.req.url.replace("{{wire}}", wire);
             const result = await runEndpoint({
                 unit: await testSealedUnit(id),
                 input,
                 mode: "replay",
-                fixture: {
-                    name: `synthetic-${status}`,
-                    description: `One ${id} response`,
-                    calls: [{
-                        req: {
-                            method: "GET",
-                            url: `{{request.origin}}/api/v1/${wire}`,
-                        },
-                        res: { status, body },
-                    }],
-                },
+                fixture,
             });
             assertEquals(result.httpStatus, status);
             assertEquals(result.isProviderError, status !== 200);
             assertEquals(result.usage, { credits: {}, evidence: {} });
-            assertEquals(result.output, body);
+            assertEquals(result.output, call.res.body);
         });
     }
     Deno.test(`${id} rejects invalid input before fetching`, async () => {
