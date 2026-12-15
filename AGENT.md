@@ -101,6 +101,19 @@ deno task apify:scaffold <actorId>   # authoring-time actor input-schema scaffol
   lawful `() => ({counts: {}})` (`core#usage.synthesizedEmpty`, one shared
   fnTable entry); metered models must resolve both quantities fns. Estimates
   read the PRE-toRequest validated input (typed body AND queryParams — D25).
+- **Media transports (D48–D57)**: bytes never travel as strings. A request's
+  wire encoding is DECLARED (`request.body`: json | multipart | binary, with
+  `media[]` sources naming body fields that hold a caller-supplied public https
+  URL), and the TRANSPORT materializes it — fetching is IO, and IO lives in the
+  one port. Responses are class-sniffed: textual bodies are read as text exactly
+  as before, anything else arrives as `bytes` and is presented as the ONE
+  descriptor `{$media: {contentType, byteLength, base64?, url?}}` (`base64` only
+  ≤ `schema.media_inline_max_bytes`). Large outputs offload through the host's
+  artifact port (`EngineCtx.artifacts`, exposed to the effectful family as
+  `utils.artifacts`), and `utils.fetchInput` relays a caller URL for a fn.
+  Declared `output.media[]` paths lift embedded base64 at settle. The URL relay
+  guard (https only, no credentials, no private/loopback targets, redirects
+  refused) is shared by every fetch.
 - **Input fidelity (D25)**: `schema/inputs.ts` is the faithful vendor mirror —
   optionality only, no `.default()`, unquoted identifier keys. ALL tightening
   lives at the BINDING, derived: `zBody.required({limit: true})` (primary
