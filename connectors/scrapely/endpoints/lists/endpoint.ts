@@ -119,25 +119,19 @@ export default defineEndpoint({
             const statusUrl = data.request.url + "/" +
                 encodeURIComponent(listId);
             const res = await utils.http({ method: "GET", url: statusUrl });
-            if (
-                res.status === 408 || res.status === 429 ||
-                res.status === 500 || res.status === 502 ||
-                res.status === 503 || res.status === 504
-            ) {
+            if (res.status < 200 || res.status >= 300) {
                 // the status LOOKUP failed, not the job — which keeps
-                // scraping and charging, so the run must stay alive
-                logger.warn("scrapely list status lookup transient", {
+                // scraping and charging whatever the read said (a 5xx, a
+                // 429, or a 401/403/404 from a revoked key). Settling here
+                // would bill zero for a job that may still charge, so the
+                // run stays alive: a later read settles it, or the run
+                // budget ends in stop -> UNRESOLVED for the host to
+                // reconcile on list.charged_usd.
+                logger.warn("scrapely list status unreadable", {
                     listId,
                     status: res.status,
                 });
                 return { kind: "RUNNING", pollAfterMs: 30_000 };
-            }
-            if (res.status < 200 || res.status >= 300) {
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: res.status,
-                    output: res.body,
-                };
             }
             const status = utils.json.optionalGet(res.body, "$.list.status");
             if (
@@ -176,49 +170,68 @@ export default defineEndpoint({
             // carries the job (`list`) beside them. If that read fails the
             // job is still billed — settle on the status body instead and
             // let the caller read users with the free reader.
-            const page = await utils.http({
-                method: "GET",
-                url: statusUrl + "/users",
-            });
-            return {
-                kind: "COMPLETED",
-                httpStatus: 200,
-                output: page.status >= 200 && page.status < 300
-                    ? page.body
-                    : res.body,
-            };
+            let output = res.body;
+            try {
+                const page = await utils.http({
+                    method: "GET",
+                    url: statusUrl + "/users",
+                });
+                if (page.status >= 200 && page.status < 300) output = page.body;
+            } catch (error) {
+                // a timeout or reset on this optional read: same fallback
+                logger.warn("scrapely list users read failed", {
+                    listId,
+                    error: String(error),
+                });
+            }
+            return { kind: "COMPLETED", httpStatus: 200, output };
         },
         stop: async ({ data, utils, logger }) => {
             const listId = data.lifecycle.state.externalRunId;
             if (listId === undefined) return;
             const statusUrl = data.request.url + "/" +
                 encodeURIComponent(listId);
-            const res = await utils.http({ method: "GET", url: statusUrl });
-            const status = res.status >= 200 && res.status < 300
-                ? utils.json.optionalGet(res.body, "$.list.status")
-                : undefined;
-            const users = res.status >= 200 && res.status < 300
-                ? utils.json.optionalNum(res.body, "$.list.users_count") ?? 0
-                : 0;
-            if (status === "completed" || status === "stopped") {
+            // no cancel route, so a job we cannot see finished keeps
+            // charging upstream up to max_users — the host must reconcile
+            const unresolved = (seen: string) => {
+                logger.warn("scrapely list not settled at stop (no cancel)", {
+                    listId,
+                    seen,
+                });
+                return {
+                    kind: "UNRESOLVED" as const,
+                    reason: "Scrapely list " + listId + " is " + seen +
+                        " upstream and has no cancel route; it may keep " +
+                        "charging up to max_users — reconcile on " +
+                        "list.charged_usd",
+                    state: { externalRunId: listId },
+                };
+            };
+            let res;
+            try {
+                res = await utils.http({ method: "GET", url: statusUrl });
+            } catch (error) {
+                return unresolved("unreadable (" + String(error) + ")");
+            }
+            if (res.status < 200 || res.status >= 300) {
+                return unresolved("unreadable (HTTP " + res.status + ")");
+            }
+            const status = utils.json.optionalGet(res.body, "$.list.status");
+            const users = utils.json.optionalNum(
+                res.body,
+                "$.list.users_count",
+            ) ?? 0;
+            if (
+                status === "completed" || status === "stopped" ||
+                (status === "failed" && users > 0)
+            ) {
                 // finished between the last poll and the stop: settle it on
                 // the job body (users are read with the free reader)
                 return { kind: "COMPLETED", httpStatus: 200, output: res.body };
             }
             // failed before charging anything: nothing billed, nothing owed
-            if (status === "failed" && users === 0) return;
-            // still pending / running (or unreadable): no cancel route, so
-            // the job keeps charging upstream — the host must reconcile
-            logger.warn("scrapely list still running at stop (no cancel)", {
-                listId,
-                status: String(status),
-            });
-            return {
-                kind: "UNRESOLVED",
-                reason: "Scrapely list " + listId + " is " + String(status) +
-                    " upstream and has no cancel route; it keeps charging " +
-                    "up to max_users — reconcile on list.charged_usd",
-            };
+            if (status === "failed") return;
+            return unresolved(String(status));
         },
     },
     usage: {
