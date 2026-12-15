@@ -28,7 +28,7 @@ jobs:
           deno-version: v2.x
       # Never release a red build.
       - run: deno task check
-      - run: deno task test
+      - run: bash scripts/test-ci.sh
       # Emit the split publish tree stamped with THIS tag (also hard-rejects
       # any tag that is not catalog-v<semver>).
       - run: deno task compiler:compile --force --publish "$TAG"
