@@ -35,9 +35,9 @@ export const zChatgptBody = z.strictObject({
     ),
     legacy: z.boolean().optional().describe(
         "Serve ChatGPT's legacy desktop interface, which populates " +
-            "result.model, result.searchQueries and result.mapSearchQueries. " +
-            "Best-effort: a response can still come back in the mobile-web " +
-            "shape.",
+            "result.model and, with include.searchQueries, " +
+            "result.searchQueries and result.mapSearchQueries. Best-effort: " +
+            "a response can still come back in the mobile-web shape.",
     ),
     disableWebSearch: z.boolean().optional().describe(
         "Do not force web search. ChatGPT then searches only when it " +
