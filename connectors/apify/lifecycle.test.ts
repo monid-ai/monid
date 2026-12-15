@@ -164,6 +164,19 @@ const CHAIN_COUNTS: Record<string, Record<string, number>> = {
         videoprocessed: 2,
         default_dataset_item: 2,
     },
+    // ---- shopee actors (add-apify-shopee-actors): the chain's 2 plain
+    // rows are products; no `_warning` marker on them, and the detail
+    // doc's review add-on stays off (the curated input leaves
+    // includeReviews alone) → the product + platform lines only
+    "zen-studio/shopee-product-detail-scraper": {
+        result: 2,
+        default_dataset_item: 2,
+    },
+    // …the reviews doc's rows ARE reviews (again no `_warning` marker)
+    "zen-studio/shopee-product-reviews-scraper": {
+        reviews: 2,
+        default_dataset_item: 2,
+    },
 };
 
 const inputFor = (id: string): RunInput => {
@@ -949,6 +962,115 @@ Deno.test("apify estimates: johnvc D29 gating spot checks (input-switched lines)
             max_videos: 5,
         })).evidence,
         { videoprocessed: 0, default_dataset_item: 5, actor_start: 1 },
+    );
+});
+
+// ---------------------------------------------------------------------------
+// shopee actors (add-apify-shopee-actors): the product cap IS the promise on
+// the two catalogue-wide actors, and the review add-on is gate-selected
+// ---------------------------------------------------------------------------
+
+Deno.test("apify estimates: shopee caps and the review add-on", async () => {
+    // gio21: maxItems is a HARD total cap across every input mode
+    assertEquals(
+        await estimateFor("apify#gio21/shopee-scraper", {
+            country: "ID",
+            keywords: ["kebaya"],
+            maxItems: 50,
+        }),
+        {
+            credits: { default: 0.00005 + 50 * 0.005 },
+            evidence: { default_dataset_item: 50, actor_start: 1 },
+        },
+    );
+    // xtracto: the same shape on its own card (per-GB start pinned at the
+    // published $0.05; the actor's 4 GB default is a documented residual)
+    assertEquals(
+        await estimateFor("apify#xtracto/shopee-scraper", {
+            mode: "keyword",
+            keyword: "laptop gaming",
+            maxProducts: 10,
+        }),
+        {
+            credits: { default: 0.05 + 10 * 0.005 },
+            evidence: { default_dataset_item: 10, actor_start: 1 },
+        },
+    );
+    // zen detail, add-on off: one product and one stored row per URL
+    assertEquals(
+        await estimateFor("apify#zen-studio/shopee-product-detail-scraper", {
+            startUrls: [{ url: "https://shopee.co.id/product-i.1.2" }, {
+                url: "https://shopee.co.id/product-i.1.3",
+            }],
+        }),
+        {
+            credits: { default: 0.008 + 2 * 0.00699 + 2 * 0.00001 },
+            evidence: { result: 2, default_dataset_item: 2, actor_start: 1 },
+        },
+    );
+    // …and on: the add-on's promise is the REQUESTED ceiling
+    // (URLs × maxReviewsPerProduct), the only pre-run signal there is
+    assertEquals(
+        (await estimateFor(
+            "apify#zen-studio/shopee-product-detail-scraper",
+            {
+                startUrls: [{ url: "a" }, { url: "b" }],
+                includeReviews: true,
+                maxReviewsPerProduct: 20,
+            },
+        )).evidence,
+        {
+            result: 2,
+            default_dataset_item: 2,
+            reviews: 40,
+            actor_start: 1,
+        },
+    );
+    // zen reviews: URLs × the per-product cap, every review a stored row
+    assertEquals(
+        await estimateFor(
+            "apify#zen-studio/shopee-product-reviews-scraper",
+            {
+                startUrls: [{ url: "a" }, { url: "b" }],
+                maxReviewsPerProduct: 5,
+            },
+        ),
+        {
+            credits: { default: 0.008 + 10 * 0.00299 + 10 * 0.00001 },
+            evidence: { reviews: 10, default_dataset_item: 10, actor_start: 1 },
+        },
+    );
+});
+
+Deno.test("apify#zen-studio/shopee-product-detail-scraper: the review add-on settles on reviewsFetched", async () => {
+    const fixture = await loadFixture(`${HERE}fixtures/run-succeeded.json`);
+    const bundle = await testBundle();
+    const id = "apify#zen-studio/shopee-product-detail-scraper";
+    // the add-on switched ON: reviews live in a dataset this connector
+    // never reads, so the settle counts the product rows' own
+    // reviewsFetched counters — absent on the chain's rows, so 0
+    const result = await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: {
+            body: {
+                startUrls: [{
+                    url: "https://shopee.co.id/product-i.42255190.2257643102",
+                }],
+                includeReviews: true,
+                maxReviewsPerProduct: 20,
+            },
+        },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(
+        result.usage,
+        assembleUsage(bundle.endpoints[id].usage.model!, {
+            result: 2,
+            default_dataset_item: 2,
+            reviews: 0,
+        }),
     );
 });
 

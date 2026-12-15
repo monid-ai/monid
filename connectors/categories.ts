@@ -162,6 +162,11 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description: "Shein data: products, prices, and variants.",
     },
     {
+        id: "shopee",
+        displayName: "Shopee",
+        description: "Shopee data: products, prices, sellers, and reviews.",
+    },
+    {
         id: "walmart",
         displayName: "Walmart",
         description: "Walmart data: products, reviews, and prices.",
