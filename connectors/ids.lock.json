@@ -705,10 +705,17 @@
         "suzanne#v1/models/download",
         "suzanne#v1/uploads",
         "tinyfish#fetch",
-        "tinyfish#search"
+        "tinyfish#search",
+        "ukiyo#api/machine/gpu-blocks",
+        "ukiyo#api/pricing",
+        "ukiyo#api/v1/offers",
+        "ukiyo#gpu/credentials/{id}",
+        "ukiyo#gpu/status/{id}",
+        "ukiyo#gpu/terminate/{id}"
     ],
     "resources": [
         "heygen/voice",
-        "saperly/phone-number"
+        "saperly/phone-number",
+        "ukiyo/gpu"
     ]
 }

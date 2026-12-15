@@ -1,0 +1,2 @@
+# Native Monid-funded Ukiyo rentals
+Supersedes the account-funded proposal. New Monid customers must not create/fund Ukiyo accounts. Add native endpoints and an owned GPU resource, with a transport-side x402 payment/custody/refund bridge. Reuse Ukiyo's existing API, recovery and quote policy. No engine/schema or production backend changes. Private Monid wallet/ledger/vault bindings and hosted release are required; fake test bindings are not production completion.

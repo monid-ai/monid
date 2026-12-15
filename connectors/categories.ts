@@ -13,6 +13,11 @@ import { defineLeafCategories } from "@shared/core";
  */
 export const LEAF_CATEGORIES = defineLeafCategories([
     {
+        id: "gpu-compute",
+        displayName: "GPU Compute",
+        description: "Discover and manage GPU compute rentals.",
+    },
+    {
         id: "web-search",
         displayName: "Web Search",
         description:
