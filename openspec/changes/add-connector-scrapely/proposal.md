@@ -26,9 +26,10 @@ new engine capability.
   - `scrapely#enrich/website` (`POST /enrich/website`, 1-10 handles):
     PER_UNIT RESULT at $0.01 per domain found; misses are free. Estimate is
     the distinct handle count.
-  - `scrapely#enrich/email` (`POST /enrich/email`): PER_UNIT RESULT at 1
-    credit from a SECOND pool (`enrichment`, Scrapely enrichment credits) per
-    email returned as `valid` or `catchall`.
+  - `scrapely#enrich/email` (`POST /enrich/email`): PER_UNIT RESULT at $0.05
+    per email returned as `valid` or `catchall` (repriced 2026-12-15 onto the
+    data balance); nothing found, `unverified`, or a repeat of an already-paid
+    handle (`charged_usd: 0`) is free.
   - `scrapely#lists` (`POST /lists`): followers / following /
     verified_followers of a handle, PER_UNIT RESULT at $0.00001 per user,
     `max_users` REQUIRED. Async lifecycle (start + poll + stop), settling on
@@ -39,18 +40,21 @@ new engine capability.
     instead of settling zero.
   - `scrapely#lists/{list_id}` and `scrapely#lists/{list_id}/users`: the
     vendor's own FREE readers for job status and user pages.
-- **Two credit pools.** `default` is the prepaid data balance in US dollars
-  (every data price is published in dollars); `enrichment` is the separate
-  enrichment-credit balance only the email finder draws.
-- **Provider consolidate** plucks the top-level `charged_usd` claim and strips
+- **One credit pool.** `default` is the prepaid data balance in US dollars;
+  every endpoint's price is published in dollars. (Legacy workspaces that
+  still hold Scrapely enrichment credits spend one on an email first; an
+  operator workspace holds none, so that path is not modeled.)
+- **Provider consolidate** plucks the top-level `charged_usd` claim (people
+  search, post search, website batch, email) and strips
   `balance_usd` (the operator's balance) — the contextdev posture. The list
   job reads its nested `list.charged_usd` on the endpoint.
 - **Provider `output.fromError`** normalizes `{error, message?}` and drops
-  `balance_usd` / `enrichment_credits` (operator balances) from `raw`.
-- Fixtures: 12 provider-level shared chains recorded live on 2026-12-14
+  `balance_usd` (the operator balance) from `raw`.
+- Fixtures: 13 provider-level shared chains, recorded live on 2026-12-14
   through the Scrapely CLI (no key in env or files), hand-minimized and
-  PII-scrubbed. One is `synthetic-` (the 402, taken verbatim from the OpenAPI
-  example — the operator balance was funded).
+  PII-scrubbed. The email success chain is hand-updated to the 2026-12-15
+  response shape (`charged_usd`, `charged_credits`). Two are `synthetic-`:
+  the generic 402 (the OpenAPI example) and the email finder's new 402.
 
 ## Capabilities
 

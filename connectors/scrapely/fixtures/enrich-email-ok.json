@@ -1,6 +1,6 @@
 {
     "name": "enrich-email-ok",
-    "description": "Recorded 2026-12-14: POST /enrich/email for theodormarcu - a valid work email at cognition.com (address scrubbed to the user@example.com placeholder). The response carries no meter: the fold bills 1 enrichment credit for a valid email. (Upstream this particular lookup was free because the workspace had already paid for this handle - the response does not say so, which is why the derived rate stands; see the endpoint notes.)",
+    "description": "Recorded 2026-12-14: POST /enrich/email for theodormarcu - a valid work email at cognition.com (address scrubbed to the user@example.com placeholder). Hand-updated 2026-12-15 to the repriced response shape (scrapely-final 62a1c89b): charged_usd 0.05 and charged_credits 0 added, as a first paid lookup from the data balance returns them. The consolidate plucks charged_usd 0.05 as the `default` claim and the fold (1 email x $0.05) agrees.",
     "calls": [
         {
             "req": {
@@ -25,7 +25,9 @@
                     "followers": 4704,
                     "companyName": "Cognition",
                     "companyHandle": "cognition",
-                    "emailValidity": "valid"
+                    "emailValidity": "valid",
+                    "charged_usd": 0.05,
+                    "charged_credits": 0
                 }
             }
         }

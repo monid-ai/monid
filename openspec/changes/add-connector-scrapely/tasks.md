@@ -16,8 +16,8 @@
 
 ## 2. Provider
 
-- [x] 2.1 `provider.ts`: `X-API-Key`, baseUrl, timeouts, pools `default`
-      (US dollars) + `enrichment`, `charged_usd` consolidate stripping
+- [x] 2.1 `provider.ts`: `X-API-Key`, baseUrl, timeouts, one pool `default`
+      (US dollars), `charged_usd` consolidate stripping
       `balance_usd`, `output.fromError`
 - [x] 2.2 `schema/common.ts`: the shared handle fragment
 
@@ -28,7 +28,8 @@
       `limit`)
 - [x] 3.3 `enrich-website` — PER_UNIT per domain found, distinct-handle
       estimate, 125 s request budget
-- [x] 3.4 `enrich-email` — PER_UNIT on the `enrichment` pool
+- [x] 3.4 `enrich-email` — PER_UNIT $0.05 on `default`; evidence counts 0
+      when the vendor reports `charged_usd: 0` (a zero claim prunes, D27)
 - [x] 3.5 `lists` — `max_users` required, start + poll + stop (settle or
       UNRESOLVED; no cancel route), endpoint consolidate on
       `list.charged_usd`
@@ -45,7 +46,14 @@
       gates) + `provider.test.ts` (pools, lifecycle placement, 401, 402)
 - [ ] 4.4 `deno task test:live` against a real key (`SCRAPELY_API_KEY`)
 
-## 5. Verify
+## 5. Reprice follow-up (2026-12-15)
 
-- [x] 5.1 fmt · lint · check · test · double-compile byte-identity ·
+- [x] 5.1 Email finder moved to the data balance at $0.05 (scrapely-final
+      62a1c89b); `enrichment` pool dropped
+- [x] 5.2 Email success fixture hand-updated to the new shape; email 402
+      chain added (synthetic — no live email calls)
+
+## 6. Verify
+
+- [x] 6.1 fmt · lint · check · test · double-compile byte-identity ·
       version:check · catalog smoke · estimate spot-checks

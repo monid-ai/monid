@@ -5,13 +5,11 @@
 ### Requirement: Scrapely provider definition with two credit pools
 The scrapely provider SHALL declare name `scrapely`, `request.baseUrl`
 `https://app.scrapely.co/api/v1`, auth `presets.auth.header("X-API-Key")`,
-timeouts 65 s request / 70 s run, and two credit pools: `default` ("US
-dollars", the prepaid data balance) and `enrichment` ("Scrapely enrichment
-credits"). Its `usage.consolidate` SHALL pluck a top-level `charged_usd` as the
+timeouts 65 s request / 70 s run, and one credit pool: `default` ("US
+dollars", the prepaid data balance). Its `usage.consolidate` SHALL pluck a top-level `charged_usd` as the
 `default` claim (omitted when absent) and strip `balance_usd` from the output.
 Its `output.fromError` SHALL normalize `{error, message?}` into
-`{message, error?, raw}` with `balance_usd` and `enrichment_credits`
-removed from `raw`.
+`{message, error?, raw}` with `balance_usd` removed from `raw`.
 
 #### Scenario: Claim wins and is plucked
 - **WHEN** `POST /people/search` returns three rows with `charged_usd` 0.003
@@ -59,11 +57,21 @@ handle and counting results whose `domain` is a non-empty string.
 - **THEN** usage is `{credits: {default: 0.01}, evidence: {RESULT: 1}}` and
   the per-result `charged_usd` survives in the output
 
-### Requirement: Email finder draws enrichment credits
+### Requirement: Email finder bills the data balance per verified email
 `scrapely#enrich/email` SHALL be `POST /enrich/email` with `handle` required,
-priced PER_UNIT RESULT at 1 `enrichment` credit, counting 1 only when `email`
-is non-empty and `emailValidity` is `valid` or `catchall`. It SHALL NOT draw
-the `default` pool.
+priced PER_UNIT RESULT at $0.05 against `default`, counting 1 only when
+`email` is non-empty, `emailValidity` is `valid` or `catchall`, and the
+response does not report `charged_usd: 0`. Its top-level `charged_usd` SHALL
+be the vendor claim (provider consolidate).
+
+#### Scenario: A paid email settles on the claim
+- **WHEN** the response carries a valid email and `charged_usd` 0.05
+- **THEN** usage is `{credits: {default: 0.05}, evidence: {RESULT: 1}}` and
+  `charged_usd` is absent from the output
+
+#### Scenario: A repeat of an already-paid handle is free
+- **WHEN** the response carries a valid email and `charged_usd: 0`
+- **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
 
 #### Scenario: Unverified email is free
 - **WHEN** the response carries `emailValidity: "unverified"`

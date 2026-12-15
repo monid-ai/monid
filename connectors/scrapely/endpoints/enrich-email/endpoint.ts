@@ -4,14 +4,21 @@ import { zEnrichEmailBody } from "./schema/inputs.ts";
 /**
  * `POST /enrich/email` — X handle → the person's verified work email.
  *
- * BILLING draws the SECOND pool, Scrapely enrichment credits (not the data
- * balance): 1 credit per email returned with `emailValidity` `valid` or
- * `catchall`. No email, an `unverified` email (read from the bio), and a
- * handle the operator's workspace already paid for are all free. The
- * response carries NO meter and does not say whether a lookup was a
- * free repeat, so there is no vendor claim to read: the derived fold
- * settles, and it bills a repeat lookup the vendor did not charge (the
- * hunterio dedupe posture — stated in `notes`).
+ * BILLING (repriced 2026-12-15, scrapely-final 62a1c89b): $0.05 from the
+ * data balance per email returned with `emailValidity` `valid` or
+ * `catchall` (price key `valid_email`). No email, an `unverified` email
+ * (read from the bio), and a re-lookup of a handle the operator's
+ * workspace already paid for are all free. The response now carries
+ * `charged_usd` (the provider consolidate's claim) and `charged_credits`
+ * (0|1 — a legacy enrichment credit spent instead; an operator workspace
+ * holds none).
+ *
+ * A free re-lookup answers `charged_usd: 0`. A zero claim PRUNES (D27), and
+ * an empty claim falls back to the derived fold — so the claim alone would
+ * still bill $0.05 for it. The evidence therefore reads the same receipt as
+ * a COUNTING rule: a billable email counts only when the vendor did not
+ * report `charged_usd: 0`. A response without the field (older shape)
+ * falls back to the validity rule.
  */
 export default defineEndpoint({
     meta: {
@@ -26,20 +33,22 @@ export default defineEndpoint({
             "domain accepts every address, 'unverified' = an address read " +
             "from the bio and not checked) plus the name, bio, website, " +
             "follower count, company name, company X handle and domain it " +
-            "worked from. Charged only for a 'valid' or 'catchall' email; " +
-            "no email or an 'unverified' one costs nothing. One handle per " +
-            "call, about 10 seconds each. If you only need the company " +
-            "website, scrapely#enrich/website is cheaper and takes 10 " +
-            "handles at once.",
+            "worked from. Paid per 'valid' or 'catchall' email; nothing " +
+            "found, an 'unverified' email, or a repeat lookup of a handle " +
+            "already paid for costs nothing. One handle per call, about 10 " +
+            "seconds each. If you only need the company website, " +
+            "scrapely#enrich/website is cheaper and takes 10 handles at " +
+            "once.",
         docsUrl: "https://scrapely.co/documentation",
         categories: ["twitter", "people-enrichment"],
         notes: [
-            "A handle the operator's Scrapely workspace already paid for " +
-            "is free upstream; the usage recorded here is the published " +
-            "rate, not the deduplicated draw.",
             "A 422 means the enrichment itself failed (profile not found, " +
             "no usable name); a 503 means an upstream data provider is " +
             "down — both free, and a 503 is worth retrying.",
+            "A 402 `insufficient_balance` comes before the lookup when the " +
+            "data balance is under one email's price, or after it (with " +
+            "the email stripped) when the charge itself fails — free " +
+            "either way.",
         ],
     },
     request: { method: "POST", path: "/enrich/email" },
@@ -50,8 +59,9 @@ export default defineEndpoint({
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.RESULT,
             label: "verified emails",
-            description: "an email returned as valid or catchall",
-            consumes: { credit: "enrichment", amount: 1 },
+            description: "an email returned as valid or catchall and " +
+                "charged (a repeat of a paid handle is free)",
+            consumes: { credit: "default", amount: 0.05 },
         },
         estimate: () => ({ counts: { RESULT: 1 } }),
         evidence: ({ data, utils }) => {
@@ -60,8 +70,13 @@ export default defineEndpoint({
                 data.output,
                 "$.emailValidity",
             );
+            const charged = utils.json.optionalGet(
+                data.output,
+                "$.charged_usd",
+            );
             const billable = typeof email === "string" && email !== "" &&
-                (validity === "valid" || validity === "catchall");
+                (validity === "valid" || validity === "catchall") &&
+                charged !== 0;
             return { counts: { RESULT: billable ? 1 : 0 } };
         },
     },

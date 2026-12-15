@@ -1,6 +1,6 @@
 {
     "name": "synthetic-insufficient-balance",
-    "description": "SYNTHETIC body (not recorded - the operator balance was funded): the documented 402 for a data-balance endpoint, verbatim from the OpenAPI example (scrapely.co/openapi.yaml, 2026-12-14). Zero usage; fromError reads `message`, keeps `error: insufficient_balance` as the code, and drops balance_usd (our balance) from raw.",
+    "description": "SYNTHETIC body (not recorded - the operator balance was funded): the 402 every data-balance endpoint answers when the balance cannot cover the call, `{error: insufficient_balance, message, balance_usd, price_usd}` - the OpenAPI example shape, which the repriced email finder (scrapely-final 62a1c89b) now shares. Zero usage; fromError reads `message`, keeps `error: insufficient_balance` as the code, and drops balance_usd (our balance) from raw.",
     "calls": [
         {
             "req": {

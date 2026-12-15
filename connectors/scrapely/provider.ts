@@ -5,19 +5,20 @@ import { defineProvider, presets } from "@shared/core";
  * against `https://app.scrapely.co/api/v1`, auth `X-API-Key` (the vendor
  * also accepts `Authorization: Bearer`; one spelling is enough).
  *
- * Seven endpoints, two credit pools (published prices, scrapely.co/pricing
- * and the OpenAPI at scrapely.co/openapi.yaml, captured 2026-12-14):
- *   - `default` — the prepaid DATA BALANCE, kept in US dollars. Post search
- *     ($0.00015/post), people search ($0.001/person), website finder
- *     ($0.01/domain found) and follower lists ($0.00001/user) all draw it.
- *   - `enrichment` — Scrapely ENRICHMENT CREDITS, a separate integer
- *     balance that only `/enrich/email` draws (1 per verified email).
+ * Seven endpoints, one credit pool (published prices, scrapely.co/pricing
+ * and the OpenAPI at scrapely.co/openapi.yaml, captured 2026-12-14; email
+ * repriced 2026-12-15): `default`, the prepaid DATA BALANCE in US dollars.
+ * Post search ($0.00015/post), people search ($0.001/person), website
+ * finder ($0.01/domain found), email finder ($0.05/verified email) and
+ * follower lists ($0.00001/user) all draw it. (Legacy workspaces that still
+ * hold Scrapely enrichment credits spend a credit on an email first; an
+ * operator workspace holds none, so that path is not modeled.)
  *
  * The data-balance endpoints report their own draw as a top-level
- * `charged_usd` (people search, post search, website batch) — the vendor's
- * claim (D27), plucked out here. `balance_usd` rides beside it and is OUR
- * account's balance, so it is stripped from both success and error
- * payloads (the contextdev posture). Follower lists carry their meter
+ * `charged_usd` (people search, post search, website batch, email) — the
+ * vendor's claim (D27), plucked out here. `balance_usd` rides beside it
+ * and is OUR account's balance, so it is stripped from both success and
+ * error payloads (the contextdev posture). Follower lists carry their meter
  * nested on the job (`list.charged_usd`) and settle it on the endpoint.
  *
  * Endpoints deliberately NOT ported: profile lookup (`/enrich/profile`,
@@ -44,9 +45,8 @@ export default defineProvider({
         categories: ["twitter"],
         notes: [
             "Scrapely answers errors as `{error, message?}`; a 402 " +
-            "`insufficient_balance` means the operator's data balance (or " +
-            "enrichment credits) cannot cover the call and nothing was " +
-            "charged.",
+            "`insufficient_balance` means the operator's data balance " +
+            "cannot cover the call and nothing was charged.",
             "Rate limit: 120 requests per minute per API key (429 with " +
             "`retry_after` seconds beyond it).",
         ],
@@ -65,12 +65,6 @@ export default defineProvider({
             default: {
                 label: "US dollars",
                 description: "Scrapely's prepaid data balance",
-            },
-            /** A separate integer balance, bought in packs; only the
-             *  email finder draws it. */
-            enrichment: {
-                label: "Scrapely enrichment credits",
-                description: "1 credit per verified email found",
             },
         },
         /** The vendor's OWN claim (D27): `charged_usd` at the top level of
@@ -99,8 +93,7 @@ export default defineProvider({
          *  machine code when `message` is present (`insufficient_balance`)
          *  and the only human text when it is not ("type must be top or
          *  latest"). Vendor non-2xx is DATA, zero-billed by the engine;
-         *  `balance_usd` and `enrichment_credits` (our balances, on 402s)
-         *  are dropped from `raw`. */
+         *  `balance_usd` (our balance, on 402s) is dropped from `raw`. */
         fromError: ({ data, utils }) => {
             const message = utils.json.optionalGet(data.output, "$.message");
             const error = utils.json.optionalGet(data.output, "$.error");
@@ -111,10 +104,7 @@ export default defineProvider({
                     ? error
                     : "Scrapely API error",
                 ...(typeof error === "string" ? { error } : {}),
-                raw: utils.json.omit(data.output, [
-                    "balance_usd",
-                    "enrichment_credits",
-                ]),
+                raw: utils.json.omit(data.output, ["balance_usd"]),
             };
         },
     },

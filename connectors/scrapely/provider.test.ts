@@ -19,7 +19,7 @@ const IDS = [
     "scrapely#lists/{list_id}/users",
 ];
 
-Deno.test("scrapely: seven endpoints, X-API-Key auth, two credit pools", async () => {
+Deno.test("scrapely: seven endpoints, X-API-Key auth, one USD credit pool", async () => {
     const bundle = await testBundle();
     const ids = Object.keys(bundle.endpoints)
         .filter((id) => id.startsWith("scrapely#")).sort();
@@ -28,7 +28,7 @@ Deno.test("scrapely: seven endpoints, X-API-Key auth, two credit pools", async (
     const pools = new Set(
         ids.flatMap((id) => Object.keys(bundle.endpoints[id].usage.credits)),
     );
-    assertEquals([...pools].sort(), ["default", "enrichment"]);
+    assertEquals([...pools], ["default"]);
     // every doc shares the one provider auth fn
     const auth = new Set(
         ids.map((id) => bundle.endpoints[id].auth.inject.$fn.key),
@@ -36,14 +36,11 @@ Deno.test("scrapely: seven endpoints, X-API-Key auth, two credit pools", async (
     assertEquals(auth.size, 1);
 });
 
-Deno.test("scrapely: each doc narrows to the pool it drains", async () => {
+Deno.test("scrapely: every billed doc drains the USD data balance", async () => {
     const bundle = await testBundle();
-    assertEquals(
-        Object.keys(bundle.endpoints["scrapely#enrich/email"].usage.credits),
-        ["enrichment"],
-    );
     for (
         const id of [
+            "scrapely#enrich/email",
             "scrapely#search/posts",
             "scrapely#people/search",
             "scrapely#enrich/website",
@@ -108,25 +105,22 @@ Deno.test("scrapely 402 insufficient_balance (synthetic): free, our balance neve
     assertEquals("balance_usd" in output.raw, false);
 });
 
-Deno.test("scrapely#enrich/email 402: our enrichment balance never leaks", async () => {
-    const base = await loadFixture(
-        `${chains}synthetic-insufficient-balance.json`,
-    );
-    const fixture = structuredClone(base);
-    fixture.calls[0].res.body = {
-        error: "Insufficient credits",
-        message: "You have no enrichment credits remaining. Please " +
-            "purchase more credits to continue.",
-        enrichment_credits: 0,
-    };
+Deno.test("scrapely#enrich/email 402 (synthetic, new shape): free, our balance never leaks", async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit("scrapely#enrich/email"),
         input: { body: { handle: "paulg" } },
         mode: "replay",
-        fixture,
+        fixture: await loadFixture(
+            `${chains}synthetic-email-insufficient-balance.json`,
+        ),
     });
     assertEquals(result.httpStatus, 402);
     assertEquals(result.usage, { credits: {}, evidence: {} });
-    const output = result.output as { raw: Record<string, unknown> };
-    assertEquals("enrichment_credits" in output.raw, false);
+    const output = result.output as {
+        error: string;
+        raw: Record<string, unknown>;
+    };
+    assertEquals(output.error, "insufficient_balance");
+    assertEquals("balance_usd" in output.raw, false);
+    assertEquals(output.raw.price_usd, 0.05);
 });
