@@ -11,10 +11,12 @@ export default defineEndpoint({
             "user in a chosen country, and get the answer as structured " +
             "JSON: the answer text, the cited sources, the inline citation " +
             "pills, and when the answer has them searchedPages (every page " +
-            "Meta AI found, cited or not), searchQueries (labels of its " +
-            "search steps), map and places, and socialEntities, with " +
-            "optional markdown and HTML. Use it to see whether and how Meta " +
-            "AI mentions or cites a brand, a product or a page.",
+            "Meta AI found, cited or not), searchQueries (the web searches " +
+            "it ran), mapSearchQueries (its searches for places), " +
+            "searchSteps (the step labels), map and places, and " +
+            "socialEntities, with optional markdown and HTML. Use it to see " +
+            "whether and how Meta AI mentions or cites a brand, a product or " +
+            "a page.",
         docsUrl:
             "https://cloro.com/docs/api-reference/endpoint/monitor-meta-ai",
         categories: ["ai-search", "geo"],

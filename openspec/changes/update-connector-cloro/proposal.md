@@ -43,7 +43,10 @@ those answers by their shape. A caller must not pay for them.
   `images`, `videos`, `places`, `shoppingCards`, `searchedPages` and its
   countries. ChatGPT says why `ads` is almost always empty, and that
   `sources` is every page ChatGPT used: `footnote: false` marks a page the
-  answer links. Google Search says which shopping cards carry a
+  answer links. ChatGPT also says that a prompt whose answer it withdraws on
+  every attempt is a 422 `PROMPT_REFUSED`, not charged, and that `legacy`
+  fills `searchQueries` and `mapSearchQueries` only with
+  `include.searchQueries`. Google Search says which shopping cards carry a
   `productResultToken`, that the AI Overview add-on is charged also when
   Google shows none, that a `url` needs a country, and that a page holds 6-9
   organic results. `include.html` is a URL that expires after 24 hours, not

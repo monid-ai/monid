@@ -6,8 +6,11 @@ cloro added Meta AI: `POST /v1/monitor/meta-ai` runs a prompt on Meta AI
 (meta.ai) in a chosen country and returns the answer `text`, the cited
 `sources` and the inline `citationPills`, and on request the `markdown`
 and a URL to the `html`. The result has the same shape as Bing AI Mode, and
-can also carry `searchedPages`, `searchQueries`, `map`, `places` and
-`socialEntities`.
+can also carry `searchedPages`, `searchQueries`, `mapSearchQueries`,
+`searchSteps`, `map`, `places` and `socialEntities`. Since 2026-12-14
+`searchQueries` holds the web searches Meta AI ran, `mapSearchQueries` its
+searches for places and `searchSteps` the step labels, which `searchQueries`
+held before.
 The connector has the other cloro AI answer engines (ChatGPT, Gemini, AI
 Mode, Bing AI Mode), but it has no endpoint for Meta AI.
 
