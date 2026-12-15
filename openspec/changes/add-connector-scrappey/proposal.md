@@ -63,8 +63,9 @@ country.
   successes, a selector that matched nothing, and an unknown `cmd`. Nine
   are `synthetic-` for cases that cannot be produced on demand (captcha and
   autoparse surcharges, a blocked page, an overload, an unverified 200, a
-  webhook acknowledgement, a bad key). The live tests (HTTP GET, Markdown;
-  1.1 credits) run only with `SCRAPPEY_API_KEY` set, and both pass.
+  webhook acknowledgement, a bad key). Each endpoint has its own `endpoint.test.ts` with a live
+  test (about 3.1 credits in all), run only with `SCRAPPEY_API_KEY` set;
+  all four pass.
 - **Observed live, unlike the docs**: a browser `solution` carries no
   `statusCode` (an HTTP one does), so `#markdown` and `#screenshot` return
   it only when present. Some failures arrive as real non-2xx with the same

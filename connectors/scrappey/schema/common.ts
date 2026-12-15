@@ -98,8 +98,9 @@ export const browser = {
     ).describe(
         "Steps run in order after the page loads, e.g. " +
             '[{"type": "click", "cssSelector": "#more"}, ' +
-            '{"type": "wait", "wait": 2000}]. Each step takes its own ' +
-            "fields (cssSelector, text, wait, code, url, timeout, ...); see " +
+            '{"type": "wait", "wait": 2}] (wait is in seconds). Each step ' +
+            "takes its own fields (cssSelector, text, wait, code, url, " +
+            "timeout, ...); see " +
             "docs.scrappey.com/docs/browser-actions.",
     ).optional(),
     automaticallySolveCaptchas: z.boolean().describe(

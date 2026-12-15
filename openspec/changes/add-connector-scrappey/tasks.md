@@ -27,11 +27,12 @@
       CODE-0027), unknown cmd (plain-text 400). Synthetic: captcha,
       autoparse, screenshot without upload, blocked, invalid params,
       unverified, webhook acknowledgement, overloaded (503), invalid key
-- [x] 3.2 provider.test.ts: catalog and ids, the exact wire (key in the
-      query, no auth header, pinned fields), billing and estimates, output
-      projections, every failure across all four endpoints, schema gates,
-      and live tests gated on `SCRAPPEY_API_KEY`
-- [x] 3.3 Live tests pass against the real API (HTTP GET, Markdown)
+- [x] 3.2 provider.test.ts: catalog and ids, the `?key=` inject, every
+      failure across all four endpoints, the error shapes, the `session`
+      gate. endpoints/*/endpoint.test.ts: the exact wire body, whole-usage
+      and whole-output success cases, estimates, an error, schema gates,
+      and a live test gated on `SCRAPPEY_API_KEY`
+- [x] 3.3 Live tests (one per endpoint, shape only) pass against the real API
 - [ ] 3.4 Record the remaining synthetic chains when the cases can be
       produced, with the key replaced by `test-key` in each recorded url
 

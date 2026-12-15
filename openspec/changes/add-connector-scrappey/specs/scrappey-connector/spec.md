@@ -57,10 +57,15 @@ SHALL price a flat `browser_request` of 1 plus `additional_cost`.
 - **WHEN** a browser request succeeds with `solution.additionalCost: 0.6`
 - **THEN** usage is 1.6 credits with `additional_cost: 6`
 
-#### Scenario: Estimates
+#### Scenario: Estimates without autoparse
+- **WHEN** `scrappey#request` is estimated without `autoparse`
+- **THEN** it promises 1 credit for a browser request and 0.1 with
+  `requestType: "request"`
+
+#### Scenario: Estimates with autoparse
 - **WHEN** `scrappey#request` is estimated with `autoparse: true`
-- **THEN** it promises 6 credits (2 with `model: "deepseek"`), 0.1 with
-  `requestType: "request"`, and 1 otherwise
+- **THEN** it adds 5 credits (1 with `model: "deepseek"`) to the base: 6
+  (2) for a browser request, 5.1 (1.1) with `requestType: "request"`
 
 ### Requirement: Strict inputs without sessions
 Every input schema SHALL be strict and SHALL NOT accept `session`.
