@@ -36,7 +36,7 @@ export const zResourceDef = z.strictObject({
     meta: zBaseMeta,
     /** Optional request origin for this resource's operations. */
     request: z.strictObject({
-        baseUrl: z.url(),
+        baseUrl: z.url({ protocol: /^https?$/ }),
     }).optional(),
     /** The stored-snapshot shape — what the host persists per owned
      *  instance and serves back into every op/endpoint read (compiled to

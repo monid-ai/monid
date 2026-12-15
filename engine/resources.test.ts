@@ -270,6 +270,21 @@ Deno.test(
 );
 
 Deno.test(
+    "resources compiler: resource baseUrl only accepts HTTP(S) URLs",
+    async () => {
+        await assertRejects(
+            () =>
+                bundleOf((connectors) => {
+                    connectors[0].resources![0].def.request = {
+                        baseUrl: "mailto:ops@example.test",
+                    };
+                }),
+            CompileError,
+        );
+    },
+);
+
+Deno.test(
     "resources: credentials follow the resolved resource origin",
     async () => {
         const requests: Array<{ url: string; apiKey: string | null }> = [];
