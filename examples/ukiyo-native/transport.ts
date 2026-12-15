@@ -134,6 +134,8 @@ export function nativePaymentTransport(
             if (p.input && canonical(p.input) !== canonical(input)) {
                 throw Error("IDEMPOTENCY_CONFLICT");
             }
+            const gpu = machineGpuName(input.gpu);
+            if (!gpu) throw Error("UNSUPPORTED_GPU_MODEL");
             if (!p.input) {
                 const pair = await generateKeyPair("ECDH-ES", {
                     extractable: true,
@@ -144,8 +146,6 @@ export function nativePaymentTransport(
                 p.privateKey = await exportJWK(pair.privateKey);
                 await save();
             }
-            const gpu = machineGpuName(input.gpu);
-            if (!gpu) throw Error("UNSUPPORTED_GPU_MODEL");
             const body = {
                 ...input,
                 gpu,
@@ -158,10 +158,15 @@ export function nativePaymentTransport(
                     y: p.publicKey.y,
                 },
             };
-            if (!p.envelope) {
+            // Only an unsigned intent may get a fresh quote. Authorization
+            // must bind the new digest before any signing.
+            if (
+                !p.envelope || (!p.payment &&
+                    Date.parse(p.envelope.quote.expiresAt) <= Date.now())
+            ) {
                 const quote = await request("/api/machine/gpu-blocks", body);
                 if (quote.status !== 402) {
-                    return answer(quote.status, {
+                    return answer(quote.status >= 400 ? quote.status : 502, {
                         error: "EXPECTED_BINDING_QUOTE",
                     });
                 }
@@ -226,6 +231,15 @@ export function nativePaymentTransport(
                 }
             }
             if (!p.accessToken) {
+                // Recover first even after expiry. Never replay a signed
+                // payment outside its approved hold or sign a replacement.
+                if (Date.parse(p.envelope.quote.expiresAt) <= Date.now()) {
+                    return answer(409, {
+                        error: "HOLD_EXPIRED_RECOVER_ORIGINAL_PURCHASE",
+                        purchaseId: p.purchaseId,
+                    });
+                }
+                validateMachineQuote(p.envelope, body, host.policy);
                 const paid = await request("/api/machine/gpu-blocks", body, {
                     "payment-signature": btoa(JSON.stringify(p.payment)),
                 });
@@ -248,13 +262,17 @@ export function nativePaymentTransport(
                 p.accessToken = paid.value.accessToken;
                 await save();
             }
-            p.debitReceipt = await host.ledger.settleDebit({
-                scope: host.scope,
-                key,
-                amountMinor: p.envelope.quote.amountMinor,
-                purchaseId: p.purchaseId,
-            });
-            await save();
+            if (!p.debitReceipt) {
+                const receipt = await host.ledger.settleDebit({
+                    scope: host.scope,
+                    key,
+                    amountMinor: p.envelope.quote.amountMinor,
+                    purchaseId: p.purchaseId,
+                });
+                if (!receipt?.trim()) throw Error("MISSING_DEBIT_RECEIPT");
+                p.debitReceipt = receipt;
+                await save();
+            }
             return answer(200, {
                 purchaseId: p.purchaseId,
                 state: "PURCHASED",
@@ -273,7 +291,7 @@ export function nativePaymentTransport(
         if (!key) return answer(404, { error: "NOT_OWNED" });
         return host.vault.withRecord(host.scope, key, async (p, save) => {
             if (p.binding !== binding) throw Error("WALLET_POLICY_MISMATCH");
-            if (!p.accessToken) {
+            if (!p.accessToken || !p.debitReceipt) {
                 return answer(409, {
                     error: "PAYMENT_PENDING_RETRY_ORIGINAL_PURCHASE",
                 });

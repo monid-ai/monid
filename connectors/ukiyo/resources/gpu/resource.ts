@@ -23,12 +23,23 @@ export default defineResource({
             };
         },
         release: async ({ data, utils }) => {
-            const r = await utils.http({
+            let r = await utils.http({
                 method: "POST",
                 path: "/api/machine/quotes/" + data.resource.externalId +
                     "/actions/terminate",
                 body: { terminateAuthorized: true },
             });
+            if (
+                r.status === 202 || (r.status === 200 &&
+                    utils.json.optionalGet(r.body, "$.reconciled") !== true)
+            ) {
+                r = await utils.http({
+                    method: "POST",
+                    path: "/api/machine/quotes/" + data.resource.externalId +
+                        "/actions/status",
+                    body: {},
+                });
+            }
             if (
                 r.status !== 200 ||
                 utils.json.optionalGet(r.body, "$.reconciled") !== true

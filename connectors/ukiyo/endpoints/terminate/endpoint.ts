@@ -35,19 +35,29 @@ export default defineEndpoint({
                 : { kind: "RUNNING", pollAfterMs: 10000 };
         },
         poll: async ({ data, utils }) => {
-            const r = await utils.http({
+            let r = await utils.http({
                 method: "POST",
                 path: "/api/machine/quotes/" + data.input.pathParams!.id +
                     "/actions/status",
                 body: {},
             }).catch(() => undefined);
-            if (!r || r.status !== 200) {
-                return { kind: "RUNNING", pollAfterMs: 10000 };
-            }
             if (
+                r?.status === 200 &&
+                utils.json.optionalGet(r.body, "$.reconciled") !== true &&
                 utils.json.optionalStr(r.body, "$.purchase.status") === "ACTIVE"
-            ) await utils.request().catch(() => undefined);
-            return utils.json.optionalGet(r.body, "$.reconciled") === true
+            ) r = await utils.request().catch(() => undefined);
+            if (
+                r && r.status >= 400 && r.status < 500 &&
+                r.status !== 408 && r.status !== 429
+            ) {
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: r.status,
+                    output: r.body,
+                };
+            }
+            return r?.status === 200 &&
+                    utils.json.optionalGet(r.body, "$.reconciled") === true
                 ? { kind: "COMPLETED", httpStatus: 200, output: r.body }
                 : { kind: "RUNNING", pollAfterMs: 10000 };
         },

@@ -4,8 +4,12 @@ import { verifyTypedData } from "viem";
 import { CompactEncrypt, importJWK } from "jose";
 import { type NativeHost, nativePaymentTransport } from "./transport.ts";
 import { machineQuoteDigest as digest } from "./quote-policy.ts";
-import { fixtureReader, testBundle } from "@shared/testing";
-import { type OwnedResource, sealUnit } from "@shared/core";
+import {
+    fixtureReader,
+    testResourceUnit,
+    testSealedUnit,
+} from "@shared/testing";
+import type { OwnedResource } from "@shared/core";
 import {
     directTransport,
     Engine,
@@ -34,12 +38,18 @@ const input = {
         sha256: "b".repeat(64),
     },
 };
-const bundle = await testBundle();
+
 const buy = "ukiyo#api/machine/gpu-blocks";
 /** Test-only durable private file store + simulated Monid ledger. NOT a hosted Monid adapter. */
 async function setup(
     options: {
+        expectedGpu?: string;
         deny?: boolean;
+        statusCode?: number;
+        terminateCodes?: number[];
+        quoteCode?: number;
+        badWire?: boolean;
+        debitFailure?: boolean;
         pending?: boolean;
         terminateAccepted?: boolean;
         lost?: boolean;
@@ -56,7 +66,8 @@ async function setup(
         verified = true,
         envelope: any,
         acceptedBody: any,
-        wire: any;
+        wire: any,
+        signedData: any;
     const records: Record<string, any> = {};
     let tail = Promise.resolve();
     const vault: NativeHost["vault"] = {
@@ -110,6 +121,7 @@ async function setup(
             ...account,
             signTypedData: async (args: any) => {
                 signed++;
+                signedData = args;
                 const signature = await account.signTypedData(args);
                 assert(
                     await verifyTypedData({
@@ -128,6 +140,7 @@ async function setup(
                 holds.set(x.scope + ":" + x.key, x.amountMinor);
             },
             async settleDebit(x) {
+                if (options.debitFailure) throw Error("DEBIT_PENDING");
                 const id = x.scope + ":" + x.key;
                 assert(holds.has(id));
                 debits.set(id, x.amountMinor);
@@ -166,9 +179,10 @@ async function setup(
         if (path === "/api/machine/gpu-blocks") {
             const body = JSON.parse(String(init?.body));
             assertEquals(body.source, "organic");
-            assertEquals(body.gpu, "RTX 4090");
+            assertEquals(body.gpu, options.expectedGpu ?? "RTX 4090");
             if (!headers.has("payment-signature")) {
                 assertEquals(headers.has("authorization"), false);
+                if (options.quoteCode) return response({}, options.quoteCode);
                 const quote = {
                     id: "synthetic",
                     origin,
@@ -202,6 +216,13 @@ async function setup(
                 });
             }
             posts++;
+            if (options.badWire) {
+                const damaged = JSON.parse(
+                    atob(headers.get("payment-signature")!),
+                );
+                damaged.payload.signature = "0x" + "00".repeat(65);
+                headers.set("payment-signature", btoa(JSON.stringify(damaged)));
+            }
             assertEquals(body, acceptedBody);
             const payload = JSON.parse(atob(headers.get("payment-signature")!));
             assertEquals(
@@ -209,6 +230,21 @@ async function setup(
                 account.address.toLowerCase(),
             );
             assertEquals(payload.payload.authorization.value, "1000000");
+            const auth = payload.payload.authorization;
+            assertEquals(auth.to.toLowerCase(), recipient.toLowerCase());
+            assert(
+                await verifyTypedData({
+                    ...signedData,
+                    message: {
+                        ...auth,
+                        value: BigInt(auth.value),
+                        validAfter: BigInt(auth.validAfter),
+                        validBefore: BigInt(auth.validBefore),
+                    },
+                    address: account.address,
+                    signature: payload.payload.signature,
+                }),
+            );
             if (options.pending && posts === 1) {
                 return response({
                     purchaseId: envelope.digest,
@@ -245,6 +281,8 @@ async function setup(
         );
         assertEquals(JSON.parse(String(init?.body)), {});
         if (path.endsWith("/terminate")) {
+            const code = options.terminateCodes?.shift();
+            if (code) return response({}, code);
             terminated = true;
             if (options.terminateAccepted) {
                 return response({
@@ -252,6 +290,9 @@ async function setup(
                     purchase: { status: "TERMINATING" },
                 }, 202);
             }
+        }
+        if (path.endsWith("/status") && options.statusCode) {
+            return response({}, options.statusCode);
         }
         return response({
             purchaseId: envelope.digest,
@@ -285,7 +326,7 @@ async function setup(
             sleep: async () => {},
         });
     async function run(id: string, body?: any, scope = host.scope) {
-        return await (await engine(scope).load(sealUnit(bundle, id))).run(
+        return await (await engine(scope).load(await testSealedUnit(id))).run(
             body ?? {},
         );
     }
@@ -361,7 +402,7 @@ Deno.test("native journey: real x402 signature, pending retry, resource ownershi
             404,
         );
         const terminal = await f.engine().load(
-            sealUnit(bundle, "ukiyo#gpu/terminate/{id}"),
+            await testSealedUnit("ukiyo#gpu/terminate/{id}"),
         );
         const terminationInput = {
             pathParams: { id },
@@ -467,7 +508,7 @@ Deno.test("public hosted transport produces exact missing-binding error", async 
     });
     const error = await assertRejects(() =>
         (async () =>
-            await (await engine.load(sealUnit(bundle, buy))).run({
+            await (await engine.load(await testSealedUnit(buy))).run({
                 body: input,
             }))()
     );
@@ -510,7 +551,7 @@ Deno.test("persisted payment cannot be moved to a different Monid payer wallet",
         });
         await assertRejects(() =>
             (async () =>
-                await (await e.load(sealUnit(bundle, buy))).run({
+                await (await e.load(await testSealedUnit(buy))).run({
                     body: input,
                 }))()
         );
@@ -528,6 +569,213 @@ Deno.test("deployed API canonical defaults and compact GPU names match the bindi
         });
         assertEquals(result.httpStatus, 200);
         assertEquals(f.stats.signed, 1);
+    } finally {
+        await f.cleanup();
+    }
+});
+
+async function ownedRental(f: Awaited<ReturnType<typeof setup>>) {
+    const r = await f.run(buy, { body: input });
+    const { resource, externalId, data } = r.resources!.provisions![0];
+    f.owned.push({ resource, externalId, data });
+    return {
+        pathParams: { id: externalId },
+        body: { terminateAuthorized: true },
+    };
+}
+
+Deno.test("poll reports permanent status or terminate errors and completes a reconciled retry", async () => {
+    for (
+        const [statusCode, retry, expected] of [
+            [403, 0, 403],
+            [0, 403, 403],
+            [0, 0, 200],
+            [408, 0, 0],
+            [0, 429, 0],
+        ]
+    ) {
+        const f = await setup({ statusCode, terminateCodes: [429, retry] });
+        try {
+            const args = await ownedRental(f);
+            const endpoint = await f.engine().load(
+                await testSealedUnit("ukiyo#gpu/terminate/{id}"),
+            );
+            const pending = await endpoint.start(args);
+            assert(pending.kind === "RUNNING");
+            f.finish();
+            const result = await endpoint.poll(args, pending.state);
+            if (!expected) {
+                assertEquals(result.kind, "RUNNING");
+                continue;
+            }
+            assert(result.kind === "COMPLETED");
+            assertEquals(result.httpStatus, expected);
+            assertEquals(
+                result.resources?.releases?.[0]?.externalId,
+                expected === 200 ? f.purchaseId : undefined,
+            );
+        } finally {
+            await f.cleanup();
+        }
+    }
+});
+
+Deno.test("resource hook checks status after acknowledgement and waits for verified credit", async () => {
+    const f = await setup({ terminateAccepted: true });
+    try {
+        await ownedRental(f);
+        const resource = await f.engine().loadResource(
+            await testResourceUnit("ukiyo/gpu"),
+        );
+        await assertRejects(() => resource.release(f.owned[0]));
+        assertEquals(f.credits.size, 0);
+        f.finish();
+        assertEquals(await resource.release(f.owned[0]), { released: true });
+        assertEquals(f.credits.size, 1);
+    } finally {
+        await f.cleanup();
+    }
+});
+
+Deno.test("invalid model does not consume request ID", async () => {
+    const f = await setup();
+    try {
+        await assertRejects(() =>
+            f.run(buy, { body: { ...input, gpu: "unknown" } })
+        );
+        assertEquals(f.purchaseId, undefined);
+        assertEquals((await f.run(buy, { body: input })).httpStatus, 200);
+    } finally {
+        await f.cleanup();
+    }
+});
+
+Deno.test("unsigned success cannot provision a resource", async () => {
+    for (const quoteCode of [200, 202]) {
+        const f = await setup({ quoteCode });
+        try {
+            const r = await f.run(buy, { body: input });
+            assertEquals(r.httpStatus, 502);
+            assertEquals(r.resources, undefined);
+            assertEquals(f.stats.signed, 0);
+        } finally {
+            await f.cleanup();
+        }
+    }
+});
+
+Deno.test("only expired unsigned quotes refresh, with a new authorization", async () => {
+    const options = { deny: true };
+    const f = await setup(options);
+    const now = Date.now;
+    try {
+        await assertRejects(() => f.run(buy, { body: input }));
+        const original = f.purchaseId;
+        assert(original);
+        Date.now = () => now() + 120000;
+        await assertRejects(() => f.run(buy, { body: input }));
+        assert(original !== f.purchaseId);
+        assertEquals(f.stats.signed, 0);
+        options.deny = false;
+        assertEquals((await f.run(buy, { body: input })).httpStatus, 200);
+        assertEquals(f.stats.signed, 1);
+    } finally {
+        Date.now = now;
+        await f.cleanup();
+    }
+});
+
+Deno.test("expired signed intent allows recovery but never another POST", async () => {
+    for (const lost of [false, true]) {
+        const f = await setup({ pending: !lost, lost });
+        const now = Date.now;
+        try {
+            const endpoint = await f.engine().load(await testSealedUnit(buy));
+            if (lost) {
+                await assertRejects(() => endpoint.start({ body: input }));
+            } else {assertEquals(
+                    (await endpoint.start({ body: input })).kind,
+                    "RUNNING",
+                );}
+            Date.now = () => now() + 120000;
+            const r = await f.run(buy, { body: input });
+            assertEquals(r.httpStatus, lost ? 200 : 409);
+            assertEquals(f.stats, {
+                signed: 1,
+                posts: 1,
+                debits: lost ? 1 : 0,
+                credits: 0,
+            });
+        } finally {
+            Date.now = now;
+            await f.cleanup();
+        }
+    }
+});
+
+Deno.test("failed settlement prevents delivery and refund until same-intent debit succeeds", async () => {
+    const options = { debitFailure: true };
+    const f = await setup(options);
+    try {
+        await assertRejects(() => f.run(buy, { body: input }));
+        assert(f.purchaseId);
+        f.owned.push({
+            resource: "ukiyo/gpu",
+            externalId: f.purchaseId,
+            data: {},
+        });
+        f.finish();
+        for (
+            const [action, body] of [["credentials", {
+                credentialsAuthorized: true,
+            }], ["terminate", { terminateAuthorized: true }]] as const
+        ) {
+            const r = await f.run("ukiyo#gpu/" + action + "/{id}", {
+                pathParams: { id: f.purchaseId },
+                body,
+            });
+            assertEquals(r.httpStatus, 409);
+        }
+        assertEquals(f.secrets.size, 0);
+        assertEquals(f.credits.size, 0);
+        options.debitFailure = false;
+        assertEquals((await f.run(buy, { body: input })).httpStatus, 200);
+        assertEquals(f.stats, { signed: 1, posts: 1, debits: 1, credits: 0 });
+    } finally {
+        await f.cleanup();
+    }
+});
+
+Deno.test("fake supplier rejects a corrupted wire signature", async () => {
+    const f = await setup({ badWire: true });
+    try {
+        await assertRejects(() => f.run(buy, { body: input }));
+        assertEquals(f.stats, { signed: 1, posts: 1, debits: 0, credits: 0 });
+    } finally {
+        await f.cleanup();
+    }
+});
+
+Deno.test("reserved ledger suffix cannot collide with a purchase ID", async () => {
+    const f = await setup();
+    try {
+        await assertRejects(() =>
+            f.run(buy, { body: { ...input, requestId: "demo:refund" } })
+        );
+        assertEquals(f.purchaseId, undefined);
+        assertEquals(f.stats.signed, 0);
+    } finally {
+        await f.cleanup();
+    }
+});
+Deno.test("RTX 5090 accepts compact input and sends the current class name", async () => {
+    const f = await setup({ expectedGpu: "RTX 5090" });
+    try {
+        assertEquals(
+            (await f.run(buy, { body: { ...input, gpu: "RTX5090" } }))
+                .httpStatus,
+            200,
+        );
     } finally {
         await f.cleanup();
     }

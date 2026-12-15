@@ -17,7 +17,17 @@ only in Git history.
   key, validates binding quote/body/network/recipient/asset/caps, asks the
   native host for authorization, signs once and durably saves the signature
   before submission.
-- 202 payments retry the original request/payment. Lost paid responses recover
+- Use a stable requestId of 1–128 ASCII letters, digits, underscores or
+  hyphens. The connector reserves the colon for ledger keys ending in
+  `:refund`. An unsupported GPU does not consume a request ID.
+- Expired unsigned quotes require a fresh quote and host authorization for
+  its digest. The host must expire the old hold and bind the new digest
+  without reusing prior consent or creating overlapping holds.
+- After signing, retry only the original intent. Once the hold expires,
+  recovery remains available but the adapter refuses another payment POST.
+  If debit settlement is interrupted, retry the same purchase to obtain
+  its original receipt before credential delivery or refund reconciliation.
+- During a valid hold, 202 payments retry the original request/payment. Lost paid responses recover
   through Ukiyo's existing ECDH-ES JWE route without paying again. Wallet policy
   and authenticated customer scope are bound to stored purchase state.
 - Purchase tokens, recovery private keys and SSH credentials stay in host

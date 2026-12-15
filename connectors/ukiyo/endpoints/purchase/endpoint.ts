@@ -1,5 +1,5 @@
 import { defineEndpoint } from "@shared/core";
-import { purchase } from "../../schema/inputs.ts";
+import { purchase } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Rent GPU with Monid",

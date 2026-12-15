@@ -2,6 +2,7 @@
 export const normalizeGpuModel = (name: string) =>
     name.toUpperCase().replace(/NVIDIA|AMD/g, "").replace(/[^A-Z0-9]/g, "");
 export const MACHINE_GPU_NAMES = {
+    "RTX 5090": "RTX 5090",
     "RTX 4090": "RTX 4090",
     "RTX 6000Ada": "RTX 6000 Ada",
     "A100 PCIE": "A100 PCIe",
