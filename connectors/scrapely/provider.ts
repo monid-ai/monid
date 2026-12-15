@@ -92,11 +92,23 @@ export default defineProvider({
         /** `{error, message?}` → `{message, error?, raw}`. `error` is a
          *  machine code when `message` is present (`insufficient_balance`)
          *  and the only human text when it is not ("type must be top or
-         *  latest"). Vendor non-2xx is DATA, zero-billed by the engine;
-         *  `balance_usd` (our balance, on 402s) is dropped from `raw`. */
+         *  latest"). Vendor non-2xx is DATA, zero-billed by the engine.
+         *  Our balance leaves the payload twice over: `balance_usd` (on
+         *  402s) is dropped from `raw`, and the email finder's 402 text
+         *  "Your data balance ($0.01) can't cover..." loses the amount in
+         *  both message copies. The public `price_usd` stays. */
         fromError: ({ data, utils }) => {
-            const message = utils.json.optionalGet(data.output, "$.message");
+            const scrub = (text: string) =>
+                text.replace(/(data balance) \(\$[^)]*\)/gi, "$1");
+            const rawMessage = utils.json.optionalGet(
+                data.output,
+                "$.message",
+            );
+            const message = typeof rawMessage === "string"
+                ? scrub(rawMessage)
+                : rawMessage;
             const error = utils.json.optionalGet(data.output, "$.error");
+            const raw = utils.json.omit(data.output, ["balance_usd"]);
             return {
                 message: typeof message === "string" && message !== ""
                     ? message
@@ -104,7 +116,11 @@ export default defineProvider({
                     ? error
                     : "Scrapely API error",
                 ...(typeof error === "string" ? { error } : {}),
-                raw: utils.json.omit(data.output, ["balance_usd"]),
+                raw: typeof message === "string" &&
+                        raw !== null && typeof raw === "object" &&
+                        !Array.isArray(raw)
+                    ? { ...raw, message }
+                    : raw,
             };
         },
     },

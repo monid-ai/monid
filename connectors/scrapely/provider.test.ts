@@ -96,6 +96,7 @@ Deno.test("scrapely 402 insufficient_balance (synthetic): free, our balance neve
         ),
     });
     assertEquals(result.httpStatus, 402);
+    assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     const output = result.output as {
         error: string;
@@ -115,12 +116,15 @@ Deno.test("scrapely#enrich/email 402 (synthetic, new shape): free, our balance n
         ),
     });
     assertEquals(result.httpStatus, 402);
+    assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
-    const output = result.output as {
-        error: string;
-        raw: Record<string, unknown>;
-    };
-    assertEquals(output.error, "insufficient_balance");
-    assertEquals("balance_usd" in output.raw, false);
-    assertEquals(output.raw.price_usd, 0.05);
+    // our balance leaves BOTH message copies and `raw`; the public price
+    // stays
+    const message = "Your data balance can't cover one email ($0.05). " +
+        "Top up with POST /api/v1/data-wallet/topup.";
+    assertEquals(result.output, {
+        message,
+        error: "insufficient_balance",
+        raw: { error: "insufficient_balance", message, price_usd: 0.05 },
+    });
 });
