@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import type { Json } from "@shared/core";
+import type { Logger } from "@shared/logging";
 import { fromFileUrl } from "@std/path";
 import {
     assertInputAccepted,
@@ -168,4 +169,74 @@ Deno.test("orbit enrich waits through queued and generating responses", async ()
         credits: { default: 10 },
         evidence: { CREDIT: 10 },
     });
+});
+
+/** A host logger that keeps the warnings a run's fns log. */
+function warnLog() {
+    const warnings: { message: string; fields?: Record<string, unknown> }[] =
+        [];
+    const logger: Logger = {
+        debug() {},
+        info() {},
+        error() {},
+        warn(message, fields) {
+            warnings.push({ message, fields });
+        },
+        child() {
+            return logger;
+        },
+    };
+    return { logger, warnings };
+}
+
+const OUTSIDE = "orbit enrich status outside its contract — still polling";
+
+Deno.test("orbit#v3/enrich/{profile_id}: a failed build ends at once, even with its receipt still open", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-enrich-built.json`);
+    const body = fixture.calls[1].res.body as Record<string, Json>;
+    body.status = "failed";
+    body.failure = { code: "sources_unavailable", message: "No sources" };
+    // The chain holds no further read: polling on would fail the replay.
+    fixture.calls = fixture.calls.slice(0, 2);
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            pathParams: { profile_id: PROFILE },
+            body: { operation: "full" },
+        },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 500);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("orbit#v3/enrich/{profile_id}: `completed_with_errors` is not an enrichment status — polled, logged once", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-enrich-built.json`);
+    for (const call of fixture.calls.slice(0, 2)) {
+        (call.res.body as Record<string, Json>).status =
+            "completed_with_errors";
+    }
+    const { logger, warnings } = warnLog();
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            pathParams: { profile_id: PROFILE },
+            body: { operation: "full" },
+        },
+        mode: "replay",
+        fixture,
+        logger,
+    });
+    assertEquals((result.output as Record<string, Json>).status, "completed");
+    assertEquals(result.usage, {
+        credits: { default: 10 },
+        evidence: { CREDIT: 10 },
+    });
+    assertEquals(
+        warnings.filter((w) => w.message === OUTSIDE).map((w) =>
+            w.fields?.status
+        ),
+        ["completed_with_errors"],
+    );
 });

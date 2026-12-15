@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import type { Json } from "@shared/core";
+import type { Logger } from "@shared/logging";
 import { fromFileUrl } from "@std/path";
 import {
     assertInputAccepted,
@@ -348,4 +349,141 @@ Deno.test("orbit search waits for completion across queued and pending responses
         credits: { default: 2 },
         evidence: { CREDIT: 2 },
     });
+});
+
+/** A host logger that keeps the warnings a run's fns log. */
+function warnLog() {
+    const warnings: { message: string; fields?: Record<string, unknown> }[] =
+        [];
+    const logger: Logger = {
+        debug() {},
+        info() {},
+        error() {},
+        warn(message, fields) {
+            warnings.push({ message, fields });
+        },
+        child() {
+            return logger;
+        },
+    };
+    return { logger, warnings };
+}
+
+const OUTSIDE = "orbit search status outside its contract — still polling";
+
+Deno.test("orbit#v3/search: `completed_with_errors` on the submit is terminal — the receipt settles 2", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-search-indexed.json`);
+    (fixture.calls[0].res.body as Record<string, Json>).status =
+        "completed_with_errors";
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { query: "machine learning engineers", limit: 12 } },
+        mode: "replay",
+        fixture,
+    });
+    // `SearchSnapshot.status` lists it: the search delivered people and
+    // Orbit charged for them. Polling on would end TIMED_OUT, billed 0.
+    assertEquals(result.httpStatus, 200);
+    assertEquals(
+        (result.output as Record<string, Json>).status,
+        "completed_with_errors",
+    );
+    assertEquals(result.usage, {
+        credits: { default: 2 },
+        evidence: { CREDIT: 2 },
+    });
+});
+
+Deno.test("orbit#v3/search: `completed_with_errors` on a poll is terminal — the receipt settles 2", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-search-async.json`);
+    (fixture.calls[2].res.body as Record<string, Json>).status =
+        "completed_with_errors";
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { query: "machine learning engineers", limit: 12 } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 2 },
+        evidence: { CREDIT: 2 },
+    });
+});
+
+Deno.test("orbit#v3/search: a failed search ends at once, even with its receipt still open", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-search-failed.json`);
+    const body = fixture.calls[1].res.body as Record<string, Json>;
+    body.billing = {
+        ...(body.billing as Record<string, Json>),
+        status: "open",
+    };
+    // The chain holds no further read: polling on would fail the replay.
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            body: {
+                signals: { phone: "+1-555-0100" },
+                candidate_discovery: true,
+            },
+        },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 500);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("orbit#v3/search: a status outside the contract, or none, keeps polling — logged once per status", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-search-async.json`);
+    const [submit, running, settled] = fixture.calls;
+    const at = (status: string | undefined) => {
+        const call = structuredClone(running);
+        const body = call.res.body as Record<string, Json>;
+        if (status === undefined) delete body.status;
+        else body.status = status;
+        return call;
+    };
+    (submit.res.body as Record<string, Json>).status = "queued";
+    fixture.calls = [
+        submit,
+        at("pending"),
+        at("pending"),
+        at("queued"),
+        at(undefined),
+        settled,
+    ];
+    const { logger, warnings } = warnLog();
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { query: "machine learning engineers", limit: 12 } },
+        mode: "replay",
+        fixture,
+        logger,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 2 },
+        evidence: { CREDIT: 2 },
+    });
+    // Neither the second `pending` nor the return to `queued` logs again.
+    assertEquals(
+        warnings.filter((w) => w.message === OUTSIDE).map((w) =>
+            w.fields?.status
+        ),
+        ["queued", "pending", null],
+    );
+});
+
+Deno.test("orbit#v3/search: `running` and a settled delivery log no status warning", async () => {
+    const { logger, warnings } = warnLog();
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { query: "machine learning engineers", limit: 12 } },
+        mode: "replay",
+        fixture: await loadFixture(`${chains}synthetic-search-async.json`),
+        logger,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(warnings.filter((w) => w.message === OUTSIDE), []);
 });

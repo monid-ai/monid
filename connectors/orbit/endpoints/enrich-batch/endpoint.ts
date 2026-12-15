@@ -22,7 +22,9 @@ import { zBatchEnrichBody } from "./schema/inputs.ts";
  * evidence and consolidate only to add them up. A child already at depth
  * settles the zero Orbit charged for it, whichever status code its submit
  * answered with. A child is open until its status is terminal AND its
- * receipt is settled.
+ * receipt is settled. A child's status is `EnrichSnapshot.status` (running,
+ * completed, failed): any other status, or none, keeps the child open and is
+ * logged once per child and status.
  *
  * Bounded by construction: 20 profiles is the vendor's own cap, child reads
  * are free, and Orbit's status bucket (25/s, burst 150) covers twenty reads
@@ -72,9 +74,14 @@ export default defineEndpoint({
                 "Every child `request_id`, in the order Orbit returned them.",
             ),
             pending: z.array(z.string()).describe(
-                "The children still running.",
+                "The children still open: not terminal, or a receipt not " +
+                    "yet settled.",
             ),
             parentRequestId: z.string().describe("The batch's own id."),
+            unlisted: z.array(z.string()).optional().describe(
+                "Child statuses outside Orbit's contract already logged, " +
+                    "each as JSON `[request_id, status]`.",
+            ),
         }),
         start: async ({ data, utils, logger }) => {
             const res = await utils.request({
@@ -100,11 +107,27 @@ export default defineEndpoint({
             }
             const children = [];
             const pending = [];
+            const warned = [];
             for (const row of rows) {
                 const id = utils.json.optionalGet(row, "$.request_id");
                 if (typeof id !== "string" || id === "") continue;
                 children.push(id);
                 const status = utils.json.optionalGet(row, "$.status");
+                if (
+                    status !== "running" && status !== "completed" &&
+                    status !== "failed"
+                ) {
+                    // Outside the contract, or no status: the child stays
+                    // open, logged once per child and status.
+                    const unlisted = status === undefined
+                        ? null
+                        : String(status);
+                    logger.warn(
+                        "orbit batch child status outside its contract — still polling",
+                        { requestId: id, status: unlisted },
+                    );
+                    warned.push(JSON.stringify([id, unlisted]));
+                }
                 if (
                     (status !== "completed" && status !== "failed") ||
                     utils.json.optionalGet(row, "$.billing.status") === "open"
@@ -112,7 +135,12 @@ export default defineEndpoint({
             }
             const state = {
                 externalRunId: parent,
-                data: { children, pending, parentRequestId: parent },
+                data: {
+                    children,
+                    pending,
+                    parentRequestId: parent,
+                    ...(warned.length > 0 ? { unlisted: warned } : {}),
+                },
             };
             if (pending.length === 0) {
                 logger.info("orbit batch enrich settled on submit", {
@@ -150,6 +178,7 @@ export default defineEndpoint({
                 return reads;
             };
             const pending = [];
+            const warned = [...(previous.unlisted ?? [])];
             let backoffMs = 0;
             const reads = await readAll(previous.pending);
             for (const { id, res } of reads) {
@@ -175,6 +204,22 @@ export default defineEndpoint({
                     ? utils.json.optionalGet(res.body, "$.status")
                     : "failed";
                 if (
+                    status !== "running" && status !== "completed" &&
+                    status !== "failed"
+                ) {
+                    const unlisted = status === undefined
+                        ? null
+                        : String(status);
+                    const key = JSON.stringify([id, unlisted]);
+                    if (!warned.includes(key)) {
+                        logger.warn(
+                            "orbit batch child status outside its contract — still polling",
+                            { requestId: id, status: unlisted },
+                        );
+                        warned.push(key);
+                    }
+                }
+                if (
                     (status !== "completed" && status !== "failed") ||
                     (ok &&
                         utils.json.optionalGet(res.body, "$.billing.status") ===
@@ -198,7 +243,13 @@ export default defineEndpoint({
                 const waitMs = backoffMs > slowMs ? backoffMs : slowMs;
                 return {
                     kind: "RUNNING",
-                    state: { data: { ...previous, pending } },
+                    state: {
+                        data: {
+                            ...previous,
+                            pending,
+                            ...(warned.length > 0 ? { unlisted: warned } : {}),
+                        },
+                    },
                     ...(waitMs > 0 ? { pollAfterMs: waitMs } : {}),
                 };
             }
@@ -239,6 +290,22 @@ export default defineEndpoint({
                 }
                 const status = utils.json.optionalGet(res.body, "$.status");
                 if (
+                    status !== "running" && status !== "completed" &&
+                    status !== "failed"
+                ) {
+                    const unlisted = status === undefined
+                        ? null
+                        : String(status);
+                    const key = JSON.stringify([id, unlisted]);
+                    if (!warned.includes(key)) {
+                        logger.warn(
+                            "orbit batch child status outside its contract — still polling",
+                            { requestId: id, status: unlisted },
+                        );
+                        warned.push(key);
+                    }
+                }
+                if (
                     (status !== "completed" && status !== "failed") ||
                     utils.json.optionalGet(res.body, "$.billing.status") ===
                         "open"
@@ -256,7 +323,13 @@ export default defineEndpoint({
                 });
                 return {
                     kind: "RUNNING",
-                    state: { data: { ...previous, pending: reopened } },
+                    state: {
+                        data: {
+                            ...previous,
+                            pending: reopened,
+                            ...(warned.length > 0 ? { unlisted: warned } : {}),
+                        },
+                    },
                     ...(finalBackoffMs > 0
                         ? { pollAfterMs: finalBackoffMs }
                         : {}),
@@ -273,7 +346,13 @@ export default defineEndpoint({
                     status: errored ? "completed_with_errors" : "completed",
                     results,
                 },
-                state: { data: { ...previous, pending: [] } },
+                state: {
+                    data: {
+                        ...previous,
+                        pending: [],
+                        ...(warned.length > 0 ? { unlisted: warned } : {}),
+                    },
+                },
             };
         },
     },

@@ -1,4 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
+import type { Json } from "@shared/core";
+import type { Logger } from "@shared/logging";
 import { fromFileUrl } from "@std/path";
 import {
     assertInputAccepted,
@@ -188,4 +190,62 @@ Deno.test("orbit batch waits through queued and pending child responses", async 
         credits: { default: 5 },
         evidence: { CREDIT: 5 },
     });
+});
+
+/** A host logger that keeps the warnings a run's fns log. */
+function warnLog() {
+    const warnings: { message: string; fields?: Record<string, unknown> }[] =
+        [];
+    const logger: Logger = {
+        debug() {},
+        info() {},
+        error() {},
+        warn(message, fields) {
+            warnings.push({ message, fields });
+        },
+        child() {
+            return logger;
+        },
+    };
+    return { logger, warnings };
+}
+
+const OUTSIDE = "orbit batch child status outside its contract — still polling";
+
+Deno.test("orbit#v3/enrich: a child status outside the contract keeps it open — logged once per child and status", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-enrich-batch.json`);
+    const submit = fixture.calls[0].res.body as Record<string, Json>;
+    (submit.results as Record<string, Json>[])[0].status = "queued";
+    const at = (status: string) => {
+        const call = structuredClone(fixture.calls[1]);
+        const body = call.res.body as Record<string, Json>;
+        body.status = status;
+        delete body.billing;
+        return call;
+    };
+    // PROF_A: queued on the submit, queued again, pending, then the two
+    // completed reads (first pass, final read); PROF_B's final read last.
+    fixture.calls.splice(1, 0, at("queued"), at("pending"));
+    const { logger, warnings } = warnLog();
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            body: { profile_ids: ["PROF_A", "PROF_B"], operation: "partial" },
+        },
+        mode: "replay",
+        fixture,
+        logger,
+    });
+    assertEquals((result.output as Record<string, Json>).status, "completed");
+    assertEquals(result.usage, {
+        credits: { default: 5 },
+        evidence: { CREDIT: 5 },
+    });
+    assertEquals(
+        warnings.filter((w) => w.message === OUTSIDE).map((w) => [
+            w.fields?.requestId,
+            w.fields?.status,
+        ]),
+        [["BATCH1:PROF_A", "queued"], ["BATCH1:PROF_A", "pending"]],
+    );
 });

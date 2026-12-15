@@ -51,13 +51,33 @@ states or from the submit's status code. Rates SHALL appear only in
 - **THEN** `billing` is absent from the output
 
 ### Requirement: A run is terminal when its receipt is
-A success SHALL require explicit `completed` status and no open receipt.
-A run or batch child with a status other than `completed` or `failed` SHALL
-remain pending. An open receipt SHALL keep polling before settlement.
+A run SHALL settle as a success only on a success status with a receipt that
+is not `open`: `completed` or `completed_with_errors` for a search,
+`completed` for an enrichment or a batch child. A `failed` search or
+enrichment SHALL end at once. Any other status, or none, SHALL keep the run
+or child pending and SHALL be logged once per run and status.
 
 #### Scenario: A terminal status with an open receipt is read again
 - **WHEN** a status read answers `completed` with a receipt still `open`
 - **THEN** the poll returns RUNNING and the next read's settled receipt bills
+
+#### Scenario: A search that ended with errors settles its receipt
+- **WHEN** a search submit or status read answers `completed_with_errors`
+  with a settled receipt
+- **THEN** the run settles that receipt, without another read
+
+#### Scenario: A failed search or enrichment ends at once
+- **WHEN** a status read answers `failed` with a receipt still `open`
+- **THEN** the run ends as a synthesized 500, billed nothing, without another
+  read: an error settles at zero, so the receipt changes nothing
+- **AND** a batch still waits for every child's receipt, a `failed` child's
+  included
+
+#### Scenario: A status outside the contract keeps the run open
+- **WHEN** a submit or status read answers a status its snapshot type does
+  not list, or no status
+- **THEN** the run stays RUNNING, and a warning naming the status is logged
+  once per run and status
 
 ### Requirement: Run budgets cover measured build times
 Partial-depth and index-only work settles inside 90 seconds; full-depth

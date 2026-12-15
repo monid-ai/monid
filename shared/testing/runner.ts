@@ -25,6 +25,7 @@ import {
     type RunnableResource,
 } from "@monid/connector-engine";
 import { compileBundle } from "@shared/compiler";
+import type { Logger } from "@shared/logging";
 import {
     type Fixture,
     type RecordedCall,
@@ -103,6 +104,9 @@ export interface RunEndpointOptions {
     resources?: OwnedResource[];
     /** The opaque scope token `ensure` fns see (default "test-scope"). */
     scopeKey?: string;
+    /** The host logger hook fns log through (default: the engine's silent
+     *  one) — pass one to assert what a fn logs. */
+    logger?: Logger;
 }
 
 function testTransport(opts: {
@@ -183,6 +187,7 @@ export async function loadEndpoint(
         ...(opts.mode === "replay" ? { sleep: () => Promise.resolve() } : {}),
         resources: fixtureReader(opts.resources ?? []),
         scopeKey: opts.scopeKey ?? "test-scope",
+        ...(opts.logger ? { logger: opts.logger } : {}),
     });
     return await engine.load(opts.unit);
 }
