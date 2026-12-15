@@ -2,6 +2,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json, RunInput } from "@shared/core";
 import {
+    estimateEndpoint,
     loadFixture,
     runEndpoint,
     testBundle,
@@ -33,16 +34,8 @@ const baseFor = (id: string): Record<string, Json> =>
         ? { cmd: "request.get", url: "https://example.com" }
         : { url: "https://example.com" };
 
-const estimate = async (id: string, body: Json) => {
-    const engine = new Engine({
-        transport: directTransport({
-            params: () => Promise.resolve({ apiKey: "test-key" }),
-            fetch: () => Promise.reject(new Error("estimate must not IO")),
-        }),
-    });
-    const loaded = await engine.load(await testSealedUnit(id));
-    return await loaded.estimate({ body } as RunInput);
-};
+const estimate = async (id: string, body: Json) =>
+    await estimateEndpoint(await testSealedUnit(id), { body } as RunInput);
 
 // ---------------------------------------------------------------- catalog
 
@@ -58,6 +51,24 @@ Deno.test("scrappey: the four endpoints compile, in the web-scraping category", 
         assertEquals(doc.request.method, "POST");
         assert(doc.meta.categories?.includes("web-scraping"), id);
     }
+});
+
+Deno.test("scrappey provenance: auth, lifecycle and error hooks are the provider's, shared by all four", async () => {
+    const bundle = await testBundle();
+    const docs = IDS.map((id) => bundle.endpoints[id]);
+    const keysOf = (doc: (typeof docs)[number]) => ({
+        inject: doc.auth.inject.$fn.key,
+        start: doc.lifecycle?.start?.$fn.key,
+        fromError: doc.output.fromError?.$fn.key,
+    });
+    const first = keysOf(docs[0]);
+    assert(first.start !== undefined, "provider lifecycle.start");
+    assert(first.fromError !== undefined, "provider output.fromError");
+    for (const [i, doc] of docs.entries()) {
+        assertEquals(keysOf(doc), first, IDS[i]);
+    }
+    // no consolidate: no Scrappey response carries the total
+    for (const doc of docs) assertEquals(doc.usage.consolidate, undefined);
 });
 
 Deno.test("scrappey: ids are locked", async () => {

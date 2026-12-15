@@ -2,6 +2,7 @@ import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json, RunInput } from "@shared/core";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -14,16 +15,8 @@ const chains = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 const chain = (name: string) => loadFixture(`${chains}${name}.json`);
 const URL_ONLY = { url: "https://example.com" };
 
-const estimate = async (body: Json) => {
-    const engine = new Engine({
-        transport: directTransport({
-            params: () => Promise.resolve({ apiKey: "test-key" }),
-            fetch: () => Promise.reject(new Error("estimate must not IO")),
-        }),
-    });
-    const loaded = await engine.load(await testSealedUnit(ID));
-    return await loaded.estimate({ body } as RunInput);
-};
+const estimate = async (body: Json) =>
+    await estimateEndpoint(await testSealedUnit(ID), { body } as RunInput);
 
 const usageOf = (
     browser: number,
@@ -104,6 +97,7 @@ Deno.test("scrappey#markdown error: a selector with no match (live 500) is free"
         fixture: await chain("css-selector-no-match"),
     });
     assertEquals(result.httpStatus, 500);
+    assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 

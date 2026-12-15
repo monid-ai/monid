@@ -2,6 +2,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json, RunInput } from "@shared/core";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -22,16 +23,8 @@ const replay = async (body: Json, fixture: string) =>
         fixture: await chain(fixture),
     });
 
-const estimate = async (body: Json) => {
-    const engine = new Engine({
-        transport: directTransport({
-            params: () => Promise.resolve({ apiKey: "test-key" }),
-            fetch: () => Promise.reject(new Error("estimate must not IO")),
-        }),
-    });
-    const loaded = await engine.load(await testSealedUnit(ID));
-    return await loaded.estimate({ body } as RunInput);
-};
+const estimate = async (body: Json) =>
+    await estimateEndpoint(await testSealedUnit(ID), { body } as RunInput);
 
 const usageOf = (
     browser: number,
@@ -138,6 +131,7 @@ Deno.test("scrappey#request estimates: base by requestType, plus autoparse", asy
 Deno.test("scrappey#request error: a blocked page is free", async () => {
     const result = await replay(GET, "synthetic-blocked");
     assertEquals(result.httpStatus, 502);
+    assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 

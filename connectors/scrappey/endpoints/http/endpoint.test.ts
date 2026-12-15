@@ -2,6 +2,7 @@ import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json, RunInput } from "@shared/core";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -15,16 +16,8 @@ const chain = (name: string) => loadFixture(`${chains}${name}.json`);
 const GET = { cmd: "request.get", url: "https://example.com" };
 const FLAT = { credits: { default: 0.1 }, evidence: { CALL: 1 } };
 
-const estimate = async (body: Json) => {
-    const engine = new Engine({
-        transport: directTransport({
-            params: () => Promise.resolve({ apiKey: "test-key" }),
-            fetch: () => Promise.reject(new Error("estimate must not IO")),
-        }),
-    });
-    const loaded = await engine.load(await testSealedUnit(ID));
-    return await loaded.estimate({ body } as RunInput);
-};
+const estimate = async (body: Json) =>
+    await estimateEndpoint(await testSealedUnit(ID), { body } as RunInput);
 
 Deno.test("scrappey#http wire: pins requestType 'request', keeps the rest", async () => {
     let sent: unknown;
@@ -89,6 +82,7 @@ Deno.test("scrappey#http error: an in-band invalid-parameters failure is free", 
         fixture: await chain("synthetic-invalid-params"),
     });
     assertEquals(result.httpStatus, 400);
+    assertEquals(result.isProviderError, true);
     assertEquals(result.providerHttpStatus, 200);
     assertEquals(result.usage, { credits: {}, evidence: {} });
 });
