@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+/** The vendor's accepted date forms (scrapely-final `parsePeopleDate`): a
+ *  date, optionally with a zone-less ` HH:MM[:SS]` read in the vendor's
+ *  own time zone, or a full ISO 8601 timestamp with `Z` or an offset. */
+const ISO_DATE =
+    /^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?|T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:[Zz]|[+-]\d{2}:?\d{2}))?$/;
+
 const zKeywords = (description: string) =>
     z.array(z.string().min(1)).describe(description).optional();
 
@@ -35,11 +41,11 @@ export const zPeopleSearchBody = z.object({
     has_website: z.boolean().describe(
         "Only profiles with (true) or without (false) a website.",
     ).optional(),
-    min_updated_at: z.string().min(1).describe(
+    min_updated_at: z.string().min(1).regex(ISO_DATE).describe(
         "Only profiles updated on or after this ISO 8601 date (e.g. " +
             "'2026-01-01' or '2026-01-01T00:00:00Z').",
     ).optional(),
-    max_updated_at: z.string().min(1).describe(
+    max_updated_at: z.string().min(1).regex(ISO_DATE).describe(
         "Only profiles updated on or before this ISO 8601 date.",
     ).optional(),
     fields: z.array(z.string().min(1)).describe(

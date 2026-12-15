@@ -4,6 +4,7 @@ import type { Json } from "@shared/core";
 import {
     assertInputAccepted,
     estimateEndpoint,
+    liveSkip,
     loadFixture,
     runEndpoint,
     testSealedUnit,
@@ -83,6 +84,8 @@ Deno.test(`${ID}: a billed search must state its limit`, async () => {
             { count_only: false },
             { limit: 0 },
             { limit: 1001 },
+            { limit: 1, min_updated_at: "not-a-date" },
+            { limit: 1, max_updated_at: "2026-1-1" },
         ] as Record<string, Json>[]
     ) {
         await assertRejects(() => run(bad), Error, "INVALID_INPUT");
@@ -99,4 +102,46 @@ Deno.test(`${ID}: a billed search must state its limit`, async () => {
         mode: "replay",
         fixture,
     });
+});
+
+Deno.test(`${ID}: updated_at takes the vendor's ISO date forms`, async () => {
+    const unit = await testSealedUnit(ID);
+    for (
+        const date of [
+            "2026-01-01",
+            "2026-01-01 09:30",
+            "2026-01-01T09:30:00",
+            "2026-01-01T00:00:00Z",
+            "2026-01-01T00:00:00.000+02:00",
+        ]
+    ) {
+        assertEquals(
+            (await estimateEndpoint(unit, {
+                body: { limit: 1, min_updated_at: date, max_updated_at: date },
+            })).evidence,
+            { RESULT: 1 },
+        );
+    }
+});
+
+// provider error (402, isProviderError, empty usage): provider.test.ts
+Deno.test({
+    name: `${ID} live (gated on SCRAPELY_API_KEY)`,
+    ignore: liveSkip("scrapely"),
+    fn: async () => {
+        const result = await runEndpoint({
+            unit: await testSealedUnit(ID),
+            input: { body: { bio_contains: ["founder"], limit: 2 } },
+            mode: "live",
+        });
+        assertEquals(
+            result.isProviderError,
+            false,
+            JSON.stringify(result.output),
+        );
+        const output = result.output as Record<string, unknown>;
+        assertEquals(Array.isArray(output.rows), true);
+        assertEquals("balance_usd" in output, false);
+        assertEquals(Object.keys(result.usage.evidence), ["RESULT"]);
+    },
 });
