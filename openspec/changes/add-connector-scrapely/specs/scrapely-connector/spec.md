@@ -9,7 +9,8 @@ timeouts 65 s request / 70 s run, and one credit pool: `default` ("US
 dollars", the prepaid data balance). Its `usage.consolidate` SHALL pluck a top-level `charged_usd` as the
 `default` claim (omitted when absent) and strip `balance_usd` from the output.
 Its `output.fromError` SHALL normalize `{error, message?}` into
-`{message, error?, raw}` with `balance_usd` removed from `raw`.
+`{message, error?, raw}` with `balance_usd` removed from `raw` and the
+balance amount removed from both copies of the message text.
 
 #### Scenario: Claim wins and is plucked
 - **WHEN** `POST /people/search` returns three rows with `charged_usd` 0.003
@@ -82,10 +83,12 @@ be the vendor claim (provider consolidate).
 required and `type` in `followers|following|verified_followers`, priced
 PER_UNIT RESULT at $0.00001 per user. It SHALL carry `lifecycle.start`,
 `lifecycle.poll` and a `lifecycle.stop` that cancels nothing (no vendor cancel
-route): it SHALL settle a job already `completed` or `stopped`, and return
-UNRESOLVED for a job still pending or running. The poll SHALL wait on
+route): it SHALL settle a job already `completed` or `stopped`, or `failed`
+after scraping users, and return UNRESOLVED (with the job id) for a job still
+pending or running or whose status cannot be read. The poll SHALL wait on
 `GET /lists/{id}` until a terminal status, then return the first page of
-`GET /lists/{id}/users`. Evidence SHALL read `$.list.users_count` and the
+`GET /lists/{id}/users` (the status body when that read fails). A non-2xx
+status read SHALL keep the run RUNNING, never settle zero. Evidence SHALL read `$.list.users_count` and the
 endpoint consolidate SHALL read `$.list.charged_usd`.
 
 #### Scenario: Job completes and settles on the job meter
@@ -102,6 +105,11 @@ endpoint consolidate SHALL read `$.list.charged_usd`.
 #### Scenario: Stop on a running job is unresolved
 - **WHEN** the run is stopped while the job is still `pending`
 - **THEN** the stop outcome is UNRESOLVED (the job keeps charging upstream)
+
+#### Scenario: An unreadable status never settles zero
+- **WHEN** the status read answers non-2xx (a revoked key's 401 included)
+- **THEN** the poll stays RUNNING, and a stop whose read fails or throws is
+  UNRESOLVED
 
 #### Scenario: A stopped job keeps its bill
 - **WHEN** the job reaches `stopped` after scraping users

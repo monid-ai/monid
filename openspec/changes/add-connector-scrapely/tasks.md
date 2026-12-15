@@ -43,7 +43,9 @@
       address, private followers and replied-to handles; placeholder for
       `balance_usd`
 - [x] 4.3 Replay tests per endpoint (happy, free cases, estimates, binding
-      gates) + `provider.test.ts` (pools, lifecycle placement, 401, 402)
+      gates with passing near-twins) + `provider.test.ts` (pools, lifecycle
+      placement, 401, 402); gated live tests for post, people, website and
+      email search
 - [ ] 4.4 `deno task test:live` against a real key (`SCRAPELY_API_KEY`)
 
 ## 5. Reprice follow-up (2026-12-15)

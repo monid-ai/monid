@@ -35,9 +35,12 @@ new engine capability.
     `max_users` REQUIRED. Async lifecycle (start + poll + stop), settling on
     the job's `users_count` and `list.charged_usd` with the first page of
     users. There is no cancel route upstream, so `stop` cancels nothing: it
-    settles a job that already finished and returns UNRESOLVED for one still
-    running (it keeps charging up to `max_users`), so the host reconciles
-    instead of settling zero.
+    settles a job that already finished (a failed job that charged users
+    included) and returns UNRESOLVED for one still running or unreadable (it
+    keeps charging up to `max_users`), so the host reconciles instead of
+    settling zero. For the same reason the poll never settles on an
+    unreadable status read (any non-2xx): it keeps the run alive until a
+    read succeeds or the run budget ends in that UNRESOLVED stop.
   - `scrapely#lists/{list_id}` and `scrapely#lists/{list_id}/users`: the
     vendor's own FREE readers for job status and user pages.
 - **One credit pool.** `default` is the prepaid data balance in US dollars;
@@ -48,13 +51,15 @@ new engine capability.
   search, post search, website batch, email) and strips
   `balance_usd` (the operator's balance) — the contextdev posture. The list
   job reads its nested `list.charged_usd` on the endpoint.
-- **Provider `output.fromError`** normalizes `{error, message?}` and drops
-  `balance_usd` (the operator balance) from `raw`.
+- **Provider `output.fromError`** normalizes `{error, message?}`, drops
+  `balance_usd` (the operator balance) from `raw`, and removes the balance
+  amount from the message text ("Your data balance ($0.01) ...").
 - Fixtures: 13 provider-level shared chains, recorded live on 2026-12-14
   through the Scrapely CLI (no key in env or files), hand-minimized and
-  PII-scrubbed. The email success chain is hand-updated to the 2026-12-15
-  response shape (`charged_usd`, `charged_credits`). Two are `synthetic-`:
-  the generic 402 (the OpenAPI example) and the email finder's new 402.
+  PII-scrubbed. Three are `synthetic-`: the generic 402 (the OpenAPI
+  example), the email finder's new 402, and the email success chain,
+  hand-updated to the 2026-12-15 response shape (`charged_usd`,
+  `charged_credits`) until a repriced response is recorded.
 
 ## Capabilities
 
