@@ -11,6 +11,7 @@ import type {
 } from "./interfaces/mod.ts";
 import {
     baseContentType,
+    decodeJsonText,
     encodeMultipart,
     fetchMedia,
     isTextualContentType,
@@ -195,6 +196,18 @@ export function directTransport(opts: {
                     MEDIA_MAX_BYTES,
                     label,
                 );
+                // ...unless the "binary" answer IS JSON, mislabeled: a
+                // vendor that serves JSON as octet-stream keeps working
+                // (D48's valve — media never survives a strict UTF-8 decode)
+                const text = decodeJsonText(bytes);
+                if (text !== undefined) {
+                    return {
+                        status: response.status,
+                        body: text,
+                        ...(contentType !== undefined ? { contentType } : {}),
+                        headers: Object.fromEntries(response.headers),
+                    };
+                }
                 return {
                     status: response.status,
                     body: "",

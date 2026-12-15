@@ -161,6 +161,30 @@ export function isTextualContentType(
 }
 
 /**
+ * The safety valve on the class rule (D48): a vendor that labels a JSON body
+ * `application/octet-stream` (or omits a sane type) still gets its JSON read,
+ * exactly as the pre-media engine read it. Only genuinely non-UTF-8 bytes are
+ * "binary", and no media file survives a strict UTF-8 decode.
+ */
+export function decodeJsonText(bytes: Uint8Array): string | undefined {
+    let text: string;
+    try {
+        text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch {
+        return undefined;
+    }
+    if (text.trim() === "") return undefined;
+    const first = text.trim()[0];
+    if (first !== "{" && first !== "[" && first !== '"') return undefined;
+    try {
+        JSON.parse(text);
+    } catch {
+        return undefined;
+    }
+    return text;
+}
+
+/**
  * Read a response body under a cap (D51): `content-length` first (the
  * honest-server fast path), then the bytes ACTUALLY received — a server that
  * understates its length is cut off mid-stream, not after the allocation.

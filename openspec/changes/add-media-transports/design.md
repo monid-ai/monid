@@ -20,6 +20,14 @@ everything else (`image/*`, `audio/*`, `video/*`, `application/octet-stream`,
 PDF, zip) is binary. The engine never sniffs bytes to guess, because the vendor
 already told us and a guess is a silent corruption risk.
 
+ONE valve on that class, because the change must not CREATE a regression for a
+vendor that mislabels its JSON (octet-stream is a common mistake): when the
+declared type is non-textual, the bytes are still presented as text if they
+decode as STRICT UTF-8 and parse as JSON. That valve cannot fire on real media
+— no audio, image or video file survives a strict UTF-8 decode — so it costs
+one decode attempt and keeps every pre-media endpoint answering exactly as it
+did.
+
 ## D49 — The request body is a DECLARED wire encoding, materialized by the transport
 
 `request.body` on the def (absent ⇒ `json`, unchanged) declares:

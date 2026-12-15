@@ -510,6 +510,45 @@ Deno.test("response: a binary body arrives as bytes, never as text", async () =>
     assertEquals([...(response.bytes ?? [])], [...AUDIO_BYTES]);
 });
 
+Deno.test("response: JSON mislabeled as octet-stream is still read as JSON (D48 valve)", async () => {
+    const transport = testTransport(routedFetch({
+        "https://api.demo.test/mislabeled": () =>
+            new Response(JSON.stringify({ ok: true }), {
+                status: 200,
+                headers: { "content-type": "application/octet-stream" },
+            }),
+    }));
+    const response = await transport.execute({
+        method: "POST",
+        url: "https://api.demo.test/mislabeled",
+        headers: {},
+        query: {},
+        provider: "mediademo",
+        timeouts: { requestMs: 1000 },
+    });
+    assertEquals(response.body, '{"ok":true}');
+    assertEquals(response.bytes, undefined);
+
+    // ...and REAL media never takes that path
+    const audio = testTransport(routedFetch({
+        "https://api.demo.test/audio": () =>
+            new Response(AUDIO_BYTES, {
+                status: 200,
+                headers: { "content-type": "application/octet-stream" },
+            }),
+    }));
+    const binary = await audio.execute({
+        method: "POST",
+        url: "https://api.demo.test/audio",
+        headers: {},
+        query: {},
+        provider: "mediademo",
+        timeouts: { requestMs: 1000 },
+    });
+    assertEquals(binary.body, "");
+    assertEquals([...(binary.bytes ?? [])], [...AUDIO_BYTES]);
+});
+
 Deno.test("response: a binary body over the cap fails MEDIA_TOO_LARGE", async () => {
     const transport = testTransport(routedFetch({
         "https://api.demo.test/audio": () =>
