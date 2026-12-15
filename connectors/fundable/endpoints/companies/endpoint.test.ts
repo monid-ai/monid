@@ -50,6 +50,25 @@ Deno.test("fundable#companies empty (synthetic): zero rows bill nothing", async 
     assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
 });
 
+Deno.test("fundable#companies (synthetic): vendor credits win when the row count differs", async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-credit-mismatch.json`,
+    );
+    const result = await runEndpoint({
+        unit,
+        input: { body: { page_size: 2 } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 1 },
+        evidence: { RESULT: 2 },
+        mismatch: { derived: { default: 2 } },
+    });
+});
+
 Deno.test("fundable#companies provider error (synthetic 401): data, zero usage", async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(

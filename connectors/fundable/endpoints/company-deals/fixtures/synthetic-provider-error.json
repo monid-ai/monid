@@ -1,6 +1,6 @@
 {
     "name": "synthetic-provider-error",
-    "description": "SYNTHETIC chain for fundable#company/deals (replace via `deno task record`): an unknown identifier answers 404 COMPANY_NOT_FOUND — vendor non-2xx is DATA, zero usage.",
+    "description": "SYNTHETIC chain for fundable#company/deals (replace via `deno task record`): an unknown identifier answers 404 NOT_FOUND — vendor non-2xx is DATA, zero usage.",
     "calls": [
         {
             "req": {
@@ -12,7 +12,7 @@
                 "body": {
                     "success": false,
                     "error": {
-                        "code": "COMPANY_NOT_FOUND",
+                        "code": "NOT_FOUND",
                         "message": "Company not found"
                     },
                     "statusCode": 404

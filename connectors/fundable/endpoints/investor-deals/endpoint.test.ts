@@ -76,7 +76,7 @@ Deno.test("fundable#investor/deals provider error (synthetic 404): data, zero us
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals(
         (result.output as Record<string, Record<string, unknown>>).error.code,
-        "INVESTOR_NOT_FOUND",
+        "NOT_FOUND",
     );
 });
 
