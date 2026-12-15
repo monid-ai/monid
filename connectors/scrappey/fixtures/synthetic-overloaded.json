@@ -1,0 +1,25 @@
+{
+    "name": "synthetic-overloaded",
+    "description": "SYNTHETIC — not recorded: the shape follows docs.scrappey.com (request.get response example, error-codes guide, 2026-12-15) and the publisher's failure envelope; values are placeholders. Replace via `deno task record` with the key replaced by test-key in the url (the recorder keeps request urls verbatim). A gateway refusal: HTTP 503 with CODE-0001. Vendor non-2xx is data; zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?key=test-key"
+            },
+            "res": {
+                "status": 503,
+                "body": {
+                    "solution": {
+                        "verified": false
+                    },
+                    "data": "error",
+                    "error": "Scrappey is overloaded, please retry: CODE-0001",
+                    "billed": false,
+                    "session": "3f0c2a8e-0000-4000-8000-000000000002",
+                    "timeElapsed": 31544
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,61 @@
+{
+    "name": "http-ok",
+    "description": "RECORDED LIVE 2026-12-15 against publisher.scrappey.com (key replaced by test-key in the url; long strings trimmed; proxy ipInfo reduced to the country). A successful direct HTTP request (requestType 'request'): solution.type 'request', statusCode 200. Billed 0.1 credit.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?key=test-key"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "solution": {
+                        "verified": true,
+                        "statusCode": 200,
+                        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36",
+                        "cookies": [],
+                        "response": "<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Example Domain</title><style>html{color-scheme:light dark;background:light-dark(#eee,#222)}body{font:16px/1.6 system-ui,sans-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in",
+                        "responseHeaders": {
+                            "date": "Tue, 15 Dec 2026 09:17:15 GMT",
+                            "content-type": "text/html; charset=utf-8",
+                            "server": "cloudflare",
+                            "last-modified": "Sat, 12 Dec 2026 13:58:34 GMT",
+                            "allow": "GET, HEAD",
+                            "age": "12189",
+                            "cf-cache-status": "HIT",
+                            "content-encoding": "br",
+                            "cf-ray": "a6a45aabcd690b6d-EZE",
+                            "alt-svc": "h3=\":443\"; ma=86400"
+                        },
+                        "requestHeaders": {
+                            "sec-ch-ua": "\"Not)A;Brand\";v=\"8\", \"Chromium\";v=\"149\", \"Google Chrome\";v=\"149\"",
+                            "sec-ch-ua-mobile": "?0",
+                            "sec-ch-ua-platform": "\"Windows\"",
+                            "upgrade-insecure-requests": "1",
+                            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36",
+                            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+                            "sec-fetch-site": "same-site",
+                            "sec-fetch-mode": "navigate",
+                            "sec-fetch-user": "?1",
+                            "sec-fetch-dest": "document",
+                            "accept-encoding": "gzip, deflate, br, zstd",
+                            "accept-language": "en-US",
+                            "dnt": "1"
+                        },
+                        "method": "GET",
+                        "detectedAntibotProviders": {
+                            "primaryProvider": "cloudflare"
+                        },
+                        "type": "request",
+                        "currentUrl": "https://example.com/",
+                        "redirected": false
+                    },
+                    "timeElapsed": 2048,
+                    "data": "success",
+                    "session": "0d21de45-8c58-4cda-b261-ea799d843868"
+                }
+            }
+        }
+    ]
+}

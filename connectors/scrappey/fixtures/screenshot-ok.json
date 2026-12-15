@@ -1,0 +1,27 @@
+{
+    "name": "screenshot-ok",
+    "description": "RECORDED LIVE 2026-12-15 against publisher.scrappey.com (key replaced by test-key in the url; long strings trimmed; proxy ipInfo reduced to the country). scrappey#screenshot's wire: screenshotUrl plus the base64 copy the filter keeps (trimmed here). Billed 1 credit. The screenshot link's host is replaced by a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?key=test-key"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "solution": {
+                        "verified": true,
+                        "type": "browser",
+                        "screenshotUrl": "https://screenshots.example-cdn.test/screenshots/1280x1024_q4OrEcI3xiT6Hz5BufyJ.jpg",
+                        "screenshot": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQO",
+                        "currentUrl": "https://example.com/"
+                    },
+                    "timeElapsed": 7230,
+                    "data": "success",
+                    "session": "de566c5c-9af2-452e-9f9a-ef73721396e4"
+                }
+            }
+        }
+    ]
+}

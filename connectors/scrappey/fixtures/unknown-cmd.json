@@ -1,0 +1,16 @@
+{
+    "name": "unknown-cmd",
+    "description": "RECORDED LIVE 2026-12-15 against publisher.scrappey.com (key replaced by test-key in the url; long strings trimmed; proxy ipInfo reduced to the country). An unknown cmd: HTTP 400 with a PLAIN TEXT body, refused before any worker runs. Zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?key=test-key"
+            },
+            "res": {
+                "status": 400,
+                "body": "Unknown or missing cmd. Use one of: request.get, request.post, request.put, request.delete, request.patch, request.publish, sessions.create, sessions.destroy, sessions.list, sessions.active"
+            }
+        }
+    ]
+}

@@ -1,0 +1,35 @@
+{
+    "name": "synthetic-unverified",
+    "description": "SYNTHETIC — not recorded: the shape follows docs.scrappey.com (request.get response example, error-codes guide, 2026-12-15) and the publisher's failure envelope; values are placeholders. Replace via `deno task record` with the key replaced by test-key in the url (the recorder keeps request urls verbatim). HTTP 200 with data 'success' but solution.verified false — Scrappey does not charge it, so neither do we. Synthesized 502; zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?key=test-key"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "solution": {
+                        "verified": false,
+                        "type": "browser",
+                        "currentUrl": "https://example.com/",
+                        "statusCode": 200,
+                        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:150.0) Gecko/20100101 Firefox/150.0",
+                        "innerText": "Example Domain\nThis domain is for use in documentation examples.",
+                        "cookies": [],
+                        "cookieString": "",
+                        "response": "<html><head><title>Example Domain</title></head><body><h1>Example Domain</h1></body></html>",
+                        "responseHeaders": {
+                            "content-type": "text/html; charset=UTF-8"
+                        },
+                        "method": "GET"
+                    },
+                    "timeElapsed": 40211,
+                    "data": "success",
+                    "session": "3f0c2a8e-0000-4000-8000-000000000003"
+                }
+            }
+        }
+    ]
+}
