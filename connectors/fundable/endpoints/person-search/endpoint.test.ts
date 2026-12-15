@@ -11,7 +11,7 @@ import {
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const ID = "fundable#person/search";
 
-Deno.test("fundable#person/search happy (synthetic): the flat 0.1-credit search fee; meter absorbed", async () => {
+Deno.test("fundable#person/search (synthetic): two matches bill one search", async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
     const result = await runEndpoint({
@@ -22,18 +22,16 @@ Deno.test("fundable#person/search happy (synthetic): the flat 0.1-credit search 
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    // the ONE credit system (rate card: searches 0.1 credit/call): the
-    // vendor's own 0.1 stamp matches the doc's 0.1 fold — no mismatch
     assertEquals(result.usage, {
         credits: { default: 0.1 },
-        evidence: { CALL: 1 },
+        evidence: { RESULT: 1 },
     });
     const output = result.output as Record<string, Record<string, unknown>>;
-    assertEquals((output.data.people as unknown[]).length, 1);
-    assertEquals(output.meta, { total_count: 1 });
+    assertEquals((output.data.people as unknown[]).length, 2);
+    assertEquals(output.meta, { total_count: 2 });
 });
 
-Deno.test("fundable#person/search empty (synthetic): zero candidates still bill the 0.1-credit search", async () => {
+Deno.test("fundable#person/search empty (synthetic): zero matches cost zero credits", async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-empty.json`);
     const result = await runEndpoint({
@@ -43,10 +41,14 @@ Deno.test("fundable#person/search empty (synthetic): zero candidates still bill 
         fixture,
     });
     assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 0.1 },
-        evidence: { CALL: 1 },
+        credits: {},
+        evidence: { RESULT: 0 },
     });
+    const output = result.output as Record<string, Record<string, unknown>>;
+    assertEquals(output.data.people, []);
+    assertEquals(output.meta, { total_count: 0, page: 0, page_size: 0 });
 });
 
 Deno.test("fundable#person/search provider error (synthetic 401): data, zero usage", async () => {
@@ -106,9 +108,8 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        // shape, not amounts: one CALL line, numeric
-        assertEquals(Object.keys(result.usage.evidence), ["CALL"]);
-        assertEquals(typeof result.usage.evidence.CALL, "number");
+        assertEquals(Object.keys(result.usage.evidence), ["RESULT"]);
+        assertEquals(typeof result.usage.evidence.RESULT, "number");
         // shape, not amounts: the vendor envelope carries a data object
         const body = result.output as Record<string, unknown>;
         assert(

@@ -1,6 +1,6 @@
 {
     "name": "synthetic-happy",
-    "description": "SYNTHETIC chain for fundable#person/search (replace via `deno task record`): GET /person/search returns candidates under data.people; the vendor stamps the flat 0.1-credit search fee.",
+    "description": "SYNTHETIC chain for fundable#person/search: two matches consume one 0.1-credit search fee.",
     "calls": [
         {
             "req": {
@@ -18,11 +18,17 @@
                                 "name": "Jane Example",
                                 "person_type": "company",
                                 "relevance": 0.95
+                            },
+                            {
+                                "id": "6b6c7d8e-1f2a-4b3c-8d4e-5f6a7b8c9d0e",
+                                "name": "Janet Example",
+                                "person_type": "company",
+                                "relevance": 0.84
                             }
                         ]
                     },
                     "meta": {
-                        "total_count": 1,
+                        "total_count": 2,
                         "credits_used": 0.1
                     }
                 }
