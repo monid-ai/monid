@@ -1,4 +1,5 @@
 import type {
+    ArtifactStore,
     EndpointDoc,
     FnEntry,
     FnRef,
@@ -31,6 +32,54 @@ import type { Logger } from "@shared/logging";
  * Temporal worker) code against these shapes, never against the classes.
  */
 
+/**
+ * A media SOURCE on the wire: a public https URL the transport fetches
+ * through the ONE relay guard (design add-media-transports D50), plus the
+ * caps and naming that apply when it lands as a file part or a whole body.
+ */
+export interface MediaSource {
+    url: string;
+    /** Narrows the engine cap for this file; never widens it. */
+    maxBytes?: number;
+    filename?: string;
+    contentType?: string;
+}
+
+/** One multipart part, resolved as far as the pipeline can go without IO:
+ *  text is final; a file names its source and the transport fetches it. */
+export type RequestPart =
+    | { kind: "text"; name: string; value: string }
+    | {
+        kind: "file";
+        name: string;
+        filename: string;
+        contentType: string;
+        source: MediaSource;
+    };
+
+/**
+ * THE request body on the wire — a MATERIALIZED plan (D49), not a doc shape.
+ * `buildRequest` builds it from the doc's declared encoding; the transport
+ * turns it into bytes, because fetching a media URL is IO and all IO flows
+ * through the ONE transport port.
+ *
+ *   json      — `application/json`; `inline` names paths where fetched bytes
+ *               land as base64 before stringifying (remote URL in, base64 out)
+ *   multipart — `multipart/form-data`, parts in declaration order
+ *   binary    — the whole body IS the fetched file
+ */
+export type RequestBody =
+    | {
+        kind: "json";
+        value: Json;
+        inline?: Array<{
+            path: string;
+            source: MediaSource;
+        }>;
+    }
+    | { kind: "multipart"; parts: RequestPart[] }
+    | { kind: "binary"; source: MediaSource };
+
 /** The transport contract. Auth is UNEXECUTED here: the inject fn ref + its
  *  entry travel with the request so any injector (directTransport locally,
  *  the hosted Relay) can verify + run it self-contained. The engine pipeline
@@ -44,7 +93,8 @@ export interface PreparedRequest {
      *  (`?k=a&k=b`), appended in order. A list a connector joined for its
      *  vendor (akta, comma) arrives as the single element `["a,b"]`. */
     query: Record<string, string[]>;
-    body?: Json;
+    /** The wire body (see RequestBody) — a plan the TRANSPORT materializes. */
+    body?: RequestBody;
     /** ABSENT ⇒ the request egresses BARE (no credential injection) — the
      *  same-origin credential rule (design D16): lifecycle fns targeting a
      *  different origin than the doc's request never carry the provider's
@@ -60,7 +110,12 @@ export interface PreparedRequest {
 
 export interface TransportResponse {
     status: number;
+    /** The response as TEXT — set for textual bodies only (JSON included).
+     *  A binary response leaves this empty and fills `bytes`. */
     body: string;
+    /** The response as BYTES — set when the content type is not textual
+     *  (D48). Never set together with a non-empty `body`. */
+    bytes?: Uint8Array;
     /** The vendor's response headers, keys LOWERCASED (multi-valued
      *  comma-joined per the fetch spec). OPTIONAL so a transport that
      *  does not surface them stays source-compatible; the engine
@@ -69,9 +124,26 @@ export interface TransportResponse {
     contentType?: string;
 }
 
+/** A fetched media file, as a transport reports it (D55). */
+export interface TransportMedia {
+    bytes: Uint8Array;
+    contentType: string;
+    status: number;
+    headers?: Record<string, string>;
+}
+
 /** The only IO port of the engine. Owns credential injection + egress. */
 export interface Transport {
     execute(req: PreparedRequest): Promise<TransportResponse>;
+    /**
+     * The URL RELAY (D50/D55): fetch a caller-supplied public https URL under
+     * the engine's ONE guard and cap. OPTIONAL — a transport that cannot
+     * proxy arbitrary URLs (or an older one) simply omits it, and
+     * `utils.fetchInput` then fails NOT_IMPLEMENTED instead of leaking a
+     * second IO door into the pipeline. A transport that materializes media
+     * request bodies (D49) has this capability by construction.
+     */
+    relay?(url: string, opts?: { maxBytes?: number }): Promise<TransportMedia>;
 }
 
 /** Credential lookup. `fields` are the credential field names the doc's
@@ -137,6 +209,14 @@ export interface EngineCtx {
      *  stable name for the calling workspace (hosted: an opaque tenant
      *  hash; local default "local"). Never carries meaning. */
     scopeKey?: string;
+    /**
+     * The ARTIFACT PORT (design add-media-transports D53): bytes → a durable
+     * URL. Bound ⇒ every binary output offloads and its descriptor carries the
+     * link; unbound ⇒ bytes inline up to
+     * `schema.media_inline_max_bytes` and fail closed (ARTIFACTS_UNAVAILABLE)
+     * above it. Never required: a doc that returns no media never touches it.
+     */
+    artifacts?: ArtifactStore;
     logger?: Logger;
 }
 

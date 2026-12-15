@@ -65,7 +65,25 @@ schema:
     # family with their own ctx (no request, ResourceOpUtils), and endpoint
     # docs WITHOUT bindings must not inherit the resource floor.
     resources_since: "0.5.0" # engine release of the resource family; resource docs' floor + resource fn entries' `api`
+    # 0.6.0: media transports (add-media-transports) — a doc may declare a
+    # request wire ENCODING (multipart/binary, with caller-URL file sources)
+    # and output.media paths (base64 lifted out of a JSON response). Both are
+    # strictObject fields an older engine REJECTS, so a doc carrying either
+    # floors here. Deliberately NOT doc_format_since: that fact floors EVERY
+    # doc, and a connector that declares no media must keep the floor (and the
+    # compiled bytes) it already had — the same rule resources_since follows.
+    # The lifecycle utils grew additively in this release too (utils.fetchInput,
+    # utils.artifacts); a fn BODY is not compile-detectable, so no fn-api stamp
+    # moves and an older engine fails such a call at run time as FN_CONTRACT.
+    media_since: "0.6.0" # engine release of the media transports; docs declaring request.body/output.media floor here
     state_max_bytes: 65536 # hard engine cap on serialized lifecycle state (ids + billing signals, never payloads)
+    # The two media caps (v1 monid-services parity). `media_max_bytes` is the
+    # URL-relay bound — one fetched file, checked on content-length AND on the
+    # streamed read. `media_inline_max_bytes` is the ONE bound on base64 inlined
+    # into run output: above it the bytes go to the host's artifact port (or
+    # fail closed). A run result is not a file host.
+    media_max_bytes: 20971520 # 20 MiB
+    media_inline_max_bytes: 65536 # 64 KiB
 
 compiler:
     doc_size_warn_bytes: 65536

@@ -1,12 +1,25 @@
-import type { Json } from "@shared/core";
+import { type Json, setPath } from "@shared/core";
 import { applyAuth, credentialEnvVarsFor, credentialFieldsOf } from "./auth.ts";
 import { EngineError, EngineErrorCode } from "./errors.ts";
 import type {
     ParamsResolver,
     PreparedRequest,
+    RequestBody,
     Transport,
+    TransportMedia,
     TransportResponse,
 } from "./interfaces/mod.ts";
+import {
+    baseContentType,
+    encodeMultipart,
+    fetchMedia,
+    isTextualContentType,
+    MEDIA_MAX_BYTES,
+    newBoundary,
+    readCapped,
+    toBase64,
+    type WirePart,
+} from "./media.ts";
 
 /**
  * Sniffing decode — the universal body rule (no per-endpoint flag): JSON if
@@ -99,12 +112,19 @@ export function directTransport(opts: {
     const doFetch = opts.fetch ?? fetch;
     return {
         async execute(req: PreparedRequest): Promise<TransportResponse> {
+            // The auth fn sees a JSON body and nothing else (design D49): a
+            // multipart form or a binary upload has no JSON document for an
+            // inject fn to patch, and the media sources are transport
+            // directives rather than vendor fields.
+            const jsonBody = req.body?.kind === "json"
+                ? req.body.value
+                : undefined;
             // No auth block ⇒ the request egresses BARE (same-origin
             // credential rule, design D16) — credentials are never even
             // resolved for it.
             const authed = req.auth
                 ? await applyAuth(
-                    { ...req, auth: req.auth },
+                    { ...req, body: jsonBody, auth: req.auth },
                     // the DOC states which credential fields exist; the
                     // resolver reads exactly those variables and no others
                     await resolveParams(
@@ -116,7 +136,7 @@ export function directTransport(opts: {
                     url: req.url,
                     headers: { ...req.headers },
                     query: { ...req.query },
-                    ...(req.body !== undefined ? { body: req.body } : {}),
+                    ...(jsonBody !== undefined ? { body: jsonBody } : {}),
                 };
 
             const url = new URL(authed.url);
@@ -127,6 +147,17 @@ export function directTransport(opts: {
                 for (const value of values) url.searchParams.append(key, value);
             }
 
+            const label =
+                `${req.provider} ${req.method} ${url.origin}${url.pathname}`;
+            // the WIRE body: the transport materializes the plan (a media
+            // fetch is IO, so it happens here and nowhere else — D49)
+            const wire = await materializeBody(
+                doFetch,
+                req.body,
+                jsonBody,
+                label,
+            );
+
             const controller = new AbortController();
             const timer = setTimeout(
                 () => controller.abort(),
@@ -136,29 +167,40 @@ export function directTransport(opts: {
                 const response = await doFetch(url.toString(), {
                     method: req.method,
                     headers: {
-                        ...(authed.body !== undefined
-                            ? { "content-type": "application/json" }
+                        ...(wire.contentType !== undefined
+                            ? { "content-type": wire.contentType }
                             : {}),
                         ...authed.headers,
                     },
-                    body: authed.body !== undefined
-                        ? JSON.stringify(authed.body)
-                        : undefined,
+                    body: wire.body,
                     signal: controller.signal,
                     redirect: "manual",
                 });
-                const body = await response.text();
+                const contentType = response.headers.get("content-type") ??
+                    undefined;
+                // CLASS rule (D48): text is read as text — byte-for-byte the
+                // pre-media behaviour, no content type included; anything else
+                // is bytes under the cap (D51), never re-decoded as a string.
+                if (isTextualContentType(contentType)) {
+                    const body = await response.text();
+                    return {
+                        status: response.status,
+                        body,
+                        ...(contentType !== undefined ? { contentType } : {}),
+                        headers: Object.fromEntries(response.headers),
+                    };
+                }
+                const bytes = await readCapped(
+                    response,
+                    MEDIA_MAX_BYTES,
+                    label,
+                );
                 return {
                     status: response.status,
-                    body,
-                    // `redirect: "manual"` above means a 3xx arrives WITH its
-                    // Location intact and an empty body — the header IS the
-                    // payload for presigned-URL endpoints. Header keys are
-                    // lowercased (multi-values comma-joined) by the Fetch
-                    // spec's Headers iterator.
+                    body: "",
+                    bytes,
+                    ...(contentType !== undefined ? { contentType } : {}),
                     headers: Object.fromEntries(response.headers),
-                    contentType: response.headers.get("content-type") ??
-                        undefined,
                 };
             } catch (error) {
                 if (error instanceof EngineError) throw error;
@@ -171,9 +213,138 @@ export function directTransport(opts: {
                 clearTimeout(timer);
             }
         },
+        relay(url: string, relayOpts?: { maxBytes?: number }): Promise<
+            TransportMedia
+        > {
+            return relayMedia(
+                doFetch,
+                url,
+                `relay: ${providerOf(url)}`,
+                relayOpts,
+            );
+        },
     };
 }
 
+/** The host part of a URL, for error labels — never the query string (it may
+ *  carry a caller's PII or a vendor's signed token). */
+function providerOf(url: string): string {
+    try {
+        const parsed = new URL(url);
+        return `${parsed.origin}${parsed.pathname}`;
+    } catch {
+        return "url";
+    }
+}
+
+/** `directTransport`'s relay half: the same guard + cap a request-side media
+ *  source passes, reported as the port's TransportMedia shape. */
+async function relayMedia(
+    doFetch: typeof fetch,
+    url: string,
+    label: string,
+    opts: { maxBytes?: number } = {},
+): Promise<TransportMedia> {
+    const media = await fetchMedia(doFetch, url, label, opts);
+    return {
+        bytes: media.bytes,
+        contentType: media.contentType,
+        status: 200,
+    };
+}
+
+/**
+ * Turn the declared body into wire bytes (D49): JSON (with any fetched media
+ * inlined as base64 at its declared path), multipart (file parts fetched), or
+ * one binary upload. `jsonBody` is what the auth fn RETURNED — the injector
+ * owns the final JSON body, exactly as before.
+ */
+async function materializeBody(
+    doFetch: typeof fetch,
+    plan: RequestBody | undefined,
+    jsonBody: Json | undefined,
+    label: string,
+): Promise<{ body: BodyInit | undefined; contentType?: string }> {
+    if (plan === undefined) {
+        return jsonBody === undefined ? { body: undefined } : {
+            body: JSON.stringify(jsonBody),
+            contentType: "application/json",
+        };
+    }
+    if (plan.kind === "multipart") {
+        const parts: WirePart[] = [];
+        for (const part of plan.parts) {
+            if (part.kind === "text") {
+                parts.push(part);
+                continue;
+            }
+            const media = await fetchMedia(
+                doFetch,
+                part.source.url,
+                label,
+                part.source.maxBytes === undefined
+                    ? {}
+                    : { maxBytes: part.source.maxBytes },
+            );
+            parts.push({
+                kind: "file",
+                name: part.name,
+                filename: part.filename,
+                contentType: media.contentType === "application/octet-stream"
+                    ? part.contentType
+                    : media.contentType,
+                bytes: media.bytes,
+            });
+        }
+        const boundary = newBoundary();
+        const encoded = encodeMultipart(parts, boundary);
+        return {
+            // a Uint8Array IS a legal fetch body (the DOM BodyInit type is
+            // narrower than the platform's)
+            body: encoded as unknown as BodyInit,
+            contentType: `multipart/form-data; boundary=${boundary}`,
+        };
+    }
+    if (plan.kind === "binary") {
+        const media = await fetchMedia(
+            doFetch,
+            plan.source.url,
+            label,
+            plan.source.maxBytes === undefined
+                ? {}
+                : { maxBytes: plan.source.maxBytes },
+        );
+        return {
+            body: media.bytes as unknown as BodyInit,
+            contentType: plan.source.contentType ??
+                baseContentType(media.contentType),
+        };
+    }
+    let value = jsonBody ?? plan.value;
+    for (const inline of plan.inline ?? []) {
+        const media = await fetchMedia(
+            doFetch,
+            inline.source.url,
+            label,
+            inline.source.maxBytes === undefined
+                ? {}
+                : { maxBytes: inline.source.maxBytes },
+        );
+        const written = setPath(value, inline.path, toBase64(media.bytes));
+        if (written === undefined) {
+            throw new EngineError(
+                EngineErrorCode.INVALID_INPUT,
+                `${label}: cannot inline the fetched bytes at ${inline.path} ` +
+                    `— the body has no such path`,
+            );
+        }
+        value = written;
+    }
+    return {
+        body: value === undefined ? undefined : JSON.stringify(value),
+        ...(value === undefined ? {} : { contentType: "application/json" }),
+    };
+}
 /**
  * Hosted mode (interface stub — the implementation lives in monid-services):
  * forwards the PreparedRequest — auth fn ref + entry INTACT, credentials absent —

@@ -2,12 +2,18 @@ import {
     type EndpointDoc,
     type FnEntry,
     formatZodError,
+    type Json,
     type JsonSchemaDoc,
     type RunInput,
     zRunInput,
 } from "@shared/core";
 import { EngineError, EngineErrorCode } from "./errors.ts";
-import type { PreparedRequest } from "./interfaces/mod.ts";
+import type {
+    MediaSource,
+    PreparedRequest,
+    RequestPart,
+} from "./interfaces/mod.ts";
+import { formValue } from "./media.ts";
 import { validateAgainst, validateInputAgainst } from "./validate.ts";
 
 /**
@@ -134,6 +140,125 @@ export function toWireQuery(
     return query;
 }
 
+/** A media source's URL: the body field the plan names, which MUST be a
+ *  non-empty string — anything else is a caller mistake, not a vendor one. */
+function mediaUrl(doc: EndpointDoc, body: Json, field: string): string {
+    const value = body !== null && typeof body === "object" &&
+            !Array.isArray(body)
+        ? (body as Record<string, Json>)[field]
+        : undefined;
+    if (typeof value !== "string" || value.trim() === "") {
+        throw new EngineError(
+            EngineErrorCode.INVALID_INPUT,
+            `${doc.id}: input.body.${field} must be a public https URL (the ` +
+                `endpoint takes the file as bytes)`,
+        );
+    }
+    return value;
+}
+
+/**
+ * The doc's declared body plan, MATERIALIZED as far as it can be without IO
+ * (design add-media-transports D49): an absent plan is today's JSON body, and
+ * every media field is swapped for a source the TRANSPORT fetches. Pure — the
+ * bytes arrive inside the transport, where all IO lives.
+ */
+export function buildRequestBody(
+    doc: EndpointDoc,
+    body: Json | undefined,
+): PreparedRequest["body"] {
+    const plan = doc.request.body;
+    if (plan === undefined) {
+        return body === undefined ? undefined : { kind: "json", value: body };
+    }
+    const sources = plan.media ?? [];
+    if (plan.encoding === "multipart") {
+        const fields = body !== null && typeof body === "object" &&
+                !Array.isArray(body)
+            ? body as Record<string, Json>
+            : undefined;
+        if (fields === undefined) {
+            throw new EngineError(
+                EngineErrorCode.INVALID_INPUT,
+                `${doc.id}: encoding "multipart" needs an object body of form fields`,
+            );
+        }
+        const parts: RequestPart[] = [];
+        const fileOf = new Map(sources.map((source) => [source.field, source]));
+        for (const [name, value] of Object.entries(fields)) {
+            const source = fileOf.get(name);
+            if (source === undefined) {
+                parts.push({ kind: "text", name, value: formValue(value) });
+                continue;
+            }
+            parts.push({
+                kind: "file",
+                name,
+                filename: source.filename ?? `${name}.bin`,
+                contentType: source.contentType ?? "application/octet-stream",
+                source: mediaSource(mediaUrl(doc, body as Json, name), source),
+            });
+        }
+        for (const source of sources) {
+            if (!(source.field in fields)) {
+                throw new EngineError(
+                    EngineErrorCode.INVALID_INPUT,
+                    `${doc.id}: input.body.${source.field} is a required file ` +
+                        `source of the multipart body`,
+                );
+            }
+        }
+        return { kind: "multipart", parts };
+    }
+    if (plan.encoding === "binary") {
+        const source = sources[0];
+        return {
+            kind: "binary",
+            source: {
+                ...mediaSource(
+                    mediaUrl(doc, body ?? null, source.field),
+                    source,
+                ),
+                contentType: source.contentType ?? "application/octet-stream",
+            },
+        };
+    }
+    // json: the media fields are TRANSPORT DIRECTIVES, never vendor fields —
+    // they leave the body and their bytes arrive as base64 at the path
+    if (sources.length === 0) {
+        return body === undefined ? undefined : { kind: "json", value: body };
+    }
+    const fields = {
+        ...(body !== null && typeof body === "object" &&
+                !Array.isArray(body)
+            ? body as Record<string, Json>
+            : {}),
+    };
+    const inline = sources.map((source) => {
+        const url = mediaUrl(doc, body ?? null, source.field);
+        delete fields[source.field];
+        return {
+            path: source.path ?? "",
+            source: mediaSource(url, source),
+        };
+    });
+    return { kind: "json", value: fields, inline };
+}
+
+function mediaSource(
+    url: string,
+    source: { maxBytes?: number; filename?: string; contentType?: string },
+): MediaSource {
+    return {
+        url,
+        ...(source.maxBytes !== undefined ? { maxBytes: source.maxBytes } : {}),
+        ...(source.filename !== undefined ? { filename: source.filename } : {}),
+        ...(source.contentType !== undefined
+            ? { contentType: source.contentType }
+            : {}),
+    };
+}
+
 /** Build the PreparedRequest: {pathParam} substitution, query mapping, JSON body. */
 export function buildRequest(
     doc: EndpointDoc,
@@ -148,7 +273,7 @@ export function buildRequest(
         url,
         headers: { ...doc.request.headers },
         query,
-        body: input.body,
+        body: buildRequestBody(doc, input.body),
         auth: {
             inject: { ref: doc.auth.inject, entry: injectEntry },
             credentials: doc.auth.credentials,

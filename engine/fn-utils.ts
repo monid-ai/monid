@@ -1,6 +1,8 @@
 import {
+    type ArtifactStore,
     type Currency,
     type EndpointDoc,
+    type FetchedInput,
     type FnEntry,
     formatZodError,
     getPath,
@@ -27,10 +29,13 @@ import type { Logger } from "@shared/logging";
 import { EngineError, EngineErrorCode } from "./errors.ts";
 import type {
     PreparedRequest,
+    RequestBody,
     ResourceReader,
     Transport,
+    TransportMedia,
 } from "./interfaces/mod.ts";
-import { toWireQuery } from "./request.ts";
+import { baseContentType, mediaDescriptor, toBase64 } from "./media.ts";
+import { buildRequestBody, toWireQuery } from "./request.ts";
 import { sniffDecode } from "./transport.ts";
 
 function lastSegment(path: string): string {
@@ -303,6 +308,8 @@ export function makeLifecycleUtils(opts: {
     /** The ownership window — the real reader window when the doc
      *  declares a binding, else the RESOURCES_UNDECLARED stub. */
     resources: LifecycleResources;
+    /** The host's artifact port (D53), when it binds one. */
+    artifacts?: ArtifactStore;
 }): LifecycleUtils {
     const { doc, injectEntry, transport, requestInfo, input } = opts;
     const origin = new URL(doc.request.url).origin;
@@ -314,7 +321,9 @@ export function makeLifecycleUtils(opts: {
         /** The wire multimap (see PreparedRequest.query) — callers pass
          *  `toWireQuery` output, never a raw record. */
         query: Record<string, string[]>;
-        body?: Json;
+        /** The WIRE body: the doc's own plan when the call IS the doc's
+         *  request, a plain JSON document for the raw capability. */
+        body?: RequestBody;
         requestMs?: number;
     }): Promise<HttpResult> => {
         // D16 — same-origin credential rule: auth travels only when the
@@ -325,7 +334,7 @@ export function makeLifecycleUtils(opts: {
             url: parts.url,
             headers: { ...parts.headers },
             query: parts.query,
-            body: parts.body,
+            ...(parts.body !== undefined ? { body: parts.body } : {}),
             ...(sameOrigin
                 ? {
                     auth: {
@@ -340,12 +349,25 @@ export function makeLifecycleUtils(opts: {
             },
         };
         const response = await transport.execute(prepared);
+        // D48/D52: a binary answer is a DESCRIPTOR, never a string — the
+        // same presentation the run output carries, so a fn reads
+        // `body.$media.base64`/`.url` with zero new branches.
+        const body = response.bytes !== undefined
+            ? await mediaDescriptor(
+                response.bytes,
+                response.contentType ?? "",
+                {
+                    artifacts: opts.artifacts,
+                    label: `${doc.id}: utils verdict for ${parts.url}`,
+                },
+            )
+            : sniffDecode(response);
         return {
             status: response.status,
             // a transport that does not surface headers presents `{}` — fns
             // never branch on presence (the HttpResult contract)
             headers: response.headers ?? {},
-            body: sniffDecode(response),
+            body,
         };
     };
 
@@ -354,6 +376,30 @@ export function makeLifecycleUtils(opts: {
         money: moneyUtil,
         sleep: makeBoundedSleep(doc.id, opts.sleep),
         resources: opts.resources,
+        fetchInput: async (url, fetchOpts) => {
+            if (transport.relay === undefined) {
+                throw new EngineError(
+                    EngineErrorCode.NOT_IMPLEMENTED,
+                    `${doc.id}: utils.fetchInput needs a transport with a URL ` +
+                        `relay — this host's transport implements none`,
+                );
+            }
+            const media: TransportMedia = await transport.relay(url, fetchOpts);
+            return {
+                contentType: baseContentType(media.contentType),
+                base64: toBase64(media.bytes),
+                byteLength: media.bytes.length,
+            } satisfies FetchedInput;
+        },
+        artifacts: opts.artifacts ?? {
+            put: async () => {
+                throw new EngineError(
+                    EngineErrorCode.ARTIFACTS_UNAVAILABLE,
+                    `${doc.id}: utils.artifacts touched but the host binds no ` +
+                        `artifact port — bind EngineCtx.artifacts to offload outputs`,
+                );
+            },
+        },
         http: (call) => {
             const parsed = zHttpCall.safeParse(call);
             if (!parsed.success) {
@@ -372,7 +418,10 @@ export function makeLifecycleUtils(opts: {
                 // normalized through the ONE serializer, so a lifecycle fn
                 // and the declarative pipeline spell lists identically
                 query: toWireQuery(doc.id, c.queryParams ?? {}),
-                body: c.body,
+                // the RAW capability states its own body: JSON, always
+                body: c.body === undefined
+                    ? undefined
+                    : { kind: "json", value: c.body },
                 requestMs: c.requestMs,
             });
         },
@@ -401,7 +450,13 @@ export function makeLifecycleUtils(opts: {
                 // PRESENCE-based body override (not ??): body is zJson and
                 // null IS valid JSON — `{body: null}` must override with
                 // null, never fall back to the caller input (PR #2 finding)
-                body: "body" in o && o.body !== undefined ? o.body : input.body,
+                // ...and the DOC's own encoding applies to it (D49): the
+                // default relay sends the endpoint's request, so it sends the
+                // endpoint's wire encoding.
+                body: buildRequestBody(
+                    doc,
+                    "body" in o && o.body !== undefined ? o.body : input.body,
+                ),
                 requestMs: o.requestMs,
             });
         },
@@ -557,7 +612,9 @@ export function makeResourceOpUtils(opts: {
                 url,
                 headers: { ...c.headers },
                 query: toWireQuery(doc.id, c.queryParams ?? {}),
-                body: c.body,
+                body: c.body === undefined
+                    ? undefined
+                    : { kind: "json", value: c.body },
                 ...(sameOrigin ? { auth: opts.auth } : {}),
                 provider: doc.provider,
                 timeouts: {
@@ -570,7 +627,21 @@ export function makeResourceOpUtils(opts: {
                 // {} when the transport surfaces none — fns never branch
                 // on presence (the HttpResult contract)
                 headers: response.headers ?? {},
-                body: sniffDecode(response),
+                // bytes get the media descriptor (D48/D52) — the same
+                // presentation the settle pipeline uses. A resource op holds
+                // no artifact capability of its own, so a body over the
+                // inline cap fails closed instead of vanishing as null.
+                body: response.bytes !== undefined
+                    ? await mediaDescriptor(
+                        response.bytes,
+                        response.contentType ?? "",
+                        {
+                            label: `${doc.id}: utils.http ${
+                                c.url ?? origin + c.path
+                            }`,
+                        },
+                    )
+                    : sniffDecode(response),
             };
         },
     };

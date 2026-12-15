@@ -46,6 +46,22 @@ export const EngineErrorCode = {
      *  failed non-deterministically. RETRIABLE — the host activity
      *  retries on its own schedule. */
     RESOURCE_OP_FAILED: "RESOURCE_OP_FAILED",
+    /**
+     * A media output needs the host's artifact port (design
+     * add-media-transports D53): the bytes exceed
+     * `schema.media_inline_max_bytes` (or the port itself failed), so they
+     * cannot ride in run output. A HOST wiring gap — callers cannot fix it.
+     */
+    ARTIFACTS_UNAVAILABLE: "ARTIFACTS_UNAVAILABLE",
+    /**
+     * A caller-supplied media URL was refused by the ONE relay guard (D50):
+     * not https, credentials in the URL, a private/loopback/link-local/
+     * metadata target, a redirect, or a non-2xx answer. Never retriable —
+     * a retry cannot change a URL's host.
+     */
+    MEDIA_URL_REJECTED: "MEDIA_URL_REJECTED",
+    /** A fetched media file exceeded `schema.media_max_bytes` (D50/D51). */
+    MEDIA_TOO_LARGE: "MEDIA_TOO_LARGE",
     /** Reserved surface (relayTransport stub). */
     NOT_IMPLEMENTED: "NOT_IMPLEMENTED",
 } as const;

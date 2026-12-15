@@ -4,6 +4,7 @@ import {
     type AuthInjectFn,
     type HookLogger,
     type HttpRequestParts,
+    type Json,
     type JsonSchemaDoc,
 } from "@shared/core";
 import { EngineError, EngineErrorCode } from "./errors.ts";
@@ -22,7 +23,12 @@ import { validateAgainst } from "./validate.ts";
  *      only the RETURNED (contract-validated) request egresses.
  */
 export async function applyAuth(
-    req: PreparedRequest & { auth: NonNullable<PreparedRequest["auth"]> },
+    req: Omit<PreparedRequest, "body"> & {
+        auth: NonNullable<PreparedRequest["auth"]>;
+        /** The JSON VIEW of the body: an inject fn patches a JSON document,
+         *  never a multipart form or a binary upload (D49). */
+        body?: Json;
+    },
     params: Record<string, string>,
 ): Promise<HttpRequestParts> {
     const check = validateAgainst(req.auth.credentials, params);

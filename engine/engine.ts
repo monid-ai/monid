@@ -36,6 +36,7 @@ import {
     type RunStopResult,
     type RunTiming,
     type RunTimingInFlight,
+    setPath,
     StopKind,
     type Usage,
     type UsageReading,
@@ -56,6 +57,7 @@ import type {
     RunHandle,
     RunnableEndpoint,
     RunnableResource,
+    TransportResponse,
 } from "./interfaces/mod.ts";
 import { EngineError, EngineErrorCode } from "./errors.ts";
 import {
@@ -71,6 +73,7 @@ import {
     toHookLogger,
     undeclaredResources,
 } from "./fn-utils.ts";
+import { decodeBase64, mediaDescriptor } from "./media.ts";
 import { buildRequest, substituteUrl, validateInput } from "./request.ts";
 import { sniffDecode } from "./transport.ts";
 import { validateAgainst } from "./validate.ts";
@@ -221,6 +224,12 @@ export class LoadedEndpoint implements RunnableEndpoint {
             resources: this.doc.resources && this.ctx.resources
                 ? makeResourcesWindow(this.doc.id, this.ctx.resources)
                 : undeclaredResources(this.doc.id),
+            // D53: the host's artifact port, when it binds one — the same
+            // capability the settle pipeline offloads through, so a fn and
+            // the engine can never disagree about where bytes went
+            ...(this.ctx.artifacts !== undefined
+                ? { artifacts: this.ctx.artifacts }
+                : {}),
         });
     }
 
@@ -403,7 +412,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 },
                 this.utilsFor(input, request),
             );
-            return this.fromOutcome(
+            return await this.fromOutcome(
                 outcome,
                 input,
                 undefined,
@@ -417,12 +426,16 @@ export class LoadedEndpoint implements RunnableEndpoint {
         const request = buildRequest(doc, input, this.injectEntry);
         // 2. transport: injection + egress inside the port  → EXECUTION_FAILED (retriable)
         const response = await this.ctx.transport.execute(request);
-        // 3. sniffing decode: JSON if it parses, else the faithful raw string
+        // 3. decode: JSON if the text parses, else the faithful raw string;
+        //    BYTES become the media descriptor instead (D48/D52) — the five
+        //    downstream phases then see one shape whether or not the vendor
+        //    answered with media
+        const raw = await this.envelopeOf(response);
         const completedAt = this.now();
-        return this.settle(
+        return await this.settle(
             input,
             response.status,
-            sniffDecode(response),
+            raw,
             undefined,
             undefined,
             gated.targets,
@@ -484,7 +497,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
             },
             this.utilsFor(input, request),
         );
-        return this.fromOutcome(
+        return await this.fromOutcome(
             outcome,
             input,
             prevState,
@@ -539,13 +552,13 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 return { kind: StopKind.STOPPED_UNSETTLED };
             }
             if (outcome.kind === RunKind.COMPLETED) {
-                return this.fromOutcome(
+                return (await this.fromOutcome(
                     outcome,
                     input,
                     prevState,
                     t0,
                     targets,
-                ) as RunCompleted;
+                )) as RunCompleted;
             }
             // UNRESOLVED — merge the last known state for the host
             const fnFields = this.nextFnState(outcome.state, prevState);
@@ -761,13 +774,13 @@ export class LoadedEndpoint implements RunnableEndpoint {
 
     /** Map a lifecycle outcome to a run result (running gates + settle).
      *  `t0` is when THIS tick began — its duration is measured here. */
-    private fromOutcome(
+    private async fromOutcome(
         outcome: LifecycleOutcome,
         input: RunInput,
         prevState: RunState | undefined,
         t0: Date,
         targets: GatedTarget[] = [],
-    ): RunStartResult {
+    ): Promise<RunStartResult> {
         const completedAt = this.now();
         const tickMs = Math.max(0, completedAt.getTime() - t0.getTime());
         const fnFields = this.nextFnState(outcome.state, prevState);
@@ -803,7 +816,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
             : undefined;
         if (finalState !== undefined) this.assertState(finalState);
         const startedAtMs = Date.parse(timing.startedAt);
-        return this.settle(
+        return await this.settle(
             input,
             outcome.httpStatus,
             outcome.output,
@@ -825,6 +838,59 @@ export class LoadedEndpoint implements RunnableEndpoint {
     }
 
     /**
+     * The response as the envelope's `output` (D48/D52): text is sniff-decoded
+     * exactly as before; BYTES are presented as the media descriptor, which is
+     * plain JSON — so evidence, consolidate, fromResponse and output.schema all
+     * keep one contract.
+     */
+    private async envelopeOf(response: TransportResponse): Promise<Json> {
+        if (response.bytes === undefined) return sniffDecode(response);
+        return await mediaDescriptor(
+            response.bytes,
+            response.contentType ?? "application/octet-stream",
+            {
+                ...(this.ctx.artifacts !== undefined
+                    ? { artifacts: this.ctx.artifacts }
+                    : {}),
+                label: this.doc.id,
+            },
+        );
+    }
+
+    /**
+     * Lift `output.media[]` (D54): each declared path holding a base64 string
+     * is replaced by a media descriptor — offloaded through the host's port,
+     * else inlined under the cap. A path that is absent, not a string, or not
+     * base64 is LEFT ALONE: the vendor's answer is data, and only the declared
+     * shape is transformed.
+     */
+    private async liftEmbeddedMedia(output: Json): Promise<Json> {
+        const declared = this.doc.output.media;
+        if (declared === undefined || declared.length === 0) return output;
+        let next = output;
+        for (const entry of declared) {
+            const value = getPath(next, entry.path);
+            if (typeof value !== "string" || value.length === 0) continue;
+            const bytes = decodeBase64(value);
+            if (bytes === undefined) continue;
+            const descriptor = await mediaDescriptor(
+                bytes,
+                entry.contentType ?? "application/octet-stream",
+                {
+                    ...(this.ctx.artifacts !== undefined
+                        ? { artifacts: this.ctx.artifacts }
+                        : {}),
+                    label: `${this.doc.id} ${entry.path}`,
+                },
+            );
+            const written = setPath(next, entry.path, descriptor);
+            if (written === undefined) continue;
+            next = written;
+        }
+        return next;
+    }
+
+    /**
      * THE settle pipeline — identical for both execution modes:
      * usage.consolidate on the RAW envelope (billing truth anchors to the
      * wire; the final threaded `state` rides along so async billing signals
@@ -833,7 +899,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
      * in-body failures) ⇒ zero usage FORCED; no hook runs, so a lifecycle fn
      * can never bill an error.
      */
-    private settle(
+    private async settle(
         input: RunInput,
         httpStatus: number,
         raw: Json,
@@ -841,7 +907,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
         providerHttpStatus: number | undefined,
         targets: GatedTarget[],
         timing: RunTiming,
-    ): RunCompleted {
+    ): Promise<RunCompleted> {
         const doc = this.doc;
         const isProviderError = !(httpStatus >= 200 && httpStatus < 300);
         let usage = zeroUsage();
@@ -919,6 +985,10 @@ export class LoadedEndpoint implements RunnableEndpoint {
             } else {
                 output = raw;
             }
+            // DECLARED EMBEDDED MEDIA (D54) — lifted AFTER billing (the
+            // vendor's meter reads the wire) and BEFORE presentation, so a
+            // multi-MB MP4 becomes a descriptor instead of run output
+            output = await this.liftEmbeddedMedia(output);
             if (this.fns.fromResponse) {
                 output = this.fns.fromResponse({
                     input,

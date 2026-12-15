@@ -27,7 +27,10 @@ const zContractSections = z.object({
         fn_abi_since: zSemverRaw,
         async_since: zSemverRaw,
         resources_since: zSemverRaw,
+        media_since: zSemverRaw,
         state_max_bytes: z.number().int().positive(),
+        media_max_bytes: z.number().int().positive(),
+        media_inline_max_bytes: z.number().int().positive(),
         logging: zIgnoredLogging,
     }).strict(),
     compiler: z.object({
@@ -72,8 +75,16 @@ export const contractConfig = Object.freeze({
          *  — resource docs' minEngineVersion floor; stamped as resource-op
          *  fn entries' `api`. */
         resourcesSince: loaded.schema.resources_since,
+        /** Engine release of the media transports — the floor for docs
+         *  declaring `request.body` / `output.media` (design D56: it floors
+         *  those docs ONLY, never the catalog). */
+        mediaSince: loaded.schema.media_since,
         /** Hard engine cap on serialized lifecycle state bytes. */
         stateMaxBytes: loaded.schema.state_max_bytes,
+        /** The URL-relay bound on ONE fetched media file (bytes). */
+        mediaMaxBytes: loaded.schema.media_max_bytes,
+        /** The bound on base64 inlined into run output — above it, offload. */
+        mediaInlineMaxBytes: loaded.schema.media_inline_max_bytes,
     }),
     compiler: Object.freeze({
         docSizeWarnBytes: loaded.compiler.doc_size_warn_bytes,
