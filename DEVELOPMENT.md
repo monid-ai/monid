@@ -204,9 +204,10 @@ instance is an `OwnedResource` (`{resource, externalId, data, syncedAt?}`); op
 ctx carries it as `data.resource`.
 
 The def declares WHAT the resource is (`data` — the stored-snapshot schema),
+where its operations go (`request.baseUrl` overrides the provider's origin),
 what the PLATFORM may do unprompted (`lifecycle.verify` / `lifecycle.release` /
 `lifecycle.refresh?` — effectful fns with the lifecycle posture: `utils.http`
-against the provider origin, throw = retriable `RESOURCE_OP_FAILED`), its
+against the resolved resource origin, throw = retriable `RESOURCE_OP_FAILED`), its
 always-live reads (`views: {<kind>: {label?, read}}`), and its RATE CARD
 (`usage` — REQUIRED, pure data; this repo reports, the broker prices, the host
 charges):
