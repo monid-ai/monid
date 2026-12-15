@@ -1,6 +1,6 @@
 {
     "name": "recorded-meta-ai",
-    "description": "Real recording, 2026-12-13, cut down: sources, pills and searchedPages are shortened, the text and markdown keep their first lines, and picture links are removed. It predates cloro's change of 2026-12-14: the step label came in searchQueries and is moved to searchSteps, where cloro returns step labels now.",
+    "description": "Real recording, 2026-12-13, cut down: sources, pills and searchedPages are shortened, the text and markdown keep their first lines, and picture links are removed. It predates cloro's change of 2026-12-14: searchQueries then held the step labels, which cloro now returns in searchSteps.",
     "calls": [
         {
             "req": {
@@ -51,7 +51,7 @@
                                 "position": 8
                             }
                         ],
-                        "searchSteps": [
+                        "searchQueries": [
                             "Searching CRM popularity data"
                         ],
                         "searchedPages": [

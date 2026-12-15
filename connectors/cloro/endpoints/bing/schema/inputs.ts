@@ -20,9 +20,9 @@ export const zBingBody = z.strictObject({
             "first adds 2 credits.",
     ).optional(),
     first: z.number().int().min(1).optional().describe(
-        "The result to start at, from 1. Default 1. Bing shows its AI " +
-            "summary only on its first page, so there is no AI Overview " +
-            "when first is above 1.",
+        "The result to start at, from 1, such as 11 for the second page. " +
+            "Default 1. No extra cost. Bing shows its AI summary only on its " +
+            "first page, so there is no AI Overview when first is above 1.",
     ),
     include: z.strictObject({
         html: z.boolean().optional().describe(

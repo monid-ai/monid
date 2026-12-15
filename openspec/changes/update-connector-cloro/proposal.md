@@ -49,8 +49,11 @@ those answers by their shape. A caller must not pay for them.
   `include.searchQueries`. Google Search says which shopping cards carry a
   `productResultToken`, that the AI Overview add-on is charged also when
   Google shows none, that a `url` needs a country, and that a page holds 6-9
-  organic results. `include.html` is a URL that expires after 24 hours, not
-  the HTML. `country` is uppercase.
+  organic results, so a top 10 is two pages (`pages: 2`, or `num=20` in a
+  `url`), with `position` running on across pages; it also says how long a
+  call takes. `include.html` is a URL that expires after 24 hours, not the
+  HTML. `country` is uppercase. The provider summary and description name
+  Google News.
 - **Display names** say what the endpoint does: Ask ChatGPT, Ask Gemini, Ask
   Google AI Mode, Ask Bing AI Mode, Search Google, Search Google News.
 - **Docs links** point to `cloro.com`. The API stays at `api.cloro.dev`.

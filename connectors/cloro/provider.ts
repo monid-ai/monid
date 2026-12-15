@@ -42,14 +42,15 @@ export default defineProvider({
     meta: {
         displayName: "cloro",
         summary:
-            "Structured answers from ChatGPT, Gemini, Google AI Mode, Bing AI Mode, Meta AI, Google Search and Bing Search.",
+            "Structured answers from ChatGPT, Gemini, Google AI Mode, Bing AI Mode, Meta AI, Google Search, Bing Search and Google News.",
         description: "cloro runs a prompt or a query on a real AI assistant " +
             "or search surface, in a chosen country, and returns the answer " +
             "as structured JSON: the answer text, its sources, shopping " +
             "cards, entities, places and ads, or the full Google " +
             "SERP with organic results, People Also Ask and the AI " +
             "Overview, or the Bing results page with organic results, ads " +
-            "and the AI Overview. It also opens a product that Google Search " +
+            "and the AI Overview, or the Google News articles for a query. " +
+            "It also opens a product that Google Search " +
             "or AI Mode returned and gets its store offers. Use it to " +
             "measure how a brand or a page shows up in AI answers (GEO) and " +
             "in search results (SEO). It returns what a real user in that " +
