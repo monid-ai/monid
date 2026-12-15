@@ -234,7 +234,7 @@ Deno.test("saperly place-calls: born-terminal zero-second call bills zero", asyn
     assertEquals(result.usage.credits, {});
 });
 
-Deno.test("saperly place-calls: an upstream refusal is data — zero usage", async () => {
+Deno.test("saperly place-calls: an upstream refusal is data — zero usage, digest keeps the vendor code", async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit("saperly#place-calls"),
         input: CALL_INPUT,
@@ -245,6 +245,69 @@ Deno.test("saperly place-calls: an upstream refusal is data — zero usage", asy
     assertEquals(result.httpStatus, 403);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage.credits, {});
+    // the digest: the vendor's own code + message at the top, and NO
+    // implied carrier class (this refusal is consent, not the carrier)
+    const out = result.output as Record<string, Json>;
+    assertEquals(out.code, "RecipientOptedOut");
+    assertEquals(out.message, "recipient opted out");
+    assertEquals(out.carrier, undefined);
+    assertEquals(out.hint, undefined);
+    // the error path strips exactly what the success path strips: the
+    // internal connection id is gone and the RAW connection is
+    // re-projected through the public allowlist
+    const raw = out.raw as Record<string, Json>;
+    assertEquals(raw.connectionId, undefined);
+    const echoed = raw.connection as Record<string, Json>;
+    assertEquals(echoed.id, undefined);
+    assertEquals(echoed.manualSecret, undefined);
+    assertEquals(echoed.mcpServers, undefined);
+    assertEquals(echoed.name, "Test persona");
+    assertEquals(echoed.instructions, "Be helpful.");
+});
+
+Deno.test("saperly place-calls: a CARRIER refusal surfaces the carrier's code, action and no plumbing", async () => {
+    // issue #83: a +966 destination is refused by the outbound voice
+    // profile after the call is accepted — the caller must be able to
+    // tell D13 (destination coverage) from a consent refusal, and must
+    // never receive the carrier's call handle or rate
+    const result = await runEndpoint({
+        unit: await testSealedUnit("saperly#place-calls"),
+        input: { body: { fromNumberId: "num-1", to: "+966500000036" } },
+        mode: "replay",
+        fixture: await fixture("synthetic-call-carrier-rejected"),
+        resources: OWNED,
+    });
+    assertEquals(result.httpStatus, 502);
+    assertEquals(result.isProviderError, true);
+    // the refusal happened at the CARRIER: nothing connected, nothing bills
+    assertEquals(result.usage.credits, {});
+    assertEquals(result.usage.evidence, {});
+    const out = result.output as Record<string, Json>;
+    assertEquals(out.code, "10010");
+    assertEquals(
+        (out.carrier as Record<string, Json>).code,
+        "D13",
+    );
+    assertEquals((out.carrier as Record<string, Json>).name, "telnyx");
+    assert(
+        typeof out.message === "string" &&
+            out.message.includes("whitelisted countries D13"),
+        "the carrier's detail must survive verbatim",
+    );
+    assert(
+        typeof out.hint === "string" &&
+            out.hint.includes("outbound voice profile") &&
+            out.hint.includes("$0.00"),
+        "D13 must explain the fix and that nothing billed",
+    );
+    // plumbing: the Telnyx call control id never reaches the caller
+    const raw = out.raw as Record<string, Json>;
+    assertEquals(
+        (raw.data as Record<string, Json>).call_control_id,
+        undefined,
+    );
+    assertEquals(raw.rateCentsPerMin, undefined);
+    assertEquals(raw.costCents, undefined);
 });
 
 Deno.test("saperly place-calls: STOP settles the metered work (design D34)", async () => {

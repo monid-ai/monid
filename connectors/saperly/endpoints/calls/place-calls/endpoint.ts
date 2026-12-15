@@ -28,7 +28,10 @@ export const zPlaceCallBody = z.object({
             "(from /provision-numbers or /list-numbers).",
     ),
     to: zE164.describe(
-        'The destination phone number in E.164 format, e.g. "+14155550123".',
+        'The destination phone number in E.164 format, e.g. "+14155550123". ' +
+            "Reachable only when its country is whitelisted in Saperly's " +
+            "outbound voice profile — a blocked country is refused by the " +
+            "carrier (see notes).",
     ),
     instructions: z.string().min(1).max(10_000).optional().describe(
         "Optional per-call system prompt — overrides the number's saved " +
@@ -48,7 +51,10 @@ export default defineEndpoint({
             "RUNNING while the call is live; stop the run to hang up. " +
             "Recipients can opt out any time; calls to opted-out " +
             "recipients are blocked upstream (RecipientOptedOut, 403, " +
-            "no charge).",
+            "no charge). A call the carrier refuses (for example a " +
+            "destination country missing from Saperly's outbound voice " +
+            "profile) fails the run with the carrier's own error code " +
+            "(Telnyx D13) and bills nothing.",
         docsUrl: "https://saperly.com/docs/guides/voice",
         categories: ["agentic-phone"],
         notes: [
@@ -56,6 +62,13 @@ export default defineEndpoint({
             "nothing (ring time never bills).",
             "A live call accrues cost continuously — the estimate " +
             "re-prices on a 30-second clock while the run is RUNNING.",
+            "Outbound destination coverage belongs to Saperly's outbound " +
+            "voice profile, so a country outside its whitelist is not a " +
+            "call you can fix from here: the call is ACCEPTED and DIALLED, " +
+            "then refused by the carrier (Telnyx D13 — this is a " +
+            "destination-coverage refusal, never a consent/opt-out one). " +
+            "The failed run reports the carrier's code and bills $0.00; " +
+            "the number's $2/month rent keeps running.",
         ],
     },
     endpoint: "/place-calls",
