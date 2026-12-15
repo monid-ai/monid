@@ -136,6 +136,12 @@ Deno.test("ploid agent rejects an in-flight submission without a usable run ID",
             assertEquals(result.providerHttpStatus, 202);
             assertEquals(result.isProviderError, true);
             assertEquals(result.usage, { credits: {}, evidence: {} });
+            assertEquals(result.output, {
+                error: {
+                    code: "missing_run_id",
+                    message: "Ploid did not return a usable run_id",
+                },
+            });
         }
     }
 });

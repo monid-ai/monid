@@ -112,6 +112,7 @@ export default defineEndpoint({
                     providerHttpStatus: res.status,
                     output: {
                         error: {
+                            code: "missing_run_id",
                             message: "Ploid did not return a usable run_id",
                         },
                     },
