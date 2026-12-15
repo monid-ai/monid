@@ -1,6 +1,6 @@
 {
     "name": "cloro answer (synthetic)",
-    "description": "Synthetic cloro /v1/monitor 200 body for billing tests, shaped after the published OpenAPI response ({ success, result }). result.productResults carries three product clusters for the AI Mode expandProducts line. Each test supplies its own X-Credits-Charged header. No live recording is claimed.",
+    "description": "Synthetic cloro /v1/monitor 200 body for billing tests, shaped after the published OpenAPI response ({ success, result }). It holds one item of each kind an endpoint looks for, so every endpoint reads it as an answer. Each test supplies its own X-Credits-Charged header. No live recording is claimed.",
     "calls": [
         {
             "req": {
@@ -21,10 +21,19 @@
                                 "description": "About Example Corp"
                             }
                         ],
-                        "productResults": [
-                            { "title": "Product A" },
-                            { "title": "Product B" },
-                            { "title": "Product C" }
+                        "organicResults": [
+                            {
+                                "position": 1,
+                                "title": "Example Corp",
+                                "link": "https://example.com/about"
+                            }
+                        ],
+                        "newsResults": [
+                            {
+                                "position": 1,
+                                "title": "Example Corp in the news",
+                                "link": "https://example.com/news"
+                            }
                         ]
                     }
                 }

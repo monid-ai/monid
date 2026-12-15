@@ -1,28 +1,37 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { z } from "zod";
+import { resultsPageConsolidate } from "../../schema/usage.ts";
 import { zGoogleBody } from "./schema/inputs.ts";
 
 export default defineEndpoint({
     meta: {
-        displayName: "cloro Google Search",
+        displayName: "Search Google",
         summary:
             "Scrape a Google search result page into structured JSON, with the AI Overview on request.",
-        description: "Run a Google web search as a real user in a chosen " +
-            "country, city or device, and get the result page as " +
+        description: "Run a Google web search as a logged-out user in a " +
+            "chosen country, city or device, and get the result page as " +
             "structured JSON: organic results, sponsored ads, shopping " +
-            "cards, People Also Ask, local pack, related searches, and " +
-            "optionally the AI Overview with its cited sources. Send a " +
-            "query with country (or gl), or a complete Google search URL. " +
-            "Up to 10 pages per request. Use it for rank tracking and to " +
-            "see which pages the AI Overview cites. For Google News use " +
+            "cards, People Also Ask, What people are saying, local pack, " +
+            "knowledge graph, related searches, and optionally the AI " +
+            "Overview with its cited sources. Send a query with country " +
+            "(or gl), or a complete Google search URL. Up to 10 pages per " +
+            "request. Use it for rank tracking and to see which pages the " +
+            "AI Overview cites. For Google News use " +
             "cloro#monitor/google/news; for Google AI Mode use " +
             "cloro#monitor/aimode.",
-        docsUrl: "https://cloro.dev/docs/api-reference/endpoint/monitor-google",
+        docsUrl: "https://cloro.com/docs/api-reference/endpoint/monitor-google",
         categories: ["web-search", "seo", "geo"],
         notes: [
             "Billing: 5 credits per request (3 base + 2 sync surcharge), " +
             "plus 2 credits per page after the first, plus 2 credits for " +
-            "the AI Overview add-on (aioverview or paaAioverview).",
+            "the AI Overview add-on (aioverview or paaAioverview), also " +
+            "when Google shows no AI Overview. A page with nothing on it " +
+            "costs nothing (related searches, the result count and page " +
+            "links do not count as something); a page with no organic " +
+            "results but any other block, ads included, is billed.",
+            "A shopping card can carry a productResultToken only in a " +
+            "desktop search (device: desktop, the default), on the first " +
+            "page, and not every card does.",
         ],
     },
     request: { method: "POST", path: "/monitor/google" },
@@ -41,10 +50,12 @@ export default defineEndpoint({
             kind: UsageModelKind.COMPOSITE,
             components: {
                 call: {
-                    kind: UsageModelKind.PER_CALL,
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.RESULT,
                     label: "base fee",
                     description: "3 base credits + 2 sync surcharge; " +
-                        "includes the first page",
+                        "includes the first page; a page with nothing on " +
+                        "it is free",
                     consumes: { credit: "default", amount: 5 },
                 },
                 extra_page: {
@@ -85,12 +96,22 @@ export default defineEndpoint({
                 include.paaAioverview === true;
             return {
                 counts: {
+                    call: 1,
                     ...(pages > 1 ? { extra_page: pages - 1 } : {}),
                     ...(aiOverview ? { ai_overview: 1 } : {}),
                 },
             };
         },
-        evidence: ({ data }) => {
+        /** Counts nothing when the page holds nothing, by the same test as
+         *  the claim (schema/usage.ts). */
+        evidence: ({ data, utils }) => {
+            const result = utils.json.optionalGet(data.output, "$.result");
+            const notResults = ["relatedSearches", "searchInformation", "html"];
+            const found = Object.entries(result ?? {}).some(([block, value]) =>
+                !notResults.includes(block) && value !== null &&
+                typeof value === "object" && Object.keys(value).length > 0
+            );
+            if (!found) return { counts: { call: 0 } };
             const body = data.input.body;
             const include = body.include ?? {};
             // URL is not a closed-term global: cut the fragment, then
@@ -107,10 +128,12 @@ export default defineEndpoint({
                 include.paaAioverview === true;
             return {
                 counts: {
+                    call: 1,
                     ...(pages > 1 ? { extra_page: pages - 1 } : {}),
                     ...(aiOverview ? { ai_overview: 1 } : {}),
                 },
             };
         },
+        consolidate: resultsPageConsolidate,
     },
 });

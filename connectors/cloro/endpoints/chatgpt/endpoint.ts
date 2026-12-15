@@ -1,26 +1,38 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { assistantConsolidate, assistantEvidence } from "../../schema/usage.ts";
 import { zChatgptBody } from "./schema/inputs.ts";
 
 export default defineEndpoint({
     meta: {
-        displayName: "cloro ChatGPT",
+        displayName: "Ask ChatGPT",
         summary:
-            "Get ChatGPT's answer, cited sources, shopping cards, entities and ads for a prompt, in a chosen country.",
-        description: "Run a prompt on ChatGPT, as a real user " +
+            "Get ChatGPT's answer to a prompt, with its source list, entities and shopping cards, in a chosen country.",
+        description: "Run a prompt on ChatGPT, as a logged-out user " +
             "in a chosen country, with web search forced on, and get the " +
-            "answer as structured JSON: the answer text, the cited sources " +
-            "and citation pills, brand entities, and optionally the query " +
-            "fan-out, shopping cards with prices and offers, and ads. Use " +
-            "it to see whether and how ChatGPT mentions or cites a brand, " +
-            "a product or a page. This is the ChatGPT consumer app, not " +
-            "the OpenAI API: the answer is what a user sees.",
+            "answer as structured JSON: the answer text, sources (every " +
+            "page ChatGPT used, cited or background), citation pills, " +
+            "entities (brands, products, organizations), map places, and " +
+            "optionally the query fan-out, shopping cards with prices and " +
+            "offers, and ads. Use it to see whether and how ChatGPT " +
+            "mentions or cites a brand, a product or a page. This is the " +
+            "ChatGPT consumer app, not the OpenAI API: the answer is what " +
+            "a user sees.",
         docsUrl:
-            "https://cloro.dev/docs/api-reference/endpoint/monitor-chatgpt",
+            "https://cloro.com/docs/api-reference/endpoint/monitor-chatgpt",
         categories: ["ai-search", "geo"],
         notes: [
-            "Billing: 7 credits per request (5 base + 2 sync surcharge), " +
-            "plus 2 credits for the raw-data add-on (any of rawResponse, " +
-            "searchQueries, ads, shopping), plus 2 credits when state is set.",
+            "Billing: 7 credits per request (5 base + 2 sync surcharge). " +
+            "rawResponse, searchQueries and ads are included. shopping " +
+            "adds 0.5 credits for each product whose offers load. state " +
+            "adds 2 credits. An answer under 160 characters with no " +
+            "sources, products, map places or ads (a refusal or a canned " +
+            "message) costs nothing.",
+            "sources is every page ChatGPT used, not the list of " +
+            "citations. A source's footnote is false for a page the answer " +
+            "links in its text, and true for a page ChatGPT used but does " +
+            "not link. citationPills can also list footnote=true sources, " +
+            "so use footnote, not citationPills, to tell which sources the " +
+            "answer cites.",
         ],
     },
     request: { method: "POST", path: "/monitor/chatgpt" },
@@ -35,11 +47,13 @@ export default defineEndpoint({
         poll: async ({ utils }) => {
             const response = await utils.request();
             const raw = response.headers["x-credits-charged"];
-            const parsed = raw !== undefined && /^\d+$/.test(raw.trim())
+            // A shopping charge can be fractional (0.5 per product).
+            const parsed = raw !== undefined &&
+                    /^\d+(\.\d+)?$/.test(raw.trim())
                 ? Number(raw)
                 : undefined;
             const creditsCharged =
-                parsed !== undefined && Number.isSafeInteger(parsed)
+                parsed !== undefined && parsed <= Number.MAX_SAFE_INTEGER
                     ? parsed
                     : undefined;
             return {
@@ -57,18 +71,21 @@ export default defineEndpoint({
             kind: UsageModelKind.COMPOSITE,
             components: {
                 call: {
-                    kind: UsageModelKind.PER_CALL,
-                    label: "base fee",
-                    description: "5 base credits + 2 sync surcharge",
-                    consumes: { credit: "default", amount: 7 },
-                },
-                raw_data: {
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.RESULT,
-                    label: "raw data",
-                    description: "one shared add-on for rawResponse, " +
-                        "searchQueries, ads and shopping",
-                    consumes: { credit: "default", amount: 2 },
+                    label: "base fee",
+                    description:
+                        "5 base credits + 2 sync surcharge; an empty " +
+                        "answer is free",
+                    consumes: { credit: "default", amount: 7 },
+                },
+                shopping_product: {
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.RESULT,
+                    label: "shopping product",
+                    description: "each product whose offers load, when " +
+                        "shopping is set",
+                    consumes: { credit: "default", amount: 0.5 },
                 },
                 state_targeting: {
                     kind: UsageModelKind.PER_UNIT,
@@ -79,31 +96,23 @@ export default defineEndpoint({
                 },
             },
         },
+        /** The product count is known only after the scrape; the hold
+         *  covers 4 products. */
         estimate: ({ data }) => {
             const body = data.input.body;
-            const include = body.include ?? {};
-            const rawData = include.rawResponse === true ||
-                include.searchQueries === true || include.ads === true ||
-                include.shopping === true;
             return {
                 counts: {
-                    ...(rawData ? { raw_data: 1 } : {}),
+                    call: 1,
+                    ...(body.include?.shopping === true
+                        ? { shopping_product: 4 }
+                        : {}),
                     ...(body.state !== undefined ? { state_targeting: 1 } : {}),
                 },
             };
         },
-        evidence: ({ data }) => {
-            const body = data.input.body;
-            const include = body.include ?? {};
-            const rawData = include.rawResponse === true ||
-                include.searchQueries === true || include.ads === true ||
-                include.shopping === true;
-            return {
-                counts: {
-                    ...(rawData ? { raw_data: 1 } : {}),
-                    ...(body.state !== undefined ? { state_targeting: 1 } : {}),
-                },
-            };
-        },
+        /** The response does not carry the count of products that loaded:
+         *  X-Credits-Charged settles the shopping charge. */
+        evidence: assistantEvidence,
+        consolidate: assistantConsolidate,
     },
 });

@@ -23,14 +23,22 @@ async function run(
     id: string,
     body: Record<string, Json>,
     headers: Record<string, string> = {},
+    result?: Json,
 ) {
     const unit = await testSealedUnit(id);
     const fixture = await loadFixture(ANSWER);
     fixture.calls[0].res.headers = headers;
+    if (result !== undefined) {
+        fixture.calls[0].res.body = { success: true, result };
+    }
     return runEndpoint({ unit, input: { body }, mode: "replay", fixture });
 }
 
 const CHATGPT = "cloro#monitor/chatgpt";
+const GEMINI = "cloro#monitor/gemini";
+const AIMODE = "cloro#monitor/aimode";
+const GOOGLE = "cloro#monitor/google";
+const GOOGLE_NEWS = "cloro#monitor/google/news";
 const BING_AIMODE = "cloro#monitor/bing/aimode";
 const CHATGPT_BODY = {
     prompt: "What is Example Corp?",
@@ -40,13 +48,23 @@ const CHATGPT_BODY = {
 };
 
 Deno.test("cloro billing: the X-Credits-Charged claim settles the bill", async () => {
-    const result = await run(CHATGPT, CHATGPT_BODY, { [METER]: "11" });
+    const result = await run(CHATGPT, CHATGPT_BODY, { [METER]: "9" });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    // 7 base + 2 raw data (shopping and ads share one add-on) + 2 state
+    // 7 base + 2 state; ads are free and no shopping product loaded
     assertEquals(result.usage, {
-        credits: { default: 11 },
-        evidence: { call: 1, raw_data: 1, state_targeting: 1 },
+        credits: { default: 9 },
+        evidence: { call: 1, state_targeting: 1 },
+    });
+});
+
+Deno.test("cloro billing: a fractional claim for shopping products settles the bill", async () => {
+    // 3 products whose offers loaded, 0.5 credits each
+    const result = await run(CHATGPT, CHATGPT_BODY, { [METER]: "10.5" });
+    assertEquals(result.usage, {
+        credits: { default: 10.5 },
+        evidence: { call: 1, state_targeting: 1 },
+        mismatch: { derived: { default: 9 } },
     });
 });
 
@@ -55,8 +73,8 @@ Deno.test("cloro billing: a claim that differs from the card wins, the card ride
     const result = await run(CHATGPT, CHATGPT_BODY, { [METER]: "8" });
     assertEquals(result.usage, {
         credits: { default: 8 },
-        evidence: { call: 1, raw_data: 1, state_targeting: 1 },
-        mismatch: { derived: { default: 11 } },
+        evidence: { call: 1, state_targeting: 1 },
+        mismatch: { derived: { default: 9 } },
     });
 });
 
@@ -67,14 +85,16 @@ Deno.test("cloro billing: missing or malformed meters fall back to the card", as
             { [METER]: "" },
             { [METER]: "-1" },
             { [METER]: "1e2" },
+            { [METER]: ".5" },
+            { [METER]: "1.5.0" },
             { [METER]: "NaN" },
             { [METER]: "9007199254740992" },
         ]
     ) {
         const result = await run(CHATGPT, CHATGPT_BODY, headers);
         assertEquals(result.usage, {
-            credits: { default: 11 },
-            evidence: { call: 1, raw_data: 1, state_targeting: 1 },
+            credits: { default: 9 },
+            evidence: { call: 1, state_targeting: 1 },
         }, JSON.stringify(headers));
     }
 });
@@ -100,7 +120,7 @@ Deno.test("cloro billing: provider errors settle zero and are digested", async (
 });
 
 // The card, per endpoint, with no meter header. Rate card:
-// https://cloro.dev/docs/guides/providers (checked 2026-09-21).
+// https://cloro.com/docs/guides/providers (checked 2026-12-13).
 const cards: {
     id: string;
     body: Record<string, Json>;
@@ -179,17 +199,11 @@ const cards: {
         evidence: { call: 1, extra_page: 1 },
     },
     {
-        // productResults in the body are not charged without the flag
-        id: "cloro#monitor/aimode",
+        // one price, so the model is a leaf and the line is its unit
+        id: AIMODE,
         body: { prompt: "p", country: "US" },
         credits: 6,
-        evidence: { call: 1 },
-    },
-    {
-        id: "cloro#monitor/aimode",
-        body: { prompt: "p", country: "US", include: { expandProducts: true } },
-        credits: 9,
-        evidence: { call: 1, expanded_product: 3 },
+        evidence: { RESULT: 1 },
     },
     {
         id: BING_AIMODE,
@@ -215,6 +229,177 @@ for (const card of cards) {
     });
 }
 
+// AN EMPTY ANSWER IS FREE. cloro charges every one of these; the caller pays
+// only for a result that holds something.
+const ASSISTANTS = [CHATGPT, GEMINI, AIMODE, BING_AIMODE];
+const SOURCE = { url: "https://example.com/about", label: "Example Corp" };
+const REFUSAL = "I can't help with that.";
+const answers: { name: string; result: Json; billed: boolean }[] = [
+    {
+        name: "a refusal",
+        result: { text: REFUSAL, sources: [], citationPills: [] },
+        billed: false,
+    },
+    {
+        name: "a refusal with empty cards",
+        result: { text: REFUSAL, sources: [], shoppingCards: [], map: [] },
+        billed: false,
+    },
+    { name: "no text at all", result: { sources: [] }, billed: false },
+    { name: "a null text", result: { text: null }, billed: false },
+    {
+        name: "159 characters",
+        result: { text: "a".repeat(159), sources: [] },
+        billed: false,
+    },
+    {
+        name: "160 characters",
+        result: { text: "a".repeat(160), sources: [] },
+        billed: true,
+    },
+    {
+        name: "a short text with a source",
+        result: { text: "Yes.", sources: [SOURCE] },
+        billed: true,
+    },
+    {
+        name: "a short text with searched pages",
+        result: { text: "Yes.", sources: [], searchedPages: [SOURCE] },
+        billed: true,
+    },
+    {
+        name: "a blank text with searched pages",
+        result: { text: "  ", sources: [], searchedPages: [SOURCE] },
+        billed: false,
+    },
+    ...[
+        "shoppingCards",
+        "inlineProducts",
+        "images",
+        "videos",
+        "map",
+        "places",
+        "ads",
+    ].map((card) => ({
+        name: `a short text with ${card}`,
+        result: { text: "Yes.", sources: [], [card]: [{ position: 1 }] },
+        billed: true,
+    })),
+    {
+        name: "AI Mode's nested ads",
+        result: { text: "Yes.", ads: { title: "Ads", ads: [SOURCE] } },
+        billed: true,
+    },
+    {
+        name: "AI Mode's nested ads, empty",
+        result: { text: "Yes.", ads: { title: "Ads", ads: [] } },
+        billed: false,
+    },
+];
+
+for (const answer of answers) {
+    Deno.test(`cloro empty answer: ${answer.name} is ${answer.billed ? "billed" : "free"}`, async () => {
+        for (const id of ASSISTANTS) {
+            const body = { prompt: "p", country: "US" };
+            // the receipt settles an answer; the card does without one
+            const receipt = await run(
+                id,
+                body,
+                { [METER]: "5" },
+                answer.result,
+            );
+            assertEquals(
+                receipt.usage.credits,
+                answer.billed ? { default: 5 } : {},
+                id,
+            );
+            assertEquals("mismatch" in receipt.usage, answer.billed, id);
+            const card = await run(id, body, {}, answer.result);
+            assertEquals(
+                card.usage.credits,
+                answer.billed ? { default: id === CHATGPT ? 7 : 6 } : {},
+                id,
+            );
+        }
+    });
+}
+
+Deno.test("cloro empty answer: the add-ons are free too", async () => {
+    const refused = { text: REFUSAL, sources: [] };
+    for (
+        const [id, body, result] of <[string, Record<string, Json>, Json][]> [
+            [CHATGPT, CHATGPT_BODY, refused],
+            [GEMINI, { prompt: "p", country: "US", state: "NY" }, refused],
+            [GOOGLE, {
+                query: "q",
+                country: "US",
+                pages: 3,
+                include: { aioverview: {} },
+            }, { organicResults: [] }],
+            [GOOGLE_NEWS, { query: "q", country: "US", pages: 3 }, {
+                newsResults: [],
+            }],
+        ]
+    ) {
+        for (
+            const headers of <Record<string, string>[]> [{}, { [METER]: "11" }]
+        ) {
+            const { usage } = await run(id, body, headers, result);
+            assertEquals(usage, { credits: {}, evidence: { call: 0 } }, id);
+        }
+    }
+});
+
+Deno.test("cloro empty answer: a body without a result is free", async () => {
+    for (const id of [...ASSISTANTS, GOOGLE, GOOGLE_NEWS]) {
+        const body: Record<string, Json> = id === GOOGLE || id === GOOGLE_NEWS
+            ? { query: "q", country: "US" }
+            : { prompt: "p", country: "US" };
+        const { usage } = await run(id, body, { [METER]: "5" }, null);
+        assertEquals(usage.credits, {}, id);
+    }
+});
+
+Deno.test("cloro empty answer: a Google page is billed when any block holds something", async () => {
+    const empty = { organicResults: [], peopleAlsoAsk: [] };
+    for (
+        const [result, billed] of <[Record<string, Json>, boolean][]> [
+            [empty, false],
+            [{ ...empty, relatedSearches: [{ query: "q" }] }, false],
+            [{ ...empty, searchInformation: { totalResults: 0 } }, false],
+            [{ ...empty, html: ["https://example.com/page.html"] }, false],
+            [{ ...empty, localResultsMoreLink: "https://example.com" }, false],
+            [{ ...empty, knowledgeGraph: {} }, false],
+            [{ ...empty, organicResults: [{ position: 1 }] }, true],
+            [{ ...empty, ads: [{ position: 1 }] }, true],
+            [{ ...empty, aioverview: { text: "An overview." } }, true],
+            [{ ...empty, knowledgeGraph: { title: "Example Corp" } }, true],
+            // a block cloro adds later counts without a change here
+            [{ ...empty, someNewBlock: [{ position: 1 }] }, true],
+        ]
+    ) {
+        const body = { query: "q", country: "US" };
+        const { usage } = await run(GOOGLE, body, { [METER]: "5" }, result);
+        assertEquals(usage, {
+            credits: billed ? { default: 5 } : {},
+            evidence: { call: billed ? 1 : 0 },
+        }, JSON.stringify(result));
+    }
+});
+
+Deno.test("cloro empty answer: a news search is billed for its articles only", async () => {
+    const body = { query: "q", country: "US" };
+    const none = await run(GOOGLE_NEWS, body, { [METER]: "5" }, {
+        newsResults: [],
+        html: ["https://example.com/page.html"],
+    });
+    assertEquals(none.usage, { credits: {}, evidence: { call: 0 } });
+    const one = await run(GOOGLE_NEWS, body, { [METER]: "5" }, {
+        newsResults: [{ position: 1 }],
+    });
+    assertEquals(one.usage, { credits: { default: 5 }, evidence: { call: 1 } });
+});
+
 Deno.test("cloro estimates: holds match the card before the run", async () => {
     const estimate = async (id: string, body: Record<string, Json>) =>
         (await estimateEndpoint(await testSealedUnit(id), { body })).credits;
@@ -235,14 +420,9 @@ Deno.test("cloro estimates: holds match the card before the run", async () => {
         }),
         { default: 5 },
     );
-    // the hold covers cloro's documented maximum of 6 expanded clusters
     assertEquals(
-        await estimate("cloro#monitor/aimode", {
-            prompt: "p",
-            country: "US",
-            include: { expandProducts: true },
-        }),
-        { default: 12 },
+        await estimate(AIMODE, { prompt: "p", country: "US" }),
+        { default: 6 },
     );
     assertEquals(
         await estimate(BING_AIMODE, {
@@ -270,6 +450,19 @@ Deno.test("cloro input: bodies are strict, like the vendor's", async () => {
         Error,
         "INVALID_INPUT",
     );
+    // cloro ignores expandProducts since 2026-10-23
+    for (const expandProducts of [true, false]) {
+        await assertRejects(
+            () =>
+                run(AIMODE, {
+                    prompt: "p",
+                    country: "US",
+                    include: { expandProducts },
+                }),
+            Error,
+            "INVALID_INPUT",
+        );
+    }
     // Bing AI Mode: no rawResponse, a 3,500-character prompt cap
     for (
         const body of <Record<string, Json>[]> [
@@ -323,7 +516,7 @@ Deno.test("cloro input: localization is required before the wire", async () => {
 const SYNC = ["google", "google/news", "aimode"];
 const ASYNC = ["chatgpt", "gemini", "bing/aimode"];
 
-Deno.test("cloro: every endpoint shares the meter relay, the claim and the error digest", async () => {
+Deno.test("cloro: every endpoint shares the meter relay and the error digest", async () => {
     const bundle = await testBundle();
     const docs = Object.values(bundle.endpoints).filter((doc) =>
         doc.id.startsWith("cloro#")
@@ -344,8 +537,17 @@ Deno.test("cloro: every endpoint shares the meter relay, the claim and the error
         assertEquals(doc(engine).lifecycle?.start?.$fn.key, ack, engine);
         assertEquals(doc(engine).lifecycle?.poll?.$fn.key, relay, engine);
     }
-    assertEquals(keys((doc) => doc.usage.consolidate?.$fn.key), 1);
     assertEquals(keys((doc) => doc.output?.fromError?.$fn.key), 1);
+    // the provider claims nothing: an endpoint with no consolidate of its
+    // own would ignore the receipt
+    for (const doc of docs) assert(doc.usage.consolidate, doc.id);
+    // the answer engines share one empty-answer test
+    for (const id of ASSISTANTS) {
+        const { evidence, consolidate } = bundle.endpoints[id].usage;
+        const first = bundle.endpoints[CHATGPT].usage;
+        assertEquals(evidence.$fn.key, first.evidence.$fn.key, id);
+        assertEquals(consolidate?.$fn.key, first.consolidate?.$fn.key, id);
+    }
     // the engines whose only add-on is state targeting share one estimate
     assertEquals(
         doc("bing/aimode").usage.estimate.$fn.key,
@@ -394,19 +596,29 @@ Deno.test({
     },
 });
 
-// Real recordings (2026-09-21): the vendor claim equals the card.
+// Real recordings (2026-09-21 and 2026-12-13): the receipt settles an
+// answer, and an empty one is free whatever the receipt says.
 for (
     const recorded of <{
         id: string;
         file: string;
         body: Record<string, Json>;
-        credits: number;
+        receipt: string;
+        usage: Json;
     }[]> [
         {
             id: "cloro#monitor/google",
             file: "./endpoints/google/fixtures/recorded-google.json",
             body: { query: "project management software", country: "US" },
-            credits: 5,
+            receipt: "5",
+            usage: { credits: { default: 5 }, evidence: { call: 1 } },
+        },
+        {
+            id: GOOGLE,
+            file: "./endpoints/google/fixtures/recorded-google-empty.json",
+            body: { query: "site:example.com zqxvkjwpl", country: "US" },
+            receipt: "5",
+            usage: { credits: {}, evidence: { call: 0 } },
         },
         {
             id: CHATGPT,
@@ -416,18 +628,73 @@ for (
                     "What is the best project management software for small teams?",
                 country: "US",
             },
-            credits: 7,
+            receipt: "7",
+            usage: { credits: { default: 7 }, evidence: { call: 1 } },
+        },
+        {
+            // 3 products x 0.5; the response does not say how many loaded
+            id: CHATGPT,
+            file: "./endpoints/chatgpt/fixtures/recorded-chatgpt-shopping.json",
+            body: {
+                prompt: "Recommend exactly 3 running shoes under $150.",
+                country: "US",
+                include: { shopping: true },
+            },
+            receipt: "8.5",
+            usage: {
+                credits: { default: 8.5 },
+                evidence: { call: 1 },
+                mismatch: { derived: { default: 7 } },
+            },
+        },
+        {
+            id: GEMINI,
+            file: "./endpoints/gemini/fixtures/recorded-gemini-images.json",
+            body: {
+                prompt:
+                    "Show me photos of a Shiba Inu. Write only one sentence.",
+                country: "US",
+            },
+            receipt: "6",
+            usage: { credits: { default: 6 }, evidence: { call: 1 } },
+        },
+        {
+            id: GEMINI,
+            file: "./endpoints/gemini/fixtures/recorded-gemini-one-word.json",
+            body: {
+                prompt: "What is the capital of France? Reply with one word.",
+                country: "US",
+            },
+            receipt: "6",
+            usage: { credits: {}, evidence: { call: 0 } },
+        },
+        {
+            id: AIMODE,
+            file: "./endpoints/aimode/fixtures/recorded-aimode.json",
+            body: { prompt: "best running shoes under $150", country: "US" },
+            receipt: "6",
+            usage: { credits: { default: 6 }, evidence: { RESULT: 1 } },
+        },
+        {
+            id: BING_AIMODE,
+            file: "./endpoints/bing-aimode/fixtures/recorded-bing-aimode.json",
+            body: {
+                prompt: "What is the best CRM for small businesses?",
+                country: "US",
+            },
+            receipt: "6",
+            usage: { credits: { default: 6 }, evidence: { call: 1 } },
         },
     ]
 ) {
-    Deno.test(`cloro recorded: ${recorded.id} settles on the recorded header`, async () => {
+    Deno.test(`cloro recorded: ${recorded.file.split("/").at(-1)}`, async () => {
         const unit = await testSealedUnit(recorded.id);
         const fixture = await loadFixture(
             fromFileUrl(new URL(recorded.file, import.meta.url)),
         );
         assertEquals(
             fixture.calls[0].res.headers?.[METER],
-            String(recorded.credits),
+            recorded.receipt,
         );
         const result = await runEndpoint({
             unit,
@@ -436,9 +703,6 @@ for (
             fixture,
         });
         assertEquals(result.isProviderError, false);
-        assertEquals(result.usage, {
-            credits: { default: recorded.credits },
-            evidence: { call: 1 },
-        });
+        assertEquals(result.usage as Json, recorded.usage);
     });
 }
