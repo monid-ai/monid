@@ -23,6 +23,7 @@ import {
     type RunCompleted,
     type RunnableEndpoint,
     type RunnableResource,
+    validateInput,
 } from "@monid/connector-engine";
 import { compileBundle } from "@shared/compiler";
 import {
@@ -273,18 +274,27 @@ export async function estimateEndpoint(
 export async function assertInputAccepted(
     opts: RunEndpointOptions,
 ): Promise<void> {
+    // `validateInput` IS the input-schema gate (RunInput shape + the doc's
+    // compiled input schemas). Call it DIRECTLY: other pipeline stages also
+    // throw INVALID_INPUT (substituteUrl, toWireQuery, ownership keys,
+    // threaded state, owned resources), so an error's message cannot tell us
+    // where it came from. Only this call decides whether the gate accepted.
     try {
-        await runEndpoint(opts);
+        validateInput(opts.unit.doc, opts.input);
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        if (message.includes("INVALID_INPUT")) {
-            throw new Error(
-                `the schema gate REJECTED an input that must pass ` +
-                    `(${JSON.stringify(opts.input)}): ${message}`,
-            );
-        }
-        // any other failure means validation let the input through, which
-        // is the whole claim
+        throw new Error(
+            `the schema gate REJECTED an input that must pass ` +
+                `(${JSON.stringify(opts.input)}): ${message}`,
+        );
+    }
+    // Preserve the existing behaviour: still execute the endpoint. Any later
+    // failure — including a downstream INVALID_INPUT — says nothing about
+    // the gate, which has already been checked above.
+    try {
+        await runEndpoint(opts);
+    } catch {
+        // documented: the run may fail afterwards for any other reason
     }
 }
 
