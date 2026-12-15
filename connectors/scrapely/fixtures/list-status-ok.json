@@ -1,0 +1,32 @@
+{
+    "name": "list-status-ok",
+    "description": "Recorded 2026-12-14: a direct read of the completed list job. Carries the job's own list.charged_usd (0.00003) nested on the job - the provider consolidate only reads a TOP-LEVEL charged_usd, so reading a job bills nothing. LITERAL url: the engine substitutes {list_id} before the call.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://app.scrapely.co/api/v1/lists/2636962f-518f-4e7d-ae9b-e62725999ec5"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "list": {
+                        "id": "2636962f-518f-4e7d-ae9b-e62725999ec5",
+                        "type": "followers",
+                        "handle": "theodormarcu",
+                        "max_users": 3,
+                        "status": "completed",
+                        "stop_reason": null,
+                        "error": null,
+                        "users_count": 3,
+                        "pages": 1,
+                        "charged_usd": 3e-05,
+                        "created_at": "2026-12-15T04:44:29.46466+00:00",
+                        "started_at": "2026-12-15T04:44:31.173+00:00",
+                        "finished_at": "2026-12-15T04:44:32.731+00:00"
+                    }
+                }
+            }
+        }
+    ]
+}

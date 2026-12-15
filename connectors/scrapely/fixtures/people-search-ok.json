@@ -1,0 +1,63 @@
+{
+    "name": "people-search-ok",
+    "description": "Recorded 2026-12-14: POST /people/search, founders in London with 100k+ followers and a website, limit 3, sorted by followers. 3 rows (public figures) and the vendor claim charged_usd 0.003. balance_usd is the operator's own data balance - its recorded value is replaced with a placeholder (4.95), and the provider consolidate strips it from the output.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "bio_contains": [
+                        "founder"
+                    ],
+                    "location_contains": [
+                        "london"
+                    ],
+                    "min_followers": 100000,
+                    "has_website": true,
+                    "sort_by": "follower_count",
+                    "sort_order": "desc",
+                    "limit": 3
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "total": 71,
+                    "returned": 3,
+                    "ms": 861,
+                    "rows": [
+                        {
+                            "twitter_handle": "hollywills",
+                            "name": "Holly Willoughby",
+                            "description": "📺 Broadcaster\n🌙 Founder of Wyldemoon \n💁🏼‍♀️✨ Mother, Wife, Sister, Daughter",
+                            "follower_count": 5971129,
+                            "location": "London",
+                            "website": "https://linktr.ee/ReflectionsBook"
+                        },
+                        {
+                            "twitter_handle": "Fearnecotton",
+                            "name": "fearne cotton",
+                            "description": "Mum/wife/Broadcaster/founder of happy place",
+                            "follower_count": 5508871,
+                            "location": "london",
+                            "website": "http://happyplaceofficial.co.uk"
+                        },
+                        {
+                            "twitter_handle": "FinnHarries",
+                            "name": "Finn Harries",
+                            "description": "Another World is Possible 👨‍🌾 Chief Designer Juntos Farm 🌎 Co-founder of Earthrise Studio 🏆Forbes 30 under 30",
+                            "follower_count": 1387225,
+                            "location": "London, England",
+                            "website": "http://finnharries.com"
+                        }
+                    ],
+                    "has_more": true,
+                    "next_offset": 3,
+                    "charged_usd": 0.003,
+                    "balance_usd": 4.95
+                }
+            }
+        }
+    ]
+}

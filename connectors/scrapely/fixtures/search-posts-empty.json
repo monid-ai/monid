@@ -1,0 +1,28 @@
+{
+    "name": "search-posts-empty",
+    "description": "Recorded 2026-12-14: a post search that finds nothing. posts [] with charged_usd 0 - the zero claim prunes, the fold counts 0 posts, and the run settles free.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "query": "from:paulg qzxwvkjplmh",
+                    "type": "latest"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "query": "from:paulg qzxwvkjplmh",
+                    "type": "latest",
+                    "posts": [],
+                    "count": 0,
+                    "next_cursor": null,
+                    "charged_usd": 0,
+                    "price_per_post_usd": 0.00015
+                }
+            }
+        }
+    ]
+}

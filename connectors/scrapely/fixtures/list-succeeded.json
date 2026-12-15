@@ -1,0 +1,150 @@
+{
+    "name": "list-succeeded",
+    "description": "Recorded 2026-12-14: the list job chain. POST /lists (followers of theodormarcu, max_users 3) answers 201 pending with users_count 0; one pending poll tick; a completed poll (users_count 3, charged_usd 0.00003); then the first page of users. PII: the three scraped followers are private individuals, so they are replaced with two fully invented placeholder users (every value invented; shape kept) - users_count stays 3, which is what evidence reads. Settles 3 users x $0.00001 = 0.00003, agreeing with the list.charged_usd claim.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "handle": "theodormarcu",
+                    "type": "followers",
+                    "max_users": 3
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "list": {
+                        "id": "2636962f-518f-4e7d-ae9b-e62725999ec5",
+                        "type": "followers",
+                        "handle": "theodormarcu",
+                        "max_users": 3,
+                        "status": "pending",
+                        "stop_reason": null,
+                        "error": null,
+                        "users_count": 0,
+                        "pages": 0,
+                        "charged_usd": 0,
+                        "created_at": "2026-12-15T04:44:29.46466+00:00",
+                        "started_at": null,
+                        "finished_at": null
+                    },
+                    "prices": {
+                        "per_user_usd": 1e-05
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/2636962f-518f-4e7d-ae9b-e62725999ec5"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "list": {
+                        "id": "2636962f-518f-4e7d-ae9b-e62725999ec5",
+                        "type": "followers",
+                        "handle": "theodormarcu",
+                        "max_users": 3,
+                        "status": "pending",
+                        "stop_reason": null,
+                        "error": null,
+                        "users_count": 0,
+                        "pages": 0,
+                        "charged_usd": 0,
+                        "created_at": "2026-12-15T04:44:29.46466+00:00",
+                        "started_at": null,
+                        "finished_at": null
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/2636962f-518f-4e7d-ae9b-e62725999ec5"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "list": {
+                        "id": "2636962f-518f-4e7d-ae9b-e62725999ec5",
+                        "type": "followers",
+                        "handle": "theodormarcu",
+                        "max_users": 3,
+                        "status": "completed",
+                        "stop_reason": null,
+                        "error": null,
+                        "users_count": 3,
+                        "pages": 1,
+                        "charged_usd": 3e-05,
+                        "created_at": "2026-12-15T04:44:29.46466+00:00",
+                        "started_at": "2026-12-15T04:44:31.173+00:00",
+                        "finished_at": "2026-12-15T04:44:32.731+00:00"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/2636962f-518f-4e7d-ae9b-e62725999ec5/users"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "list": {
+                        "id": "2636962f-518f-4e7d-ae9b-e62725999ec5",
+                        "type": "followers",
+                        "handle": "theodormarcu",
+                        "max_users": 3,
+                        "status": "completed",
+                        "stop_reason": null,
+                        "error": null,
+                        "users_count": 3,
+                        "pages": 1,
+                        "charged_usd": 3e-05,
+                        "created_at": "2026-12-15T04:44:29.46466+00:00",
+                        "started_at": "2026-12-15T04:44:31.173+00:00",
+                        "finished_at": "2026-12-15T04:44:32.731+00:00"
+                    },
+                    "users": [
+                        {
+                            "user_id": "1000000001",
+                            "screen_name": "example_follower",
+                            "name": "Sam Example",
+                            "description": "Head of growth @ Example Co",
+                            "location": "Berlin",
+                            "website": null,
+                            "followers_count": 1200,
+                            "following_count": 640,
+                            "verified": false,
+                            "profile_image_url": "https://pbs.twimg.com/profile_images/example/photo_normal.jpg",
+                            "created_at": "2017-06-01T08:00:00+00:00",
+                            "profile_url": "https://x.com/example_follower"
+                        },
+                        {
+                            "user_id": "1000000002",
+                            "screen_name": "example_builder",
+                            "name": "Alex Example",
+                            "description": "Building things at Example Labs",
+                            "location": "",
+                            "website": "https://example.com",
+                            "followers_count": 85,
+                            "following_count": 310,
+                            "verified": false,
+                            "profile_image_url": "https://pbs.twimg.com/profile_images/example/photo_normal.jpg",
+                            "created_at": "2019-03-15T12:00:00+00:00",
+                            "profile_url": "https://x.com/example_builder"
+                        }
+                    ],
+                    "next_after_id": null,
+                    "last_id": 82412
+                }
+            }
+        }
+    ]
+}

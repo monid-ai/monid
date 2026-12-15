@@ -1,0 +1,33 @@
+{
+    "name": "enrich-email-ok",
+    "description": "Recorded 2026-12-14: POST /enrich/email for theodormarcu - a valid work email at cognition.com (address scrubbed to the user@example.com placeholder). The response carries no meter: the fold bills 1 enrichment credit for a valid email. (Upstream this particular lookup was free because the workspace had already paid for this handle - the response does not say so, which is why the derived rate stands; see the endpoint notes.)",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "handle": "theodormarcu"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "bio": "head of product growth @cognition",
+                    "name": "Theodor Marcu",
+                    "email": "user@example.com",
+                    "domain": "cognition.com",
+                    "handle": "theodormarcu",
+                    "website": "http://theodormarcu.com",
+                    "fullName": "Theodor Marcu",
+                    "lastName": "Marcu",
+                    "firstName": "Theodor",
+                    "followers": 4704,
+                    "companyName": "Cognition",
+                    "companyHandle": "cognition",
+                    "emailValidity": "valid"
+                }
+            }
+        }
+    ]
+}
