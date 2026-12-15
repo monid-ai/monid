@@ -15,9 +15,9 @@ import {
  * — a PER_UNIT·RESULT line of one RealtyAPI request credit, settled 0|1 by
  * the provider's evidence — so the tests live once here and iterate the
  * catalog. Replay matches the exact wire URL, so every endpoint has its own
- * happy, miss and key-rejected chains in `fixtures/`, named after its id
- * (slashes as dashes); inputs come from `test-inputs.json`, keyed by the id's
- * path.
+ * happy and miss chains in `fixtures/`, named after its id (slashes as
+ * dashes); the key check's answer is one shared chain per status. Inputs come
+ * from `test-inputs.json`, keyed by the id's path.
  */
 
 const HERE = fromFileUrl(new URL("./", import.meta.url));
@@ -226,10 +226,29 @@ Deno.test("realtyapi: a coded failure records 0 even with a partial result", asy
 });
 
 Deno.test("realtyapi: every endpoint's rejected key is data — zero usage, the {error} body digested", async () => {
+    // The key check answers the same way on every endpoint of a site, so two
+    // shared chains carry it: Zillow 402, Realtor.com and Redfin 401. Replay
+    // matches the exact wire URL and a shared chain cannot carry each
+    // endpoint's query string, so every endpoint replays the shared response
+    // against its own wire request, taken from its ok chain.
+    const shared = {
+        402: await loadFixture(
+            `${HERE}fixtures/synthetic-key-rejected-402.json`,
+        ),
+        401: await loadFixture(
+            `${HERE}fixtures/synthetic-key-rejected-401.json`,
+        ),
+    };
     for (const id of await realtyapiIds()) {
-        // Zillow answers a key it refuses with 402; Realtor.com and Redfin with 401.
         const status = id.startsWith("realtyapi#zillow/") ? 402 : 401;
-        const fixture = await fixtureFor(id, "key-rejected");
+        const chain = shared[status];
+        const fixture = {
+            ...chain,
+            calls: [{
+                req: (await fixtureFor(id, "ok")).calls[0].req,
+                res: chain.calls[0].res,
+            }],
+        };
         const result = await runEndpoint({
             unit: await testSealedUnit(id),
             input: inputFor(id),
@@ -241,7 +260,7 @@ Deno.test("realtyapi: every endpoint's rejected key is data — zero usage, the 
         assertEquals(result.usage, { credits: {}, evidence: {} }, id);
         assertEquals(result.output, {
             message: "No credits remaining",
-            raw: fixture.calls[0].res.body,
+            raw: chain.calls[0].res.body,
         }, id);
     }
 });

@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-key-rejected-402",
+    "description": "SYNTHETIC key-check failure, shared by every Zillow endpoint: a key the middleware rejects (invalid, or out of credits) is answered with HTTP 402 {error}; the body text is the middleware's own fallback message. Zero usage. The request is {{request.url}} only: the test replays this response against each endpoint's own wire request, taken from that endpoint's ok chain.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "error": "No credits remaining"
+                }
+            }
+        }
+    ]
+}
