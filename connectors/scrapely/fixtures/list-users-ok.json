@@ -1,11 +1,11 @@
 {
     "name": "list-users-ok",
-    "description": "Recorded 2026-12-14: a direct read of the completed job's users (after_id omitted, limit 2). Same PII placeholders as list-succeeded. Free: the nested list.charged_usd is job provenance, never a claim. LITERAL url: {list_id} is substituted before the call.",
+    "description": "Recorded 2026-12-14: a direct read of the completed job's users (after_id omitted, limit 2). Same PII placeholders as list-succeeded. Free: the nested list.charged_usd is job provenance, never a claim. LITERAL path (origin bound): {list_id} is substituted before the call.",
     "calls": [
         {
             "req": {
                 "method": "GET",
-                "url": "https://app.scrapely.co/api/v1/lists/2636962f-518f-4e7d-ae9b-e62725999ec5/users?limit=2"
+                "url": "{{request.origin}}/api/v1/lists/2636962f-518f-4e7d-ae9b-e62725999ec5/users?limit=2"
             },
             "res": {
                 "status": 200,

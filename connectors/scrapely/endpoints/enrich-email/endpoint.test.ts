@@ -1,7 +1,8 @@
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
     estimateEndpoint,
+    liveSkip,
     loadFixture,
     runEndpoint,
     testSealedUnit,
@@ -15,7 +16,7 @@ Deno.test(`${ID} happy: a valid email costs $0.05, the charged_usd claim agrees 
         unit: await testSealedUnit(ID),
         input: { body: { handle: "theodormarcu" } },
         mode: "replay",
-        fixture: await loadFixture(`${chains}enrich-email-ok.json`),
+        fixture: await loadFixture(`${chains}synthetic-enrich-email-ok.json`),
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.usage, {
@@ -40,7 +41,7 @@ Deno.test(`${ID} estimate: $0.05 per handle`, async () => {
 
 Deno.test(`${ID} evidence: unverified, missing, or already-paid email is free`, async () => {
     const unit = await testSealedUnit(ID);
-    const base = await loadFixture(`${chains}enrich-email-ok.json`);
+    const base = await loadFixture(`${chains}synthetic-enrich-email-ok.json`);
     for (
         const patch of [
             { emailValidity: "unverified", charged_usd: 0 },
@@ -64,4 +65,46 @@ Deno.test(`${ID} evidence: unverified, missing, or already-paid email is free`, 
         });
         assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
     }
+});
+
+// provider error (402, isProviderError, empty usage): provider.test.ts
+Deno.test(`${ID}: a handle is required and non-empty`, async () => {
+    const unit = await testSealedUnit(ID);
+    await assertRejects(
+        () =>
+            runEndpoint({
+                unit,
+                input: { body: { handle: "" } },
+                mode: "replay",
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+    // the near-twin clears the gate (estimate validates, no IO)
+    assertEquals(
+        (await estimateEndpoint(unit, { body: { handle: "x" } })).evidence,
+        { RESULT: 1 },
+    );
+});
+
+Deno.test({
+    name: `${ID} live (gated on SCRAPELY_API_KEY)`,
+    ignore: liveSkip("scrapely"),
+    fn: async () => {
+        const result = await runEndpoint({
+            unit: await testSealedUnit(ID),
+            input: { body: { handle: "paulg" } },
+            mode: "live",
+        });
+        // a lookup can fail (422) or find nothing; assert the shape only
+        if (result.isProviderError) {
+            assertEquals(result.usage.credits, {});
+            return;
+        }
+        assertEquals(
+            typeof (result.output as { handle?: unknown }).handle,
+            "string",
+        );
+        assertEquals(Object.keys(result.usage.evidence), ["RESULT"]);
+    },
 });
