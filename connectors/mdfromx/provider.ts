@@ -7,7 +7,7 @@ export default defineProvider({
         displayName: "mdfromx",
         summary: "Read and search public X posts and profiles.",
         description:
-            "Read posts, threads, replies and profiles, browse followers and following, search X, or build an oEmbed card. No API key or X login required.",
+            "Read posts, threads, replies and profiles, browse followers and following, search X, or build an oEmbed card. No X login required. An optional mdfromx API key raises the search allowance.",
         homepageUrl: "https://mdfromx.com",
         docsUrl: "https://mdfromx.com/docs",
         categories: ["twitter"],

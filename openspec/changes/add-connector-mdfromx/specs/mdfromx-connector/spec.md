@@ -32,3 +32,8 @@ page per request and send a configured bearer key only to search.
 
 - **WHEN** the operator has not configured a key
 - **THEN** search runs without an Authorization header under the public limits.
+
+#### Scenario: Search with a dedicated key
+
+- **WHEN** the operator sets `MDFROMX_CREDENTIALS_API_KEY` or its alias `MDFROMX_API_KEY`
+- **THEN** only search sends the key as a bearer token, never in the URL.

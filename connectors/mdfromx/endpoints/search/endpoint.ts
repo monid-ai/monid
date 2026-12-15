@@ -7,7 +7,7 @@ export default defineEndpoint({
         displayName: "Search X",
         summary: "Find public posts, media or accounts on X.",
         description:
-            "Use feed to choose results and cursor to continue. Set require_live to true to exclude index fallback. Without an mdfromx key, callers on the same host IP share five uncached searches per minute and a separate 15-minute allowance.",
+            "Use feed to choose results and cursor to continue. Set require_live to true to reject expired results and web snippets. Configure MDFROMX_CREDENTIALS_API_KEY for 30 uncached searches per minute and a separate 15-minute allowance per key. Otherwise callers share five uncached searches per minute per IP.",
     },
     auth: {
         credentials: z.strictObject({ apiKey: z.string().min(1).optional() }),
