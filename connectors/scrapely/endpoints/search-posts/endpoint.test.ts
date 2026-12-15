@@ -1,4 +1,5 @@
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertRejects } from "@std/assert";
+import type { Json } from "@shared/core";
 import { fromFileUrl } from "@std/path";
 import {
     estimateEndpoint,
@@ -57,6 +58,31 @@ Deno.test(`${ID}: query required, type is top|latest`, async () => {
     };
     assertEquals(body.required, ["query"]);
     assertEquals(body.properties.type.enum, ["top", "latest"]);
+    // the compiled gate: near-valid bad inputs are refused before the wire
+    for (
+        const bad of [
+            { query: "x", type: "invalid" },
+            { query: "x".repeat(501) },
+        ] as Record<string, Json>[]
+    ) {
+        await assertRejects(
+            () => runEndpoint({ unit, input: { body: bad }, mode: "replay" }),
+            Error,
+            "INVALID_INPUT",
+        );
+    }
+    // ...and their near-twins pass (estimate validates, no IO)
+    for (
+        const good of [
+            { query: "x", type: "latest" },
+            { query: "x".repeat(500) },
+        ] as Record<string, Json>[]
+    ) {
+        assertEquals(
+            (await estimateEndpoint(unit, { body: good })).evidence,
+            { RESULT: 20 },
+        );
+    }
 });
 
 Deno.test({
