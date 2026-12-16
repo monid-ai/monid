@@ -705,7 +705,13 @@
         "suzanne#v1/models/download",
         "suzanne#v1/uploads",
         "tinyfish#fetch",
-        "tinyfish#search"
+        "tinyfish#search",
+        "vendortrace#v1/changes",
+        "vendortrace#v1/discover",
+        "vendortrace#v1/discover/count",
+        "vendortrace#v1/funding",
+        "vendortrace#v1/launches",
+        "vendortrace#v1/stack"
     ],
     "resources": [
         "heygen/voice",

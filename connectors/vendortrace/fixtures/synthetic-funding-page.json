@@ -1,0 +1,40 @@
+{
+    "name": "synthetic-funding-page",
+    "description": "SYNTHETIC chain (body serialized by the VendorTrace API from a stubbed lookup, then trimmed; replace via `deno task record`): GET /v1/funding answers one Form D filing; a non-empty page charges 40 credits ($0.02).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/funding?since_days=30&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "total_matches": 1,
+                    "returned": 1,
+                    "since_days": 30,
+                    "filings": [
+                        {
+                            "accession_number": "0000000000-26-000001",
+                            "company_name": "Example Robotics Inc",
+                            "file_date": "2026-12-15",
+                            "offering_usd": null,
+                            "sold_usd": 1000000,
+                            "city": null,
+                            "state": null,
+                            "executives": [],
+                            "filing_url": "https://www.sec.gov/Archives/edgar/data/1/000000000026000001/primary_doc.xml",
+                            "domain": null
+                        }
+                    ],
+                    "meta": {
+                        "credits_used": 40,
+                        "usd_cost": 0.02,
+                        "balance_usd": 0.4585,
+                        "latency_ms": 0
+                    }
+                }
+            }
+        }
+    ]
+}

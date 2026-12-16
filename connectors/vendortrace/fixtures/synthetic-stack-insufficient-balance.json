@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-stack-insufficient-balance",
+    "description": "SYNTHETIC chain (body serialized by the VendorTrace API from a stubbed lookup, then trimmed; replace via `deno task record`): 402 when the calling account's balance cannot cover a domain that resolves; nothing is looked up.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/stack?domain=another-example.com"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "detail": "Insufficient prepaid balance. Top up at https://vendortrace.dev/billing."
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,41 @@
+{
+    "name": "synthetic-changes-page",
+    "description": "SYNTHETIC chain (body serialized by the VendorTrace API from a stubbed lookup, then trimmed; replace via `deno task record`): GET /v1/changes by vendor answers one vendor-added change; a non-empty page charges 40 credits ($0.02).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/changes?vendor=hubspot&since_days=30"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": null,
+                    "vendor": "hubspot",
+                    "since_days": 30,
+                    "total_changes": 1,
+                    "total_matches": 1,
+                    "returned": 1,
+                    "offset": 0,
+                    "changes": [
+                        {
+                            "domain": "example.com",
+                            "vendor_slug": "hubspot",
+                            "vendor_name": "HubSpot",
+                            "category": "crm_martech",
+                            "change_type": "added",
+                            "detected_at": "2026-12-15T09:00:00Z",
+                            "evidence": "https://example.com/"
+                        }
+                    ],
+                    "meta": {
+                        "credits_used": 40,
+                        "usd_cost": 0.02,
+                        "balance_usd": 0.4785,
+                        "latency_ms": 0
+                    }
+                }
+            }
+        }
+    ]
+}

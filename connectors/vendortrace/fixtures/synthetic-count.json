@@ -1,0 +1,30 @@
+{
+    "name": "synthetic-count",
+    "description": "SYNTHETIC chain (body serialized by the VendorTrace API from a stubbed lookup, then trimmed; replace via `deno task record`): GET /v1/discover/count answers total_matches; the call is free.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/discover/count?site_builder=wordpress"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "total_matches": 1,
+                    "filters": {
+                        "site_builder": "wordpress"
+                    },
+                    "estimated_discover_usd": 0.02,
+                    "meta": {
+                        "credits_used": 0,
+                        "usd_cost": 0.0,
+                        "balance_usd": 0.5,
+                        "latency_ms": 0,
+                        "excluded_unobserved": 0,
+                        "filter_semantics": "true = signal observed; false = observed absent. Companies whose layer has not been observed yet are excluded from false/unknown/none filters, so true + false counts can be below the index total."
+                    }
+                }
+            }
+        }
+    ]
+}

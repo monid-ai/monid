@@ -1,0 +1,31 @@
+{
+    "name": "synthetic-changes-no-history",
+    "description": "SYNTHETIC chain (body serialized by the VendorTrace API from a stubbed lookup, then trimmed; replace via `deno task record`): GET /v1/changes for a domain with no history in the shared index answers an empty page with meta.note and NO balance field, charged nothing.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/changes?domain=never-seen-example.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": "never-seen-example.com",
+                    "vendor": null,
+                    "since_days": 30,
+                    "total_changes": 0,
+                    "total_matches": 0,
+                    "returned": 0,
+                    "offset": 0,
+                    "changes": [],
+                    "meta": {
+                        "credits_used": 0,
+                        "usd_cost": 0.0,
+                        "latency_ms": 0,
+                        "note": "No change history in the shared index for this domain. To track a domain's changes, add it to a watched list."
+                    }
+                }
+            }
+        }
+    ]
+}

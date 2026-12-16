@@ -1,0 +1,68 @@
+{
+    "name": "synthetic-stack-repeat",
+    "description": "SYNTHETIC chain (body serialized by the VendorTrace API from a stubbed lookup, then trimmed; replace via `deno task record`): a repeat of a domain the key already paid for returns the stored result: complete, cache_status hit, charged nothing.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/stack?domain=example.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": "example.com",
+                    "resolved": true,
+                    "fetched_at": "2026-12-15T09:00:00Z",
+                    "cache_status": "hit",
+                    "summary": {
+                        "total_vendors": 1,
+                        "ai_adopted": false,
+                        "ai_vendors": [],
+                        "trust_center_url": null,
+                        "security_badges": null,
+                        "total_open_roles": null,
+                        "sales_motion": null,
+                        "has_enterprise_tier": null,
+                        "site_builder": null,
+                        "has_online_booking": null,
+                        "has_live_chat": null,
+                        "adoption_gaps": null
+                    },
+                    "vendors": [
+                        {
+                            "slug": "hubspot",
+                            "name": "HubSpot",
+                            "category": "crm_martech",
+                            "is_ai_vendor": false,
+                            "evidence_strength": "observed",
+                            "sources": [
+                                {
+                                    "evidence": "https://example.com/",
+                                    "observed_at": "2026-12-15T09:00:00Z",
+                                    "evidence_strength": "observed"
+                                }
+                            ]
+                        }
+                    ],
+                    "hiring": null,
+                    "pricing": null,
+                    "local_signals": null,
+                    "company_facts": null,
+                    "topic_evidence": null,
+                    "topics_read_at": null,
+                    "meta": {
+                        "credits_used": 0,
+                        "usd_cost": 0.0,
+                        "balance_usd": 0.4995,
+                        "latency_ms": 1,
+                        "billing_note": "repeat_lookup_within_window",
+                        "retention": "default",
+                        "layers_failed": [],
+                        "deadline_exceeded": false,
+                        "homepage_blocked": false
+                    }
+                }
+            }
+        }
+    ]
+}
