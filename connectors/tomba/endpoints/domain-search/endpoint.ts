@@ -22,9 +22,10 @@ export default defineEndpoint({
         docsUrl: "https://docs.tomba.io/api/finder#domain-search",
         categories: ["people-enrichment"],
         notes: [
-            "The cost follows the REQUESTED limit, not the number of " +
-            "addresses returned: 1 search credit per 10 requested, rounded " +
-            "up — charged only when at least one address comes back.",
+            "Charged 1 search credit per 10 addresses returned, rounded " +
+            "up, whatever limit you send.",
+            "Each phone number returned with enrich_mobile=true costs 5 " +
+            "more search credits.",
             "A domain with no known addresses, or a webmail / disposable " +
             "domain such as gmail.com, returns 200 with an empty " +
             "`data.emails` and costs nothing.",
@@ -53,32 +54,32 @@ export default defineEndpoint({
     },
     usage: {
         /** Two lines, one pool (design D6): 1 search credit per started
-         *  block of 10 REQUESTED addresses, plus 5 per returned address
-         *  carrying phone data. */
+         *  block of 10 RETURNED addresses, plus 5 per phone number
+         *  returned. */
         model: {
             kind: UsageModelKind.COMPOSITE,
             components: {
                 results: {
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.RESULT,
-                    label: "requested addresses",
-                    description: "addresses requested with limit, billed " +
-                        "per started block of ten when any come back",
+                    label: "addresses returned",
+                    description: "addresses returned, billed per started " +
+                        "block of ten",
                     every: 10,
                     consumes: { credit: "search", amount: 1 },
                 },
                 phones: {
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.RESULT,
-                    label: "addresses with phone data",
-                    description: "returned addresses carrying phone numbers " +
-                        "(enrich_mobile=true)",
+                    label: "phone numbers",
+                    description: "phone numbers returned (enrich_mobile=true)",
                     consumes: { credit: "search", amount: 5 },
                 },
             },
         },
-        /** The worst case: the full requested page, every address with
-         *  phone data when enrich_mobile is set. */
+        /** The full requested page, with one phone number per address when
+         *  enrich_mobile is set — what Tomba itself reserves. An address
+         *  can carry more numbers; the vendor sets no upper bound. */
         estimate: ({ data }) => {
             const q = data.input.queryParams;
             return {
@@ -88,26 +89,23 @@ export default defineEndpoint({
                 },
             };
         },
-        /** Charged only when `data.emails[]` is non-empty; the basis is
-         *  the requested limit, the phone line the addresses whose
-         *  `phone_data` is non-empty. */
+        /** Counts what came back: the addresses in `data.emails[]` and the
+         *  numbers in each one's `phone_data`. No address, no charge. */
         evidence: ({ data, utils }) => {
             const emails = utils.json.optionalGet(data.output, "$.data.emails");
-            if (!Array.isArray(emails) || emails.length === 0) {
+            if (!Array.isArray(emails)) {
                 return { counts: { results: 0, phones: 0 } };
             }
-            const limit = data.input.queryParams?.limit;
-            const phones = emails.filter((entry) =>
-                entry !== null && typeof entry === "object" &&
-                !Array.isArray(entry) && Array.isArray(entry.phone_data) &&
-                entry.phone_data.length > 0
-            ).length;
-            return {
-                counts: {
-                    results: typeof limit === "number" ? limit : emails.length,
-                    phones,
-                },
-            };
+            let phones = 0;
+            for (const entry of emails) {
+                if (
+                    entry !== null && typeof entry === "object" &&
+                    !Array.isArray(entry) && Array.isArray(entry.phone_data)
+                ) {
+                    phones += entry.phone_data.length;
+                }
+            }
+            return { counts: { results: emails.length, phones } };
         },
     },
 });

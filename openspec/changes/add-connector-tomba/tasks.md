@@ -22,8 +22,8 @@
 
 ## 3. Endpoints (20)
 
-- [x] 3.1 domain-search: `limit` required, `every: 10` on the requested
-      limit; similar: no `limit`, PER_UNIT·PAGE (D6)
+- [x] 3.1 domain-search: `limit` required, `every: 10` on the returned
+      addresses, 5 per phone number; similar: no `limit`, PER_UNIT·PAGE (D6)
 - [x] 3.2 email-finder, enrich, linkedin: the finder composite; the
       4-arm email-finder union; linkedin `full=true` arrays
 - [x] 3.3 author-finder, people/find, companies/find, combined/find:

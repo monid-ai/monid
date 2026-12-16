@@ -38,7 +38,7 @@ export const zDomainSearchQueryParams = z.object({
         5000,
     ]).describe(
         "Number of addresses per page (vendor default 10). Billed at 1 " +
-            "search credit per 10 requested, rounded up. On the Free plan " +
+            "search credit per 10 returned, rounded up. On the Free plan " +
             "outside a workspace, a value above 10 fails with 400.",
     ).optional(),
     country: zCountryCode.describe(
@@ -59,7 +59,7 @@ export const zDomainSearchQueryParams = z.object({
     ).optional(),
     enrich_mobile: zEnrichMobile.describe(
         "Set to true to also get each person's phone numbers in " +
-            "`phone_data`. Each returned address with phone data costs 5 " +
-            "extra search credits.",
+            "`phone_data`. Each phone number returned costs 5 extra " +
+            "search credits.",
     ).optional(),
 }).strict();

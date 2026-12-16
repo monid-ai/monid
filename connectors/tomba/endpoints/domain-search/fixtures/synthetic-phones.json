@@ -1,6 +1,6 @@
 {
     "name": "synthetic-phones",
-    "description": "SYNTHETIC — not recorded (2026-11-11): the body follows docs.tomba.io's own OpenAPI example for this path; values are placeholders. A limit-20 page with enrich_mobile: two addresses, one carrying phone data: ceil(20/10) = 2 + 5 = 7 search credits.",
+    "description": "SYNTHETIC — not recorded (2026-11-11): the body follows docs.tomba.io's own OpenAPI example for this path; values are placeholders. A limit-20 page with enrich_mobile: two addresses returned, one carrying two phone numbers: ceil(2/10) = 1 + 2 × 5 = 11 search credits.",
     "calls": [
         {
             "req": {
@@ -59,6 +59,23 @@
                                         "intl_format": "+1 415-555-0132",
                                         "e164_format": "+14155550132",
                                         "rfc3966_format": "tel:+14155550132",
+                                        "country_code": "US",
+                                        "line_type": "MOBILE",
+                                        "carrier": "AT&T",
+                                        "region": {
+                                            "name": "California",
+                                            "code": "CA"
+                                        },
+                                        "timezones": [
+                                            "America/Los_Angeles"
+                                        ]
+                                    },
+                                    {
+                                        "valid": true,
+                                        "local_format": "(212) 555-0147",
+                                        "intl_format": "+1 212-555-0147",
+                                        "e164_format": "+12125550147",
+                                        "rfc3966_format": "tel:+12125550147",
                                         "country_code": "US",
                                         "line_type": "MOBILE",
                                         "carrier": "AT&T",

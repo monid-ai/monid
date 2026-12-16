@@ -26,8 +26,8 @@ PAIR sent as two headers.
   `verification`, `email_count`, `sources`. Every one is drained.
 - **Auth** (design D3): a `{apiKey, secretKey}` credential shape and an
   inline provider inject that sets `X-Tomba-Key` + `X-Tomba-Secret`.
-- **Charging conditions are counting rules** (design D6): requested-limit
-  blocks of ten (domain-search), the finder family's 1 + 5 phone
+- **Charging conditions are counting rules** (design D6): returned
+  addresses in blocks of ten plus 5 per phone number (domain-search), the finder family's 1 + 5 phone
   add-on, the verifier's verdict + flat phone add-on, phone-finder's
   input-selected price (5, or 1 with domain), a page with companies
   (similar, reveal/search),

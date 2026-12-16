@@ -5,7 +5,7 @@ import { replay, type TombaId } from "./test-data.ts";
 /**
  * Tomba's published draw per endpoint, on each endpoint's happy chain
  * (docs.tomba.io/usage-and-quotas#credit-costs, 2026-11-11): the
- * requested-limit blocks of domain-search, 1 search credit per finder /
+ * returned-address blocks of domain-search, 1 search credit per finder /
  * enrichment hit (2 for combined), 5 per phone lookup by email, 1 per
  * phone validation, company-search page, and similar page, 1 verification
  * credit per definitive verdict, 1 email count credit per count / format /
@@ -18,7 +18,7 @@ import { replay, type TombaId } from "./test-data.ts";
 const RATE: Record<TombaId, Record<string, unknown>> = {
     "tomba#domain-search": {
         credits: { search: 1 },
-        evidence: { results: 10, phones: 0 },
+        evidence: { results: 2, phones: 0 },
     },
     "tomba#email-finder": {
         credits: { search: 1 },

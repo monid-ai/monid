@@ -15,16 +15,16 @@ path that the matching MCP tool calls.
   starts with `https://api.tomba.io/v1/`, and all of them share one
   `auth.inject` and one `output.fromError`
 
-### Requirement: The requested limit is the cost basis
-`domain-search` SHALL require `limit`, and SHALL bill 1 search credit per
-started block of ten REQUESTED results, only when at least one result is
-returned.
+### Requirement: Domain search bills what it returns
+`domain-search` SHALL require `limit` as the basis of its estimate, and
+SHALL bill 1 search credit per started block of ten RETURNED addresses,
+plus 5 per phone number returned.
 
 #### Scenario: A limit-20 page with phone data
 - **WHEN** `domain-search` with `limit: 20, enrich_mobile: true` returns
-  two addresses, one carrying phone data
-- **THEN** `usage` is `{credits: {search: 7}, evidence: {results: 20,
-  phones: 1}}`
+  two addresses, one carrying two phone numbers
+- **THEN** `usage` is `{credits: {search: 11}, evidence: {results: 2,
+  phones: 2}}`
 
 #### Scenario: A webmail domain
 - **WHEN** `domain-search` returns an empty `data.emails`

@@ -12,23 +12,23 @@ import {
 
 const ID = "tomba#domain-search";
 
-Deno.test(`${ID} happy (synthetic): two addresses on a limit-10 page — 1 search credit`, async () => {
+Deno.test(`${ID} happy (synthetic): two addresses returned — 1 search credit`, async () => {
     const { result, fixture } = await replay(ID, "happy");
     assertEquals(result.usage, {
         credits: { search: 1 },
-        evidence: { results: 10, phones: 0 },
+        evidence: { results: 2, phones: 0 },
     });
     // the whole vendor body relays untouched — no billing field stripped
     // or added, the result count is the fixture's
     assertEquals(result.output, fixture.calls[0].res.body);
 });
 
-Deno.test(`${ID} phone data (synthetic): limit 20 + one address with phones — 2 + 5 = 7`, async () => {
+Deno.test(`${ID} phone data (synthetic): two addresses on limit 20, one with two numbers — 1 + 2 × 5 = 11`, async () => {
     const { result } = await replay(ID, "phones");
     assertEquals(result.httpStatus, 200);
     assertEquals(result.usage, {
-        credits: { search: 7 },
-        evidence: { results: 20, phones: 1 },
+        credits: { search: 11 },
+        evidence: { results: 2, phones: 2 },
     });
 });
 
@@ -42,7 +42,7 @@ Deno.test(`${ID} a webmail domain (200, empty emails): free`, async () => {
     });
 });
 
-Deno.test(`${ID} estimate: the full requested page, phones on every address with enrich_mobile`, async () => {
+Deno.test(`${ID} estimate: the full requested page, one phone number per address with enrich_mobile`, async () => {
     assertEquals(
         await estimate(ID, {
             queryParams: { domain: "stripe.com", limit: 50 },
