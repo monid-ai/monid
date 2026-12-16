@@ -5,7 +5,7 @@
 ### Requirement: Village provider definition
 
 The village provider SHALL declare name `village`, `request.baseUrl`
-`https://api.village.ai`, auth `presets.auth.bearer()`, timeouts 120 s
+`https://api.village.ai`, auth `presets.auth.header("secret-key")` (a Village app's secret key, sent alone), timeouts 120 s
 request / 120 s run, and one credit pool `default` ("Village credits").
 It SHALL NOT declare a lifecycle, a `usage.consolidate`, or an
 `output.fromError`.

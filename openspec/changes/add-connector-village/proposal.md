@@ -12,7 +12,7 @@ one published price sheet
 (`https://docs.village.ai/api-reference/price-sheet`, 1 credit = $0.02,
 no price changes before 2027-06-01; failed calls and misses are free).
 
-Mechanically it is an easy fit: one host, one Bearer key, seven
+Mechanically it is an easy fit: one host, one app secret key (`secret-key` header), seven
 synchronous JSON POSTs, no usage meter in any response. Nothing here
 needs a new engine capability, so the change carries no `design.md`.
 
@@ -22,7 +22,11 @@ Two facts shape it:
   provider's key, and part of Village answers from the key owner's own
   network (search `scope: "network"`, saved lists, network filters and
   counts, company warmth) or synced contacts (the private-contact tier of
-  the email lookup). Only Village's global data is offered.
+  the email lookup). Only Village's global data is offered. The key is a
+  Village app's secret key sent alone (`secret-key` header): Village
+  answers it from global data only and refuses network calls itself, so
+  the binding's pins below are a second guard, not the only one. Usage
+  bills the app's credit bank.
 - **"Cached is free" is invisible in a response.** Enrichment and the
   reverse lookup are free when Village answers from its cache and billed
   when it fetches live, and the answer does not say which happened.
@@ -30,7 +34,7 @@ Two facts shape it:
 ## What Changes
 
 - **connectors/village** — 7 synchronous endpoints against
-  `https://api.village.ai`, `presets.auth.bearer()`, 120 s request and
+  `https://api.village.ai`, `presets.auth.header("secret-key")`, 120 s request and
   run (a plain-language search usually takes 20-60 s), one pool of
   Village credits (`default`).
   - `v2/people/search`, `v2/companies/search`: `PER_UNIT·RESULT`,

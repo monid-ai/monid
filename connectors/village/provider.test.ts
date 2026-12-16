@@ -208,14 +208,15 @@ const EMPTY_PAGE = {
     pagination: { cursor: null, has_next_page: false, count: 0 },
 };
 
-Deno.test("village: the key travels as a Bearer header", async () => {
+Deno.test("village: the key travels alone in the secret-key header", async () => {
     const { seen } = await wire(
         "village#v2/people/search",
         { body: { prompt: "x", limit: 1 } },
         EMPTY_PAGE,
     );
     assertEquals(seen.length, 1);
-    assertEquals(seen[0].headers.get("authorization"), "Bearer vlg_TESTKEY");
+    assertEquals(seen[0].headers.get("secret-key"), "vlg_TESTKEY");
+    assertEquals(seen[0].headers.get("authorization"), null);
 });
 
 Deno.test("village: both searches always send scope global, whatever else is sent", async () => {

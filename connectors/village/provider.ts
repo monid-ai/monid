@@ -3,14 +3,14 @@ import { defineProvider, presets } from "@shared/core";
 /**
  * Village (village.ai) — people and company data. Seven synchronous JSON
  * endpoints on ONE wire surface, `https://api.village.ai/v2/<path>`, every
- * one a POST with a JSON body, `Authorization: Bearer <api key>`.
+ * one a POST with a JSON body, authenticated by a Village app's secret key
+ * sent ALONE in the `secret-key` header (no person, no Bearer token).
  *
- * GLOBAL DATA ONLY. On Monid every caller shares ONE Village key, and
- * Village answers some calls from the key owner's own network (search
- * `scope: "network"`, saved lists, network filters, the network count,
- * company warmth) or from the key owner's synced contacts (the
- * private-contact tier of the email lookup). None of that belongs to the
- * caller, so it is closed at the binding, before the wire:
+ * GLOBAL DATA ONLY. On Monid every caller shares ONE Village key. A secret
+ * key sent alone names no person, so Village answers it from its global
+ * data only, bills the app's own credit bank, and refuses any call that
+ * reads someone's network (401 user_required, scope network 403). The
+ * binding closes the same doors before the wire as well:
  *
  *   - both searches always send `scope: "global"`; `scope`, `network_filters`,
  *     `list_filter`, `specific_list_data` and `stream` are not inputs, and
@@ -64,10 +64,12 @@ export default defineProvider({
             "Errors are problem bodies (type, title, status, detail, " +
             "traceId); a 402 means the shared Village balance is too low " +
             "to start the call.",
-            "Rate limit: 100 requests per second per key.",
+            "Rate limit: 10,000 requests per hour for the key, shared " +
+            "by every caller.",
         ],
     },
-    auth: { inject: presets.auth.bearer() },
+    // A Village app's secret key, sent alone: Village data, billed to the app.
+    auth: { inject: presets.auth.header("secret-key") },
     request: { baseUrl: "https://api.village.ai" },
     // A plain-language search usually takes 20-60 s (complex ones can run
     // longer); real-time enrichment and posts fetch live from upstream.
