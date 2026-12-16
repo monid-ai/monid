@@ -1,0 +1,45 @@
+{
+    "name": "synthetic-download-failed",
+    "description": "SYNTHETIC: the job reaches FAILED with errorCode AGE_RESTRICTED. The poll GET itself returned 200, so the run settles with OUR synthesized 422 and providerHttpStatus 200, zero-billed (failed downloads are free).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jobId": "69cfc45e8a3b4d2f9c1e0a7b",
+                    "title": "Rick Astley - Never Gonna Give You Up",
+                    "duration": 213,
+                    "status": "IN_QUEUE",
+                    "message": "Download job enqueued. Poll GET /api/v2/download/{jobId} for status.",
+                    "estimatedBandwidthMb": 36
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/69cfc45e8a3b4d2f9c1e0a7b"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jobId": "69cfc45e8a3b4d2f9c1e0a7b",
+                    "title": "Rick Astley - Never Gonna Give You Up",
+                    "duration": 213,
+                    "url": "https://youtu.be/dQw4w9WgXcQ",
+                    "format": "720",
+                    "language": null,
+                    "createdAt": "2026-12-08T10:00:00.000Z",
+                    "status": "FAILED",
+                    "errorCode": "AGE_RESTRICTED",
+                    "startedAt": "2026-12-08T10:00:02.000Z",
+                    "completedAt": "2026-12-08T10:00:04.000Z"
+                }
+            }
+        }
+    ]
+}
