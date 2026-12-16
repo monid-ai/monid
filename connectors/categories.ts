@@ -318,6 +318,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to pull crypto market signals, including sentiment indexes, technical indicators, project scores, and more.",
     },
     {
+        id: "agent-payment-safety",
+        displayName: "Agent Payment Safety",
+        description:
+            "Tools to check a payment before an AI agent makes it, including paid-API (x402) checks, pre-signature transaction checks, token risk, and more.",
+    },
+    {
         id: "web-extraction",
         displayName: "Content Extraction",
         description:

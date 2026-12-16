@@ -1,0 +1,24 @@
+{
+    "name": "synthetic-ichimoku-signal",
+    "description": "SYNTHETIC signal for fizzl#ichimoku/signal: BTC-USDT on 4h, bullish. The {pair} placeholder is filled from pathParams. Response trimmed from the live shape.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/signal/BTC-USDT?interval=4h"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "pair": "BTC-USDT",
+                    "interval": "4h",
+                    "price": 44306.1,
+                    "tenkan_sen": 44120.5,
+                    "kijun_sen": 43780,
+                    "signal": "bullish",
+                    "exchange": "binanceus"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,19 @@
+{
+    "name": "unauthorized",
+    "description": "Provider-error chain for fizzl#presign/token: a wrong partner key answers 401 (PARTNER_API_KEYS check, before the paywall). The 401 body is DATA: zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?chain=base&address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "invalid_api_key",
+                    "message": "Unknown API key."
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,30 @@
+{
+    "name": "synthetic-doctor-preflight",
+    "description": "SYNTHETIC preflight for fizzl#doctor/preflight: GO verdict for a paid x402 endpoint under the agent's budget. Response trimmed from the live shape (openapi.json 2026-12-16).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?url=https%3A%2F%2Fichimoku-signal.fizzl.eu%2Fsignal%2FBTC-USDT&max_usd=0.05"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "url": "https://ichimoku-signal.fizzl.eu/signal/BTC-USDT",
+                    "method": "GET",
+                    "verdict": "go",
+                    "safe_to_pay": true,
+                    "next_step": "pay",
+                    "summary": "Payable x402 v2 endpoint, $0.01 in USDC on Base, under max_usd.",
+                    "recommended_option": {
+                        "network": "eip155:8453",
+                        "asset": "USDC",
+                        "amount_usd": 0.01
+                    },
+                    "reasons": [],
+                    "checks_complete": true
+                }
+            }
+        }
+    ]
+}
