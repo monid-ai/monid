@@ -13,8 +13,7 @@ jobs:
         steps:
             - uses: actions/checkout@v4
               with:
-                  # version:check diffs against the merge base with origin/main;
-                  # a shallow clone has no base and would skip the guard.
+                  # version:check needs the merge base and skips missing history.
                   fetch-depth: 0
             - uses: denoland/setup-deno@v2
               with:
@@ -22,9 +21,10 @@ jobs:
             - run: deno fmt --check
             - run: deno lint
             - run: deno task check
-            # Published endpoint ids are public API: a rename or an unlocked
-            # new id fails here instead of reaching the catalog silently.
+            # D45: changes to public endpoint and resource IDs must be reviewed.
             - run: deno task ids:check
-            # Contract-path changes must bump engine/deno.json (MINOR+).
-            - run: deno task version:check
-            - run: deno task test
+            # On push, origin/main already points to the new commit.
+            - run: deno task version:check --base "$BASE_SHA"
+              env:
+                  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+            - run: bash scripts/test-ci.sh
