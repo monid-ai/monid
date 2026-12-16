@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://api.telnyx.com/v2/ai/openai/embeddings",
+                "url": "{{request.url}}",
                 "body": {
                     "input": "Solid-state batteries replace the liquid electrolyte with a solid one. ",
                     "model": "thenlper/gte-large"

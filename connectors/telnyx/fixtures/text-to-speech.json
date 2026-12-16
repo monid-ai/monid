@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://api.telnyx.com/v2/text-to-speech/speech",
+                "url": "{{request.url}}",
                 "body": {
                     "voice": "Inworld.Mini.Aanya",
                     "text": "Your order has shipped.",
