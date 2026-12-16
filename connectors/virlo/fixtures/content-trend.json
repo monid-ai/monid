@@ -1,0 +1,128 @@
+{
+    "name": "content-trend",
+    "description": "Recorded live 2026-12-04: GET /v1/content-trends/205. 5 credits. Binds {{request.origin}}.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/content-trends/205"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": 205,
+                        "name": "My moon my man couple montage",
+                        "recipe": "Share a montage of romantic or aesthetic clips of your partner or yourself as a couple to the song 'My Moon My Man', often with on-screen text repeating the lyrics.",
+                        "constant_part": "The song 'My Moon My Man' by Feist (often a specific remix or cover) and the theme of showing a romantic partner.",
+                        "swapped_part": "The specific person or couple being shown and the setting of the clips.",
+                        "lifecycle": "peaking",
+                        "lifecycle_since": "2026-12-02T13:07:00.024431+00:00",
+                        "spotted_on": "2026-11-12",
+                        "first_seen_on": "2026-10-15",
+                        "last_seen_on": "2026-12-04",
+                        "peak_on": "2026-11-17",
+                        "peak_creators": 299.7,
+                        "creators_3d_avg": 62.3,
+                        "creators_7d": 733,
+                        "creators_prev_7d": 620,
+                        "creators_total": 3484,
+                        "videos_total": 3667,
+                        "videos_verified": 300,
+                        "views_total": 805661511,
+                        "top_views": 23496103,
+                        "platforms": {
+                            "tiktok": 3667,
+                            "instagram": 0,
+                            "youtube": 0
+                        },
+                        "made_with_ai_tool": false,
+                        "tool_name": null,
+                        "is_sound_meme": true,
+                        "sound_title": "original sound - example creator",
+                        "language": "en",
+                        "region": "MIXED",
+                        "audience_tags": [
+                            "couples"
+                        ],
+                        "brand_safety": "safe",
+                        "effort": "low",
+                        "tone": "romantic",
+                        "people": "two",
+                        "client_fit": {
+                            "b2b_saas": {
+                                "fit": "no",
+                                "how": "This trend is too personal and romantic for a B2B software context, making it difficult to align with business value propositions."
+                            },
+                            "consumer_brand": {
+                                "fit": "maybe",
+                                "how": "A brand could use the 'My Moon My Man' sound to show a 'love story' between a loyal customer and their favorite product."
+                            },
+                            "local_business": {
+                                "fit": "maybe",
+                                "how": "A local business owner could use the sound to show a montage of their partner helping out at the shop or supporting their dream."
+                            },
+                            "clinic_healthcare": {
+                                "fit": "no",
+                                "how": "The romantic and personal nature of the trend is unprofessional for a healthcare setting and does not relate to clinical services."
+                            }
+                        },
+                        "series": [
+                            {
+                                "date": "2026-11-05",
+                                "creators": 1,
+                                "partial": false
+                            },
+                            {
+                                "date": "2026-11-06",
+                                "creators": 3,
+                                "partial": false
+                            }
+                        ],
+                        "examples": [
+                            {
+                                "video_id": "c318c7ad-81df-44e1-953e-6e67ba8a453d",
+                                "url": "https://www.tiktok.com/@creator_14/photo/7713311388545977620",
+                                "platform": "tiktok",
+                                "views": 5747582,
+                                "likes": 1281640,
+                                "comments": 1360,
+                                "thumbnail_url": "https://media.virlo.ai/thumbnails/56b0ba146e2915c1a23de2b8b57b36eac52ad0e99d9d071383d10fb2a526b15b.heic",
+                                "publish_date": "2026-11-28T19:47:46",
+                                "author": {
+                                    "username": "creator_14",
+                                    "avatar_url": "https://media.virlo.ai/avatars/example-09da2d08.jpg",
+                                    "verified": false,
+                                    "followers": 1238
+                                },
+                                "is_paid": false,
+                                "verified_fit": true
+                            },
+                            {
+                                "video_id": "8c29e03b-53c8-4bef-afe1-b965687dc257",
+                                "url": "https://www.tiktok.com/@creator_19/photo/7713305972575440142",
+                                "platform": "tiktok",
+                                "views": 4588165,
+                                "likes": 1408715,
+                                "comments": 3687,
+                                "thumbnail_url": "https://media.virlo.ai/thumbnails/f2e65a1b0c085ffc7187dad817287922fbfb07f19dce87035a61e24b600c1c75.heic",
+                                "publish_date": "2026-11-28T19:26:58",
+                                "author": {
+                                    "username": "creator_19",
+                                    "avatar_url": "https://media.virlo.ai/avatars/example-b97658f0.jpg",
+                                    "verified": false,
+                                    "followers": 1317
+                                },
+                                "is_paid": false,
+                                "verified_fit": true
+                            }
+                        ]
+                    },
+                    "meta": {
+                        "updated_at": "2026-12-04T10:09:24.785548+00:00"
+                    }
+                }
+            }
+        }
+    ]
+}

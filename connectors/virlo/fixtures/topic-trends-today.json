@@ -1,0 +1,111 @@
+{
+    "name": "topic-trends-today",
+    "description": "Recorded live 2026-12-04: GET /v1/topic-trends/today region us, limit 3, one exemplar, politics and news excluded. 25 credits. Binds {{request.url}} plus the recorded query.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?region=us&limit=3&top_exemplars=1&exclude_category=politics%2Cnews"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "21680edb-3e55-4dd6-9dee-e4f29b7647ab",
+                            "title": "Topic Trends for Dec 4",
+                            "region": "us",
+                            "local_date": "2026-12-04",
+                            "trends": [
+                                {
+                                    "ranking": 1,
+                                    "trend": {
+                                        "id": "506da2b0-1993-42fd-943d-37dec5ee1f6f",
+                                        "name": "Emma Watson at Harry Potter Walk of Fame ceremony",
+                                        "description": "On December 3, 2026, Emma Watson made a rare public appearance at the Hollywood Walk of Fame ceremony honoring Chris Columbus, the director of the first two Harry Potter films. During her emotional tribute, Watson expressed gratitude for Columbus's role in shaping her career, stating, 'I am who I am as an actor because of you.' The event resonated with audiences as it highlighted the enduring impact of the Harry Potter franchise and the nostalgia associated with its original cast.",
+                                        "category": "entertainment"
+                                    },
+                                    "momentum": {
+                                        "score": 1,
+                                        "status": "steady",
+                                        "views_per_hour": 392757,
+                                        "updated_at": "2026-12-04T17:00:06.586Z"
+                                    },
+                                    "velocity_today_count": 3,
+                                    "velocity_median_views": 353439,
+                                    "detected_at": "2026-12-04T00:04:29.191+00:00",
+                                    "last_seen_at": "2026-12-04T12:03:26.841+00:00",
+                                    "origin_region_codes": null,
+                                    "global_confidence": null,
+                                    "exemplar_count": 3,
+                                    "scrape_status": "success",
+                                    "id": "6ea36c09-1a1e-4784-8564-6c89cd150e77",
+                                    "trend_id": "506da2b0-1993-42fd-943d-37dec5ee1f6f",
+                                    "trend_group_id": "21680edb-3e55-4dd6-9dee-e4f29b7647ab",
+                                    "top_exemplars": [
+                                        {
+                                            "video_id": "dc1c508c-0e5a-4a13-84f2-110d05f6d792",
+                                            "url": "https://www.instagram.com/reel/DggDFQRsQSA/",
+                                            "platform": "instagram",
+                                            "views": 8937824,
+                                            "thumbnail_url": "https://media.virlo.ai/thumbnails/aec321bbedc8b82c16f293ed1dfea5437b9d574469e5f1858039971985b6ac20.jpg",
+                                            "publish_date": "2026-12-03T21:03:45",
+                                            "author": {
+                                                "username": "creator_21",
+                                                "avatar_url": "https://media.virlo.ai/avatars/example-c994b33f.jpg",
+                                                "verified": true
+                                            },
+                                            "is_paid": false
+                                        }
+                                    ]
+                                },
+                                {
+                                    "ranking": 2,
+                                    "trend": {
+                                        "id": "cb9024c0-2172-4a7f-9318-b0686aa9b350",
+                                        "name": "Zendaya and Tom Holland relationship chatter",
+                                        "description": "In a recent Vogue interview published on December 3, 2026, Zendaya referred to Tom Holland as her 'husband' for the first time publicly, confirming their secret marriage earlier this year. The couple, who met while filming 'Spider-Man: Homecoming' in 2017, have kept their relationship relatively private, but Holland had hinted at their marriage during a podcast appearance in July 2026.",
+                                        "category": "entertainment"
+                                    },
+                                    "momentum": {
+                                        "score": 1,
+                                        "status": "fading",
+                                        "views_per_hour": 248819,
+                                        "updated_at": "2026-12-04T17:00:06.586Z"
+                                    },
+                                    "velocity_today_count": 7,
+                                    "velocity_median_views": 267695,
+                                    "detected_at": "2026-12-04T00:04:29.191+00:00",
+                                    "last_seen_at": "2026-12-04T12:03:26.841+00:00",
+                                    "origin_region_codes": null,
+                                    "global_confidence": null,
+                                    "exemplar_count": 8,
+                                    "scrape_status": "success",
+                                    "id": "4e6068da-fa7d-40b7-96e8-dbff4ab8bdc4",
+                                    "trend_id": "cb9024c0-2172-4a7f-9318-b0686aa9b350",
+                                    "trend_group_id": "21680edb-3e55-4dd6-9dee-e4f29b7647ab",
+                                    "top_exemplars": [
+                                        {
+                                            "video_id": "0ad04917-b028-4877-9662-363033c45353",
+                                            "url": "https://www.tiktok.com/@creator_22/video/7715127313570073870",
+                                            "platform": "tiktok",
+                                            "views": 2800000,
+                                            "thumbnail_url": "https://media.virlo.ai/thumbnails/91e7b9d483e3256e42dbff994ade4ce1a05619d2952924f33b5965d6e15f1ec0.jpg",
+                                            "publish_date": "2026-12-03T17:14:35",
+                                            "author": {
+                                                "username": "creator_22",
+                                                "avatar_url": "https://media.virlo.ai/avatars/example-d9c844b0.jpg",
+                                                "verified": true
+                                            },
+                                            "is_paid": false
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
