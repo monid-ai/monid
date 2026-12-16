@@ -47,10 +47,10 @@ export default defineEndpoint({
         description: "Webhook-invoked metered endpoint: the RUN tracking an " +
             "inbound call answered by one of your numbers' AI personas. " +
             "The run stays RUNNING for the life of the call. Stopping " +
-            "the run hangs up the call. The rate card rounds call time " +
-            "up to the next whole minute for estimates and fallback " +
-            "billing. If the carrier reports a positive costCents, " +
-            "that amount determines the final charge.",
+            "the run hangs up the call. Estimates round call time up to " +
+            "whole minutes. When the call ends, the final charge uses " +
+            "the carrier's settled cost. If the carrier reports no " +
+            "positive charge, billing uses the rounded call time.",
         docsUrl: "https://saperly.com/docs/guides/voice",
         categories: ["agentic-phone"],
         notes: [
