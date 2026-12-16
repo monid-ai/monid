@@ -1,0 +1,29 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /web-scraper/impressum?domain=scrappa.co&fields=company_name%2Caddress%2Cemail&language=en (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/web-scraper/impressum?domain=scrappa.co&fields=company_name%2Caddress%2Cemail&language=en"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "company_name": "Marin Solutions UG (haftungsbeschränkt)",
+                        "address": "Nahariyastr. 34, 12309 Berlin, Germany",
+                        "email": "user@example.com"
+                    },
+                    "error": null,
+                    "error_code": null,
+                    "impressum_url": "https://scrappa.co/legal/impressum"
+                }
+            }
+        }
+    ]
+}

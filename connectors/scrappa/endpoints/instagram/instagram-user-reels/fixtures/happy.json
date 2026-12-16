@@ -1,0 +1,185 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /instagram/user/reels?username=nasa (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/instagram/user/reels?username=nasa"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "found": true,
+                    "user_id": "528817151",
+                    "username": "nasa",
+                    "reels": [
+                        {
+                            "id": 4046296107519326700,
+                            "shortcode": "synthetic01",
+                            "media_type": "video",
+                            "caption": "Your view from space today: looking down at the Rocky Mountains from Dragon's window.",
+                            "hashtags": [],
+                            "taken_at": "2026-12-06T16:56:15+00:00",
+                            "taken_at_timestamp": 1796576175,
+                            "like_count": 177345,
+                            "comment_count": 1365,
+                            "play_count": 4957554,
+                            "view_count": 4957554,
+                            "ig_play_count": 4957554,
+                            "media": [
+                                {
+                                    "type": "video",
+                                    "images": [
+                                        {
+                                            "url": "https://example.com/media.jpg",
+                                            "width": 360,
+                                            "height": 640
+                                        }
+                                    ],
+                                    "thumbnail_url": "https://example.com/media.jpg",
+                                    "video_url": "https://example.com/media.mp4",
+                                    "video_versions": [
+                                        {
+                                            "url": "https://example.com/media.mp4",
+                                            "width": 720,
+                                            "height": 1280,
+                                            "type": 101
+                                        },
+                                        {
+                                            "url": "https://example.com/media.mp4",
+                                            "width": 720,
+                                            "height": 1280,
+                                            "type": 102
+                                        }
+                                    ],
+                                    "video_duration": 49.465999603271484
+                                }
+                            ],
+                            "location": null,
+                            "author": {
+                                "id": 1,
+                                "username": "user-1",
+                                "full_name": "User 1",
+                                "profile_pic_url": "https://example.com/avatar.png",
+                                "is_verified": true
+                            },
+                            "collaborators": [
+                                {
+                                    "username": "nasa",
+                                    "full_name": "NASA",
+                                    "profile_pic_url": "https://example.com/media.jpg"
+                                }
+                            ],
+                            "tagged_users": [
+                                {
+                                    "username": "nasa",
+                                    "full_name": "NASA"
+                                }
+                            ],
+                            "is_paid_partnership": false,
+                            "product_type": "clips",
+                            "permalink": "https://www.instagram.com/user-1/p/synthetic01/",
+                            "thumbnail_url": "https://example.com/media.jpg",
+                            "video_url": "https://example.com/media.mp4",
+                            "image_urls": [
+                                "https://example.com/media.jpg"
+                            ],
+                            "video_duration": 49.465999603271484,
+                            "has_audio": true,
+                            "music": {
+                                "title": "bad guy",
+                                "artist": "Billie Eilish, Justin Bieber",
+                                "audio_id": "2240204299419925",
+                                "is_original_audio": false
+                            },
+                            "is_edited": false,
+                            "comments_disabled": null
+                        },
+                        {
+                            "id": 4044276041431550000,
+                            "shortcode": "DggJ6HXJodo",
+                            "media_type": "video",
+                            "caption": "An aurora from space\n\nAboard the International Space Station, our astronauts get to see 16 sunrises a day as the @user orbits around Earth. This sunrise featured a special guest — the glowing Northern Lights!\n\n#NASA #SpaceStation #NorthernLights",
+                            "hashtags": [
+                                "NASA",
+                                "SpaceStation"
+                            ],
+                            "taken_at": "2026-12-03T22:01:53+00:00",
+                            "taken_at_timestamp": 1796335313,
+                            "like_count": 240400,
+                            "comment_count": 2054,
+                            "play_count": 5420492,
+                            "view_count": 5420492,
+                            "ig_play_count": 5420492,
+                            "media": [
+                                {
+                                    "type": "video",
+                                    "images": [
+                                        {
+                                            "url": "https://example.com/media.jpg",
+                                            "width": 360,
+                                            "height": 640
+                                        }
+                                    ],
+                                    "thumbnail_url": "https://example.com/media.jpg",
+                                    "video_url": "https://example.com/media.mp4",
+                                    "video_versions": [
+                                        {
+                                            "url": "https://example.com/media.mp4",
+                                            "width": 720,
+                                            "height": 1280,
+                                            "type": 101
+                                        },
+                                        {
+                                            "url": "https://example.com/media.mp4",
+                                            "width": 720,
+                                            "height": 1280,
+                                            "type": 102
+                                        }
+                                    ],
+                                    "video_duration": 13.722000122070312
+                                }
+                            ],
+                            "location": null,
+                            "author": {
+                                "id": 528817151,
+                                "username": "nasa",
+                                "full_name": "NASA",
+                                "profile_pic_url": "https://example.com/media.jpg",
+                                "is_verified": true
+                            },
+                            "collaborators": [],
+                            "tagged_users": [],
+                            "is_paid_partnership": false,
+                            "product_type": "clips",
+                            "permalink": "https://www.instagram.com/nasa/p/DggJ6HXJodo/",
+                            "thumbnail_url": "https://example.com/media.jpg",
+                            "video_url": "https://example.com/media.mp4",
+                            "image_urls": [
+                                "https://example.com/media.jpg"
+                            ],
+                            "video_duration": 13.722000122070312,
+                            "has_audio": true,
+                            "music": {
+                                "title": "Original audio",
+                                "artist": "nasa",
+                                "audio_id": "40481346534847216",
+                                "is_original_audio": true
+                            },
+                            "is_edited": false,
+                            "comments_disabled": null
+                        }
+                    ],
+                    "reels_count": 12,
+                    "more_available": true,
+                    "next_max_id": "QVFEUXJXNjJyQVpyUkJlbFBVY0JLSXZaNThTUEpZQXlsV2lpdXhVOUJJYzc5QmdFU0NRMDNlcmh4cGlQSGs3TE5tUGNXMlNOZmtPRHZ5aGVBemxpVXZ1Rw=="
+                }
+            }
+        }
+    ]
+}

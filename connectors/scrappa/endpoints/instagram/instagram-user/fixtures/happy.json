@@ -1,0 +1,75 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /instagram/user?username=nasa (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/instagram/user?username=nasa"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "found": true,
+                    "user": {
+                        "id": "528817151",
+                        "username": "nasa",
+                        "full_name": "NASA",
+                        "biography": "Making the seemingly impossible, possible. ✨",
+                        "bio_links": [
+                            {
+                                "title": "NASA.gov Homepage",
+                                "url": "https://www.nasa.gov",
+                                "link_type": "external"
+                            },
+                            {
+                                "title": "Artemis II Preliminary Lunar Science Report",
+                                "url": "https://science.nasa.gov/feature/artemis-ii-preliminary-lunar-science-report/",
+                                "link_type": "external"
+                            }
+                        ],
+                        "external_url": null,
+                        "profile_pic_url": "https://example.com/media.jpg",
+                        "profile_pic_url_hd": null,
+                        "is_verified": true,
+                        "is_private": false,
+                        "is_business_account": false,
+                        "is_professional_account": false,
+                        "category_name": null,
+                        "follower_count": 104272715,
+                        "following_count": 92,
+                        "media_count": 5042,
+                        "pronouns": [],
+                        "has_any_clips": true,
+                        "is_memorialized": false,
+                        "is_unpublished": false,
+                        "text_post_app_badge_label": "nasa",
+                        "show_text_post_app_badge": true,
+                        "highlights": {
+                            "items": [
+                                {
+                                    "id": "18418674406093901",
+                                    "title": "Roman’s POV",
+                                    "cover_url": "https://example.com/media.jpg",
+                                    "owner_username": "nasa"
+                                },
+                                {
+                                    "id": "18195781759377100",
+                                    "title": "Roman",
+                                    "cover_url": "https://example.com/media.jpg",
+                                    "owner_username": "nasa"
+                                }
+                            ],
+                            "more_available": false,
+                            "next_cursor": "AQHTZuB5ekz62Ug785-EFWTH2p3FAE-iq6TtNBM746VO3UOi2M4tJtC9Z7HG56kz_exdtmp4UMR6Ds1-qIAlSsUhTw"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

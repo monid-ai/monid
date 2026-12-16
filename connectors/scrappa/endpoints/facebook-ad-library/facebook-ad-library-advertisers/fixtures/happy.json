@@ -1,0 +1,54 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /facebook-ad-library/advertisers?query=nike&country=US (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/facebook-ad-library/advertisers?query=nike&country=US"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "advertisers": [
+                        {
+                            "page_id": "15087023444",
+                            "page_name": "Nike",
+                            "page_like_count": 39488763,
+                            "page_categories": [
+                                "Sportswear shop"
+                            ],
+                            "page_alias": "nike",
+                            "page_image_uri": "https://example.com/media.jpg",
+                            "entity_type": "PERSON_PROFILE",
+                            "country": null,
+                            "instagram_username": "nike",
+                            "instagram_followers": 289578498,
+                            "instagram_verification": null
+                        },
+                        {
+                            "page_id": "51212153078",
+                            "page_name": "Nike Football",
+                            "page_like_count": 39930581,
+                            "page_categories": [
+                                "Product/service"
+                            ],
+                            "page_alias": "nikefootball",
+                            "page_image_uri": "https://example.com/media.jpg",
+                            "entity_type": "PERSON_PROFILE",
+                            "country": null,
+                            "instagram_username": "nikefootball",
+                            "instagram_followers": 44457241,
+                            "instagram_verification": null
+                        }
+                    ],
+                    "advertisers_count": 15,
+                    "response_time_ms": 488
+                }
+            }
+        }
+    ]
+}

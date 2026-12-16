@@ -1,0 +1,173 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /pinterest/search?query=home+office+design&limit=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/pinterest/search?query=home+office+design&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "query": "home office design",
+                    "count": 3,
+                    "results_count": 3,
+                    "nextBookmark": "bookmark-placeholder",
+                    "pins": [
+                        {
+                            "id": "pin-1",
+                            "pin_url": null,
+                            "title": "Small Home Office Ideas for Apartments with Luxury Style | Earth Glow Interiors",
+                            "description": "Need a functional office in a limited footprint? This small home office proves that compact spaces can feel incredibly luxurious with smart storage, layered decor, and designer styling. Save for your apartment office project. #SmallHomeOffice #ApartmentDecor #OfficeIdeas #SmallSpaceDesign #WorkspaceInspiration",
+                            "image_url": "https://example.com/media.png",
+                            "images": {
+                                "orig": {
+                                    "url": "https://example.com/media.png",
+                                    "width": 941,
+                                    "height": 1672
+                                },
+                                "736x": {
+                                    "url": "https://example.com/media.jpg",
+                                    "width": 736,
+                                    "height": 1307
+                                },
+                                "474x": {
+                                    "url": "https://example.com/media.jpg",
+                                    "width": 474,
+                                    "height": 842
+                                },
+                                "236x": {
+                                    "url": "https://example.com/media.jpg",
+                                    "width": 236,
+                                    "height": 419
+                                },
+                                "170x": {
+                                    "url": "https://example.com/media.jpg",
+                                    "width": 236,
+                                    "height": 419
+                                }
+                            },
+                            "link": null,
+                            "domain": "Uploaded by user",
+                            "pinner": {
+                                "id": "01",
+                                "username": "user-1",
+                                "full_name": "User 1",
+                                "profile_url": "https://www.pinterest.com/user-1/",
+                                "follower_count": 182,
+                                "image_small_url": "https://example.com/avatar.png",
+                                "image_medium_url": "https://example.com/avatar.png",
+                                "image_large_url": "https://example.com/avatar.png"
+                            },
+                            "board": {
+                                "id": "1234567890",
+                                "name": "Home Office Ideas",
+                                "url": "/user-1/home-office-ideas/"
+                            },
+                            "created_at": "Tue, 24 Nov 2026 16:32:44 +0000",
+                            "dominant_color": "#775134",
+                            "is_video": false,
+                            "video_url": null,
+                            "video_duration": null,
+                            "saves": null,
+                            "likes": null,
+                            "comments": null,
+                            "hashtags": [
+                                "SmallHomeOffice",
+                                "ApartmentDecor"
+                            ],
+                            "grid_title": "Small Home Office Ideas for Apartments with Luxury Style | Earth Glow Interiors",
+                            "seo_alt_text": "Small Home Office Ideas for Apartments with Luxury Style | Earth Glow Interiors\nNeed a functional office in a limited footprint? This small home office proves that compact spaces can feel incredibly luxurious with smart storage, layered decor, and designer styling. Save for your apartment office project. #SmallHomeOffice #ApartmentDecor #OfficeIdeas #SmallSpaceDesign #WorkspaceInspiration",
+                            "auto_alt_text": "a desk with a computer on top of it in front of a window overlooking the city",
+                            "alt_text": "Small Home Office Ideas for Apartments with Luxury Style | Earth Glow Interiors\nNeed a functional office in a limited footprint? This small home office proves that compact spaces can feel incredibly luxurious with smart storage, layered decor, and designer styling. Save for your apartment office project. #SmallHomeOffice #ApartmentDecor #OfficeIdeas #SmallSpaceDesign #WorkspaceInspiration",
+                            "story_pin_pages": [
+                                {
+                                    "id": "1234567890",
+                                    "blocks": [
+                                        {
+                                            "id": null,
+                                            "image_url": null,
+                                            "video_url": null,
+                                            "duration": null
+                                        }
+                                    ]
+                                }
+                            ],
+                            "is_promoted": false
+                        },
+                        {
+                            "id": "pin-2",
+                            "pin_url": null,
+                            "title": "Dreamy Built-In Home Office Ideas",
+                            "description": "Cozy living room meets productive workspace. Explore feminine, built-in shelves, warm lighting, and a serene reading nook for a stylish home office",
+                            "image_url": "https://example.com/media.jpg",
+                            "images": {
+                                "orig": {
+                                    "url": "https://example.com/media.jpg",
+                                    "width": 1320,
+                                    "height": 1963
+                                },
+                                "736x": {
+                                    "url": "https://example.com/media.jpg",
+                                    "width": 736,
+                                    "height": 1094
+                                },
+                                "474x": {
+                                    "url": "https://example.com/media.jpg",
+                                    "width": 474,
+                                    "height": 704
+                                },
+                                "236x": {
+                                    "url": "https://example.com/media.jpg",
+                                    "width": 236,
+                                    "height": 350
+                                },
+                                "170x": {
+                                    "url": "https://example.com/media.jpg",
+                                    "width": 236,
+                                    "height": 350
+                                }
+                            },
+                            "link": null,
+                            "domain": "Uploaded by user",
+                            "pinner": {
+                                "id": "02",
+                                "username": "user-2",
+                                "full_name": "User 2",
+                                "profile_url": "https://www.pinterest.com/user-2/",
+                                "follower_count": 1204,
+                                "image_small_url": "https://example.com/avatar.png",
+                                "image_medium_url": "https://example.com/avatar.png",
+                                "image_large_url": "https://example.com/avatar.png"
+                            },
+                            "board": {
+                                "id": "1234567890",
+                                "name": "Home office ideas",
+                                "url": "/user-2/home-office-ideas/"
+                            },
+                            "created_at": "Thu, 12 Nov 2026 01:56:01 +0000",
+                            "dominant_color": "#9d826a",
+                            "is_video": false,
+                            "video_url": null,
+                            "video_duration": null,
+                            "saves": null,
+                            "likes": null,
+                            "comments": null,
+                            "hashtags": [],
+                            "grid_title": "Dreamy Built-In Home Office Ideas",
+                            "seo_alt_text": "a living room filled with furniture and bookshelves",
+                            "auto_alt_text": "a living room filled with furniture and bookshelves",
+                            "alt_text": null,
+                            "story_pin_pages": [],
+                            "is_promoted": false
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

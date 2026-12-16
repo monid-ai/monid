@@ -1,0 +1,50 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /tiktok/transcript?video_id=7714103616696667423 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/tiktok/transcript?video_id=7714103616696667423"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "code": 0,
+                    "video_id": "7714103616696667423",
+                    "language": "en",
+                    "text": "What's going on? My name is brew. We're here with TikTok and the voice coaches. Today we're gonna find out how well they know each other. Let's do it. Who is most likely to have the most spontaneous for you feed? I'm just gonna point to him cause he's the youngest. I'm just gonna point to Riley every time. What's on your feed, chickens? It's Riley Green. He's just like, looking at himself. How about this one? Who's most likely to respond to the comment section? Kelly. Hi, comment section. I'll. ",
+                    "segments": [
+                        {
+                            "start": 0,
+                            "end": 1.58,
+                            "text": "What's going on? My name is brew."
+                        },
+                        {
+                            "start": 1.581,
+                            "end": 3.421,
+                            "text": "We're here with TikTok and the voice coaches."
+                        }
+                    ],
+                    "available_languages": [
+                        {
+                            "code": "en",
+                            "name": "English",
+                            "source": "ASR",
+                            "is_auto_generated": true,
+                            "is_original": true
+                        }
+                    ],
+                    "video": {
+                        "author": "tiktok",
+                        "description": "what would you ask @user's The Voice coaches if you had the mic? @user got them talking hot takes, fave TikTok communities and what’s actually on their FYFs. #TheVoice is LIVE on Monday, Nov. 30 at 8:30pm EST / 7:30pm CST for TikTok Night on NBC and simulcast on Peacock.",
+                        "duration": 39
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,101 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /tiktok/user/search?keywords=nasa&count=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/tiktok/user/search?keywords=nasa&count=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "code": 0,
+                    "msg": "success",
+                    "processed_time": 1.2531,
+                    "data": {
+                        "user_list": [
+                            {
+                                "user": {
+                                    "id": "7664638705177150477",
+                                    "region": "US",
+                                    "uniqueId": "nasa",
+                                    "nickname": "NASA",
+                                    "avatarThumb": "https://example.com/media",
+                                    "avatarMedium": "https://example.com/media",
+                                    "avatarLarger": "https://example.com/media",
+                                    "signature": "Making the seemingly impossible, possible.✨",
+                                    "verified": true,
+                                    "secUid": "MS4wLjABAAAAU9BRVzC8oCaegVnia8IbqWhPb_-dbU7s00Y3wS1_Nx8g5RUaYvyXrpejgjdxTwd6",
+                                    "secret": false,
+                                    "ftc": false,
+                                    "relation": 0,
+                                    "openFavorite": null,
+                                    "commentSetting": 0,
+                                    "duetSetting": 0,
+                                    "stitchSetting": 0,
+                                    "privateAccount": false,
+                                    "isADVirtual": false,
+                                    "isUnderAge18": false,
+                                    "ins_id": "",
+                                    "twitter_id": "",
+                                    "youtube_channel_title": "",
+                                    "youtube_channel_id": ""
+                                },
+                                "stats": {
+                                    "followingCount": 23,
+                                    "followerCount": 2504006,
+                                    "heartCount": 12736038,
+                                    "videoCount": 69,
+                                    "diggCount": 374,
+                                    "heart": 12736038
+                                }
+                            },
+                            {
+                                "user": {
+                                    "id": "1000000000000000001",
+                                    "region": "US",
+                                    "uniqueId": "user-1",
+                                    "nickname": "User 1",
+                                    "avatarThumb": "https://example.com/avatar.png",
+                                    "avatarMedium": "https://example.com/avatar.png",
+                                    "avatarLarger": "https://example.com/avatar.png",
+                                    "signature": "",
+                                    "verified": false,
+                                    "secUid": "SEC_UID_PLACEHOLDER",
+                                    "secret": false,
+                                    "ftc": false,
+                                    "relation": 0,
+                                    "openFavorite": null,
+                                    "commentSetting": 0,
+                                    "duetSetting": 0,
+                                    "stitchSetting": 0,
+                                    "privateAccount": false,
+                                    "isADVirtual": false,
+                                    "isUnderAge18": false,
+                                    "ins_id": "",
+                                    "twitter_id": "",
+                                    "youtube_channel_title": "",
+                                    "youtube_channel_id": ""
+                                },
+                                "stats": {
+                                    "followingCount": 4,
+                                    "followerCount": 507,
+                                    "heartCount": 153,
+                                    "videoCount": 15,
+                                    "diggCount": 0,
+                                    "heart": 153
+                                }
+                            }
+                        ],
+                        "cursor": 5,
+                        "hasMore": true
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,79 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /threads/search?query=scraping (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/threads/search?query=scraping"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "search_parameters": {
+                        "engine": "threads_search",
+                        "query": "scraping"
+                    },
+                    "posts": [
+                        {
+                            "code": "synthetic01",
+                            "pk": "01",
+                            "username": "user-1",
+                            "text": "i used claude for scraping web, cz i don't even know how to scraping;)",
+                            "permalink": "https://www.threads.com/@user-1/post/synthetic01",
+                            "media_type": 1,
+                            "taken_at": 1776423539,
+                            "like_count": 644,
+                            "quote_count": 0,
+                            "repost_count": 20,
+                            "detected_language": "en",
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "url": "https://example.com/media.webp"
+                                },
+                                {
+                                    "type": "image",
+                                    "url": "https://example.com/media.webp"
+                                }
+                            ]
+                        },
+                        {
+                            "code": "synthetic02",
+                            "pk": "02",
+                            "username": "user-2",
+                            "text": "Still SCRAPING a hat, i went fully SCRAPED on the logo and partial on the side🫱🏾‍🫲🏿🔪\n\n#SCRAPED \n#explorepage \n#style \n#atlanta \n#SCRAPEhat",
+                            "permalink": "https://www.threads.com/@user-2/post/synthetic02",
+                            "media_type": 2,
+                            "taken_at": 1781455510,
+                            "like_count": 293,
+                            "quote_count": 2,
+                            "repost_count": 11,
+                            "detected_language": "en",
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "url": "https://example.com/media.jpg"
+                                },
+                                {
+                                    "type": "image",
+                                    "url": "https://example.com/media.jpg"
+                                }
+                            ],
+                            "video_dash_manifest": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" type=\"static\" mediaPresentationDuration=\"PT1S\"></MPD>"
+                        }
+                    ],
+                    "meta": {
+                        "endpoint_family": "threads_search",
+                        "proxy_tier": "mobile-proxies",
+                        "attempts": 1,
+                        "duration_ms": 5124
+                    }
+                }
+            }
+        }
+    ]
+}

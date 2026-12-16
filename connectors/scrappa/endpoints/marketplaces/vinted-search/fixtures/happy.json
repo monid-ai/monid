@@ -1,0 +1,252 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /vinted/search?q=levis 501&country=DE&per_page=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data. Then hand-minimized: seller logins and ids replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/vinted/search?q=levis+501&country=DE&per_page=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "items": [
+                            {
+                                "content_source": "search",
+                                "favourite_count": 12,
+                                "id": 1234567890,
+                                "is_favourite": false,
+                                "item_box": {
+                                    "accessibility_label": "Levis 501 in einer schönen Waschung, marke: Levi's, zustand: Gut, größe: S, 30.00 €, 32.20 €",
+                                    "exposures": [],
+                                    "ff_exposures": [],
+                                    "first_line": "Levi's",
+                                    "item_id": 1234567890,
+                                    "second_line": "S · Gut"
+                                },
+                                "photo": {
+                                    "dominant_color": "#A2A19C",
+                                    "dominant_color_opaque": "#E3E3E1",
+                                    "extra": [],
+                                    "full_size_url": "https://example.com/vinted/photo-1/full.webp",
+                                    "height": 800,
+                                    "high_resolution": {
+                                        "id": "photo-1",
+                                        "orientation": 0
+                                    },
+                                    "id": 1,
+                                    "image_no": 1,
+                                    "is_main": true,
+                                    "thumbnails": [
+                                        {
+                                            "height": 100,
+                                            "original_size": null,
+                                            "type": "thumb70x100",
+                                            "url": "https://example.com/vinted/photo-1/70x100.webp",
+                                            "width": 70
+                                        },
+                                        {
+                                            "height": 210,
+                                            "original_size": null,
+                                            "type": "thumb150x210",
+                                            "url": "https://example.com/vinted/photo-1/150x210.webp",
+                                            "width": 150
+                                        }
+                                    ],
+                                    "url": "https://example.com/vinted/photo-1/f800.webp",
+                                    "width": 600
+                                },
+                                "photos": [
+                                    {
+                                        "dominant_color": "#A2A19C",
+                                        "dominant_color_opaque": "#E3E3E1",
+                                        "extra": [],
+                                        "full_size_url": "https://example.com/vinted/photo-1/full.webp",
+                                        "height": 800,
+                                        "high_resolution": {
+                                            "id": "photo-1",
+                                            "orientation": 0
+                                        },
+                                        "id": 1,
+                                        "image_no": 1,
+                                        "is_main": true,
+                                        "thumbnails": [
+                                            {
+                                                "height": 100,
+                                                "original_size": null,
+                                                "type": "thumb70x100",
+                                                "url": "https://example.com/vinted/photo-1/70x100.webp",
+                                                "width": 70
+                                            },
+                                            {
+                                                "height": 210,
+                                                "original_size": null,
+                                                "type": "thumb150x210",
+                                                "url": "https://example.com/vinted/photo-1/150x210.webp",
+                                                "width": 150
+                                            }
+                                        ],
+                                        "url": "https://example.com/vinted/photo-1/f800.webp",
+                                        "width": 600
+                                    }
+                                ],
+                                "price": {
+                                    "amount": "30.00",
+                                    "currency_code": "EUR"
+                                },
+                                "promoted": false,
+                                "search_tracking_params": {
+                                    "score": 1
+                                },
+                                "service_fee": {
+                                    "amount": "2.20",
+                                    "currency_code": "EUR"
+                                },
+                                "show_1st_time_seller_discount": false,
+                                "title": "Levis 501 in einer schönen Waschung",
+                                "total_item_price": {
+                                    "amount": "32.20",
+                                    "currency_code": "EUR"
+                                },
+                                "url": "/items/1234567890-item",
+                                "user": {
+                                    "business": false,
+                                    "id": 1,
+                                    "login": "seller"
+                                },
+                                "view_count": 0
+                            },
+                            {
+                                "content_source": "search_promoted_items",
+                                "favourite_count": 11,
+                                "id": 1234567891,
+                                "is_favourite": false,
+                                "item_box": {
+                                    "accessibility_label": "Levis Vintage 501 Straight Leg Denim Herren | Men Vintage Jeans Washed | W33 / L30 | Size L | EU 48, marke: Levi's, zustand: Sehr gut, größe: L, 22.00 €, 23.80 €",
+                                    "exposures": [],
+                                    "ff_exposures": [],
+                                    "first_line": "Levi's",
+                                    "item_id": 1234567891,
+                                    "second_line": "L · Sehr gut"
+                                },
+                                "photo": {
+                                    "dominant_color": "#7A808D",
+                                    "dominant_color_opaque": "#D7D9DD",
+                                    "extra": [],
+                                    "full_size_url": "https://example.com/vinted/photo-2/full.webp",
+                                    "height": 800,
+                                    "high_resolution": {
+                                        "id": "photo-2",
+                                        "orientation": 0
+                                    },
+                                    "id": 1,
+                                    "image_no": 1,
+                                    "is_main": true,
+                                    "thumbnails": [
+                                        {
+                                            "height": 100,
+                                            "original_size": null,
+                                            "type": "thumb70x100",
+                                            "url": "https://example.com/vinted/photo-2/70x100.webp",
+                                            "width": 70
+                                        },
+                                        {
+                                            "height": 210,
+                                            "original_size": null,
+                                            "type": "thumb150x210",
+                                            "url": "https://example.com/vinted/photo-2/150x210.webp",
+                                            "width": 150
+                                        }
+                                    ],
+                                    "url": "https://example.com/vinted/photo-2/f800.webp",
+                                    "width": 600
+                                },
+                                "photos": [
+                                    {
+                                        "dominant_color": "#7A808D",
+                                        "dominant_color_opaque": "#D7D9DD",
+                                        "extra": [],
+                                        "full_size_url": "https://example.com/vinted/photo-2/full.webp",
+                                        "height": 800,
+                                        "high_resolution": {
+                                            "id": "photo-2",
+                                            "orientation": 0
+                                        },
+                                        "id": 1,
+                                        "image_no": 1,
+                                        "is_main": true,
+                                        "thumbnails": [
+                                            {
+                                                "height": 100,
+                                                "original_size": null,
+                                                "type": "thumb70x100",
+                                                "url": "https://example.com/vinted/photo-2/70x100.webp",
+                                                "width": 70
+                                            },
+                                            {
+                                                "height": 210,
+                                                "original_size": null,
+                                                "type": "thumb150x210",
+                                                "url": "https://example.com/vinted/photo-2/150x210.webp",
+                                                "width": 150
+                                            }
+                                        ],
+                                        "url": "https://example.com/vinted/photo-2/f800.webp",
+                                        "width": 600
+                                    }
+                                ],
+                                "price": {
+                                    "amount": "22.00",
+                                    "currency_code": "EUR"
+                                },
+                                "promoted": true,
+                                "search_tracking_params": {
+                                    "score": 1
+                                },
+                                "service_fee": {
+                                    "amount": "1.80",
+                                    "currency_code": "EUR"
+                                },
+                                "show_1st_time_seller_discount": false,
+                                "title": "Levis Vintage 501 Straight Leg Denim Herren | Men Vintage Jeans Washed | W33 / L30 | Size L | EU 48",
+                                "total_item_price": {
+                                    "amount": "23.80",
+                                    "currency_code": "EUR"
+                                },
+                                "url": "/items/1234567891-item",
+                                "user": {
+                                    "business": false,
+                                    "id": 1,
+                                    "login": "seller"
+                                },
+                                "view_count": 0
+                            }
+                        ],
+                        "pagination": {
+                            "current_page": 1,
+                            "per_page": 5,
+                            "time": 1796768015,
+                            "total_entries": 960,
+                            "total_pages": 192
+                        },
+                        "search_tracking_params": {
+                            "global_search_session_id": "00000000-0000-4000-8000-000000000000",
+                            "search_correlation_id": "00000000-0000-4000-8000-000000000000",
+                            "search_session_id": "00000000-0000-4000-8000-000000000000"
+                        }
+                    },
+                    "message": "Items retrieved successfully",
+                    "meta": {
+                        "duration_ms": 4535.11,
+                        "scraped_at": "2026-12-08T22:13:35.783353Z"
+                    }
+                }
+            }
+        }
+    ]
+}
