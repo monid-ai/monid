@@ -1,0 +1,136 @@
+{
+    "name": "google-scholar-ok",
+    "description": "SearchApi google_scholar happy path for {\"q\": \"Langchain\"} (arrays trimmed by record). 1 search per call; no vendor meter on the envelope, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.searchapi.io/api/v1/search?q=Langchain&engine=google_scholar"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "search_JoY68Me7qNsgPRBVVv0axRVb",
+                        "status": "Success",
+                        "created_at": "2026-12-16T10:40:22Z",
+                        "request_time_taken": 2.51,
+                        "parsing_time_taken": 0.02,
+                        "total_time_taken": 2.53,
+                        "request_url": "https://scholar.google.com/scholar?q=Langchain&hl=en",
+                        "html_url": "https://www.searchapi.io/api/v1/searches/search_JoY68Me7qNsgPRBVVv0axRVb.html",
+                        "json_url": "https://www.searchapi.io/api/v1/searches/search_JoY68Me7qNsgPRBVVv0axRVb"
+                    },
+                    "search_parameters": {
+                        "engine": "google_scholar",
+                        "q": "Langchain",
+                        "hl": "en"
+                    },
+                    "search_information": {
+                        "query_displayed": "Langchain",
+                        "total_results": 22800,
+                        "page": 1,
+                        "time_taken_displayed": 0.1
+                    },
+                    "organic_results": [
+                        {
+                            "position": 1,
+                            "title": "Creating large language model applications utilizing langchain: A primer on developing llm apps fast",
+                            "data_cid": "QXV-Nxym8hQJ",
+                            "link": "https://www.researchgate.net/profile/Oguzhan-Topsakal/publication/372669736_Creating_Large_Language_Model_Applications_Utilizing_LangChain_A_Primer_on_Developing_LLM_Apps_Fast/links/64d114a840a524707ba4a419/Creating-Large-Language-Model-Applications-Utilizing-LangChain-A-Primer-on-Developing-LLM-Apps-Fast.pdf",
+                            "publication": "O Topsakal, TC Akinci - International conference on applied \u2026, 2023 - researchgate.net",
+                            "snippet": "\u2026 LangChain has been widely recognized in the AI community for its ability \u2026 LangChain and provide a primer on developing large language model applications rapidly utilizing LangChain\u2026",
+                            "type": "PDF",
+                            "inline_links": {
+                                "cited_by": {
+                                    "cites_id": "1509451465242867009",
+                                    "total": 723,
+                                    "link": "https://scholar.google.com/scholar?cites=1509451465242867009&as_sdt=2005&sciodt=0,5&hl=en"
+                                },
+                                "versions": {
+                                    "cluster_id": "1509451465242867009",
+                                    "total": 2,
+                                    "link": "https://scholar.google.com/scholar?cluster=1509451465242867009&hl=en&as_sdt=0,5"
+                                },
+                                "related_articles_link": "https://scholar.google.com/scholar?q=related:QXV-Nxym8hQJ:scholar.google.com/&scioq=Langchain&hl=en&as_sdt=0,5",
+                                "cached_page_link": "https://scholar.googleusercontent.com/scholar?q=cache:QXV-Nxym8hQJ:scholar.google.com/+Langchain&hl=en&as_sdt=0,5"
+                            },
+                            "resource": {
+                                "name": "researchgate.net",
+                                "format": "PDF",
+                                "link": "https://www.researchgate.net/profile/Oguzhan-Topsakal/publication/372669736_Creating_Large_Language_Model_Applications_Utilizing_LangChain_A_Primer_on_Developing_LLM_Apps_Fast/links/64d114a840a524707ba4a419/Creating-Large-Language-Model-Applications-Utilizing-LangChain-A-Primer-on-Developing-LLM-Apps-Fast.pdf"
+                            },
+                            "authors": [
+                                {
+                                    "name": "O Topsakal",
+                                    "id": "ukpd7PsAAAAJ",
+                                    "link": "https://scholar.google.com/citations?user=ukpd7PsAAAAJ&hl=en&oi=sra"
+                                },
+                                {
+                                    "name": "TC Akinci",
+                                    "id": "GR2VnR4AAAAJ",
+                                    "link": "https://scholar.google.com/citations?user=GR2VnR4AAAAJ&hl=en&oi=sra"
+                                }
+                            ]
+                        },
+                        {
+                            "position": 2,
+                            "title": "LangChain",
+                            "data_cid": "FuWvxdSUmTcJ",
+                            "link": "https://europepmc.org/article/ppr/ppr937862",
+                            "publication": "V Mavroudis - 2024 - europepmc.org",
+                            "snippet": "\u2026 This paper provides an in-depth analysis of LangChain\u2019s \u2026 of LangChain, this paper serves as a key resource for developers and researchers interested in leveraging LangChain for \u2026",
+                            "inline_links": {
+                                "cited_by": {
+                                    "cites_id": "4006396985093383446",
+                                    "total": 33,
+                                    "link": "https://scholar.google.com/scholar?cites=4006396985093383446&as_sdt=2005&sciodt=0,5&hl=en"
+                                },
+                                "related_articles_link": "https://scholar.google.com/scholar?q=related:FuWvxdSUmTcJ:scholar.google.com/&scioq=Langchain&hl=en&as_sdt=0,5",
+                                "cached_page_link": "https://scholar.googleusercontent.com/scholar?q=cache:FuWvxdSUmTcJ:scholar.google.com/+Langchain&hl=en&as_sdt=0,5"
+                            },
+                            "authors": [
+                                {
+                                    "name": "V Mavroudis",
+                                    "id": "b10w74sAAAAJ",
+                                    "link": "https://scholar.google.com/citations?user=b10w74sAAAAJ&hl=en&oi=sra"
+                                }
+                            ]
+                        }
+                    ],
+                    "related_searches": [
+                        {
+                            "query": "langchain language models",
+                            "highlighted": [
+                                "language models"
+                            ],
+                            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,5&qsp=1&q=langchain+language+models&qst=ib"
+                        },
+                        {
+                            "query": "langchain chatbot",
+                            "highlighted": [
+                                "chatbot"
+                            ],
+                            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,5&qsp=2&q=langchain+chatbot&qst=ib"
+                        }
+                    ],
+                    "pagination": {
+                        "current": 1,
+                        "next": "https://scholar.google.com/scholar?start=10&q=Langchain&hl=en&as_sdt=0,5",
+                        "other_pages": {
+                            "2": "https://scholar.google.com/scholar?start=10&q=Langchain&hl=en&as_sdt=0,5",
+                            "3": "https://scholar.google.com/scholar?start=20&q=Langchain&hl=en&as_sdt=0,5",
+                            "4": "https://scholar.google.com/scholar?start=30&q=Langchain&hl=en&as_sdt=0,5",
+                            "5": "https://scholar.google.com/scholar?start=40&q=Langchain&hl=en&as_sdt=0,5",
+                            "6": "https://scholar.google.com/scholar?start=50&q=Langchain&hl=en&as_sdt=0,5",
+                            "7": "https://scholar.google.com/scholar?start=60&q=Langchain&hl=en&as_sdt=0,5",
+                            "8": "https://scholar.google.com/scholar?start=70&q=Langchain&hl=en&as_sdt=0,5",
+                            "9": "https://scholar.google.com/scholar?start=80&q=Langchain&hl=en&as_sdt=0,5",
+                            "10": "https://scholar.google.com/scholar?start=90&q=Langchain&hl=en&as_sdt=0,5"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

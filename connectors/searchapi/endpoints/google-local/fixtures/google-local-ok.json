@@ -1,0 +1,91 @@
+{
+    "name": "google-local-ok",
+    "description": "SearchApi google_local happy path for {\"q\": \"coffee shops\"} (arrays trimmed by record). 1 search per call; no vendor meter on the envelope, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.searchapi.io/api/v1/search?q=coffee+shops&engine=google_local"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "search_Lpb2Z8vDqdsLGXmxnkVgQzRy",
+                        "status": "Success",
+                        "created_at": "2026-12-16T10:40:04Z",
+                        "request_time_taken": 1.15,
+                        "parsing_time_taken": 0.08,
+                        "total_time_taken": 1.23,
+                        "request_url": "https://www.google.com/search?q=coffee+shops&oq=coffee+shops&gl=us&hl=en&udm=1",
+                        "html_url": "https://www.searchapi.io/api/v1/searches/search_Lpb2Z8vDqdsLGXmxnkVgQzRy.html",
+                        "json_url": "https://www.searchapi.io/api/v1/searches/search_Lpb2Z8vDqdsLGXmxnkVgQzRy"
+                    },
+                    "search_parameters": {
+                        "engine": "google_local",
+                        "q": "coffee shops",
+                        "device": "desktop",
+                        "hl": "en",
+                        "gl": "us"
+                    },
+                    "local_results": [
+                        {
+                            "position": 1,
+                            "title": "Hyde Perk Coffee House",
+                            "link": "https://www.google.com/searchviewer/10?sca_esv=41ca7d4a7665077c&hl=en&gl=us&udm=1&output=search&svid=CCYSESoPCg0vZy8xMWNqbmZkbmJ3GAo",
+                            "place_id": "ChIJPSDE4Sb5rlQRWbBbclAwvHU",
+                            "data_id": "0x54aef926e1c4203d:0x75bc3050725bb059",
+                            "ludocid": "8483708920133300313",
+                            "kgmid": "/g/11cjnfdnbw",
+                            "rating": 4.7,
+                            "reviews": 523,
+                            "price": "$1\u201310",
+                            "extracted_price": {
+                                "min": 1,
+                                "max": 10
+                            },
+                            "type": "Coffee shop",
+                            "address": "Boise, ID",
+                            "gps_coordinates": {
+                                "latitude": 43.629704,
+                                "longitude": -116.203476
+                            },
+                            "extensions": [
+                                "Closed",
+                                "Opens 5:30 AM"
+                            ],
+                            "image": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4QAqRXhpZgAASUkqAAgAAAABADEBAgAHAAAAGgAAAAAAAABQaWNhc2EAAP/bAIQACAYGBxIQExMTExIVExYVHhUXFxYVGBoYGhoaExcXFRUYHxkhIh8gFyIgGxwdLSAgJSYoKCgZHi0xLiYxIycoJwEJCQkNDA0ZDg4ZLyIdHy8vJi0tLS0mKCYnJycmJygnJicvJycnLScnJicvJicmJiYnLScnJi0mJicmJiYnJyYn/8AAEQgAWgBaAwERAAIRAQMRAf/EABwAAAICAwEBAAAAAAAAAAAAAAQFAwYBAgcACP/EAEAQAAIBAgUBBQUFBQUJAAAAAAECEQMhAAQFEjEiBhNBUWEycYGRoRQjQrHwUmJywdEVM5Kz4QcWJDRDU3OCwv/EABkBAAMBAQEAAAAAAAAAAAAAAAECAwAEBf/EAC8RAAICAQQAAwUIAwAAA"
+                        },
+                        {
+                            "position": 2,
+                            "title": "Scooter's Coffee",
+                            "link": "https://www.google.com/searchviewer/10?sca_esv=41ca7d4a7665077c&hl=en&gl=us&udm=1&output=search&svid=CCYSESoPCg0vZy8xMXd5MXBma3luGAo",
+                            "place_id": "ChIJMVLR2hFvyYcRwkOau5g_Pw8",
+                            "data_id": "0x87c96f11dad15231:0xf3f3f98bb9a43c2",
+                            "ludocid": "1098666759316718530",
+                            "kgmid": "/g/11wy1pfkyn",
+                            "rating": 4.4,
+                            "reviews": 57,
+                            "price": "$1\u201310",
+                            "extracted_price": {
+                                "min": 1,
+                                "max": 10
+                            },
+                            "type": "Coffee shop",
+                            "address": "Fayetteville, AR",
+                            "gps_coordinates": {
+                                "latitude": 36.04811,
+                                "longitude": -94.16492
+                            },
+                            "extensions": [
+                                "Opens soon",
+                                "5 AM"
+                            ],
+                            "image": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4QBGRXhpZgAASUkqAAgAAAACADEBAgAHAAAAJgAAADsBAgAQAAAALQAAAAAAAABQaWNhc2EAMzQ3Njg5MTAxOTIxMjU0AAD/4QGxaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLwA8P3hwYWNrZXQgYmVnaW49Iu+7vyIgaWQ9Ilc1TTBNcENlaGlIenJlU3pOVGN6a2M5ZCI/PiA8eDp4bXBtZXRhIHhtbG5zOng9ImFkb2JlOm5zOm1ldGEvIiB4OnhtcHRrPSJYTVAgQ29yZSA1LjUuMCI+IDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+IDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiIHhtbG5zOmRjPSJodHRwOi8vcHVyb"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,70 @@
+{
+    "name": "google-ai-mode-ok",
+    "description": "SearchApi google_ai_mode happy path for {\"q\": \"Fiber example in programming\"} (arrays trimmed by record). 1 search per call; no vendor meter on the envelope, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.searchapi.io/api/v1/search?q=Fiber+example+in+programming&engine=google_ai_mode"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "search_o87gAV43YWhO13jlwk1PwrlO",
+                        "status": "Success",
+                        "created_at": "2026-12-16T10:39:59Z",
+                        "request_time_taken": 2.13,
+                        "parsing_time_taken": 0.09,
+                        "total_time_taken": 2.22,
+                        "request_url": "https://www.google.com/search?gl=us&hl=en&q=Fiber%20example%20in%20programming&udm=50",
+                        "html_url": "https://www.searchapi.io/api/v1/searches/search_o87gAV43YWhO13jlwk1PwrlO.html",
+                        "json_url": "https://www.searchapi.io/api/v1/searches/search_o87gAV43YWhO13jlwk1PwrlO"
+                    },
+                    "search_parameters": {
+                        "engine": "google_ai_mode",
+                        "q": "Fiber example in programming",
+                        "gl": "us",
+                        "hl": "en"
+                    },
+                    "text_blocks": [
+                        {
+                            "type": "paragraph",
+                            "answer": "In programming, a fiber is a lightweight unit of execution\u2014similar to a thread\u2014that uses cooperative multitasking. Unlike operating system threads, which are interrupted forcefully by the OS scheduler, fibers run on a single thread and manually pause (\"yield\") themselves so other fibers can run.",
+                            "reference_indexes": [
+                                0,
+                                1
+                            ]
+                        },
+                        {
+                            "type": "paragraph",
+                            "answer": "Here are practical code examples showing how fibers work in languages with built-in support."
+                        }
+                    ],
+                    "markdown": "In programming, a fiber is a lightweight unit of execution\u2014similar to a thread\u2014that uses cooperative multitasking. Unlike operating system threads, which are interrupted forcefully by the OS scheduler, fibers run on a single thread and manually pause (\"yield\") themselves so other fibers can run. [0](https://en.wikipedia.org/wiki/Fiber_(computer_science)) [1](https://learn.microsoft.com/en-us/windows/win32/procthread/fibers) [2](https://tour.dlang.org/tour/en/multithreading/fibers)\n\nHere are prac",
+                    "reference_links": [
+                        {
+                            "title": "Fiber (computer science) - Wikipedia",
+                            "snippet": "fibers are created using the ConvertThreadToFiber and CreateFiber calls; a fiber that is currently suspended may be resumed in any...",
+                            "link": "https://en.wikipedia.org/wiki/Fiber_(computer_science)",
+                            "source": "Wikipedia",
+                            "favicon": "https://encrypted-tbn1.gstatic.com/faviconV2?url=https://en.wikipedia.org&client=AIM&size=32&type=FAVICON&fallback_opts=TYPE,SIZE,URL",
+                            "index": 0
+                        },
+                        {
+                            "title": "Fibers - Win32 apps - Microsoft Learn",
+                            "snippet": "A fiber is a unit of execution that must be manually scheduled by the application. Fibers run in the context of the threads that s...",
+                            "link": "https://learn.microsoft.com/en-us/windows/win32/procthread/fibers",
+                            "source": "Microsoft Learn",
+                            "favicon": "https://encrypted-tbn3.gstatic.com/faviconV2?url=https://learn.microsoft.com&client=AIM&size=32&type=FAVICON&fallback_opts=TYPE,SIZE,URL",
+                            "index": 1
+                        }
+                    ],
+                    "pagination": {
+                        "conversation_token": "eyJtc3RrIjoiQVV0RXhmRHRzVGRPeGRPSUdrWlNTRzhyc0ZMeng3WTRkbGMxaTNhMkVrYzMtbzM4NmpKQVZza1A5OEtPMVh5ZThLcUlVWWxaek9KMlBwdWd6QUN0V01oZl9rM1hFdWtzNElkeG1DZHpjcWJ4UFhWNnhYdENyeFdrMWNJNDlVb3V5THM4cmNiZ1FNZzJqYzVHYUE4QlJubnJpRE9Xb2l3R2VtdHZOM2siLCJobCI6ImVuIiwic2Vzc2lvbiI6IlE2cCsvM3NvUnJ2ZkpFMFZKYjlTNlhlOHZtdUhlZU8vQklrMThYekRsWk4xTUtKZHJaVFByQTBKcEx4RFdJd2ZmQmJCaHE4ZU0yNmFHd05RS2Z2ampTNTJxZGNuRlRrQUduUmU2MGJ3V2tHanMrNVFrb0NScFN4YjhuRWtXS3pyS2Rvb2Z0OTZVVitoU3VpQU1wN1RRWWlGWVNqSnVkQkxoalFkMVdlcytucmJhQjJu"
+                    }
+                }
+            }
+        }
+    ]
+}

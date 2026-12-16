@@ -1,0 +1,36 @@
+{
+    "name": "no-results",
+    "description": "SearchApi google 200 for a query with no matches: `error` replaces the results. The vendor bills this search, so it settles at 1.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.searchapi.io/api/v1/search?q=%22qxzvjwkpbfmtlqhgxzrpwvykdqjzv8302957146%22&engine=google"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "search_JBAO2bkaoPu7K82Mq4n7XajE",
+                        "status": "Success",
+                        "created_at": "2026-12-16T10:41:25Z",
+                        "request_time_taken": 1.95,
+                        "parsing_time_taken": 0.01,
+                        "total_time_taken": 1.96,
+                        "request_url": "https://www.google.com/search?q=%22qxzvjwkpbfmtlqhgxzrpwvykdqjzv8302957146%22&oq=%22qxzvjwkpbfmtlqhgxzrpwvykdqjzv8302957146%22&gl=us&hl=en",
+                        "html_url": "https://www.searchapi.io/api/v1/searches/search_JBAO2bkaoPu7K82Mq4n7XajE.html",
+                        "json_url": "https://www.searchapi.io/api/v1/searches/search_JBAO2bkaoPu7K82Mq4n7XajE"
+                    },
+                    "search_parameters": {
+                        "engine": "google",
+                        "q": "\"qxzvjwkpbfmtlqhgxzrpwvykdqjzv8302957146\"",
+                        "device": "desktop",
+                        "hl": "en",
+                        "gl": "us"
+                    },
+                    "error": "Google didn't return any results."
+                }
+            }
+        }
+    ]
+}
