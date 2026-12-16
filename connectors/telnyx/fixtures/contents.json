@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://api.telnyx.com/v2/web_search/contents",
+                "url": "{{request.url}}",
                 "body": {
                     "urls": [
                         "https://example.com",

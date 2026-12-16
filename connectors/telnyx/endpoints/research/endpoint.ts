@@ -135,14 +135,21 @@ export default defineEndpoint({
             const res = await utils.http({
                 method: "GET",
                 url: data.request.url + "/" + encodeURIComponent(taskId),
+            }).catch((error) => {
+                // A read lost in transit: the accepted task keeps running,
+                // and a throw here would end the run without its answer.
+                if (error?.retriable === true) return undefined;
+                throw error;
             });
-            if (res.status === 429 || res.status >= 500) {
+            if (
+                res === undefined || res.status === 429 || res.status >= 500
+            ) {
                 // OUR status read failed, not the task: it is very likely
                 // still running upstream. Keep the run alive and back off;
                 // runMs bounds it.
                 logger.warn("telnyx research status read transient", {
                     taskId,
-                    status: res.status,
+                    status: res?.status ?? 0,
                 });
                 return { kind: "RUNNING", pollAfterMs: 15_000 };
             }

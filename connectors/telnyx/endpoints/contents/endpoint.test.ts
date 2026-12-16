@@ -169,9 +169,12 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(result.usage, {
-            credits: { default: RATE },
-            evidence: { PAGE: 1 },
-        });
+        // shape, not amounts: the replay tests pin the bill
+        const { results } = result.output as {
+            results: { url: string; markdown: string }[];
+        };
+        assertEquals(results.length, 1);
+        assertEquals(results[0].url, "https://example.com");
+        assert(results[0].markdown.length > 0, "markdown content present");
     },
 });

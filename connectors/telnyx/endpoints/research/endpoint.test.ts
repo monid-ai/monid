@@ -1,7 +1,12 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json } from "@shared/core";
-import { directTransport, Engine } from "@monid/connector-engine";
+import {
+    directTransport,
+    Engine,
+    EngineError,
+    EngineErrorCode,
+} from "@monid/connector-engine";
 import {
     estimateEndpoint,
     liveSkip,
@@ -189,6 +194,77 @@ Deno.test("telnyx#web_search/research transient status reads keep the run alive"
     });
 });
 
+Deno.test("telnyx#web_search/research: a status read lost in transit keeps the task, never resubmits", async () => {
+    const fixture = await loadFixture(`${FIXTURES}research.json`);
+    const sent: string[] = [];
+    const naps: number[] = [];
+    let answered = 0;
+    const engine = new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (_input, init) => {
+                sent.push(init?.method ?? "GET");
+                // the first status read: the connection drops, no answer
+                if (sent.length === 2) {
+                    return Promise.reject(new TypeError("connection reset"));
+                }
+                const res = fixture.calls[answered++].res;
+                return Promise.resolve(
+                    new Response(JSON.stringify(res.body), {
+                        status: res.status,
+                        headers: { "content-type": "application/json" },
+                    }),
+                );
+            },
+        }),
+        sleep: (ms) => {
+            naps.push(ms);
+            return Promise.resolve();
+        },
+    });
+    const loaded = await engine.load(await testSealedUnit(ID));
+    const result = await loaded.run(INPUT);
+
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: RATES.lite },
+        evidence: { lite: 1 },
+    });
+    // one submit, then reads only; the lost read backs off 15 s
+    assertEquals(sent, ["POST", "GET", "GET", "GET"]);
+    assertEquals(naps, [5_000, 15_000, 5_000]);
+});
+
+Deno.test("telnyx#web_search/research: a fault that a retry cannot fix still ends the run", async () => {
+    const fixture = await loadFixture(`${FIXTURES}research.json`);
+    let calls = 0;
+    const engine = new Engine({
+        transport: directTransport({
+            params: () =>
+                ++calls === 1
+                    ? Promise.resolve({ apiKey: "test-key" })
+                    : Promise.reject(
+                        new EngineError(
+                            EngineErrorCode.MISSING_CREDENTIAL,
+                            "the key is gone",
+                        ),
+                    ),
+            fetch: () =>
+                Promise.resolve(
+                    new Response(JSON.stringify(fixture.calls[0].res.body), {
+                        status: fixture.calls[0].res.status,
+                        headers: { "content-type": "application/json" },
+                    }),
+                ),
+        }),
+        sleep: () => Promise.resolve(),
+    });
+    const loaded = await engine.load(await testSealedUnit(ID));
+    const error = await assertRejects(() => loaded.run(INPUT), EngineError);
+    assertEquals(error.code, EngineErrorCode.MISSING_CREDENTIAL);
+    assertEquals(calls, 2);
+});
+
 Deno.test("telnyx#web_search/research failed task: synthesized 500, reason kept, zero usage", async () => {
     const result = await replay("synthetic-research-failed");
     // OURS synthesized; THEIRS is the real 200 the status read answered
@@ -293,10 +369,6 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(result.usage, {
-            credits: { default: RATES.lite },
-            evidence: { lite: 1 },
-        });
         const output = result.output as { answer?: string };
         assert(typeof output.answer === "string" && output.answer !== "");
     },

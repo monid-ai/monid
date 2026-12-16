@@ -158,10 +158,6 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(result.usage, {
-            credits: { default: 0.005 },
-            evidence: { CALL: 1 },
-        });
         const output = result.output as { results?: { web?: unknown[] } };
         assert(Array.isArray(output.results?.web), "results.web present");
     },

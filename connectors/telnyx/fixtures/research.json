@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://api.telnyx.com/v2/web_search/research",
+                "url": "{{request.url}}",
                 "body": {
                     "query": "What is the difference between SIP trunking and PSTN?",
                     "research_effort": "lite",
@@ -26,7 +26,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.telnyx.com/v2/web_search/research/89ecb386-de5c-4f11-a0b8-9e8310badc04"
+                "url": "{{request.url}}/89ecb386-de5c-4f11-a0b8-9e8310badc04"
             },
             "res": {
                 "status": 200,
@@ -42,7 +42,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.telnyx.com/v2/web_search/research/89ecb386-de5c-4f11-a0b8-9e8310badc04"
+                "url": "{{request.url}}/89ecb386-de5c-4f11-a0b8-9e8310badc04"
             },
             "res": {
                 "status": 200,

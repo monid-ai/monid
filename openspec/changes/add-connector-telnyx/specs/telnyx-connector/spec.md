@@ -163,8 +163,10 @@ estimate and evidence count 1 on the line `research_effort` selects.
   200, zero usage, and `message` equal to the task's `error`
 
 #### Scenario: A failed status read does not end the run
-- **WHEN** the status read answers 429 or 5xx
-- **THEN** the run stays RUNNING and polls again after 15 s
+- **WHEN** the status read answers 429 or 5xx, or gets no answer because
+  the connection failed or timed out
+- **THEN** the run stays RUNNING on the same task and polls again after
+  15 s, without submitting again
 
 #### Scenario: An expired task id ends the run
 - **WHEN** the status read answers 404
