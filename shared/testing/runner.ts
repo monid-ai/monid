@@ -41,6 +41,16 @@ let cachedBundle: Promise<Bundle> | undefined;
 /** Compile all connectors once per test process — tests run the ARTIFACT. */
 export function testBundle(): Promise<Bundle> {
     cachedBundle ??= (async () => {
+        const variable = "MONID_TEST_BUNDLE";
+        if (
+            Deno.permissions.querySync({ name: "env", variable }).state ===
+                "granted"
+        ) {
+            const path = Deno.env.get(variable);
+            if (path) {
+                return JSON.parse(await Deno.readTextFile(path)) as Bundle;
+            }
+        }
         const connectorsDir = join(REPO_ROOT, "connectors");
         const [connectors, leafCategories, compilerDenoJson] = await Promise
             .all([

@@ -254,6 +254,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Work with voice, including text-to-speech, transcription, dialogue, and more.",
     },
     {
+        id: "decision-models",
+        displayName: "Decision Models",
+        description:
+            "Tools to make structured AI judgments, including classification, rubric scoring, yes/no verification, and more.",
+    },
+    {
         // The first RESOURCE-backed leaves (add-resource-lifecycle-saperly):
         // real phone numbers owned by the workspace, with AI personas
         // answering and placing calls.
