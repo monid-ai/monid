@@ -1,0 +1,76 @@
+{
+    "name": "tiktok-profile",
+    "description": "Recorded from a live Social Fetch response for GET /v1/tiktok/profiles/nasa. Long lists were cut to a few items. Account ids, request ids, pagination cursors and signed URL tokens were replaced with fake values; the rest is as returned.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.socialfetch.dev/v1/tiktok/profiles/nasa"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "lookupStatus": "found",
+                        "profile": {
+                            "platform": "tiktok",
+                            "handle": "nasa",
+                            "displayName": "NASA",
+                            "bio": "Making the seemingly impossible, possible.✨",
+                            "avatarUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:1080:1080.jpeg",
+                            "verified": true,
+                            "profileUrl": "https://www.tiktok.com/@nasa",
+                            "privateAccount": false,
+                            "platformUserId": "9999999999999999002",
+                            "secUid": "MS4wLjABAAAA99999999999999999999999999999999999999999999999999999999999999999999",
+                            "accountCreatedAt": "2026-07-20T15:55:49.000Z",
+                            "accountCreatedAtUnix": 1784562949,
+                            "avatarUrls": {
+                                "large": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:1080:1080.jpeg",
+                                "medium": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:720:720.jpeg",
+                                "thumb": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:100:100.jpeg"
+                            },
+                            "bioLink": {
+                                "url": "https://go.nasa.gov/RomanPixels",
+                                "riskLevel": 0
+                            },
+                            "language": "en",
+                            "isCommerceUser": false,
+                            "isSeller": false,
+                            "openFavorite": false,
+                            "isAdVirtual": false,
+                            "isEmbedBanned": false,
+                            "canExpandPlaylist": true,
+                            "profileEmbedPermission": 1,
+                            "followingVisibility": 1,
+                            "contentSettings": {
+                                "comment": 0,
+                                "duet": 0,
+                                "stitch": 0,
+                                "download": 0
+                            },
+                            "profileTabs": {
+                                "showMusicTab": false,
+                                "showQuestionTab": false,
+                                "showPlayListTab": true
+                            }
+                        },
+                        "metrics": {
+                            "followers": 2456244,
+                            "following": 23,
+                            "likes": 12498168,
+                            "posts": 72,
+                            "friends": 17,
+                            "diggs": 0
+                        }
+                    },
+                    "meta": {
+                        "requestId": "req_00000000-0000-7000-8000-000000000001",
+                        "creditsCharged": 1,
+                        "version": "v1"
+                    }
+                }
+            }
+        }
+    ]
+}

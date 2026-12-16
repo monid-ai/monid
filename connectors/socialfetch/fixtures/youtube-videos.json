@@ -1,0 +1,77 @@
+{
+    "name": "youtube-videos",
+    "description": "Recorded from a live Social Fetch response for GET /v1/youtube/channels/videos?handle=%40NASA&sortBy=latest. Long lists were cut to a few items. Account ids, request ids, pagination cursors and signed URL tokens were replaced with fake values; the rest is as returned.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.socialfetch.dev/v1/youtube/channels/videos?handle=%40NASA&sortBy=latest"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "lookupStatus": "found",
+                        "videos": [
+                            {
+                                "id": "Lbnb_HZP9io",
+                                "url": "https://www.youtube.com/watch?v=Lbnb_HZP9io",
+                                "title": "The Europa Concept (Full Documentary)",
+                                "thumbnailUrl": "https://i.ytimg.com/vi/Lbnb_HZP9io/hq720.jpg",
+                                "viewCount": 1130360,
+                                "viewCountText": "1,130,360",
+                                "publishedAt": "2026-12-04T16:31:02.557Z",
+                                "publishedTimeText": "4 days ago",
+                                "durationSeconds": 3767,
+                                "durationText": "1:02:47",
+                                "channelTitle": "NASA",
+                                "channelThumbnailUrl": "https://yt3.googleusercontent.com/eIf5fNPcIcj9ig-wZBeq4stFy1lgjWTW1nLT5dYlFkHZprZ03QBiMcbpwNMB6XSBjrSFGtAGQg=s160-c-k-c0x00ffffff-no-rj",
+                                "description": "What mysteries lie within Jupiter's moon, Europa?\n\nOur Europa Clipper spacecraft is on its way to find out. Europa Clipper lifted off from Earth in 2024 and is scheduled to arrive at the Jupiter system in 2030 — where it will study Europa closely to determine whether it could support life underneath its icy surface. \n\nLearn more about the 30-year journey that led to the launch of NASA's largest planetary mission. Watch The Europa Concept for free on YouTube.\n\nMore info: https://www.nasa.gov/euro",
+                                "commentCount": null,
+                                "commentCountText": null,
+                                "likeCount": 16978,
+                                "likeCountText": "16978",
+                                "publishDate": "2026-12-03T12:59:53-08:00",
+                                "genre": "Science & Technology",
+                                "durationMs": 3767000,
+                                "durationFormatted": "01:02:47"
+                            },
+                            {
+                                "id": "TQUqnOtUC_M",
+                                "url": "https://www.youtube.com/watch?v=TQUqnOtUC_M",
+                                "title": "2026 Thanksgiving Message from the International Space Station",
+                                "thumbnailUrl": "https://i.ytimg.com/vi/TQUqnOtUC_M/hq720.jpg",
+                                "viewCount": 88137,
+                                "viewCountText": "88,137",
+                                "publishedAt": "2026-11-24T16:31:02.557Z",
+                                "publishedTimeText": "2 weeks ago",
+                                "durationSeconds": 166,
+                                "durationText": "2:46",
+                                "channelTitle": "NASA",
+                                "channelThumbnailUrl": "https://yt3.googleusercontent.com/eIf5fNPcIcj9ig-wZBeq4stFy1lgjWTW1nLT5dYlFkHZprZ03QBiMcbpwNMB6XSBjrSFGtAGQg=s160-c-k-c0x00ffffff-no-rj",
+                                "description": "NASA astronauts Anil Menon, Luke Delaney, Jessica Watkins and CSA (Canadian Space Agency) astronaut Josh Kutryk share reflections, well wishes, and meal plans for Thanksgiving while living and working aboard the International Space Station as part of Expedition 75.\n \nFor more than 26 years, people have lived and worked continuously aboard the International Space Station, advancing scientific knowledge and making research breakthroughs not possible on Earth.\n \nGet regular updates from the space s",
+                                "commentCount": null,
+                                "commentCountText": null,
+                                "likeCount": 1709,
+                                "likeCountText": "1709",
+                                "publishDate": "2026-11-23T11:01:03-08:00",
+                                "genre": "Science & Technology",
+                                "durationMs": 166000,
+                                "durationFormatted": "00:02:46"
+                            }
+                        ],
+                        "page": {
+                            "nextCursor": "fake_cursor_page_2",
+                            "hasMore": true
+                        }
+                    },
+                    "meta": {
+                        "requestId": "req_00000000-0000-7000-8000-000000000006",
+                        "creditsCharged": 1,
+                        "version": "v1"
+                    }
+                }
+            }
+        }
+    ]
+}

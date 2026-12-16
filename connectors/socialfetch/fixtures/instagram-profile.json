@@ -1,0 +1,230 @@
+{
+    "name": "instagram-profile",
+    "description": "Recorded from a live Social Fetch response for GET /v2/instagram/profiles/nasa?include=recentMedia%2Cabout. Long lists were cut to a few items. Account ids, request ids, pagination cursors and signed URL tokens were replaced with fake values; the rest is as returned.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.socialfetch.dev/v2/instagram/profiles/nasa?include=recentMedia%2Cabout"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "lookupStatus": "found",
+                        "profile": {
+                            "id": "9999999999999999011",
+                            "handle": "nasa",
+                            "displayName": "NASA",
+                            "avatarUrl": "https://scontent-dfw5-1.cdninstagram.com/v/t51.2885-19/29090066_159271188110124_1152068159029641216_n.jpg",
+                            "verified": true,
+                            "privateAccount": false,
+                            "bio": "Making the seemingly impossible, possible. ✨",
+                            "profileUrl": "https://www.instagram.com/nasa/",
+                            "avatarUrlHd": "https://scontent-dfw5-1.cdninstagram.com/v/t51.2885-19/29090066_159271188110124_1152068159029641216_n.jpg",
+                            "externalUrl": "https://www.nasa.gov",
+                            "bioLinks": [
+                                {
+                                    "title": "NASA.gov Homepage",
+                                    "url": "https://www.nasa.gov"
+                                },
+                                {
+                                    "title": "Artemis II Preliminary Lunar Science Report",
+                                    "url": "https://science.nasa.gov/feature/artemis-ii-preliminary-lunar-science-report/"
+                                }
+                            ],
+                            "category": null,
+                            "accountType": "business",
+                            "metrics": {
+                                "followers": 104244981,
+                                "following": 92,
+                                "posts": 5042
+                            },
+                            "hasHighlights": true,
+                            "hasActiveStory": true,
+                            "contact": {
+                                "email": "user@example.com",
+                                "phone": null,
+                                "address": null
+                            }
+                        },
+                        "recentMedia": [
+                            {
+                                "id": "9999999999999999024",
+                                "shortcode": "FAKE0000002",
+                                "url": "https://www.instagram.com/p/FAKE0000002/",
+                                "kind": "post",
+                                "mediaType": "carousel",
+                                "caption": "The Nancy Grace Roman Space Telescope’s first images are here! Scroll through to see these seven breathtaking images, starting with the Carina Nebula Complex, like never seen before.\n\nIn just nine hours, Roman was able to capture this billion-pixel image of the inside of our Milky Way galaxy.\n\nAlmost one million pixels from this image were adopted by you! You can now see which piece of Carina is yours. Go to go.nasa.gov/RomanPixels or check the link in @NASARoman’s Instagram story. If you haven’",
+                                "altText": null,
+                                "createdAt": "2000-01-01T00:00:00.000Z",
+                                "owner": {
+                                    "id": "9999999999999999011",
+                                    "handle": "nasa",
+                                    "displayName": "NASA",
+                                    "avatarUrl": "https://scontent-iad3-1.cdninstagram.com/v/t51.2885-19/29090066_159271188110124_1152068159029641216_n.jpg",
+                                    "verified": true,
+                                    "privateAccount": false
+                                },
+                                "metrics": {
+                                    "likeCount": 1000,
+                                    "commentCount": 100,
+                                    "playCount": null,
+                                    "shareCount": 100,
+                                    "saveCount": null,
+                                    "likesHidden": false
+                                },
+                                "imageUrl": "https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/999999998_99999999999999998_9999999999999999998_n.jpg",
+                                "thumbnailUrl": "https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/999999998_99999999999999998_9999999999999999998_n.jpg",
+                                "videoUrl": null,
+                                "durationSec": null,
+                                "dimensions": {
+                                    "width": 1074,
+                                    "height": 1350
+                                },
+                                "carousel": [
+                                    {
+                                        "id": "9999999999999999025",
+                                        "mediaType": "image",
+                                        "imageUrl": "https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/999999998_99999999999999998_9999999999999999998_n.jpg",
+                                        "videoUrl": null,
+                                        "durationSec": null,
+                                        "dimensions": {
+                                            "width": 1074,
+                                            "height": 1350
+                                        },
+                                        "altText": null
+                                    },
+                                    {
+                                        "id": "9999999999999999026",
+                                        "mediaType": "image",
+                                        "imageUrl": "https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/999999997_99999999999999997_9999999999999999997_n.jpg",
+                                        "videoUrl": null,
+                                        "durationSec": null,
+                                        "dimensions": {
+                                            "width": 1074,
+                                            "height": 1350
+                                        },
+                                        "altText": null
+                                    }
+                                ],
+                                "audio": null,
+                                "coauthors": [
+                                    {
+                                        "id": "9999999999999999012",
+                                        "handle": "whitehouse",
+                                        "displayName": "The White House",
+                                        "avatarUrl": "https://scontent-iad3-1.cdninstagram.com/v/t51.82787-19/716190380_17915098461406052_6840388416652415739_n.jpg",
+                                        "verified": true,
+                                        "privateAccount": false
+                                    },
+                                    {
+                                        "id": "9999999999999999013",
+                                        "handle": "example_admin",
+                                        "displayName": "Example Administrator",
+                                        "avatarUrl": "https://example.com/avatar.jpg",
+                                        "verified": true,
+                                        "privateAccount": false
+                                    }
+                                ],
+                                "taggedUsers": [
+                                    {
+                                        "id": "9999999999999999014",
+                                        "handle": "nasagoddard",
+                                        "displayName": "NASA Goddard",
+                                        "avatarUrl": "https://scontent-iad3-1.cdninstagram.com/v/t51.2885-19/259425979_4763874963660268_347188873176140064_n.jpg",
+                                        "verified": true,
+                                        "privateAccount": false
+                                    },
+                                    {
+                                        "id": "9999999999999999015",
+                                        "handle": "nasajpl",
+                                        "displayName": "NASA Jet Propulsion Laboratory",
+                                        "avatarUrl": "https://scontent-iad6-1.cdninstagram.com/v/t51.82787-19/548677981_18526892311010391_66718757115050670_n.jpg",
+                                        "verified": true,
+                                        "privateAccount": false
+                                    }
+                                ],
+                                "location": null,
+                                "isPaidPartnership": false,
+                                "sponsors": [],
+                                "commentsDisabled": false,
+                                "isPinned": true,
+                                "story": null
+                            },
+                            {
+                                "id": "9999999999999999021",
+                                "shortcode": "FAKE0000001",
+                                "url": "https://www.instagram.com/reel/FAKE0000001/",
+                                "kind": "reel",
+                                "mediaType": "video",
+                                "caption": "Example post text for a fake account.",
+                                "altText": null,
+                                "createdAt": "2000-01-01T00:00:00.000Z",
+                                "owner": {
+                                    "id": "9999999999999999016",
+                                    "handle": "example_astronaut",
+                                    "displayName": "Example Astronaut",
+                                    "avatarUrl": "https://example.com/avatar.jpg",
+                                    "verified": true,
+                                    "privateAccount": false
+                                },
+                                "metrics": {
+                                    "likeCount": 1000,
+                                    "commentCount": 100,
+                                    "playCount": 10000,
+                                    "shareCount": 100,
+                                    "saveCount": 10,
+                                    "likesHidden": false
+                                },
+                                "imageUrl": "https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/999999999_99999999999999999_9999999999999999999_n.jpg",
+                                "thumbnailUrl": "https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/999999999_99999999999999999_9999999999999999999_n.jpg",
+                                "videoUrl": "https://scontent-iad3-1.cdninstagram.com/o1/v/t2/f2/m86/FAKEVIDEO0000000000000000001.mp4",
+                                "durationSec": 49.466,
+                                "dimensions": {
+                                    "width": 720,
+                                    "height": 1280
+                                },
+                                "carousel": null,
+                                "audio": {
+                                    "id": "2240204299419925",
+                                    "title": "bad guy",
+                                    "artist": "Billie Eilish, Justin Bieber",
+                                    "isOriginal": false,
+                                    "artistHandle": "billieeilish"
+                                },
+                                "coauthors": [
+                                    {
+                                        "id": "9999999999999999011",
+                                        "handle": "nasa",
+                                        "displayName": "NASA",
+                                        "avatarUrl": "https://scontent-iad3-1.cdninstagram.com/v/t51.2885-19/29090066_159271188110124_1152068159029641216_n.jpg",
+                                        "verified": true,
+                                        "privateAccount": false
+                                    }
+                                ],
+                                "taggedUsers": null,
+                                "location": null,
+                                "isPaidPartnership": false,
+                                "sponsors": [],
+                                "commentsDisabled": false,
+                                "isPinned": false,
+                                "story": null
+                            }
+                        ],
+                        "about": {
+                            "accountBasedIn": "United States",
+                            "joinedMonth": "2013-08",
+                            "formerUsernamesCount": 0
+                        }
+                    },
+                    "meta": {
+                        "requestId": "req_00000000-0000-7000-8000-000000000003",
+                        "creditsCharged": 3,
+                        "version": "v2"
+                    }
+                }
+            }
+        }
+    ]
+}

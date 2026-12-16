@@ -1,0 +1,22 @@
+{
+    "name": "insufficient-credits",
+    "description": "Hand built from the 402 example in the Social Fetch OpenAPI document. This error cannot be triggered on demand, so it was not recorded. Insufficient credits: provider data, not charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.socialfetch.dev/v2/instagram/profiles/nasa/media"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "error": {
+                        "code": "insufficient_credits",
+                        "message": "Example message.",
+                        "requestId": "req_01example"
+                    }
+                }
+            }
+        }
+    ]
+}
