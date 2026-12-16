@@ -1,0 +1,98 @@
+{
+    "name": "reddit-post",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/reddit/post?url=https://www.reddit.com/r/IAmA/comments/z1c9z/i_am_barack_obama_president_of_the_united_states/: 200, source page; credits_charged 1.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/reddit/post?url=https%3A%2F%2Fwww.reddit.com%2Fr%2FIAmA%2Fcomments%2Fz1c9z%2Fi_am_barack_obama_president_of_the_united_states%2F"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": {
+                        "platform": "reddit",
+                        "id": "t3_z1c9z",
+                        "url": "https://www.reddit.com/r/IAmA/comments/z1c9z/i_am_barack_obama_president_of_the_united_states/",
+                        "type": "text",
+                        "platform_type": "multi_media",
+                        "title": "I am Barack Obama, President of the United States -- AMA",
+                        "text": "Hi, I’m Barack Obama, President of the United States. Ask me anything. I’ll be taking your questions for half an hour starting at about 4:30 ET.\n\nProof it's me: https://twitter.com/BarackObama/status/240903767350968320\n\nWe're running early and will get started soon.\n\nUPDATE: Hey everybody - this is barack. Just finished a great rally in Charlottesville, and am looking forward to your questions. At the top, I do want to say that our thoughts and prayers are with folks who are dealing with Hurrica",
+                        "link_url": null,
+                        "language": "en",
+                        "published_at": "2012-08-29T20:01:36Z",
+                        "author": {
+                            "id": "t2_8t1cq",
+                            "username": "PresidentObama",
+                            "display_name": null,
+                            "url": "https://www.reddit.com/user/PresidentObama/",
+                            "avatar_url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_2.png",
+                            "is_verified": null
+                        },
+                        "coauthors": [],
+                        "duration_ms": null,
+                        "thumbnail_url": null,
+                        "media": [],
+                        "hashtags": [],
+                        "mentions": [],
+                        "sound": null,
+                        "is_pinned": null,
+                        "is_sponsored": false,
+                        "is_nsfw": false,
+                        "rank": null,
+                        "metrics": {
+                            "view_count": null,
+                            "like_count": 216186,
+                            "comment_count": 22715,
+                            "share_count": null,
+                            "repost_count": null,
+                            "quote_count": null,
+                            "save_count": null
+                        },
+                        "platform_specific": {
+                            "reddit": {
+                                "subreddit": {
+                                    "id": "t5_2qzb6",
+                                    "name": "IAmA",
+                                    "url": "https://www.reddit.com/r/IAmA/"
+                                },
+                                "score": 216186,
+                                "upvote_ratio": 0.8218045766988602,
+                                "award_count": 0,
+                                "flair": null,
+                                "domain": "self.IAmA",
+                                "link_url": null,
+                                "is_spoiler": false,
+                                "is_locked": false,
+                                "is_archived": true,
+                                "crosspost_of": null
+                            }
+                        },
+                        "approximate_fields": [],
+                        "unknown_fields": []
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559bae5575ca9d248ddc6149fec7",
+                        "platform": "reddit",
+                        "source": "page",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 1105,
+                        "fetched_at": "2026-12-08T12:23:16Z",
+                        "input": {
+                            "kind": "post",
+                            "id": "t3_z1c9z",
+                            "url": "https://www.reddit.com/r/IAmA/comments/z1c9z/i_am_barack_obama_president_of_the_united_states/"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

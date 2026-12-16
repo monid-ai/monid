@@ -1,0 +1,31 @@
+{
+    "name": "synthetic-rate-limited",
+    "description": "Synthetic: shaped after the vendor's published error envelope and its rate_limited entry in the error codes list (https://socialtap.dev/docs/errors/#rate_limited, read 2026-12-08); a 429 cannot be forced on demand. details.retry_after equals the retry-after header. Zero-billed data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/tiktok/profile?handle=nasa"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "error": {
+                        "code": "rate_limited",
+                        "message": "This account passed its runaway-protection ceiling of requests per second. Wait the seconds in details.retry_after, then retry.",
+                        "request_id": "req_synthetic0000000000000000000000",
+                        "status": 429,
+                        "retryable": true,
+                        "param": null,
+                        "remediation": "Wait the seconds in the retry-after header, then retry. If your steady traffic needs more, ask support to raise the ceiling; without an API key, send one.",
+                        "doc_url": "https://socialtap.dev/docs/errors/#rate_limited",
+                        "details": {
+                            "retry_after": 2
+                        },
+                        "charged": false
+                    }
+                }
+            }
+        }
+    ]
+}

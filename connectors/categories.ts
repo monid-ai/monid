@@ -214,6 +214,11 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "TikTok data: videos, profiles, comments, and search results.",
     },
     {
+        id: "threads",
+        displayName: "Threads",
+        description: "Threads data: posts, profiles, and replies.",
+    },
+    {
         id: "agents",
         displayName: "Agents",
         description:
