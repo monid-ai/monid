@@ -2,6 +2,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import type { Json } from "@shared/core";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -83,12 +84,13 @@ Deno.test("fundable#investor/deals provider error (synthetic 404): data, zero us
 Deno.test("fundable#investor/deals: page_size is REQUIRED and capped at 100 by the binding", async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    const filters = { id: "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b" };
     const rejected: Record<string, Json>[] = [
         // the estimate's whole basis (D25)
-        { id: "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b" },
+        filters,
         // platform cap (upstream allows 500)
-        { id: "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b", page_size: 101 },
-        { id: "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b", page_size: 0 },
+        { ...filters, page_size: 101 },
+        { ...filters, page_size: 0 },
     ];
     for (const queryParams of rejected) {
         await assertRejects(
@@ -104,6 +106,12 @@ Deno.test("fundable#investor/deals: page_size is REQUIRED and capped at 100 by t
             JSON.stringify(queryParams),
         );
     }
+    assertEquals(
+        await estimateEndpoint(unit, {
+            queryParams: { ...filters, page_size: 100 },
+        }),
+        { credits: { default: 100 }, evidence: { RESULT: 100 } },
+    );
 });
 
 Deno.test({

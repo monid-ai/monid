@@ -2,6 +2,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import type { Json } from "@shared/core";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -73,12 +74,13 @@ Deno.test("fundable#company/deals provider error (synthetic 404): data, zero usa
 Deno.test("fundable#company/deals: page_size is REQUIRED and capped at 100 by the binding", async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    const filters = { domain: "stripe.com" };
     const rejected: Record<string, Json>[] = [
         // the estimate's whole basis (D25)
-        { domain: "stripe.com" },
+        filters,
         // platform cap (upstream allows 500)
-        { domain: "stripe.com", page_size: 101 },
-        { domain: "stripe.com", page_size: 0 },
+        { ...filters, page_size: 101 },
+        { ...filters, page_size: 0 },
     ];
     for (const queryParams of rejected) {
         await assertRejects(
@@ -94,6 +96,12 @@ Deno.test("fundable#company/deals: page_size is REQUIRED and capped at 100 by th
             JSON.stringify(queryParams),
         );
     }
+    assertEquals(
+        await estimateEndpoint(unit, {
+            queryParams: { ...filters, page_size: 100 },
+        }),
+        { credits: { default: 100 }, evidence: { RESULT: 100 } },
+    );
 });
 
 Deno.test({

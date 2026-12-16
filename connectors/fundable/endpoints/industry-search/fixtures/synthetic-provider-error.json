@@ -1,6 +1,6 @@
 {
     "name": "synthetic-provider-error",
-    "description": "SYNTHETIC chain for fundable#industry/search (replace via `deno task record`): a rejected API key answers 401 UNAUTHORIZED — vendor non-2xx is DATA, zero usage (the free resolver bills nothing on an error).",
+    "description": "SYNTHETIC chain for fundable#industry/search (replace via `deno task record`): a rejected API key answers 401 INVALID_API_KEY — vendor non-2xx is DATA, zero usage (the free resolver bills nothing on an error).",
     "calls": [
         {
             "req": {
@@ -12,7 +12,7 @@
                 "body": {
                     "success": false,
                     "error": {
-                        "code": "UNAUTHORIZED",
+                        "code": "INVALID_API_KEY",
                         "message": "Invalid API key"
                     },
                     "statusCode": 401

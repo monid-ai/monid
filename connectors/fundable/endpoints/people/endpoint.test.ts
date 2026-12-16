@@ -2,6 +2,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import type { Json } from "@shared/core";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -66,19 +67,20 @@ Deno.test("fundable#people provider error (synthetic 401): data, zero usage", as
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals(
         (result.output as Record<string, Record<string, unknown>>).error.code,
-        "UNAUTHORIZED",
+        "INVALID_API_KEY",
     );
 });
 
 Deno.test("fundable#people: page_size is REQUIRED and capped at 100 by the binding", async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    const filters = { person_type: "investor" };
     const rejected: Json[] = [
         // the estimate's whole basis (D25)
-        { person_type: "investor" },
+        filters,
         // platform cap (upstream allows 500)
-        { person_type: "investor", page_size: 101 },
-        { person_type: "investor", page_size: 0 },
+        { ...filters, page_size: 101 },
+        { ...filters, page_size: 0 },
     ];
     for (const body of rejected) {
         await assertRejects(
@@ -94,6 +96,12 @@ Deno.test("fundable#people: page_size is REQUIRED and capped at 100 by the bindi
             JSON.stringify(body),
         );
     }
+    assertEquals(
+        await estimateEndpoint(unit, {
+            body: { ...filters, page_size: 100 },
+        }),
+        { credits: { default: 100 }, evidence: { RESULT: 100 } },
+    );
 });
 
 Deno.test({

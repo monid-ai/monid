@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
-    assertInputAccepted,
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -67,11 +67,11 @@ Deno.test("fundable#person/search provider error (synthetic 401): data, zero usa
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals(
         (result.output as Record<string, Record<string, unknown>>).error.code,
-        "UNAUTHORIZED",
+        "INVALID_API_KEY",
     );
 });
 
-Deno.test("fundable#person/search: an empty name is rejected before the wire; a real name passes", async () => {
+Deno.test("fundable#person/search: an empty name is rejected and a valid search estimates 0.1 credit", async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
     await assertRejects(
@@ -85,12 +85,10 @@ Deno.test("fundable#person/search: an empty name is rejected before the wire; a 
         Error,
         "INVALID_INPUT",
     );
-    await assertInputAccepted({
-        unit,
-        input: { queryParams: { name: "jane example" } },
-        mode: "replay",
-        fixture,
-    });
+    assertEquals(
+        await estimateEndpoint(unit, { queryParams: { name: "jane example" } }),
+        { credits: { default: 0.1 }, evidence: { RESULT: 1 } },
+    );
 });
 
 Deno.test({

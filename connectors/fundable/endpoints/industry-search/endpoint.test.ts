@@ -47,7 +47,7 @@ Deno.test("fundable#industry/search provider error (synthetic 401): data, zero u
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals(
         (result.output as Record<string, Record<string, unknown>>).error.code,
-        "UNAUTHORIZED",
+        "INVALID_API_KEY",
     );
 });
 
