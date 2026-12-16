@@ -1,0 +1,248 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /google-hotels/search?q=Berlin&check_in_date=2027-03-10&check_out_date=2027-03-12 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/google-hotels/search?q=Berlin&check_in_date=2027-03-10&check_out_date=2027-03-12"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "search_parameters": {
+                        "engine": "google_hotels",
+                        "q": "Berlin",
+                        "gl": "us",
+                        "hl": "en",
+                        "currency": "USD",
+                        "check_in_date": "2027-03-10",
+                        "check_out_date": "2027-03-12",
+                        "adults": 2,
+                        "children": 0
+                    },
+                    "search_information": {
+                        "total_results": 1178,
+                        "cached": false
+                    },
+                    "brands": [
+                        {
+                            "id": 171,
+                            "name": "NH Collection Hotels"
+                        },
+                        {
+                            "id": 421,
+                            "name": "Me and All"
+                        }
+                    ],
+                    "ads": [],
+                    "properties": [
+                        {
+                            "type": "hotel",
+                            "name": "Mercure Hotel Berlin Wittenbergplatz",
+                            "description": "Plush rooms in a contemporary hotel offering a modern restaurant/bar & a hip lounge.",
+                            "link": "https://all.accor.com/lien_externe.svlt?goto=fiche_hotel&code_hotel=9147&merchantid=seo-maps-DE-9147&sourceid=aw-cen&utm_medium=seo%20maps&utm_source=google%20Maps&utm_campaign=seo%20maps",
+                            "property_token": "ChoIpaeyk66-8OesARoNL2cvMTFjczZjYzQxdxAB",
+                            "scrappa_property_details_link": "https://scrappa.co/api/google-hotels/search?q=Berlin&check_in_date=2027-03-10&check_out_date=2027-03-12&adults=2&children=0&currency=USD&hl=en&gl=us&property_token=ChoIpaeyk66-8OesARoNL2cvMTFjczZjYzQxdxAB",
+                            "scrappa_google_hotels_reviews_link": "https://scrappa.co/api/google-hotels/search?q=Berlin&check_in_date=2027-03-10&check_out_date=2027-03-12&adults=2&children=0&currency=USD&hl=en&gl=us&property_token=ChoIpaeyk66-8OesARoNL2cvMTFjczZjYzQxdxAB",
+                            "gps_coordinates": {
+                                "latitude": 52.50095460000001,
+                                "longitude": 13.3426007
+                            },
+                            "check_in_time": "3:00 PM",
+                            "check_out_time": "12:00 PM",
+                            "rate_per_night": {
+                                "lowest": "$81",
+                                "extracted_lowest": 81
+                            },
+                            "total_rate": {
+                                "lowest": "$162",
+                                "extracted_lowest": 162
+                            },
+                            "prices": [],
+                            "nearby_places": [
+                                {
+                                    "name": "Berlin Zoological Garden",
+                                    "transportations": [
+                                        {
+                                            "type": "Walking",
+                                            "duration": "10 min"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "Berlin Brandenburg Airport",
+                                    "transportations": [
+                                        {
+                                            "type": "Taxi",
+                                            "duration": "28 min"
+                                        },
+                                        {
+                                            "type": "Public transport",
+                                            "duration": "40 min"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "images": [
+                                {
+                                    "thumbnail": "https://example.com/hotel-image-1.jpg",
+                                    "original_image": "https://example.com/hotel-image-2.jpg"
+                                },
+                                {
+                                    "thumbnail": "https://example.com/hotel-image-3.jpg",
+                                    "original_image": "https://example.com/hotel-image-4.jpg"
+                                }
+                            ],
+                            "overall_rating": 4.6,
+                            "reviews": 2430,
+                            "ratings": [
+                                {
+                                    "stars": 5,
+                                    "count": 1740
+                                },
+                                {
+                                    "stars": 4,
+                                    "count": 516
+                                }
+                            ],
+                            "location_rating": 4.9,
+                            "reviews_breakdown": [
+                                {
+                                    "name": "Location",
+                                    "description": "Location",
+                                    "total_mentioned": 279,
+                                    "positive": 265,
+                                    "negative": 7,
+                                    "neutral": 7
+                                },
+                                {
+                                    "name": "Service",
+                                    "description": "Service",
+                                    "total_mentioned": 239,
+                                    "positive": 200,
+                                    "negative": 31,
+                                    "neutral": 8
+                                }
+                            ],
+                            "amenities": [
+                                "Breakfast ($)",
+                                "Free Wi-Fi"
+                            ],
+                            "excluded_amenities": [],
+                            "essential_info": [],
+                            "eco_certified": true,
+                            "hotel_class": "4-star hotel",
+                            "extracted_hotel_class": 4,
+                            "deal": "15% less than usual"
+                        },
+                        {
+                            "type": "hotel",
+                            "name": "Park Inn Berlin Alexanderplatz",
+                            "description": "Modern lodging offering streamlined rooms with free Wi-Fi, plus 3 restaurants, a spa & base jumping.",
+                            "link": "https://www.radissonhotels.com/en-us/hotels/park-inn-berlin-alexanderplatz?cid=a:se+b:gmb+c:emea+i:local+e:pii+d:cese+h:DEBERALX",
+                            "property_token": "ChYIoY-y6t-_l7WtARoJL20vMDVyeDJkEAE",
+                            "scrappa_property_details_link": "https://scrappa.co/api/google-hotels/search?q=Berlin&check_in_date=2027-03-10&check_out_date=2027-03-12&adults=2&children=0&currency=USD&hl=en&gl=us&property_token=ChYIoY-y6t-_l7WtARoJL20vMDVyeDJkEAE",
+                            "scrappa_google_hotels_reviews_link": "https://scrappa.co/api/google-hotels/search?q=Berlin&check_in_date=2027-03-10&check_out_date=2027-03-12&adults=2&children=0&currency=USD&hl=en&gl=us&property_token=ChYIoY-y6t-_l7WtARoJL20vMDVyeDJkEAE",
+                            "gps_coordinates": {
+                                "latitude": 52.522811,
+                                "longitude": 13.4131023
+                            },
+                            "check_in_time": "3:00 PM",
+                            "check_out_time": "12:00 PM",
+                            "rate_per_night": {
+                                "lowest": "$75",
+                                "extracted_lowest": 75
+                            },
+                            "total_rate": {
+                                "lowest": "$150",
+                                "extracted_lowest": 150
+                            },
+                            "prices": [],
+                            "nearby_places": [
+                                {
+                                    "name": "Alexanderplatz",
+                                    "transportations": [
+                                        {
+                                            "type": "Walking",
+                                            "duration": "2 min"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "Alexanderplatz",
+                                    "transportations": [
+                                        {
+                                            "type": "Walking",
+                                            "duration": "6 min"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "images": [
+                                {
+                                    "thumbnail": "https://example.com/hotel-image-5.jpg",
+                                    "original_image": "https://example.com/hotel-image-6.jpg"
+                                },
+                                {
+                                    "thumbnail": "https://example.com/hotel-image-7.jpg",
+                                    "original_image": "https://example.com/hotel-image-8.jpg"
+                                }
+                            ],
+                            "overall_rating": 4.1,
+                            "reviews": 29366,
+                            "ratings": [
+                                {
+                                    "stars": 5,
+                                    "count": 14354
+                                },
+                                {
+                                    "stars": 4,
+                                    "count": 8452
+                                }
+                            ],
+                            "location_rating": 5,
+                            "reviews_breakdown": [
+                                {
+                                    "name": "Room",
+                                    "description": "Room amenities",
+                                    "total_mentioned": 877,
+                                    "positive": 330,
+                                    "negative": 432,
+                                    "neutral": 115
+                                },
+                                {
+                                    "name": "Location",
+                                    "description": "Location",
+                                    "total_mentioned": 1185,
+                                    "positive": 985,
+                                    "negative": 105,
+                                    "neutral": 95
+                                }
+                            ],
+                            "amenities": [
+                                "Breakfast",
+                                "Free Wi-Fi"
+                            ],
+                            "excluded_amenities": [],
+                            "essential_info": [],
+                            "eco_certified": true,
+                            "hotel_class": "4-star hotel",
+                            "extracted_hotel_class": 4
+                        }
+                    ],
+                    "pagination": {
+                        "current_from": 1,
+                        "current_to": 18,
+                        "next_page_token": "gho_pfq8UBmTt7RVCOA9.Q0JJPQ",
+                        "next": "https://scrappa.co/api/google-hotels/search?q=Berlin&gl=us&hl=en&currency=USD&check_in_date=2027-03-10&check_out_date=2027-03-12&adults=2&children=0&next_page_token=gho_pfq8UBmTt7RVCOA9.Q0JJPQ"
+                    },
+                    "response_time_ms": 3365
+                }
+            }
+        }
+    ]
+}

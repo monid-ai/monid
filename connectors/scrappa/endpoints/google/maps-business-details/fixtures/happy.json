@@ -1,0 +1,148 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /maps/business-details?business_id=0x47a84fc5bf21b03b:0xf818de9470d552a1 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/maps/business-details?business_id=0x47a84fc5bf21b03b%3A0xf818de9470d552a1"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "status": "OK",
+                    "business_id": "0x47a84fc5bf21b03b:0xf818de9470d552a1",
+                    "data": [
+                        {
+                            "business_id": "0x47a84fc5bf21b03b:0xf818de9470d552a1",
+                            "google_id": "0x47a84fc5bf21b03b:0xf818de9470d552a1",
+                            "place_id": "ChIJO7Ahv8VPqEcRoVLVcJTeGPg",
+                            "google_mid": "/g/0x47a84fc5bf21b03b:0xf818de9470d552a1",
+                            "phone_number": null,
+                            "name": "Main Lane Coffee Roasters",
+                            "latitude": 52.466034199999996,
+                            "longitude": 13.4452901,
+                            "full_address": "Main Lane Coffee Roasters, Naumburger Str. 4, 12057 Berlin, Germany",
+                            "review_count": 13,
+                            "rating": 4.9,
+                            "timezone": "Europe/Berlin",
+                            "opening_status": "Closed · Opens 10 AM Wed",
+                            "working_hours": {
+                                "Tuesday": [
+                                    "Closed"
+                                ],
+                                "Wednesday": [
+                                    "10 AM–6 PM"
+                                ],
+                                "Thursday": [
+                                    "10 AM–6 PM"
+                                ],
+                                "Friday": [
+                                    "10 AM–6 PM"
+                                ],
+                                "Saturday": [
+                                    "10 AM–6 PM"
+                                ],
+                                "Sunday": [
+                                    "10 AM–6 PM"
+                                ],
+                                "Monday": [
+                                    "10 AM–6 PM"
+                                ]
+                            },
+                            "website": "https://www.mainlanecoffeeroasters.com/",
+                            "tld": "www.mainlanecoffeeroasters.com",
+                            "verified": false,
+                            "place_link": "https://www.google.com/maps/place/data=!3m1!4b1!4m2!3m1!1s0x47a84fc5bf21b03b:0xf818de9470d552a1",
+                            "cid": "17877283449976736082",
+                            "reviews_link": "https://search.google.com/local/reviews?placeid=ChIJO7Ahv8VPqEcRoVLVcJTeGPg&authuser=0&hl=en&gl=us",
+                            "web_reviews_url": "https://www.google.com/maps/place/Main+Lane+Coffee+Roasters/@52.4660342,13.4452901,17z/data=!4m8!3m7!1s0x47a84fc5bf21b03b:0xf818de9470d552a1!8m2!3d52.4660342!4d13.4452901!9m1!1b1!16s%2Fg%2F0x47a84fc5bf21b03b%3A0xf818de9470d552a1?entry=ttu",
+                            "owner_id": "111078192789718607654",
+                            "owner_link": "https://maps.google.com/maps/contrib/111078192789718607654",
+                            "owner_name": "Main Lane Coffee Roasters (Owner)",
+                            "booking_link": null,
+                            "reservations_link": null,
+                            "business_status": null,
+                            "type": "Coffee roastery",
+                            "subtypes": [
+                                "Coffee roastery"
+                            ],
+                            "subtype_gcids": [],
+                            "photos_sample": [
+                                {
+                                    "photo_id": "photo-1",
+                                    "photo_url": "https://example.com/photo.jpg",
+                                    "photo_url_large": "https://example.com/photo.jpg",
+                                    "video_thumbnail_url": null,
+                                    "latitude": 52.466034188282336,
+                                    "longitude": 13.445290053320914,
+                                    "type": "photo",
+                                    "photo_datetime_utc": null,
+                                    "photo_timestamp": null
+                                },
+                                {
+                                    "photo_id": "photo-1",
+                                    "photo_url": "https://example.com/photo.jpg",
+                                    "photo_url_large": "https://example.com/photo.jpg",
+                                    "video_thumbnail_url": null,
+                                    "latitude": 52.466034188282336,
+                                    "longitude": 13.445290053320914,
+                                    "type": "photo",
+                                    "photo_datetime_utc": null,
+                                    "photo_timestamp": null
+                                }
+                            ],
+                            "global_plus_code": "9F4MFC8W+C4",
+                            "compound_plus_code": "FC8W+C4 Berlin, Germany",
+                            "reviews_per_rating": {
+                                "1": 0,
+                                "2": 0,
+                                "3": 0,
+                                "4": 1,
+                                "5": 12
+                            },
+                            "reviews_removed_due_to_defamation": null,
+                            "photo_count": 2,
+                            "about": {
+                                "summary": null,
+                                "details": []
+                            },
+                            "address": "Naumburger Str. 4",
+                            "menu_link": null,
+                            "order_link": null,
+                            "price_level": null,
+                            "district": null,
+                            "street_address": "Naumburger Str. 4",
+                            "city": "Berlin",
+                            "zipcode": "12057",
+                            "state": null,
+                            "country": "Germany",
+                            "country_code": "DE",
+                            "emails_and_contacts": null,
+                            "share_link": "https://example.com/share"
+                        }
+                    ],
+                    "reviews_per_rating": {
+                        "1": 0,
+                        "2": 0,
+                        "3": 0,
+                        "4": 1,
+                        "5": 12
+                    },
+                    "reviews_removed_due_to_defamation": null,
+                    "web_reviews_url": "https://www.google.com/maps/place/Main+Lane+Coffee+Roasters/@52.4660342,13.4452901,17z/data=!4m8!3m7!1s0x47a84fc5bf21b03b:0xf818de9470d552a1!8m2!3d52.4660342!4d13.4452901!9m1!1b1!16s%2Fg%2F0x47a84fc5bf21b03b%3A0xf818de9470d552a1?entry=ttu",
+                    "name": "Main Lane Coffee Roasters",
+                    "rating": 4.9,
+                    "review_count": 13,
+                    "phone_number": null,
+                    "website": "https://www.mainlanecoffeeroasters.com/",
+                    "full_address": "Main Lane Coffee Roasters, Naumburger Str. 4, 12057 Berlin, Germany",
+                    "place_id": "ChIJO7Ahv8VPqEcRoVLVcJTeGPg"
+                }
+            }
+        }
+    ]
+}

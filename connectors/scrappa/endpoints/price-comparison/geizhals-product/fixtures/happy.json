@@ -1,0 +1,290 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /geizhals/product?product_id=3063703 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/geizhals/product?product_id=3063703"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "product_id": 3063703,
+                    "loc": "de",
+                    "lang": "de",
+                    "product": {
+                        "average_test_reviews_metascore": 74,
+                        "offers": [
+                            {
+                                "pricing": {
+                                    "loc_currency": "EUR",
+                                    "orig_currency": "EUR",
+                                    "eur_value": 332.89,
+                                    "orig_loc": "de",
+                                    "loc_value": 332.89,
+                                    "loc": "de",
+                                    "orig_value": 332.89
+                                },
+                                "shop": {
+                                    "prod_desc": [
+                                        "DeLonghi Magnifica Start ECAM220.60.B Kaffeevollautomat - Schwarz"
+                                    ],
+                                    "id": 2679619,
+                                    "clean_baseurl": "www.coffeefriend.de",
+                                    "shipping": {
+                                        "de": {
+                                            "cc": {
+                                                "shipping_price": 0,
+                                                "shipping_option": "Kreditkarte"
+                                            },
+                                            "pp": {
+                                                "shipping_option": "PayPal",
+                                                "shipping_price": 0
+                                            },
+                                            "b": {
+                                                "shipping_price": 0,
+                                                "shipping_option": "Kreditkarte, PayPal"
+                                            }
+                                        }
+                                    },
+                                    "email": "user@example.com",
+                                    "loc": "de",
+                                    "longitude": 7.4804866,
+                                    "pickup_info": null,
+                                    "shipping_texts": {
+                                        "de": [
+                                            "Kreditkarte, PayPal, Klarna",
+                                            "GRATISVERSAND."
+                                        ]
+                                    },
+                                    "latitude": 51.5018045,
+                                    "url": "redir/BAAAAF2bw4Blti7JcL20kbgStSz-g-kaxIiEHDj7jxYt9TtJstYibTaRyIc40tgbAj5wXbIUcXSSeGHoMJiwe9UmA5vP_Sxy9OvQj3mLVs-KkdUhOKTPt0oL811fOGBc6fk2_bE6Mw28WS0ZHVi0pkElwh8",
+                                    "name": "Kaffee Kumpel GmbH",
+                                    "merchant_name": "Coffee Friend",
+                                    "agb_link": "https://geizhals.de/redir/BAAAAPn7D-iCILLuNC7x1JwDpY4w69vCn5K6sbA_VO7K3x0CcGhIA3aavlJ3hjzbxSjHEbxVY9_eaWRD5mZNbqqp5lCaUS24-9ofNUbv0WvGLfPB",
+                                    "tel": "+49 30 0000000",
+                                    "opening_hours": null,
+                                    "rating": {
+                                        "rating": 3.4,
+                                        "count": 10,
+                                        "valid": 10
+                                    },
+                                    "address": {
+                                        "city": "Dortmund",
+                                        "zip": "44141",
+                                        "country": "D",
+                                        "street": "Märkische Straße 117"
+                                    },
+                                    "ratings": {
+                                        "valid": 10,
+                                        "rating": 2.6,
+                                        "count": 10
+                                    }
+                                },
+                                "avl": {
+                                    "best_code": 1,
+                                    "descr": [
+                                        {
+                                            "branch": "Coffee Friend",
+                                            "text": "1 - 4 Werktage"
+                                        }
+                                    ],
+                                    "time": null
+                                },
+                                "price": {
+                                    "currency": "EUR",
+                                    "url": "redir/BAAAAIJcpLMnnBzmkpDGDwUo-qPjMN4bweKW8lk3RF7kdNue2sS8dfBBjQ7trWL5DFnHGF44y7kZuTW3DMd4p7YhGX3MR6m1J2-p1WcZpvZfGx3jqrSRv9KNViWEMnBlsK0xRjdIp2WJNU4v83hLWvViwt5Yuw0lToJG0DK1FlDWdCp7RjiJQiLwAtfInHI6S8GQboD-lomSi2F0zqNaCM74xC8VP52gXmdcxpixyq_A_NxWh7R3yUdq5km5aAysZHVrFHuqkjg5M9MqnmkOmpjt4co6rbWGGI4XtfdpGhebi_yp",
+                                    "date": "2026-12-08T23:12:00+01:00",
+                                    "value": 332.89,
+                                    "ppu": null,
+                                    "legal": null
+                                }
+                            },
+                            {
+                                "price": {
+                                    "value": 332.9,
+                                    "url": "redir/BAAAAICViN7GetxMgGCbKM8RmbihfUi-WVwvog2appoj9rcSAGPzWDtRnF40tBx3rcvMISs3C20xBPYswcR5ao2H3tK-hPF5ZTuF48po5HLJnOhfxeZSeC589JUxu7KY7GigG-C5t3_IHynCckzzAatDwJzpHNEE_KhrgpCeBhUwa-vVE1iyNsjVEMSIQke53-A8ngrEcT_-vekg9cW_An4ZFOwv819NTBolTtX3MpSrWMF1TDQhRuI4ieNxnNoWaL5muh82Eq1prW7h8sICta9gNGJ67cMTsgbE6Go_luRquSphlsZNXVQp1kuFWvN6VnoDqf15JhCRjE3X0UhNG2cul64C7fd7ywvkr3Xjycbt2-B27G-d88p8WtGDCDk_UcCIAOVpMstdDS1B_ErRJvaQCFM",
+                                    "currency": "EUR",
+                                    "date": "2026-12-08T23:02:04+01:00",
+                                    "legal": null,
+                                    "ppu": null
+                                },
+                                "shop": {
+                                    "clean_baseurl": "www.alza.de",
+                                    "email": "user@example.com",
+                                    "al_extra_html": "Hinweis: Firmensitz in der Tschechischen Republik",
+                                    "shipping": {
+                                        "de": {
+                                            "pp": {
+                                                "shipping_price": 4.99,
+                                                "shipping_option": "PayPal"
+                                            },
+                                            "pa": {
+                                                "shipping_option": "Vorkasse",
+                                                "shipping_price": 4.99
+                                            },
+                                            "b": {
+                                                "shipping_price": 4.99,
+                                                "shipping_option": "Vorkasse, Kreditkarte, PayPal"
+                                            },
+                                            "cc": {
+                                                "shipping_option": "Kreditkarte",
+                                                "shipping_price": 4.99
+                                            }
+                                        }
+                                    },
+                                    "id": 310320,
+                                    "prod_desc": [
+                                        "De'Longhi ECAM 220.60.B",
+                                        "De'Longhi Magnifica Start ECAM 220.60. B"
+                                    ],
+                                    "agb_link": "https://geizhals.de/redir/BAAAAPuJ6aTVHn0P4I0ckI6zUxNZUsdIwvQLt0eZAoJOm--9Qm2Pz5DNr3r7vSYK-mb6myx9Aa2NCnBSHYOOZWV9S5o",
+                                    "merchant_name": "alza.de",
+                                    "name": "Alza.cz, a.s.",
+                                    "ratings": {
+                                        "valid": 130,
+                                        "rating": 1.92,
+                                        "count": 133
+                                    },
+                                    "rating": {
+                                        "rating": 4.081,
+                                        "count": 133,
+                                        "valid": 130
+                                    },
+                                    "address": {
+                                        "city": "Prag",
+                                        "zip": "17000",
+                                        "country": "CZ",
+                                        "street": "Jankovcova 1522/53"
+                                    },
+                                    "logo": "//gzhls.at/b/logos/310320.jpg",
+                                    "opening_hours": null,
+                                    "tel": "+49 30 0000001",
+                                    "longitude": 14.454541,
+                                    "loc": "de",
+                                    "shipping_texts": {
+                                        "de": [
+                                            "Vorkasse, Kreditkarte, PayPal, Klarna € 4,99."
+                                        ]
+                                    },
+                                    "latitude": 50.1074277,
+                                    "url": "redir/BAAAAAUrfSKZdYKqzLb-SABFnStY3Q42_fmU6nao44Bo1aZzoT4bM1sCA6KBqOLObQdwq2YJ9aF-eXN1AAY7loYcGilDRqKqz2KmJGZ1dYqAUoP8QLTg0onQlyKLG5DsQySTCw",
+                                    "pickup_info": null
+                                },
+                                "avl": {
+                                    "best_code": 2,
+                                    "descr": [
+                                        {
+                                            "branch": "alza.de",
+                                            "text": "Lagernd, Lieferzeit 1-3 Werktage"
+                                        }
+                                    ],
+                                    "time": null
+                                },
+                                "pricing": {
+                                    "orig_value": 332.9,
+                                    "loc_value": 332.9,
+                                    "loc": "de",
+                                    "loc_currency": "EUR",
+                                    "orig_loc": "de",
+                                    "orig_currency": "EUR",
+                                    "eur_value": 332.9
+                                }
+                            }
+                        ],
+                        "description": [
+                            {
+                                "value": "1450W",
+                                "prop": "Leistung"
+                            },
+                            {
+                                "value": "schwarz",
+                                "prop": "Farbe"
+                            }
+                        ],
+                        "gtin": [
+                            "8004399027220",
+                            "8004399028722"
+                        ],
+                        "manufacturer_name": "DeLonghi",
+                        "category": [
+                            {
+                                "label": "Haushalt",
+                                "id": {
+                                    "m": 8
+                                }
+                            },
+                            {
+                                "id": {
+                                    "o": 57
+                                },
+                                "label": "Kaffee & Tee"
+                            }
+                        ],
+                        "prices": {
+                            "best": 332.89,
+                            "avg": 360.61
+                        },
+                        "urls": {
+                            "rate": "/bew_3063703.html",
+                            "manufacturer": "https://www.delonghi.com/de-ch/ecam220-60-b-magnifica-start-kaffeevollautomat/p/ECAM220.60.B",
+                            "pricehist": "/?phist=3063703",
+                            "overview": "/delonghi-ecam-220-60-b-magnifica-start-milk-a3063703.html",
+                            "reviews": "/delonghi-ecam-220-60-b-magnifica-start-milk-a3063703.html#ratings",
+                            "offers": "/delonghi-ecam-220-60-b-magnifica-start-milk-a3063703.html#filterform"
+                        },
+                        "bpoffer_link": "https://geizhals.de/bpoffer?ghid=3063703&hloc=de&tid=664BFE09C5109DE07E9F2EAA6ABF6A9AA7A955FC&pid=152",
+                        "product_for_sort": "DeLonghi ECAM 220.60.B Magnifica Start",
+                        "productvideo": [],
+                        "listed_since": "2023-11-15T10:31:36+01:00",
+                        "offer_count": 41,
+                        "images": [
+                            "https://gzhls.at/pix/e2/b6/e2b6180363b8b37e-n.webp",
+                            "https://gzhls.at/pix/62/5c/625cf20758b12856-n.webp"
+                        ],
+                        "deals": {
+                            "oldprice": null,
+                            "change": null,
+                            "top_deal": null,
+                            "alltime": null
+                        },
+                        "test_reviews": [
+                            {
+                                "score": [
+                                    2.3,
+                                    5.5
+                                ],
+                                "abstract": "Kaffee­voll­automaten im Test: Brühen, genießen, sparen",
+                                "url": "https://www.test.de/Kaffeevollautomaten-im-Test-4635644-detail/320000032030!6/",
+                                "status": "permitted",
+                                "metascore": 74,
+                                "position": 0,
+                                "flag": "DE",
+                                "logo_url": {
+                                    "u": "https://gzhls.at/ls/376.png",
+                                    "h": 33,
+                                    "w": 120
+                                },
+                                "ctime": 1738072297,
+                                "title": "test.de: De&#39;Longhi Magnifica Start ECAM220.60.B &#124; Stiftung Warentest",
+                                "abstract_status": "permitted"
+                            }
+                        ],
+                        "product": "DeLonghi ECAM 220.60.B Magnifica Start",
+                        "gzhid": 3063703,
+                        "manufacturer_id": 4311
+                    },
+                    "meta": {
+                        "duration_ms": 2578,
+                        "attempts": 1
+                    }
+                }
+            }
+        }
+    ]
+}

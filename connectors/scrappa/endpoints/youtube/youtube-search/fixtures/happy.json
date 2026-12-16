@@ -1,0 +1,93 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /youtube/search?query=espresso tutorial&limit=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/youtube/search?query=espresso+tutorial&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "results": [
+                        {
+                            "type": "Video",
+                            "id": "exampleVid1",
+                            "title": "How to make espresso",
+                            "description": "This is a really good shot of espresso and to make one requires just a bit of attention to detail using high quality coffee is the most ...",
+                            "thumbnail": "https://example.com/thumbnail.jpg",
+                            "duration": "2:08",
+                            "viewCount": "1,918,847 views",
+                            "publishedTime": "1 year ago",
+                            "channel": {
+                                "id": "UCexampleexampleexample01",
+                                "name": "Example Channel One",
+                                "thumbnail": "https://example.com/thumbnail.jpg",
+                                "verified": false,
+                                "isVerifiedArtist": false,
+                                "url": "https://www.youtube.com/@example-channel-one"
+                            },
+                            "badges": [
+                                "2 products",
+                                "Earns commission"
+                            ],
+                            "isLive": false,
+                            "isShort": false,
+                            "isPremium": false,
+                            "expandableMetadata": null
+                        },
+                        {
+                            "type": "Video",
+                            "id": "exampleVid2",
+                            "title": "Espresso in Under 30 Min: Everything You Need to Know",
+                            "description": "Head to https://example.com to save on your first purchase ...",
+                            "thumbnail": "https://example.com/thumbnail.jpg",
+                            "duration": "27:12",
+                            "viewCount": "135,176 views",
+                            "publishedTime": "3 months ago",
+                            "channel": {
+                                "id": "UCexampleexampleexample02",
+                                "name": "Example Channel Two",
+                                "thumbnail": "https://example.com/thumbnail.jpg",
+                                "verified": true,
+                                "isVerifiedArtist": false,
+                                "url": "https://www.youtube.com/@example-channel-two"
+                            },
+                            "badges": [
+                                "4K"
+                            ],
+                            "isLive": false,
+                            "isShort": false,
+                            "isPremium": false,
+                            "expandableMetadata": null
+                        }
+                    ],
+                    "pagination": {
+                        "continuationToken": "eyJxdWVyeSI6ImVzcHJlc3NvIHR1dG9yaWFsIiwib3B0aW9ucyI6eyJ0eXBlIjoiYWxsIiwic29ydCI6InJlbGV2YW5jZSIsImR1cmF0aW9uIjpudWxsLCJ1cGxvYWREYXRlIjpudWxsLCJmZWF0dXJlcyI6W10sImNvbnRpbnVhdGlvblRva2VuIjpudWxsLCJsaW1pdCI6NSwicGFnZSI6MSwiaGwiOm51bGwsImdsIjpudWxsLCJzYWZlU2VhcmNoIjpudWxsfSwicGFnZSI6MX0.74ce185e",
+                        "hasMore": true,
+                        "page": 1,
+                        "pageSize": 5
+                    },
+                    "query": "espresso tutorial",
+                    "filters": {
+                        "type": "all",
+                        "sort": "relevance",
+                        "duration": null,
+                        "uploadDate": null,
+                        "features": [],
+                        "continuationToken": null,
+                        "limit": 5,
+                        "page": 1,
+                        "hl": null,
+                        "gl": null,
+                        "safeSearch": null
+                    }
+                }
+            }
+        }
+    ]
+}
