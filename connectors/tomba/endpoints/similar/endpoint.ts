@@ -16,46 +16,37 @@ export default defineEndpoint({
         docsUrl: "https://docs.tomba.io/api/domain#similar",
         categories: ["company-enrichment"],
         notes: [
-            "limit doesn't change the page size (always 25) — it sets the " +
-            "cost: 1 search credit per 10, rounded up, only when results " +
-            "come back. Send the lowest value, 10.",
+            "Charged 1 search credit per page of up to 25 companies, only " +
+            "when results come back.",
             "`data` is null when there are no similar companies — free.",
         ],
     },
     request: { method: "GET", path: "/similar" },
     input: {
         schema: {
-            // `limit` REQUIRED at the binding (design D25): it is the
-            // whole cost basis (vendor default 10)
             queryParams: z.union([
-                zSimilarQueryParams.required({ domain: true, limit: true }),
-                zSimilarQueryParams.required({ company: true, limit: true }),
-            ]).describe("Provide domain or company, and limit."),
+                zSimilarQueryParams.required({ domain: true }),
+                zSimilarQueryParams.required({ company: true }),
+            ]).describe("Provide domain or company."),
         },
     },
     usage: {
         model: {
             kind: UsageModelKind.PER_UNIT,
-            unit: Unit.RESULT,
-            label: "requested results",
-            description: "results requested with limit, billed per " +
-                "started block of ten when any come back",
-            every: 10,
+            unit: Unit.PAGE,
+            label: "result pages",
+            description: "pages returning at least one company",
             consumes: { credit: "search", amount: 1 },
         },
-        estimate: ({ data }) => ({
-            counts: { RESULT: data.input.queryParams.limit },
-        }),
-        /** Charged on the requested limit when `data[]` is non-empty. */
+        estimate: () => ({ counts: { PAGE: 1 } }),
+        /** Charged when `data[]` is non-empty. */
         evidence: ({ data, utils }) => {
             // `data` is null when there are no similar companies
             const companies = utils.json.optionalGet(data.output, "$.data");
-            const found = Array.isArray(companies) ? companies.length : 0;
-            const limit = data.input.queryParams?.limit;
             return {
                 counts: {
-                    RESULT: found > 0
-                        ? (typeof limit === "number" ? limit : found)
+                    PAGE: Array.isArray(companies) && companies.length > 0
+                        ? 1
                         : 0,
                 },
             };

@@ -16,9 +16,9 @@ path that the matching MCP tool calls.
   `auth.inject` and one `output.fromError`
 
 ### Requirement: The requested limit is the cost basis
-`domain-search` and `similar` SHALL require `limit`, and SHALL bill 1
-search credit per started block of ten REQUESTED results, only when at
-least one result is returned.
+`domain-search` SHALL require `limit`, and SHALL bill 1 search credit per
+started block of ten REQUESTED results, only when at least one result is
+returned.
 
 #### Scenario: A limit-20 page with phone data
 - **WHEN** `domain-search` with `limit: 20, enrich_mobile: true` returns
@@ -29,6 +29,14 @@ least one result is returned.
 #### Scenario: A webmail domain
 - **WHEN** `domain-search` returns an empty `data.emails`
 - **THEN** `usage` is `{credits: {}, evidence: {results: 0, phones: 0}}`
+
+### Requirement: A similar page has one price
+`similar` SHALL NOT accept `limit`, and SHALL bill 1 search credit per
+page that returns at least one company.
+
+#### Scenario: A limit that only raises the price
+- **WHEN** `similar` is called with `limit: 250`
+- **THEN** the request is refused as INVALID_INPUT before the wire
 
 ### Requirement: Hits bill, misses are free
 The finder and enrichment endpoints SHALL count a result only when one is
@@ -46,8 +54,8 @@ error.
 #### Scenario: Verifier with phone numbers
 - **WHEN** `email-verifier` with `enrich_mobile: true` returns a `valid`
   verdict and two phone numbers
-- **THEN** `usage` is `{credits: {verification: 1, search: 10},
-  evidence: {verification: 1, phones: 2}}`
+- **THEN** `usage` is `{credits: {verification: 1, search: 5},
+  evidence: {verification: 1, phones: 1}}`
 
 ### Requirement: The input selects the phone-finder price
 `phone-finder` SHALL bill 5 search credits, or 1 when the request

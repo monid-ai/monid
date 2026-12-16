@@ -5,9 +5,9 @@ import { replay, type TombaId } from "./test-data.ts";
 /**
  * Tomba's published draw per endpoint, on each endpoint's happy chain
  * (docs.tomba.io/usage-and-quotas#credit-costs, 2026-11-11): the
- * requested-limit blocks of domain-search and similar, 1 search credit
- * per finder / enrichment hit (2 for combined), 5 per phone lookup by
- * email, 1 per phone validation and company-search page, 1 verification
+ * requested-limit blocks of domain-search, 1 search credit per finder /
+ * enrichment hit (2 for combined), 5 per phone lookup by email, 1 per
+ * phone validation, company-search page, and similar page, 1 verification
  * credit per definitive verdict, 1 email count credit per count / format /
  * location call, 1 sources credit per sources hit, and zero for the three
  * free lookups. Tomba reports no meter, so no `mismatch` key appears
@@ -54,7 +54,7 @@ const RATE: Record<TombaId, Record<string, unknown>> = {
     },
     "tomba#similar": {
         credits: { search: 1 },
-        evidence: { RESULT: 10 },
+        evidence: { PAGE: 1 },
     },
     "tomba#people/find": {
         credits: { search: 1 },

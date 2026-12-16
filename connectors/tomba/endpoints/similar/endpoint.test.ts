@@ -11,23 +11,21 @@ import {
 
 const ID = "tomba#similar";
 
-Deno.test(`${ID} happy (synthetic): results on limit 10 — 1 search credit`, async () => {
+Deno.test(`${ID} happy (synthetic): a page of results — 1 search credit`, async () => {
     const { result, fixture } = await replay(ID, "happy");
     assertEquals(result.usage, {
         credits: { search: 1 },
-        evidence: { RESULT: 10 },
+        evidence: { PAGE: 1 },
     });
     // the whole vendor body relays untouched — no billing field stripped
     // or added, the result count is the fixture's
     assertEquals(result.output, fixture.calls[0].res.body);
 });
 
-Deno.test(`${ID} estimate: the requested limit is the cost basis — limit 50 → 5`, async () => {
+Deno.test(`${ID} estimate: one page — 1 search credit`, async () => {
     assertEquals(
-        await estimate(ID, {
-            queryParams: { domain: "stripe.com", limit: 50 },
-        }),
-        { credits: { search: 5 }, evidence: { RESULT: 50 } },
+        await estimate(ID, { queryParams: { domain: "stripe.com" } }),
+        { credits: { search: 1 }, evidence: { PAGE: 1 } },
     );
 });
 
@@ -35,18 +33,18 @@ Deno.test(`${ID} no similar companies (data null): free`, async () => {
     const { result } = await replay(ID, "miss");
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
+    assertEquals(result.usage, { credits: {}, evidence: { PAGE: 0 } });
 });
 
-Deno.test(`${ID}: the schema gate — domain|company and a stated limit`, () =>
+Deno.test(`${ID}: the schema gate — domain|company, no limit`, () =>
     assertGate(ID, [
         { queryParams: {} },
-        { queryParams: { domain: "stripe.com" } },
-        { queryParams: { domain: "stripe.com", limit: 25 } },
-        { queryParams: { company: "St", limit: 10 } },
+        // the vendor's limit only raises the price of the same page
+        { queryParams: { domain: "stripe.com", limit: 10 } },
+        { queryParams: { company: "St" } },
     ], [
-        { queryParams: { company: "Stripe", limit: 10 } },
-        { queryParams: { domain: "stripe.com", limit: 250, page: 2 } },
+        { queryParams: { company: "Stripe" } },
+        { queryParams: { domain: "stripe.com", page: 2 } },
     ]));
 
 Deno.test(`${ID} provider error (synthetic 401): zero usage, the errors envelope digested`, () =>

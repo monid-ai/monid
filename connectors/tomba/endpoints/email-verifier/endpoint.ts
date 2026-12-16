@@ -22,8 +22,8 @@ export default defineEndpoint({
         notes: [
             "Charged 1 verification credit unless the status is " +
             "`disposable` or `unknown`.",
-            "Each phone number returned with enrich_mobile=true costs 5 " +
-            "more credits, drawn here from the search balance (design D6).",
+            "Phone data (enrich_mobile=true) costs 5 search credits on top, " +
+            "however many phone numbers are returned.",
         ],
     },
     request: { method: "GET", path: "/email-verifier" },
@@ -34,7 +34,7 @@ export default defineEndpoint({
     },
     usage: {
         /** Two pools on one doc (design D6): the verdict draws the
-         *  verification balance, each phone number the search balance. */
+         *  verification balance, its phone data the search balance. */
         model: {
             kind: UsageModelKind.COMPOSITE,
             components: {
@@ -49,14 +49,14 @@ export default defineEndpoint({
                 phones: {
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.RESULT,
-                    label: "phone numbers",
-                    description: "phone numbers returned (enrich_mobile=true)",
+                    label: "phone add-ons",
+                    description:
+                        "verdicts carrying phone data (enrich_mobile=true)",
                     consumes: { credit: "search", amount: 5 },
                 },
             },
         },
-        /** One verdict; the phone line is unbounded upstream, so the
-         *  estimate states one number when the add-on is requested. */
+        /** One verdict, plus the phone add-on when enrich_mobile is set. */
         estimate: ({ data }) => ({
             counts: {
                 verification: 1,
@@ -76,9 +76,12 @@ export default defineEndpoint({
                 data.output,
                 "$.data.phone_data",
             );
-            const phones = Array.isArray(phoneData) ? phoneData.length : 0;
+            const phones = Array.isArray(phoneData) && phoneData.length > 0;
             return {
-                counts: { verification: charged ? 1 : 0, phones },
+                counts: {
+                    verification: charged ? 1 : 0,
+                    phones: charged && phones ? 1 : 0,
+                },
             };
         },
     },

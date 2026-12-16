@@ -27,9 +27,10 @@ PAIR sent as two headers.
 - **Auth** (design D3): a `{apiKey, secretKey}` credential shape and an
   inline provider inject that sets `X-Tomba-Key` + `X-Tomba-Secret`.
 - **Charging conditions are counting rules** (design D6): requested-limit
-  blocks of ten (domain-search, similar), the finder family's 1 + 5 phone
-  add-on, the verifier's verdict + per-number phone line, phone-finder's
-  input-selected price (5, or 1 with domain), a page with companies,
+  blocks of ten (domain-search), the finder family's 1 + 5 phone
+  add-on, the verifier's verdict + flat phone add-on, phone-finder's
+  input-selected price (5, or 1 with domain), a page with companies
+  (similar, reveal/search),
   and hit-or-free enrichment.
 - **Unions** for the vendor's one-of rules: domain | company
   (domain-search, similar), company × person (email-finder, 4 arms),

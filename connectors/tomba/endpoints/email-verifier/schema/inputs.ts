@@ -8,7 +8,7 @@ export const zEmailVerifierQueryParams = z.object({
     email: zEmail.describe("The email address to verify.").optional(),
     enrich_mobile: z.boolean().describe(
         "Set to true to also get the person's phone numbers in " +
-            "`phone_data`, when Tomba has the address on record. Each phone " +
-            "number returned costs 5 extra credits.",
+            "`phone_data`, when Tomba has the address on record. Phone " +
+            "data costs 5 extra search credits, however many numbers.",
     ).optional(),
 }).strict();

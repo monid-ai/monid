@@ -138,10 +138,8 @@ export const INPUTS = {
         },
     },
     "tomba#similar": {
-        happy: { queryParams: { domain: "stripe.com", limit: 10 } },
-        miss: {
-            queryParams: { domain: "unknown-company-example.com", limit: 10 },
-        },
+        happy: { queryParams: { domain: "stripe.com" } },
+        miss: { queryParams: { domain: "unknown-company-example.com" } },
     },
     "tomba#technology": {
         happy: { queryParams: { domain: "stripe.com" } },

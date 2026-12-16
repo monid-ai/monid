@@ -23,11 +23,11 @@ Deno.test(`${ID} happy (synthetic): a valid verdict — 1 verification credit`, 
     assertEquals(result.output, fixture.calls[0].res.body);
 });
 
-Deno.test(`${ID} phone data (synthetic): 1 verification + 2 × 5 search credits`, async () => {
+Deno.test(`${ID} phone data (synthetic): 1 verification + 5 search credits, two numbers or one`, async () => {
     const { result } = await replay(ID, "phones");
     assertEquals(result.usage, {
-        credits: { verification: 1, search: 10 },
-        evidence: { verification: 1, phones: 2 },
+        credits: { verification: 1, search: 5 },
+        evidence: { verification: 1, phones: 1 },
     });
 });
 
@@ -41,7 +41,7 @@ Deno.test(`${ID} a disposable verdict: free`, async () => {
     });
 });
 
-Deno.test(`${ID} estimate: one verdict, one phone number with enrich_mobile`, async () => {
+Deno.test(`${ID} estimate: one verdict, plus the phone add-on with enrich_mobile`, async () => {
     assertEquals(await estimate(ID, INPUTS[ID].happy), {
         credits: { verification: 1 },
         evidence: { verification: 1, phones: 0 },

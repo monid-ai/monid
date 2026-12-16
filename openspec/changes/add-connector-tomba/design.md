@@ -27,7 +27,7 @@ Tomba meters four balances, and each is its own pool:
 
 | pool | endpoints |
 |---|---|
-| `search` | domain-search, email-finder, author-finder, linkedin, enrich, people/find, companies/find, combined/find, phone-finder, phone-validator, reveal/search, similar, and the verifier's phone line |
+| `search` | domain-search, email-finder, author-finder, linkedin, enrich, people/find, companies/find, combined/find, phone-finder, phone-validator, reveal/search, similar, and the verifier's phone add-on |
 | `verification` | email-verifier |
 | `email_count` | email-count, email-format, location |
 | `sources` | email-sources |
@@ -76,23 +76,28 @@ evidence and estimate logic, never model shapes:
 | endpoint | model | evidence |
 |---|---|---|
 | domain-search | COMPOSITE `results` PER_UNIT `every: 10` ×1 + `phones` ×5 | `results` = the requested `limit` when `data.emails[]` is non-empty, else 0. `phones` = returned addresses with non-empty `phone_data` |
-| similar | PER_UNIT `every: 10` ×1 | the requested `limit` when `data[]` is non-empty |
+| similar | PER_UNIT·PAGE ×1 | 1 when `data[]` is non-empty |
 | email-finder, enrich, linkedin | COMPOSITE `lookup` ×1 + `phones` ×5 (`schema/finder.ts`; email-finder and enrich also share one estimate and one evidence fn there) | `lookup` = an address whose verification status isn't `unknown`, or, for linkedin, every address returned (`full=true` → an array). `phones` = 1 when that result carries phone data ("1, or 6 with phone data") |
 | author-finder, people/find, companies/find | PER_UNIT ×1 | 1 on a hit |
 | combined/find | PER_UNIT ×2 | 1 when `data.person` is returned |
-| email-verifier | COMPOSITE `verification` ×1 (verification) + `phones` ×5 (search) | the verdict counts unless the status is `disposable` / `unknown`; `phones` = the length of `phone_data` ("5 per phone number") |
+| email-verifier | COMPOSITE `verification` ×1 (verification) + `phones` ×5 (search) | the verdict counts unless the status is `disposable` / `unknown`; `phones` = 1 when that verdict carries phone data, however many numbers |
 | phone-finder | COMPOSITE `lookup` ×5 + `domain_lookup` ×1 | 1 on the line the input selects (a request that includes `domain` costs 1), counted only when a returned number is `valid` |
 | reveal/search | PER_UNIT·PAGE ×1 | 1 when `data.companies[]` is non-empty |
 | phone-validator | PER_CALL ×1 | every 2xx, including an empty result |
 | email-count, email-format, location | PER_CALL ×1 (`email_count`) | every 2xx |
 | email-sources | PER_UNIT ×1 (`sources`) | 1 when `data[]` is non-empty |
 
-`domain-search` and `similar` require `limit` at the binding (D25):
-it is the whole cost basis, and the vendor's default of 10 stays
-documented. Estimates are the worst case: the full page, every address
-with phone data when `enrich_mobile` is set, two addresses for
-`linkedin` with `full=true`, and one phone number on the verifier's
-add-on, since the vendor sets no upper bound there.
+`domain-search` requires `limit` at the binding (D25): it is the whole
+cost basis, and the vendor's default of 10 stays documented.
+
+`similar` leaves `limit` out of its input schema, so sending it is an
+INVALID_INPUT. The vendor always returns up to 25 companies per page, so
+`limit` only raises the price of the same page (250 costs 25 credits),
+and an omitted `limit` is charged as 10: 1 credit.
+
+Estimates are the worst case: the full page, every address
+with phone data when `enrich_mobile` is set, and two addresses for
+`linkedin` with `full=true`.
 
 Every array read in an evidence fn goes through `optionalGet` +
 `Array.isArray`, never `optionalLen`. Tomba's own examples return

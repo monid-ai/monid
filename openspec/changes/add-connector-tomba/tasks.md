@@ -22,13 +22,13 @@
 
 ## 3. Endpoints (20)
 
-- [x] 3.1 domain-search and similar: `limit` required, `every: 10` on
-      the requested limit (D6)
+- [x] 3.1 domain-search: `limit` required, `every: 10` on the requested
+      limit; similar: no `limit`, PER_UNIT·PAGE (D6)
 - [x] 3.2 email-finder, enrich, linkedin: the finder composite; the
       4-arm email-finder union; linkedin `full=true` arrays
 - [x] 3.3 author-finder, people/find, companies/find, combined/find:
       PER_UNIT on a hit; the 200 `errors` no-match is free (D4)
-- [x] 3.4 email-verifier: verification + search-pool phone line
+- [x] 3.4 email-verifier: verification + flat search-pool phone add-on
 - [x] 3.5 phone-finder (3-arm union, input-selected price) and
       phone-validator (PER_CALL)
 - [x] 3.6 reveal/search: POST body mirror of RevealSearchRequest /
@@ -69,8 +69,7 @@
 
 - [ ] 6.1 With a Tomba key, `deno task record` the happy and miss
       chains and replace the `synthetic-*` files
-- [ ] 6.2 Confirm which balance the email verifier's phone numbers draw
-      (assumed `search`, D6) and whether the finder phone add-on is per
-      result (as published: "6 with phone data") or per number (as for
-      the verifier)
+- [x] 6.2 Phone data costs 5 search credits per result, on the email
+      verifier as on the finders, however many numbers come back (owner,
+      2026-12-16; D6)
 - [ ] 6.3 Scope bulk jobs (`/bulk/*`) if catalog demand appears
