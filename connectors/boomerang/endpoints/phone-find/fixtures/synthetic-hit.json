@@ -1,0 +1,51 @@
+{
+    "name": "synthetic-hit",
+    "description": "SYNTHETIC on purpose: a mobile-finder hit, submit 201 then one poll that is already Completed with found 1 and creditsUsed 0.1. A recorded hit would commit a real person's mobile number, so the record carries a structural placeholder (+15550100000, a reserved fictional range). Shape and envelope match the live 2026-11-20 mobile-finder response (fields phone_numbers, prospect_status, requested_linkedin_url).",
+    "calls": [
+        {
+            "req": { "method": "POST", "url": "{{request.url}}" },
+            "res": {
+                "status": 201,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.mobile-finder",
+                    "status": "In queue",
+                    "rows": 1,
+                    "creditsReserved": 0.1
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/requests/REQ1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.mobile-finder",
+                    "status": "Completed",
+                    "rows": 1,
+                    "found": 1,
+                    "emailFound": null,
+                    "phoneFound": 1,
+                    "creditsUsed": 0.1,
+                    "createdAt": "2026-11-20T18:34:50.000000+00:00",
+                    "completedAt": "2026-11-20T18:35:40.000000+00:00",
+                    "outputUrl": "https://storage.example/signed/output.csv",
+                    "outputUrlExpiresAt": null,
+                    "outputJsonUrl": "https://storage.example/signed/output.json",
+                    "outputJson": [
+                        {
+                            "phone_numbers": ["+15550100000"],
+                            "prospect_status": "found",
+                            "requested_linkedin_url": "https://www.linkedin.com/in/example-person"
+                        }
+                    ],
+                    "errorMessage": null
+                }
+            }
+        }
+    ]
+}

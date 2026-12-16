@@ -1,0 +1,77 @@
+{
+    "name": "miss",
+    "description": "A lookup that finds nothing: submit answers 201 with a queued id, one still-queued poll, then Completed with found 0 and creditsUsed 0. A miss is a SUCCESSFUL run that Boomerang does not charge for. Hand-minimized from a live email-finder.single miss (production, 2026-11-20, request 0ae360f7): the request id is normalized, the signed download links are shortened placeholders, and the record keeps two of Boomerang's internal bookkeeping fields (api_id, queue_wait_time) so the strip is exercised. Minimal shared chain (fixture strategy v2): {{request.url}}/{{request.origin}} bind it to every endpoint.",
+    "calls": [
+        {
+            "req": { "method": "POST", "url": "{{request.url}}" },
+            "res": {
+                "status": 201,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.email-finder",
+                    "status": "In queue",
+                    "rows": 1,
+                    "creditsReserved": 0.005
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/requests/REQ1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.email-finder",
+                    "status": "In queue",
+                    "rows": 1,
+                    "found": null,
+                    "creditsUsed": null,
+                    "outputJson": null,
+                    "errorMessage": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/requests/REQ1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "REQ1",
+                    "type": "enrichment.email-finder",
+                    "status": "Completed",
+                    "rows": 1,
+                    "found": 0,
+                    "emailFound": 0,
+                    "phoneFound": null,
+                    "creditsUsed": 0,
+                    "createdAt": "2026-11-20T18:35:00.23354+00:00",
+                    "completedAt": "2026-11-20T18:35:48.388829+00:00",
+                    "outputUrl": "https://storage.example/signed/output.csv",
+                    "outputUrlExpiresAt": null,
+                    "outputJsonUrl": "https://storage.example/signed/output.json",
+                    "outputJson": [
+                        {
+                            "email": null,
+                            "email_found": false,
+                            "email_status": "not_found",
+                            "lookup_status": "completed",
+                            "first_name": "Patrick",
+                            "last_name": "Collison",
+                            "domain": "stripe.com",
+                            "tier": "essential",
+                            "api_id": "INTERNAL1",
+                            "queue_wait_time": 3
+                        }
+                    ],
+                    "errorMessage": null
+                }
+            }
+        }
+    ]
+}
