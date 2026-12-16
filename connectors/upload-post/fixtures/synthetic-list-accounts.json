@@ -1,0 +1,42 @@
+{
+    "name": "synthetic-list-accounts",
+    "description": "GET /users/{profile}: one live account, one that needs reconnecting, one platform placeholder never connected.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/uploadposts/users/monid-run-1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "profile": {
+                        "username": "monid-run-1",
+                        "display_name": "Acme",
+                        "created_at": "Thu, 10 Dec 2026 18:00:00 GMT",
+                        "social_accounts": {
+                            "tiktok": {
+                                "username": "-000abcSyntheticOpenId",
+                                "handle": "acme",
+                                "display_name": "Acme",
+                                "social_images": "https://example.com/a.jpg",
+                                "reauth_required": false,
+                                "capabilities": [
+                                    "music"
+                                ]
+                            },
+                            "instagram": {
+                                "username": "17841400000000000",
+                                "handle": "acme.ig",
+                                "display_name": "Acme IG",
+                                "reauth_required": true
+                            },
+                            "linkedin": ""
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

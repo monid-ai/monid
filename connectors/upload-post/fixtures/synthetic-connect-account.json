@@ -1,0 +1,20 @@
+{
+    "name": "synthetic-connect-account",
+    "description": "POST /users/generate-jwt: the 48-hour connect link for the account owner.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/api/uploadposts/users/generate-jwt"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "access_url": "https://app.upload-post.com/connect?token=eyJhbGciOi.synthetic.token",
+                    "duration": "48h"
+                }
+            }
+        }
+    ]
+}
