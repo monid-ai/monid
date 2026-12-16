@@ -1,6 +1,6 @@
 {
     "name": "synthetic-ichimoku-signal",
-    "description": "SYNTHETIC signal for fizzl#ichimoku/signal: BTC-USDT on 4h, bullish. The {pair} placeholder is filled from pathParams. Response trimmed from the live shape.",
+    "description": "SYNTHETIC signal for fizzl#ichimoku/signal: BTC-USDT on 4h, bullish. The {pair} placeholder is filled from pathParams. Shape and the exchange enum (Binance.US | Kraken | Gate | MEXC) from openapi.json 2026-12-16.",
     "calls": [
         {
             "req": {
@@ -16,7 +16,7 @@
                     "tenkan_sen": 44120.5,
                     "kijun_sen": 43780,
                     "signal": "bullish",
-                    "exchange": "binanceus"
+                    "exchange": "Binance.US"
                 }
             }
         }

@@ -25,7 +25,17 @@ export default defineEndpoint({
             "owner.",
         docsUrl: "https://presign-guard.fizzl.eu/openapi.json",
         categories: ["agent-payment-safety", "onchain-data"],
-        notes: ["$0.01 per check. Errors are free."],
+        notes: [
+            "$0.01 per check. Errors are free.",
+            "Required fields per type: approval needs chainId, token, " +
+            "spender and amount; transaction needs chainId, to and data " +
+            "(from adds a simulation); signature needs chainId and " +
+            "typedData; authorization needs chainId and address; message " +
+            "needs message; solana and stellar need transaction; xrpl " +
+            "needs tx; algorand needs transaction or transactions; near " +
+            "needs transaction, tx, transactions or nep413. A missing one " +
+            "answers 400 naming it.",
+        ],
     },
     endpoint: "/presign/check",
     request: {
