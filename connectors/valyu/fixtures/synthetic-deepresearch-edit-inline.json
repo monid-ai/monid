@@ -1,0 +1,28 @@
+{
+    "name": "synthetic-deepresearch-edit-inline",
+    "description": "Synthetic DeepResearch edit inline 200 applied response based on Valyu OpenAPI v2.3.0.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/deepresearch/tasks/dr_synth_01/edit"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "edit_id": "ed_synth_02",
+                    "deepresearch_id": "dr_synth_01",
+                    "status": "applied",
+                    "target": { "kind": "report" },
+                    "base_version": 1,
+                    "version": 2,
+                    "created_at": "2026-12-08T10:15:00.000Z",
+                    "summary": "Condensed executive summary.",
+                    "changes": [],
+                    "unapplied": [],
+                    "warnings": []
+                }
+            }
+        }
+    ]
+}

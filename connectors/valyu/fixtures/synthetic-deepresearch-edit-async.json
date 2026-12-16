@@ -1,0 +1,57 @@
+{
+    "name": "synthetic-deepresearch-edit-async",
+    "description": "Synthetic DeepResearch edit async chain (POST 202 running -> GET /edits/{edit_id} 200 applied) based on Valyu OpenAPI v2.3.0.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/deepresearch/tasks/dr_synth_01/edit"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "edit_id": "ed_synth_01",
+                    "deepresearch_id": "dr_synth_01",
+                    "status": "running",
+                    "target": { "kind": "report" },
+                    "base_version": 1,
+                    "created_at": "2026-12-08T10:15:00.000Z",
+                    "retry_after_seconds": 2
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/deepresearch/tasks/dr_synth_01/edits/ed_synth_01"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "edit_id": "ed_synth_01",
+                    "deepresearch_id": "dr_synth_01",
+                    "status": "applied",
+                    "target": { "kind": "report" },
+                    "base_version": 1,
+                    "version": 2,
+                    "created_at": "2026-12-08T10:15:00.000Z",
+                    "summary": "Tightened executive summary to 3 bullets.",
+                    "changes": [
+                        {
+                            "line": 5,
+                            "removed": ["- Old bullet."],
+                            "added": ["- Concise bullet [1]."]
+                        }
+                    ],
+                    "unapplied": [],
+                    "stats": {
+                        "hunks": 1,
+                        "lines_removed": 1,
+                        "lines_added": 1
+                    },
+                    "warnings": []
+                }
+            }
+        }
+    ]
+}

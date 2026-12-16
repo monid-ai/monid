@@ -1,0 +1,89 @@
+{
+    "name": "synthetic-deepresearch-task-ok",
+    "description": "Synthetic DeepResearch async chain (submit 202 queued -> poll running -> poll completed) based on Valyu OpenAPI v2.3.0; not a live recording. Exercises top-level cost consolidation and preserved nested metadata.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "deepresearch_id": "dr_synth_01",
+                    "status": "queued",
+                    "mode": "standard",
+                    "created_at": "2026-12-08T10:00:00.000Z",
+                    "public": false
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/deepresearch/tasks/dr_synth_01/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "deepresearch_id": "dr_synth_01",
+                    "status": "running",
+                    "mode": "standard",
+                    "progress": {
+                        "current_step": 4,
+                        "total_steps": 15
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/deepresearch/tasks/dr_synth_01/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "deepresearch_id": "dr_synth_01",
+                    "title": "Illustrative research report",
+                    "status": "completed",
+                    "query": "Analyze quantum error correction milestones",
+                    "mode": "standard",
+                    "output_formats": ["markdown"],
+                    "output_type": "markdown",
+                    "output": "# Illustrative report\n\nSummary with citation [1].",
+                    "sources": [
+                        {
+                            "title": "Example paper",
+                            "url": "https://example.com/paper",
+                            "source": "valyu/valyu-arxiv",
+                            "metadata": { "cost": 99 }
+                        }
+                    ],
+                    "deliverables": [],
+                    "warnings": [],
+                    "editable": true,
+                    "version": 1,
+                    "version_count": 1,
+                    "is_latest": true,
+                    "cost": 0.625,
+                    "cost_credits": 100,
+                    "cost_detail": {
+                        "base_usd": 0.625,
+                        "tools": [],
+                        "datasets": [],
+                        "total_usd": 0.625,
+                        "base_credits": 100,
+                        "total_credits": 100
+                    },
+                    "cost_breakdown": {
+                        "task": 0.625
+                    },
+                    "cost_breakdown_credits": {
+                        "task": 100
+                    }
+                }
+            }
+        }
+    ]
+}

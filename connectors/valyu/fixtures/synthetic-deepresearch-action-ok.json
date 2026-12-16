@@ -1,0 +1,20 @@
+{
+    "name": "synthetic-deepresearch-action-ok",
+    "description": "Synthetic POST DeepResearch task management response (update, cancel, public, restore, share update) based on Valyu OpenAPI v2.3.0.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "message": "Action completed",
+                    "deepresearch_id": "dr_synth_01"
+                }
+            }
+        }
+    ]
+}

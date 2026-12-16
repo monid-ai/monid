@@ -1,0 +1,38 @@
+{
+    "name": "synthetic-deepresearch-task-failed",
+    "description": "Synthetic DeepResearch async chain ending in status failed with a non-zero cost field to prove failed tasks synthesize a provider error and never bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "deepresearch_id": "dr_synth_fail",
+                    "status": "queued",
+                    "mode": "standard",
+                    "created_at": "2026-12-08T10:00:00.000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/deepresearch/tasks/dr_synth_fail/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "deepresearch_id": "dr_synth_fail",
+                    "status": "failed",
+                    "mode": "standard",
+                    "cost": 0.625,
+                    "error": "Requested sources are not entitled on this plan",
+                    "error_code": "search.sources_not_entitled"
+                }
+            }
+        }
+    ]
+}
