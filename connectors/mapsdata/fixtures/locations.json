@@ -1,6 +1,6 @@
 {
     "name": "locations",
-    "description": "Real production location-catalog response for Berlin, Germany, recorded 2026-12-02.",
+    "description": "Minimized production location browse result for Berlin from 2026-12-16.",
     "calls": [
         {
             "req": {
@@ -12,18 +12,13 @@
                 "body": {
                     "locations": [
                         {
-                            "location_code": 1003854,
+                            "id": 1003854,
                             "name": "Berlin",
-                            "full_name": "Berlin, Berlin, Germany",
                             "country_code": "DE",
-                            "location_name": "Berlin,Berlin,Germany",
-                            "city": "Berlin",
-                            "region": "Berlin",
-                            "country": "DE",
-                            "location_type": "City",
-                            "label": "Berlin, Berlin"
+                            "label": "Berlin, Berlin, Germany"
                         }
-                    ]
+                    ],
+                    "next_offset": null
                 }
             }
         }

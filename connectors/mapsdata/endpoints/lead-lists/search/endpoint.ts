@@ -1,114 +1,40 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
-import { zMapsdataSearchBody } from "./schema/inputs.ts";
+import { zBillingModel } from "../../../schema/billing.ts";
+import { mapsdataJobLifecycle } from "../../../schema/lifecycle.ts";
+import { zMapsdataSearchBody } from "./schema/search.ts";
 
 export default defineEndpoint({
     meta: {
-        displayName: "Mapsdata Business Discovery",
+        displayName: "Mapsdata Business Search",
         summary:
-            "Discover local businesses by category and location, with optional contact enrichment.",
-        description: "Search for local businesses by category and location. " +
-            "The durable job returns structured business records with Maps " +
-            "identity, address, category, website, public phone, ratings, and " +
-            "review data. Set `enrich_contacts` to add business emails, owner " +
-            "emails, and direct owner phones. `maxResults` is required and " +
-            "caps discovery cost; fewer discoveries are charged when fewer " +
-            "businesses are returned. Optional contact data is pay-on-find.",
-        docsUrl:
-            "https://api.mapsdata.io/docs#/public-api/create_search_api_v1_lead_lists_search_post",
+            "Search multiple Google Maps categories and locations, with optional contact enrichment.",
+        description:
+            "Search selected cities, regions, and countries in one deduplicated lead list. " +
+            "Use mapsdata#categories and mapsdata#businesses/search/locations for IDs. " +
+            "A discovery-only job bills only for returned businesses. Contact enrichment bills for successful finds.",
+        docsUrl: "https://www.mapsdata.io/docs/endpoints/create-search",
         categories: ["maps", "company-enrichment", "people-enrichment"],
+        notes: [
+            "Use mapsdata#account to check the plan and match billing_model. Keep the account's billing model stable while the job runs.",
+            "Set max_results to at least 100 and allow one result per planned category and city pair. Use distinct location IDs for inclusion and exclusion.",
+            "For contact enrichment, select at least one contact type. Direct owner phones are available in the US and Canada.",
+            "Read the job and its paginated results for free via the lead-list endpoints. For an unsuccessful job, read its vendor status for any partial charges.",
+        ],
     },
-    request: { method: "POST", path: "/lead-lists/search" },
+    request: { method: "POST", path: "/businesses/search" },
     input: {
         schema: {
             body: zMapsdataSearchBody.extend({
-                input: zMapsdataSearchBody.shape.input.extend({
-                    language: zMapsdataSearchBody.shape.input.shape.language
-                        .unwrap().default("en"),
-                    expandNearby: zMapsdataSearchBody.shape.input.shape
-                        .expandNearby
-                        .unwrap().default(true),
-                }),
+                max_results: zMapsdataSearchBody.shape.max_results.unwrap()
+                    .default(100),
+                enrich_contacts: zMapsdataSearchBody.shape.enrich_contacts
+                    .unwrap().default(true),
+                billing_model: zBillingModel.default("credits"),
             }),
         },
     },
-    timeouts: { requestMs: 30_000, runMs: 1_800_000, pollMs: 5_000 },
-    lifecycle: {
-        start: async ({ data, utils }) => {
-            const res = await utils.request({
-                headers: {
-                    ...data.request.headers,
-                    "Idempotency-Key": data.run.runId + ":submit",
-                },
-            });
-            if (res.status < 200 || res.status >= 300) {
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: res.status,
-                    output: res.body,
-                };
-            }
-            const jobId = utils.json.optionalGet(res.body, "$.lead_list_id");
-            if (typeof jobId !== "string" || jobId === "") {
-                throw new Error("Mapsdata did not return a lead_list_id");
-            }
-            return { kind: "RUNNING", state: { externalRunId: jobId } };
-        },
-        poll: async ({ data, utils, logger }) => {
-            const jobId = data.lifecycle.state.externalRunId;
-            if (jobId === undefined) {
-                throw Object.assign(
-                    new Error("Mapsdata poll without externalRunId"),
-                    { retriable: false },
-                );
-            }
-            const res = await utils.http({
-                method: "GET",
-                path: "/api/v1/lead-lists/" + encodeURIComponent(jobId),
-            });
-            if (res.status === 408 || res.status === 429 || res.status >= 500) {
-                logger.warn("Mapsdata status lookup transient", {
-                    jobId,
-                    status: res.status,
-                });
-                return { kind: "RUNNING", pollAfterMs: 15_000 };
-            }
-            if (res.status < 200 || res.status >= 300) {
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: res.status,
-                    output: res.body,
-                };
-            }
-            const status = utils.json.optionalGet(res.body, "$.status");
-            if (
-                status === "queued" || status === "starting" ||
-                status === "running" || status === "importing" ||
-                status === "enriching" || status === "cancelling" ||
-                status === "paused"
-            ) {
-                return { kind: "RUNNING" };
-            }
-            if (status === "completed") {
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: 200,
-                    output: res.body,
-                };
-            }
-            const error = utils.json.optionalGet(res.body, "$.error");
-            return {
-                kind: "COMPLETED",
-                httpStatus: 500,
-                providerHttpStatus: 200,
-                output: {
-                    detail: typeof error === "string" && error !== ""
-                        ? error
-                        : "Mapsdata job ended with status " + String(status),
-                    status: String(status),
-                },
-            };
-        },
-    },
+    timeouts: { runMs: 21_600_000, pollMs: 15_000 },
+    lifecycle: mapsdataJobLifecycle,
     usage: {
         model: {
             kind: UsageModelKind.COMPOSITE,
@@ -122,32 +48,58 @@ export default defineEndpoint({
                 contact: {
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.CREDIT,
-                    label: "contact enrichment credits",
+                    label: "enrichment credits",
                     consumes: { credit: "enrichment", amount: 1 },
+                },
+                usage_units: {
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.CREDIT,
+                    label: "hundredths of a US cent",
+                    consumes: { credit: "usd", amount: 0.0001 },
                 },
             },
         },
-        estimate: ({ data }) => ({
-            counts: {
-                discovery: data.input.body.input.maxResults,
-                ...(data.input.body.enrich_contacts
-                    ? { contact: data.input.body.input.maxResults * 8 }
-                    : {}),
-            },
-        }),
+        estimate: ({ data }) => {
+            const { max_results, enrich_contacts, enrichment_options } =
+                data.input.body;
+            const business = enrich_contacts &&
+                (enrichment_options?.business_emails ?? true);
+            const named = enrich_contacts &&
+                (enrichment_options?.owner_emails ?? true);
+            const phone = enrich_contacts &&
+                (enrichment_options?.owner_phones ?? false);
+            if (data.input.body.billing_model === "usage") {
+                const perBusiness = 7 + (enrich_contacts ? 40 : 0) +
+                    (business ? 40 : 0) + (named ? 150 : 0) + (phone ? 300 : 0);
+                return { counts: { usage_units: max_results * perBusiness } };
+            }
+            const perBusiness = (named ? 2 : business ? 1 : 0) +
+                (phone ? 5 : 0);
+            return {
+                counts: {
+                    discovery: max_results,
+                    ...(perBusiness > 0
+                        ? { contact: max_results * perBusiness }
+                        : {}),
+                },
+            };
+        },
         evidence: ({ data, utils }) => {
-            const discoveries = utils.json.optionalNum(
-                data.output,
-                "$.discoveries_charged",
-            ) ?? 0;
-            const contact = utils.json.optionalNum(
-                data.output,
-                "$.credits_charged",
-            ) ?? 0;
+            const charged =
+                utils.json.optionalNum(data.output, "$.credits_charged") ?? 0;
+            if (
+                utils.json.optionalGet(data.output, "$.billing_model") ===
+                    "usage"
+            ) {
+                return { counts: { usage_units: charged } };
+            }
+            const discoveries =
+                utils.json.optionalNum(data.output, "$.discoveries_charged") ??
+                    0;
             return {
                 counts: {
                     discovery: discoveries,
-                    ...(contact > 0 ? { contact } : {}),
+                    ...(charged > 0 ? { contact: charged } : {}),
                 },
             };
         },

@@ -1,38 +1,37 @@
 import { defineProvider, presets } from "@shared/core";
+import { usageBalance } from "./schema/billing.ts";
 
 /**
  * Mapsdata — local-business discovery and contact enrichment.
  *
- * The API has two independent prepaid balances. Business discovery consumes
- * one discovery for each local business actually returned. Contact enrichment
- * consumes ordinary credits only when a requested contact category is found.
- * Terminal job snapshots report both settled amounts, so the provider claim
- * can reconcile the estimate without inferring cost from the result payload.
+ * The account chooses which billing model applies. The job snapshot supplies
+ * the settled total, and the submit lifecycle records which unit it represents.
  */
 export default defineProvider({
     name: "mapsdata",
     meta: {
-        displayName: "Mapsdata",
+        displayName: "Mapsdata (mapsdata.io)",
         summary:
             "Discover local businesses and enrich them with verified company and owner contacts.",
-        description: "Mapsdata turns a business category and location into " +
+        description:
+            "Mapsdata turns multiple business categories and locations into " +
             "structured local-business records, then optionally finds business " +
             "emails, owner emails, and direct owner phone numbers. Discovery " +
             "jobs return Google Maps identity, address, category, website, " +
             "phone, ratings, reviews, and other local-business fields. Supply " +
             "your own business names and websites, Google Maps URLs, or Place " +
             "IDs when you only need contact enrichment. Both operations are " +
-            "durable jobs and settle on outcomes: discoveries are charged per " +
-            "business returned and enrichment credits only when requested " +
-            "contact data is found.",
+            "durable jobs. Discovery is billed per business returned, and " +
+            "enrichment is billed only for successful finds. Credit plans " +
+            "use separate discovery and enrichment allowances. The Usage-Based " +
+            "plan charges both from one prepaid US dollar balance.",
         homepageUrl: "https://mapsdata.io",
-        docsUrl: "https://api.mapsdata.io/docs",
+        docsUrl: "https://www.mapsdata.io/docs",
         categories: ["maps", "company-enrichment", "people-enrichment"],
         notes: [
             "Business discovery requires at least 100 requested results.",
-            "Contact enrichment costs at most 1 credit for business email, " +
-            "2 for owner email, and 5 for direct owner phone per business; " +
-            "missing requested data is not charged.",
+            "Use mapsdata#account to check the billing model and current limits.",
+            "Use an API key from the Mapsdata workspace that owns the jobs and balances you are accessing.",
         ],
     },
     auth: { inject: presets.auth.header("X-Api-Key") },
@@ -45,6 +44,7 @@ export default defineProvider({
         credits: {
             discoveries: { label: "Business Discoveries" },
             enrichment: { label: "enrichment credits" },
+            usd: usageBalance,
         },
         consolidate: ({ data, utils }) => {
             const credits: Record<string, number> = {};
@@ -56,6 +56,16 @@ export default defineProvider({
                 data.output,
                 "$.credits_charged",
             );
+            if (
+                utils.json.optionalGet(data.output, "$.billing_model") ===
+                    "usage"
+            ) {
+                return {
+                    credits: enrichment && enrichment > 0
+                        ? { usd: enrichment / 10_000 }
+                        : {},
+                };
+            }
             if (discoveries !== undefined && discoveries > 0) {
                 credits.discoveries = discoveries;
             }

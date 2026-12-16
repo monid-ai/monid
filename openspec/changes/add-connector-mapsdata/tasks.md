@@ -1,12 +1,12 @@
 ## 1. Connector implementation
 
-- [x] Add Mapsdata provider metadata, authentication, and credit pools.
-- [x] Add business discovery and supplied-business enrichment endpoints.
-- [x] Add free status, results, locations, and categories endpoints.
+- [x] Add Mapsdata API key authentication and credit-plan and Usage-Based billing.
+- [x] Add multi-category, multi-location search and mixed-country standalone enrichment.
+- [x] Add account, preview, status, results, location, and category endpoints.
 
 ## 2. Verification
 
-- [x] Add trimmed real replay fixtures and connector tests.
+- [x] Add production-derived and synthetic replays for the current endpoint shapes.
 - [x] Run formatter, linter, typecheck, compiler, and focused replay tests.
-- [x] Run the paid endpoints against production with a dedicated vendor key.
+- [x] Verify the current account and catalogs and preview two category terms in Berlin and London in production.
 - [x] Run the full repository test suite.

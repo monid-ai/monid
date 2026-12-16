@@ -1,6 +1,6 @@
 {
     "name": "synthetic-empty",
-    "description": "SYNTHETIC chain for fundable#company/search (v1 drill 2026-09-01: 'a zero-result search still costs the flat search fee'; replace via `deno task record`): no candidates, credits_used 0.1.",
+    "description": "SYNTHETIC chain for fundable#company/search: the live empty-result envelope has zero candidates and credits_used 0.",
     "calls": [
         {
             "req": {
@@ -12,7 +12,12 @@
                 "body": {
                     "success": true,
                     "data": { "companies": [] },
-                    "meta": { "total_count": 0, "credits_used": 0.1 }
+                    "meta": {
+                        "total_count": 0,
+                        "page": 0,
+                        "page_size": 0,
+                        "credits_used": 0
+                    }
                 }
             }
         }

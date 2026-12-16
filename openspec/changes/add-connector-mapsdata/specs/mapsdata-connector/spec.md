@@ -12,15 +12,15 @@ same-origin Mapsdata request without exposing the credential to hooks.
 - **WHEN** a caller runs a Mapsdata endpoint
 - **THEN** the transport sends the configured key in `X-Api-Key`
 
-### Requirement: Model independent Mapsdata balances
+### Requirement: Match the account billing model
 
-The connector SHALL declare Business Discoveries separately from contact
-enrichment credits and SHALL settle paid jobs from the terminal snapshot's
-`discoveries_charged` and `credits_charged` values.
+The connector SHALL check the API key's billing model before paid submission.
+Credit plans SHALL use separate Business Discoveries and enrichment-credit
+pools. Usage-Based jobs SHALL use a single US dollar pool.
 
 #### Scenario: A discovery returns fewer businesses than requested
 
-- **WHEN** the terminal job reports fewer charged discoveries than `maxResults`
+- **WHEN** a credit-plan job reports fewer charged discoveries than `max_results`
 - **THEN** settled usage equals the reported discoveries rather than the request cap
 
 #### Scenario: Requested contact data is missing
@@ -28,15 +28,38 @@ enrichment credits and SHALL settle paid jobs from the terminal snapshot's
 - **WHEN** the terminal job reports zero contact credits charged
 - **THEN** the connector settles no enrichment credits
 
+#### Scenario: A Usage-Based job completes
+
+- **WHEN** the terminal snapshot reports its total in hundredths of a US cent
+- **THEN** the connector settles that amount in US dollars
+- **AND** it does not charge a separate Business Discoveries pool
+
+#### Scenario: The caller selects the wrong billing model
+
+- **WHEN** the account's billing model differs from the estimate selector
+- **THEN** Monid returns an input error without submitting a job
+
 ### Requirement: Bound paid work before execution
 
-The connector SHALL require `maxResults` for discovery and SHALL estimate the
-maximum selected contact-credit cost for enrichment.
+The connector SHALL estimate usage from the global `max_results` cap or
+supplied business count and the contact types selected. Estimates SHALL use
+the current account model's rates and vendor defaults.
 
 #### Scenario: Contact enrichment is enabled for discovery
 
-- **WHEN** a caller requests `N` results with contact enrichment enabled
-- **THEN** the estimate is at most `N` discoveries and `8N` enrichment credits
+- **WHEN** a caller requests `N` results on a credit plan with the default email selections
+- **THEN** the estimate is `N` discoveries and at most `2N` enrichment credits
+
+### Requirement: Search across categories and locations
+
+The connector SHALL send location IDs and category terms to the unified Mapsdata
+search endpoint, supporting include/exclude scopes, category match modes, and
+optional region/country coverage. A free preview SHALL accept the vendor body.
+
+#### Scenario: Two categories and two cities are selected
+
+- **WHEN** a caller sends two category terms and two city IDs
+- **THEN** Mapsdata can preview four pairs and submit one deduplicated lead list
 
 ### Requirement: Run paid operations as durable jobs
 
@@ -55,8 +78,8 @@ key, poll its public job-status route, and return the terminal job snapshot.
 
 ### Requirement: Do not rebill stored reads
 
-The status and results endpoints SHALL be free even though their payloads may
-repeat usage charged to the original paid job.
+Account, search preview, catalogs, status, and results SHALL be free. Stored
+job reads may repeat usage charged to the original job.
 
 #### Scenario: A status snapshot reports prior usage
 

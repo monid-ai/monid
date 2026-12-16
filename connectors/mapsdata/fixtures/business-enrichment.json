@@ -1,7 +1,14 @@
 {
     "name": "business-enrichment",
-    "description": "Minimized from a real production Mapsdata business-email enrichment completed on 2026-11-28: one supplied business, one business email found, one enrichment credit charged.",
+    "description": "A synthetic billing preflight followed by a minimized production business-email enrichment receipt from 2026-11-28.",
     "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/account"
+            },
+            "res": { "status": 200, "body": { "billing_model": "credits" } }
+        },
         {
             "req": {
                 "method": "POST",

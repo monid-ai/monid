@@ -1,4 +1,4 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
     estimateEndpoint,
@@ -9,28 +9,26 @@ import {
 
 const fixtures = fromFileUrl(new URL("./fixtures/", import.meta.url));
 
-const discoveryInput = {
-    body: {
-        name: "Monid connector validation",
-        input: {
-            query: "coffee shops",
-            location: "Berlin, Germany",
-            countryCode: "DE",
-            maxResults: 100,
-            language: "en",
-            expandNearby: false,
-        },
-        enrich_contacts: false,
-    },
+const categories: Record<string, string>[] = [
+    { category_key: "coffee_shop" },
+    { query: "coffee roaster", match_mode: "broad" },
+];
+const searchBody = {
+    name: "Monid connector validation",
+    categories,
+    location_scope: { include: [1003854, 1006886] },
+    max_results: 100,
+    enrich_contacts: false,
 };
+const discoveryInput = { body: searchBody };
 
-Deno.test("mapsdata discovery: async run settles 100 returned businesses against discoveries only", async () => {
-    const unit = await testSealedUnit("mapsdata#lead-lists/search");
+Deno.test("mapsdata multi-location search sends category and location IDs and settles discoveries only", async () => {
+    const unit = await testSealedUnit("mapsdata#businesses/search");
     const result = await runEndpoint({
         unit,
         input: discoveryInput,
         mode: "replay",
-        fixture: await loadFixture(`${fixtures}business-discovery.json`),
+        fixture: await loadFixture(`${fixtures}synthetic-business-search.json`),
     });
 
     assertEquals(result.httpStatus, 200);
@@ -45,8 +43,8 @@ Deno.test("mapsdata discovery: async run settles 100 returned businesses against
     );
 });
 
-Deno.test("mapsdata discovery: estimate is bounded by maxResults and selected contact enrichment", async () => {
-    const unit = await testSealedUnit("mapsdata#lead-lists/search");
+Deno.test("mapsdata discovery: estimate honors contact defaults and the credit plan email cap", async () => {
+    const unit = await testSealedUnit("mapsdata#businesses/search");
     const plain = await estimateEndpoint(unit, discoveryInput);
     assertEquals(plain.credits, { discoveries: 100 });
     assertEquals(plain.evidence, { discovery: 100 });
@@ -56,9 +54,80 @@ Deno.test("mapsdata discovery: estimate is bounded by maxResults and selected co
     });
     assertEquals(enriched.credits, {
         discoveries: 100,
-        enrichment: 800,
+        enrichment: 200,
     });
-    assertEquals(enriched.evidence, { discovery: 100, contact: 800 });
+    assertEquals(enriched.evidence, { discovery: 100, contact: 200 });
+});
+
+Deno.test("mapsdata Usage-Based search estimates dollars and settles the vendor dollar balance without discovery credits", async () => {
+    const unit = await testSealedUnit("mapsdata#businesses/search");
+    const input = {
+        body: { ...searchBody, billing_model: "usage", enrich_contacts: true },
+    };
+    const estimate = await estimateEndpoint(unit, input);
+    assertEquals(estimate.evidence, { usage_units: 23_700 });
+    assertEquals(Object.keys(estimate.credits), ["usd"]);
+    assertAlmostEquals(estimate.credits.usd, 2.37);
+    const fixture = await loadFixture(
+        `${fixtures}synthetic-business-search.json`,
+    );
+    const result = await runEndpoint({
+        unit,
+        input,
+        mode: "replay",
+        fixture: {
+            ...fixture,
+            calls: [
+                {
+                    ...fixture.calls[0],
+                    res: { status: 200, body: { billing_model: "usage" } },
+                },
+                {
+                    ...fixture.calls[1],
+                    req: {
+                        ...fixture.calls[1].req,
+                        body: { ...searchBody, enrich_contacts: true },
+                    },
+                },
+                {
+                    ...fixture.calls[2],
+                    res: {
+                        status: 200,
+                        body: {
+                            status: "completed",
+                            discoveries_charged: 100,
+                            credits_charged: 4_105,
+                        },
+                    },
+                },
+            ],
+        },
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { usd: 0.4105 },
+        evidence: { usage_units: 4105 },
+    });
+});
+
+Deno.test("mapsdata refuses a billing mismatch before submitting a paid search", async () => {
+    const fixture = await loadFixture(
+        `${fixtures}synthetic-business-search.json`,
+    );
+    const result = await runEndpoint({
+        unit: await testSealedUnit("mapsdata#businesses/search"),
+        input: discoveryInput,
+        mode: "replay",
+        fixture: {
+            ...fixture,
+            calls: [{
+                ...fixture.calls[0],
+                res: { status: 200, body: { billing_model: "usage" } },
+            }],
+        },
+    });
+    assertEquals(result.httpStatus, 422);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 
 Deno.test("mapsdata enrichment: pay-on-find snapshot settles the one credit actually charged", async () => {
@@ -88,7 +157,7 @@ Deno.test("mapsdata enrichment: pay-on-find snapshot settles the one credit actu
     assertEquals(result.httpStatus, 200);
     assertEquals(result.usage, {
         credits: { enrichment: 1 },
-        evidence: { CREDIT: 1 },
+        evidence: { contact: 1 },
     });
     const estimate = await estimateEndpoint(unit, input);
     assertEquals(estimate.credits, { enrichment: 1 });
@@ -116,8 +185,41 @@ Deno.test("mapsdata enrichment: selected outputs produce an exact finite ceiling
             },
         },
     });
-    assertEquals(estimate.credits, { enrichment: 16 });
-    assertEquals(estimate.evidence, { CREDIT: 16 });
+    assertEquals(estimate.credits, { enrichment: 14 });
+    assertEquals(estimate.evidence, { contact: 14 });
+
+    const partial = await estimateEndpoint(unit, {
+        body: {
+            businesses: [
+                {
+                    business_name: "One",
+                    website_url: "https://one.example",
+                    country_code: "DE",
+                },
+                {
+                    business_name: "Two",
+                    website_url: "https://two.example",
+                    phone: "+442079460000",
+                },
+            ],
+            options: { business_emails: true },
+        },
+    });
+    assertEquals(partial.credits, { enrichment: 4 });
+
+    const usage = await estimateEndpoint(unit, {
+        body: {
+            billing_model: "usage",
+            businesses: [{ place_id: "ChIJtest1" }],
+            options: {
+                business_emails: false,
+                owner_emails: false,
+                owner_phones: true,
+            },
+        },
+    });
+    assertEquals(usage.evidence, { usage_units: 340 });
+    assertAlmostEquals(usage.credits.usd, 0.034);
 });
 
 Deno.test("mapsdata stored status and results reads never rebill the original job", async () => {
@@ -154,7 +256,7 @@ Deno.test("mapsdata stored status and results reads never rebill the original jo
 
 Deno.test("mapsdata metadata helpers replay their real production shapes for free", async () => {
     const locations = await runEndpoint({
-        unit: await testSealedUnit("mapsdata#locations"),
+        unit: await testSealedUnit("mapsdata#businesses/search/locations"),
         input: { queryParams: { q: "Berlin", country: "DE" } },
         mode: "replay",
         fixture: await loadFixture(`${fixtures}locations.json`),
@@ -166,15 +268,66 @@ Deno.test("mapsdata metadata helpers replay their real production shapes for fre
         1,
     );
 
-    const categories = await runEndpoint({
+    const categoryLookup = await runEndpoint({
         unit: await testSealedUnit("mapsdata#categories"),
         input: { queryParams: { q: "coffee" } },
         mode: "replay",
         fixture: await loadFixture(`${fixtures}categories.json`),
     });
-    assertEquals(categories.usage, { credits: {}, evidence: {} });
+    assertEquals(categoryLookup.usage, { credits: {}, evidence: {} });
     assert(
-        ((categories.output as Record<string, unknown>).categories as unknown[])
+        ((categoryLookup.output as Record<string, unknown>)
+            .categories as unknown[])
             .length >= 3,
     );
+});
+
+Deno.test("mapsdata account and multi-location search preview are free", async () => {
+    const account = await runEndpoint({
+        unit: await testSealedUnit("mapsdata#account"),
+        input: {},
+        mode: "replay",
+        fixture: {
+            name: "synthetic-account",
+            description: "Account billing model and available discoveries.",
+            calls: [{
+                req: { method: "GET", url: "{{request.url}}" },
+                res: {
+                    status: 200,
+                    body: {
+                        billing_model: "credits",
+                        discoveries_available: 100,
+                    },
+                },
+            }],
+        },
+    });
+    assertEquals(account.usage, { credits: {}, evidence: {} });
+    const preview = await runEndpoint({
+        unit: await testSealedUnit("mapsdata#businesses/search/preview"),
+        input: discoveryInput,
+        mode: "replay",
+        fixture: {
+            name: "search-preview",
+            description:
+                "Trimmed production preview for Berlin and London with two category terms.",
+            calls: [{
+                req: {
+                    method: "POST",
+                    url: "{{request.url}}",
+                    body: searchBody,
+                },
+                res: {
+                    status: 200,
+                    body: {
+                        planned_locations: 2,
+                        planned_pairs: 4,
+                        max_results: 100,
+                    },
+                },
+            }],
+        },
+    });
+    assertEquals(preview.usage, { credits: {}, evidence: {} });
+    assertEquals((preview.output as Record<string, unknown>).planned_pairs, 4);
 });

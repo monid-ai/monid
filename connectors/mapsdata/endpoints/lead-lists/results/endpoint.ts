@@ -9,7 +9,7 @@ export default defineEndpoint({
         displayName: "Get Mapsdata Job Results",
         summary: "Page through the businesses returned by a Mapsdata job.",
         description:
-            "Read one page of structured businesses from a completed " +
+            "Read one page of available businesses from a running or completed " +
             "discovery or supplied-enrichment job. Results include business " +
             "identity and local fields plus any requested contact data that " +
             "was found. Use `page` and `page_size` for jobs with more than " +

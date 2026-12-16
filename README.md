@@ -165,9 +165,15 @@ connectors/<name>/
    the authoring guide in [DEVELOPMENT.md](./DEVELOPMENT.md).
 2. Write the provider and the endpoint.
 3. Record a fixture with `deno task record`, then keep it trimmed.
-4. `deno task check && deno task test` must pass with no network.
-5. Open a pull request.
-6. Email [support@monid.ai](mailto:support@monid.ai) with the PR link, a link to
+4. Lock the new endpoint ids: run `deno task ids:check --update` and commit
+   `connectors/ids.lock.json` with the change. If the lock file conflicts when
+   you merge `main`, resolve any source conflicts first. Rerun
+   `deno task ids:check --update`, review the regenerated file, then stage it
+   with `git add connectors/ids.lock.json`.
+5. `deno task check && deno task ids:check && deno task test` must pass with no
+   network.
+6. Open a pull request.
+7. Email [support@monid.ai](mailto:support@monid.ai) with the PR link, a link to
    your API docs, and your company name. We review every connector by hand and
    will follow up from there.
 

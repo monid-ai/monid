@@ -8,8 +8,9 @@ export default defineEndpoint({
         description: "Read a business discovery or supplied-enrichment job. " +
             "The snapshot includes lifecycle status, businesses returned, " +
             "contacts enriched, settled Business Discoveries, settled " +
-            "enrichment credits, errors, and timestamps. Reading a job is " +
-            "free; the reported usage belongs to the original submit.",
+            "enrichment charges, errors, and timestamps. For a Usage-Based " +
+            "account, credits_charged is the full job charge in hundredths of " +
+            "a US cent. Reading a job is free.",
         docsUrl:
             "https://api.mapsdata.io/docs#/public-api/lead_list_status_api_v1_lead_lists__lead_list_id__get",
         categories: ["maps", "company-enrichment", "people-enrichment"],

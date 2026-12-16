@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { zEnrichmentOptions } from "../../../../schema/billing.ts";
 
 const businessFields = {
     business_name: z.string().trim().min(1).max(200).nullable().optional(),
@@ -8,6 +9,12 @@ const businessFields = {
         .optional(),
     place_id: z.string().min(8).max(256).regex(/^[A-Za-z0-9._:-]+$/)
         .nullable().optional(),
+    country_code: z.string().trim().min(2).max(80).nullable().describe(
+        "Country code or name for this business. Overrides the default when no Maps location is resolved.",
+    ).optional(),
+    phone: z.string().trim().min(3).max(64).nullable().describe(
+        "International business phone used as a country hint.",
+    ).optional(),
 };
 
 const zBusiness = z.union([
@@ -28,24 +35,18 @@ const zBusiness = z.union([
     "Business identity: provide a Google Maps URL, Place ID, or both business name and website URL.",
 );
 
-const optionFields = {
-    business_emails: z.boolean().default(true),
-    owner_emails: z.boolean().default(true),
-    owner_phones: z.boolean().default(true),
-};
-
-/** At least one billable output must remain selected, matching the API. */
-export const zEnrichmentOptions = z.union([
-    z.object({ ...optionFields, business_emails: z.literal(true) }),
-    z.object({ ...optionFields, owner_emails: z.literal(true) }),
-    z.object({ ...optionFields, owner_phones: z.literal(true) }),
-]);
-
+const countryCode = z.string().regex(/^[A-Za-z]{2}$/);
 export const zMapsdataEnrichmentBody = z.object({
     name: z.string().trim().min(1).max(200).nullable().optional(),
-    country_code: z.string().length(2).nullable().optional().describe(
-        "ISO 3166-1 alpha-2 country code; required for name-and-website inputs without a Maps identifier.",
-    ),
-    businesses: z.array(zBusiness).min(1).max(700),
+    country_code: countryCode.nullable().describe(
+        "Default ISO alpha-2 country code for rows without country evidence.",
+    ).optional(),
+    country_override: z.boolean().describe("Apply country_code to every row.")
+        .optional(),
+    country_adjustments: z.object({
+        replacements: z.record(countryCode, countryCode).optional(),
+        default_country_code: countryCode.nullable().optional(),
+    }).strict().nullable().optional(),
+    businesses: z.array(zBusiness).min(1).max(40_000),
     options: zEnrichmentOptions.optional(),
 }).strict();

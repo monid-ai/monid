@@ -2,21 +2,21 @@
 
 ## Why
 
-Monid does not currently expose a local-business discovery API that combines
-category-and-location search with outcome-priced business and owner contact
-enrichment. Mapsdata provides both through durable jobs with explicit settled
-usage in each terminal snapshot.
+Mapsdata provides multi-category, multi-location Google Maps discovery and
+contact enrichment for supplied businesses. Both run as durable jobs and
+return a settled usage receipt. The account selects a credit plan or the
+prepaid-dollar Usage-Based plan.
 
 ## What Changes
 
 - Add the `mapsdata` provider with `X-Api-Key` authentication.
-- Declare its independent Business Discoveries and enrichment-credit pools.
-- Add async business-discovery and supplied-business enrichment endpoints.
-- Add free job-status, paged-results, location, and category readers.
-- Add replay fixtures and tests for lifecycle, estimates, settled usage, and
-  free-reader non-rebilling behavior.
+- Model Business Discoveries and enrichment credits for credit plans and
+  US dollars for Usage-Based accounts.
+- Add async unified business search and supplied-business enrichment, including
+  mixed-country inputs and explicit contact selectors.
+- Add free account, search preview, job status, results, category, and location endpoints.
+- Validate the billing model before submission and replay estimates and settlement.
 
 ## Impact
 
-- Adds one provider and six endpoint documents.
-- Does not change the engine, shared contract, or category taxonomy.
+- Adds one provider and eight endpoint documents using the existing Monid contracts.
