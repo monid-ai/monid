@@ -86,6 +86,11 @@ Deno.test(`${ID}: a billed search must state its limit`, async () => {
             { limit: 1001 },
             { limit: 1, min_updated_at: "not-a-date" },
             { limit: 1, max_updated_at: "2026-1-1" },
+            { limit: 1, min_updated_at: "2026-99-99T99:99:99Z" },
+            { limit: 1, min_updated_at: "2026-13-01" },
+            { limit: 1, max_updated_at: "2026-02-00" },
+            { limit: 1, max_updated_at: "2026-01-01T24:00" },
+            { limit: 1, min_updated_at: "2026-01-01T09:60:00Z" },
         ] as Record<string, Json>[]
     ) {
         await assertRejects(() => run(bad), Error, "INVALID_INPUT");
@@ -113,6 +118,7 @@ Deno.test(`${ID}: updated_at takes the vendor's ISO date forms`, async () => {
             "2026-01-01T09:30:00",
             "2026-01-01T00:00:00Z",
             "2026-01-01T00:00:00.000+02:00",
+            "2026-12-31T23:59:59Z",
         ]
     ) {
         assertEquals(
