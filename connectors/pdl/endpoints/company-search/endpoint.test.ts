@@ -86,6 +86,7 @@ Deno.test("pdl#v5/company/search: size REQUIRED; query XOR sql survives as two s
     const rejected: Json[] = [
         // the primary limiting knob is the estimate's whole basis (D25)
         { sql },
+        { query: { term: { industry: "x" } } },
         // vendor bounds 1-100
         { sql, size: 101 },
         { sql, size: 0 },

@@ -70,5 +70,8 @@ Deno.test({
         // shape, not amounts: one CALL line, numeric
         assertEquals(Object.keys(result.usage.evidence), ["CALL"]);
         assertEquals(typeof result.usage.evidence.CALL, "number");
+        const output = result.output as Record<string, unknown>;
+        assertEquals(typeof output.name, "string");
+        assertEquals("data" in output, false);
     },
 });
