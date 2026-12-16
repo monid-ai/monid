@@ -1,0 +1,33 @@
+{
+    "name": "css-selector-no-match",
+    "description": "RECORDED LIVE 2026-12-15 against publisher.scrappey.com (key replaced by test-key in the url; long strings trimmed; proxy ipInfo reduced to the country). A cssSelector that matches nothing: HTTP 500 (not 200) with data 'error', CODE-0027, billed false, an info link. Vendor non-2xx is data; zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?key=test-key"
+            },
+            "res": {
+                "status": 500,
+                "body": {
+                    "solution": {
+                        "verified": false,
+                        "ipInfo": {
+                            "country": "Brazil",
+                            "countryCode": "BR"
+                        },
+                        "statusCode": 200,
+                        "currentUrl": "https://example.com",
+                        "method": "GET"
+                    },
+                    "timeElapsed": 5367,
+                    "data": "error",
+                    "error": "No elements found for this CSS selector, please try again: CODE-0027",
+                    "info": "https://wiki.scrappey.com/getting-started#db336d2e7b3e42429966b01e2efb7d18",
+                    "session": "147d2a8d-7055-4058-894c-0f97aa80236e",
+                    "billed": false
+                }
+            }
+        }
+    ]
+}

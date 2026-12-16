@@ -1,0 +1,16 @@
+{
+    "name": "synthetic-invalid-key",
+    "description": "SYNTHETIC — not recorded: the shape follows docs.scrappey.com (request.get response example, error-codes guide, 2026-12-15) and the publisher's failure envelope; values are placeholders. Replace via `deno task record` with the key replaced by test-key in the url (the recorder keeps request urls verbatim). A pre-flight refusal: HTTP 400 with a PLAIN TEXT body (not JSON). Zero usage; fromError keeps the text as the message.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?key=test-key"
+            },
+            "res": {
+                "status": 400,
+                "body": "This API key is invalid"
+            }
+        }
+    ]
+}

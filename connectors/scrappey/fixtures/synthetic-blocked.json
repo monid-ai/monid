@@ -1,0 +1,26 @@
+{
+    "name": "synthetic-blocked",
+    "description": "SYNTHETIC — not recorded: the shape follows docs.scrappey.com (request.get response example, error-codes guide, 2026-12-15) and the publisher's failure envelope; values are placeholders. Replace via `deno task record` with the key replaced by test-key in the url (the recorder keeps request urls verbatim). An in-band scrape failure: HTTP 200 with data 'error' and CODE-0002 (blocked), billed false. The lifecycle synthesizes 502 over providerHttpStatus 200; zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?key=test-key"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "solution": {
+                        "verified": false
+                    },
+                    "data": "error",
+                    "error": "The page returned a verification or block page: CODE-0002",
+                    "billed": false,
+                    "session": "3f0c2a8e-0000-4000-8000-000000000002",
+                    "timeElapsed": 31544,
+                    "info": "https://wiki.scrappey.com/getting-started#error-codes"
+                }
+            }
+        }
+    ]
+}
