@@ -391,4 +391,38 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to pull public government records, including financial " +
             "disclosures, filings, registries, and more.",
     },
+    {
+        id: "real-estate",
+        displayName: "Real Estate",
+        description:
+            "Tools to pull property listings for sale and rent, including " +
+            "prices, areas, rooms, locations, and more.",
+    },
+    {
+        id: "vehicles",
+        displayName: "Vehicles",
+        description:
+            "Tools to pull new and used vehicle listings, including make, " +
+            "model, year, price, mileage, and more.",
+    },
+    {
+        id: "sports",
+        displayName: "Sports",
+        description:
+            "Tools to pull sports data, including fixtures, live scores, " +
+            "results, odds, and more.",
+    },
+    {
+        id: "mercadolibre",
+        displayName: "Mercado Libre",
+        description:
+            "Mercado Libre data: listings, prices, and sellers across Latin " +
+            "America.",
+    },
+    {
+        id: "farmatodo",
+        displayName: "Farmatodo",
+        description:
+            "Farmatodo data: pharmacy products, prices, and availability.",
+    },
 ]);
