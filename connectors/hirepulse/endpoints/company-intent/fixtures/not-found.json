@@ -1,0 +1,47 @@
+{
+    "name": "not-found",
+    "description": "recorded 2026-12-11, scenario 'not-found' (no public job board; status not_found is not charged)",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.gethirepulse.xyz/v1/company-intent",
+                "body": {
+                    "domain": "neverssl.com"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": "neverssl.com",
+                    "status": "not_found",
+                    "ats_type": null,
+                    "board_slug": null,
+                    "board_match": null,
+                    "total_active_jobs": 0,
+                    "remote_jobs": 0,
+                    "jobs_with_salary": 0,
+                    "jobs_by_department": {},
+                    "top_locations": {},
+                    "top_technologies": {},
+                    "diff": null,
+                    "jobs": [],
+                    "jobs_returned": 0,
+                    "jobs_truncated": false,
+                    "note": "No public Greenhouse, Lever, Ashby, Workable, Recruitee or SmartRecruiters board found. Not charged.",
+                    "checked_at": "2026-12-11T11:42:40Z",
+                    "next_poll_after": null,
+                    "recommended_next_step": {
+                        "tool": "extract_company_contacts",
+                        "url": "https://gethirepulse.xyz/v1/extract-contacts",
+                        "body": {
+                            "domain": "neverssl.com"
+                        },
+                        "price_usd": 0.01,
+                        "zero_result_zero_charge": true
+                    }
+                }
+            }
+        }
+    ]
+}
