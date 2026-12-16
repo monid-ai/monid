@@ -12,6 +12,24 @@ version bump.
 - **WHEN** `ENGINE_VERSION` is read
 - **THEN** it equals the `version` field of engine/deno.json
 
+### Requirement: CI selects the version check base from the triggering event
+CI SHALL fetch enough Git history to find the merge base and pass the event's
+base commit to `deno task version:check --base`. On a push to `main`,
+`origin/main` can already point to the new commit, hiding the entire change.
+
+#### Scenario: A pull request changes the contract
+- **WHEN** a pull request changes a contract file without changing the engine version
+- **THEN** CI SHALL use the target commit from `github.event.pull_request.base.sha`
+  as the comparison base
+- **AND** the version check SHALL fail
+
+#### Scenario: An earlier commit in a push to main changes the contract
+- **WHEN** a push to `main` changes a contract file in its first commit and only
+  documentation in its last commit, with the engine version unchanged
+- **THEN** CI SHALL use the tip of `main` before the push (`github.event.before`)
+  as the comparison base
+- **AND** the version check SHALL fail even though the last commit only changes documentation
+
 ### Requirement: Fail-closed loading and linking
 `Engine.load(sealedUnit)` SHALL apply, in order: doc parse (`BAD_DOC`);
 `minEngineVersion ≤ ENGINE_VERSION` (`UNSUPPORTED_DOC`); every `$fn` key present in
