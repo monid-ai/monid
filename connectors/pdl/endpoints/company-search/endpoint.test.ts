@@ -34,11 +34,7 @@ Deno.test("pdl#v5/company/search happy (synthetic): each record is one company c
         credits: { company_search: 2 },
         evidence: { RESULT: 2 },
     });
-    const output = result.output as Record<string, unknown>;
-    assertEquals((output.data as unknown[]).length, 2);
-    // nothing is stripped — the raw REST body has no billing field
-    assertEquals(output.total, 5821);
-    assertEquals(output.scroll_token, "NEXT_PAGE_TOKEN");
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
 Deno.test("pdl#v5/company/search empty (synthetic): a 200 with no records bills nothing", async () => {

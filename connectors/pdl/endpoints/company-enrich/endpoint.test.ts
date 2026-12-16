@@ -1,4 +1,4 @@
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
     liveSkip,
@@ -28,6 +28,24 @@ Deno.test("pdl#v5/company/enrich happy (synthetic): flat envelope (no data wrapp
     assertEquals(output.likelihood, 10);
     assertEquals(output.name, "stripe");
     assertEquals("data" in output, false);
+});
+
+Deno.test("pdl#v5/company/enrich: unknown query key rejected before the wire", async () => {
+    const unit = await testSealedUnit("pdl#v5/company/enrich");
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    await assertRejects(
+        () =>
+            runEndpoint({
+                unit,
+                input: {
+                    queryParams: { website: ["stripe.com"], bogus: 1 },
+                },
+                mode: "replay",
+                fixture,
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
 });
 
 Deno.test("pdl#v5/company/enrich provider error (synthetic 404): no match is data, zero usage", async () => {
