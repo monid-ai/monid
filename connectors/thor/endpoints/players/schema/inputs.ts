@@ -8,7 +8,7 @@ export const zThorPlayersQueryParams = z.object({
     team_id: z.string().min(1).optional().describe(
         "A Thor team id (tm_...) to list one roster.",
     ),
-    limit: z.number().int().min(1).max(100).optional().describe(
+    limit: z.number().int().min(1).max(200).optional().describe(
         "How many players to return.",
     ),
     cursor: z.string().min(1).optional().describe(

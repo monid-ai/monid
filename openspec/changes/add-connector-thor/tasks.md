@@ -19,8 +19,13 @@
 
 - [x] 3.1 Recorded 401 (malformed key, 2026-12-16), shared chain
 - [x] 3.2 Synthetic happy: autopsy and players, from production rows
-- [x] 3.3 Tests: wire form, free (zero usage), 401 zero usage on every
-      endpoint, live autopsy gated on THOR_API_KEY (shape, not amounts)
+- [x] 3.3 Tests, one suite per endpoint: happy replay with record counts and
+      free (zero usage); compiled-schema gates (near-valid bad input plus a
+      passing near-twin via estimateEndpoint); 401 provider error with
+      isProviderError on every endpoint; live shape gated on THOR_API_KEY
+- [x] 3.3a Happy bodies for hit-rates, night autopsy and scanner are the
+      output of Thor's own handler SQL, run read-only on production rows
+      (2026-12-16); autopsy and players shaped from the same rows
 - [ ] 3.4 Replace synthetic happy fixtures via `deno task record` with
       THOR_API_KEY
 - [ ] 3.5 Follow-up change after the launch month: PER_CALL $0.002, one USD

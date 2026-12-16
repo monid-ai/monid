@@ -1,0 +1,203 @@
+{
+    "name": "synthetic-scanner-ok",
+    "description": "SYNTHETIC thor#nba/scanner for 2026-12-16, points: the body is the output of Thor's own handler SQL run read-only against production on 2026-12-16, trimmed to the first 2 of 465 rows; not an HTTP recording.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://thor-api.nbabethor.com/v1/nba/scanner?market=points&date=2026-12-16"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "player_id": "pl_55d5a98ec127184c",
+                            "name": "Jayson Tatum",
+                            "position": "Forward",
+                            "team_id": "tm_b6d481fbf6f892ea",
+                            "opponent_team_id": "tm_73355e30ce2e95c8",
+                            "game_id": "gm_39329146ed87dcc6",
+                            "tip_at": "2026-12-17T00:00:00+00:00",
+                            "home": true,
+                            "back_to_back": false,
+                            "market": "points",
+                            "season": "2026-27",
+                            "games": 23,
+                            "last_game_date": "2026-12-13",
+                            "l5": 27,
+                            "l10": 27,
+                            "l20": 27.15,
+                            "season_avg": 26.74,
+                            "sd": 7.47,
+                            "minutes_l5": 36.6,
+                            "minutes_l20": 35.05,
+                            "usage_l10": 25.37,
+                            "usage_season": 24.35,
+                            "hit_rates": {
+                                "last_10": {
+                                    "games": 10,
+                                    "overs": 5,
+                                    "unders": 5,
+                                    "pushes": 0,
+                                    "over_rate": 0.5,
+                                    "avg_margin": 0.6,
+                                    "season": "2026-27"
+                                },
+                                "last_20": {
+                                    "games": 20,
+                                    "overs": 9,
+                                    "unders": 11,
+                                    "pushes": 0,
+                                    "over_rate": 0.45,
+                                    "avg_margin": 0.6,
+                                    "season": "2026-27"
+                                },
+                                "last_5": {
+                                    "games": 5,
+                                    "overs": 3,
+                                    "unders": 2,
+                                    "pushes": 0,
+                                    "over_rate": 0.6,
+                                    "avg_margin": 0.2,
+                                    "season": "2026-27"
+                                },
+                                "season": {
+                                    "games": 23,
+                                    "overs": 10,
+                                    "unders": 13,
+                                    "pushes": 0,
+                                    "over_rate": 0.4348,
+                                    "avg_margin": 0.15,
+                                    "season": "2026-27"
+                                }
+                            },
+                            "opponent_games": 10,
+                            "opponent_rank": 19,
+                            "position_group": "F",
+                            "market_context": {
+                                "season": "2026-27",
+                                "overall": {
+                                    "games": 23,
+                                    "overs": 10,
+                                    "unders": 13,
+                                    "over_rate": 0.4348,
+                                    "avg_margin": 0.15
+                                },
+                                "venue": {
+                                    "value": "home",
+                                    "games": 8,
+                                    "overs": 3,
+                                    "unders": 5,
+                                    "over_rate": 0.375,
+                                    "avg_margin": 0.63
+                                },
+                                "rest": null,
+                                "opponent": {
+                                    "value": "tm_73355e30ce2e95c8",
+                                    "games": 1,
+                                    "overs": 1,
+                                    "unders": 0,
+                                    "over_rate": 1.0,
+                                    "avg_margin": 14.5
+                                }
+                            }
+                        },
+                        {
+                            "player_id": "pl_1fef29ebd5d4a5c0",
+                            "name": "Anthony Davis",
+                            "position": "Forward",
+                            "team_id": "tm_73355e30ce2e95c8",
+                            "opponent_team_id": "tm_b6d481fbf6f892ea",
+                            "game_id": "gm_39329146ed87dcc6",
+                            "tip_at": "2026-12-17T00:00:00+00:00",
+                            "home": false,
+                            "back_to_back": false,
+                            "market": "points",
+                            "season": "2026-27",
+                            "games": 23,
+                            "last_game_date": "2026-12-14",
+                            "l5": 21.6,
+                            "l10": 24.4,
+                            "l20": 25.05,
+                            "season_avg": 24.48,
+                            "sd": 8.61,
+                            "minutes_l5": 35.0,
+                            "minutes_l20": 34.85,
+                            "usage_l10": 20.72,
+                            "usage_season": 20.44,
+                            "hit_rates": {
+                                "last_10": {
+                                    "games": 10,
+                                    "overs": 5,
+                                    "unders": 5,
+                                    "pushes": 0,
+                                    "over_rate": 0.5,
+                                    "avg_margin": 1.5,
+                                    "season": "2026-27"
+                                },
+                                "last_20": {
+                                    "games": 20,
+                                    "overs": 11,
+                                    "unders": 9,
+                                    "pushes": 0,
+                                    "over_rate": 0.55,
+                                    "avg_margin": 2.58,
+                                    "season": "2026-27"
+                                },
+                                "last_5": {
+                                    "games": 5,
+                                    "overs": 2,
+                                    "unders": 3,
+                                    "pushes": 0,
+                                    "over_rate": 0.4,
+                                    "avg_margin": -1.1,
+                                    "season": "2026-27"
+                                },
+                                "season": {
+                                    "games": 23,
+                                    "overs": 12,
+                                    "unders": 11,
+                                    "pushes": 0,
+                                    "over_rate": 0.5217,
+                                    "avg_margin": 2.0,
+                                    "season": "2026-27"
+                                }
+                            },
+                            "opponent_games": 10,
+                            "opponent_rank": 3,
+                            "position_group": "F",
+                            "market_context": {
+                                "season": "2026-27",
+                                "overall": {
+                                    "games": 23,
+                                    "overs": 12,
+                                    "unders": 11,
+                                    "over_rate": 0.5217,
+                                    "avg_margin": 2.0
+                                },
+                                "venue": {
+                                    "value": "away",
+                                    "games": 12,
+                                    "overs": 7,
+                                    "unders": 5,
+                                    "over_rate": 0.5833,
+                                    "avg_margin": 4.33
+                                },
+                                "rest": null,
+                                "opponent": {
+                                    "value": "tm_b6d481fbf6f892ea",
+                                    "games": 2,
+                                    "overs": 2,
+                                    "unders": 0,
+                                    "over_rate": 1.0,
+                                    "avg_margin": 8.5
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -25,8 +25,9 @@ new engine capability.
     the games he played his usual minutes.
   - `thor#nba/autopsy` (`GET /v1/nba/autopsy`): one night's graded props by
     reason.
-  - `thor#nba/scanner` (`GET /v1/nba/scanner`): a slate's players ranked by
-    form with their record against the close.
+  - `thor#nba/scanner` (`GET /v1/nba/scanner`): every player on a slate
+    for one market (required): averages, minutes, usage, hit rates against
+    the close and the opponent's rank against his position.
 - **FREE for the first month in the catalog**: a provider-level `FREE`
   model. A follow-up change moves Thor to a flat `PER_CALL` $0.002 in one USD
   pool; responses carry no usage receipt, so neither model needs

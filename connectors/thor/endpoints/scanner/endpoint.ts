@@ -6,13 +6,15 @@ export default defineEndpoint({
     meta: {
         displayName: "Thor Slate Scanner",
         summary:
-            "Every player on an NBA slate with his record against the closing line, ranked by form.",
-        description: "Every player on an NBA slate (tonight by default), " +
-            "per prop market: his record against the consensus closing " +
-            "line over recent windows and Thor's form score, ranked. It " +
-            "does not know tonight's line: compare the player's record " +
-            "with the line your own odds feed shows. For why a player's " +
-            "recent props went over or under, use " +
+            "Every player on an NBA slate for one market: averages, minutes, usage and hit rates against the closing line.",
+        description: "Every player on an NBA slate (tonight by default) " +
+            "for one prop market: averages over his last 5, 10 and 20 " +
+            "games and the season with their spread, minutes and usage, " +
+            "his hit rates against the consensus closing line, back-to-" +
+            "backs, home or away, and the opponent's rank against his " +
+            "position. It does not know tonight's line: compare these " +
+            "numbers with the line your own odds feed shows. For why a " +
+            "player's recent props went over or under, use " +
             "thor#nba/players/{id}/autopsy.",
         docsUrl: "https://thor-api.nbabethor.com/docs",
         categories: ["sports-data"],

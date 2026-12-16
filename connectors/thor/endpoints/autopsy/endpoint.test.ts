@@ -1,6 +1,7 @@
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -50,7 +51,38 @@ Deno.test("thor#nba/players/{id}/autopsy happy (synthetic): free, the record and
         (result.output as Record<string, Record<string, unknown>>).data;
     assertEquals(data.games, 3);
     assertEquals((data.clean as Record<string, unknown>).games, 2);
+    assertEquals((data.results as unknown[]).length, 3);
     assertEquals((data.by_reason as Record<string, number>).extra_minutes, 1);
+});
+
+Deno.test("thor#nba/players/{id}/autopsy: last bounds in the compiled schema", async () => {
+    const unit = await testSealedUnit("thor#nba/players/{id}/autopsy");
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-autopsy-ok.json`,
+    );
+    for (const last of [0, 101]) {
+        await assertRejects(
+            () =>
+                runEndpoint({
+                    unit,
+                    input: {
+                        pathParams: { id: "Daniel Gafford" },
+                        queryParams: { last },
+                    },
+                    mode: "replay",
+                    fixture,
+                }),
+            Error,
+            "INVALID_INPUT",
+        );
+    }
+    // near-twins pass validation, network-free
+    for (const last of [1, 100]) {
+        await estimateEndpoint(unit, {
+            pathParams: { id: "Daniel Gafford" },
+            queryParams: { last },
+        });
+    }
 });
 
 Deno.test("thor#nba/players/{id}/autopsy provider error (recorded 401): data, zero usage", async () => {

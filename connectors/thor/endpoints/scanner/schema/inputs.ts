@@ -6,5 +6,5 @@ export const zThorScannerQueryParams = z.object({
     date: zThorDate.optional().describe(
         "The slate date, YYYY-MM-DD; tonight when omitted.",
     ),
-    market: zThorMarket.optional().describe("One market; all when omitted."),
+    market: zThorMarket,
 });

@@ -30,7 +30,8 @@ export default defineProvider({
             "was decided by what he did with his usual minutes or by " +
             "minutes (blowout, foul trouble, early exit, overtime, a coach's " +
             "decision) — with a clean hit rate that leaves those games out. " +
-            "Also tonight's slate ranked by form and one night's results by " +
+            "Also tonight's slate per market (averages, minutes, usage, hit " +
+            "rates, opponent rank) and one night's results by " +
             "reason. Does not return odds, lines from a named book or " +
             "betting advice: bring the line from an odds feed.",
         homepageUrl: "https://thor-api.nbabethor.com",

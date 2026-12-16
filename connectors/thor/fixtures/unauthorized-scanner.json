@@ -1,0 +1,21 @@
+{
+    "name": "unauthorized-scanner",
+    "description": "RECORDED 2026-12-16: 401 invalid_api_key for a malformed key on scanner?market=points (literal url; the market is required).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://thor-api.nbabethor.com/v1/nba/scanner?market=points"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "invalid_api_key",
+                        "message": "API key is invalid or revoked"
+                    }
+                }
+            }
+        }
+    ]
+}

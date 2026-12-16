@@ -1,0 +1,85 @@
+{
+    "name": "synthetic-night-autopsy-ok",
+    "description": "SYNTHETIC thor#nba/autopsy for 2026-12-14, points, reason blowout, limit 2: the body is the output of Thor's own handler SQL run read-only against production on 2026-12-16; not an HTTP recording.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://thor-api.nbabethor.com/v1/nba/autopsy?market=points&date=2026-12-14&reason=blowout&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "date": "2026-12-14",
+                    "market": "points",
+                    "summary": {
+                        "short_minutes": {
+                            "results": 9,
+                            "overs": 2,
+                            "unders": 7
+                        },
+                        "foul_trouble": {
+                            "results": 3,
+                            "overs": 0,
+                            "unders": 3
+                        },
+                        "left_early": {
+                            "results": 7,
+                            "overs": 0,
+                            "unders": 7
+                        },
+                        "extra_minutes": {
+                            "results": 20,
+                            "overs": 14,
+                            "unders": 6
+                        },
+                        "normal_minutes": {
+                            "results": 110,
+                            "overs": 59,
+                            "unders": 51
+                        },
+                        "blowout": {
+                            "results": 10,
+                            "overs": 1,
+                            "unders": 9
+                        }
+                    },
+                    "data": [
+                        {
+                            "player_id": "pl_81096e948dcd0da3",
+                            "name": "Bilal Coulibaly",
+                            "team_id": "tm_73355e30ce2e95c8",
+                            "opponent_team_id": "tm_b6d481fbf6f892ea",
+                            "line": 5.5,
+                            "actual": 0,
+                            "result": "under",
+                            "line_margin": -5.5,
+                            "minutes": 12.0,
+                            "usual_minutes": 23.8,
+                            "fouls": 1,
+                            "team_margin": -31,
+                            "overtime": false,
+                            "reason": "blowout"
+                        },
+                        {
+                            "player_id": "pl_53367463d533f85b",
+                            "name": "Wendell Carter Jr.",
+                            "team_id": "tm_b9bfc47f2291f433",
+                            "opponent_team_id": "tm_f77769388fc79d8d",
+                            "line": 11.5,
+                            "actual": 7,
+                            "result": "under",
+                            "line_margin": -4.5,
+                            "minutes": 26.0,
+                            "usual_minutes": 32.0,
+                            "fouls": 4,
+                            "team_margin": 32,
+                            "overtime": false,
+                            "reason": "blowout"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
