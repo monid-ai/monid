@@ -1,0 +1,41 @@
+{
+    "name": "synthetic-launches-page",
+    "description": "SYNTHETIC chain (body serialized by the VendorTrace API from a stubbed lookup, then trimmed; replace via `deno task record`): GET /v1/launches answers one launch; a non-empty page charges 40 credits ($0.02).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/launches?source=show_hn&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "total_matches": 1,
+                    "returned": 1,
+                    "since_days": 30,
+                    "launches": [
+                        {
+                            "launch_id": "show_hn:1",
+                            "source": "show_hn",
+                            "title": "Show HN: Example Launch",
+                            "company_name": "Example Launch",
+                            "domain": "example-launch.com",
+                            "launch_url": "https://news.ycombinator.com/item?id=1",
+                            "launched_at": "2026-12-15T22:23:15.059186Z",
+                            "traction_score": 0,
+                            "ai_adopted": null,
+                            "has_paid_ads": null,
+                            "distribution_gap_score": null
+                        }
+                    ],
+                    "meta": {
+                        "credits_used": 40,
+                        "usd_cost": 0.02,
+                        "balance_usd": 0.4385,
+                        "latency_ms": 0
+                    }
+                }
+            }
+        }
+    ]
+}

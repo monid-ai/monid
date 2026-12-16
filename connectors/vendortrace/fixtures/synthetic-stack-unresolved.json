@@ -1,0 +1,53 @@
+{
+    "name": "synthetic-stack-unresolved",
+    "description": "SYNTHETIC chain (body serialized by the VendorTrace API from a stubbed lookup, then trimmed; replace via `deno task record`): a domain that does not resolve is a miss: 200 with resolved false, charged nothing.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/stack?domain=unresolved-example.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": "unresolved-example.com",
+                    "resolved": false,
+                    "fetched_at": "2026-12-15T09:00:00Z",
+                    "cache_status": "miss",
+                    "summary": {
+                        "total_vendors": 0,
+                        "ai_adopted": false,
+                        "ai_vendors": [],
+                        "trust_center_url": null,
+                        "security_badges": [],
+                        "total_open_roles": null,
+                        "sales_motion": "unknown",
+                        "has_enterprise_tier": false,
+                        "site_builder": null,
+                        "has_online_booking": null,
+                        "has_live_chat": null,
+                        "adoption_gaps": null
+                    },
+                    "vendors": [],
+                    "hiring": null,
+                    "pricing": null,
+                    "local_signals": null,
+                    "company_facts": null,
+                    "topic_evidence": null,
+                    "topics_read_at": null,
+                    "meta": {
+                        "credits_used": 0,
+                        "usd_cost": 0.0,
+                        "balance_usd": 0.499,
+                        "latency_ms": 1,
+                        "billing_note": null,
+                        "retention": "default",
+                        "layers_failed": [],
+                        "deadline_exceeded": false,
+                        "homepage_blocked": false
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,72 +1,79 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
+import type { Json } from "@shared/core";
 import {
+    assertInputAccepted,
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
 
-const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+const ID = "vendortrace#v1/discover/count";
+const fixturesDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 
-Deno.test("vendortrace#v1/discover/count happy (recorded): free preflight count settles 0 credits", async () => {
-    const unit = await testSealedUnit("vendortrace#v1/discover/count");
-    const fixture = await loadFixture(`${fixturesDir}happy.json`);
+Deno.test(`${ID} (synthetic): a count is free and keeps its answer`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}synthetic-count.json`);
     const result = await runEndpoint({
         unit,
-        input: { queryParams: { uses_ai: true } },
+        input: { queryParams: { site_builder: "wordpress" } },
         mode: "replay",
         fixture,
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    assertEquals(result.usage, {
-        credits: {},
-        evidence: {},
-    });
-    const rawBody = fixture.calls[0].res.body as Record<string, unknown>;
-    const {
-        credits_used: _cu,
-        usd_cost: _uc,
-        balance_usd: _bu,
-        ...expectedMeta
-    } = rawBody.meta as Record<string, unknown>;
-    assertEquals<unknown>(result.output, { ...rawBody, meta: expectedMeta });
-    const outMeta = (result.output as Record<string, unknown>).meta as Record<
-        string,
-        unknown
-    >;
-    assertEquals("credits_used" in outMeta, false);
-    assertEquals("usd_cost" in outMeta, false);
-    assertEquals("balance_usd" in outMeta, false);
-    assertEquals(
-        typeof (result.output as Record<string, unknown>).total_matches,
-        "number",
-    );
+    // FREE: nothing counted, nothing claimed (the API's zero usd_cost
+    // prunes)
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    const body = fixture.calls[0].res.body as Record<string, Json>;
+    const output = result.output as Record<string, Json>;
+    assertEquals(output.total_matches, body.total_matches);
+    assertEquals(output.estimated_discover_usd, body.estimated_discover_usd);
+    const meta = output.meta as Record<string, Json>;
+    assertEquals("balance_usd" in meta, false);
+    assertEquals("credits_used" in meta, false);
+    // how many companies the filter could not judge stays readable
+    assertEquals(meta.excluded_unobserved, 0);
 });
 
-Deno.test("vendortrace#v1/discover/count provider error (recorded 401): zero usage", async () => {
-    const unit = await testSealedUnit("vendortrace#v1/discover/count");
-    const fixture = await loadFixture(`${fixturesDir}provider-error.json`);
+Deno.test(`${ID} provider error (synthetic 401): data, zero usage`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-unauthorized.json`,
+    );
     const result = await runEndpoint({
         unit,
-        input: { queryParams: { uses_ai: true } },
+        input: {},
         mode: "replay",
         fixture,
     });
     assertEquals(result.httpStatus, 401);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
-Deno.test("vendortrace#v1/discover/count schema gate: rejects unknown key and out-of-range score, allows valid twin", async () => {
-    const unit = await testSealedUnit("vendortrace#v1/discover/count");
-    const fixture = await loadFixture(`${fixturesDir}happy.json`);
-    const badInputs: Record<string, string | number | boolean>[] = [
-        { uses_ai: true, vendro: "anthropic" },
-        { min_b2b_saas_confidence: 101 },
-    ];
-    for (const queryParams of badInputs) {
+Deno.test(`${ID}: the estimate is zero`, async () => {
+    const unit = await testSealedUnit(ID);
+    assertEquals(await estimateEndpoint(unit, { queryParams: {} }), {
+        credits: {},
+        evidence: {},
+    });
+});
+
+Deno.test(`${ID}: a count takes the discover filters but no paging`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}synthetic-count.json`);
+    for (
+        const queryParams of [
+            { limit: 10 },
+            { offset: 0 },
+            { min_evidence: "certain" },
+            { has_online_bookings: true },
+        ] as Record<string, Json>[]
+    ) {
         await assertRejects(
             () =>
                 runEndpoint({
@@ -77,41 +84,41 @@ Deno.test("vendortrace#v1/discover/count schema gate: rejects unknown key and ou
                 }),
             Error,
             "INVALID_INPUT",
+            JSON.stringify(queryParams),
         );
     }
-    const error = await assertRejects(() =>
-        runEndpoint({
+    // the correctly spelt filters pass, and so does no filter at all
+    const accepted: Record<string, Json>[] = [
+        {},
+        { min_evidence: "observed", has_online_booking: true },
+        { has_live_chat: false },
+    ];
+    for (const queryParams of accepted) {
+        await assertInputAccepted({
             unit,
-            input: {
-                queryParams: {
-                    vendor: "anthropic",
-                    min_b2b_saas_confidence: 60,
-                },
-            },
+            input: { queryParams },
             mode: "replay",
             fixture,
-        })
-    );
-    assertEquals(String(error).includes("INVALID_INPUT"), false, String(error));
+        });
+    }
 });
 
+// Live, gated: runs only with a VendorTrace key in the environment. The
+// one live test that can never charge.
 Deno.test({
-    name: "vendortrace#v1/discover/count live (gated on VENDORTRACE_API_KEY)",
+    name: `${ID} live (gated on VENDORTRACE_CREDENTIALS_API_KEY)`,
     ignore: liveSkip("vendortrace"),
     fn: async () => {
-        const unit = await testSealedUnit("vendortrace#v1/discover/count");
+        const unit = await testSealedUnit(ID);
         const result = await runEndpoint({
             unit,
-            input: { queryParams: { uses_ai: true } },
+            input: { queryParams: { has_live_chat: true } },
             mode: "live",
         });
+        assertEquals(result.httpStatus, 200);
+        assertEquals(result.usage, { credits: {}, evidence: {} });
         assertEquals(
-            result.isProviderError,
-            false,
-            JSON.stringify(result.output),
-        );
-        assertEquals(
-            typeof (result.output as Record<string, unknown>).total_matches,
+            typeof (result.output as Record<string, Json>).total_matches,
             "number",
         );
     },

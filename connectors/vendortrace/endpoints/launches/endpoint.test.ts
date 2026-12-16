@@ -1,108 +1,90 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
+import type { Json } from "@shared/core";
 import {
+    assertInputAccepted,
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
 
-const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+const ID = "vendortrace#v1/launches";
+const fixturesDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 
-Deno.test("vendortrace#v1/launches happy (recorded): returns B2B launches and settles 2 credits", async () => {
-    const unit = await testSealedUnit("vendortrace#v1/launches");
-    const fixture = await loadFixture(`${fixturesDir}happy.json`);
+/** `meta` of a settled output, for the receipt assertions. */
+const metaOf = (output: Json) =>
+    (output as { meta: Record<string, Json> }).meta;
+
+Deno.test(`${ID} page (synthetic): a non-empty page settles $0.02; receipt absorbed`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-launches-page.json`,
+    );
     const result = await runEndpoint({
         unit,
-        input: { queryParams: { since_days: 30, limit: 1 } },
+        input: { queryParams: { source: "show_hn", limit: 2 } },
         mode: "replay",
         fixture,
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
+    // the API's own claim (meta.usd_cost) agrees with the fold
+    // (1 RESULT x $0.02), so no mismatch key settles
     assertEquals(result.usage, {
-        credits: { default: 2 },
+        credits: { default: 0.02 },
         evidence: { RESULT: 1 },
     });
-    const rawBody = fixture.calls[0].res.body as Record<string, unknown>;
-    const {
-        credits_used: _cu,
-        usd_cost: _uc,
-        balance_usd: _bu,
-        ...expectedMeta
-    } = rawBody.meta as Record<string, unknown>;
-    assertEquals<unknown>(result.output, { ...rawBody, meta: expectedMeta });
-    const outMeta = (result.output as Record<string, unknown>).meta as Record<
-        string,
-        unknown
-    >;
-    assertEquals("credits_used" in outMeta, false);
-    assertEquals("usd_cost" in outMeta, false);
-    assertEquals("balance_usd" in outMeta, false);
-    const output = result.output as Record<string, unknown>;
-    assertEquals(output.returned, 1);
-    assertEquals((output.launches as unknown[]).length, 1);
+    const meta = metaOf(result.output);
+    assertEquals("credits_used" in meta, false);
+    assertEquals("usd_cost" in meta, false);
+    assertEquals("balance_usd" in meta, false);
+    const body = fixture.calls[0].res.body as Record<string, Json>;
+    const output = result.output as Record<string, Json>;
+    assertEquals(output.launches, body.launches);
+    assertEquals(output.total_matches, body.total_matches);
 });
 
-Deno.test("vendortrace#v1/launches empty (recorded): zero matches settle 0 credits", async () => {
-    const unit = await testSealedUnit("vendortrace#v1/launches");
-    const fixture = await loadFixture(`${fixturesDir}empty.json`);
-    const result = await runEndpoint({
-        unit,
-        input: { queryParams: { min_traction: 999999999, limit: 1 } },
-        mode: "replay",
-        fixture,
-    });
-    assertEquals(result.httpStatus, 200);
-    assertEquals(result.isProviderError, false);
-    assertEquals(result.usage, {
-        credits: {},
-        evidence: { RESULT: 0 },
-    });
-    const rawBody = fixture.calls[0].res.body as Record<string, unknown>;
-    const {
-        credits_used: _cu,
-        usd_cost: _uc,
-        balance_usd: _bu,
-        ...expectedMeta
-    } = rawBody.meta as Record<string, unknown>;
-    assertEquals<unknown>(result.output, { ...rawBody, meta: expectedMeta });
-    const outMeta = (result.output as Record<string, unknown>).meta as Record<
-        string,
-        unknown
-    >;
-    assertEquals("credits_used" in outMeta, false);
-    assertEquals("usd_cost" in outMeta, false);
-    assertEquals("balance_usd" in outMeta, false);
-    assertEquals(
-        ((result.output as Record<string, unknown>).launches as unknown[])
-            .length,
-        0,
+Deno.test(`${ID} provider error (synthetic 401): data, zero usage`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-unauthorized.json`,
     );
-});
-
-Deno.test("vendortrace#v1/launches provider error (recorded 401): zero usage", async () => {
-    const unit = await testSealedUnit("vendortrace#v1/launches");
-    const fixture = await loadFixture(`${fixturesDir}provider-error.json`);
     const result = await runEndpoint({
         unit,
-        input: { queryParams: { since_days: 30, limit: 1 } },
+        input: {},
         mode: "replay",
         fixture,
     });
     assertEquals(result.httpStatus, 401);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
-Deno.test("vendortrace#v1/launches schema gate: rejects invalid source enum and unknown key, allows valid twin", async () => {
-    const unit = await testSealedUnit("vendortrace#v1/launches");
-    const fixture = await loadFixture(`${fixturesDir}happy.json`);
-    const badInputs: Record<string, string | number | boolean>[] = [
-        { source: "invalid_source" },
-        { since_days: 30, unknown_key: true },
+Deno.test(`${ID}: the estimate is one page, the most a call can cost`, async () => {
+    const unit = await testSealedUnit(ID);
+    assertEquals(await estimateEndpoint(unit, { queryParams: {} }), {
+        credits: { default: 0.02 },
+        evidence: { RESULT: 1 },
+    });
+});
+
+Deno.test(`${ID}: the API's limits are enforced before the wire`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-launches-page.json`,
+    );
+    const rejected: Record<string, Json>[] = [
+        { source: "hacker_news" },
+        { since_days: 0 },
+        { min_traction: -1 },
+        { min_distribution_gap: 101 },
+        { limit: 0 },
+        { state: "CA" },
     ];
-    for (const queryParams of badInputs) {
+    for (const queryParams of rejected) {
         await assertRejects(
             () =>
                 runEndpoint({
@@ -113,27 +95,34 @@ Deno.test("vendortrace#v1/launches schema gate: rejects invalid source enum and 
                 }),
             Error,
             "INVALID_INPUT",
+            JSON.stringify(queryParams),
         );
     }
-    const error = await assertRejects(() =>
-        runEndpoint({
+    const accepted: Record<string, Json>[] = [
+        {},
+        { source: "product_hunt", since_days: 14, min_traction: 50 },
+        { has_paid_ads: false, has_marketing_automation: false, uses_ai: true },
+    ];
+    for (const queryParams of accepted) {
+        await assertInputAccepted({
             unit,
-            input: { queryParams: { source: "yc", since_days: 30, limit: 5 } },
+            input: { queryParams },
             mode: "replay",
             fixture,
-        })
-    );
-    assertEquals(String(error).includes("INVALID_INPUT"), false, String(error));
+        });
+    }
 });
 
+// Live, gated: runs only with a VendorTrace key in the environment. A page
+// with rows costs $0.02, so this asserts shape, never an amount.
 Deno.test({
-    name: "vendortrace#v1/launches live (gated on VENDORTRACE_API_KEY)",
+    name: `${ID} live (gated on VENDORTRACE_CREDENTIALS_API_KEY)`,
     ignore: liveSkip("vendortrace"),
     fn: async () => {
-        const unit = await testSealedUnit("vendortrace#v1/launches");
+        const unit = await testSealedUnit(ID);
         const result = await runEndpoint({
             unit,
-            input: { queryParams: { since_days: 30, limit: 1 } },
+            input: { queryParams: { limit: 1 } },
             mode: "live",
         });
         assertEquals(
@@ -141,9 +130,13 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(
-            Array.isArray((result.output as Record<string, unknown>).launches),
-            true,
-        );
+        assertEquals(Object.keys(result.usage.evidence), ["RESULT"]);
+        const output = result.output as Record<string, Json>;
+        assert(Array.isArray(output.launches), "launches array present");
+        assertEquals(typeof output.total_matches, "number");
+        const meta = metaOf(result.output);
+        assertEquals("credits_used" in meta, false);
+        assertEquals("usd_cost" in meta, false);
+        assertEquals("balance_usd" in meta, false);
     },
 });

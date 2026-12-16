@@ -1,0 +1,70 @@
+{
+    "name": "synthetic-stack-partial",
+    "description": "SYNTHETIC chain (body serialized by the VendorTrace API from a stubbed lookup, then trimmed; replace via `deno task record`): a lookup with a failed layer is a partial result: 200, meta.layers_failed non-empty, charged nothing.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/stack?domain=partial-example.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": "partial-example.com",
+                    "resolved": true,
+                    "fetched_at": "2026-12-15T09:00:00Z",
+                    "cache_status": "miss",
+                    "summary": {
+                        "total_vendors": 1,
+                        "ai_adopted": false,
+                        "ai_vendors": [],
+                        "trust_center_url": null,
+                        "security_badges": null,
+                        "total_open_roles": null,
+                        "sales_motion": null,
+                        "has_enterprise_tier": null,
+                        "site_builder": null,
+                        "has_online_booking": null,
+                        "has_live_chat": null,
+                        "adoption_gaps": null
+                    },
+                    "vendors": [
+                        {
+                            "slug": "hubspot",
+                            "name": "HubSpot",
+                            "category": "crm_martech",
+                            "is_ai_vendor": false,
+                            "evidence_strength": "observed",
+                            "sources": [
+                                {
+                                    "evidence": "https://partial-example.com/",
+                                    "observed_at": "2026-12-15T09:00:00Z",
+                                    "evidence_strength": "observed"
+                                }
+                            ]
+                        }
+                    ],
+                    "hiring": null,
+                    "pricing": null,
+                    "local_signals": null,
+                    "company_facts": null,
+                    "topic_evidence": null,
+                    "topics_read_at": null,
+                    "meta": {
+                        "credits_used": 0,
+                        "usd_cost": 0.0,
+                        "balance_usd": 0.499,
+                        "latency_ms": 1,
+                        "billing_note": "partial_result_not_charged",
+                        "retention": "default",
+                        "layers_failed": [
+                            "aeo_readiness"
+                        ],
+                        "deadline_exceeded": false,
+                        "homepage_blocked": false
+                    }
+                }
+            }
+        }
+    ]
+}

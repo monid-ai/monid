@@ -1,0 +1,48 @@
+{
+    "name": "synthetic-stack-brief",
+    "description": "SYNTHETIC chain (body serialized by the VendorTrace API from a stubbed lookup, then trimmed; replace via `deno task record`): GET /v1/stack?view=brief answers the compact account brief; same receipt, 1 credit ($0.0005).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/stack?domain=example.org&view=brief"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": "example.org",
+                    "company": null,
+                    "resolved": true,
+                    "observed_at": "2026-12-15T09:00:00Z",
+                    "displacement": [
+                        {
+                            "name": "Aws",
+                            "category": "cloud_infra",
+                            "evidence_strength": "observed"
+                        }
+                    ],
+                    "mentioned_vendors": [],
+                    "hiring": null,
+                    "funding": null,
+                    "recent_changes": [],
+                    "angles": [],
+                    "angle_details": [],
+                    "company_facts": null,
+                    "topic_evidence": null,
+                    "adoption_gaps": null,
+                    "meta": {
+                        "credits_used": 1,
+                        "usd_cost": 0.0005,
+                        "balance_usd": 0.499,
+                        "latency_ms": 1,
+                        "billing_note": null,
+                        "retention": "default",
+                        "layers_failed": [],
+                        "deadline_exceeded": false,
+                        "homepage_blocked": false
+                    }
+                }
+            }
+        }
+    ]
+}

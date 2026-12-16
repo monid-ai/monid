@@ -1,0 +1,113 @@
+{
+    "name": "synthetic-stack-complete-topics",
+    "description": "SYNTHETIC chain (body serialized by the VendorTrace API from a stubbed lookup, then trimmed; replace via `deno task record`): GET /v1/stack with two topics answers a complete result with topic_evidence; the receipt charges 1 credit ($0.0005).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://vendortrace.dev/v1/stack?domain=example.com&topics=%7B%22expansion%22%3A%5B%22second+location%22%2C%22new+facility%22%5D%2C%22hiring%22%3A%5B%22now+hiring%22%5D%7D"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": "example.com",
+                    "resolved": true,
+                    "fetched_at": "2026-12-15T09:00:00Z",
+                    "cache_status": "miss",
+                    "summary": {
+                        "total_vendors": 1,
+                        "ai_adopted": false,
+                        "ai_vendors": [],
+                        "trust_center_url": null,
+                        "security_badges": null,
+                        "total_open_roles": null,
+                        "sales_motion": null,
+                        "has_enterprise_tier": null,
+                        "site_builder": null,
+                        "has_online_booking": null,
+                        "has_live_chat": null,
+                        "adoption_gaps": null
+                    },
+                    "vendors": [
+                        {
+                            "slug": "hubspot",
+                            "name": "HubSpot",
+                            "category": "crm_martech",
+                            "is_ai_vendor": false,
+                            "evidence_strength": "observed",
+                            "sources": [
+                                {
+                                    "evidence": "https://example.com/",
+                                    "observed_at": "2026-12-15T09:00:00Z",
+                                    "evidence_strength": "observed"
+                                }
+                            ]
+                        }
+                    ],
+                    "hiring": null,
+                    "pricing": null,
+                    "local_signals": null,
+                    "company_facts": {
+                        "self_description": {
+                            "text": "Example Co makes inventory software for independent bookshops.",
+                            "url": "https://example.com/",
+                            "source": "meta"
+                        }
+                    },
+                    "topic_evidence": {
+                        "expansion": {
+                            "status": "found",
+                            "reason": null,
+                            "snippets": [
+                                {
+                                    "text": "We opened a second location in Austin in 2026 to serve Central Texas.",
+                                    "url": "https://example.com/about",
+                                    "page_kind": "about",
+                                    "phrase": "second location",
+                                    "negated": false,
+                                    "about_person": false,
+                                    "boilerplate": false,
+                                    "element": "paragraph",
+                                    "headline_like": false,
+                                    "testimonial_like": false,
+                                    "repeated_on_pages": 1,
+                                    "years": [
+                                        2026
+                                    ],
+                                    "areas": []
+                                }
+                            ],
+                            "pages_read": [
+                                "https://example.com/",
+                                "https://example.com/about"
+                            ],
+                            "pages_unread": []
+                        },
+                        "hiring": {
+                            "status": "not_found",
+                            "reason": null,
+                            "snippets": [],
+                            "pages_read": [
+                                "https://example.com/",
+                                "https://example.com/about"
+                            ],
+                            "pages_unread": []
+                        }
+                    },
+                    "topics_read_at": "2026-12-15T09:00:01Z",
+                    "meta": {
+                        "credits_used": 1,
+                        "usd_cost": 0.0005,
+                        "balance_usd": 0.4995,
+                        "latency_ms": 3,
+                        "billing_note": null,
+                        "retention": "default",
+                        "layers_failed": [],
+                        "deadline_exceeded": false,
+                        "homepage_blocked": false
+                    }
+                }
+            }
+        }
+    ]
+}
