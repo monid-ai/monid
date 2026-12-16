@@ -46,10 +46,11 @@ export default defineEndpoint({
             "Track and bill an inbound call answered on a provisioned number (webhook-invoked).",
         description: "Webhook-invoked metered endpoint: the RUN tracking an " +
             "inbound call answered by one of your numbers' AI personas. " +
-            "Started by the webhook pipeline when an inbound call event " +
-            "arrives; it stays RUNNING for the life of the call, bills " +
-            "per started minute from the carrier-settled record, and " +
-            "stopping the run hangs the call up.",
+            "The run stays RUNNING for the life of the call. Stopping " +
+            "the run hangs up the call. The rate card rounds call time " +
+            "up to the next whole minute for estimates and fallback " +
+            "billing. If the carrier reports a positive costCents, " +
+            "that amount determines the final charge.",
         docsUrl: "https://saperly.com/docs/guides/voice",
         categories: ["agentic-phone"],
         notes: [

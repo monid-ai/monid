@@ -52,9 +52,11 @@ export default defineEndpoint({
         docsUrl: "https://saperly.com/docs/guides/voice",
         categories: ["agentic-phone"],
         notes: [
-            "Billing is per started minute of call time (a 61-second " +
-            "call bills as 2 minutes); an unanswered call bills nothing " +
-            "(ring time never bills).",
+            "The rate card rounds call time up to the next whole minute " +
+            "for estimates and fallback billing. A 61-second call is " +
+            "estimated at two minutes. If the carrier reports a positive " +
+            "costCents, that amount determines the final charge.",
+            "Unanswered calls are free. Ring time is never billed.",
             "A live call accrues cost continuously — the estimate " +
             "re-prices on a 30-second clock while the run is RUNNING.",
         ],
