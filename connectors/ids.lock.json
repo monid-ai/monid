@@ -1,5 +1,12 @@
 {
     "endpoints": [
+        "agenty#content",
+        "agenty#emails",
+        "agenty#links",
+        "agenty#markdown",
+        "agenty#redirects",
+        "agenty#scrape",
+        "agenty#sitemap",
         "ahrefs#batch-analysis/batch-analysis",
         "ahrefs#keywords-explorer/matching-terms",
         "ahrefs#keywords-explorer/overview",
