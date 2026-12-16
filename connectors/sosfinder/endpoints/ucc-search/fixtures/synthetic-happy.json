@@ -1,0 +1,132 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC \u2014 the exact response SHAPE of a real 2026-12-08 recording of GET /ucc/search?state=CO (debtor search, Colorado SOS + data.colorado.gov), with every party, file number, and collateral value replaced by placeholders: the live liens named private individuals. One active UCC financing statement, charged as one lookup.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.sosfinder.com/ucc/search?state=CO&value=Acme+Holdings+LLC&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "state": "CO",
+                    "stateName": "Colorado",
+                    "success": true,
+                    "query": "Acme Holdings LLC",
+                    "searchBy": "debtor",
+                    "debtorType": "organization",
+                    "count": 1,
+                    "total": 1,
+                    "truncated": false,
+                    "results": [
+                        {
+                            "fileNumber": "20250000001",
+                            "filingType": "UCC financing statement",
+                            "lienType": "ucc",
+                            "status": "Active",
+                            "isActive": true,
+                            "filingDate": "2025-03-14",
+                            "lapseDate": "2030-03-14",
+                            "debtors": [
+                                {
+                                    "name": "ACME HOLDINGS LLC",
+                                    "organizationName": "ACME HOLDINGS LLC",
+                                    "lastName": null,
+                                    "firstName": null,
+                                    "middleName": null,
+                                    "suffix": null,
+                                    "address": "100 Example Way, Denver, CO 80202",
+                                    "street": "100 Example Way",
+                                    "city": "Denver",
+                                    "state": "CO",
+                                    "zip": "80202",
+                                    "country": "United States",
+                                    "role": null,
+                                    "extra": {
+                                        "id": "1000001",
+                                        "action": "add",
+                                        "recordStatus": "active",
+                                        "addedByFiling": "20250000001"
+                                    }
+                                }
+                            ],
+                            "securedParties": [
+                                {
+                                    "name": "EXAMPLE BANK, N.A.",
+                                    "organizationName": "EXAMPLE BANK, N.A.",
+                                    "lastName": null,
+                                    "firstName": null,
+                                    "middleName": null,
+                                    "suffix": null,
+                                    "address": "1 Example Plaza, Charlotte, NC 28202",
+                                    "street": "1 Example Plaza",
+                                    "city": "Charlotte",
+                                    "state": "NC",
+                                    "zip": "28202",
+                                    "country": "United States",
+                                    "role": "secured party",
+                                    "extra": {
+                                        "id": "1000002",
+                                        "action": "add",
+                                        "recordStatus": "active",
+                                        "addedByFiling": "20250000001"
+                                    }
+                                }
+                            ],
+                            "collateral": "All equipment, inventory, and accounts receivable of Debtor, now owned or hereafter acquired, and all proceeds thereof.",
+                            "history": [
+                                {
+                                    "kind": "initial",
+                                    "type": "UCC financing statement",
+                                    "fileNumber": "20250000001",
+                                    "date": "2025-03-14",
+                                    "description": null,
+                                    "documents": [
+                                        {
+                                            "title": "Filing image (PDF)",
+                                            "url": "https://api.sosfinder.com/ucc/document?state=CO&id=20250000001",
+                                            "date": null,
+                                            "pages": null,
+                                            "extra": {}
+                                        }
+                                    ],
+                                    "extra": {
+                                        "transactionType": "Initial Filing",
+                                        "fileId": "1000003"
+                                    }
+                                }
+                            ],
+                            "documents": [
+                                {
+                                    "title": "Whole record, every filing (PDF)",
+                                    "url": "https://api.sosfinder.com/ucc/document?state=CO&id=20250000001",
+                                    "date": null,
+                                    "pages": null,
+                                    "extra": {}
+                                }
+                            ],
+                            "pages": null,
+                            "sourceUrl": "https://www.coloradosos.gov/ucc/pages/search/advanceSearch.xhtml",
+                            "extra": {}
+                        }
+                    ],
+                    "error": null,
+                    "blocked": false,
+                    "notice": null,
+                    "source": {
+                        "name": "Colorado Secretary of State UCC search, with data.colorado.gov open data",
+                        "url": "https://www.coloradosos.gov/ucc/pages/search/standardSearch.xhtml",
+                        "kind": "live+open-data"
+                    },
+                    "throughDate": null,
+                    "searchedAs": "ACME HOLDINGS",
+                    "extra": {
+                        "openDataAsOf": "2026-12-08",
+                        "stateResultRows": 2
+                    }
+                }
+            }
+        }
+    ]
+}
