@@ -1,0 +1,28 @@
+{
+    "name": "synthetic-interact-standard",
+    "description": "SYNTHETIC, not recorded against a live key. The `/v1/fetch` response to a request with `actions` and `format: \"markdown\"`, in the shape docs.usestring.ai/fetch/browser-actions documents (read 2026-12-04): the JSON envelope with the final page's `statusCode`, `headers` and `finalUrl`, and `data` as Markdown. `x-billed-request-type: browser_standard`, the browser rate on a standard proxy. Replace via `deno task record` with a real capture.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-billed-request-type": "browser_standard"
+                },
+                "body": {
+                    "statusCode": 200,
+                    "headers": {
+                        "content-type": [
+                            "text/html; charset=utf-8"
+                        ]
+                    },
+                    "finalUrl": "https://example.test/search?q=standing+desk",
+                    "data": "## Results\n\n- [Standing desk, 48 in](https://example.test/p/1)\n- [Standing desk, 60 in](https://example.test/p/2)"
+                }
+            }
+        }
+    ]
+}
