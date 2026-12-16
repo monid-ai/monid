@@ -1,6 +1,6 @@
 {
     "name": "list-users-ok",
-    "description": "Recorded 2026-12-14: a direct read of the completed job's users (after_id omitted, limit 2). Same PII placeholders as list-succeeded. Free: the nested list.charged_usd is job provenance, never a claim. LITERAL path (origin bound): {list_id} is substituted before the call.",
+    "description": "Recorded 2026-12-14: a direct read of the completed job's users (after_id omitted, limit 2). Same PII placeholders as list-succeeded. Free: the nested list.charged_usd is job provenance, never a claim. LITERAL path (origin bound): {list_id} is substituted before the call. People in this fixture are placeholders (the repo owner or famous deceased figures, per the connector-testing convention); everything else is as recorded.",
     "calls": [
         {
             "req": {
@@ -13,7 +13,7 @@
                     "list": {
                         "id": "2636962f-518f-4e7d-ae9b-e62725999ec5",
                         "type": "followers",
-                        "handle": "theodormarcu",
+                        "handle": "stevejobs",
                         "max_users": 3,
                         "status": "completed",
                         "stop_reason": null,

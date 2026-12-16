@@ -22,7 +22,7 @@ Deno.test(`${ID} job succeeded: parks RUNNING, polls to completed, settles on th
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: {
-            body: { handle: "theodormarcu", type: "followers", max_users: 3 },
+            body: { handle: "stevejobs", type: "followers", max_users: 3 },
         },
         mode: "replay",
         fixture: await loadFixture(`${chains}list-succeeded.json`),
@@ -76,7 +76,7 @@ Deno.test(`${ID} job stopped after charging: settles as a 200 with the users`, a
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: {
-            body: { handle: "theodormarcu", type: "followers", max_users: 3 },
+            body: { handle: "stevejobs", type: "followers", max_users: 3 },
         },
         mode: "replay",
         fixture,
@@ -90,7 +90,7 @@ Deno.test(`${ID} estimate: max_users is the exact ceiling, any type`, async () =
     for (const type of ["followers", "following", "verified_followers"]) {
         assertEquals(
             await estimateEndpoint(unit, {
-                body: { handle: "paulg", type, max_users: 5000 },
+                body: { handle: "stevejobs", type, max_users: 5000 },
             }),
             { credits: { default: 0.05 }, evidence: { RESULT: 5000 } },
         );
@@ -103,7 +103,7 @@ Deno.test(`${ID}: an unbounded scrape is refused before the wire`, async () => {
         () =>
             runEndpoint({
                 unit,
-                input: { body: { handle: "paulg" } },
+                input: { body: { handle: "stevejobs" } },
                 mode: "replay",
                 fixture: {
                     name: "none",
@@ -119,7 +119,7 @@ Deno.test(`${ID}: an unbounded scrape is refused before the wire`, async () => {
 Deno.test(`${ID} stop: no cancel route, so a running job is UNRESOLVED and a finished one settles`, async () => {
     const base = await loadFixture(`${chains}list-succeeded.json`);
     const input = {
-        body: { handle: "theodormarcu", type: "followers", max_users: 3 },
+        body: { handle: "stevejobs", type: "followers", max_users: 3 },
     };
     const unit = await testSealedUnit(ID);
     // still pending at stop: the job keeps charging upstream
@@ -159,7 +159,7 @@ Deno.test(`${ID} poll: an unreadable status (a 401 from a revoked key) keeps the
     const unauthorized = structuredClone(base.calls[1]);
     unauthorized.res = { status: 401, body: { error: "Unauthorized" } };
     const input = {
-        body: { handle: "theodormarcu", type: "followers", max_users: 3 },
+        body: { handle: "stevejobs", type: "followers", max_users: 3 },
     };
     const loaded = await loadEndpoint({
         unit: await testSealedUnit(ID),
@@ -176,7 +176,7 @@ Deno.test(`${ID} poll: an unreadable status (a 401 from a revoked key) keeps the
 Deno.test(`${ID} poll: a transport failure on the status read keeps the run alive`, async () => {
     const base = await loadFixture(`${chains}list-succeeded.json`);
     const input = {
-        body: { handle: "theodormarcu", type: "followers", max_users: 3 },
+        body: { handle: "stevejobs", type: "followers", max_users: 3 },
     };
     // no recorded status call: the replay transport rejects it, as a reset
     const loaded = await loadEndpoint({
@@ -226,7 +226,7 @@ Deno.test(`${ID} run budget: a job still running at runMs ends TIMEOUT (stop: UN
         const error = await assertRejects(() =>
             loaded.run({
                 body: {
-                    handle: "theodormarcu",
+                    handle: "stevejobs",
                     type: "followers",
                     max_users: 3,
                 },
@@ -247,7 +247,7 @@ Deno.test(`${ID} poll: a transport failure on the users page settles on the job 
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: {
-            body: { handle: "theodormarcu", type: "followers", max_users: 3 },
+            body: { handle: "stevejobs", type: "followers", max_users: 3 },
         },
         mode: "replay",
         fixture: { ...base, calls: base.calls.slice(0, 3) },
@@ -263,7 +263,7 @@ Deno.test(`${ID} poll: a transport failure on the users page settles on the job 
 Deno.test(`${ID} stop: an unreadable job stays UNRESOLVED; a failed job that charged settles`, async () => {
     const base = await loadFixture(`${chains}list-succeeded.json`);
     const input = {
-        body: { handle: "theodormarcu", type: "followers", max_users: 3 },
+        body: { handle: "stevejobs", type: "followers", max_users: 3 },
     };
     const unit = await testSealedUnit(ID);
     // the status read times out / resets: the job may still be charging

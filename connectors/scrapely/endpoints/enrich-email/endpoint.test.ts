@@ -14,7 +14,7 @@ const chains = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 Deno.test(`${ID} happy: a valid email costs $0.05, the charged_usd claim agrees and is plucked`, async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
-        input: { body: { handle: "theodormarcu" } },
+        input: { body: { handle: "stevejobs" } },
         mode: "replay",
         fixture: await loadFixture(`${chains}synthetic-enrich-email-ok.json`),
     });
@@ -27,13 +27,13 @@ Deno.test(`${ID} happy: a valid email costs $0.05, the charged_usd claim agrees 
     assertEquals("charged_usd" in output, false);
     assertEquals(output.charged_credits, 0);
     assertEquals(output.emailValidity, "valid");
-    assertEquals(output.domain, "cognition.com");
+    assertEquals(output.domain, "example.com");
 });
 
 Deno.test(`${ID} estimate: $0.05 per handle`, async () => {
     assertEquals(
         await estimateEndpoint(await testSealedUnit(ID), {
-            body: { handle: "@paulg" },
+            body: { handle: "@stevejobs" },
         }),
         { credits: { default: 0.05 }, evidence: { RESULT: 1 } },
     );
@@ -59,7 +59,7 @@ Deno.test(`${ID} evidence: unverified, missing, or already-paid email is free`, 
         );
         const result = await runEndpoint({
             unit,
-            input: { body: { handle: "theodormarcu" } },
+            input: { body: { handle: "stevejobs" } },
             mode: "replay",
             fixture,
         });
@@ -93,7 +93,7 @@ Deno.test({
     fn: async () => {
         const result = await runEndpoint({
             unit: await testSealedUnit(ID),
-            input: { body: { handle: "paulg" } },
+            input: { body: { handle: "XDevelopers" } },
             mode: "live",
         });
         // a lookup can fail (422) or find nothing; assert the shape only

@@ -109,7 +109,7 @@ Deno.test("scrapely 402 insufficient_balance (synthetic): free, our balance neve
 Deno.test("scrapely#enrich/email 402 (synthetic, new shape): free, our balance never leaks", async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit("scrapely#enrich/email"),
-        input: { body: { handle: "paulg" } },
+        input: { body: { handle: "stevejobs" } },
         mode: "replay",
         fixture: await loadFixture(
             `${chains}synthetic-email-insufficient-balance.json`,

@@ -1,30 +1,30 @@
 {
     "name": "synthetic-enrich-email-ok",
-    "description": "SYNTHETIC until a repriced response is recorded. Recorded 2026-12-14: POST /enrich/email for theodormarcu - a valid work email at cognition.com (address scrubbed to the user@example.com placeholder). Hand-updated 2026-12-15 to the repriced response shape (scrapely-final 62a1c89b): charged_usd 0.05 and charged_credits 0 added, as a first paid lookup from the data balance returns them. The consolidate plucks charged_usd 0.05 as the `default` claim and the fold (1 email x $0.05) agrees.",
+    "description": "SYNTHETIC until a repriced response is recorded. Recorded 2026-12-14: POST /enrich/email for stevejobs - a valid work email at example.com (address scrubbed to the user@example.com placeholder). Hand-updated 2026-12-15 to the repriced response shape (scrapely-final 62a1c89b): charged_usd 0.05 and charged_credits 0 added, as a first paid lookup from the data balance returns them. The consolidate plucks charged_usd 0.05 as the `default` claim and the fold (1 email x $0.05) agrees. People in this fixture are placeholders (the repo owner or famous deceased figures, per the connector-testing convention); everything else is as recorded.",
     "calls": [
         {
             "req": {
                 "method": "POST",
                 "url": "{{request.url}}",
                 "body": {
-                    "handle": "theodormarcu"
+                    "handle": "stevejobs"
                 }
             },
             "res": {
                 "status": 200,
                 "body": {
-                    "bio": "head of product growth @cognition",
-                    "name": "Theodor Marcu",
+                    "bio": "head of product @example",
+                    "name": "Steve Jobs",
                     "email": "user@example.com",
-                    "domain": "cognition.com",
-                    "handle": "theodormarcu",
-                    "website": "http://theodormarcu.com",
-                    "fullName": "Theodor Marcu",
-                    "lastName": "Marcu",
-                    "firstName": "Theodor",
+                    "domain": "example.com",
+                    "handle": "stevejobs",
+                    "website": "https://example.com",
+                    "fullName": "Steve Jobs",
+                    "lastName": "Jobs",
+                    "firstName": "Steve",
                     "followers": 4704,
-                    "companyName": "Cognition",
-                    "companyHandle": "cognition",
+                    "companyName": "Example Co",
+                    "companyHandle": "example",
                     "emailValidity": "valid",
                     "charged_usd": 0.05,
                     "charged_credits": 0

@@ -1,6 +1,6 @@
 {
     "name": "enrich-website-ok",
-    "description": "Recorded 2026-12-14: POST /enrich/website for two handles - one resolves (theodormarcu -> cognition.com via the company account in the bio, charged 0.01), one does not exist (handle_not_found, charged 0). Top-level charged_usd 0.01 is the vendor claim; 1 domain found x $0.01 agrees. balance_usd replaced with a placeholder (4.95) and stripped by the consolidate; the per-result charged_usd stays as provenance.",
+    "description": "Recorded 2026-12-14: POST /enrich/website for two handles - one resolves (stevejobs -> example.com via the company account in the bio, charged 0.01), one does not exist (handle_not_found, charged 0). Top-level charged_usd 0.01 is the vendor claim; 1 domain found x $0.01 agrees. balance_usd replaced with a placeholder (4.95) and stripped by the consolidate; the per-result charged_usd stays as provenance. People in this fixture are placeholders (the repo owner or famous deceased figures, per the connector-testing convention); everything else is as recorded.",
     "calls": [
         {
             "req": {
@@ -8,7 +8,7 @@
                 "url": "{{request.url}}",
                 "body": {
                     "handles": [
-                        "theodormarcu",
+                        "stevejobs",
                         "zzqxnohandle99"
                     ]
                 }
@@ -18,14 +18,14 @@
                 "body": {
                     "results": [
                         {
-                            "handle": "theodormarcu",
-                            "name": "Theodor Marcu",
-                            "domain": "cognition.com",
+                            "handle": "stevejobs",
+                            "name": "Steve Jobs",
+                            "domain": "example.com",
                             "source": "company_profile",
-                            "company_name": "Cognition",
-                            "company_handle": "cognition",
-                            "first_name": "Theodor",
-                            "last_name": "Marcu",
+                            "company_name": "Example Co",
+                            "company_handle": "example",
+                            "first_name": "Steve",
+                            "last_name": "Jobs",
                             "charged_usd": 0.01
                         },
                         {

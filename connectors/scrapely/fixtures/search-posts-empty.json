@@ -1,20 +1,20 @@
 {
     "name": "search-posts-empty",
-    "description": "Recorded 2026-12-14: a post search that finds nothing. posts [] with charged_usd 0 - the zero claim prunes, the fold counts 0 posts, and the run settles free.",
+    "description": "Recorded 2026-12-14: a post search that finds nothing. posts [] with charged_usd 0 - the zero claim prunes, the fold counts 0 posts, and the run settles free. People in this fixture are placeholders (the repo owner or famous deceased figures, per the connector-testing convention); everything else is as recorded.",
     "calls": [
         {
             "req": {
                 "method": "POST",
                 "url": "{{request.url}}",
                 "body": {
-                    "query": "from:paulg qzxwvkjplmh",
+                    "query": "from:stevejobs qzxwvkjplmh",
                     "type": "latest"
                 }
             },
             "res": {
                 "status": 200,
                 "body": {
-                    "query": "from:paulg qzxwvkjplmh",
+                    "query": "from:stevejobs qzxwvkjplmh",
                     "type": "latest",
                     "posts": [],
                     "count": 0,

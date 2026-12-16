@@ -1,13 +1,13 @@
 {
     "name": "list-succeeded",
-    "description": "Recorded 2026-12-14: the list job chain. POST /lists (followers of theodormarcu, max_users 3) answers 201 pending with users_count 0; one pending poll tick; a completed poll (users_count 3, charged_usd 0.00003); then the first page of users. PII: the three scraped followers are private individuals, so they are replaced with two fully invented placeholder users (every value invented; shape kept) - users_count stays 3, which is what evidence reads. Settles 3 users x $0.00001 = 0.00003, agreeing with the list.charged_usd claim.",
+    "description": "Recorded 2026-12-14: the list job chain. POST /lists (followers of stevejobs, max_users 3) answers 201 pending with users_count 0; one pending poll tick; a completed poll (users_count 3, charged_usd 0.00003); then the first page of users. PII: the three scraped followers are private individuals, so they are replaced with two fully invented placeholder users (every value invented; shape kept) - users_count stays 3, which is what evidence reads. Settles 3 users x $0.00001 = 0.00003, agreeing with the list.charged_usd claim. People in this fixture are placeholders (the repo owner or famous deceased figures, per the connector-testing convention); everything else is as recorded.",
     "calls": [
         {
             "req": {
                 "method": "POST",
                 "url": "{{request.url}}",
                 "body": {
-                    "handle": "theodormarcu",
+                    "handle": "stevejobs",
                     "type": "followers",
                     "max_users": 3
                 }
@@ -18,7 +18,7 @@
                     "list": {
                         "id": "2636962f-518f-4e7d-ae9b-e62725999ec5",
                         "type": "followers",
-                        "handle": "theodormarcu",
+                        "handle": "stevejobs",
                         "max_users": 3,
                         "status": "pending",
                         "stop_reason": null,
@@ -47,7 +47,7 @@
                     "list": {
                         "id": "2636962f-518f-4e7d-ae9b-e62725999ec5",
                         "type": "followers",
-                        "handle": "theodormarcu",
+                        "handle": "stevejobs",
                         "max_users": 3,
                         "status": "pending",
                         "stop_reason": null,
@@ -73,7 +73,7 @@
                     "list": {
                         "id": "2636962f-518f-4e7d-ae9b-e62725999ec5",
                         "type": "followers",
-                        "handle": "theodormarcu",
+                        "handle": "stevejobs",
                         "max_users": 3,
                         "status": "completed",
                         "stop_reason": null,
@@ -99,7 +99,7 @@
                     "list": {
                         "id": "2636962f-518f-4e7d-ae9b-e62725999ec5",
                         "type": "followers",
-                        "handle": "theodormarcu",
+                        "handle": "stevejobs",
                         "max_users": 3,
                         "status": "completed",
                         "stop_reason": null,

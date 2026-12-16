@@ -6,6 +6,6 @@ import { z } from "zod";
 
 /** An X handle as Scrapely accepts it everywhere a handle goes in. */
 export const zHandle = z.string().min(1).describe(
-    "X handle, with or without '@' (e.g. 'paulg' or '@paulg'), or an " +
+    "X handle, with or without '@' (e.g. 'XDevelopers' or '@XDevelopers'), or an " +
         "x.com / twitter.com profile URL.",
 );

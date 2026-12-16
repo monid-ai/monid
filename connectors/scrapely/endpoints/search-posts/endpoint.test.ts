@@ -16,7 +16,10 @@ Deno.test(`${ID} happy: charged_usd claim agrees with the per-post fold and is p
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: {
-            body: { query: 'from:paulg "essay" since:2026-11-01', type: "top" },
+            body: {
+                query: 'from:stevejobs "essay" since:2026-11-01',
+                type: "top",
+            },
         },
         mode: "replay",
         fixture: await loadFixture(`${chains}search-posts-ok.json`),
@@ -35,7 +38,9 @@ Deno.test(`${ID} happy: charged_usd claim agrees with the per-post fold and is p
 Deno.test(`${ID} empty search: free`, async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
-        input: { body: { query: "from:paulg qzxwvkjplmh", type: "latest" } },
+        input: {
+            body: { query: "from:stevejobs qzxwvkjplmh", type: "latest" },
+        },
         mode: "replay",
         fixture: await loadFixture(`${chains}search-posts-empty.json`),
     });
@@ -91,7 +96,7 @@ Deno.test({
     fn: async () => {
         const result = await runEndpoint({
             unit: await testSealedUnit(ID),
-            input: { body: { query: "from:paulg", type: "latest" } },
+            input: { body: { query: "from:XDevelopers", type: "latest" } },
             mode: "live",
         });
         assertEquals(

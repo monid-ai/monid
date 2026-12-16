@@ -1,6 +1,6 @@
 {
     "name": "people-search-ok",
-    "description": "Recorded 2026-12-14: POST /people/search, founders in London with 100k+ followers and a website, limit 3, sorted by followers. 3 rows (public figures) and the vendor claim charged_usd 0.003. balance_usd is the operator's own data balance - its recorded value is replaced with a placeholder (4.95), and the provider consolidate strips it from the output.",
+    "description": "Recorded 2026-12-14: POST /people/search, founders in London with 100k+ followers and a website, limit 3, sorted by followers. 3 rows and the vendor claim charged_usd 0.003. balance_usd is the operator's own data balance - its recorded value is replaced with a placeholder (4.95), and the provider consolidate strips it from the output. People in this fixture are placeholders (the repo owner or famous deceased figures, per the connector-testing convention); everything else is as recorded.",
     "calls": [
         {
             "req": {
@@ -28,28 +28,28 @@
                     "ms": 861,
                     "rows": [
                         {
-                            "twitter_handle": "hollywills",
-                            "name": "Holly Willoughby",
-                            "description": "📺 Broadcaster\n🌙 Founder of Wyldemoon \n💁🏼‍♀️✨ Mother, Wife, Sister, Daughter",
+                            "twitter_handle": "adalovelace",
+                            "name": "Ada Lovelace",
+                            "description": "Founder and writer of the first published algorithm",
                             "follower_count": 5971129,
                             "location": "London",
-                            "website": "https://linktr.ee/ReflectionsBook"
+                            "website": "https://example.com"
                         },
                         {
-                            "twitter_handle": "Fearnecotton",
-                            "name": "fearne cotton",
-                            "description": "Mum/wife/Broadcaster/founder of happy place",
+                            "twitter_handle": "alanturing",
+                            "name": "Alan Turing",
+                            "description": "Founder of computer science",
                             "follower_count": 5508871,
                             "location": "london",
-                            "website": "http://happyplaceofficial.co.uk"
+                            "website": "https://example.org"
                         },
                         {
-                            "twitter_handle": "FinnHarries",
-                            "name": "Finn Harries",
-                            "description": "Another World is Possible 👨‍🌾 Chief Designer Juntos Farm 🌎 Co-founder of Earthrise Studio 🏆Forbes 30 under 30",
+                            "twitter_handle": "gracehopper",
+                            "name": "Grace Hopper",
+                            "description": "Co-founder of COBOL",
                             "follower_count": 1387225,
                             "location": "London, England",
-                            "website": "http://finnharries.com"
+                            "website": "https://example.net"
                         }
                     ],
                     "has_more": true,

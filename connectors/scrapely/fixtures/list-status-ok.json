@@ -1,6 +1,6 @@
 {
     "name": "list-status-ok",
-    "description": "Recorded 2026-12-14: a direct read of the completed list job. Carries the job's own list.charged_usd (0.00003) nested on the job - the provider consolidate only reads a TOP-LEVEL charged_usd, so reading a job bills nothing. LITERAL path (origin bound): the engine substitutes {list_id} before the call.",
+    "description": "Recorded 2026-12-14: a direct read of the completed list job. Carries the job's own list.charged_usd (0.00003) nested on the job - the provider consolidate only reads a TOP-LEVEL charged_usd, so reading a job bills nothing. LITERAL path (origin bound): the engine substitutes {list_id} before the call. People in this fixture are placeholders (the repo owner or famous deceased figures, per the connector-testing convention); everything else is as recorded.",
     "calls": [
         {
             "req": {
@@ -13,7 +13,7 @@
                     "list": {
                         "id": "2636962f-518f-4e7d-ae9b-e62725999ec5",
                         "type": "followers",
-                        "handle": "theodormarcu",
+                        "handle": "stevejobs",
                         "max_users": 3,
                         "status": "completed",
                         "stop_reason": null,

@@ -14,7 +14,7 @@ const chains = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 Deno.test(`${ID} happy: one domain found of two handles, a miss is free`, async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
-        input: { body: { handles: ["theodormarcu", "zzqxnohandle99"] } },
+        input: { body: { handles: ["stevejobs", "zzqxnohandle99"] } },
         mode: "replay",
         fixture: await loadFixture(`${chains}enrich-website-ok.json`),
     });
@@ -30,7 +30,7 @@ Deno.test(`${ID} happy: one domain found of two handles, a miss is free`, async 
     assertEquals("charged_usd" in output, false);
     assertEquals("balance_usd" in output, false);
     // pluck is exact: the per-handle receipts survive as provenance
-    assertEquals(output.results[0].domain, "cognition.com");
+    assertEquals(output.results[0].domain, "example.com");
     assertEquals(output.results[0].charged_usd, 0.01);
     assertEquals(output.results[1].domain, null);
 });
@@ -74,7 +74,7 @@ Deno.test(`${ID}: 1-10 handles`, async () => {
 Deno.test(`${ID} provider error (recorded 401): isProviderError, free`, async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
-        input: { body: { handles: ["theodormarcu"] } },
+        input: { body: { handles: ["stevejobs"] } },
         mode: "replay",
         fixture: await loadFixture(`${chains}provider-error.json`),
     });
@@ -89,7 +89,7 @@ Deno.test({
     fn: async () => {
         const result = await runEndpoint({
             unit: await testSealedUnit(ID),
-            input: { body: { handles: ["paulg"] } },
+            input: { body: { handles: ["XDevelopers"] } },
             mode: "live",
         });
         assertEquals(
