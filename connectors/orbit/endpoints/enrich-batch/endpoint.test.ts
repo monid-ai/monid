@@ -1,11 +1,11 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import type { Json } from "@shared/core";
-import type { Logger } from "@shared/logging";
 import { fromFileUrl } from "@std/path";
 import {
     assertInputAccepted,
     estimateEndpoint,
     liveSkip,
+    loadEndpoint,
     loadFixture,
     runEndpoint,
     testSealedUnit,
@@ -192,27 +192,7 @@ Deno.test("orbit batch waits through queued and pending child responses", async 
     });
 });
 
-/** A host logger that keeps the warnings a run's fns log. */
-function warnLog() {
-    const warnings: { message: string; fields?: Record<string, unknown> }[] =
-        [];
-    const logger: Logger = {
-        debug() {},
-        info() {},
-        error() {},
-        warn(message, fields) {
-            warnings.push({ message, fields });
-        },
-        child() {
-            return logger;
-        },
-    };
-    return { logger, warnings };
-}
-
-const OUTSIDE = "orbit batch child status outside its contract — still polling";
-
-Deno.test("orbit#v3/enrich: a child status outside the contract keeps it open — logged once per child and status", async () => {
+Deno.test("orbit#v3/enrich: a child status outside the contract keeps it open — recorded once per child and status", async () => {
     const fixture = await loadFixture(`${chains}synthetic-enrich-batch.json`);
     const submit = fixture.calls[0].res.body as Record<string, Json>;
     (submit.results as Record<string, Json>[])[0].status = "queued";
@@ -226,26 +206,31 @@ Deno.test("orbit#v3/enrich: a child status outside the contract keeps it open �
     // PROF_A: queued on the submit, queued again, pending, then the two
     // completed reads (first pass, final read); PROF_B's final read last.
     fixture.calls.splice(1, 0, at("queued"), at("pending"));
-    const { logger, warnings } = warnLog();
-    const result = await runEndpoint({
+    const input = {
+        body: { profile_ids: ["PROF_A", "PROF_B"], operation: "partial" },
+    };
+    const loaded = await loadEndpoint({
         unit: await testSealedUnit(ID),
-        input: {
-            body: { profile_ids: ["PROF_A", "PROF_B"], operation: "partial" },
-        },
+        input,
         mode: "replay",
         fixture,
-        logger,
     });
-    assertEquals((result.output as Record<string, Json>).status, "completed");
-    assertEquals(result.usage, {
+    let tick = await loaded.start(input);
+    const recorded = [];
+    for (let i = 0; i < 3; i++) {
+        assert(tick.kind === "RUNNING", `tick ${i}`);
+        recorded.push(
+            (tick.state.data as Record<string, Json> | undefined)?.unlisted,
+        );
+        tick = await loaded.poll(input, tick.state);
+    }
+    const a = JSON.stringify(["BATCH1:PROF_A", "queued"]);
+    const b = JSON.stringify(["BATCH1:PROF_A", "pending"]);
+    assertEquals(recorded, [[a], [a], [a, b]]);
+    assert(tick.kind === "COMPLETED");
+    assertEquals((tick.output as Record<string, Json>).status, "completed");
+    assertEquals(tick.usage, {
         credits: { default: 5 },
         evidence: { CREDIT: 5 },
     });
-    assertEquals(
-        warnings.filter((w) => w.message === OUTSIDE).map((w) => [
-            w.fields?.requestId,
-            w.fields?.status,
-        ]),
-        [["BATCH1:PROF_A", "queued"], ["BATCH1:PROF_A", "pending"]],
-    );
 });

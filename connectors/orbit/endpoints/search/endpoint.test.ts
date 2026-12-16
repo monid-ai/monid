@@ -1,6 +1,5 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import type { Json } from "@shared/core";
-import type { Logger } from "@shared/logging";
 import { fromFileUrl } from "@std/path";
 import {
     assertInputAccepted,
@@ -351,26 +350,6 @@ Deno.test("orbit search waits for completion across queued and pending responses
     });
 });
 
-/** A host logger that keeps the warnings a run's fns log. */
-function warnLog() {
-    const warnings: { message: string; fields?: Record<string, unknown> }[] =
-        [];
-    const logger: Logger = {
-        debug() {},
-        info() {},
-        error() {},
-        warn(message, fields) {
-            warnings.push({ message, fields });
-        },
-        child() {
-            return logger;
-        },
-    };
-    return { logger, warnings };
-}
-
-const OUTSIDE = "orbit search status outside its contract — still polling";
-
 Deno.test("orbit#v3/search: `completed_with_errors` on the submit is terminal — the receipt settles 2", async () => {
     const fixture = await loadFixture(`${chains}synthetic-search-indexed.json`);
     (fixture.calls[0].res.body as Record<string, Json>).status =
@@ -434,7 +413,7 @@ Deno.test("orbit#v3/search: a failed search ends at once, even with its receipt 
     assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 
-Deno.test("orbit#v3/search: a status outside the contract, or none, keeps polling — logged once per status", async () => {
+Deno.test("orbit#v3/search: a status outside the contract, or none, keeps polling — recorded once per status", async () => {
     const fixture = await loadFixture(`${chains}synthetic-search-async.json`);
     const [submit, running, settled] = fixture.calls;
     const at = (status: string | undefined) => {
@@ -453,37 +432,56 @@ Deno.test("orbit#v3/search: a status outside the contract, or none, keeps pollin
         at(undefined),
         settled,
     ];
-    const { logger, warnings } = warnLog();
-    const result = await runEndpoint({
+    const input = { body: { query: "machine learning engineers", limit: 12 } };
+    const loaded = await loadEndpoint({
         unit: await testSealedUnit(ID),
-        input: { body: { query: "machine learning engineers", limit: 12 } },
+        input,
         mode: "replay",
         fixture,
-        logger,
     });
-    assertEquals(result.httpStatus, 200);
-    assertEquals(result.usage, {
+
+    // The run keeps polling through every unlisted status, and the state
+    // records each one once: neither the second `pending` nor the return to
+    // `queued` adds to it. The warning is logged where an entry is added.
+    let tick = await loaded.start(input);
+    const recorded = [];
+    for (let i = 0; i < 5; i++) {
+        assert(tick.kind === "RUNNING", `tick ${i}`);
+        recorded.push(
+            (tick.state.data as Record<string, Json> | undefined)?.unlisted,
+        );
+        tick = await loaded.poll(input, tick.state);
+    }
+    assertEquals(recorded, [
+        ["queued"],
+        ["queued", "pending"],
+        ["queued", "pending"],
+        ["queued", "pending"],
+        ["queued", "pending", null],
+    ]);
+    assert(tick.kind === "COMPLETED");
+    assertEquals(tick.httpStatus, 200);
+    assertEquals(tick.usage, {
         credits: { default: 2 },
         evidence: { CREDIT: 2 },
     });
-    // Neither the second `pending` nor the return to `queued` logs again.
-    assertEquals(
-        warnings.filter((w) => w.message === OUTSIDE).map((w) =>
-            w.fields?.status
-        ),
-        ["queued", "pending", null],
-    );
 });
 
-Deno.test("orbit#v3/search: `running` and a settled delivery log no status warning", async () => {
-    const { logger, warnings } = warnLog();
-    const result = await runEndpoint({
+Deno.test("orbit#v3/search: `running` and a settled delivery record no unlisted status", async () => {
+    const input = { body: { query: "machine learning engineers", limit: 12 } };
+    const loaded = await loadEndpoint({
         unit: await testSealedUnit(ID),
-        input: { body: { query: "machine learning engineers", limit: 12 } },
+        input,
         mode: "replay",
         fixture: await loadFixture(`${chains}synthetic-search-async.json`),
-        logger,
     });
-    assertEquals(result.httpStatus, 200);
-    assertEquals(warnings.filter((w) => w.message === OUTSIDE), []);
+    let tick = await loaded.start(input);
+    while (tick.kind === "RUNNING") {
+        assertEquals(
+            (tick.state.data as Record<string, Json> | undefined)?.unlisted,
+            undefined,
+        );
+        tick = await loaded.poll(input, tick.state);
+    }
+    assertEquals(tick.httpStatus, 200);
 });

@@ -1,11 +1,11 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import type { Json } from "@shared/core";
-import type { Logger } from "@shared/logging";
 import { fromFileUrl } from "@std/path";
 import {
     assertInputAccepted,
     estimateEndpoint,
     liveSkip,
+    loadEndpoint,
     loadFixture,
     runEndpoint,
     testSealedUnit,
@@ -171,26 +171,6 @@ Deno.test("orbit enrich waits through queued and generating responses", async ()
     });
 });
 
-/** A host logger that keeps the warnings a run's fns log. */
-function warnLog() {
-    const warnings: { message: string; fields?: Record<string, unknown> }[] =
-        [];
-    const logger: Logger = {
-        debug() {},
-        info() {},
-        error() {},
-        warn(message, fields) {
-            warnings.push({ message, fields });
-        },
-        child() {
-            return logger;
-        },
-    };
-    return { logger, warnings };
-}
-
-const OUTSIDE = "orbit enrich status outside its contract — still polling";
-
 Deno.test("orbit#v3/enrich/{profile_id}: a failed build ends at once, even with its receipt still open", async () => {
     const fixture = await loadFixture(`${chains}synthetic-enrich-built.json`);
     const body = fixture.calls[1].res.body as Record<string, Json>;
@@ -211,32 +191,38 @@ Deno.test("orbit#v3/enrich/{profile_id}: a failed build ends at once, even with 
     assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 
-Deno.test("orbit#v3/enrich/{profile_id}: `completed_with_errors` is not an enrichment status — polled, logged once", async () => {
+Deno.test("orbit#v3/enrich/{profile_id}: `completed_with_errors` is not an enrichment status — polled, recorded once", async () => {
     const fixture = await loadFixture(`${chains}synthetic-enrich-built.json`);
     for (const call of fixture.calls.slice(0, 2)) {
         (call.res.body as Record<string, Json>).status =
             "completed_with_errors";
     }
-    const { logger, warnings } = warnLog();
-    const result = await runEndpoint({
+    const input = {
+        pathParams: { profile_id: PROFILE },
+        body: { operation: "full" },
+    };
+    const loaded = await loadEndpoint({
         unit: await testSealedUnit(ID),
-        input: {
-            pathParams: { profile_id: PROFILE },
-            body: { operation: "full" },
-        },
+        input,
         mode: "replay",
         fixture,
-        logger,
     });
-    assertEquals((result.output as Record<string, Json>).status, "completed");
-    assertEquals(result.usage, {
+    const started = await loaded.start(input);
+    assert(started.kind === "RUNNING");
+    assertEquals(
+        (started.state.data as Record<string, Json> | undefined)?.unlisted,
+        ["completed_with_errors"],
+    );
+    const held = await loaded.poll(input, started.state);
+    assert(held.kind === "RUNNING");
+    assertEquals(
+        (held.state.data as Record<string, Json> | undefined)?.unlisted,
+        ["completed_with_errors"],
+    );
+    const settled = await loaded.poll(input, held.state);
+    assert(settled.kind === "COMPLETED");
+    assertEquals(settled.usage, {
         credits: { default: 10 },
         evidence: { CREDIT: 10 },
     });
-    assertEquals(
-        warnings.filter((w) => w.message === OUTSIDE).map((w) =>
-            w.fields?.status
-        ),
-        ["completed_with_errors"],
-    );
 });
