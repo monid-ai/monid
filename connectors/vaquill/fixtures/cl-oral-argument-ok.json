@@ -1,0 +1,38 @@
+{
+    "name": "cl-oral-argument-ok",
+    "description": "Get Oral Argument: recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/oral-arguments/USARG_5AFE93558DBD3D47A512"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "oralArgument": {
+                        "oralArgumentId": "USARG_5AFE93558DBD3D47A512",
+                        "docketId": "USDKT_E52C10D6F4BBCA0F2B10",
+                        "court": {
+                            "courtId": "US_FED_SCOTUS",
+                            "name": "Supreme Court of the United States",
+                            "shortName": "Supreme Court",
+                            "level": "supreme",
+                            "stateCode": null
+                        },
+                        "docketNumber": "25-1083",
+                        "caseName": "Mullin, Sec. of Homeland Security v. Doe",
+                        "dateArgued": "2026-04-29",
+                        "durationSeconds": 6385,
+                        "judgesText": null,
+                        "audioAvailable": false,
+                        "audioFileId": null,
+                        "sourceUrl": "http://www.supremecourt.gov/media/audio/mp3files/25-1083.mp3"
+                    },
+                    "creditsConsumed": 2,
+                    "processingTimeMs": 632.0
+                }
+            }
+        }
+    ]
+}
