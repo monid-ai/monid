@@ -1,5 +1,5 @@
-# PR / main CI — typecheck + the endpoint-id lock + tests. Publishing is a TAG
-# (publish-catalog.yml); this workflow never touches releases or AWS.
+# PR / main CI — format, lint, typecheck, contract guards + tests. Publishing
+# is a TAG (publish-catalog.yml); this workflow never touches releases or AWS.
 name: ci
 on:
     pull_request:
@@ -12,10 +12,19 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
+              with:
+                  # version:check needs the merge base and skips missing history.
+                  fetch-depth: 0
             - uses: denoland/setup-deno@v2
               with:
                   deno-version: v2.x
+            - run: deno fmt --check
+            - run: deno lint
             - run: deno task check
             # D45: changes to public endpoint and resource IDs must be reviewed.
             - run: deno task ids:check
+            # On push, origin/main already points to the new commit.
+            - run: deno task version:check --base "$BASE_SHA"
+              env:
+                  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
             - run: bash scripts/test-ci.sh
