@@ -118,7 +118,18 @@ export default defineEndpoint({
             }
             const statusUrl = data.request.url + "/" +
                 encodeURIComponent(listId);
-            const res = await utils.http({ method: "GET", url: statusUrl });
+            let res;
+            try {
+                res = await utils.http({ method: "GET", url: statusUrl });
+            } catch (error) {
+                // a timeout or reset on the lookup: same as an unreadable
+                // response below — the job may still charge, so stay alive
+                logger.warn("scrapely list status read failed", {
+                    listId,
+                    error: String(error),
+                });
+                return { kind: "RUNNING", pollAfterMs: 30_000 };
+            }
             if (res.status < 200 || res.status >= 300) {
                 // the status LOOKUP failed, not the job — which keeps
                 // scraping and charging whatever the read said (a 5xx, a

@@ -1,6 +1,12 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
+    directTransport,
+    Engine,
+    EngineError,
+    EngineErrorCode,
+} from "@monid/connector-engine";
+import {
     estimateEndpoint,
     loadEndpoint,
     loadFixture,
@@ -165,6 +171,74 @@ Deno.test(`${ID} poll: an unreadable status (a 401 from a revoked key) keeps the
     assert(started.kind === "RUNNING");
     const polled = await loaded.poll(input, started.state);
     assertEquals(polled.kind, "RUNNING");
+});
+
+Deno.test(`${ID} poll: a transport failure on the status read keeps the run alive`, async () => {
+    const base = await loadFixture(`${chains}list-succeeded.json`);
+    const input = {
+        body: { handle: "theodormarcu", type: "followers", max_users: 3 },
+    };
+    // no recorded status call: the replay transport rejects it, as a reset
+    const loaded = await loadEndpoint({
+        unit: await testSealedUnit(ID),
+        input,
+        mode: "replay",
+        fixture: { ...base, calls: [base.calls[0]] },
+    });
+    const started = await loaded.start(input);
+    assert(started.kind === "RUNNING");
+    const polled = await loaded.poll(input, started.state);
+    assertEquals(polled.kind, "RUNNING");
+});
+
+Deno.test(`${ID} run budget: a job still running at runMs ends TIMEOUT (stop: UNRESOLVED), never zero-billed`, async () => {
+    const json = (status: number, body: unknown) =>
+        new Response(JSON.stringify(body), {
+            status,
+            headers: { "content-type": "application/json" },
+        });
+    const list = { id: LIST_ID, status: "running", users_count: 0 };
+    for (const statusRead of ["running", "unreadable"] as const) {
+        const seen: string[] = [];
+        // each clock read advances an hour, so runMs runs out after a few
+        // polls without waiting on wall time
+        let fakeMs = 0;
+        const engine = new Engine({
+            transport: directTransport({
+                params: () => Promise.resolve({ apiKey: "test-key" }),
+                fetch: (input, init) => {
+                    const method = (init as { method?: string })?.method ??
+                        "GET";
+                    seen.push(method);
+                    if (method === "POST") {
+                        return Promise.resolve(json(201, { list }));
+                    }
+                    if (statusRead === "unreadable") {
+                        return Promise.reject(new Error("connection reset"));
+                    }
+                    return Promise.resolve(json(200, { list }));
+                },
+            }),
+            sleep: () => Promise.resolve(),
+            now: () => new Date(fakeMs += 3_600_000),
+        });
+        const loaded = await engine.load(await testSealedUnit(ID));
+        const error = await assertRejects(() =>
+            loaded.run({
+                body: {
+                    handle: "theodormarcu",
+                    type: "followers",
+                    max_users: 3,
+                },
+            })
+        );
+        assert(error instanceof EngineError, statusRead);
+        assertEquals(error.code, EngineErrorCode.TIMEOUT, statusRead);
+        assert(error.message.includes("(stop: UNRESOLVED)"), statusRead);
+        // started once, then only status reads — the last is stop's
+        assertEquals(seen[0], "POST");
+        assert(seen.slice(1).every((m) => m === "GET"), statusRead);
+    }
 });
 
 Deno.test(`${ID} poll: a transport failure on the users page settles on the job body`, async () => {
