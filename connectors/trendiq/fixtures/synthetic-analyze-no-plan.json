@@ -1,0 +1,16 @@
+{
+    "name": "synthetic-analyze-no-plan",
+    "description": "SYNTHETIC trendiq#v1/analyze 422: the chart had no usable setup (Trend IQ's plan check). Vendor non-2xx is DATA: zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 422,
+                "body": { "detail": "no trade plan (signal 'wait')" }
+            }
+        }
+    ]
+}
