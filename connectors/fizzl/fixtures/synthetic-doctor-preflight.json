@@ -1,6 +1,6 @@
 {
     "name": "synthetic-doctor-preflight",
-    "description": "SYNTHETIC preflight for fizzl#doctor/preflight: a go verdict for a paid x402 endpoint under the agent's budget. Shape from the published response schema (openapi.json 2026-12-16): recommended_option is the index into options.",
+    "description": "SYNTHETIC preflight for fizzl#doctor/preflight: a go verdict for a paid x402 endpoint under the agent's budget. Shape from the published response schema (openapi.json 2026-12-16): recommended_option is the index into options; each option carries the required index, payable and problems.",
     "calls": [
         {
             "req": {
@@ -22,8 +22,12 @@
                             "index": 0,
                             "protocol": "x402",
                             "network": "eip155:8453",
-                            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-                            "amount_usd": 0.01
+                            "network_name": "Base",
+                            "asset_symbol": "USDC",
+                            "amount": "10000",
+                            "usd": 0.01,
+                            "payable": true,
+                            "problems": []
                         }
                     ],
                     "reasons": [],

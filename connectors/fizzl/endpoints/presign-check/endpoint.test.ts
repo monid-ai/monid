@@ -82,6 +82,20 @@ Deno.test(`${ID}: near-valid input is rejected before any call`, async () => {
     }
 });
 
+Deno.test(`${ID}: a message at the 16,384-character cap is accepted`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-presign-check.json`,
+    );
+    const result = await runEndpoint({
+        unit,
+        input: { body: { type: "message", message: "x".repeat(16384) } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+});
+
 Deno.test({
     name: `${ID} live (gated on FIZZL_CREDENTIALS_API_KEY)`,
     ignore: liveSkip("fizzl"),
