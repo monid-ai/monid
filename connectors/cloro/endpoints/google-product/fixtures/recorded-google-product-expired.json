@@ -1,0 +1,29 @@
+{
+    "name": "recorded-google-product-expired",
+    "description": "Real recording, 2026-12-13, complete, with the token removed: a token used more than 5 minutes after the search.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.cloro.dev/v1/monitor/google/product",
+                "body": {
+                    "productResultToken": "removed-from-the-recording"
+                }
+            },
+            "res": {
+                "status": 410,
+                "body": {
+                    "success": false,
+                    "error": {
+                        "code": "RESOURCE_NOT_FOUND",
+                        "message": "Product result token has expired",
+                        "details": {
+                            "errorType": "productResultTokenExpired"
+                        },
+                        "timestamp": "2026-12-14T00:44:05.110Z"
+                    }
+                }
+            }
+        }
+    ]
+}
