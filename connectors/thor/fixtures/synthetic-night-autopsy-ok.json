@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://thor-api.nbabethor.com/v1/nba/autopsy?market=points&date=2026-12-14&reason=blowout&limit=2"
+                "url": "{{request.origin}}/v1/nba/autopsy?market=points&date=2026-12-14&reason=blowout&limit=2"
             },
             "res": {
                 "status": 200,

@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://thor-api.nbabethor.com/v1/nba/scanner?market=points&date=2026-12-16"
+                "url": "{{request.origin}}/v1/nba/scanner?market=points&date=2026-12-16"
             },
             "res": {
                 "status": 200,

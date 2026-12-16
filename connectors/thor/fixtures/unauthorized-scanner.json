@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://thor-api.nbabethor.com/v1/nba/scanner?market=points"
+                "url": "{{request.origin}}/v1/nba/scanner?market=points"
             },
             "res": {
                 "status": 401,

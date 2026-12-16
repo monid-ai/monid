@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://thor-api.nbabethor.com/v1/nba/players/Daniel%20Gafford/hit-rates?market=points&window=last_10"
+                "url": "{{request.origin}}/v1/nba/players/Daniel%20Gafford/hit-rates?market=points&window=last_10"
             },
             "res": {
                 "status": 200,

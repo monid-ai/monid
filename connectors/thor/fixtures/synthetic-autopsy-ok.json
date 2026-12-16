@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://thor-api.nbabethor.com/v1/nba/players/Daniel%20Gafford/autopsy?market=points&last=3"
+                "url": "{{request.origin}}/v1/nba/players/Daniel%20Gafford/autopsy?market=points&last=3"
             },
             "res": {
                 "status": 200,
