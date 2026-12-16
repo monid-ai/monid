@@ -12,8 +12,9 @@ SHALL meter the base price as one PER_UNIT cell per published rate:
 10 results. `additional_result` SHALL meter $0.001 per result above 10 and
 `summary` $0.001 per returned result carrying a summary. Exa's
 `costDollars.total` SHALL settle the run (provider consolidate).
-`exa#search` SHALL use a 180 s request timeout and 190 s run timeout so
-that deep types can complete; provider defaults SHALL remain unchanged.
+`exa#search` SHALL use a 60 s request timeout and 70 s run timeout so
+that deep types (deep-reasoning takes up to about 40 s) can complete;
+provider defaults SHALL remain unchanged.
 
 #### Scenario: A default search is billed at the auto rate
 - **WHEN** `exa#search` runs with no `type` and returns 3 results
@@ -31,17 +32,13 @@ that deep types can complete; provider defaults SHALL remain unchanged.
 The connector SHALL provide `exa#search/lite` (public path
 `/search/lite`, wire `POST /search`, `web-search`) whose body accepts only
 `query`, `numResults`, `category`, `includeDomains`, `excludeDomains`,
-`startPublishedDate`, `endPublishedDate`, `userLocation`, `moderation`,
-`compliance` (`"hipaa"` or null) and `contents` (`text`, `highlights`,
-`snapshotAsOf`). `snapshotAsOf` SHALL accept an ISO 8601 date-time, a
-`YYYY-MM-DD` date (midnight UTC), or null. Both new fields are optional.
+`startPublishedDate`, `endPublishedDate`, `userLocation`, `moderation`
+and `contents` (`text`, `highlights`).
 Unsupported fields, including a
 caller-supplied `type`, SHALL fail with `INVALID_INPUT` before any upstream
 call. Accepted requests SHALL carry `type: "lite"`. It SHALL bill PER_CALL
 $0.004 flat and cap `numResults` at 10 at the binding (default 10).
 The compiled `numResults` description SHALL be "Number of results (1-10)."
-Lite metadata SHALL note that `contents.snapshotAsOf` does not support
-`category`, matching the current Snapshot documentation.
 The compiler SHALL synthesize the empty estimate/evidence functions.
 
 #### Scenario: A lite search costs $0.004
@@ -51,8 +48,8 @@ The compiler SHALL synthesize the empty estimate/evidence functions.
   with no mismatch
 
 #### Scenario: Unsupported fields are rejected before the wire
-- **WHEN** the body carries `type: "deep"`, `stream`, `outputSchema`, or
-  `contents.summary`
+- **WHEN** the body carries `type: "deep"`, `stream`, `outputSchema`,
+  `contents.summary`, `contents.snapshotAsOf` or `compliance`
 - **THEN** the run fails with `INVALID_INPUT` and no upstream call
 
 #### Scenario: Lite result limit
@@ -68,8 +65,8 @@ The compiler SHALL synthesize the empty estimate/evidence functions.
 The connector SHALL provide `exa#search/deep` (public path
 `/search/deep`, wire `POST /search`, `web-search`) whose binding accepts
 only `deep-lite` and `deep` (default), caps `numResults` at 10 (default
-10), and omits `summary` from strict contents options. It SHALL retain
-its 180 s request budget and bill flat PER_CALL $0.012. Its compiled
+10), and omits `summary` from strict contents options. It SHALL use a
+60 s request budget (70 s run) and bill flat PER_CALL $0.012. Its compiled
 `numResults` description SHALL be "Number of results (1-10)." The compiler
 SHALL synthesize the empty estimate/evidence functions. Deep-reasoning,
 more results and result summaries remain available on `exa#search`.
@@ -89,3 +86,24 @@ more results and result summaries remain available on `exa#search`.
 #### Scenario: Deep estimate is flat
 - **WHEN** any accepted deep input is estimated
 - **THEN** usage is `{credits: {default: 0.012}, evidence: {CALL: 1}}`
+
+### Requirement: Deep search request body
+`exa#search/deep` SHALL send `type: "deep"` when the caller omits it, and
+SHALL strip only a top-level `stream`: a `stream` property inside a
+caller's `outputSchema` SHALL be sent unchanged.
+
+#### Scenario: The stream strip is top-level only
+- **WHEN** `exa#search/deep` runs with `stream: true`, no `type`, and an
+  `outputSchema` whose properties include a required `stream`
+- **THEN** the body sent to Exa has no top-level `stream`, carries the
+  `outputSchema` unchanged and `type: "deep"`
+
+### Requirement: Lite search does not offer Snapshot or HIPAA mode
+`exa#search/lite` SHALL NOT offer `contents.snapshotAsOf` or `compliance`.
+A Snapshot search answers without a `costDollars` receipt, so its price is
+not confirmed; HIPAA mode is enterprise-only, and our Exa account answers
+403 `FEATURE_DISABLED`.
+
+#### Scenario: Snapshot and HIPAA mode are rejected before the wire
+- **WHEN** the body carries `contents.snapshotAsOf` or `compliance`
+- **THEN** the run fails with `INVALID_INPUT` and no upstream call

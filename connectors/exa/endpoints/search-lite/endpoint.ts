@@ -1,5 +1,5 @@
 import { defineEndpoint, UsageModelKind } from "@shared/core";
-import { zExaLiteSearchBody } from "./schema/inputs.ts";
+import { zExaLiteContents, zExaLiteSearchBody } from "./schema/inputs.ts";
 
 /**
  * Exa Lite Search — `POST /search` pinned to `type: "lite"`, Exa's fastest
@@ -26,9 +26,6 @@ export default defineEndpoint({
             "for full page text. Pages come from Exa's index and are not " +
             "fetched at query time. Returns up to 10 results. $0.004 per call. " +
             "Use Exa Search for more results.",
-        notes: [
-            "contents.snapshotAsOf does not support the category parameter on Search.",
-        ],
         docsUrl: "https://exa.ai/docs/reference/search",
         categories: ["web-search"],
     },
@@ -37,12 +34,19 @@ export default defineEndpoint({
     input: {
         schema: {
             // vendor-documented API defaults, applied at the binding (D25):
-            // numResults 10, moderation false.
-            body: zExaLiteSearchBody.extend({
+            // numResults 10, moderation false. Snapshot and HIPAA mode stay
+            // in the vendor mirror but are not offered here (checked
+            // 2026-12-16): a snapshotAsOf search answers without a
+            // costDollars receipt, so its price is unconfirmed, and HIPAA
+            // mode is enterprise-only (our account answers 403
+            // FEATURE_DISABLED).
+            body: zExaLiteSearchBody.omit({ compliance: true }).extend({
                 numResults: zExaLiteSearchBody.shape.numResults.unwrap()
                     .max(10).describe("Number of results (1-10).").default(10),
                 moderation: zExaLiteSearchBody.shape.moderation.unwrap()
                     .default(false),
+                contents: zExaLiteContents.omit({ snapshotAsOf: true })
+                    .strict().optional(),
             }).strict(),
         },
         // pin the search type after strict validation of caller inputs.

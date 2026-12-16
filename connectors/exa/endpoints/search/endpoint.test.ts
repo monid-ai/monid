@@ -12,7 +12,7 @@ const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 
 Deno.test("exa#search allows time for deep search types", async () => {
     const unit = await testSealedUnit("exa#search");
-    assertEquals(unit.doc.timeouts, { requestMs: 180_000, runMs: 190_000 });
+    assertEquals(unit.doc.timeouts, { requestMs: 60_000, runMs: 70_000 });
 });
 
 Deno.test("exa#search happy: costDollars claim wins (fold rides as mismatch), receipt consolidated away", async () => {

@@ -1,6 +1,7 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json } from "@shared/core";
+import { directTransport, Engine } from "@monid/connector-engine";
 import {
     assertInputAccepted,
     estimateEndpoint,
@@ -12,6 +13,29 @@ import {
 
 const ID = "exa#search/lite";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+
+/** The body the engine sends to Exa. Replay tests match the request URL
+ *  only, so the wire body is asserted against a capturing transport. */
+async function sentBody(body: Json): Promise<Record<string, unknown>> {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}happy.json`);
+    const response = fixture.calls[0].res;
+    const sent: unknown[] = [];
+    const loaded = await new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (_url, init) => {
+                sent.push(JSON.parse(String(init?.body)));
+                return Promise.resolve(
+                    Response.json(response.body, { status: response.status }),
+                );
+            },
+        }),
+    }).load(unit);
+    await loaded.run({ body });
+    assertEquals(sent.length, 1);
+    return sent[0] as Record<string, unknown>;
+}
 
 Deno.test(`${ID} identity: a public path of its own over the shared /search wire path`, async () => {
     const unit = await testSealedUnit(ID);
@@ -40,15 +64,6 @@ Deno.test(`${ID} compiled schema advertises the 10-result limit`, async () => {
     assertEquals(
         properties.numResults.description,
         "Number of results (1-10).",
-    );
-});
-
-Deno.test(`${ID} documents the snapshot category restriction`, async () => {
-    const unit = await testSealedUnit(ID);
-    assert(
-        unit.doc.meta.notes?.includes(
-            "contents.snapshotAsOf does not support the category parameter on Search.",
-        ),
     );
 });
 
@@ -154,13 +169,28 @@ Deno.test(`${ID} schema gate: unsupported properties are rejected before the wir
     });
 });
 
-Deno.test(`${ID} schema gate: snapshot dates and compliance match the vendor schema`, async () => {
+Deno.test(`${ID} wire body: type is pinned to lite`, async () => {
+    const body = await sentBody({ query: "q", numResults: 2 });
+    assertEquals(body.type, "lite");
+    assertEquals(body.query, "q");
+});
+
+Deno.test(`${ID} schema gate: Snapshot and HIPAA mode are not offered`, async () => {
     const unit = await testSealedUnit(ID);
+    const properties = unit.doc.input.schema.body?.properties as Record<
+        string,
+        { properties?: Record<string, unknown> }
+    >;
+    assert(!("compliance" in properties), "compliance must not be advertised");
+    assert(
+        !("snapshotAsOf" in (properties.contents.properties ?? {})),
+        "contents.snapshotAsOf must not be advertised",
+    );
     const invalidBodies: Json[] = [
-        { query: "q", contents: { snapshotAsOf: "2026-02-30" } },
-        { query: "q", contents: { snapshotAsOf: "2026-01-15T00:00:00" } },
-        { query: "q", contents: { snapshotAsOf: 123 } },
-        { query: "q", compliance: "other" },
+        { query: "q", compliance: "hipaa" },
+        { query: "q", compliance: null },
+        { query: "q", contents: { snapshotAsOf: "2026-01-15" } },
+        { query: "q", contents: { text: true, snapshotAsOf: null } },
     ];
     for (const body of invalidBodies) {
         await assertRejects(
@@ -169,29 +199,10 @@ Deno.test(`${ID} schema gate: snapshot dates and compliance match the vendor sch
             "INVALID_INPUT",
         );
     }
-    for (
-        const snapshotAsOf of [
-            "2026-01-15",
-            "2026-01-15T00:00:00Z",
-            "2026-01-15T01:00:00+01:00",
-            null,
-        ]
-    ) {
-        await assertInputAccepted({
-            unit,
-            input: {
-                body: {
-                    query: "q",
-                    contents: { snapshotAsOf },
-                    compliance: "hipaa",
-                },
-            },
-            mode: "replay",
-        });
-    }
+    // the passing near-twin
     await assertInputAccepted({
         unit,
-        input: { body: { query: "q", compliance: null } },
+        input: { body: { query: "q", contents: { text: true } } },
         mode: "replay",
     });
 });

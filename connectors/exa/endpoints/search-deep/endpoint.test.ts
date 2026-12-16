@@ -1,6 +1,7 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json } from "@shared/core";
+import { directTransport, Engine } from "@monid/connector-engine";
 import {
     assertInputAccepted,
     estimateEndpoint,
@@ -12,6 +13,29 @@ import {
 
 const ID = "exa#search/deep";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+
+/** The body the engine sends to Exa. Replay tests match the request URL
+ *  only, so the wire body is asserted against a capturing transport. */
+async function sentBody(body: Json): Promise<Record<string, unknown>> {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}happy.json`);
+    const response = fixture.calls[0].res;
+    const sent: unknown[] = [];
+    const loaded = await new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (_url, init) => {
+                sent.push(JSON.parse(String(init?.body)));
+                return Promise.resolve(
+                    Response.json(response.body, { status: response.status }),
+                );
+            },
+        }),
+    }).load(unit);
+    await loaded.run({ body });
+    assertEquals(sent.length, 1);
+    return sent[0] as Record<string, unknown>;
+}
 
 Deno.test(`${ID} compiled schema advertises the 10-result limit`, async () => {
     const unit = await testSealedUnit(ID);
@@ -118,6 +142,23 @@ Deno.test(`${ID} schema gate: flat-price limits are enforced`, async () => {
         },
         mode: "replay",
     });
+});
+
+Deno.test(`${ID} wire body: type defaults to deep; the stream strip is top-level only`, async () => {
+    const streamProperty = {
+        type: "object",
+        properties: { stream: { type: "string" } },
+        required: ["stream"],
+    };
+    const body = await sentBody({
+        query: "rivers that feed into the Danube",
+        numResults: 3,
+        stream: true,
+        outputSchema: streamProperty,
+    });
+    assertEquals(body.type, "deep");
+    assert(!("stream" in body), "top-level stream must be stripped");
+    assertEquals(body.outputSchema, streamProperty);
 });
 
 Deno.test(`${ID} estimate: $0.012 flat for accepted inputs`, async () => {

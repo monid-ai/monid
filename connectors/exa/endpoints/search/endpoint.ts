@@ -36,14 +36,16 @@ export default defineEndpoint({
             "text. Without contents, results carry only title, URL and " +
             "dates. Add outputSchema to get a JSON object filled from the " +
             "results. The search types differ in speed, depth and price. " +
-            "auto is the default. lite " +
-            "and instant are the fastest and cheapest. deep-lite, deep and " +
-            "deep-reasoning run several searches for wide schemas and " +
-            "multi-step questions. category limits results to one kind of " +
-            "page, such as company pages, people profiles, news or research " +
-            "papers. Priced per call by type. $0.004 for lite, instant and " +
-            "neural. $0.007 for auto and fast. $0.012 for deep-lite and " +
-            "deep. $0.015 for deep-reasoning. Each call includes 10 results. " +
+            "auto is the default. lite is the fastest and cheapest. " +
+            "deep-lite and deep run several searches for wide schemas and " +
+            "multi-step questions. instant, fast, neural and " +
+            "deep-reasoning are older types that still work. category " +
+            "limits results to one kind of page, such as company pages, " +
+            "people profiles, news or research " +
+            "papers. Priced per call by type. $0.004 for lite (and the " +
+            "older instant and neural). $0.007 for auto (and fast). $0.012 " +
+            "for deep-lite and deep. $0.015 for deep-reasoning. Each call " +
+            "includes 10 results. " +
             "Each result above 10 adds $0.001, and each result summary adds " +
             "$0.001.",
         notes: [
@@ -54,8 +56,10 @@ export default defineEndpoint({
         categories: ["web-search"],
     },
     request: { method: "POST", path: "/search" },
-    // Deep search types can run past the provider's 30 s timeout.
-    timeouts: { requestMs: 180_000, runMs: 190_000 },
+    // deep-reasoning can take up to 40 s (Exa's published range), past the
+    // provider's 30 s default; 60 s covers it with room while staying well
+    // inside a synchronous request's limits.
+    timeouts: { requestMs: 60_000, runMs: 70_000 },
     input: {
         schema: {
             // vendor-documented API defaults, applied at the binding (moved

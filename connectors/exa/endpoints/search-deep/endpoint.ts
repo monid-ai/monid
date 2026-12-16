@@ -18,8 +18,8 @@ import { zExaDeepSearchBody } from "./schema/inputs.ts";
  * results without result summaries. Exa's own costDollars.total settles
  * every run (provider consolidate).
  *
- * Deep runs take longer than the provider's 30 s budget allows, so the
- * endpoint overrides it.
+ * Deep searches take 4-15 s by Exa's published range, so 60 s covers them
+ * with room while staying well inside a synchronous request's limits.
  */
 export default defineEndpoint({
     meta: {
@@ -39,7 +39,7 @@ export default defineEndpoint({
     },
     endpoint: "/search/deep",
     request: { method: "POST", path: "/search" },
-    timeouts: { requestMs: 180_000, runMs: 190_000 },
+    timeouts: { requestMs: 60_000, runMs: 70_000 },
     input: {
         schema: {
             // Keep the flat-price limits at the binding, not the vendor mirror.
@@ -54,10 +54,12 @@ export default defineEndpoint({
             }),
         },
         // same defense-in-depth as exa#search: `stream` is not exposed, and
-        // a pasted payload carrying it is stripped before send.
+        // a pasted payload carrying it is stripped before send. TOP-LEVEL
+        // only: a deep `omit` would also delete `stream` keys inside a
+        // caller-authored JSON Schema (`outputSchema`).
         toRequest: ({ data, utils }) => ({
             ...data.input,
-            body: utils.json.omit(data.input.body ?? {}, ["stream"]),
+            body: utils.json.pluck(data.input.body ?? {}, "$.stream").rest,
         }),
     },
     usage: {

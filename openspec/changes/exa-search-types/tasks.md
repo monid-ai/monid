@@ -7,8 +7,9 @@
       `summary`; estimate and evidence select the cell from the bound
       `type` (default `auto`)
 - [x] 1.3 meta: summary, description and a lite-limits note
-- [x] 1.4 search timeout: 180 s request / 190 s run for deep types;
-      provider defaults remain unchanged
+- [x] 1.4 search timeout: 60 s request / 70 s run for deep types
+      (deep-reasoning takes up to about 40 s); provider defaults remain
+      unchanged
 
 ## 2. New endpoints
 
@@ -16,11 +17,10 @@
       lite parameter subset, `toRequest` merges `type: "lite"`; PER_CALL
       $0.004 flat, binding cap of 10 results, synthesized estimate/evidence
 - [x] 2.2 search-deep: `endpoint: "/search/deep"`, wire `POST /search`,
-      `type` ∈ deep-lite/deep (default deep), 180 s budget, binding cap of
+      `type` ∈ deep-lite/deep (default deep), 60 s budget, binding cap of
       10 results and strict contents without summary; PER_CALL $0.012 flat,
       synthesized estimate/evidence
-- [x] 2.3 Lite and Deep compiled result descriptions advertise 1-10;
-      Lite notes the Snapshot/category restriction from the current docs
+- [x] 2.3 Lite and Deep compiled result descriptions advertise 1-10
 
 ## 3. Fixtures + tests
 
@@ -36,10 +36,24 @@
       deep-reasoning/11-result/summary rejection with passing near-twins,
       flat estimate, live deep search
 - [x] 3.5 Compiled-doc tests: Lite/Deep result maximum and description,
-      search timeouts, and Lite snapshot note
+      search timeouts
 
-## 4. Wiring
+## 4. Maintainer review (2026-12-16)
 
-- [x] 4.1 ids.lock.json: `exa#search/deep`, `exa#search/lite`
-- [x] 4.2 Verify: fmt · lint · check · test · test:live (exa) ·
+- [x] 4.1 search-deep: strip only the top-level `stream` (`pluck`, as
+      #214 did for exa#search); wire-body test: default `type: "deep"`,
+      top-level `stream` stripped, `outputSchema` kept
+- [x] 4.2 search-lite: wire-body test (`type: "lite"`); Snapshot
+      (`contents.snapshotAsOf`, no `costDollars` receipt, price
+      unconfirmed) and HIPAA mode (`compliance`, 403 `FEATURE_DISABLED` on
+      our account) dropped at the binding; the snapshot note removed
+- [x] 4.3 Timeouts 60 s request / 70 s run on exa#search and
+      exa#search/deep
+- [x] 4.4 exa#search description leads with lite, auto and deep; instant,
+      fast, neural and deep-reasoning described as older types
+
+## 5. Wiring
+
+- [x] 5.1 ids.lock.json: `exa#search/deep`, `exa#search/lite`
+- [x] 5.2 Verify: fmt · lint · check · test · test:live (exa) ·
       double-compile · version:check · ids:check · engine:run smoke

@@ -35,7 +35,7 @@ the endpoint it discovers. A single `/search` endpoint carrying an
 - **`exa#search/deep`** (new): `POST /search` restricted to `deep-lite`,
   `deep` (default), for `outputSchema` research with per-field grounding.
   Flat PER_CALL $0.012, capped at 10 results without result summaries,
-  with a 180 s request budget. Deep-reasoning and result summaries remain
+  with a 60 s request budget. Deep-reasoning and result summaries remain
   available on `exa#search`.
 - Fixtures for both new endpoints recorded live (vendor request
   diagnostics removed). `connectors/ids.lock.json` gains the two ids.
