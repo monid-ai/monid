@@ -485,3 +485,52 @@ Deno.test("orbit#v3/search: `running` and a settled delivery record no unlisted 
     }
     assertEquals(tick.httpStatus, 200);
 });
+
+Deno.test("orbit#v3/search: a delivered search without a receipt is read again until the receipt settles", async () => {
+    // queued, no receipt → completed, no receipt → completed, settled 2.
+    // `SearchSnapshot.billing` is optional and the contract never says a
+    // search without one is free, so the second read must not settle.
+    const fixture = await loadFixture(`${chains}synthetic-search-async.json`);
+    const [submit, poll] = fixture.calls;
+    const submitBody = submit.res.body as Record<string, Json>;
+    submitBody.status = "queued";
+    delete submitBody.billing;
+    const pollBody = poll.res.body as Record<string, Json>;
+    pollBody.status = "completed";
+    delete pollBody.billing;
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { query: "machine learning engineers", limit: 12 } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 2 },
+        evidence: { CREDIT: 2 },
+    });
+});
+
+Deno.test("orbit#v3/search: a submit without a receipt, then a receipt status Orbit does not list, keep the search polling", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-search-async.json`);
+    const [submit, poll] = fixture.calls;
+    const submitBody = submit.res.body as Record<string, Json>;
+    submitBody.status = "completed";
+    delete submitBody.billing;
+    const pollBody = poll.res.body as Record<string, Json>;
+    pollBody.status = "completed";
+    pollBody.billing = {
+        ...(pollBody.billing as Record<string, Json>),
+        status: "pending",
+    };
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { query: "machine learning engineers", limit: 12 } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.usage, {
+        credits: { default: 2 },
+        evidence: { CREDIT: 2 },
+    });
+});

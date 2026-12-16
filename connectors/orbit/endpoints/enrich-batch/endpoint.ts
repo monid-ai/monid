@@ -22,7 +22,9 @@ import { zBatchEnrichBody } from "./schema/inputs.ts";
  * evidence and consolidate only to add them up. A child already at depth
  * settles the zero Orbit charged for it, whichever status code its submit
  * answered with. A child is open until its status is terminal AND its
- * receipt is settled. A child's status is `EnrichSnapshot.status` (running,
+ * receipt, when it carries one, reads `settled`; a child with no receipt was
+ * served from the stored profile (the contract omits `EnrichSnapshot.billing`
+ * then) and is free. A child's status is `EnrichSnapshot.status` (running,
  * completed, failed): any other status, or none, keeps the child open and is
  * logged once per child and status.
  *
@@ -128,9 +130,14 @@ export default defineEndpoint({
                     );
                     warned.push(JSON.stringify([id, unlisted]));
                 }
+                // No receipt: served from the stored profile, free.
+                const billing = utils.json.optionalGet(row, "$.billing");
+                const unsettled = billing !== undefined && billing !== null &&
+                    utils.json.optionalGet(row, "$.billing.status") !==
+                        "settled";
                 if (
                     (status !== "completed" && status !== "failed") ||
-                    utils.json.optionalGet(row, "$.billing.status") === "open"
+                    unsettled
                 ) pending.push(id);
             }
             const state = {
@@ -179,6 +186,11 @@ export default defineEndpoint({
             };
             const pending = [];
             const warned = [...(previous.unlisted ?? [])];
+            // Four minutes in, these are full builds, and those run for tens
+            // of minutes: thirty seconds a tick, on either pass.
+            const slowMs = data.lifecycle.state.timing.attempts > 24
+                ? 30_000
+                : 0;
             let backoffMs = 0;
             const reads = await readAll(previous.pending);
             for (const { id, res } of reads) {
@@ -219,11 +231,15 @@ export default defineEndpoint({
                         warned.push(key);
                     }
                 }
+                const billing = ok
+                    ? utils.json.optionalGet(res.body, "$.billing")
+                    : undefined;
+                const unsettled = billing !== undefined && billing !== null &&
+                    utils.json.optionalGet(res.body, "$.billing.status") !==
+                        "settled";
                 if (
                     (status !== "completed" && status !== "failed") ||
-                    (ok &&
-                        utils.json.optionalGet(res.body, "$.billing.status") ===
-                            "open")
+                    unsettled
                 ) {
                     pending.push(id);
                 }
@@ -235,11 +251,6 @@ export default defineEndpoint({
                         pollAfterMs: backoffMs,
                     });
                 }
-                // Four minutes in, these are full builds, and those run for
-                // tens of minutes: thirty seconds a tick.
-                const slowMs = data.lifecycle.state.timing.attempts > 24
-                    ? 30_000
-                    : 0;
                 const waitMs = backoffMs > slowMs ? backoffMs : slowMs;
                 return {
                     kind: "RUNNING",
@@ -305,10 +316,13 @@ export default defineEndpoint({
                         warned.push(key);
                     }
                 }
+                const billing = utils.json.optionalGet(res.body, "$.billing");
+                const unsettled = billing !== undefined && billing !== null &&
+                    utils.json.optionalGet(res.body, "$.billing.status") !==
+                        "settled";
                 if (
                     (status !== "completed" && status !== "failed") ||
-                    utils.json.optionalGet(res.body, "$.billing.status") ===
-                        "open"
+                    unsettled
                 ) {
                     reopened.push(id);
                     continue;
@@ -317,9 +331,14 @@ export default defineEndpoint({
                 results.push(res.body);
             }
             if (reopened.length > 0) {
+                // Same cadence as the first pass: the longer of a transient
+                // lookup's backoff and the long-build floor.
+                const waitMs = finalBackoffMs > slowMs
+                    ? finalBackoffMs
+                    : slowMs;
                 logger.warn("orbit batch final read still pending", {
                     reopened: reopened.length,
-                    pollAfterMs: finalBackoffMs,
+                    pollAfterMs: waitMs,
                 });
                 return {
                     kind: "RUNNING",
@@ -330,9 +349,7 @@ export default defineEndpoint({
                             ...(warned.length > 0 ? { unlisted: warned } : {}),
                         },
                     },
-                    ...(finalBackoffMs > 0
-                        ? { pollAfterMs: finalBackoffMs }
-                        : {}),
+                    ...(waitMs > 0 ? { pollAfterMs: waitMs } : {}),
                 };
             }
             logger.info("orbit batch enrich settled", {

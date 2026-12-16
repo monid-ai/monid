@@ -234,3 +234,57 @@ Deno.test("orbit#v3/enrich: a child status outside the contract keeps it open â€
         evidence: { CREDIT: 5 },
     });
 });
+
+Deno.test("orbit#v3/enrich: a child whose receipt status Orbit does not list stays open", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-enrich-batch.json`);
+    const unlisted = structuredClone(fixture.calls[1]);
+    const body = unlisted.res.body as Record<string, Json>;
+    body.billing = {
+        ...(body.billing as Record<string, Json>),
+        status: "pending",
+    };
+    fixture.calls.splice(1, 0, unlisted);
+    const input = {
+        body: { profile_ids: ["PROF_A", "PROF_B"], operation: "partial" },
+    };
+    const loaded = await loadEndpoint({
+        unit: await testSealedUnit(ID),
+        input,
+        mode: "replay",
+        fixture,
+    });
+    const started = await loaded.start(input);
+    assert(started.kind === "RUNNING");
+    const held = await loaded.poll(input, started.state);
+    assert(held.kind === "RUNNING", "the receipt is not settled");
+    const settled = await loaded.poll(input, held.state);
+    assert(settled.kind === "COMPLETED");
+    assertEquals(settled.usage, {
+        credits: { default: 5 },
+        evidence: { CREDIT: 5 },
+    });
+});
+
+Deno.test("orbit#v3/enrich: a child the final read reopens waits at least 30 s on a long run", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-enrich-batch.json`);
+    // First pass: PROF_A settled. Final read: PROF_A back to running.
+    (fixture.calls[2].res.body as Record<string, Json>).status = "running";
+    const input = {
+        body: { profile_ids: ["PROF_A", "PROF_B"], operation: "partial" },
+    };
+    const loaded = await loadEndpoint({
+        unit: await testSealedUnit(ID),
+        input,
+        mode: "replay",
+        fixture,
+    });
+    const started = await loaded.start(input);
+    assert(started.kind === "RUNNING");
+    assert(started.state.timing !== undefined);
+    const reopened = await loaded.poll(input, {
+        ...started.state,
+        timing: { ...started.state.timing, attempts: 25 },
+    });
+    assert(reopened.kind === "RUNNING");
+    assertEquals(reopened.pollAfterMs, 30_000);
+});

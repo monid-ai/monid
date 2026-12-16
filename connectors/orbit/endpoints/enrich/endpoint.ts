@@ -8,8 +8,10 @@ import { zEnrichBody, zEnrichPathParams } from "./schema/inputs.ts";
  * ASYNC. The submit answers with `request_id` and a status; the lifecycle
  * polls the route Orbit names in `links.status` until the status is terminal,
  * so one monid run returns the finished profile. `EnrichSnapshot.status` is
- * running, completed or failed: `completed` settles once its receipt is no
- * longer `open`, `failed` ends at once (an error settles at zero, so its
+ * running, completed or failed: `completed` settles once its receipt reads
+ * `settled`, or at once when it carries none — the contract omits
+ * `EnrichSnapshot.billing` when Orbit serves the request from the stored
+ * profile, which is free. `failed` ends at once (an error settles at zero, so its
  * receipt changes nothing), and any other status, or none, keeps the run
  * polling and is logged once per run.
  *
@@ -138,7 +140,11 @@ export default defineEndpoint({
                 res.body,
                 "$.billing.status",
             );
-            if (status === "completed" && receipt !== "open") {
+            // No receipt at all: served from the stored profile, free.
+            const billing = utils.json.optionalGet(res.body, "$.billing");
+            const receiptFinal = billing === undefined || billing === null ||
+                receipt === "settled";
+            if (status === "completed" && receiptFinal) {
                 logger.info("orbit enrich settled on submit", {
                     requestId,
                     status: String(status),
@@ -213,6 +219,10 @@ export default defineEndpoint({
                 res.body,
                 "$.billing.status",
             );
+            // No receipt at all: served from the stored profile, free.
+            const billing = utils.json.optionalGet(res.body, "$.billing");
+            const receiptFinal = billing === undefined || billing === null ||
+                receipt === "settled";
             // Two minutes in, this is a full build, and those run for tens
             // of minutes: fifteen seconds a tick.
             const slow = data.lifecycle.state.timing.attempts > 24;
@@ -248,11 +258,11 @@ export default defineEndpoint({
                     ? { kind: "RUNNING", pollAfterMs: 15_000 }
                     : { kind: "RUNNING" };
             }
-            // Still running, or completed with the charge not yet final.
+            // Still running, or completed with a receipt not yet settled.
             // A `failed` build ends now whatever its receipt says.
             if (
                 status === "running" ||
-                (status === "completed" && receipt === "open")
+                (status === "completed" && !receiptFinal)
             ) {
                 return slow
                     ? { kind: "RUNNING", pollAfterMs: 15_000 }

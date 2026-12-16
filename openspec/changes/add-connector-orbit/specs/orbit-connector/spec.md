@@ -51,15 +51,26 @@ states or from the submit's status code. Rates SHALL appear only in
 - **THEN** `billing` is absent from the output
 
 ### Requirement: A run is terminal when its receipt is
-A run SHALL settle as a success only on a success status with a receipt that
-is not `open`: `completed` or `completed_with_errors` for a search,
-`completed` for an enrichment or a batch child. A `failed` search or
-enrichment SHALL end at once. Any other status, or none, SHALL keep the run
-or child pending and SHALL be logged once per run and status.
+A run SHALL settle as a success only on a success status (`completed` or
+`completed_with_errors` for a search, `completed` for an enrichment or a
+batch child) with a receipt Orbit marked `settled`. An enrichment or child
+with no receipt was served from the stored profile and is free. A `failed`
+search or enrichment SHALL end at once. Any other status, or none, SHALL keep
+the run or child pending and SHALL be logged once per run and status.
 
 #### Scenario: A terminal status with an open receipt is read again
 - **WHEN** a status read answers `completed` with a receipt still `open`
 - **THEN** the poll returns RUNNING and the next read's settled receipt bills
+
+#### Scenario: A delivered search without a receipt is read again
+- **WHEN** a search submit or status read answers `completed` with no
+  `billing`, or with a `billing.status` other than `settled`
+- **THEN** the run stays RUNNING, and the read that carries a settled receipt
+  bills it
+
+#### Scenario: An enrichment without a receipt settles free
+- **WHEN** an enrichment read answers `completed` with no `billing`
+- **THEN** the run settles at once with no credits
 
 #### Scenario: A search that ended with errors settles its receipt
 - **WHEN** a search submit or status read answers `completed_with_errors`

@@ -35,8 +35,11 @@ const orbitDefaults = {
  * evidence and consolidate read it, and this endpoint adds nothing to them.
  * The run is financially terminal when the RECEIPT is: a completed status
  * (`completed` or `completed_with_errors`, both of which delivered people)
- * whose receipt still reads `open` is polled again, so a settle that lands a
- * moment after the status never bills a partial figure. A `failed` search
+ * settles only on a receipt Orbit has marked `settled`. One that still reads
+ * `open`, carries another value, or is missing is polled again, so a settle
+ * that lands a moment after the status never bills a partial figure —
+ * `SearchSnapshot.billing` is optional and the contract never says a search
+ * without one is free. A `failed` search
  * ends at once: an error settles at zero, so its receipt changes nothing.
  * A status Orbit's contract does not list (`SearchSnapshot.status`:
  * running, completed, completed_with_errors, failed), or none, keeps the
@@ -199,7 +202,7 @@ export default defineEndpoint({
             );
             const delivered = status === "completed" ||
                 status === "completed_with_errors";
-            if (delivered && receipt !== "open") {
+            if (delivered && receipt === "settled") {
                 // A search over people Orbit can already answer for never
                 // goes RUNNING at all.
                 logger.info("orbit search settled on submit", {
@@ -315,9 +318,10 @@ export default defineEndpoint({
                     ? { kind: "RUNNING", pollAfterMs: 15_000 }
                     : { kind: "RUNNING" };
             }
-            // Still running, or delivered with the charge not yet final.
-            // A `failed` search ends now whatever its receipt says.
-            if (status === "running" || (delivered && receipt === "open")) {
+            // Still running, or delivered without a settled receipt (open,
+            // another value, or none yet). A `failed` search ends now
+            // whatever its receipt says.
+            if (status === "running" || (delivered && receipt !== "settled")) {
                 return slow
                     ? { kind: "RUNNING", pollAfterMs: 15_000 }
                     : { kind: "RUNNING" };
