@@ -11,8 +11,8 @@ export default defineEndpoint({
         description: "Lists airdrop activities as a paginated browse feed " +
             "(limit up to 100, default 20; offset), each with its reward " +
             "type, status and social metrics. Takes no filters or keyword. " +
-            "To search airdrops by keyword or filter by status, reward type " +
-            "or task type, use /search/airdrop.",
+            "To search airdrops by keyword or filter by lifecycle phase " +
+            "(`phase`), reward type or task type, use /search/airdrop.",
         docsUrl: "https://docs.asksurf.ai/data-api/search/airdrop-activities",
         categories: ["onchain-data"],
         notes: [
