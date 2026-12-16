@@ -98,18 +98,21 @@ xAI) at per-character rates.
   The embeddings endpoint overrides `fromResponse` with the identity:
   its OpenAI body has a top-level `data` ARRAY of vectors that the
   unwrap would mistake for the envelope, dropping `model` and `usage`.
-- Fixtures, all RECORDED live: a happy search, a 401 with a malformed
-  key, and a 400 for `include_domains` plus `exclude_domains` in one
-  request (2026-12-08); an embeddings two-item batch, a single string
-  with `dimensions`, and a 400 for an item past the 512-token context
-  (2026-12-08); a happy Inworld Mini synthesis and a 400 for an unknown
-  voice (2026-12-09); a contents call where one of two URLs is dropped
-  and a full lite research chain (submit, running, completed)
-  (2026-12-08). Hand-built `synthetic-` chains cover the research
-  branches that cannot be provoked on demand: a failed task, an expired
-  task id (404 body recorded live), transient status reads, and a
-  completed task without an answer. The 401 chain is shared by every
-  endpoint.
+- Fixtures, RECORDED live unless named `synthetic-`. Each part adds the
+  chains its endpoints replay:
+  - part 1: an embeddings two-item batch, a single string with
+    `dimensions`, and a 400 for an item past the 512-token context
+    (2026-12-08); a 401 with a malformed key (2026-12-08), shared by
+    every endpoint.
+  - part 2: a happy Inworld Mini synthesis and a 400 for an unknown
+    voice (2026-12-09).
+  - part 3: a happy search and a 400 for `include_domains` plus
+    `exclude_domains` in one request; a contents call where one of two
+    URLs is dropped; a full lite research chain (submit, running,
+    completed) (2026-12-08). Hand-built `synthetic-` chains cover the
+    research branches that cannot be provoked on demand: a failed task,
+    an expired task id (404 body recorded live), transient status reads,
+    and a completed task without an answer.
 
 ## Delivery
 
