@@ -1,0 +1,56 @@
+{
+    "name": "synthetic-happy",
+    "description": "Synthetic fixture matching Shapers POST /tools/find_candidates non-empty shortlist response.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.shapers.si/tools/find_candidates",
+                "body": {
+                    "input": "Senior Rust systems engineer for query engine internals",
+                    "limit": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "view": "candidates",
+                    "total_count": 2,
+                    "passed_count": 2,
+                    "candidates": [
+                        {
+                            "id": "example-rust-dev",
+                            "person_id": "example-rust-dev",
+                            "login": "example-rust-dev",
+                            "name": "Alex Rivera",
+                            "source": "github",
+                            "html_url": "https://github.com/example-rust-dev",
+                            "relevance_status": "passed",
+                            "evidence": [
+                                {
+                                    "repo": "example-org/arrow-query",
+                                    "summary": "Core contributor to vectorized execution engine"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "example-storage-dev",
+                            "person_id": "example-storage-dev",
+                            "login": "example-storage-dev",
+                            "name": "Samira Patel",
+                            "source": "github",
+                            "html_url": "https://github.com/example-storage-dev",
+                            "relevance_status": "passed",
+                            "evidence": [
+                                {
+                                    "repo": "example-org/lsm-store",
+                                    "summary": "Maintainer of async WAL and compaction paths"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,44 @@
+{
+    "name": "synthetic-happy",
+    "description": "Synthetic fixture matching Shapers POST /tools/get_profile resolved contributor response.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.shapers.si/tools/get_profile",
+                "body": {
+                    "handle": "example-rust-dev"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "view": "profile",
+                    "login_name": "example-rust-dev",
+                    "person_id": "example-rust-dev",
+                    "display_name": "Alex Rivera",
+                    "name": "Alex Rivera",
+                    "html_url": "https://github.com/example-rust-dev",
+                    "company": "Example Labs",
+                    "location": "San Francisco, CA",
+                    "bio": "Systems engineer working on distributed storage and query execution.",
+                    "followers": 420,
+                    "public_repos": 38,
+                    "top_projects": [
+                        {
+                            "full_name": "example-org/arrow-query",
+                            "stars": 1800
+                        }
+                    ],
+                    "recent_activities": [
+                        {
+                            "type": "PullRequestEvent",
+                            "repo": "example-org/arrow-query",
+                            "created_at": "2026-11-18T12:00:00Z"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

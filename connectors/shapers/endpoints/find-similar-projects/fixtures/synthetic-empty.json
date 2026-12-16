@@ -1,0 +1,27 @@
+{
+    "name": "synthetic-empty",
+    "description": "Synthetic fixture matching Shapers POST /tools/find_similar_projects when no projects clear the similarity floor (coverage=not_covered).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.shapers.si/tools/find_similar_projects",
+                "body": {
+                    "repo": "unknown-org/unindexed-repo",
+                    "limit": 5
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "view": "similar_projects",
+                    "seed": "unknown-org/unindexed-repo",
+                    "total_count": 0,
+                    "coverage": "not_covered",
+                    "coverage_note": "No evidence-backed matches in the index. Do not invent names.",
+                    "projects": []
+                }
+            }
+        }
+    ]
+}

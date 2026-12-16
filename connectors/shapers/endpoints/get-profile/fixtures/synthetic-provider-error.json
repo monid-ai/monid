@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "Synthetic fixture matching Shapers POST /tools/get_profile HTTP 404 contributor not in index response.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.shapers.si/tools/get_profile",
+                "body": {
+                    "handle": "missing-contributor"
+                }
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "contributor not in index"
+                }
+            }
+        }
+    ]
+}

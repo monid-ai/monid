@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "Synthetic fixture matching Shapers POST /tools/find_candidates HTTP 401 unauthorized response.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.shapers.si/tools/find_candidates",
+                "body": {
+                    "input": "Rust engineer"
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "invalid or missing API key"
+                }
+            }
+        }
+    ]
+}
