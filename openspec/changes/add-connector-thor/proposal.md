@@ -1,0 +1,52 @@
+# Proposal: add-connector-thor
+
+## Why
+
+The catalog has no sports data. Thor (thor-api.nbabethor.com) is NBA player
+data for prop research: how a player finished against the consensus closing
+line, and why — a per-game autopsy that separates results decided by the
+player from results decided by minutes (blowouts, foul trouble, early exits,
+overtime). Agents building or checking NBA prop models need exactly this next
+to an odds feed; Thor sells no odds, so it complements the odds providers
+rather than overlapping them. Five synchronous GET endpoints, one API key, no
+new engine capability.
+
+## What Changes
+
+- **connectors/thor** — 5 endpoints, `X-API-Key` auth, 15 s / 20 s timeouts,
+  baseUrl `https://thor-api.nbabethor.com`:
+  - `thor#nba/players` (`GET /v1/nba/players`): find players, Thor ids.
+  - `thor#nba/players/{id}/hit-rates` (`GET /v1/nba/players/{id}/hit-rates`):
+    over/under record and average margin against the closing line, last
+    5/10/20 games and season, per market.
+  - `thor#nba/players/{id}/autopsy` (`GET /v1/nba/players/{id}/autopsy`):
+    each recent graded prop with minutes against the player's usual, fouls,
+    final margin, overtime and one reason; a clean record that counts only
+    the games he played his usual minutes.
+  - `thor#nba/autopsy` (`GET /v1/nba/autopsy`): one night's graded props by
+    reason.
+  - `thor#nba/scanner` (`GET /v1/nba/scanner`): a slate's players ranked by
+    form with their record against the close.
+- **FREE for the first month in the catalog**: a provider-level `FREE`
+  model. A follow-up change moves Thor to a flat `PER_CALL` $0.002 in one USD
+  pool; responses carry no usage receipt, so neither model needs
+  `usage.consolidate`.
+- **New category leaf** `sports-data` (connectors/categories.ts).
+- Fixtures: the 401 for a malformed key is RECORDED (2026-12-16, shared chain
+  `unauthorized.json`); the happy paths are `synthetic-`, shaped from Thor's
+  production rows the same day.
+
+## Capabilities
+
+- `thor-connector`.
+
+## Non-goals
+
+- Thor's NFL datasets, signals (write) and the WebSocket stream: read-only
+  NBA endpoints first.
+- Odds or lines: Thor does not expose them.
+
+## Impact
+
+New connector tree and one category leaf. No schema/engine contract change —
+`ENGINE_VERSION` unchanged, no new `Unit`, preset or hook.

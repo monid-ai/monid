@@ -1,0 +1,21 @@
+{
+    "name": "unauthorized-hit-rates",
+    "description": "RECORDED 2026-12-16: 401 invalid_api_key for a malformed key on hit-rates (literal player url; the shared chain serves the endpoints without path params).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://thor-api.nbabethor.com/v1/nba/players/Daniel%20Gafford/hit-rates"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "invalid_api_key",
+                        "message": "API key is invalid or revoked"
+                    }
+                }
+            }
+        }
+    ]
+}
