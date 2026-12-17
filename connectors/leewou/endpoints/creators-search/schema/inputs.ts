@@ -243,7 +243,7 @@ export const zContentFilters = z.strictObject({
         'Topic tags from GET /v1/dictionaries/topics, e.g. ["#vegan"]. Each must be a known tag on this platform (vocabularies differ per platform); several tags are matched together as one topic.',
     ).optional(),
     keywords: z.string().min(1).max(200).describe(
-        "Words in post captions (YouTube: video titles, descriptions and transcripts). Words are stemmed and all must match. Results come most relevant first (sort keyword_relevance) unless you set sort.by: the creators who post about the words most lead, so the first pages are the strongest. Add creator.followers.min to skip very small accounts, and raise it for bigger creators in the niche while keeping this sort; sort.by followers ranks every account that has mentioned the words, so large general pages lead.",
+        'Words in post captions (YouTube: video titles, descriptions and transcripts). Words are stemmed and all must match, so use the one or two words that define the niche ("budget travel", not "budget travel tips for students"): each extra word narrows the results. Results come most relevant first (sort keyword_relevance) unless you set sort.by: the creators who post about the words most lead, so the first pages are the strongest. Add creator.followers.min to skip very small accounts, and raise it for bigger creators in the niche while keeping this sort; sort.by followers ranks every account that has mentioned the words, so large general pages lead.',
     ).optional(),
     exclude_keywords: z.string().min(1).max(200).describe(
         "Leave out creators whose captions (YouTube: titles, descriptions and transcripts) contain these words. Not together with keywords.",

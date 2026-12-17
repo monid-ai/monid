@@ -192,7 +192,7 @@ as the error it is. `Prefer: respond-async` would turn it into a free
 
 ## D9 - Fixtures
 
-Every chain except three was recorded live against
+Every chain except eight was recorded live against
 `https://api.leewou.com/v1` on 2026-12-09, with `deno task record`, using
 brand accounts (`@liquiddeath`, `@redbull`) where a creator was needed.
 The provider-error chains for the free endpoints, email lookup and
@@ -204,13 +204,23 @@ posting creators of a brand search, small lookalike accounts in the
 report, a lookup row) are pseudonymized; brands and verified public
 figures are kept. The recorder scrubbed the one contact email.
 
-Three chains are synthetic, each built from a recorded one:
+Eight chains are synthetic, each built from a recorded one:
 
 - `synthetic-matched` (email lookup): a positive match, shaped on
   Leewou's documented example.
 - `synthetic-reused-running` (audience overlap): D5's still-running
   reused job.
 - `synthetic-transient` (reach estimate): a 503 on one status read.
+- `synthetic-reused-completed-charged` (audience overlap): a reused job
+  that comes back finished with a charge in its body (D5).
+- `synthetic-submit-in-progress` (audience overlap): a 409 for the run's
+  own key still running, then the re-sent submit and the job (D4).
+- `synthetic-submit-stuck` (audience overlap): a key still 409 after
+  every re-send (D4).
+- `synthetic-key-conflict` (audience overlap): a 409 for a key used with
+  a different body, re-sent like any 409 (D4).
+- `synthetic-submit-replayed-reused` (audience overlap): a re-sent submit
+  that Leewou replays as reused (D5).
 
 ## D10 - Search turns workspace hiding off
 

@@ -30,7 +30,7 @@ export default defineEndpoint({
             "A creator analysed for the first time (or being refreshed) " +
             "answers 503 data_collecting: the report takes about 20 " +
             "minutes, the request starts it, and nothing is charged. Call " +
-            "again after Retry-After.",
+            "again in about 20 minutes.",
             "Audience credibility, cities, interests and brands are " +
             "Instagram only; engagers are likers on Instagram and " +
             "commenters on YouTube (none on TikTok).",

@@ -67,7 +67,7 @@ call, `credits_charged` on a finished job). No engine change is needed.
   `{error: {type, code, message, param, details, request_id}}` into
   `{message, code?, raw}`.
 - **Fixtures recorded live** on 2026-12-09 for every endpoint (35 chains:
-  happy, zero-receipt, reused, failed and provider-error), plus three
+  happy, zero-receipt, reused, failed and provider-error), plus eight
   synthetic chains. Private individuals are pseudonymized (design D9).
 - **Category**: a new `influencers` leaf in `connectors/categories.ts`.
 - **`shared/testing/fixtures.ts`**: `x-reused-job` joins

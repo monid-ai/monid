@@ -36,7 +36,7 @@
       the zero receipts (empty search page, unmatched email), a reused job
       and two failed jobs; pseudonymize private individuals (D9)
 - [x] 4.2 Synthetic chains: a matched email, a reused job still running, a
-      transient status read
+      transient status read, plus the five added in review (D9)
 - [x] 4.3 `x-reused-job` in `RECORDED_RES_HEADERS` (D5), its own commit
 - [x] 4.4 `provider.test.ts`: the literal rate table (settled and ceiling
       per endpoint), fn provenance, job budgets
@@ -61,6 +61,8 @@
       a 409, and a different body can't happen under the run's own key (D4)
 - [x] 5.7 A status read lost in transit keeps polling, 15 seconds later,
       instead of ending the run with the job still running (D4)
+- [x] 5.8 The report's data_collecting note says when to call again in
+      minutes; the search keywords description follows the current spec
 
 ## 6. Hosting
 
