@@ -1,4 +1,4 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertThrows } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
     assembleUsage,
@@ -12,7 +12,12 @@ import {
     testBundle,
     testSealedUnit,
 } from "@shared/testing";
-import { directTransport, Engine } from "@monid/connector-engine";
+import {
+    directTransport,
+    Engine,
+    EngineError,
+    EngineErrorCode,
+} from "@monid/connector-engine";
 
 /**
  * THE apify test suite (fixture strategy v2): FOUR minimal shared shape
@@ -1085,14 +1090,14 @@ Deno.test("apify#gio21/shopee-scraper: the four-arm anyOf gate needs a selector"
     });
     const loaded = await engine.load(await testSealedUnit(id));
     // `maxItems` alone is not a run: the actor needs one of the four
-    // selectors, so the binding's union rejects before any spend
-    let rejected = false;
-    try {
-        loaded.estimate({ body: { maxItems: 10 } });
-    } catch {
-        rejected = true;
-    }
-    assert(rejected, "a body with no selector must reject, not fall back");
+    // selectors, so the binding's union rejects before any spend — and it
+    // rejects as INPUT, not as a stray Error (engine/request.ts)
+    const error = assertThrows(
+        () => loaded.estimate({ body: { maxItems: 10 } }),
+        EngineError,
+    );
+    assertEquals(error.code, EngineErrorCode.INVALID_INPUT);
+    assert(error.message.includes("input.body"), error.message);
     // the near twin proves the gate is not too wide: the same body plus the
     // shorthand the actor documents is accepted at the same price
     assertEquals(
@@ -1111,20 +1116,20 @@ Deno.test("apify#xtracto/shopee-scraper: a negative price filter fails INVALID_I
         }),
     });
     const loaded = await engine.load(await testSealedUnit(id));
-    let rejected = false;
-    try {
-        loaded.estimate({
-            body: {
-                mode: "keyword",
-                keyword: "kebaya",
-                maxProducts: 5,
-                minPrice: -1,
-            },
-        });
-    } catch {
-        rejected = true;
-    }
-    assert(rejected, "a negative price filter must reject");
+    const error = assertThrows(
+        () =>
+            loaded.estimate({
+                body: {
+                    mode: "keyword",
+                    keyword: "kebaya",
+                    maxProducts: 5,
+                    minPrice: -1,
+                },
+            }),
+        EngineError,
+    );
+    assertEquals(error.code, EngineErrorCode.INVALID_INPUT);
+    assert(error.message.includes("minPrice"), error.message);
     // the near twin: zero is a lawful lower bound
     assertEquals(
         loaded.estimate({
