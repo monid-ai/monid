@@ -65,7 +65,9 @@ export default defineProvider({
             "traceId); a 402 means the shared Village balance is too low " +
             "to start the call.",
             "10,000 calls an hour for the key, shared by every caller; " +
-            "over it Village answers 429 with Retry-After.",
+            "over it Village answers 429, with the wait in " +
+            "meta.retry_after_seconds and the reset time in " +
+            "X-RateLimit-Reset.",
         ],
     },
     // A Village app's secret key, sent alone: Village data, billed to the app.
