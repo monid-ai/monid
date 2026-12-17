@@ -1,0 +1,19 @@
+{
+    "name": "record-not-found",
+    "description": "Unknown record ID (power_plants:0) returning HTTP 404 record_not_found: zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.korzy.co/v1/records/power_plants%3A0"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "detail": "No record with this ID",
+                    "code": "record_not_found"
+                }
+            }
+        }
+    ]
+}

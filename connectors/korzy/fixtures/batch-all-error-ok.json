@@ -1,0 +1,43 @@
+{
+    "name": "batch-all-error-ok",
+    "description": "Batch where every item fails and is refunded in full: charged 2, refunded 2, net 0 credits.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "items": [
+                        {
+                            "address": "9999999 Nonexistent Fake Blvd, Nowhere, ZZ 00000"
+                        }
+                    ],
+                    "at": [
+                        "parcel",
+                        "zoning"
+                    ],
+                    "near": {}
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "error": {
+                                "code": "invalid_request",
+                                "detail": "Unrecognized address; use 'street, city, state'"
+                            }
+                        }
+                    ],
+                    "credits": {
+                        "charged": 2,
+                        "refunded": 2
+                    },
+                    "credits_url": "/v1/layers#attribution",
+                    "request_id": "dde4a39b-9a23-46da-ac0c-da19372ca38c"
+                }
+            }
+        }
+    ]
+}

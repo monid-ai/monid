@@ -1,0 +1,18 @@
+{
+    "name": "unauthorized-record",
+    "description": "HTTP 401 unauthorized response for GET /v1/records/{id}: zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.korzy.co/v1/records/power_plants%3A57695"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "detail": "Sign in or provide a valid Korzy credential"
+                }
+            }
+        }
+    ]
+}

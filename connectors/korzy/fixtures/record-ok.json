@@ -1,0 +1,46 @@
+{
+    "name": "record-ok",
+    "description": "Single feature record by ID (power_plants:57695) with GeoJSON geometry: 1 credit.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.korzy.co/v1/records/power_plants%3A57695"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "power_plants:57695",
+                    "layer": "power_plants",
+                    "name": "Topaz Solar Farm",
+                    "props": {
+                        "plant_name": "Topaz Solar Farm",
+                        "state": "CA",
+                        "site_status": "operating",
+                        "primary_fuel": "solar",
+                        "nameplate_mw": 585.9000000000001,
+                        "proposed_nameplate_mw": null,
+                        "generator_count": 5,
+                        "longitude": -120.068611,
+                        "latitude": 35.405556,
+                        "report_year": 2025
+                    },
+                    "as_of": "2025",
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [
+                            -120.068611,
+                            35.405556
+                        ]
+                    },
+                    "credits": {
+                        "charged": 1,
+                        "refunded": 0
+                    },
+                    "credits_url": "/v1/layers#attribution",
+                    "request_id": "9ec2de85-d38f-4820-a6cd-f93b06e2b552"
+                }
+            }
+        }
+    ]
+}
