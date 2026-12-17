@@ -3039,7 +3039,7 @@ Deno.test("lifecycle: a non-retriable poll failure stops the job at once", async
     assertEquals(seen, ["POST /jobs", "GET /jobs/j1", "POST /jobs/j1/abort"]);
     // the trace a caller needs to find the job again
     const line = logs.find((entry) =>
-        entry.message === "failed run stopped its vendor job"
+        entry.message === "failed run cleanup finished"
     );
     assert(line, "a stopped job must be logged with its handles");
     assertEquals(line.fields?.externalRunId, "j1");
@@ -3117,8 +3117,74 @@ Deno.test("lifecycle: a failed run does not turn a settling stop into its result
     const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
     assertEquals(error, failure);
     const line = logs.find((entry) =>
-        entry.message === "failed run stopped its vendor job"
+        entry.message === "failed run cleanup finished"
     );
     assert(line);
     assertEquals(line.fields?.stop, "COMPLETED");
+});
+
+Deno.test("lifecycle: a retry whose wait reaches runMs times out instead of polling again", async () => {
+    let clock = 0;
+    let polls = 0;
+    const seen: string[] = [];
+    const loaded = await new Engine({
+        transport: pollScriptTransport(seen, () => {
+            // a blip, then (were it asked again) a body it cannot decode
+            throw new EngineError(
+                polls++ === 0
+                    ? EngineErrorCode.EXECUTION_FAILED
+                    : EngineErrorCode.DECODE_FAILED,
+                "poll failed",
+            );
+        }),
+        now: () => new Date(clock),
+        sleep: (ms) => {
+            clock += ms;
+            return Promise.resolve();
+        },
+    }).load(
+        await asyncUnit((connectors) => {
+            // the retry's 1000 ms wait is cut to the 500 ms left and ends
+            // exactly AT the deadline: no budget remains for another poll
+            connectors[0].provider.timeouts = {
+                requestMs: 1_000,
+                runMs: 1_500,
+                pollMs: 1_000,
+            };
+        }),
+    );
+    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.TIMEOUT);
+    assertEquals(polls, 1);
+    assertEquals(seen.filter((call) => call.endsWith("/abort")).length, 1);
+});
+
+Deno.test("lifecycle: a failed run without a stop hook does not claim it stopped the job", async () => {
+    const seen: string[] = [];
+    const { logger, logs } = captureLogs();
+    const loaded = await new Engine({
+        transport: pollScriptTransport(seen, () => {
+            throw new EngineError(
+                EngineErrorCode.DECODE_FAILED,
+                "garbled poll body",
+            );
+        }),
+        ...INSTANT_SLEEP,
+        logger,
+    }).load(
+        await asyncUnit((connectors) => {
+            delete connectors[0].provider.lifecycle!.stop;
+        }),
+    );
+    await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    // nothing was cancelled upstream, so nothing may say it was
+    assertEquals(seen.filter((call) => call.endsWith("/abort")), []);
+    assert(!logs.some((entry) => entry.message.includes("stopped")));
+    const line = logs.find((entry) =>
+        entry.message === "failed run cleanup finished"
+    );
+    assert(line, "the cleanup is logged with its verdict and handles");
+    assertEquals(line.fields?.stop, StopKind.STOPPED_UNSETTLED);
+    assertEquals(line.fields?.externalRunId, "j1");
 });

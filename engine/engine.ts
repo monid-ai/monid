@@ -628,38 +628,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
         let failedPolls = 0;
         while (tick.kind === RunKind.RUNNING) {
             if (this.now().getTime() > deadline) {
-                const stopped = await this.stop(runInput, tick.state, run);
-                if (stopped.kind === RunKind.COMPLETED) return stopped;
-                // The vendor job may still be BILLING (a metered async
-                // endpoint): the stop verdict, the last threaded state and
-                // the run handle ride out on the error, so a caller
-                // reconciles (or keeps watching) instead of retrying into
-                // a duplicate paid job.
-                const details: TimeoutDetails = {
-                    stop: stopped,
-                    state: tick.state,
-                    run,
-                };
-                const left = this.leftBehind(stopped, tick.state, run);
-                if (stopped.kind === StopKind.UNRESOLVED) {
-                    // money-critical: a teardown that could not observe
-                    // settlement on work that already spent needs a human,
-                    // not a warn past (stop()'s own warn covers fn throws)
-                    this.logger.error(
-                        "timed-out run left its vendor job UNRESOLVED — " +
-                            "reconcile before money settles",
-                        left,
-                    );
-                }
-                throw new EngineError(
-                    EngineErrorCode.TIMEOUT,
-                    `${this.doc.id} exceeded runMs ${this.doc.timeouts.runMs}` +
-                        ` (stop: ${stopped.kind}), externalRunId: ` +
-                        `${
-                            left.externalRunId ?? "unknown"
-                        }, runId: ${run.runId}`,
-                    { details },
-                );
+                return await this.timeOut(runInput, tick.state, run);
             }
             // cap the nap by the remaining budget: a fn requesting a long
             // pollAfterMs must not delay TIMEOUT + best-effort stop past
@@ -678,6 +647,11 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 await this.abandon(runInput, state, run, error);
                 throw error;
             }
+            // a retry polls only on budget left: a wait that reached the
+            // deadline times out rather than poll past runMs
+            if (failedPolls > 0 && this.now().getTime() >= deadline) {
+                return await this.timeOut(runInput, state, run);
+            }
             try {
                 tick = await this.poll(runInput, state, run);
                 failedPolls = 0;
@@ -685,8 +659,8 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 failedPolls++;
                 // A transport blip must not cost a job that may be nearly
                 // done: a RETRIABLE failure polls again with the last good
-                // state, still inside runMs (a deadline passed meanwhile
-                // takes the TIMEOUT path above).
+                // state, still inside runMs (a deadline reached meanwhile
+                // takes the TIMEOUT path).
                 if (
                     error instanceof EngineError && error.retriable &&
                     failedPolls < POLL_ATTEMPTS
@@ -704,6 +678,40 @@ export class LoadedEndpoint implements RunnableEndpoint {
             }
         }
         return tick;
+    }
+
+    /** run() out of runMs: stop the job, and either return what a settling
+     *  teardown observed or throw TIMEOUT carrying the vendor handles. */
+    private async timeOut(
+        runInput: RunInput,
+        state: RunState,
+        run: RunHandle,
+    ): Promise<RunCompleted> {
+        const stopped = await this.stop(runInput, state, run);
+        if (stopped.kind === RunKind.COMPLETED) return stopped;
+        // The vendor job may still be BILLING (a metered async endpoint):
+        // the stop verdict, the last threaded state and the run handle ride
+        // out on the error, so a caller reconciles (or keeps watching)
+        // instead of retrying into a duplicate paid job.
+        const details: TimeoutDetails = { stop: stopped, state, run };
+        const left = this.leftBehind(stopped, state, run);
+        if (stopped.kind === StopKind.UNRESOLVED) {
+            // money-critical: a teardown that could not observe settlement
+            // on work that already spent needs a human, not a warn past
+            // (stop()'s own warn covers fn throws)
+            this.logger.error(
+                "timed-out run left its vendor job UNRESOLVED — " +
+                    "reconcile before money settles",
+                left,
+            );
+        }
+        throw new EngineError(
+            EngineErrorCode.TIMEOUT,
+            `${this.doc.id} exceeded runMs ${this.doc.timeouts.runMs}` +
+                ` (stop: ${stopped.kind}), externalRunId: ` +
+                `${left.externalRunId ?? "unknown"}, runId: ${run.runId}`,
+            { details },
+        );
     }
 
     /** Where a run that gave up on a live vendor job left it: the stop
@@ -765,7 +773,9 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 left,
             );
         } else {
-            this.logger.warn("failed run stopped its vendor job", left);
+            // neutral: STOPPED_UNSETTLED also covers a doc with no stop
+            // hook and a stop hook that threw — `stop` says which verdict
+            this.logger.warn("failed run cleanup finished", left);
         }
     }
 
