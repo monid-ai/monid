@@ -16,9 +16,9 @@ export default defineEndpoint({
             "and url. fields=clean returns a compact {user_id, username, nickname, " +
             "sec_uid, bio, avatar, private, stats {followers, following, likes, " +
             "videos}, url} instead. Input: username (handle without @) or numeric " +
-            "user_id. Use it to read an account's counts, or to turn a handle into " +
-            "its user_id and sec_uid. For the account's videos use " +
-            "unlimitedscrapers#tiktok/profile-videos.",
+            "user_id; optional sec_user_id. Use it to read an account's counts, or " +
+            "to turn a handle into its user_id and sec_uid. For the account's " +
+            "videos use unlimitedscrapers#tiktok/profile-videos.",
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [

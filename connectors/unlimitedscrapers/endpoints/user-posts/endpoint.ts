@@ -17,8 +17,9 @@ export default defineEndpoint({
             "video {duration, play_addr, download_addr, cover, bit_rate}, text_extra " +
             "(hashtags and mentions), plus location, ad and AI labels, duet/stitch " +
             "settings, captions and the rest. Input: username (handle without @) or " +
-            "numeric user_id; optional count (1-35, default 30), cursor for the next " +
-            "page, fields=clean for a compact shape. For one video by id or URL use " +
+            "numeric user_id; optional sec_user_id, count (1-35, default 30), " +
+            "cursor for the next page, fields=clean for a compact shape. For one " +
+            "video by id or URL use " +
             "unlimitedscrapers#tiktok/video; for follower counts and bio use " +
             "unlimitedscrapers#tiktok/profile.",
         docsUrl: "https://unlimitedscrapers.com/docs",

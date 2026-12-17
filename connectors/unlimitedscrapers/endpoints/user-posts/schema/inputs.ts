@@ -4,6 +4,7 @@ import {
     zCursor,
     zFields,
     zRaw,
+    zSecUserId,
     zUserId,
     zUsername,
 } from "../../../schema/common.ts";
@@ -13,6 +14,7 @@ import {
 export const zUserPostsQueryParams = z.object({
     username: zUsername.optional(),
     user_id: zUserId.optional(),
+    sec_user_id: zSecUserId.optional(),
     cursor: zCursor.optional(),
     count: zCount(35).optional(),
     raw: zRaw.optional(),

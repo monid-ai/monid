@@ -17,7 +17,9 @@ export default defineEndpoint({
             "play_addr, download_addr, cover, bit_rate}, text_extra (hashtags and " +
             "mentions), plus location, ad and AI labels, duet/stitch settings, " +
             "captions and the rest; the rest of TikTok's search card is under " +
-            "search_card. Input: query (up to 200 characters); optional sort_by " +
+            "search_card. Input: query (up to 200 bytes, about 66 Chinese or " +
+            "Japanese characters); optional count (1-50, default 30; TikTok may " +
+            "return fewer), sort_by " +
             "(relevance, most-liked, date-posted), date_posted (all-time, yesterday, " +
             "this-week, this-month, last-3-months, last-6-months), cursor for the " +
             "next page, fields=clean for a compact shape. For accounts use " +

@@ -258,40 +258,47 @@ Deno.test("unlimitedscrapers: every endpoint takes raw and fields (full|clean) a
     }
 });
 
-Deno.test("unlimitedscrapers: every documented error is data, zero usage, digested by fromError", async () => {
+/** Replay one error answer on the profile endpoint: the shared error chain
+ *  rebound to the happy chain's wire URL, with this status and body. */
+const runError = async (status: number, body?: Json) => {
     const id = "unlimitedscrapers#tiktok/profile";
-    const unit = await testSealedUnit(id);
+    const fixture = await loadFixture(
+        `${HERE}fixtures/synthetic-provider-error.json`,
+    );
+    // the shared chain binds only the path; bind the happy chain's wire
+    // URL (with the input's query string)
+    fixture.calls[0].req.url = (await happyFixture(id)).calls[0].req.url;
+    fixture.calls[0].res.status = status;
+    if (body !== undefined) fixture.calls[0].res.body = body;
+    return runEndpoint({
+        unit: await testSealedUnit(id),
+        input: ENDPOINTS[id].input,
+        mode: "replay",
+        fixture,
+    });
+};
+
+/** What a caller sees for an error about the operator's own vendor
+ *  account (the body Monid's hosted adaptor answers). */
+const NEUTRAL = {
+    code: "provider_unavailable",
+    message: "Service temporarily unavailable. Retry later.",
+};
+
+Deno.test("unlimitedscrapers: an error about the call or its target is data, free, in the vendor's words", async () => {
     const cases: [number, string, boolean][] = [
         [400, "bad_request", false],
-        [401, "invalid_api_key", false],
-        [402, "insufficient_credits", false],
-        [403, "account_suspended", false],
         [403, "following_hidden", false],
         [403, "followers_hidden", false],
         [404, "not_found", false],
-        [403, "endpoint_disabled", false],
         [404, "gone", false],
         [503, "upstream_failed", true],
         [503, "timeout", true],
     ];
     for (const [status, code, retryable] of cases) {
-        const fixture = await loadFixture(
-            `${HERE}fixtures/synthetic-provider-error.json`,
-        );
-        // the shared chain binds only the path; bind the happy chain's wire
-        // URL (with the input's query string)
-        fixture.calls[0].req.url = (await happyFixture(id)).calls[0].req.url;
-        const res = fixture.calls[0].res;
-        res.status = status;
-        res.body = {
+        const result = await runError(status, {
             ok: false,
             error: { code, message: `synthetic ${code}`, retryable },
-        };
-        const result = await runEndpoint({
-            unit,
-            input: ENDPOINTS[id].input,
-            mode: "replay",
-            fixture,
         });
         assertEquals(result.httpStatus, status, code);
         assertEquals(result.isProviderError, true, code);
@@ -301,6 +308,154 @@ Deno.test("unlimitedscrapers: every documented error is data, zero usage, digest
             code,
             retryable,
         }, code);
+    }
+});
+
+Deno.test("unlimitedscrapers: an error about the operator's vendor account is neutral, free, status kept", async () => {
+    const cases: [number, Json][] = [
+        [401, { ok: false, error: { code: "invalid_api_key" } }],
+        [403, { ok: false, error: { code: "account_suspended" } }],
+        [403, { ok: false, error: { code: "endpoint_disabled" } }],
+        [403, { ok: false, error: { code: "forbidden" } }],
+        // llms.txt only: the vendor's own key service is down
+        [503, { ok: false, error: { code: "auth_unavailable" } }],
+        // fail closed: a code the vendor does not document
+        [500, { ok: false, error: { code: "some_new_code", message: "x" } }],
+        // fail closed: a body without a code
+        [502, { ok: false }],
+    ];
+    for (const [status, body] of cases) {
+        const result = await runError(status, body);
+        const label = JSON.stringify(body);
+        assertEquals(result.httpStatus, status, label);
+        assertEquals(result.isProviderError, true, label);
+        assertEquals(result.usage, { credits: {}, evidence: {} }, label);
+        assertEquals(result.output, NEUTRAL, label);
+    }
+    // the shared chain as recorded: 402 insufficient_credits whose message
+    // links the operator's billing page — none of it reaches the caller
+    const result = await runError(402);
+    assertEquals(result.httpStatus, 402);
+    assertEquals(result.output, NEUTRAL);
+});
+
+Deno.test("unlimitedscrapers: vendor paths in an error message become endpoint names", async () => {
+    const cases: [string, string][] = [
+        [
+            // the vendor's own words, drill 2026-12-15
+            'no TikTok hashtag named exactly "x"; find the right one with ' +
+            "/v1/tiktok/hashtag/search?query=x and pass its id as ch_id",
+            'no TikTok hashtag named exactly "x"; find the right one with ' +
+            "/tiktok/hashtags?query=x and pass its id as ch_id",
+        ],
+        [
+            "try /v2/tiktok/user/posts or /v2/tiktok/music/videos",
+            "try /tiktok/profile-videos or /tiktok/song-videos",
+        ],
+        // a versioned path that names no endpoint only loses its prefix
+        [
+            "see /v2/tiktok/usage and /v1/account",
+            "see /tiktok/usage and /account",
+        ],
+    ];
+    for (const [vendor, caller] of cases) {
+        const result = await runError(404, {
+            ok: false,
+            error: { code: "not_found", message: vendor, retryable: false },
+        });
+        assertEquals(result.output, {
+            message: caller,
+            code: "not_found",
+            retryable: false,
+        }, vendor);
+    }
+});
+
+Deno.test("unlimitedscrapers: round-2 input gates (sound URL, search page size, sec_user_id, query length)", async () => {
+    const SOUND_URL =
+        "https://www.tiktok.com/music/original-sound-7200000000000000001";
+    const SEC_UID = "MS4wLjABAAAA" + "x".repeat(64);
+    const QUERY_IDS = [
+        "unlimitedscrapers#tiktok/search-keyword",
+        "unlimitedscrapers#tiktok/search-users",
+        "unlimitedscrapers#tiktok/search-suggestions",
+        "unlimitedscrapers#tiktok/hashtags",
+    ];
+    const USER_IDS = [
+        "unlimitedscrapers#tiktok/profile",
+        "unlimitedscrapers#tiktok/profile-videos",
+        "unlimitedscrapers#tiktok/followers",
+        "unlimitedscrapers#tiktok/following",
+    ];
+    const gates: [string, Record<string, Json>[], Record<string, Json>[]][] = [
+        ...[
+            "unlimitedscrapers#tiktok/song",
+            "unlimitedscrapers#tiktok/song-videos",
+        ].map((
+            id,
+        ): [string, Record<string, Json>[], Record<string, Json>[]] => [
+            id,
+            [{ music_id: "abc" }, { music_id: "https://example.com/music/1" }],
+            [{ music_id: SOUND_URL }, { music_id: "7200000000000000001" }],
+        ]),
+        [
+            "unlimitedscrapers#tiktok/search-keyword",
+            [{ query: "pasta", count: 51 }, { query: "pasta", count: 0 }],
+            [{ query: "pasta", count: 50 }, { query: "pasta", count: 1 }],
+        ],
+        ...USER_IDS.map((
+            id,
+        ): [string, Record<string, Json>[], Record<string, Json>[]] => [
+            id,
+            [
+                { username: "tiktok", sec_user_id: "" },
+                { username: "tiktok", sec_user_id: "x".repeat(257) },
+            ],
+            [{ username: "tiktok", sec_user_id: SEC_UID }],
+        ]),
+        // the gate counts characters; the vendor's cap is 200 UTF-8
+        // bytes, so 100 Chinese characters (300 bytes) pass here and
+        // the vendor answers a free 400
+        ...QUERY_IDS.map((
+            id,
+        ): [string, Record<string, Json>[], Record<string, Json>[]] => [
+            id,
+            [{ query: "q".repeat(201) }],
+            [{ query: "q".repeat(200) }, { query: "中".repeat(100) }],
+        ]),
+    ];
+    for (const [id, rejected, accepted] of gates) {
+        const unit = await testSealedUnit(id);
+        const fixture = await happyFixture(id);
+        for (const queryParams of rejected) {
+            await assertRejects(
+                () =>
+                    runEndpoint({
+                        unit,
+                        input: { queryParams },
+                        mode: "replay",
+                        fixture,
+                    }),
+                Error,
+                "INVALID_INPUT",
+                `${id} ${JSON.stringify(queryParams).slice(0, 80)}`,
+            );
+        }
+        for (const queryParams of accepted) {
+            await assertInputAccepted({
+                unit,
+                input: { queryParams },
+                mode: "replay",
+                fixture,
+            });
+        }
+    }
+    // the copy states the byte cap wherever a query is taken
+    const bundle = await testBundle();
+    for (const id of QUERY_IDS) {
+        const doc = JSON.stringify(bundle.endpoints[id]);
+        assertEquals(doc.includes("up to 200 bytes"), true, id);
+        assertEquals(doc.includes("200 characters"), false, id);
     }
 });
 

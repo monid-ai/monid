@@ -53,7 +53,10 @@ const BASE_URL = "https://api.unlimitedscrapers.com/v2";
  * hides that list); 404 `not_found` (no such user, video, comment, sound
  * or hashtag; deleted; a private, suspended or audience-restricted
  * account; posts hidden from signed-out viewers; a hashtag name with no
- * exact match). Non-2xx is zero-billed by the engine.
+ * exact match). Non-2xx is zero-billed by the engine. The caller sees the
+ * vendor's words only for codes about the call or its target; the
+ * operator-account codes (401, 402, `account_suspended`, any undocumented
+ * code) reach it as a neutral `provider_unavailable` (`output.fromError`).
  */
 export default defineProvider({
     name: "unlimitedscrapers",
@@ -94,6 +97,9 @@ export default defineProvider({
             "Ids are strings, except a sound's own numeric music.id " +
             "(up to 19 digits): read music.id_str.",
             "A 503 (upstream_failed, timeout) is retryable and not " +
+            "charged.",
+            "provider_unavailable means the service is temporarily " +
+            "unavailable, not that the request is wrong: retry later. Not " +
             "charged.",
             "Final answers, not retryable and not charged: 403 " +
             "following_hidden / followers_hidden (the user hides that " +
@@ -141,16 +147,56 @@ export default defineProvider({
     },
     output: {
         /** The vendor's error envelope `{ok: false, error: {code, message,
-         *  retryable}}` → one digestible shape. Only those three fields
-         *  reach the caller: one operator key serves every caller, so a
-         *  401, 402 or `account_suspended` body describes the operator's
-         *  own vendor account, never the caller's. */
+         *  retryable}}` → one digestible shape, never the raw body. One
+         *  operator key serves every caller, so only codes about the call or
+         *  its TikTok target keep the vendor's words (vendor paths in the
+         *  message rewritten to endpoint names, as Monid's hosted adaptor
+         *  does). Every other code — 401 `invalid_api_key`, 402
+         *  `insufficient_credits`, 403 `account_suspended` /
+         *  `endpoint_disabled` / `forbidden`, anything undocumented or a
+         *  body without a code — describes the operator's own vendor
+         *  account, and becomes the hosted adaptor's neutral
+         *  `provider_unavailable` (fail closed). The HTTP status stays the
+         *  vendor's: fromError cannot change it. Closed term, so the code
+         *  list and the path map are literals here. */
         fromError: ({ data, utils }) => {
+            const code = utils.json.optionalGet(data.output, "$.error.code");
+            const callerFacing = [
+                "bad_request",
+                "not_found",
+                "gone",
+                "followers_hidden",
+                "following_hidden",
+                "timeout",
+                "upstream_failed",
+            ];
+            if (typeof code !== "string" || !callerFacing.includes(code)) {
+                return {
+                    code: "provider_unavailable",
+                    message: "Service temporarily unavailable. Retry later.",
+                };
+            }
+            const endpointByVendorPath: Record<string, string> = {
+                "/tiktok/user/profile": "/tiktok/profile",
+                "/tiktok/user/posts": "/tiktok/profile-videos",
+                "/tiktok/user/followers": "/tiktok/followers",
+                "/tiktok/user/following": "/tiktok/following",
+                "/tiktok/video": "/tiktok/video",
+                "/tiktok/video/comments": "/tiktok/comments",
+                "/tiktok/video/comment/replies": "/tiktok/comment-replies",
+                "/tiktok/music": "/tiktok/song",
+                "/tiktok/music/videos": "/tiktok/song-videos",
+                "/tiktok/search/videos": "/tiktok/search-keyword",
+                "/tiktok/search/users": "/tiktok/search-users",
+                "/tiktok/search/suggestions": "/tiktok/search-suggestions",
+                "/tiktok/hashtag": "/tiktok/hashtag",
+                "/tiktok/hashtag/search": "/tiktok/hashtags",
+                "/tiktok/hashtag/videos": "/tiktok/search-hashtag",
+            };
             const message = utils.json.optionalGet(
                 data.output,
                 "$.error.message",
             );
-            const code = utils.json.optionalGet(data.output, "$.error.code");
             const retryable = utils.json.optionalGet(
                 data.output,
                 "$.error.retryable",
@@ -158,8 +204,14 @@ export default defineProvider({
             return {
                 message: typeof message === "string" && message !== ""
                     ? message
+                        .replace(
+                            /\/v[0-9]+(\/tiktok(?:\/[A-Za-z0-9_-]+)+)/g,
+                            (match: string, path: string) =>
+                                endpointByVendorPath[path] ?? match,
+                        )
+                        .replace(/\/v[0-9]+((?:\/[A-Za-z0-9_-]+)+)/g, "$1")
                     : "UnlimitedScrapers error",
-                ...(typeof code === "string" ? { code } : {}),
+                code,
                 ...(typeof retryable === "boolean" ? { retryable } : {}),
             };
         },

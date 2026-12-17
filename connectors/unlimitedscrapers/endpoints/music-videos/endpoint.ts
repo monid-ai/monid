@@ -16,7 +16,8 @@ export default defineEndpoint({
             "collect_count}, author (full user), music (full sound), video {duration, " +
             "play_addr, download_addr, cover, bit_rate}, text_extra (hashtags and " +
             "mentions), plus location, ad and AI labels, duet/stitch settings, " +
-            "captions and the rest. Input: numeric music_id (a video's music.id_str); " +
+            "captions and the rest. Input: numeric music_id (a video's music.id_str) " +
+            "or a tiktok.com/music/... URL; " +
             "optional cursor for the next page, include_similar=true for TikTok's " +
             "whole sound group (other sounds of the same song), fields=clean for a " +
             "compact shape. For the sound's own details use " +

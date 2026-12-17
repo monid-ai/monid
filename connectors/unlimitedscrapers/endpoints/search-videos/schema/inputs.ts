@@ -1,11 +1,18 @@
 import { z } from "zod";
-import { zCursor, zFields, zQuery, zRaw } from "../../../schema/common.ts";
+import {
+    zCount,
+    zCursor,
+    zFields,
+    zQuery,
+    zRaw,
+} from "../../../schema/common.ts";
 
 /** GET /tiktok/search/videos query params — the vendor mirror
  *  (https://api.unlimitedscrapers.com/openapi.json, v2, 2026-12-14). */
 export const zSearchVideosQueryParams = z.object({
     query: zQuery,
     cursor: zCursor.optional(),
+    count: zCount(50, "default 30; TikTok may return fewer").optional(),
     sort_by: z.enum(["relevance", "most-liked", "date-posted"]).describe(
         "Result order (default relevance). Send the same value on every " +
             "page; the cursor does not carry it.",

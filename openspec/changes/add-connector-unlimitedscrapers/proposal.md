@@ -18,8 +18,8 @@ surface.
 
 - **connectors/unlimitedscrapers** — provider
   (`presets.auth.header("x-api-key")` on
-  one `BASE_URL` constant in `provider.ts` — the Monid deployment's
-  origin) + 15 endpoints on the vendor paths
+  one `BASE_URL` constant in `provider.ts`, the public
+  `https://api.unlimitedscrapers.com/v2`) + 15 endpoints on the vendor paths
   `tiktok/user/{posts,profile,followers,following}`,
   `tiktok/video`, `tiktok/video/comments`,
   `tiktok/video/comment/replies`, `tiktok/music`,
@@ -42,11 +42,16 @@ surface.
   documents its output with a loose `output.schema` (typed TikTok fields,
   every object loose, any record accepted, so validation cannot fail a
   paid run).
-Provider-level `output.fromError` digests the vendor's
-  `{ok: false, error: {code, message, retryable}}` envelope.
+  Provider-level `output.fromError` digests the vendor's
+  `{ok: false, error: {code, message, retryable}}` envelope: errors about
+  the caller's request or the TikTok target keep `message`, `code` and
+  `retryable`, with vendor paths in `message` rewritten to endpoint names;
+  every other code describes the operator's own vendor account (one key
+  serves every caller) and becomes a neutral `provider_unavailable`.
 - **Shared schema** — `schema/common.ts` holds the query fragments two or
-  more endpoints use (username, user_id, video_id, url, cursor, count,
-  query, raw, fields, hashtag, ch_id, music_id); `schema/outputs.ts`
+  more endpoints use (username, user_id, sec_user_id, video_id, url,
+  cursor, count, query, raw, fields, hashtag, ch_id, music_id);
+  `schema/outputs.ts`
   holds the output documentation. Every query object is
   `.strict()`.
 - **Fixtures** — synthetic only (`synthetic-` prefix; placeholder values,
@@ -66,6 +71,13 @@ Provider-level `output.fromError` digests the vendor's
 - The vendor's v1 (`/v1/tiktok/*`, the compact shape): v2 with
   `fields=clean` returns the same shape.
 - The vendor's MCP endpoint (`/mcp`) — same calls, already covered.
+- `search_id` on `search/videos` and `hashtag/search`: the opaque cursor
+  already carries the search session (Monid's hosted adaptor omits it
+  too).
+- Enforcing `query`'s 200-byte cap: the compiled JSON Schema counts
+  characters and `.refine` does not survive compilation, so the schema
+  caps 200 characters and the description states the byte cap; a longer
+  query is the vendor's free 400.
 
 ## Impact
 

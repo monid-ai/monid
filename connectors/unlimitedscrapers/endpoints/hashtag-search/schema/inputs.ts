@@ -11,7 +11,8 @@ import {
  *  (https://api.unlimitedscrapers.com/openapi.json, v2, 2026-12-14). */
 export const zHashtagSearchQueryParams = z.object({
     query: zQuery.describe(
-        "Search keywords, up to 200 characters; a leading # is ignored.",
+        "Search keywords, up to 200 bytes (UTF-8; about 66 Chinese or " +
+            "Japanese characters); a leading # is ignored.",
     ),
     cursor: zCursor.optional(),
     count: zCount(30).optional(),
