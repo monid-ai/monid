@@ -1,4 +1,5 @@
 import type { RunState, RunStopResult } from "@shared/core";
+import type { RunHandle } from "./interfaces/mod.ts";
 
 export const EngineErrorCode = {
     /** Doc requires a newer engine (minEngineVersion > ENGINE_VERSION). */
@@ -63,13 +64,14 @@ const RETRIABLE: ReadonlySet<EngineErrorCode> = new Set([
 
 /**
  * What a TIMEOUT carries out of `run()` (design D34's resolution duty,
- * stated on the throw): the stop verdict AND the last threaded run state.
+ * stated on the throw): the stop verdict, the last threaded run state, and
+ * the run handle.
  * A metered async endpoint can be BILLING while the run budget expires —
  * WITHOUT these handles a caller can only retry, which buys the vendor job
- * a SECOND time. With them a host reconciles (`externalRunId`) or resumes
- * watching instead.
+ * a SECOND time. With them a host reconciles (`externalRunId`, or `runId`
+ * when the vendor never named the job) or resumes watching instead.
  *
- * Both fields hold engine-validated data only: ids, the fn's dispatch
+ * `stop` and `state` hold engine-validated data only: ids, the fn's dispatch
  * marker, and the typed billing-signal bag (`state.data`, capped by
  * `schema.state_max_bytes`) — never credentials, never vendor payloads.
  */
@@ -81,6 +83,10 @@ export interface TimeoutDetails {
      *  with). Present even for STOPPED_UNSETTLED, where the stop result
      *  itself states nothing — `externalRunId` stays recoverable. */
     state: RunState;
+    /** The run identity `run()` minted: the root of the idempotency keys
+     *  its lifecycle fns send. Before the vendor names a job (a submit left
+     *  unanswered, e.g. heygen's voice clone) it is the ONLY handle. */
+    run: RunHandle;
 }
 
 export class EngineError extends Error {

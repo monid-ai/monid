@@ -1973,10 +1973,12 @@ Deno.test("lifecycle: run() timeout stops the vendor job then throws TIMEOUT", a
 /** A run() that outlives its budget DETERMINISTICALLY: runMs 3_500 with a
  *  clock advancing 1s per read, so TIMEOUT fires after start + one poll,
  *  whatever the wall clock says. `mutate` shapes the provider (the
- *  teardown under test, a metered cadence, …); `logger` captures lines. */
+ *  teardown under test, a metered cadence, …); `logger` captures lines;
+ *  `seen` records the wire calls. */
 async function timeoutRun(
     mutate: (connectors: ConnectorSource[]) => void,
     logger?: Logger,
+    seen?: Array<{ method: string; url: string }>,
 ) {
     let fakeMs = 0;
     const engine = new Engine({
@@ -1985,7 +1987,7 @@ async function timeoutRun(
             { status: 200, body: { status: "running" } },
             { status: 200, body: { status: "running" } },
             { status: 200, body: { status: "running" } },
-        ]),
+        ], seen),
         ...INSTANT_SLEEP,
         now: () => new Date(fakeMs += 1_000),
         ...(logger ? { logger } : {}),
@@ -2000,24 +2002,6 @@ async function timeoutRun(
             mutate(connectors);
         }),
     );
-}
-
-/** Collect log lines (the engine's Logger seam) — level, message, fields. */
-function captureLogger(
-    sink: Array<{ level: string; message: string; fields?: unknown }>,
-): Logger {
-    const at =
-        (level: string) =>
-        (message: string, fields?: Record<string, unknown>) => {
-            sink.push({ level, message, fields });
-        };
-    return {
-        debug: at("debug"),
-        info: at("info"),
-        warn: at("warn"),
-        error: at("error"),
-        child: () => captureLogger(sink),
-    };
 }
 
 Deno.test("lifecycle: run() timeout carries the UNRESOLVED stop verdict and its handle", async () => {
@@ -2072,9 +2056,57 @@ Deno.test("lifecycle: run() timeout on a void teardown still carries externalRun
     assert(error.message.includes("externalRunId: j1"));
 });
 
+Deno.test("lifecycle: a submit left unanswered times out with the run handle", async () => {
+    const seen: Array<{ method: string; url: string }> = [];
+    const loaded = await timeoutRun(
+        (connectors) => {
+            // heygen's voice clone: an unanswered submit keeps the run open at
+            // stage "submit" and resends under the run-stable key. The vendor
+            // never named a job, so runId is the only handle to it.
+            const lifecycle = connectors[0].provider.lifecycle!;
+            lifecycle.start = async ({ data, utils }) => {
+                await utils.http({
+                    method: "POST",
+                    path: "/submit/" + encodeURIComponent(data.run.runId),
+                });
+                return { kind: "RUNNING", state: { stage: "submit" } };
+            };
+            lifecycle.poll = async () => ({
+                kind: "RUNNING",
+                state: { stage: "submit" },
+            });
+            lifecycle.stop = async () => {};
+        },
+        undefined,
+        seen,
+    );
+    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.TIMEOUT);
+    assert(error.details);
+    assertEquals(error.details.state.externalRunId, undefined);
+    // the handle on the error IS the one the submit carried
+    const runId = error.details.run.runId;
+    assertEquals(seen[0].url, `https://api.asyncdemo.test/submit/${runId}`);
+    assert(error.message.includes("externalRunId: unknown"));
+    assert(error.message.includes(`runId: ${runId}`));
+});
+
 Deno.test("lifecycle: a throwing teardown on a METERED doc times out as UNRESOLVED", async () => {
     const logs: Array<{ level: string; message: string; fields?: unknown }> =
         [];
+    const at =
+        (level: string) =>
+        (message: string, fields?: Record<string, unknown>) => {
+            logs.push({ level, message, fields });
+        };
+    const logger: Logger = {
+        debug: at("debug"),
+        info: at("info"),
+        warn: at("warn"),
+        error: at("error"),
+        child: () => logger,
+    };
     const loaded = await timeoutRun((connectors) => {
         // mid-run re-pricing (design D40): this doc BILLS while it runs, so
         // a teardown that throws is a money question, not a cleanup detail
@@ -2085,7 +2117,7 @@ Deno.test("lifecycle: a throwing teardown on a METERED doc times out as UNRESOLV
         connectors[0].provider.lifecycle!.stop = async () => {
             throw new Error("vendor abort rejected");
         };
-    }, captureLogger(logs));
+    }, logger);
     const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
     assert(error instanceof EngineError);
     assertEquals(error.code, EngineErrorCode.TIMEOUT);
@@ -2101,6 +2133,7 @@ Deno.test("lifecycle: a throwing teardown on a METERED doc times out as UNRESOLV
     assert(line.message.includes("UNRESOLVED"));
     const fields = line.fields as Record<string, unknown>;
     assertEquals(fields.externalRunId, "j1");
+    assertEquals(fields.runId, error.details.run.runId);
     assertEquals(fields.stop, StopKind.UNRESOLVED);
 });
 

@@ -624,12 +624,14 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 const stopped = await this.stop(runInput, tick.state, run);
                 if (stopped.kind === RunKind.COMPLETED) return stopped;
                 // The vendor job may still be BILLING (a metered async
-                // endpoint): the stop verdict AND the last threaded state
-                // ride out on the error, so a caller reconciles (or keeps
-                // watching) instead of retrying into a duplicate paid job.
+                // endpoint): the stop verdict, the last threaded state and
+                // the run handle ride out on the error, so a caller
+                // reconciles (or keeps watching) instead of retrying into
+                // a duplicate paid job.
                 const details: TimeoutDetails = {
                     stop: stopped,
                     state: tick.state,
+                    run,
                 };
                 const externalRunId = tick.state.externalRunId ??
                     (stopped.kind === StopKind.UNRESOLVED
@@ -646,6 +648,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
                             id: this.doc.id,
                             stop: stopped.kind,
                             externalRunId,
+                            runId: run.runId,
                             ...(stopped.reason !== undefined
                                 ? { reason: stopped.reason }
                                 : {}),
@@ -657,7 +660,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
                     EngineErrorCode.TIMEOUT,
                     `${this.doc.id} exceeded runMs ${this.doc.timeouts.runMs}` +
                         ` (stop: ${stopped.kind}), externalRunId: ` +
-                        `${externalRunId ?? "unknown"}`,
+                        `${externalRunId ?? "unknown"}, runId: ${run.runId}`,
                     { details },
                 );
             }
