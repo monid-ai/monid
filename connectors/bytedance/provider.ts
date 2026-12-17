@@ -159,6 +159,16 @@ export default defineProvider({
                     output: task,
                 };
             }
+            if (status !== "succeeded") {
+                // Unknown or missing status on a 2xx — keep polling rather than
+                // falling through to the succeeded branch (minimax D7a).
+                // Bounded by runMs.
+                logger.warn(
+                    "ark task status unrecognized — treating as in flight",
+                    { runId, status: String(status) },
+                );
+                return { kind: "RUNNING" };
+            }
             // succeeded → the result rides on content.video_url
             const videoUrl = utils.json.optionalGet(
                 task,
