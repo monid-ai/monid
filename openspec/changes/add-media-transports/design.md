@@ -152,8 +152,12 @@ catalog) for a capability most never call is a bigger lie than the alternative:
 `utils.fetchInput`/`utils.artifacts` are not compile-detectable in a fn BODY, so
 a lifecycle fn that calls them on an older engine fails at run time with a
 "not a function" TypeError — an uncaught throw inside a lifecycle fn, which the
-wrapper maps to `EXECUTION_FAILED` (retriable). Stated here so nobody reads the
-missing floor as an oversight.
+wrapper maps to `EXECUTION_FAILED` (retriable) as the HOOK's error. That is not
+what a caller sees from a start/poll call, and never what `stop()` returns:
+`stop()` swallows a failing teardown by construction (its public result is
+`STOPPED_UNSETTLED`, or `UNRESOLVED` for a cadenced/billable run that must be
+reconciled out of band). Stated here so nobody reads the missing floor as an
+oversight, or the error code as a stop outcome.
 
 ## D57 — Caps and codes are declared, not discovered
 
