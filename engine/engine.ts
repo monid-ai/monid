@@ -91,6 +91,11 @@ const NOOP_LOGGER: Logger = {
     child: () => NOOP_LOGGER,
 };
 
+/** run()'s poll attempts before it gives up on a live job — the hosted
+ *  poll activity's policy (poll is read-only: 3 attempts, waiting the poll
+ *  interval and then double). */
+const POLL_ATTEMPTS = 3;
+
 export class Engine implements ConnectorEngine {
     private readonly logger: Logger;
 
@@ -619,6 +624,8 @@ export class LoadedEndpoint implements RunnableEndpoint {
             }
         }
         let tick = await this.start(runInput, run);
+        // consecutive failed polls: a retriable one polls again
+        let failedPolls = 0;
         while (tick.kind === RunKind.RUNNING) {
             if (this.now().getTime() > deadline) {
                 const stopped = await this.stop(runInput, tick.state, run);
@@ -633,10 +640,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
                     state: tick.state,
                     run,
                 };
-                const externalRunId = tick.state.externalRunId ??
-                    (stopped.kind === StopKind.UNRESOLVED
-                        ? stopped.state.externalRunId
-                        : undefined);
+                const left = this.leftBehind(stopped, tick.state, run);
                 if (stopped.kind === StopKind.UNRESOLVED) {
                     // money-critical: a teardown that could not observe
                     // settlement on work that already spent needs a human,
@@ -644,52 +648,125 @@ export class LoadedEndpoint implements RunnableEndpoint {
                     this.logger.error(
                         "timed-out run left its vendor job UNRESOLVED — " +
                             "reconcile before money settles",
-                        {
-                            id: this.doc.id,
-                            stop: stopped.kind,
-                            externalRunId,
-                            runId: run.runId,
-                            ...(stopped.reason !== undefined
-                                ? { reason: stopped.reason }
-                                : {}),
-                            state: stopped.state,
-                        },
+                        left,
                     );
                 }
                 throw new EngineError(
                     EngineErrorCode.TIMEOUT,
                     `${this.doc.id} exceeded runMs ${this.doc.timeouts.runMs}` +
                         ` (stop: ${stopped.kind}), externalRunId: ` +
-                        `${externalRunId ?? "unknown"}, runId: ${run.runId}`,
+                        `${
+                            left.externalRunId ?? "unknown"
+                        }, runId: ${run.runId}`,
                     { details },
                 );
             }
             // cap the nap by the remaining budget: a fn requesting a long
             // pollAfterMs must not delay TIMEOUT + best-effort stop past
-            // runMs (the loop re-checks the deadline before the next poll)
+            // runMs (the loop re-checks the deadline before the next poll).
+            // A retry waits the poll interval, then double.
             const remaining = deadline - this.now().getTime();
-            const lastState = tick.state;
+            const napMs = tick.pollAfterMs * 2 ** Math.max(0, failedPolls - 1);
+            const state = tick.state;
             try {
                 await doSleep(
-                    Math.min(tick.pollAfterMs, Math.max(remaining, 0)),
+                    Math.min(napMs, Math.max(remaining, 0)),
                     opts?.signal,
                 );
-                tick = await this.poll(runInput, tick.state, run);
             } catch (error) {
-                // A submitted job may still be running after poll/nap failure.
-                // Preserve the last known state and the original failure.
-                try {
-                    await this.stop(runInput, lastState, run);
-                } catch (cleanupError) {
-                    this.logger.warn("run cleanup failed", {
+                // a failed or aborted nap leaves a submitted job running
+                await this.abandon(runInput, state, run, error);
+                throw error;
+            }
+            try {
+                tick = await this.poll(runInput, state, run);
+                failedPolls = 0;
+            } catch (error) {
+                failedPolls++;
+                // A transport blip must not cost a job that may be nearly
+                // done: a RETRIABLE failure polls again with the last good
+                // state, still inside runMs (a deadline passed meanwhile
+                // takes the TIMEOUT path above).
+                if (
+                    error instanceof EngineError && error.retriable &&
+                    failedPolls < POLL_ATTEMPTS
+                ) {
+                    this.logger.warn("poll failed; retrying", {
                         id: this.doc.id,
-                        error: String(cleanupError),
+                        attempt: failedPolls,
+                        runId: run.runId,
+                        error: String(error),
                     });
+                    continue;
                 }
+                await this.abandon(runInput, state, run, error);
                 throw error;
             }
         }
         return tick;
+    }
+
+    /** Where a run that gave up on a live vendor job left it: the stop
+     *  verdict and the handles to reconcile with (the threaded state's
+     *  externalRunId, else the one an UNRESOLVED stop carries, and the
+     *  runId the vendor saw) — log fields for both give-up paths. */
+    private leftBehind(
+        stopped: RunStopResult,
+        state: RunState,
+        run: RunHandle,
+    ): Record<string, unknown> & { externalRunId: string | undefined } {
+        const unresolved = stopped.kind === StopKind.UNRESOLVED;
+        return {
+            id: this.doc.id,
+            stop: stopped.kind,
+            externalRunId: state.externalRunId ??
+                (unresolved ? stopped.state.externalRunId : undefined),
+            runId: run.runId,
+            ...(unresolved && stopped.reason !== undefined
+                ? { reason: stopped.reason }
+                : {}),
+            state: unresolved ? stopped.state : state,
+        };
+    }
+
+    /** Best-effort teardown when run() gives up on a live job (a failed or
+     *  aborted nap, a poll that failed for good): stop ONCE with the last
+     *  good state and the run handle, and log where the job was left.
+     *  Never throws — the caller rethrows its own error. Like the hosted
+     *  PROVIDER_POLL_ERROR path, the stop result is not the run's result
+     *  (the run fails, unbilled); the log keeps the trace. */
+    private async abandon(
+        runInput: RunInput,
+        state: RunState,
+        run: RunHandle,
+        cause: unknown,
+    ): Promise<void> {
+        let stopped: RunStopResult;
+        try {
+            stopped = await this.stop(runInput, state, run);
+        } catch (error) {
+            // stop() swallows fn failures; this guards the engine's own
+            this.logger.warn("run cleanup failed", {
+                id: this.doc.id,
+                externalRunId: state.externalRunId,
+                runId: run.runId,
+                error: String(error),
+            });
+            return;
+        }
+        const left = {
+            ...this.leftBehind(stopped, state, run),
+            error: String(cause),
+        };
+        if (stopped.kind === StopKind.UNRESOLVED) {
+            this.logger.error(
+                "failed run left its vendor job UNRESOLVED — " +
+                    "reconcile before money settles",
+                left,
+            );
+        } else {
+            this.logger.warn("failed run stopped its vendor job", left);
+        }
     }
 
     // ---- shared pipeline pieces ----
