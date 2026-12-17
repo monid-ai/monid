@@ -157,7 +157,7 @@ Deno.test("getPath: dotted keys + numeric indexes; unsupported syntax → undefi
     assertEquals(getPath({}, "$.toString"), undefined);
     const inheritedIndex: Json[] = [];
     Object.setPrototypeOf(inheritedIndex, { 0: "inherited" });
-    assertEquals(getPath(inheritedIndex, "$[0]"), undefined);
+    assertEquals(getPath({ items: inheritedIndex }, "$.items[0]"), undefined);
     assertEquals(getPath(value, "$..recursive"), undefined); // not in the subset
     assertEquals(getPath(value, "$.results[*]"), undefined); // no wildcards
 });
