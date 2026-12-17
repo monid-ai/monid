@@ -1,11 +1,11 @@
 {
-    "name": "unauthorized-scanner",
-    "description": "RECORDED 2026-12-16: 401 invalid_api_key for a malformed key on scanner?market=points (literal url; the market is required).",
+    "name": "unauthorized-market",
+    "description": "RECORDED 2026-12-16: 401 invalid_api_key for a malformed key on scanner?market=points. Shared chain for the market-scoped endpoints without path params (scanner, night autopsy); vendor non-2xx is data, zero usage.",
     "calls": [
         {
             "req": {
                 "method": "GET",
-                "url": "{{request.origin}}/v1/nba/scanner?market=points"
+                "url": "{{request.url}}?market=points"
             },
             "res": {
                 "status": 401,

@@ -72,8 +72,11 @@ Deno.test({
 Deno.test("thor: a 401 is data, zero usage, on every endpoint", async () => {
     const cases: [string, string, Record<string, unknown>][] = [
         ["thor#nba/players", "unauthorized.json", {}],
-        ["thor#nba/autopsy", "unauthorized.json", {}],
-        ["thor#nba/scanner", "unauthorized-scanner.json", {
+        // one shared chain serves both market-scoped endpoints
+        ["thor#nba/autopsy", "unauthorized-market.json", {
+            queryParams: { market: "points" },
+        }],
+        ["thor#nba/scanner", "unauthorized-market.json", {
             queryParams: { market: "points" },
         }],
         ["thor#nba/players/{id}/hit-rates", "unauthorized-hit-rates.json", {
