@@ -214,6 +214,30 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "TikTok data: videos, profiles, comments, and search results.",
     },
     {
+        id: "douyin",
+        displayName: "Douyin",
+        description:
+            "Douyin (抖音, China's TikTok) data: videos and transcripts.",
+    },
+    {
+        id: "bilibili",
+        displayName: "Bilibili",
+        description:
+            "Bilibili (哔哩哔哩) data: videos, comments, and transcripts.",
+    },
+    {
+        id: "weibo",
+        displayName: "Weibo",
+        description:
+            "Weibo (微博) data: posts, user timelines, comments, and hot search.",
+    },
+    {
+        id: "wechat",
+        displayName: "WeChat",
+        description:
+            "WeChat (微信) data: Channels (视频号) videos and accounts.",
+    },
+    {
         id: "agents",
         displayName: "Agents",
         description:
