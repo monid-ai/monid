@@ -231,14 +231,28 @@ Deno.test("closed-term lint scopes names lexically", () => {
             `(d) => { { let fetch = 1; } return fetch; }`,
             `(d) => { try { 1; } catch (fetch) { } return fetch; }`,
             `(fetch = process) => { const process = 1; return fetch; }`,
+            // a body `var` is not visible to parameter initializers
+            `(d) => { const f = (x = fetch) => { var fetch; return x; }; return f; }`,
+            `(d) => { function f(x = fetch) { { var fetch; } return x; } return f; }`,
+            // a computed member name is evaluated outside the member
+            `(d) => ({ [typeof fetch](fetch) { return fetch; } })`,
+            `(d) => ({ set [typeof fetch](fetch) {} })`,
+            `(d) => { class A { [typeof fetch](fetch) { return fetch; } } return A; }`,
         ]
     ) {
         assertThrows(() => lintClosedTerm(src, "scope"), Error, "free");
     }
-    lintClosedTerm(
-        `(d) => { var a = 1; for (let i = 0; i < 2; i++) { const k = i; a += k; } try { a; } catch (e) { return e; } const g = function h() { return h; }; return [a, g]; }`,
-        "ok",
-    );
+    for (
+        const src of [
+            `(d) => { var a = 1; for (let i = 0; i < 2; i++) { const k = i; a += k; } try { a; } catch (e) { return e; } const g = function h() { return h; }; return [a, g]; }`,
+            `(a, b = a) => { var c = b; { c += 1; } return c; }`,
+            `(d) => { const k = "m"; return { [k](p = k) { var q = p; return q; } }; }`,
+            // array and rest elements only name a local
+            `(d) => { const [constructor] = [1]; const [...prototype] = [2]; const { ...__proto__ } = d; return [constructor, prototype, __proto__]; }`,
+        ]
+    ) {
+        lintClosedTerm(src, "ok");
+    }
 });
 
 // ---------------------------------------------------------------------------

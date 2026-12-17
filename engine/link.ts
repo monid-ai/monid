@@ -132,7 +132,10 @@ export interface LinkedFns {
  *  exclude computed keys (`x["con"+"structor"]`), so make it inert. Idempotent.
  *  Process-wide and permanent: after the first `instantiate`, `.constructor`
  *  is undefined on every function in this realm, host code included. A host
- *  that needs it must run fns in a separate realm instead. */
+ *  that needs it must run fns in a separate realm instead.
+ *  A `constructor` that is already locked (sealed by an earlier call, or by a
+ *  host that froze its intrinsics) is left as it is: such a host owns its
+ *  intrinsics and must keep fns away from `Function` itself. */
 function sealFunctionConstructors(): void {
     for (
         const fn of [
@@ -142,7 +145,14 @@ function sealFunctionConstructors(): void {
             async function* () {},
         ]
     ) {
-        Object.defineProperty(Object.getPrototypeOf(fn), "constructor", {
+        const proto = Object.getPrototypeOf(fn);
+        if (
+            Object.getOwnPropertyDescriptor(proto, "constructor")
+                ?.configurable === false
+        ) {
+            continue;
+        }
+        Object.defineProperty(proto, "constructor", {
             value: undefined,
             writable: false,
             configurable: false,

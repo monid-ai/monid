@@ -57,6 +57,13 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
         while (!test(current)) current = current.parent;
         return current;
     };
+    // A `var` binds in its function's body: parameter initializers run
+    // before the body, so `(x = fetch) => { var fetch; }` reads the global.
+    const varScope = (node: ts.Node) => {
+        const fn = enclosing(node, isFnScope);
+        const body = (fn as { body?: ts.Node }).body;
+        return body !== undefined && ts.isBlock(body) ? body : fn;
+    };
     const bind = (scope: ts.Node, name: ts.BindingName | undefined) => {
         if (!name) return;
         if (ts.isIdentifier(name)) {
@@ -106,12 +113,15 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
     const forbidden = (name: string | undefined) =>
         name !== undefined && FORBIDDEN_MEMBERS.has(name);
 
-    // The key of a destructuring element or an object-literal member. Object
-    // literals count too: `({ constructor: F } = Object)` is an assignment
-    // pattern, and TypeScript parses it as an object literal.
+    // The key of an object-destructuring element or an object-literal member.
+    // Object literals count too: `({ constructor: F } = Object)` is an
+    // assignment pattern, and TypeScript parses it as an object literal.
+    // Array elements and rest elements only name a local, so they have no key.
     const keyOf = (node: ts.Node): ts.Node | undefined =>
         ts.isBindingElement(node)
-            ? node.propertyName ?? node.name
+            ? ts.isObjectBindingPattern(node.parent) && !node.dotDotDotToken
+                ? node.propertyName ?? node.name
+                : undefined
             : ts.isPropertyAssignment(node) ||
                     ts.isShorthandPropertyAssignment(node) ||
                     ts.isMethodDeclaration(node) ||
@@ -136,7 +146,7 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
                     ? node.parent
                     : ts.getCombinedNodeFlags(node) & ts.NodeFlags.BlockScoped
                     ? enclosing(node, isBlockScope)
-                    : enclosing(node, isFnScope),
+                    : varScope(node),
                 node.name,
             );
         } else if (ts.isParameter(node)) {
@@ -188,7 +198,15 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
     }
 
     const isBound = (id: ts.Identifier) => {
-        for (let n: ts.Node | undefined = id.parent; n; n = n.parent) {
+        let child: ts.Node = id;
+        for (
+            let n: ts.Node | undefined = id.parent;
+            n;
+            child = n, n = n.parent
+        ) {
+            // A computed member name (`{ [k](p) {} }`) is evaluated outside
+            // the member, so the member's own parameters don't bind it.
+            if (ts.isComputedPropertyName(child)) continue;
             if (scopes.get(n)?.has(id.text)) return true;
         }
         return false;
