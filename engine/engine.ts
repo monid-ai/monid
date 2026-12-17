@@ -886,7 +886,12 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 const consolidated = this.fns.usageConsolidate(envelope);
                 const claim = pruneZeroCredits(consolidated.credits);
                 for (const pool of Object.keys(claim)) {
-                    if (!(pool in doc.usage.credits)) {
+                    // OWN keys only: the parsed credits record is a plain
+                    // object, so `pool in credits` would answer TRUE for
+                    // every Object.prototype member ("valueOf",
+                    // "hasOwnProperty", "__proto__", …) and let a claim for
+                    // a phantom pool through the fail-closed gate below.
+                    if (!Object.hasOwn(doc.usage.credits, pool)) {
                         throw new EngineError(
                             EngineErrorCode.FN_CONTRACT,
                             `${doc.id}: consolidate claimed undeclared ` +

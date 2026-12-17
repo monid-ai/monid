@@ -790,6 +790,102 @@ Deno.test("FN_CONTRACT: a claim on an UNDECLARED credit pool fails closed", asyn
     );
 });
 
+Deno.test("FN_CONTRACT: a claim naming an Object.prototype member is not a declared pool", async () => {
+    // The declared pools are a parsed PLAIN object, so `pool in credits`
+    // answers true for every Object.prototype member — a claim for
+    // "valueOf"/"hasOwnProperty"/"isPrototypeOf" would sail through the
+    // fail-closed undeclared-pool gate and settle as a phantom credit pool
+    // (which the broker has no card row for). Ownership is checked on OWN
+    // keys. Each fn below is a closed term (no captured pool name) and each
+    // id survives the consolidate contract's own record parse as an own key.
+    for (
+        const consolidate of [
+            () => ({ credits: { valueOf: 1 } }),
+            () => ({ credits: { hasOwnProperty: 1 } }),
+            () => ({ credits: { isPrototypeOf: 1 } }),
+        ]
+    ) {
+        const engine = new Engine({
+            transport: jsonTransport(200, { results: [{ id: "a" }] }),
+        });
+        const loaded = await engine.load(
+            await usageUnit({
+                model: {
+                    kind: "PER_UNIT",
+                    unit: "RESULT",
+                    every: 1,
+                    consumes: { credit: "default", amount: 0.5 },
+                },
+                evidence: ({ data, utils }) => ({
+                    counts: {
+                        "RESULT": utils.json.len(data.output, "$.results"),
+                    },
+                }),
+                consolidate,
+            }),
+        );
+        await expectCode(
+            loaded.run({ body: { q: "x" } }),
+            EngineErrorCode.FN_CONTRACT,
+        );
+    }
+});
+
+Deno.test("empty 2xx body: a strict evidence read fails closed — never a silent zero bill", async () => {
+    // "" (and a bare `null`) sniff-decode to null. The count is what the
+    // bill is made of, so a metered doc's evidence reading a path on an
+    // absent payload must THROW, not settle 0: the vendor was already paid
+    // for the call, and a silent zero is an under-charge nobody can see.
+    const engine = new Engine({ transport: jsonTransport(200, "") });
+    const loaded = await engine.load(await demoUnit());
+    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.FN_CONTRACT);
+    assert(String(error.message).includes("json.len"));
+});
+
+Deno.test("truncated (partial) 2xx body: the faithful-string arm still fails the count closed", async () => {
+    // A cut-off JSON body does not parse, so sniffDecode hands the fn the
+    // COMPLETE body as a string (the documented arm for genuinely non-JSON
+    // bodies). A strict path read on a non-object misses -> FN_CONTRACT,
+    // again with no bill rather than a count of 0.
+    const engine = new Engine({
+        transport: jsonTransport(200, '{"results": [{"id": "a"}'),
+    });
+    const loaded = await engine.load(await demoUnit());
+    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.FN_CONTRACT);
+});
+
+Deno.test("boundary: an IN-BODY vendor failure under a 2xx is indistinguishable — the doc must synthesize", async () => {
+    // The engine classifies on httpStatus alone: a vendor that answers 200
+    // with an error object is, to the engine, a success, so a flat model's
+    // line bills. That is the documented boundary (zero-usage forcing is
+    // keyed on the envelope's status) and it is why connectors whose
+    // vendors fail in-band relay a SYNTHESIZED non-2xx status from
+    // lifecycle.start/poll (dataforseo, apify, bytedance, kling, …).
+    const engine = new Engine({
+        transport: jsonTransport(200, { error: "vendor said no" }),
+    });
+    const loaded = await engine.load(
+        await usageUnit({
+            model: {
+                kind: "PER_CALL",
+                consumes: { credit: "default", amount: 0.25 },
+            },
+        }),
+    );
+    const result = await loaded.run({ body: { q: "x" } });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.output, { error: "vendor said no" });
+    assertEquals(result.usage, {
+        credits: { default: 0.25 },
+        evidence: { CALL: 1 },
+    });
+});
+
 Deno.test("consolidate.output strip applies even with an EMPTY claim (the octen shape)", async () => {
     // no vendor pool claimed, but the receipt still leaves the payload:
     // {credits: {}, output} — the derived fold settles, output stripped
