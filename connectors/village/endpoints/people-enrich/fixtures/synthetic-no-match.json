@@ -1,6 +1,6 @@
 {
     "name": "synthetic-no-match",
-    "description": "SYNTHETIC — not recorded (no Village key). Shape from Village's OpenAPI response schema `enrich_person` 404 'Person not found' as Village's problem body (type, title, status, detail, traceId).",
+    "description": "SYNTHETIC — not recorded (no Village key). Shape from Village's OpenAPI response schema `enrich_person` 404 'Person not found' as Village's nested error body ({error: {type, title, status, detail, trace_id}, metadata: {request_id, timestamp}}).",
     "calls": [
         {
             "req": {
@@ -10,11 +10,17 @@
             "res": {
                 "status": 404,
                 "body": {
-                    "type": "not_found",
-                    "title": "Resource not found",
-                    "status": 404,
-                    "detail": "Person not found",
-                    "traceId": "trace-synthetic-0001"
+                    "error": {
+                        "type": "not_found",
+                        "title": "Resource not found",
+                        "status": 404,
+                        "detail": "Person not found",
+                        "trace_id": "trace_synthetic0001"
+                    },
+                    "metadata": {
+                        "request_id": "req_synthetic0001",
+                        "timestamp": "2026-12-17T10:00:00.000Z"
+                    }
                 }
             }
         }

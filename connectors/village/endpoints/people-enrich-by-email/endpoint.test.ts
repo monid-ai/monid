@@ -97,7 +97,7 @@ Deno.test({
             mode: "live",
         });
         // shape, not amounts: a 200 carries the person's profile; a
-        // cache miss is a 404 problem body; anything else (401, 403, 5xx)
+        // cache miss is a 404 error body; anything else (401, 403, 5xx)
         // fails the test
         const seen = JSON.stringify(result.output);
         const output = result.output as Record<string, unknown>;
@@ -109,9 +109,11 @@ Deno.test({
         } else {
             assertEquals(result.httpStatus, 404, seen);
             assertEquals(result.isProviderError, true, seen);
-            assertEquals(output.type, "not_found", seen);
-            assertEquals(output.status, 404, seen);
-            assertEquals(typeof output.detail, "string", seen);
+            // Village nests the problem under `error`
+            const error = output.error as Record<string, unknown>;
+            assertEquals(error.type, "not_found", seen);
+            assertEquals(error.status, 404, seen);
+            assertEquals(typeof error.detail, "string", seen);
             assertEquals(result.usage, { credits: {}, evidence: {} });
         }
     },

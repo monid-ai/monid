@@ -711,7 +711,6 @@
         "village#v2/people/enrich",
         "village#v2/people/enrich/by-email",
         "village#v2/people/enrich/emails",
-        "village#v2/people/posts",
         "village#v2/people/search"
     ],
     "resources": [

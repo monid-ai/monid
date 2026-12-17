@@ -13,10 +13,10 @@ It SHALL NOT declare a lifecycle, a `usage.consolidate`, or an
 #### Scenario: The compiled catalog
 
 - **WHEN** the bundle compiles
-- **THEN** exactly 7 `village#...` docs exist: `village#v2/people/search`,
+- **THEN** exactly 6 `village#...` docs exist: `village#v2/people/search`,
   `village#v2/companies/search`, `village#v2/people/enrich`,
-  `village#v2/companies/enrich`, `village#v2/people/enrich/emails`,
-  `village#v2/people/enrich/by-email` and `village#v2/people/posts`
+  `village#v2/companies/enrich`, `village#v2/people/enrich/emails` and
+  `village#v2/people/enrich/by-email`
 - **AND** each is a POST to `https://api.village.ai/<path>` with the same
   `auth.inject` fn key and no `usage.consolidate`
 
@@ -80,9 +80,3 @@ Each endpoint SHALL settle on the raw response as the price sheet of
 - **WHEN** the email lookup answers 200
 - **THEN** it bills 1 credit when `data.email` is a non-empty string and
   0 when it is null
-
-#### Scenario: Posts
-
-- **WHEN** posts answer 200
-- **THEN** the wire body carries `limit: 50`, and usage is 1 page when
-  `data` is non-empty and 0 when it is empty

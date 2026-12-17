@@ -6,13 +6,14 @@ Village (village.ai) is a people and company data API: plain-language
 or structured search over everyone it knows, profile enrichment from a
 LinkedIn URL, company enrichment from a domain or URL, work email
 lookup, reverse email-to-person lookup, and a person's recent LinkedIn
-posts. Its public OpenAPI is at
+posts (posts are not in this change; see Non-goals). Its public OpenAPI
+is at
 `https://docs.village.ai/api-reference/openapi.json` and its rates are on
 one published price sheet
 (`https://docs.village.ai/api-reference/price-sheet`, 1 credit = $0.02,
 no price changes before 2027-06-01; failed calls and misses are free).
 
-Mechanically it is an easy fit: one host, one app secret key (`secret-key` header), seven
+Mechanically it is an easy fit: one host, one app secret key (`secret-key` header), six
 synchronous JSON POSTs, no usage meter in any response. Nothing here
 needs a new engine capability, so the change carries no `design.md`.
 
@@ -33,7 +34,7 @@ Two facts shape it:
 
 ## What Changes
 
-- **connectors/village** — 7 synchronous endpoints against
+- **connectors/village** — 6 synchronous endpoints against
   `https://api.village.ai`, `presets.auth.header("secret-key")`, 120 s request and
   run (a plain-language search usually takes 20-60 s), one pool of
   Village credits (`default`).
@@ -52,7 +53,6 @@ Two facts shape it:
   - `v2/people/enrich/by-email`: `COMPOSITE` of `person` and
     `realtime_profile`, 1 credit each, both counted 1 under
     `realtime_only` and 0 under `cached_only`.
-  - `v2/people/posts`: `PER_UNIT·PAGE`, 1 credit per non-empty page.
 - **Global data only, enforced before the wire.**
   - Both searches: `scope`, `network_filters`, `list_filter`,
     `specific_list_data` and `stream` are not inputs; `include_counts`
@@ -66,10 +66,7 @@ Two facts shape it:
   lookup require `mode`, narrowed to `realtime_only` or `cached_only`.
   Village's default `cached_first` is left out because its answer does
   not say whether it was billed.
-- **Posts pin `limit: 50`.** Village fetches and bills whole pages of
-  50; a smaller limit serves the rest of a page free on the next call,
-  which the answer does not mark.
-- **ids.lock.json** gains the seven `village#v2/...` ids.
+- **ids.lock.json** gains the six `village#v2/...` ids.
 
 ## Non-goals
 
@@ -78,6 +75,8 @@ Two facts shape it:
   sequences, projects, webhooks, sorting, the user endpoints.
 - Bulk variants and refresh endpoints.
 - SSE streaming of search results.
+- LinkedIn posts (`/v2/people/posts`): it follows in a separate change
+  once Village deploys key-alone access to it and a live call passes.
 
 ## Known differences from Village's own bill
 
@@ -90,5 +89,3 @@ side for the key owner and is stated in the endpoint `notes`.
 - Company enrichment under `realtime_only` bills 1 credit for a domain
   Village has no company for and reads from its website instead (free at
   Village); the answer does not mark that path.
-- Posts bill 1 per non-empty page; a page another caller fetched minutes
-  earlier is served from Village's page cache for free.

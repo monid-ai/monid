@@ -16,7 +16,7 @@ const HERE = fromFileUrl(new URL("./", import.meta.url));
  * https://docs.village.ai/api-reference/price-sheet (checked 2026-12-15;
  * 1 credit = $0.02): searches 2 credits per 10 results (ceil(results / 5)),
  * a real-time enrich 1, an email found 1, a person found from an email 1
- * plus 1 for the real-time profile, a page of posts 1.
+ * plus 1 for the real-time profile.
  *
  * Village declares NO `usage.consolidate`: a synchronous response carries
  * no meter, so the DERIVED fold is the settled answer on every run and no
@@ -79,15 +79,6 @@ const RATE: Record<
             evidence: { person: 1, realtime_profile: 1 },
         },
     },
-    "village#v2/people/posts": {
-        fixture: "people-posts",
-        input: {
-            body: {
-                linkedin_url: "https://www.linkedin.com/in/alex-sample-example",
-            },
-        },
-        usage: { credits: { default: 1 }, evidence: { PAGE: 1 } },
-    },
 };
 
 const villageIds = async (): Promise<string[]> => {
@@ -99,7 +90,7 @@ const villageIds = async (): Promise<string[]> => {
 
 Deno.test("village: the literal rate table covers exactly the compiled endpoints", async () => {
     const ids = await villageIds();
-    assertEquals(ids.length, 7);
+    assertEquals(ids.length, 6);
     assertEquals(ids, Object.keys(RATE).sort());
 });
 
@@ -258,19 +249,6 @@ Deno.test("village: the email lookup always skips the key owner's private contac
         );
         assertEquals(seen[0].body, { ...body, search_deeper: true });
     }
-});
-
-Deno.test("village: posts always ask for a whole page of 50", async () => {
-    const body = {
-        linkedin_url: "https://www.linkedin.com/in/alex-sample-example",
-        cursor: "older",
-    };
-    const { seen } = await wire(
-        "village#v2/people/posts",
-        { body },
-        EMPTY_PAGE,
-    );
-    assertEquals(seen[0].body, { ...body, limit: 50 });
 });
 
 Deno.test("village: the enrich modes reach the wire as sent", async () => {

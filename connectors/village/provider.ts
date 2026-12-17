@@ -1,7 +1,7 @@
 import { defineProvider, presets } from "@shared/core";
 
 /**
- * Village (village.ai) — people and company data. Seven synchronous JSON
+ * Village (village.ai) — people and company data. Six synchronous JSON
  * endpoints on ONE wire surface, `https://api.village.ai/v2/<path>`, every
  * one a POST with a JSON body, authenticated by a Village app's secret key
  * sent ALONE in the `secret-key` header (no person, no Bearer token).
@@ -27,8 +27,7 @@ import { defineProvider, presets } from "@shared/core";
  * no `usage.consolidate`: the derived fold IS the bill, and
  * `provider.test.ts` pins every endpoint's draw as a literal. Each
  * endpoint owns its `evidence`, because what bills differs per endpoint
- * (results in `data[]`, a non-null `email`, a non-empty page of posts, a
- * real-time fetch the caller asked for by `mode`).
+ * (results in `data[]`, a non-null `email`, a real-time fetch the caller asked for by `mode`).
  *
  * Village's "cached is free" rule cannot be read off a response (nothing
  * in it says whether the profile was fetched live), so the enrich
@@ -36,21 +35,24 @@ import { defineProvider, presets } from "@shared/core";
  * picks `realtime_only` (billed on a hit) or `cached_only` (never billed),
  * and the bill matches Village's in both.
  *
- * No `output.fromError`: Village's errors are problem bodies
- * (`{type, title, status, detail, traceId}`) that already read as a
- * message; they relay verbatim.
+ * No `output.fromError`: Village's errors are nested problem bodies
+ * (`{error: {type, title, status, detail, trace_id, meta?}, metadata:
+ * {request_id, timestamp}}`) that already read as a message; the credit
+ * meter's 402 is flat (`{error: "insufficient_credits", message, payer,
+ * topup_url, credits_left, endpoint}`). Both relay verbatim, and no hook
+ * reads them: the engine zero-bills every non-2xx before any hook runs.
  */
 export default defineProvider({
     name: "village",
     meta: {
         displayName: "Village",
         summary:
-            "Search and enrich people and companies: profiles, emails, LinkedIn posts.",
+            "Search and enrich people and companies: profiles, firmographics, emails.",
         description: "Village (village.ai) — people and company data for " +
             "agents: plain-language or structured search over everyone " +
             "Village knows, profile enrichment from a LinkedIn URL, company " +
-            "enrichment from a domain or URL, work email lookup, reverse " +
-            "email-to-person lookup, and a person's recent LinkedIn posts. " +
+            "enrichment from a domain or URL, work email lookup, and " +
+            "reverse email-to-person lookup. " +
             "Every endpoint here answers from Village's global data; " +
             "Village's warm-intro and network features need the caller's " +
             "own Village account and are not offered through Monid.",
@@ -59,11 +61,14 @@ export default defineProvider({
         categories: ["people-enrichment", "company-enrichment"],
         notes: [
             "A miss is an error status, not an empty 200: enrichment, " +
-            "reverse email lookup and posts answer 404 when nothing is " +
+            "and reverse email lookup answer 404 when nothing is " +
             "found, and nothing is charged.",
-            "Errors are problem bodies (type, title, status, detail, " +
-            "traceId); a 402 means the shared Village balance is too low " +
-            "to start the call.",
+            "Errors are nested: {error: {type, title, status, detail, " +
+            "trace_id, meta?}, metadata: {request_id, timestamp}}. The one " +
+            "flat body is a 402 from the credit meter: {error: " +
+            '"insufficient_credits", message, payer, topup_url, ' +
+            "credits_left, endpoint}, meaning the shared Village balance " +
+            "(or a spending limit) is too low to start the call.",
             "10,000 calls an hour for the key, shared by every caller; " +
             "over it Village answers 429 with Retry-After (also in " +
             "error.meta.retry_after_seconds).",
@@ -73,7 +78,7 @@ export default defineProvider({
     auth: { inject: presets.auth.header("secret-key") },
     request: { baseUrl: "https://api.village.ai" },
     // A plain-language search usually takes 20-60 s (complex ones can run
-    // longer); real-time enrichment and posts fetch live from upstream.
+    // longer); real-time enrichment fetches live from upstream.
     timeouts: { requestMs: 120_000, runMs: 120_000 },
     usage: {
         /** THE credit system: Village meters ONE pool of credits per

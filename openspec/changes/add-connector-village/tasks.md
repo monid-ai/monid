@@ -4,7 +4,7 @@
 
 - [x] 1.1 Read the published OpenAPI
       (`https://docs.village.ai/api-reference/openapi.json`, 2026-12-15):
-      seven operations in scope, host `https://api.village.ai`, app secret key in `secret-key`
+      six operations in scope, host `https://api.village.ai`, app secret key in `secret-key`
 - [x] 1.2 Read the price sheet
       (`https://docs.village.ai/api-reference/price-sheet`, 2026-12-15)
       and pin each endpoint's draw as a literal in `provider.test.ts`
@@ -15,16 +15,16 @@
 
 - [x] 2.1 `connectors/village/provider.ts`: `secret-key` header auth, base URL,
       timeouts, one `default` credit pool
-- [x] 2.2 Seven endpoints, each `schema/inputs.ts` a faithful mirror and
+- [x] 2.2 Six endpoints, each `schema/inputs.ts` a faithful mirror and
       every tightening at the binding
 - [x] 2.3 Synthetic fixtures built from the response schemas (fictional
       people and companies on example.com / example.org), each with a
       `synthetic-` prefix
 - [x] 2.4 Replay tests per endpoint: happy, miss, provider error, the
       input gate; a provider test for the rate table, the wire (`secret-key` alone,
-      `scope: "global"`, `search_deeper: true`, `limit: 50`) and fn
+      `scope: "global"`, `search_deeper: true`) and fn
       interning
-- [x] 2.5 `connectors/ids.lock.json` gains the seven ids
+- [x] 2.5 `connectors/ids.lock.json` gains the six ids
 
 ## 3. Verify
 
