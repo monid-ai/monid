@@ -886,7 +886,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 const consolidated = this.fns.usageConsolidate(envelope);
                 const claim = pruneZeroCredits(consolidated.credits);
                 for (const pool of Object.keys(claim)) {
-                    if (!(pool in doc.usage.credits)) {
+                    if (!Object.hasOwn(doc.usage.credits, pool)) {
                         throw new EngineError(
                             EngineErrorCode.FN_CONTRACT,
                             `${doc.id}: consolidate claimed undeclared ` +
@@ -915,7 +915,9 @@ export class LoadedEndpoint implements RunnableEndpoint {
                         });
                     }
                 }
-                output = consolidated.output ?? raw;
+                output = consolidated.output !== undefined
+                    ? consolidated.output
+                    : raw;
             } else {
                 output = raw;
             }
@@ -995,7 +997,17 @@ export class LoadedEndpoint implements RunnableEndpoint {
                     }
                     : {}),
             });
-            if (seed !== null) effects.provisions = [seed];
+            if (seed !== null) {
+                const binding = this.doc.resources.provisions![0];
+                if (seed.resource !== binding.id) {
+                    throw new EngineError(
+                        EngineErrorCode.PROVISION_CONSTRUCT,
+                        `${this.doc.id}: seed resource "${seed.resource}" ` +
+                            `does not match provision binding "${binding.id}"`,
+                    );
+                }
+                effects.provisions = [seed];
+            }
         }
         const bucketOf = {
             uses: "reconciles",
@@ -1130,8 +1142,7 @@ export class LoadedResource implements RunnableResource {
         resource: OwnedResource,
         window: UsageWindow,
     ): Promise<UsageReading> {
-        const get = this.fns.reconcile[line];
-        if (!get) {
+        if (!Object.hasOwn(this.fns.reconcile, line)) {
             throw new EngineError(
                 EngineErrorCode.NOT_ASYNC,
                 `${this.doc.id} declares no reconcileUsage for line ` +
@@ -1140,6 +1151,7 @@ export class LoadedResource implements RunnableResource {
                     })`,
             );
         }
+        const get = this.fns.reconcile[line];
         const valid = this.parseResource(resource);
         return get({ resource: valid, window }, this.utils());
     }
@@ -1150,8 +1162,7 @@ export class LoadedResource implements RunnableResource {
         resource: OwnedResource,
         args?: Json,
     ): Promise<Json> {
-        const read = this.fns.views[kind];
-        if (!read) {
+        if (!Object.hasOwn(this.fns.views, kind)) {
             throw new EngineError(
                 EngineErrorCode.NOT_ASYNC,
                 `${this.doc.id} declares no view "${kind}" (declared: ${
@@ -1159,6 +1170,7 @@ export class LoadedResource implements RunnableResource {
                 })`,
             );
         }
+        const read = this.fns.views[kind];
         const valid = this.parseResource(resource);
         return read(
             {

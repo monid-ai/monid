@@ -20,9 +20,9 @@ and optional `include` with `markdown` and `html`.
 ## MODIFIED Requirements
 
 ### Requirement: Each endpoint states cloro's rate card
-Each endpoint SHALL declare a COMPOSITE model whose `call` line is the base
-credits plus 2 (sync surcharge): ChatGPT 7, Gemini 6, AI Mode 6, Bing AI
-Mode 6, Google 5, Google News 5. The add-on lines SHALL be counted by estimate and evidence as
+Each endpoint SHALL declare a base line of the base credits plus 2 (sync
+surcharge): ChatGPT 7, Gemini 6, AI Mode 6, Bing AI Mode 6, Google 5, Google
+News 5. The add-on lines SHALL be counted by estimate and evidence as
 cloro's `calculateCredits` counts them.
 
 #### Scenario: No Copilot or Perplexity endpoint
@@ -31,14 +31,13 @@ cloro's `calculateCredits` counts them.
   `cloro#monitor/perplexity` doc, and it has 6 cloro docs
 
 ### Requirement: Shared fns intern
-The lifecycle relay, the claim and the error digest SHALL intern to one
-fnTable entry each across the 6 docs.
+The lifecycle relay and the error digest SHALL intern to one fnTable entry
+each across the 6 docs.
 
 #### Scenario: One entry per shared fn
 - **WHEN** the bundle is compiled
-- **THEN** the cloro docs carry one distinct key each for
-  `usage.consolidate` and `output.fromError`, and the relay is one key (see
-  the run-mode requirement)
+- **THEN** the cloro docs carry one distinct key for `output.fromError`, and
+  the relay is one key (see the run-mode requirement)
 
 ### Requirement: Run mode follows measured latency
 `cloro#monitor/google`, `cloro#monitor/google/news` and
