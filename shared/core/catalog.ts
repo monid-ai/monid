@@ -11,19 +11,17 @@ import type { ResourceDoc } from "./schema/resource/doc.ts";
  * Surfaced by `deno task catalog …`.
  */
 
-function endpointsOf(bundle: Bundle, provider: string): EndpointDoc[] {
-    return Object.values(bundle.endpoints).filter((doc) =>
-        doc.provider === provider
-    );
-}
-
 export function listProviders(
     bundle: Bundle,
 ): (ProviderMeta & { name: string; endpointCount: number })[] {
+    const endpointCounts = new Map<string, number>();
+    for (const { provider } of Object.values(bundle.endpoints)) {
+        endpointCounts.set(provider, (endpointCounts.get(provider) ?? 0) + 1);
+    }
     return Object.keys(bundle.providers).sort().map((name) => ({
         ...bundle.providers[name].meta,
         name,
-        endpointCount: endpointsOf(bundle, name).length,
+        endpointCount: endpointCounts.get(name) ?? 0,
     }));
 }
 
@@ -63,7 +61,9 @@ export function listCategories(
 ): (LeafCategory & { endpointCount: number })[] {
     return bundle.taxonomy.leaves.map((leaf) => ({
         ...leaf,
-        endpointCount: bundle.taxonomy.membership[leaf.id]?.length ?? 0,
+        endpointCount: Object.hasOwn(bundle.taxonomy.membership, leaf.id)
+            ? bundle.taxonomy.membership[leaf.id].length
+            : 0,
     }));
 }
 
@@ -72,7 +72,9 @@ export function inspectEndpoint(
     bundle: Bundle,
     endpointId: string,
 ): EndpointDoc {
-    const doc = bundle.endpoints[endpointId];
+    const doc = Object.hasOwn(bundle.endpoints, endpointId)
+        ? bundle.endpoints[endpointId]
+        : undefined;
     if (!doc) throw new Error(`endpoint not in bundle: ${endpointId}`);
     return doc;
 }
@@ -107,7 +109,10 @@ export function inspectResource(
     bundle: Bundle,
     resourceId: string,
 ): ResourceDoc {
-    const doc = (bundle.resources ?? {})[resourceId];
+    const resources = bundle.resources ?? {};
+    const doc = Object.hasOwn(resources, resourceId)
+        ? resources[resourceId]
+        : undefined;
     if (!doc) throw new Error(`resource not in bundle: ${resourceId}`);
     return doc;
 }

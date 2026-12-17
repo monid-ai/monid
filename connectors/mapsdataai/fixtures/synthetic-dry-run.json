@@ -1,0 +1,34 @@
+{
+    "name": "synthetic-dry-run",
+    "description": "dry_run=true answers 200 with the resolved plan and creates no job. Settles at once, bills 0. The plan's limits show the account's allowance, so they must not reach the caller.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "would_create": true,
+                    "query_terms": [
+                        "Plumber"
+                    ],
+                    "states": [],
+                    "cities": [
+                        {
+                            "city": "Austin",
+                            "state": "Texas"
+                        }
+                    ],
+                    "country": "us",
+                    "total_limit": 40,
+                    "requested_total_limit": 50,
+                    "limit_basis": "emails",
+                    "clamped_to_allowance": true,
+                    "warnings": []
+                }
+            }
+        }
+    ]
+}
