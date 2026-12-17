@@ -34,6 +34,17 @@ leave an unbounded run unpriced, and relying on the actor's published default
 (100 / 40) would price a hold the caller never chose. Both settle on the
 delivered rows, so a short result set bills its real count.
 
+gio21 additionally needs one of its four selectors (`location`, `keywords`,
+`shopUrls`, `categoryUrls`). That is the repo's lawful "at least one of" form —
+a `z.union` of `.required()` arms, which survives compilation as `anyOf`
+(saperly's connection patch, contactout before it) — not a cross-field rule
+relegated to `notes`, because a body with no selector is a run the actor
+rejects outright.
+
+`xtracto`'s `minPrice` / `maxPrice` carry a `.min(0)` floor in the MIRROR: a
+negative amount is not a value of the actor's integer price filter, so the
+floor is not our tightening (the PR #31 apollo rule).
+
 ## D3 — The detail actor's review add-on settles on `reviewsFetched`
 
 `zen-studio/shopee-product-detail-scraper` bills `reviews` per review, but

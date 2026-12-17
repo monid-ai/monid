@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zShopeeSearchScraperBody } from "./schema/inputs.ts";
 
@@ -28,9 +29,9 @@ export default defineEndpoint({
         categories: ["shopee"],
         notes: [
             "At least one of `location`, `keywords`, `shopUrls`, or " +
-            "`categoryUrls` is required — the actor rejects an input that " +
-            "carries none of them, a cross-field rule the compiled schema " +
-            "cannot express.",
+            "`categoryUrls` must be present — the binding compiles that as " +
+            "a four-arm `anyOf`, so an input carrying none of them fails " +
+            "INVALID_INPUT before any spend.",
             "`maxItems` caps the TOTAL across every input in the run, so " +
             "the estimate is the run's ceiling rather than a per-keyword " +
             "allowance.",
@@ -57,8 +58,28 @@ export default defineEndpoint({
         schema: {
             // the primary limiting knob is stated by the caller (D25) —
             // the actor's published default (100) would silently price a
-            // hold the caller never chose
-            body: zShopeeSearchScraperBody.required({ maxItems: true }),
+            // hold the caller never chose — and the actor needs one of the
+            // four selectors, so "at least one of" is a z.union of
+            // .required() arms (the form that SURVIVES compilation as
+            // `anyOf`; a .refine would be silently dropped).
+            body: z.union([
+                zShopeeSearchScraperBody.required({
+                    maxItems: true,
+                    location: true,
+                }),
+                zShopeeSearchScraperBody.required({
+                    maxItems: true,
+                    keywords: true,
+                }),
+                zShopeeSearchScraperBody.required({
+                    maxItems: true,
+                    shopUrls: true,
+                }),
+                zShopeeSearchScraperBody.required({
+                    maxItems: true,
+                    categoryUrls: true,
+                }),
+            ]),
         },
     },
     usage: {

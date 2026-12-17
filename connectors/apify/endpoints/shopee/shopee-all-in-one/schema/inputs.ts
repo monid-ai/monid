@@ -7,6 +7,10 @@ import { z } from "zod";
  * by hand thereafter (re-run the script to refresh; the drift suite
  * flags divergence — deno task drift). Non-strict by policy: the actor
  * accepts supersets — unknown fields pass through.
+ *
+ * Curated: `minPrice` / `maxPrice` carry a `.min(0)` floor. A negative
+ * amount is not a value of the actor's integer price filter, so the floor
+ * belongs in the mirror rather than the binding (the PR #31 apollo rule).
  */
 export const zShopeeAllInOneBody = z.object({
     country: z.enum([
@@ -35,10 +39,10 @@ export const zShopeeAllInOneBody = z.object({
     maxProducts: z.number().int().min(1).max(500).describe(
         "Maximum number of products to collect. Shopee shows ~40 per page; the scraper auto-paginates to reach this limit.",
     ).optional(),
-    minPrice: z.number().int().describe(
+    minPrice: z.number().int().min(0).describe(
         "Minimum price in local currency (e.g. 100000 for IDR 100.000). Leave empty for no minimum. Only applies to keyword search.",
     ).optional(),
-    maxPrice: z.number().int().describe(
+    maxPrice: z.number().int().min(0).describe(
         "Maximum price in local currency. Leave empty for no maximum. Only applies to keyword search.",
     ).optional(),
     url: z.string().describe(

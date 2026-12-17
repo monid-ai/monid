@@ -1074,6 +1074,71 @@ Deno.test("apify#zen-studio/shopee-product-detail-scraper: the review add-on set
     );
 });
 
+Deno.test("apify#gio21/shopee-scraper: the four-arm anyOf gate needs a selector", async () => {
+    const id = "apify#gio21/shopee-scraper";
+    const engine = new Engine({
+        // estimate is PURE — a transport that rejects proves no IO happens
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: () => Promise.reject(new Error("estimate must not do IO")),
+        }),
+    });
+    const loaded = await engine.load(await testSealedUnit(id));
+    // `maxItems` alone is not a run: the actor needs one of the four
+    // selectors, so the binding's union rejects before any spend
+    let rejected = false;
+    try {
+        loaded.estimate({ body: { maxItems: 10 } });
+    } catch {
+        rejected = true;
+    }
+    assert(rejected, "a body with no selector must reject, not fall back");
+    // the near twin proves the gate is not too wide: the same body plus the
+    // shorthand the actor documents is accepted at the same price
+    assertEquals(
+        loaded.estimate({ body: { location: "kebaya", maxItems: 10 } })
+            .evidence,
+        { default_dataset_item: 10, actor_start: 1 },
+    );
+});
+
+Deno.test("apify#xtracto/shopee-scraper: a negative price filter fails INVALID_INPUT", async () => {
+    const id = "apify#xtracto/shopee-scraper";
+    const engine = new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: () => Promise.reject(new Error("estimate must not do IO")),
+        }),
+    });
+    const loaded = await engine.load(await testSealedUnit(id));
+    let rejected = false;
+    try {
+        loaded.estimate({
+            body: {
+                mode: "keyword",
+                keyword: "kebaya",
+                maxProducts: 5,
+                minPrice: -1,
+            },
+        });
+    } catch {
+        rejected = true;
+    }
+    assert(rejected, "a negative price filter must reject");
+    // the near twin: zero is a lawful lower bound
+    assertEquals(
+        loaded.estimate({
+            body: {
+                mode: "keyword",
+                keyword: "kebaya",
+                maxProducts: 5,
+                minPrice: 0,
+            },
+        }).evidence,
+        { default_dataset_item: 5, actor_start: 1 },
+    );
+});
+
 // ---------------------------------------------------------------------------
 // typed state: the doc's stateSchema rejects malformed state.data per tick
 // ---------------------------------------------------------------------------
