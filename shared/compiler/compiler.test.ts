@@ -160,6 +160,32 @@ Deno.test("normalization: literal contents survive verbatim", () => {
     assertEquals(normalizeFnSource("(a, b) => a / b / 2"), "(a,b)=>a/b/2");
 });
 
+Deno.test("normalization: division after keyword properties is layout-independent", () => {
+    for (const property of ["type", "number", "default", "async", "return"]) {
+        for (const access of [".", "?."]) {
+            const expression = `x${access}${property} / 2`;
+            const compact = normalizeFnSource(
+                `(x) => ({ a: ${expression}, b: x.total })`,
+            );
+            assertEquals(
+                compact,
+                normalizeFnSource(
+                    `(x) => ({\n a: ${expression},\n b: x.total\n})`,
+                ),
+            );
+            assertEquals(
+                compact,
+                `(x)=>({a:x${access}${property}/2,b:x.total})`,
+            );
+        }
+    }
+    // Division followed by a regex must not become a line comment.
+    assertEquals(
+        normalizeFnSource("(x) => x.type / / a /.test(x.name)"),
+        "(x)=>x.type/ / a /.test(x.name)",
+    );
+});
+
 Deno.test("closed-term lint rejects free identifiers, allows params/locals/whitelist", () => {
     lintClosedTerm(
         `({ data, utils }) => { const n = utils.json.len(data.output, "$.r"); return Math.min(n, 5); }`,
@@ -215,6 +241,85 @@ Deno.test("closed-term lint scopes names lexically", () => {
 // compilation
 // ---------------------------------------------------------------------------
 
+Deno.test("parameter schemas: reject types that cannot accept objects after fallback", async () => {
+    const invalid = [
+        z.string(),
+        z.array(z.string()),
+        z.number(),
+        z.boolean(),
+        z.null(),
+        z.union([z.string(), z.array(z.string())]),
+        z.intersection(z.object({}), z.string()),
+    ];
+    for (const section of ["queryParams", "pathParams"] as const) {
+        for (const schema of invalid) {
+            for (const scope of ["endpoint", "provider"]) {
+                const input = { schema: { [section]: schema } };
+                const error = await assertRejects(
+                    () =>
+                        compileBundle(
+                            source(
+                                [{
+                                    name: "search",
+                                    def: makeEndpoint(
+                                        scope === "endpoint" ? { input } : {},
+                                    ),
+                                }],
+                                makeProvider(
+                                    scope === "provider" ? { input } : {},
+                                ),
+                            ),
+                            OPTS,
+                        ),
+                    CompileError,
+                    `input.schema.${section} must allow object values`,
+                );
+                assertEquals(error.code, CompileErrorCode.DOC_MALFORMED);
+            }
+        }
+    }
+});
+
+Deno.test("parameter schemas: preserve object compositions, unconstrained schemas, and overrides", async () => {
+    const object = z.object({ id: z.string() });
+    for (
+        const schema of [
+            object,
+            z.record(z.string(), z.string()),
+            z.union([object, z.object({ name: z.string() })]),
+            z.intersection(object, z.object({ name: z.string() })),
+            object.nullable(),
+            z.unknown(),
+        ]
+    ) {
+        await compileBundle(
+            source(
+                [{
+                    name: "search",
+                    def: makeEndpoint({
+                        input: {
+                            schema: {
+                                queryParams: schema,
+                                pathParams: schema,
+                                body: z.string(),
+                            },
+                        },
+                    }),
+                }],
+                makeProvider({
+                    input: {
+                        schema: {
+                            queryParams: z.string(),
+                            pathParams: z.array(z.string()),
+                        },
+                    },
+                }),
+            ),
+            OPTS,
+        );
+    }
+});
+
 Deno.test("compile produces doc maps + interned table; ids inferred; closure holds", async () => {
     const bundle = await compileBundle(
         source([
@@ -261,6 +366,64 @@ Deno.test("compile produces doc maps + interned table; ids inferred; closure hol
         compilerVersion: "0.1.0",
         builtWithEngineVersion: "0.1.0",
     });
+});
+
+Deno.test("duplicate provider names are DOC_MALFORMED even with distinct endpoints", async (t) => {
+    const connectors = [
+        ...source(
+            [{
+                name: "one",
+                def: makeEndpoint({ request: { method: "GET", path: "/one" } }),
+            }],
+            makeProvider({
+                meta: { displayName: "First", summary: "First provider." },
+            }),
+        ),
+        ...source(
+            [{
+                name: "two",
+                def: makeEndpoint({ request: { method: "GET", path: "/two" } }),
+            }],
+            makeProvider({
+                meta: { displayName: "Second", summary: "Second provider." },
+            }),
+        ),
+    ];
+    for (
+        const [name, sources] of [
+            ["forward", connectors],
+            ["reverse", [...connectors].reverse()],
+        ] as const
+    ) {
+        await t.step(name, async () => {
+            const error = await assertRejects(
+                () => compileBundle(sources, OPTS),
+                CompileError,
+                'duplicate provider name "demo"',
+            );
+            assertEquals(error.code, CompileErrorCode.DOC_MALFORMED);
+        });
+    }
+});
+
+Deno.test("distinct provider names compile in either input order", async () => {
+    const connectors = [
+        ...source([{ name: "search", def: makeEndpoint() }]),
+        ...source(
+            [{ name: "search", def: makeEndpoint() }],
+            makeProvider({ name: "other" }),
+        ),
+    ];
+    const bundle = await compileBundle(connectors, OPTS);
+    assertEquals(Object.keys(bundle.providers), ["demo", "other"]);
+    assertEquals(Object.keys(bundle.endpoints), [
+        "demo#search",
+        "other#search",
+    ]);
+    assertEquals(
+        stableStringify(await compileBundle([...connectors].reverse(), OPTS)),
+        stableStringify(bundle),
+    );
 });
 
 Deno.test("coded rejections: a malformed def at the compiler boundary is DOC_MALFORMED", async () => {
@@ -1031,6 +1194,47 @@ Deno.test("unknown category fails compilation (closed vocabulary)", async () => 
     );
 });
 
+Deno.test("bundle minimum engine version includes provider webhook requirements", async (t) => {
+    const provider = makeProvider({
+        usage: { model: { kind: "FREE" } },
+        webhooks: {
+            events: {
+                verify: {
+                    scheme: "hmac-sha256",
+                    signatureHeader: "x-signature",
+                    timestampHeader: "x-timestamp",
+                    payload: "${timestamp}.${rawBody}",
+                    toleranceMs: 300_000,
+                },
+                route: () => ({
+                    who: { kind: "unhandled", event: "test" },
+                    what: { action: "ignore" },
+                }),
+            },
+        },
+    });
+    for (const withEndpoint of [false, true]) {
+        await t.step(
+            withEndpoint ? "with endpoint" : "provider only",
+            async () => {
+                const bundle = await compileBundle(
+                    source(
+                        withEndpoint
+                            ? [{ name: "search", def: makeEndpoint() }]
+                            : [],
+                        provider,
+                    ),
+                    OPTS,
+                );
+                assertEquals(
+                    bundle.minEngineVersion,
+                    bundle.providers.demo.minEngineVersion,
+                );
+            },
+        );
+    }
+});
+
 Deno.test("compile is deterministic (double compile, byte-identical)", async () => {
     const make = () =>
         compileBundle(source([{ name: "search", def: makeEndpoint() }]), OPTS);
@@ -1223,4 +1427,37 @@ Deno.test("golden: compiled exa#search doc shape (zBundle round-trip)", async ()
     // other connectors share these leaves, so assert inclusion, not equality)
     assert(bundle.taxonomy.membership["web-search"].includes("exa#search"));
     assert(bundle.taxonomy.membership["web-scraping"].includes("exa#contents"));
+});
+
+Deno.test("catalog: inherited names are absent from inspection and membership", async () => {
+    const { inspectResource } = await import("../core/catalog.ts");
+    const bundle = await compileBundle(
+        source([{ name: "search", def: makeEndpoint() }]),
+        OPTS,
+    );
+    for (const id of ["constructor", "toString", "valueOf", "__proto__"]) {
+        assertThrows(
+            () => inspectEndpoint(bundle, id),
+            Error,
+            `endpoint not in bundle: ${id}`,
+        );
+        assertThrows(
+            () => inspectResource(bundle, id),
+            Error,
+            `resource not in bundle: ${id}`,
+        );
+    }
+    assertEquals(
+        inspectEndpoint(bundle, "demo#search"),
+        bundle.endpoints["demo#search"],
+    );
+    bundle.taxonomy.leaves = [{
+        id: "constructor",
+        displayName: "Constructor",
+    }];
+    assertEquals(listCategories(bundle)[0].endpointCount, 0);
+    Object.defineProperty(bundle.taxonomy.membership, "constructor", {
+        value: ["demo#search"],
+    });
+    assertEquals(listCategories(bundle)[0].endpointCount, 1);
 });
