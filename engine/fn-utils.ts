@@ -352,13 +352,24 @@ export function makeLifecycleUtils(opts: {
         // D48/D52: a binary answer is a DESCRIPTOR, never a string — the
         // same presentation the run output carries, so a fn reads
         // `body.$media.base64`/`.url` with zero new branches.
+        // ...and a NON-2xx is DATA (the fn decides), so its presentation is
+        // best-effort: an oversized error body must not become a throw that
+        // hides the vendor's status. The offload is bounded by the SAME
+        // request budget the transport just spent, so a stuck artifact port
+        // cannot hold the phase open after the transport cleared its timer.
+        const isProviderError = !(
+            response.status >= 200 && response.status < 300
+        );
         const body = response.bytes !== undefined
             ? await mediaDescriptor(
                 response.bytes,
                 response.contentType ?? "",
                 {
                     artifacts: opts.artifacts,
-                    label: `${doc.id}: utils verdict for ${parts.url}`,
+                    label:
+                        `${doc.id}: utils call answered media for ${parts.url}`,
+                    ...(isProviderError ? { bestEffort: true } : {}),
+                    timeoutMs: doc.timeouts.requestMs,
                 },
             )
             : sniffDecode(response);
@@ -657,9 +668,7 @@ export function makeResourceOpUtils(opts: {
                             ...(response.status >= 200 && response.status < 300
                                 ? {}
                                 : { bestEffort: true }),
-                            ...(doc.timeouts.requestMs !== undefined
-                                ? { timeoutMs: doc.timeouts.requestMs }
-                                : {}),
+                            timeoutMs: doc.timeouts.requestMs,
                         },
                     )
                     : sniffDecode(response),

@@ -10,6 +10,7 @@ import {
     defineEndpoint,
     defineProvider,
     presets,
+    requestBodyPlanIssues,
     sealUnit,
 } from "@shared/core";
 import { compileBundle } from "@shared/compiler";
@@ -216,6 +217,24 @@ function mediaConnector(): ConnectorSource[] {
                 usage: { model: { kind: "FREE" } },
             }),
         }, {
+            // a JSON body under a VENDOR media type: the declared content type
+            // is a vendor fact and must survive the generated one
+            name: "vendor",
+            def: defineEndpoint({
+                meta: {
+                    displayName: "Vendor",
+                    summary: "JSON under a vendor media type.",
+                    categories: ["media-demo"],
+                },
+                request: {
+                    method: "POST",
+                    path: "/vendor",
+                    headers: { "Content-Type": "application/vnd.demo+json" },
+                },
+                input: { schema: { body: z.object({ q: z.string() }) } },
+                usage: { model: { kind: "FREE" } },
+            }),
+        }, {
             // an injector that REMOVES the body: the removal is final
             name: "echo-drop",
             def: defineEndpoint({
@@ -270,6 +289,7 @@ function units(): Promise<Record<string, SealedUnit>> {
         "mediademo#snapshot": sealUnit(bundle, "mediademo#snapshot"),
         "mediademo#echo": sealUnit(bundle, "mediademo#echo"),
         "mediademo#echo-drop": sealUnit(bundle, "mediademo#echo-drop"),
+        "mediademo#vendor": sealUnit(bundle, "mediademo#vendor"),
     }));
     return compiled;
 }
@@ -937,6 +957,127 @@ Deno.test("multipart: the generated boundary survives a declared content-type", 
     assert(contentType[0].includes("boundary=monid-"));
 });
 
+Deno.test("content-type: a plan-less JSON doc keeps its DECLARED vendor type", async () => {
+    const unit = await unitOf("mediademo#vendor");
+    const seen: Seen[] = [];
+    const engine = new Engine({
+        transport: testTransport(routedFetch({
+            "https://api.demo.test/vendor": () =>
+                new Response("{}", { status: 200 }),
+        }, seen)),
+    });
+    const loaded = await engine.load(unit);
+    await loaded.run({ body: { q: "x" } });
+    const headers = seen[0].init.headers as Record<string, string>;
+    const contentType = Object.entries(headers)
+        .filter(([key]) => key.toLowerCase() === "content-type")
+        .map(([, value]) => value);
+    assertEquals(contentType, ["application/vnd.demo+json"]);
+
+    // ...and an UNDECLARED type still defaults to application/json
+    const plain = await unitOf("mediademo#echo");
+    const plainSeen: Seen[] = [];
+    const plainEngine = new Engine({
+        transport: testTransport(routedFetch({
+            "https://api.demo.test/echo": () =>
+                new Response("{}", { status: 200 }),
+        }, plainSeen)),
+    });
+    await (await plainEngine.load(plain)).run({ body: { q: "x" } });
+    const plainHeaders = plainSeen[0].init.headers as Record<string, string>;
+    assertEquals(
+        Object.entries(plainHeaders)
+            .filter(([key]) => key.toLowerCase() === "content-type")
+            .map(([, value]) => value),
+        ["application/json"],
+    );
+});
+
+Deno.test("inline: an unwritable destination is refused BEFORE any fetch", async () => {
+    const seen: Seen[] = [];
+    const transport = testTransport(routedFetch({
+        [AUDIO_URL]: () =>
+            new Response(AUDIO_BYTES, {
+                status: 200,
+                headers: { "content-type": "audio/mpeg" },
+            }),
+        "https://api.demo.test/render": () =>
+            new Response("{}", { status: 200 }),
+    }, seen));
+    // `inline_data` is a STRING, so $.inline_data.data cannot be written —
+    // the preflight refuses the plan without paying for the download
+    await expectCode(
+        transport.execute({
+            method: "POST",
+            url: "https://api.demo.test/render",
+            headers: {},
+            query: {},
+            provider: "mediademo",
+            timeouts: { requestMs: 1000 },
+            body: {
+                kind: "json",
+                value: { inline_data: "text" },
+                inline: [{
+                    path: "$.inline_data.data",
+                    source: { url: AUDIO_URL },
+                }],
+            },
+        }),
+        EngineErrorCode.INVALID_INPUT,
+    );
+    assertEquals(seen.length, 0, "the preflight must not fetch anything");
+});
+
+Deno.test("artifact port: a successful put with NO url is a failed offload", async () => {
+    const unit = await unitOf("mediademo#speak");
+    const engine = new Engine({
+        transport: testTransport(routedFetch({
+            [AUDIO_URL]: () =>
+                new Response(AUDIO_BYTES, {
+                    status: 200,
+                    headers: { "content-type": "audio/mpeg" },
+                }),
+            "https://api.demo.test/speak": () =>
+                new Response(new Uint8Array(MEDIA_INLINE_MAX_BYTES + 8), {
+                    status: 200,
+                    headers: { "content-type": "audio/mpeg" },
+                }),
+        })),
+        artifacts: { put: () => Promise.resolve("") },
+    });
+    const loaded = await engine.load(unit);
+    await expectCode(
+        loaded.run({ body: { text: "hello", audio: AUDIO_URL } }),
+        EngineErrorCode.ARTIFACTS_UNAVAILABLE,
+    );
+});
+
+Deno.test("lifecycle: a stuck artifact port cannot outlive the request budget", async () => {
+    const unit = await unitOf("mediademo#speak"); // requestMs: 300
+    const transport: Transport = {
+        execute: () =>
+            Promise.resolve({
+                status: 200,
+                body: "",
+                bytes: AUDIO_BYTES,
+                contentType: "audio/mpeg",
+            }),
+    };
+    const utils = lifecycleUtilsOf(unit, transport, {
+        put: () => new Promise<string>(() => {}), // never settles
+    });
+    const started = Date.now();
+    await expectCode(
+        utils.http({ method: "POST", path: "/audio" }),
+        EngineErrorCode.EXECUTION_FAILED,
+    );
+    const elapsed = Date.now() - started;
+    assert(
+        elapsed < 5_000,
+        `the offload must be bounded by the request budget, took ${elapsed}ms`,
+    );
+});
+
 // ---------------------------------------------------------------------------
 // declaration-time refusals (D49)
 // ---------------------------------------------------------------------------
@@ -1026,7 +1167,49 @@ Deno.test("declaration: a field no permitted shape declares is refused", async (
                     }),
                 }],
             }], COMPILE_OPTS),
+        Error,
         "is not a property of input.schema.body",
+    );
+});
+
+Deno.test("declaration: canonical indexes and container clashes are refused", () => {
+    const plan = (paths: [string, string][]) => ({
+        encoding: "json" as const,
+        media: paths.map(([field, path]) => ({ field, path })),
+    });
+    // `[0]` and `[00]` are the SAME node, whatever their spelling
+    assert(
+        requestBodyPlanIssues(plan([["a", "$.x[0]"], ["b", "$.x[00]"]]))
+            .some((issue) => issue.message.includes("overlap")),
+        "canonical indexes must collide",
+    );
+    // `.c` wants an object where `[0]` wants an array, at one node
+    assert(
+        requestBodyPlanIssues(plan([["a", "$.x.c"], ["b", "$.x[0]"]]))
+            .some((issue) => issue.message.includes("container types")),
+        "member/index clash must refuse",
+    );
+    // siblings are fine
+    assertEquals(
+        requestBodyPlanIssues(plan([["a", "$.x.a"], ["b", "$.x.b"]])),
+        [],
+    );
+    assertEquals(
+        requestBodyPlanIssues(plan([["a", "$.x[0]"], ["b", "$.x[1]"]])),
+        [],
+    );
+    // repeated fields produce ONE issue, not a quadratic pile
+    const repeated = requestBodyPlanIssues(
+        plan(
+            Array.from(
+                { length: 40 },
+                () => ["same", "$.x.a"] as [string, string],
+            ),
+        ),
+    );
+    assert(
+        repeated.length <= 2,
+        `expected a bounded issue list, got ${repeated.length}`,
     );
 });
 
@@ -1059,6 +1242,7 @@ Deno.test("declaration: overlapping inline destinations are refused", () => {
                 },
                 usage: { model: { kind: "FREE" } },
             }),
+        Error,
         "overlap",
     );
 });

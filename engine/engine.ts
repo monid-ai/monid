@@ -861,9 +861,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
                     : {}),
                 label: this.doc.id,
                 ...(isProviderError ? { bestEffort: true } : {}),
-                ...(this.doc.timeouts.requestMs !== undefined
-                    ? { timeoutMs: this.doc.timeouts.requestMs }
-                    : {}),
+                timeoutMs: this.doc.timeouts.requestMs,
             },
         );
     }
@@ -892,9 +890,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
                         ? { artifacts: this.ctx.artifacts }
                         : {}),
                     label: `${this.doc.id} ${entry.path}`,
-                    ...(this.doc.timeouts.requestMs !== undefined
-                        ? { timeoutMs: this.doc.timeouts.requestMs }
-                        : {}),
+                    timeoutMs: this.doc.timeouts.requestMs,
                 },
             );
             const written = setPath(next, entry.path, descriptor);

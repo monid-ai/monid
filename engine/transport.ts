@@ -169,19 +169,26 @@ export function directTransport(opts: {
                     label,
                     controller.signal,
                 );
+                // THE precedence rule for content-type, in one place: a type
+                // the DOC declared wins (it is a vendor fact — a
+                // `application/vnd.*+json` body must not be relabelled), EXCEPT
+                // for a generated multipart body, whose boundary is minted
+                // here and cannot be declared (D49).
                 const headers = { ...authed.headers };
+                const declaredContentType = Object.keys(headers).some((key) =>
+                    key.toLowerCase() === "content-type"
+                );
                 if (wire.contentType !== undefined) {
-                    // the GENERATED content type is authoritative for a
-                    // multipart body: its boundary is minted here, so a
-                    // declared `content-type` cannot replace it (D49)
                     if (wire.contentType.startsWith("multipart/")) {
                         for (const key of Object.keys(headers)) {
                             if (key.toLowerCase() === "content-type") {
                                 delete headers[key];
                             }
                         }
+                        headers["content-type"] = wire.contentType;
+                    } else if (!declaredContentType) {
+                        headers["content-type"] = wire.contentType;
                     }
-                    headers["content-type"] = wire.contentType;
                 }
                 const response = await doFetch(url.toString(), {
                     method: req.method,
@@ -208,12 +215,20 @@ export function directTransport(opts: {
                     response.status >= 200 && response.status < 300
                 );
                 // a non-2xx settles as DATA with zero usage (the engine's
-                // contract), so an oversized binary ERROR body is dropped
-                // rather than turned into a transport failure that would lose
-                // the vendor's status
-                const bytes = isProviderError
-                    ? await tryReadCapped(response, MEDIA_MAX_BYTES, label)
-                    : await readCapped(response, MEDIA_MAX_BYTES, label);
+                // contract), so a binary ERROR body that cannot be read AT ALL
+                // — over the cap, or a broken stream — is dropped rather than
+                // turned into a transport failure that loses the vendor's
+                // status. A 2xx read failure stays a failure.
+                let bytes: Uint8Array | undefined;
+                if (isProviderError) {
+                    bytes = await tryReadCapped(
+                        response,
+                        MEDIA_MAX_BYTES,
+                        label,
+                    ).catch(() => undefined);
+                } else {
+                    bytes = await readCapped(response, MEDIA_MAX_BYTES, label);
+                }
                 if (bytes === undefined) {
                     return {
                         status: response.status,
@@ -370,6 +385,23 @@ async function materializeBody(
     // the AUTH FINAL BODY is the wire body: an injector that rewrote it (or
     // removed it outright) must be honoured, exactly as before this change
     let value = body;
+    // PREFLIGHT every destination on a throwaway copy BEFORE the first fetch:
+    // a body that cannot take the bytes is the caller's mistake, and it must
+    // not cost a download (or leave a half-inlined body behind)
+    if (value !== undefined && value !== null) {
+        let probe: Json = value;
+        for (const inline of plan.inline ?? []) {
+            const written = setPath(probe, inline.path, "");
+            if (written === undefined) {
+                throw new EngineError(
+                    EngineErrorCode.INVALID_INPUT,
+                    `${label}: cannot inline the fetched bytes at ${inline.path} ` +
+                        `— the body has no such path`,
+                );
+            }
+            probe = written;
+        }
+    }
     for (const inline of plan.inline ?? []) {
         if (value === undefined || value === null) break;
         const media = await fetchMedia(

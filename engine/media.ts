@@ -260,7 +260,8 @@ export async function readCapped(
 ): Promise<Uint8Array> {
     const declared = Number(response.headers.get("content-length") ?? "");
     if (Number.isFinite(declared) && declared > maxBytes) {
-        await response.body?.cancel().catch(() => {});
+        // fire-and-forget: the refusal must not wait on a slow cancel
+        void response.body?.cancel().catch(() => {});
         throw tooLarge(label, maxBytes);
     }
     if (response.body === null) return new Uint8Array(0);
@@ -272,7 +273,7 @@ export async function readCapped(
         if (done) break;
         total += value.length;
         if (total > maxBytes) {
-            await reader.cancel().catch(() => {});
+            void reader.cancel().catch(() => {});
             throw tooLarge(label, maxBytes);
         }
         chunks.push(value);
@@ -349,13 +350,16 @@ export async function fetchMedia(
     }
     // every refusal RELEASES the body first: an unread stream holds the
     // socket, and a guard that leaks connections is a denial of service
+    // every refusal RELEASES the body first — without waiting for the cancel:
+    // an unread stream holds the socket, but a stalled cleanup must never push
+    // the refusal past its deadline
     if (response.status >= 300 && response.status < 400) {
-        await response.body?.cancel().catch(() => {});
+        void response.body?.cancel().catch(() => {});
         // the Location is deliberately NOT named: it may be a signed URL
         throw rejected(label, `redirect refused (status ${response.status})`);
     }
     if (!(response.status >= 200 && response.status < 300)) {
-        await response.body?.cancel().catch(() => {});
+        void response.body?.cancel().catch(() => {});
         throw rejected(label, `fetch answered ${response.status}`);
     }
     const bytes = await readCapped(response, maxBytes, label);
@@ -430,7 +434,7 @@ export async function mediaDescriptor(
     }
     if (opts.artifacts !== undefined) {
         try {
-            info.url = await withTimeout(
+            const url = await withTimeout(
                 opts.artifacts.put(bytes, info.contentType),
                 opts.timeoutMs,
                 () =>
@@ -440,10 +444,24 @@ export async function mediaDescriptor(
                             `${opts.timeoutMs}ms`,
                     ),
             );
+            // a port that answers with nothing has NOT stored the bytes: a
+            // descriptor with neither inline base64 nor a link would be a
+            // silent black hole, so an empty URL is a failed offload
+            if (typeof url !== "string" || url.trim() === "") {
+                throw new EngineError(
+                    EngineErrorCode.ARTIFACTS_UNAVAILABLE,
+                    `${opts.label}: the artifact port returned no URL`,
+                );
+            }
+            info.url = url;
         } catch (error) {
             if (opts.bestEffort === true) {
                 return { [MEDIA_KEY]: info } as unknown as Json;
             }
+            // an EngineError the port (or the deadline) raised travels with
+            // ITS code — a RETRIABLE timeout must not be relabelled as a host
+            // wiring gap
+            if (error instanceof EngineError) throw error;
             throw new EngineError(
                 EngineErrorCode.ARTIFACTS_UNAVAILABLE,
                 `${opts.label}: the artifact port failed to store ` +
