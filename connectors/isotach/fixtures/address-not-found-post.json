@@ -1,0 +1,21 @@
+{
+    "name": "address-not-found-post",
+    "description": "404 address_not_found provider error; detail.error maps cleanly to code with raw preserved.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "detail": {
+                        "error": "address_not_found",
+                        "message": "No match for this address. Check the street number and ZIP, or send lat and lon."
+                    }
+                }
+            }
+        }
+    ]
+}

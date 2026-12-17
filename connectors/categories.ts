@@ -391,4 +391,40 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to pull public government records, including financial " +
             "disclosures, filings, registries, and more.",
     },
+    {
+        id: "geospatial",
+        displayName: "Geospatial & Location",
+        description:
+            "Location intelligence: geocoding, elevation, terrain, flood " +
+            "zones, natural hazards, climate, soils, and spatial reach.",
+    },
+    {
+        id: "property-data",
+        displayName: "Property & Parcels",
+        description:
+            "Land parcels, ownership, zoning, valuation, sales, mortgages, " +
+            "buildings, and construction permit activity.",
+    },
+    {
+        id: "infrastructure",
+        displayName: "Infrastructure & Utilities",
+        description:
+            "Physical economy infrastructure: electric grids, substations, " +
+            "power plants, fiber, water, rail, ports, and data centers.",
+    },
+    {
+        id: "satellite-imagery",
+        displayName: "Satellite & Aerial Imagery",
+        description:
+            "Historical and current aerial orthophotos, multispectral " +
+            "satellite scenes, surface embeddings, and physical change " +
+            "detection.",
+    },
+    {
+        id: "maritime",
+        displayName: "Maritime & Marine",
+        description:
+            "Marine location data, vessel sanctions screening, shipping " +
+            "route risks, chokepoints, and JWC listed-area exposure.",
+    },
 ]);

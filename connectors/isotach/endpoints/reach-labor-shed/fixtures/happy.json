@@ -1,0 +1,40 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/reach/labor-shed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/reach/labor-shed",
+                "body": {
+                    "origin": "37.5302,-77.4110",
+                    "minutes": 30,
+                    "estimate": true,
+                    "demographics": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "op": "labor_shed",
+                    "estimate": true,
+                    "origin": {
+                        "query": "37.5302,-77.4110",
+                        "lat": 37.5302,
+                        "lng": -77.411,
+                        "formatted_address": null,
+                        "accuracy_type": null,
+                        "accuracy": null,
+                        "error": null
+                    },
+                    "minutes": 30,
+                    "annulus_tracts": 175,
+                    "notes": [
+                        "coverage: United States",
+                        "durations reflect typical traffic, not real-time"
+                    ]
+                }
+            }
+        }
+    ]
+}

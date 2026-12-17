@@ -1,0 +1,97 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/imagery/timeline.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/imagery/timeline",
+                "body": {
+                    "lat": 30.342222,
+                    "lon": -97.677992,
+                    "radius_m": 200,
+                    "start": "2003-01-01T00:00:00Z",
+                    "end": "2026-01-01T00:00:00Z",
+                    "granularity": "year",
+                    "collections": [
+                        "aerial_metro"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "bbox": [
+                        -97.6800738,
+                        30.3404254
+                    ],
+                    "granularity": "year",
+                    "periods": [
+                        {
+                            "start": "2003-01-01",
+                            "end_exclusive": "2004-01-01",
+                            "status": "usable",
+                            "recommended_scene_id": "scn_2abf124295977d97",
+                            "scenes": [
+                                {
+                                    "scene_id": "scn_2abf124295977d97",
+                                    "collection_id": "aerial_metro",
+                                    "tier": "high_res_aerial",
+                                    "captured_on": "2003-07-01T00:00:00Z",
+                                    "capture_end": "2003-12-31T23:59:59Z",
+                                    "date_precision": "year",
+                                    "published_at": null,
+                                    "gsd_m": 0.15,
+                                    "cloud_cover_pct": 0.0,
+                                    "native_crs": "EPSG:2277",
+                                    "bbox": [
+                                        -98.18,
+                                        30.02
+                                    ],
+                                    "available_styles": [
+                                        "true_color",
+                                        "true_color_enhanced"
+                                    ],
+                                    "crop_url": "/v1/imagery/scenes/scn_2abf124295977d97/crop?bbox=-97.6800738%2C30.3404254%2C-97.6759102%2C30.3440186&width=512&height=512&format=png&style=true_color"
+                                }
+                            ],
+                            "nearest_fallback": null,
+                            "nearest_offset_days": null,
+                            "reason": null
+                        },
+                        {
+                            "start": "2004-01-01",
+                            "end_exclusive": "2005-01-01",
+                            "status": "no_scene",
+                            "recommended_scene_id": null,
+                            "scenes": [],
+                            "nearest_fallback": {
+                                "scene_id": "scn_2abf124295977d97",
+                                "collection_id": "aerial_metro",
+                                "tier": "high_res_aerial",
+                                "captured_on": "2003-07-01T00:00:00Z",
+                                "capture_end": "2003-12-31T23:59:59Z",
+                                "date_precision": "year",
+                                "published_at": null,
+                                "gsd_m": 0.15,
+                                "cloud_cover_pct": 0.0,
+                                "native_crs": "EPSG:2277",
+                                "bbox": [
+                                    -98.18,
+                                    30.02
+                                ],
+                                "available_styles": [
+                                    "true_color",
+                                    "true_color_enhanced"
+                                ],
+                                "crop_url": "/v1/imagery/scenes/scn_2abf124295977d97/crop?bbox=-97.6800738%2C30.3404254%2C-97.6759102%2C30.3440186&width=512&height=512&format=png&style=true_color"
+                            },
+                            "nearest_offset_days": -367,
+                            "reason": "no_indexed_capture_in_interval"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

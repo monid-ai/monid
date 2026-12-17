@@ -1,0 +1,21 @@
+{
+    "name": "unauthorized-post",
+    "description": "401 auth_invalid provider error for POST endpoints; settles at zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "detail": {
+                        "error": "auth_invalid",
+                        "message": "API key not recognised or revoked."
+                    }
+                }
+            }
+        }
+    ]
+}

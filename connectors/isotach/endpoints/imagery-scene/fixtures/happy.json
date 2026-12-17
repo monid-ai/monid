@@ -1,0 +1,36 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/imagery/scenes/{scene_id}.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.isotach.ai/v1/imagery/scenes/%7Bscene_id%7D"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "scene_id": "scn_d8ec82ef142d9cc4",
+                    "collection_id": "aerial_metro",
+                    "tier": "high_res_aerial",
+                    "captured_on": "2026-07-01T00:00:00Z",
+                    "capture_end": "2026-12-31T23:59:59Z",
+                    "date_precision": "year",
+                    "published_at": null,
+                    "gsd_m": 0.3048,
+                    "cloud_cover_pct": 0.0,
+                    "native_crs": "EPSG:2924",
+                    "bbox": [
+                        -77.98458,
+                        38.82299
+                    ],
+                    "available_styles": [
+                        "true_color",
+                        "true_color_enhanced"
+                    ],
+                    "crop_url": "/v1/imagery/scenes/scn_d8ec82ef142d9cc4/crop?bbox=-77.98458%2C38.82299%2C-77.2907%2C39.33928&width=512&height=512&format=png&style=true_color"
+                }
+            }
+        }
+    ]
+}

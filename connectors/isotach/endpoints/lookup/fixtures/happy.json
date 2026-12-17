@@ -1,0 +1,87 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/lookup.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/lookup",
+                "body": {
+                    "address": "21000 Atlantic Blvd, Dulles, VA 20166",
+                    "layers": [
+                        "elevation",
+                        "flood zone",
+                        "power"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "location": {
+                        "lat": 39.035307,
+                        "lon": -77.430133,
+                        "precision": "rooftop",
+                        "matched_address": "21000 Atlantic Blvd, Dulles, VA 20166",
+                        "confidence": 1.0
+                    },
+                    "layers": {
+                        "elevation_m": {
+                            "value": 85.86455535888672,
+                            "unit": "meters",
+                            "status": "ok",
+                            "confidence": "medium",
+                            "notes": "metres; vertical datum NAVD88"
+                        },
+                        "flood_zone": {
+                            "value": "X",
+                            "unit": "",
+                            "status": "ok",
+                            "confidence": "high"
+                        },
+                        "substation_distance_m": {
+                            "value": 1338.4,
+                            "unit": "meters",
+                            "status": "ok",
+                            "confidence": "high",
+                            "notes": "geodesic distance to the nearest mapped substation within 1,000,000 m"
+                        },
+                        "substation_max_voltage_kv": {
+                            "value": 230.0,
+                            "unit": "kV",
+                            "status": "ok",
+                            "confidence": "low",
+                            "notes": "the map's publisher marks this voltage as inferred, not recorded"
+                        },
+                        "substation_status": {
+                            "value": "operating",
+                            "unit": "",
+                            "status": "ok",
+                            "confidence": "medium"
+                        },
+                        "power_plant_name": {
+                            "value": "Potomac Energy Center, LLC",
+                            "unit": "",
+                            "status": "ok",
+                            "confidence": "medium"
+                        },
+                        "power_plant_distance_m": {
+                            "value": 10259.7,
+                            "unit": "meters",
+                            "status": "ok",
+                            "confidence": "high",
+                            "notes": "geodesic distance to the nearest power plant within 1,000,000 m"
+                        },
+                        "power_plant_primary_fuel": {
+                            "value": "gas",
+                            "unit": "",
+                            "status": "ok",
+                            "confidence": "medium"
+                        }
+                    },
+                    "fetched_at": "2026-12-16T09:07:01.921403Z"
+                }
+            }
+        }
+    ]
+}

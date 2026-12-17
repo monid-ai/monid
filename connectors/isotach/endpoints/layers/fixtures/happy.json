@@ -1,0 +1,77 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/layers.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.isotach.ai/v1/layers"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "layers": [
+                        {
+                            "name": "elevation_m",
+                            "group": "terrain",
+                            "type": "float",
+                            "unit": "meters",
+                            "description": "Ground elevation at the point, in meters, from a roughly 10 m resolution elevation model.",
+                            "null_meaning": "Empty when no elevation is available at the point, such as open water.",
+                            "codes": null,
+                            "deprecated_names": null
+                        },
+                        {
+                            "name": "shoreline_distance_m",
+                            "group": "terrain",
+                            "type": "float",
+                            "unit": "meters",
+                            "description": "Distance in meters to the nearest mapped shoreline: ocean, estuary, tidal river, Great Lakes, marsh or man-made.",
+                            "null_meaning": "Empty when no mapped shoreline can be found for the location.",
+                            "codes": null,
+                            "deprecated_names": null
+                        }
+                    ],
+                    "groups": {
+                        "terrain": [
+                            "elevation_m",
+                            "shoreline_distance_m"
+                        ],
+                        "land_cover": [
+                            "crop_class",
+                            "in_cultivated_land"
+                        ],
+                        "built_environment": [
+                            "walkability_score",
+                            "walkability_band"
+                        ],
+                        "utilities": [
+                            "substation_distance_m",
+                            "substation_max_voltage_kv"
+                        ],
+                        "parcels": [
+                            "surface_manager_code",
+                            "tract_geoid_code"
+                        ],
+                        "climate": [
+                            "air_temperature_mean_degc",
+                            "hot_days_above_32c"
+                        ],
+                        "hazards": [
+                            "dam_distance_m",
+                            "dam_hazard_class"
+                        ],
+                        "power": [
+                            "substation_distance_m",
+                            "substation_max_voltage_kv"
+                        ]
+                    },
+                    "default": [
+                        "elevation_m",
+                        "slope_deg"
+                    ]
+                }
+            }
+        }
+    ]
+}

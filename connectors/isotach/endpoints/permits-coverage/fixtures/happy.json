@@ -1,0 +1,75 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/permits/coverage.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.isotach.ai/v1/permits/coverage?state=VA"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "coverage_state": "partial",
+                    "note": "292 of 307 authorities here are collected; not collected: Town of Clifton, Town of Herndon, Town of Vienna, Town of Hamilton, Town of Hillsboro and 10 more. Counts here cover the collected authorities only.",
+                    "summary": {
+                        "complete": 189,
+                        "partial": 103,
+                        "not_collected": 15,
+                        "restricted": 0,
+                        "request_only": 0,
+                        "stale": 0
+                    },
+                    "cells": [
+                        {
+                            "county_fips": "51001",
+                            "authority_id": "va:county:51001",
+                            "name": "Accomack County",
+                            "state": "complete",
+                            "programs": [
+                                "building",
+                                "demolition"
+                            ],
+                            "feed_ids": [
+                                "va-accomack-county-energov-permits"
+                            ],
+                            "permits": 12617,
+                            "date_from": "2009-02-25",
+                            "newest_record_at": "2026-12-15",
+                            "as_of": "2026-12-15",
+                            "published_at": "2026-12-15T18:10:13.661833Z",
+                            "note": "Added 2026-12-13 from vendor permit portals: Accomack County permits (Tyler EnerGov SelfService, 2009 onward). Municipalities in Accomack County (VA) that issue their own permits outside this portal are not collected here yet.",
+                            "place_geoid": null,
+                            "program": null,
+                            "effective_from": null,
+                            "effective_to": null
+                        },
+                        {
+                            "county_fips": "51001",
+                            "authority_id": "va:state:51000",
+                            "name": "Virginia Department of Energy, Division of Geology and Mineral Resources",
+                            "state": "complete",
+                            "programs": [
+                                "grading_row"
+                            ],
+                            "feed_ids": [
+                                "va-energy-mineral-mining-permits"
+                            ],
+                            "permits": 21,
+                            "date_from": "1991-11-19",
+                            "newest_record_at": "2023-07-20",
+                            "as_of": "2026-12-15",
+                            "published_at": "2026-12-15T18:10:13.661833Z",
+                            "note": "This feed lists issued permits only; statuses after issuance (finaled, expired, revoked) are not published, so its permits stay issued. Virginia Energy Mineral Mining Permits (ArcGIS) (454 live records). Added 2026-12-13 from vendor permit portals: Accomack County permits (Tyler EnerGov SelfService, 2009 onward). Municipalities in Accomack County (VA) that issue their own permits outside this portal are not collected here yet.",
+                            "place_geoid": null,
+                            "program": null,
+                            "effective_from": null,
+                            "effective_to": null
+                        }
+                    ],
+                    "as_of": "2026-12-16T09:00:55.132858Z"
+                }
+            }
+        }
+    ]
+}

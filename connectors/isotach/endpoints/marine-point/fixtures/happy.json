@@ -1,0 +1,132 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/marine/point.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/marine/point",
+                "body": {
+                    "lat": 20.0,
+                    "lng": 38.5
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "point": {
+                        "lat": 20.0,
+                        "lng": 38.5
+                    },
+                    "as_of": null,
+                    "fields": {
+                        "maritime_zone_type": {
+                            "value": "exclusive_economic_zone",
+                            "unit": null,
+                            "status": "ok",
+                            "confidence": "high",
+                            "fetched_at": "2026-12-16T09:07:33.538998Z",
+                            "ttl_seconds": 2592000,
+                            "cached": false,
+                            "notes": "Sudanese Exclusive Economic Zone (Marine Regions MRGID 8355)",
+                            "coverage": {
+                                "state": "complete",
+                                "sea_area_key": "eez_iho:25392",
+                                "as_of": "2026-11-28",
+                                "note": "3 random points agree with the Marine Regions WFS"
+                            }
+                        },
+                        "eez_sovereign": {
+                            "value": "Sudan",
+                            "unit": null,
+                            "status": "ok",
+                            "confidence": "high",
+                            "fetched_at": "2026-12-16T09:07:33.538998Z",
+                            "ttl_seconds": 2592000,
+                            "cached": false,
+                            "notes": null,
+                            "coverage": {
+                                "state": "complete",
+                                "sea_area_key": "eez_iho:25392",
+                                "as_of": "2026-11-28",
+                                "note": "3 random points agree with the Marine Regions WFS"
+                            }
+                        },
+                        "iho_sea_area": {
+                            "value": "Red Sea",
+                            "unit": null,
+                            "status": "ok",
+                            "confidence": "high",
+                            "fetched_at": "2026-12-16T09:07:33.538998Z",
+                            "ttl_seconds": 2592000,
+                            "cached": false,
+                            "notes": "Marine Regions MRGID 4264",
+                            "coverage": {
+                                "state": "complete",
+                                "sea_area_key": "eez_iho:25392",
+                                "as_of": "2026-11-28",
+                                "note": "3 random points agree with the Marine Regions WFS"
+                            }
+                        },
+                        "distance_to_coast_nm": {
+                            "value": 49.54,
+                            "unit": "nmi",
+                            "status": "ok",
+                            "confidence": "medium",
+                            "fetched_at": "2026-12-16T09:07:33.613593Z",
+                            "ttl_seconds": 604800,
+                            "cached": false,
+                            "notes": "more than 50 km from land: distance from the generalised OSM coastline, within \u00b1120 m of the full-resolution distance",
+                            "coverage": null
+                        },
+                        "nearest_port_name": {
+                            "value": "Shuaibah",
+                            "unit": null,
+                            "status": "ok",
+                            "confidence": "medium",
+                            "fetched_at": "2026-12-16T09:07:33.516156Z",
+                            "ttl_seconds": 2592000,
+                            "cached": false,
+                            "notes": "Shuaibah (SA); SASHU",
+                            "coverage": null
+                        },
+                        "nearest_port_unlocode": {
+                            "value": "SASHU",
+                            "unit": null,
+                            "status": "ok",
+                            "confidence": "medium",
+                            "fetched_at": "2026-12-16T09:07:33.516156Z",
+                            "ttl_seconds": 2592000,
+                            "cached": false,
+                            "notes": "Shuaibah (SA); SASHU",
+                            "coverage": null
+                        },
+                        "nearest_port_distance_nm": {
+                            "value": 70.39,
+                            "unit": "nmi",
+                            "status": "ok",
+                            "confidence": "medium",
+                            "fetched_at": "2026-12-16T09:07:33.516156Z",
+                            "ttl_seconds": 2592000,
+                            "cached": false,
+                            "notes": "Shuaibah (SA); SASHU",
+                            "coverage": null
+                        },
+                        "sanctioned_port": {
+                            "value": false,
+                            "unit": null,
+                            "status": "ok",
+                            "confidence": "medium",
+                            "fetched_at": "2026-12-16T09:07:33.516156Z",
+                            "ttl_seconds": 86400,
+                            "cached": false,
+                            "notes": "Shuaibah (SA); SASHU",
+                            "coverage": null
+                        }
+                    },
+                    "partial_failures": []
+                }
+            }
+        }
+    ]
+}

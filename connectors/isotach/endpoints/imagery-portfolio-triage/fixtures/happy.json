@@ -1,0 +1,46 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/imagery/portfolio/triage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/imagery/portfolio/triage",
+                "body": {
+                    "vertical": "finance",
+                    "run_change_check": true,
+                    "sites": [
+                        {
+                            "site_id": "ind_new_albany",
+                            "label": "New Albany OH Industrial",
+                            "lat": 40.0885,
+                            "lon": -82.7712,
+                            "radius_m": 250,
+                            "since_date": "2018-01-01T00:00:00Z"
+                        }
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "vertical": "finance",
+                    "total_sites": 1,
+                    "inspect_first_count": 1,
+                    "monitor_count": 0,
+                    "low_risk_count": 0,
+                    "flood_risk_count": 0,
+                    "wildfire_risk_count": 0,
+                    "changed_sites_count": 1,
+                    "sites": [
+                        {
+                            "site_id": "ind_new_albany",
+                            "tier": "inspect_first",
+                            "change_detected": true
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

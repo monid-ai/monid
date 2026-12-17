@@ -1,0 +1,118 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/imagery/comparisons.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/imagery/comparisons",
+                "body": {
+                    "before_scene_id": "scn_0730a6e202a57b9a",
+                    "after_scene_id": "scn_d8ec82ef142d9cc4",
+                    "lat": 39.0155,
+                    "lon": -77.459,
+                    "radius_m": 250,
+                    "width": 384,
+                    "height": 384
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "comparison_id": "cmp_ad38dbaa613e3b2a",
+                    "created_at": "2026-12-16T13:02:02.271309Z",
+                    "bbox": [
+                        -77.4618904,
+                        39.0132542
+                    ],
+                    "target_crs": "EPSG:32618",
+                    "width": 384,
+                    "height": 384,
+                    "render_style": "true_color",
+                    "parcel_id": null,
+                    "before_scene": {
+                        "scene_id": "scn_0730a6e202a57b9a",
+                        "collection_id": "aerial_metro",
+                        "tier": "high_res_aerial",
+                        "captured_on": "2007-07-01T00:00:00Z",
+                        "capture_end": "2007-12-31T23:59:59Z",
+                        "date_precision": "year",
+                        "published_at": null,
+                        "gsd_m": 0.1524,
+                        "cloud_cover_pct": 0.0,
+                        "native_crs": "EPSG:2924",
+                        "bbox": [
+                            -77.98458,
+                            38.82299
+                        ],
+                        "available_styles": [
+                            "true_color",
+                            "true_color_enhanced"
+                        ],
+                        "crop_url": "/v1/imagery/scenes/scn_0730a6e202a57b9a/crop?bbox=-77.4618904%2C39.0132542%2C-77.4561096%2C39.0177458&width=512&height=512&format=png&style=true_color"
+                    },
+                    "after_scene": {
+                        "scene_id": "scn_d8ec82ef142d9cc4",
+                        "collection_id": "aerial_metro",
+                        "tier": "high_res_aerial",
+                        "captured_on": "2026-07-01T00:00:00Z",
+                        "capture_end": "2026-12-31T23:59:59Z",
+                        "date_precision": "year",
+                        "published_at": null,
+                        "gsd_m": 0.3048,
+                        "cloud_cover_pct": 0.0,
+                        "native_crs": "EPSG:2924",
+                        "bbox": [
+                            -77.98458,
+                            38.82299
+                        ],
+                        "available_styles": [
+                            "true_color",
+                            "true_color_enhanced"
+                        ],
+                        "crop_url": "/v1/imagery/scenes/scn_d8ec82ef142d9cc4/crop?bbox=-77.4618904%2C39.0132542%2C-77.4561096%2C39.0177458&width=512&height=512&format=png&style=true_color"
+                    },
+                    "before_validity": {
+                        "valid_pixel_pct": 100.0,
+                        "nodata_pct": 0.0,
+                        "blank_pct": 0.0,
+                        "usable_for_viewing": true,
+                        "usable_for_change": true,
+                        "status": "usable",
+                        "cloud_pct": null,
+                        "reason": null,
+                        "bytes_fetched": 298059,
+                        "elapsed_ms": 288
+                    },
+                    "after_validity": {
+                        "valid_pixel_pct": 100.0,
+                        "nodata_pct": 0.0,
+                        "blank_pct": 0.0,
+                        "usable_for_viewing": true,
+                        "usable_for_change": true,
+                        "status": "usable",
+                        "cloud_pct": null,
+                        "reason": null,
+                        "bytes_fetched": 315605,
+                        "elapsed_ms": 561
+                    },
+                    "paired_valid_pct": 100.0,
+                    "registration": {
+                        "shift_x_px": -0.18,
+                        "shift_y_px": -0.85,
+                        "shift_m": 1.13,
+                        "peak_correlation": 0.0419,
+                        "aligned": false,
+                        "method": "fft_phase_correlation",
+                        "note": "Low correlation peak (major land-cover change or differing sensor modality)."
+                    },
+                    "before_crop_url": "/v1/imagery/scenes/scn_0730a6e202a57b9a/crop?bbox=-77.4618904%2C39.0132542%2C-77.4561096%2C39.0177458&width=384&height=384&format=png&style=true_color&crs=EPSG%3A32618",
+                    "after_crop_url": "/v1/imagery/scenes/scn_d8ec82ef142d9cc4/crop?bbox=-77.4618904%2C39.0132542%2C-77.4561096%2C39.0177458&width=384&height=384&format=png&style=true_color&crs=EPSG%3A32618",
+                    "composite_url": "/v1/imagery/comparisons/cmp_ad38dbaa613e3b2a/composite",
+                    "diff_overlay_url": "/v1/imagery/comparisons/cmp_ad38dbaa613e3b2a/diff.png",
+                    "notes": "Both captures rendered onto identical metric grid and checked for pixel validity and registration shift."
+                }
+            }
+        }
+    ]
+}

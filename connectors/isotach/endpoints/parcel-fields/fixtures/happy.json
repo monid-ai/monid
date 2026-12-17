@@ -1,0 +1,107 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/parcels/fields.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.isotach.ai/v1/parcels/fields"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "fields": [
+                        {
+                            "name": "site_address",
+                            "label": "Address",
+                            "type": "string",
+                            "unit": "",
+                            "description": "Street address of the parcel containing the point, as the county records it: the address of the land itself, not the owner's mailing address or the address in the request.",
+                            "null_meaning": "Empty when no parcel contains the point or the county record has no usable address.",
+                            "groups": [
+                                "parcel"
+                            ],
+                            "codes": null,
+                            "deprecated_names": null
+                        },
+                        {
+                            "name": "area_acres",
+                            "label": "County acres",
+                            "type": "float",
+                            "unit": "acres",
+                            "description": "Acreage of the parcel containing the point, as stated by the county. It can differ from the area of the drawn boundary, which may use a different measure.",
+                            "null_meaning": "Empty when no parcel contains the point or the county record has no acreage.",
+                            "groups": [
+                                "parcel"
+                            ],
+                            "codes": null,
+                            "deprecated_names": null
+                        }
+                    ],
+                    "groups": {
+                        "parcel": [
+                            "site_address",
+                            "area_acres"
+                        ],
+                        "zoning": [
+                            "zoning_code",
+                            "land_use_label"
+                        ],
+                        "buildings": [
+                            "year_built",
+                            "story_count"
+                        ],
+                        "valuation": [
+                            "parcel_value_usd",
+                            "land_value_usd"
+                        ],
+                        "legal": [
+                            "subdivision_name",
+                            "legal_description"
+                        ],
+                        "power": [
+                            "substation_distance_m",
+                            "substation_max_voltage_kv"
+                        ],
+                        "access": [
+                            "gas_pipeline_distance_m",
+                            "major_road_distance_m"
+                        ],
+                        "water": [
+                            "in_water_service_area",
+                            "water_system_provider_name"
+                        ],
+                        "terrain": [
+                            "slope_deg",
+                            "soil_drainage_rating"
+                        ],
+                        "environment": [
+                            "in_wetland",
+                            "in_protected_area"
+                        ],
+                        "climate": [
+                            "air_temperature_mean_degc",
+                            "hot_days_above_32c"
+                        ],
+                        "hazards": [
+                            "in_floodplain",
+                            "fire_severity_zone_class"
+                        ],
+                        "market": [
+                            "parcel_small_business_loans",
+                            "opportunity_zone"
+                        ],
+                        "constraints": [
+                            "solar_land_allocation",
+                            "special_airspace_type"
+                        ]
+                    },
+                    "default": [
+                        "site_address",
+                        "area_acres"
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,32 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/requests.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/requests",
+                "body": {
+                    "address": "21000 Atlantic Blvd, Dulles, VA 20166",
+                    "question": "Is this site in a county that bans new data centers?"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "request_id": "req_01JEXAMPLE000000000001",
+                    "status": "queued",
+                    "question": "Is this site in a county that bans new data centers?",
+                    "location": {
+                        "lat": 39.035307,
+                        "lon": -77.430133,
+                        "matched_address": "21000 Atlantic Blvd, Dulles, VA 20166"
+                    },
+                    "value": null,
+                    "unit": null,
+                    "answered_by": null
+                }
+            }
+        }
+    ]
+}

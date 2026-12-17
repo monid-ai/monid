@@ -1,0 +1,102 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/imagery/diff.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/imagery/diff",
+                "body": {
+                    "comparison_id": "cmp_ad38dbaa613e3b2a",
+                    "min_change_area_sqm": 250.0
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "comparison_id": "cmp_ad38dbaa613e3b2a",
+                    "method": "baseline_registered_spectral_structural_v1",
+                    "evidence_status": "change_detected",
+                    "before_scene_id": "scn_0730a6e202a57b9a",
+                    "after_scene_id": "scn_d8ec82ef142d9cc4",
+                    "observed_from": "2007-07-01T00:00:00Z",
+                    "observed_to": "2026-07-01T00:00:00Z",
+                    "bbox": [
+                        -77.4618904,
+                        39.0132542
+                    ],
+                    "target_crs": "EPSG:32618",
+                    "paired_valid_pct": 100.0,
+                    "registration": {
+                        "shift_x_px": -0.18,
+                        "shift_y_px": -0.85,
+                        "shift_m": 1.13,
+                        "peak_correlation": 0.0419,
+                        "aligned": false,
+                        "method": "fft_phase_correlation",
+                        "note": "Low correlation peak (major land-cover change or differing sensor modality)."
+                    },
+                    "total_changed_sqm": 16533.4,
+                    "total_changed_acres": 4.0855,
+                    "changed_area_pct": 6.81,
+                    "polygon_count": 15,
+                    "polygons": [
+                        {
+                            "polygon_id": "chg_012",
+                            "geometry": {
+                                "type": "Polygon",
+                                "coordinates": [
+                                    [
+                                        [
+                                            -77.45864686245666,
+                                            39.0155675565584
+                                        ],
+                                        [
+                                            -77.45870532747476,
+                                            39.01547020861357
+                                        ]
+                                    ]
+                                ]
+                            },
+                            "area_sqm": 3113.2,
+                            "area_acres": 0.7693,
+                            "centroid_lat": 39.015066,
+                            "centroid_lon": -77.45879,
+                            "mean_change_score": 0.49,
+                            "peak_change_score": 1.0,
+                            "change_hint": "bright_surface_or_roof_addition"
+                        },
+                        {
+                            "polygon_id": "chg_004",
+                            "geometry": {
+                                "type": "Polygon",
+                                "coordinates": [
+                                    [
+                                        [
+                                            -77.45943071863165,
+                                            39.01766555437291
+                                        ],
+                                        [
+                                            -77.45942239579014,
+                                            39.01742544244897
+                                        ]
+                                    ]
+                                ]
+                            },
+                            "area_sqm": 2370.6,
+                            "area_acres": 0.5858,
+                            "centroid_lat": 39.017515,
+                            "centroid_lon": -77.458929,
+                            "mean_change_score": 0.434,
+                            "peak_change_score": 0.889,
+                            "change_hint": "bright_surface_or_roof_addition"
+                        }
+                    ],
+                    "diff_overlay_url": "/v1/imagery/comparisons/cmp_ad38dbaa613e3b2a/diff.png",
+                    "composite_url": "/v1/imagery/comparisons/cmp_ad38dbaa613e3b2a/composite",
+                    "notes": "Registered spectral and structural change detection on metric-aligned captures."
+                }
+            }
+        }
+    ]
+}
