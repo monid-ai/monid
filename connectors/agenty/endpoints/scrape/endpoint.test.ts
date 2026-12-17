@@ -1,8 +1,9 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json } from "@shared/core";
 import {
     estimateEndpoint,
+    liveSkip,
     loadFixture,
     runEndpoint,
     testSealedUnit,
@@ -114,4 +115,30 @@ Deno.test(`${ID}: fields are required and each one is gated`, async () => {
         }),
         BROWSER,
     );
+});
+
+Deno.test({
+    name: `${ID} live (gated on AGENTY_API_KEY)`,
+    ignore: liveSkip("agenty"),
+    fn: async () => {
+        const result = await runEndpoint({
+            unit: await testSealedUnit(ID),
+            input: {
+                body: {
+                    url: "https://scrapingsandbox.com",
+                    render: false,
+                    fields: [{ name: "title", selector: "h1" }],
+                },
+            },
+            mode: "live",
+        });
+        assertEquals(
+            result.isProviderError,
+            false,
+            JSON.stringify(result.output),
+        );
+        const out = result.output as Record<string, Json>;
+        assertEquals(typeof out.result, "object");
+        assert(Object.keys(result.usage.credits).length > 0);
+    },
 });

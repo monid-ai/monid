@@ -36,7 +36,17 @@ export default defineEndpoint({
         categories: ["web-scraping"],
     },
     request: { method: "POST", path: "/scrape" },
-    input: { schema: { body: zScrapeBody.required({ fields: true }) } },
+    input: {
+        schema: {
+            // connector tightening (the vendor mirror has no minItems) and
+            // the vendor's verified render default, materialized here so
+            // the billing hooks read it instead of assuming it
+            body: zScrapeBody.extend({
+                fields: zScrapeBody.shape.fields.unwrap().min(1),
+                render: zScrapeBody.shape.render.unwrap().default(true),
+            }),
+        },
+    },
     usage: {
         model: {
             kind: UsageModelKind.COMPOSITE,
@@ -60,12 +70,12 @@ export default defineEndpoint({
         },
         estimate: ({ data }) => {
             const body = data.input.body;
-            const plain = body.render === false && !body.proxy;
+            const plain = !body.render && !body.proxy;
             return { counts: { browser_render: plain ? 0 : 1 } };
         },
         evidence: ({ data }) => {
             const body = data.input.body;
-            const plain = body.render === false && !body.proxy;
+            const plain = !body.render && !body.proxy;
             return { counts: { browser_render: plain ? 0 : 1 } };
         },
     },

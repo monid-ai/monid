@@ -1,9 +1,8 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json, RunInput } from "@shared/core";
 import {
     estimateEndpoint,
-    liveSkip,
     loadFixture,
     runEndpoint,
     testBundle,
@@ -16,7 +15,7 @@ const PAGE = "https://scrapingsandbox.com";
 /**
  * Agenty's PUBLISHED draw per endpoint — agenty.com/pricing (checked
  * 2026-12-16): 1 credit for a plain fetch, 5 for a browser render, 1 per
- * page for emails. Written as LITERALS on purpose: deriving them from each
+ * URL for emails. Written as LITERALS on purpose: deriving them from each
  * doc's own model would make this test a tautology. A new endpoint must
  * state its row here.
  */
@@ -174,25 +173,18 @@ Deno.test("agenty: the compiled schemas gate the url and unknown keys on every e
     }
 });
 
-Deno.test({
-    name: "agenty#markdown live (gated on AGENTY_API_KEY)",
-    ignore: liveSkip("agenty"),
-    fn: async () => {
-        const result = await runEndpoint({
-            unit: await testSealedUnit("agenty#markdown"),
-            input: { body: { url: PAGE } },
-            mode: "live",
-        });
-        assertEquals(
-            result.isProviderError,
-            false,
-            JSON.stringify(result.output),
-        );
-        assertEquals(result.usage, RATE["agenty#markdown"].usage);
-        assertEquals(
-            typeof (result.output as Record<string, Json>).result,
-            "string",
-            JSON.stringify(result.output),
-        );
-    },
+Deno.test("agenty: all seven endpoints share the provider's auth and error hooks", async () => {
+    const bundle = await testBundle();
+    const docs = Object.values(bundle.endpoints).filter((doc) =>
+        doc.id.startsWith("agenty#")
+    );
+    assertEquals(docs.length, 7);
+    const auth = docs[0].auth.inject.$fn.key;
+    const fromError = docs[0].output?.fromError?.$fn.key;
+    assert(auth, "auth.inject is set");
+    assert(fromError, "output.fromError is set");
+    for (const doc of docs) {
+        assertEquals(doc.auth.inject.$fn.key, auth, doc.id);
+        assertEquals(doc.output?.fromError?.$fn.key, fromError, doc.id);
+    }
 });

@@ -1,7 +1,9 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
+import type { Json } from "@shared/core";
 import {
     estimateEndpoint,
+    liveSkip,
     loadFixture,
     runEndpoint,
     testSealedUnit,
@@ -21,7 +23,7 @@ Deno.test(`${ID}: details returns one object per link beside a summary, same rat
             body: {
                 url: "https://scrapingsandbox.com",
                 details: true,
-                filter: "internal",
+                filter: "all",
             },
         },
         mode: "replay",
@@ -50,4 +52,24 @@ Deno.test(`${ID}: filter is a closed set`, async () => {
         }),
         RENDERED,
     );
+});
+
+Deno.test({
+    name: `${ID} live (gated on AGENTY_API_KEY)`,
+    ignore: liveSkip("agenty"),
+    fn: async () => {
+        const result = await runEndpoint({
+            unit: await testSealedUnit(ID),
+            input: { body: { url: "https://scrapingsandbox.com" } },
+            mode: "live",
+        });
+        assertEquals(
+            result.isProviderError,
+            false,
+            JSON.stringify(result.output),
+        );
+        const out = result.output as Record<string, Json>;
+        assert(Array.isArray(out.result));
+        assert(Object.keys(result.usage.credits).length > 0);
+    },
 });

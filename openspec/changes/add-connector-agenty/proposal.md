@@ -19,7 +19,7 @@ browser-first option.
   `output.fromError`.
 - **The pool is Agenty page credits at the published rate card**
   (agenty.com/pricing, 2026-12-16): 1 credit for a plain fetch, 5 for a
-  browser render, 1 per page for emails. Failed (non-2xx) requests are not
+  browser render, 1 per requested URL for emails. Failed (non-2xx) requests are not
   charged.
 - **No `usage.consolidate`**: the vendor reports the charge in the
   `X-Credits-Charged` response header only, never in the body, so the

@@ -30,7 +30,7 @@ const zScrapeField = z.object({
  *  shorthand for TEXT fields, which `fields` already expresses. */
 export const zScrapeBody = z.object({
     url: zPageUrl,
-    fields: z.array(zScrapeField).min(1).max(32).describe(
+    fields: z.array(zScrapeField).max(32).describe(
         "The fields to read from the page, 1 to 32.",
     ).optional(),
     render: z.boolean().describe(

@@ -4,7 +4,9 @@ import { zEmailsBody } from "./schema/inputs.ts";
 /**
  * `POST /emails` — email addresses published on up to ten pages.
  *
- * BILLING: 1 credit per requested URL (agenty.com/pricing, 2026-12-16).
+ * BILLING: 1 credit per requested URL — the published rate row is
+ * "/v1/emails | Email addresses on a page, per URL | 1"
+ * (agenty.com/llms-full.txt and agenty.com/pricing, 2026-12-16).
  * The vendor charges every URL in a successful request, including a page
  * that failed to load (it comes back with no emails and its status), so
  * estimate and evidence both count the request's `urls`.
