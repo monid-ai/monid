@@ -150,8 +150,9 @@ reasoning that kept the 0.2.0 response-header addition off `fn_abi_since`.
 `async_since` is not bumped either — flooring every async doc (apify's whole
 catalog) for a capability most never call is a bigger lie than the alternative:
 `utils.fetchInput`/`utils.artifacts` are not compile-detectable in a fn BODY, so
-a lifecycle fn that calls them on an older engine fails at run time as
-`FN_CONTRACT` with a "not a function" message. Stated here so nobody reads the
+a lifecycle fn that calls them on an older engine fails at run time with a
+"not a function" TypeError — an uncaught throw inside a lifecycle fn, which the
+wrapper maps to `EXECUTION_FAILED` (retriable). Stated here so nobody reads the
 missing floor as an oversight.
 
 ## D57 — Caps and codes are declared, not discovered

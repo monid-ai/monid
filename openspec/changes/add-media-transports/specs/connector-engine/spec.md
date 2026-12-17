@@ -5,7 +5,7 @@
 ### Requirement: The transport port carries bodies and responses faithfully
 `PreparedRequest.body` SHALL be a `RequestBody` union — `json`
 (`{kind:"json", value, inline?}`), `multipart` (`{kind:"multipart", parts}`) or
-`binary` (`{kind:"binary", media}`) — and the TRANSPORT SHALL materialize it on
+`binary` (`{kind:"binary", source}`) — and the TRANSPORT SHALL materialize it on
 the wire (multipart bytes, fetched file parts, base64 inlining). Fetching a
 media URL is IO and therefore happens inside the port, never in the pipeline.
 
