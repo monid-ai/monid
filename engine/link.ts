@@ -129,7 +129,10 @@ export interface LinkedFns {
 }
 
 /** Every function kind's `.constructor` is a global-scope eval; the lint cannot
- *  exclude computed keys (`x["con"+"structor"]`), so make it inert. Idempotent. */
+ *  exclude computed keys (`x["con"+"structor"]`), so make it inert. Idempotent.
+ *  Process-wide and permanent: after the first `instantiate`, `.constructor`
+ *  is undefined on every function in this realm, host code included. A host
+ *  that needs it must run fns in a separate realm instead. */
 function sealFunctionConstructors(): void {
     for (
         const fn of [

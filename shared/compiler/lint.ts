@@ -8,7 +8,8 @@ import ts from "typescript";
  *
  * Names resolve lexically (a declaration binds only inside its own scope), and
  * the routes from a whitelisted global to `Function`/module loading
- * (`.constructor`, `.prototype`, `.__proto__`, `import()`) are compile errors.
+ * (`.constructor`, `.prototype`, `.__proto__`, also as an object or
+ * destructuring key, and `import()`) are compile errors.
  */
 const GLOBAL_WHITELIST = new Set([
     "undefined",
@@ -105,6 +106,29 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
     const forbidden = (name: string | undefined) =>
         name !== undefined && FORBIDDEN_MEMBERS.has(name);
 
+    // The key of a destructuring element or an object-literal member. Object
+    // literals count too: `({ constructor: F } = Object)` is an assignment
+    // pattern, and TypeScript parses it as an object literal.
+    const keyOf = (node: ts.Node): ts.Node | undefined =>
+        ts.isBindingElement(node)
+            ? node.propertyName ?? node.name
+            : ts.isPropertyAssignment(node) ||
+                    ts.isShorthandPropertyAssignment(node) ||
+                    ts.isMethodDeclaration(node) ||
+                    ts.isGetAccessor(node) || ts.isSetAccessor(node)
+            ? node.name
+            : undefined;
+    // The static text of a key: `k`, `"k"`, and `["k"]`.
+    const keyText = (key: ts.Node | undefined): string | undefined =>
+        key === undefined
+            ? undefined
+            : ts.isIdentifier(key) || ts.isStringLiteralLike(key)
+            ? key.text
+            : ts.isComputedPropertyName(key) &&
+                    ts.isStringLiteralLike(key.expression)
+            ? key.expression.text
+            : undefined;
+
     const walk = (node: ts.Node) => {
         if (ts.isVariableDeclaration(node)) {
             bind(
@@ -135,12 +159,8 @@ export function lintClosedTerm(canonicalSrc: string, label: string): void {
             forbidden(node.argumentExpression.text)
         ) {
             violations.push(`["${node.argumentExpression.text}"]`);
-        } else if (ts.isBindingElement(node)) {
-            const key = node.propertyName ?? node.name;
-            if (
-                (ts.isIdentifier(key) || ts.isStringLiteralLike(key)) &&
-                forbidden(key.text)
-            ) violations.push(`{ ${key.text} }`);
+        } else if (forbidden(keyText(keyOf(node)))) {
+            violations.push(`{ ${keyText(keyOf(node))} }`);
         } else if (
             (ts.isCallExpression(node) &&
                 node.expression.kind === ts.SyntaxKind.ImportKeyword) ||
