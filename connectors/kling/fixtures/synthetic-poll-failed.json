@@ -1,6 +1,6 @@
 {
     "name": "synthetic-poll-failed",
-    "description": "SYNTHETIC: the submit succeeds, then OUR task query answers 503. The task is very likely still generating and still billing upstream, so the poll THROWS (retriable) rather than settling a provider error and abandoning a video we are paying for (design D7, the bytedance posture). run() polls a retriable failure three times (the hosted poll policy) before it gives up, so the failing query is recorded three times.",
+    "description": "SYNTHETIC: the submit succeeds, then OUR task query answers 503. The task is very likely still generating and still billing upstream, so the poll THROWS (retriable) rather than settling a provider error and abandoning a video we are paying for (design D7, the bytedance posture).",
     "calls": [
         {
             "req": {
@@ -19,34 +19,6 @@
                         "create_time": 1789540454000,
                         "update_time": 1789540454000
                     }
-                }
-            }
-        },
-        {
-            "req": {
-                "method": "GET",
-                "url": "{{request.origin}}/tasks?task_ids=926151964131065926"
-            },
-            "res": {
-                "status": 503,
-                "body": {
-                    "code": 5000,
-                    "message": "service unavailable",
-                    "request_id": "req-503-1"
-                }
-            }
-        },
-        {
-            "req": {
-                "method": "GET",
-                "url": "{{request.origin}}/tasks?task_ids=926151964131065926"
-            },
-            "res": {
-                "status": 503,
-                "body": {
-                    "code": 5000,
-                    "message": "service unavailable",
-                    "request_id": "req-503-1"
                 }
             }
         },

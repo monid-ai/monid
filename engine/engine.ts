@@ -91,11 +91,6 @@ const NOOP_LOGGER: Logger = {
     child: () => NOOP_LOGGER,
 };
 
-/** run()'s poll attempts before it gives up on a live job — the hosted
- *  poll activity's policy (poll is read-only: 3 attempts, waiting the poll
- *  interval and then double). */
-const POLL_ATTEMPTS = 3;
-
 export class Engine implements ConnectorEngine {
     private readonly logger: Logger;
 
@@ -624,55 +619,28 @@ export class LoadedEndpoint implements RunnableEndpoint {
             }
         }
         let tick = await this.start(runInput, run);
-        // consecutive failed polls: a retriable one polls again
-        let failedPolls = 0;
         while (tick.kind === RunKind.RUNNING) {
             if (this.now().getTime() > deadline) {
                 return await this.timeOut(runInput, tick.state, run);
             }
             // cap the nap by the remaining budget: a fn requesting a long
             // pollAfterMs must not delay TIMEOUT + best-effort stop past
-            // runMs (the loop re-checks the deadline before the next poll).
-            // A retry waits the poll interval, then double.
+            // runMs (the loop re-checks the deadline before the next poll)
             const remaining = deadline - this.now().getTime();
-            const napMs = tick.pollAfterMs * 2 ** Math.max(0, failedPolls - 1);
             const state = tick.state;
             try {
                 await doSleep(
-                    Math.min(napMs, Math.max(remaining, 0)),
+                    Math.min(tick.pollAfterMs, Math.max(remaining, 0)),
                     opts?.signal,
                 );
-            } catch (error) {
-                // a failed or aborted nap leaves a submitted job running
-                await this.abandon(runInput, state, run, error);
-                throw error;
-            }
-            // a retry polls only on budget left: a wait that reached the
-            // deadline times out rather than poll past runMs
-            if (failedPolls > 0 && this.now().getTime() >= deadline) {
-                return await this.timeOut(runInput, state, run);
-            }
-            try {
+                // NOT retried on failure, even a retriable one: a poll is
+                // not read-only everywhere (cloro sends its paid request
+                // from poll, with no idempotency key), so a second attempt
+                // could pay twice
                 tick = await this.poll(runInput, state, run);
-                failedPolls = 0;
             } catch (error) {
-                failedPolls++;
-                // A transport blip must not cost a job that may be nearly
-                // done: a RETRIABLE failure polls again with the last good
-                // state, still inside runMs (a deadline reached meanwhile
-                // takes the TIMEOUT path).
-                if (
-                    error instanceof EngineError && error.retriable &&
-                    failedPolls < POLL_ATTEMPTS
-                ) {
-                    this.logger.warn("poll failed; retrying", {
-                        id: this.doc.id,
-                        attempt: failedPolls,
-                        runId: run.runId,
-                        error: String(error),
-                    });
-                    continue;
-                }
+                // a failed poll or a failed or aborted nap leaves a
+                // submitted job running
                 await this.abandon(runInput, state, run, error);
                 throw error;
             }
@@ -737,8 +705,8 @@ export class LoadedEndpoint implements RunnableEndpoint {
         };
     }
 
-    /** Best-effort teardown when run() gives up on a live job (a failed or
-     *  aborted nap, a poll that failed for good): stop ONCE with the last
+    /** Best-effort teardown when run() gives up on a live job (a failed
+     *  poll, a failed or aborted nap): stop ONCE with the last
      *  good state and the run handle, and log where the job was left.
      *  Never throws — the caller rethrows its own error. Like the hosted
      *  PROVIDER_POLL_ERROR path, the stop result is not the run's result
