@@ -86,6 +86,16 @@ export function substituteUrl(doc: EndpointDoc, input: RunInput): string {
                 `${doc.id}: missing or empty pathParams.${name} for url placeholder`,
             );
         }
+        // "." and ".." survive encodeURIComponent, and the URL parser
+        // resolves them (`/items/../sub` → `/sub`): like an empty value,
+        // they would send this endpoint's credentials to another route
+        if (value === "." || value === "..") {
+            throw new EngineError(
+                EngineErrorCode.INVALID_INPUT,
+                `${doc.id}: pathParams.${name} cannot be the dot segment ` +
+                    `"${value}"`,
+            );
+        }
         url = url.replaceAll(placeholder, encodeURIComponent(value));
     }
     return url;
