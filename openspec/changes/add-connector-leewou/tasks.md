@@ -56,6 +56,11 @@
       Leewou's replay now repeats the header)
 - [x] 5.5 The search wire test runs the compiled mapper through the
       engine and asserts the request it sends
+- [x] 5.6 Every `409 conflict` on the submit is re-sent under the same
+      key, with or without `Retry-After`; the header isn't documented on
+      a 409, and a different body can't happen under the run's own key (D4)
+- [x] 5.7 A status read lost in transit keeps polling, 15 seconds later,
+      instead of ending the run with the job still running (D4)
 
 ## 6. Hosting
 

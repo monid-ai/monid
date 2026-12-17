@@ -80,25 +80,32 @@ The two belong together. Leewou answers `409 conflict` to a repeated key
 whose first request is still running; with a 30-second hold, a start
 retried after a dropped connection would likely land inside it.
 
-If it happens anyway, the two `409 conflict` answers are told apart by
-`Retry-After`, which Leewou sends only with "still running". That one,
-like a submit lost in transit, means a job may exist and be charged that
-no answer has named. The run stays `RUNNING` with `stage: "submit"` and
-no job id, and the poll sends the same submit again under the same key
-until Leewou names the job or replays its answer (the heygen pattern).
-This works without the host retrying a failed start: the OSS `run()`
-calls `start()` once. Re-sends wait `Retry-After` (1-60 seconds), else 5
-seconds. After 10 polls the run settles the last 409 as zero-billed data
-(a lost call throws), because Leewou accepts a submit in about a second
-and a key still "running" by then is stuck. A `409 conflict` without
-`Retry-After` is the key reused with a different body: Leewou's answer,
-settled as zero-billed data.
+If it happens anyway, the run treats every `409 conflict` on the submit
+as "still running". Leewou answers `conflict` for a key whose first
+request is still running and for a key reused with a different body: one
+code, and its docs say to branch on the code. Telling them apart by
+`Retry-After` would rest on a header the OpenAPI doesn't document on a
+409. The second case can't happen here: the key is the run's own and
+every attempt of the run sends the same body. So a 409, like a submit
+lost in transit, means a job may exist and be charged that no answer has
+named. The run stays `RUNNING` with `stage: "submit"` and no job id, and
+the poll sends the same submit again under the same key until Leewou
+names the job or replays its answer (the heygen pattern). This works
+without the host retrying a failed start: the OSS `run()` calls `start()`
+once. Re-sends wait `Retry-After` (1-60 seconds), else 5 seconds. After
+10 polls the run settles the last 409 as zero-billed data (a lost call
+throws), because Leewou accepts a submit in about a second and a key
+still "running" by then is stuck. A key that was somehow used with
+another body ends the same way, about 50 seconds later than if it were
+settled at once.
 
 The poll follows `Retry-After` (Leewou sends 2 to 15 seconds, clamped to
-1-60). A status read answering 408, 429 or 5xx says nothing about the
-job, which keeps running and is still charged, so the run keeps polling
-(15 seconds without `Retry-After`). Any other non-2xx on the read is
-relayed as data.
+1-60). A status read lost in transit, or answering 408, 429 or 5xx, says
+nothing about the job, which keeps running and is still charged, so the
+run keeps polling (15 seconds without `Retry-After`). Throwing instead
+would end the run, since `run()` doesn't retry a tick, with the job still
+running and nobody to settle it (outbound-dev's batch read does the
+same). Any other non-2xx on the read is relayed as data.
 
 ## D5 - Reused jobs, and `x-reused-job` in RECORDED_RES_HEADERS
 

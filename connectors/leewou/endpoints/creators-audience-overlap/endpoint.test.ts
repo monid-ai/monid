@@ -9,6 +9,7 @@ import {
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
+import { directTransport, Engine } from "@monid/connector-engine";
 
 const ID = "leewou#creators/audience-overlap";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
@@ -135,12 +136,99 @@ Deno.test(`${ID} synthetic-submit-stuck: a key still running after 11 re-sends s
     );
 });
 
-Deno.test(`${ID} synthetic-key-conflict: a 409 for a key used with another body is Leewou's answer, settled as data with zero usage`, async () => {
-    const { result } = await replay("synthetic-key-conflict");
+Deno.test(`${ID} synthetic-submit-in-progress, no Retry-After: a 409 that omits the header is re-sent all the same, and the job it started settles its 80`, async () => {
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-submit-in-progress.json`,
+    );
+    const [first, ...rest] = fixture.calls;
+    const { "retry-after": _dropped, ...headers } = first.res.headers ?? {};
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: INPUT,
+        mode: "replay",
+        fixture: {
+            ...fixture,
+            calls: [{ ...first, res: { ...first.res, headers } }, ...rest],
+        },
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 80 },
+        evidence: { CREDIT: 80 },
+    });
+});
+
+Deno.test(`${ID} synthetic-key-conflict: a 409 for a key used with another body can't be told from one still running, so it is re-sent too; still 409 at the cap, it settles as data with zero usage`, async () => {
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-key-conflict.json`,
+    );
+    assertEquals(fixture.calls.length, 1);
+    assertEquals(fixture.calls[0].res.headers?.["retry-after"], undefined);
+    // the same answer to the submit and to each of its 11 re-sends, the cap
+    // synthetic-submit-stuck shows
+    const unit = await testSealedUnit(ID);
+    const answered = (sends: number) =>
+        runEndpoint({
+            unit,
+            input: INPUT,
+            mode: "replay",
+            fixture: { ...fixture, calls: Array(sends).fill(fixture.calls[0]) },
+        });
+    const result = await answered(12);
     assertEquals(result.httpStatus, 409);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals((result.output as { code: string }).code, "conflict");
+    // every one of the 12 sends was made: with one answer fewer, the last
+    // send is lost in transit and the run ends without an answer to settle
+    await assertRejects(
+        () => answered(11),
+        Error,
+        "leewou job submit never answered",
+    );
+});
+
+Deno.test(`${ID}: a job read lost in transit keeps the run open, and the next read settles its 80`, async () => {
+    const happy = await loadFixture(`${fixturesDir}happy.json`);
+    const [submitted, finished] = happy.calls.map((call) => call.res);
+    const answers = [submitted, "lost" as const, finished];
+    const sent: string[] = [];
+    const slept: number[] = [];
+    const engine = new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (input, init) => {
+                sent.push(String(init?.method ?? "GET"));
+                const answer = answers[sent.length - 1];
+                if (answer === "lost") {
+                    return Promise.reject(new TypeError("connection lost"));
+                }
+                return Promise.resolve(
+                    new Response(JSON.stringify(answer.body), {
+                        status: answer.status,
+                        headers: {
+                            ...answer.headers,
+                            "content-type": "application/json",
+                        },
+                    }),
+                );
+            },
+        }),
+        sleep: (ms) => {
+            slept.push(ms);
+            return Promise.resolve();
+        },
+    });
+    const loaded = await engine.load(await testSealedUnit(ID));
+    // A throw on the lost read would end the run with the job still
+    // running on Leewou's side and nobody to settle what it charges.
+    const result = await loaded.run(INPUT);
+    assertEquals(sent, ["POST", "GET", "GET"]);
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.credits, { default: 80 });
+    // the submit's Retry-After (2 s), then 15 s after the lost read
+    assertEquals(slept, [2_000, 15_000]);
 });
 
 Deno.test(`${ID} failed (recorded): no audience data on either creator: a synthesized 422 not_enough_creators, zero usage`, async () => {

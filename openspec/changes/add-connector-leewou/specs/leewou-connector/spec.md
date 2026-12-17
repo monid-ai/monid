@@ -54,8 +54,9 @@ reach estimate 10, purchase intent 150, brand collaborations 20.
 ### Requirement: Jobs run to completion inside one run
 The five job endpoints SHALL submit with `Prefer: respond-async` and
 `Idempotency-Key: {runId}:submit`, poll `GET /v1/jobs/{id}` at the pace of
-`Retry-After`, keep polling when a status read answers 408, 429 or 5xx,
-and settle on the finished job's `credits_charged`.
+`Retry-After`, keep polling when a status read is lost in transit or
+answers 408, 429 or 5xx, and settle on the finished job's
+`credits_charged`.
 
 #### Scenario: A job completes on a later poll
 - **WHEN** `leewou#creators/reach-estimate` answers 202, then a processing
@@ -94,8 +95,8 @@ charge the job's own body states.
 - **THEN** usage is `{credits: {}, evidence: {CREDIT: 0}}`
 
 #### Scenario: A re-sent submit is replayed as reused
-- **WHEN** the submit meets its own key still running (`409 conflict`
-  with `Retry-After`), the poll re-sends it, Leewou replays a 202 with
+- **WHEN** the submit meets its own key still running (`409 conflict`),
+  the poll re-sends it, Leewou replays a 202 with
   `X-Reused-Job: true`, and the job is later read completed with
   `credits_charged: 80`
 - **THEN** usage is `{credits: {}, evidence: {CREDIT: 0}}`
@@ -124,15 +125,20 @@ set by the endpoint and never by the caller.
 - **THEN** the request body sent to Leewou has `exclude_hidden: false`
 
 ### Requirement: An unanswered submit is sent again by the run itself
-A job submit lost in transit, or answered `409 conflict` with
-`Retry-After`, SHALL keep the run open, and the poll SHALL send the same
-submit again under the same `Idempotency-Key` until Leewou names the job.
-After 10 polls still unanswered, the run SHALL settle the last answer as
-zero-billed data. A `409 conflict` without `Retry-After` SHALL settle as
-zero-billed data.
+A job submit lost in transit, or answered `409 conflict` with or
+without `Retry-After`, SHALL keep the run open, and the poll SHALL send
+the same submit again under the same `Idempotency-Key` until Leewou names
+the job. After 10 polls still unanswered, the run SHALL settle the last
+answer as zero-billed data.
 
 #### Scenario: The first attempt is still being accepted
 - **WHEN** the submit answers 409 `conflict` with `Retry-After: 2`, the
+  re-sent submit answers 202 with the job, and the next poll reads it
+  completed with `credits_charged: 80`
+- **THEN** usage is `{credits: {default: 80}, evidence: {CREDIT: 80}}`
+
+#### Scenario: The 409 carries no Retry-After
+- **WHEN** the submit answers 409 `conflict` without `Retry-After`, the
   re-sent submit answers 202 with the job, and the next poll reads it
   completed with `credits_charged: 80`
 - **THEN** usage is `{credits: {default: 80}, evidence: {CREDIT: 80}}`
@@ -143,8 +149,16 @@ zero-billed data.
 - **THEN** the run settles 409 as a provider error with zero usage
 
 #### Scenario: The key was used with a different body
-- **WHEN** the submit answers 409 `conflict` without `Retry-After`
+- **WHEN** the submit and 11 re-sends all answer 409 `conflict` without
+  `Retry-After`
 - **THEN** the run settles 409 as a provider error with zero usage
+
+#### Scenario: A status read is lost in transit
+- **WHEN** the submit answers 202 with the job, the first status read is
+  lost in transit, and the next reads it completed with
+  `credits_charged: 80`
+- **THEN** the run waits 15 seconds after the lost read and usage is
+  `{credits: {default: 80}, evidence: {CREDIT: 80}}`
 
 ### Requirement: Shared fns intern
 The auth inject, the error digest, the evidence and the claim SHALL intern

@@ -54,8 +54,9 @@ call, `credits_charged` on a finished job). No engine change is needed.
 - **One job lifecycle** for the five analyses, in
   `connectors/leewou/schema/job-lifecycle.ts` (design D3-D6): the submit
   sends `Prefer: respond-async` and `Idempotency-Key: {runId}:submit`, the
-  poll follows `Retry-After`, a status read answering 408, 429 or 5xx
-  keeps polling, a job that fails settles as a synthesized error, and a
+  poll follows `Retry-After`, a status read lost in transit or answering
+  408, 429 or 5xx keeps polling, a submit lost in transit or answered
+  `409 conflict` is sent again under the same key, a job that fails settles as a synthesized error, and a
   reused job settles zero.
 - **Faithful mirrors.** Each `schema/inputs.ts` mirrors Leewou's OpenAPI
   3.1 request (https://api.leewou.com/v1/openapi.json) as a strict object,
