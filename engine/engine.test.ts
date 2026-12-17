@@ -268,6 +268,29 @@ Deno.test("INVALID_INPUT: empty path placeholder value is rejected", async () =>
     assert(error.message.includes("pathParams.id"));
 });
 
+Deno.test("INVALID_INPUT: dot-segment path placeholder values are rejected", async () => {
+    // substituted, `..` turns /items/{id}/sub into /items/../sub, which
+    // the URL parser resolves to /sub — another route, same credentials
+    const unit = clone(await demoUnit());
+    unit.doc.request.url = "https://api.demo.test/items/{id}/sub";
+
+    for (const id of [".", ".."]) {
+        const error = assertThrows(
+            () => substituteUrl(unit.doc, { pathParams: { id } }),
+            EngineError,
+        );
+        assertEquals(error.code, EngineErrorCode.INVALID_INPUT);
+        assert(error.message.includes("pathParams.id"));
+    }
+    // dots inside a longer value are an ordinary segment
+    for (const id of ["...", "a..b", "v1.2"]) {
+        assertEquals(
+            substituteUrl(unit.doc, { pathParams: { id } }),
+            `https://api.demo.test/items/${id}/sub`,
+        );
+    }
+});
+
 // ---------------------------------------------------------------------------
 // query serialization — the wire multimap: a list is a REPEATED key
 // ---------------------------------------------------------------------------
