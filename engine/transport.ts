@@ -19,6 +19,7 @@ import {
     newBoundary,
     readCapped,
     toBase64,
+    tryReadCapped,
     type WirePart,
 } from "./media.ts";
 
@@ -150,29 +151,41 @@ export function directTransport(opts: {
 
             const label =
                 `${req.provider} ${req.method} ${url.origin}${url.pathname}`;
-            // the WIRE body: the transport materializes the plan (a media
-            // fetch is IO, so it happens here and nowhere else — D49)
-            const wire = await materializeBody(
-                doFetch,
-                req.body,
-                jsonBody,
-                label,
-            );
-
+            // ONE deadline covers the WHOLE exchange — materializing the body
+            // included (D49/D51): a stalled media server used to sit outside
+            // every timer, holding the run open past timeouts.requestMs.
             const controller = new AbortController();
             const timer = setTimeout(
                 () => controller.abort(),
                 req.timeouts.requestMs,
             );
             try {
+                // the WIRE body: the transport materializes the plan (a media
+                // fetch is IO, so it happens here and nowhere else — D49)
+                const wire = await materializeBody(
+                    doFetch,
+                    req.body,
+                    authed.body,
+                    label,
+                    controller.signal,
+                );
+                const headers = { ...authed.headers };
+                if (wire.contentType !== undefined) {
+                    // the GENERATED content type is authoritative for a
+                    // multipart body: its boundary is minted here, so a
+                    // declared `content-type` cannot replace it (D49)
+                    if (wire.contentType.startsWith("multipart/")) {
+                        for (const key of Object.keys(headers)) {
+                            if (key.toLowerCase() === "content-type") {
+                                delete headers[key];
+                            }
+                        }
+                    }
+                    headers["content-type"] = wire.contentType;
+                }
                 const response = await doFetch(url.toString(), {
                     method: req.method,
-                    headers: {
-                        ...(wire.contentType !== undefined
-                            ? { "content-type": wire.contentType }
-                            : {}),
-                        ...authed.headers,
-                    },
+                    headers,
                     body: wire.body,
                     signal: controller.signal,
                     redirect: "manual",
@@ -191,11 +204,24 @@ export function directTransport(opts: {
                         headers: Object.fromEntries(response.headers),
                     };
                 }
-                const bytes = await readCapped(
-                    response,
-                    MEDIA_MAX_BYTES,
-                    label,
+                const isProviderError = !(
+                    response.status >= 200 && response.status < 300
                 );
+                // a non-2xx settles as DATA with zero usage (the engine's
+                // contract), so an oversized binary ERROR body is dropped
+                // rather than turned into a transport failure that would lose
+                // the vendor's status
+                const bytes = isProviderError
+                    ? await tryReadCapped(response, MEDIA_MAX_BYTES, label)
+                    : await readCapped(response, MEDIA_MAX_BYTES, label);
+                if (bytes === undefined) {
+                    return {
+                        status: response.status,
+                        body: "",
+                        ...(contentType !== undefined ? { contentType } : {}),
+                        headers: Object.fromEntries(response.headers),
+                    };
+                }
                 // ...unless the "binary" answer IS JSON, mislabeled: a
                 // vendor that serves JSON as octet-stream keeps working
                 // (D48's valve — media never survives a strict UTF-8 decode)
@@ -256,7 +282,7 @@ async function relayMedia(
     doFetch: typeof fetch,
     url: string,
     label: string,
-    opts: { maxBytes?: number } = {},
+    opts: { maxBytes?: number; signal?: AbortSignal } = {},
 ): Promise<TransportMedia> {
     const media = await fetchMedia(doFetch, url, label, opts);
     return {
@@ -275,12 +301,14 @@ async function relayMedia(
 async function materializeBody(
     doFetch: typeof fetch,
     plan: RequestBody | undefined,
-    jsonBody: Json | undefined,
+    body: Json | undefined,
     label: string,
+    signal: AbortSignal,
 ): Promise<{ body: BodyInit | undefined; contentType?: string }> {
+    const signalOpt = { signal };
     if (plan === undefined) {
-        return jsonBody === undefined ? { body: undefined } : {
-            body: JSON.stringify(jsonBody),
+        return body === undefined ? { body: undefined } : {
+            body: JSON.stringify(body),
             contentType: "application/json",
         };
     }
@@ -295,9 +323,12 @@ async function materializeBody(
                 doFetch,
                 part.source.url,
                 label,
-                part.source.maxBytes === undefined
-                    ? {}
-                    : { maxBytes: part.source.maxBytes },
+                {
+                    ...(part.source.maxBytes === undefined
+                        ? {}
+                        : { maxBytes: part.source.maxBytes }),
+                    ...signalOpt,
+                },
             );
             parts.push({
                 kind: "file",
@@ -323,9 +354,12 @@ async function materializeBody(
             doFetch,
             plan.source.url,
             label,
-            plan.source.maxBytes === undefined
-                ? {}
-                : { maxBytes: plan.source.maxBytes },
+            {
+                ...(plan.source.maxBytes === undefined
+                    ? {}
+                    : { maxBytes: plan.source.maxBytes }),
+                ...signalOpt,
+            },
         );
         return {
             body: media.bytes as unknown as BodyInit,
@@ -333,15 +367,21 @@ async function materializeBody(
                 baseContentType(media.contentType),
         };
     }
-    let value = jsonBody ?? plan.value;
+    // the AUTH FINAL BODY is the wire body: an injector that rewrote it (or
+    // removed it outright) must be honoured, exactly as before this change
+    let value = body;
     for (const inline of plan.inline ?? []) {
+        if (value === undefined || value === null) break;
         const media = await fetchMedia(
             doFetch,
             inline.source.url,
             label,
-            inline.source.maxBytes === undefined
-                ? {}
-                : { maxBytes: inline.source.maxBytes },
+            {
+                ...(inline.source.maxBytes === undefined
+                    ? {}
+                    : { maxBytes: inline.source.maxBytes }),
+                ...signalOpt,
+            },
         );
         const written = setPath(value, inline.path, toBase64(media.bytes));
         if (written === undefined) {

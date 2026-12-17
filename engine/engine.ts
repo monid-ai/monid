@@ -845,6 +845,13 @@ export class LoadedEndpoint implements RunnableEndpoint {
      */
     private async envelopeOf(response: TransportResponse): Promise<Json> {
         if (response.bytes === undefined) return sniffDecode(response);
+        // A NON-2xx settles as data with zero usage — that is the engine's
+        // contract, and it outranks the presentation: if the error body cannot
+        // be offloaded or inlined, the descriptor keeps its type and size and
+        // the run still completes as a provider error (D50/D53).
+        const isProviderError = !(
+            response.status >= 200 && response.status < 300
+        );
         return await mediaDescriptor(
             response.bytes,
             response.contentType ?? "application/octet-stream",
@@ -853,6 +860,10 @@ export class LoadedEndpoint implements RunnableEndpoint {
                     ? { artifacts: this.ctx.artifacts }
                     : {}),
                 label: this.doc.id,
+                ...(isProviderError ? { bestEffort: true } : {}),
+                ...(this.doc.timeouts.requestMs !== undefined
+                    ? { timeoutMs: this.doc.timeouts.requestMs }
+                    : {}),
             },
         );
     }
@@ -881,6 +892,9 @@ export class LoadedEndpoint implements RunnableEndpoint {
                         ? { artifacts: this.ctx.artifacts }
                         : {}),
                     label: `${this.doc.id} ${entry.path}`,
+                    ...(this.doc.timeouts.requestMs !== undefined
+                        ? { timeoutMs: this.doc.timeouts.requestMs }
+                        : {}),
                 },
             );
             const written = setPath(next, entry.path, descriptor);

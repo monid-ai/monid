@@ -143,7 +143,10 @@ export interface Transport {
      * second IO door into the pipeline. A transport that materializes media
      * request bodies (D49) has this capability by construction.
      */
-    relay?(url: string, opts?: { maxBytes?: number }): Promise<TransportMedia>;
+    relay?(
+        url: string,
+        opts?: { maxBytes?: number; signal?: AbortSignal },
+    ): Promise<TransportMedia>;
 }
 
 /** Credential lookup. `fields` are the credential field names the doc's

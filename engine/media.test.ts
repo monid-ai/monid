@@ -1,4 +1,4 @@
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { z } from "zod";
 import type {
     ArtifactStore,
@@ -91,6 +91,9 @@ function mediaConnector(): ConnectorSource[] {
                 request: {
                     method: "POST",
                     path: "/transcribe",
+                    // a DECLARED content type must never replace the generated
+                    // one: the boundary is minted by the transport (D49)
+                    headers: { "Content-Type": "multipart/form-data" },
                     body: { encoding: "multipart" },
                 },
                 input: {
@@ -130,6 +133,8 @@ function mediaConnector(): ConnectorSource[] {
                         body: z.object({ text: z.string(), audio: z.string() }),
                     },
                 },
+                // a SHORT budget so the materialization deadline is observable
+                timeouts: { requestMs: 300 },
                 usage: { model: { kind: "FREE" } },
             }),
         }, {
@@ -189,6 +194,28 @@ function mediaConnector(): ConnectorSource[] {
                 usage: { model: { kind: "FREE" } },
             }),
         }, {
+            // a plain JSON endpoint whose AUTH fn rewrites the body: the
+            // injector owns the final body, exactly as before this change
+            name: "echo",
+            def: defineEndpoint({
+                meta: {
+                    displayName: "Echo",
+                    summary: "JSON body an injector rewrites.",
+                    categories: ["media-demo"],
+                },
+                request: { method: "POST", path: "/echo" },
+                input: {
+                    schema: { body: z.object({ q: z.string() }) },
+                },
+                auth: {
+                    inject: ({ data }) => ({
+                        ...data.request,
+                        body: { ...data.request.body as object, q: "injected" },
+                    }),
+                },
+                usage: { model: { kind: "FREE" } },
+            }),
+        }, {
             // bright-data shape: JSON with base64 media embedded in the
             // RESPONSE, lifted out at settle
             name: "snapshot",
@@ -222,6 +249,7 @@ function units(): Promise<Record<string, SealedUnit>> {
         "mediademo#upload": sealUnit(bundle, "mediademo#upload"),
         "mediademo#render": sealUnit(bundle, "mediademo#render"),
         "mediademo#snapshot": sealUnit(bundle, "mediademo#snapshot"),
+        "mediademo#echo": sealUnit(bundle, "mediademo#echo"),
     }));
     return compiled;
 }
@@ -549,6 +577,28 @@ Deno.test("response: JSON mislabeled as octet-stream is still read as JSON (D48 
     assertEquals([...(binary.bytes ?? [])], [...AUDIO_BYTES]);
 });
 
+Deno.test("response: a JSON SCALAR mislabeled as binary is still text (D48 valve)", async () => {
+    for (const body of ["0", "true", "null", '"a string"']) {
+        const transport = testTransport(routedFetch({
+            "https://api.demo.test/scalar": () =>
+                new Response(body, {
+                    status: 200,
+                    headers: { "content-type": "application/octet-stream" },
+                }),
+        }));
+        const response = await transport.execute({
+            method: "POST",
+            url: "https://api.demo.test/scalar",
+            headers: {},
+            query: {},
+            provider: "mediademo",
+            timeouts: { requestMs: 1000 },
+        });
+        assertEquals(response.body, body, `expected ${body} to stay text`);
+        assertEquals(response.bytes, undefined);
+    }
+});
+
 Deno.test("response: a binary body over the cap fails MEDIA_TOO_LARGE", async () => {
     const transport = testTransport(routedFetch({
         "https://api.demo.test/audio": () =>
@@ -662,6 +712,336 @@ Deno.test("output.media: embedded base64 is lifted into a descriptor (D54)", asy
 });
 
 // ---------------------------------------------------------------------------
+// provider errors stay provider errors (D50: a non-2xx settles as DATA)
+// ---------------------------------------------------------------------------
+
+Deno.test("provider error: a binary 400 body settles as data, never throws", async () => {
+    const big = new Uint8Array(MEDIA_INLINE_MAX_BYTES + 4096);
+    const unit = await unitOf("mediademo#speak");
+    const engine = new Engine({
+        transport: testTransport(routedFetch({
+            [AUDIO_URL]: () =>
+                new Response(AUDIO_BYTES, {
+                    status: 200,
+                    headers: { "content-type": "audio/mpeg" },
+                }),
+            "https://api.demo.test/speak": () =>
+                new Response(big, {
+                    status: 400,
+                    headers: { "content-type": "audio/mpeg" },
+                }),
+        })),
+    });
+    const loaded = await engine.load(unit);
+    const result = await loaded.run({
+        body: { text: "hello", audio: AUDIO_URL },
+    });
+    assertEquals(result.httpStatus, 400);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    // the body is presented by TYPE and SIZE — no base64, no url, no throw
+    const media = (result.output as Record<string, Json>)["$media"] as Record<
+        string,
+        Json
+    >;
+    assertEquals(media.contentType, "audio/mpeg");
+    assertEquals(media.byteLength, big.length);
+    assertEquals(media.base64, undefined);
+    assertEquals(media.url, undefined);
+});
+
+Deno.test("provider error: an oversized binary error body keeps the vendor status", async () => {
+    const unit = await unitOf("mediademo#speak");
+    const engine = new Engine({
+        transport: testTransport(routedFetch({
+            [AUDIO_URL]: () =>
+                new Response(AUDIO_BYTES, {
+                    status: 200,
+                    headers: { "content-type": "audio/mpeg" },
+                }),
+            "https://api.demo.test/speak": () =>
+                new Response(new Uint8Array(MEDIA_MAX_BYTES + 16), {
+                    status: 503,
+                    headers: { "content-type": "audio/mpeg" },
+                }),
+        })),
+    });
+    const loaded = await engine.load(unit);
+    const result = await loaded.run({
+        body: { text: "hello", audio: AUDIO_URL },
+    });
+    assertEquals(result.httpStatus, 503);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("provider error: a FAILING artifact port cannot mask the vendor status", async () => {
+    const unit = await unitOf("mediademo#speak");
+    const engine = new Engine({
+        transport: testTransport(routedFetch({
+            [AUDIO_URL]: () =>
+                new Response(AUDIO_BYTES, {
+                    status: 200,
+                    headers: { "content-type": "audio/mpeg" },
+                }),
+            "https://api.demo.test/speak": () =>
+                new Response(AUDIO_BYTES, {
+                    status: 422,
+                    headers: { "content-type": "audio/mpeg" },
+                }),
+        })),
+        artifacts: {
+            put: () => Promise.reject(new Error("artifact store down")),
+        },
+    });
+    const loaded = await engine.load(unit);
+    const result = await loaded.run({
+        body: { text: "hello", audio: AUDIO_URL },
+    });
+    assertEquals(result.httpStatus, 422);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+// ---------------------------------------------------------------------------
+// the deadline covers materialization (D49/D51)
+// ---------------------------------------------------------------------------
+
+Deno.test("deadline: a stalled media server cannot outlive timeouts.requestMs", async () => {
+    const unit = await unitOf("mediademo#speak");
+    let aborted = false;
+    const stalled: typeof fetch = (input, init) => {
+        const url = String(input);
+        if (url === AUDIO_URL) {
+            // a media server that never answers on its own
+            return new Promise<Response>((_, reject) => {
+                init?.signal?.addEventListener("abort", () => {
+                    aborted = true;
+                    reject(new DOMException("aborted", "AbortError"));
+                });
+            });
+        }
+        return Promise.resolve(new Response("{}", { status: 200 }));
+    };
+    const engine = new Engine({ transport: testTransport(stalled) });
+    const loaded = await engine.load(unit);
+    const started = Date.now();
+    await expectCode(
+        loaded.run({ body: { text: "hello", audio: AUDIO_URL } }),
+        EngineErrorCode.EXECUTION_FAILED,
+    );
+    const elapsed = Date.now() - started;
+    assert(aborted, "the media fetch must receive the abort signal");
+    assert(
+        elapsed < 5_000,
+        `the run must be bounded by timeouts.requestMs, took ${elapsed}ms`,
+    );
+});
+
+Deno.test("deadline: utils.fetchInput carries the same budget", async () => {
+    const unit = await unitOf("mediademo#speak");
+    let aborted = false;
+    const stalled: typeof fetch = (_input, init) =>
+        new Promise<Response>((_, reject) => {
+            init?.signal?.addEventListener("abort", () => {
+                aborted = true;
+                reject(new DOMException("aborted", "AbortError"));
+            });
+        });
+    const utils = lifecycleUtilsOf(unit, testTransport(stalled));
+    const started = Date.now();
+    await expectCode(
+        utils.fetchInput(AUDIO_URL),
+        EngineErrorCode.EXECUTION_FAILED,
+    );
+    assert(aborted, "the relay fetch must receive the abort signal");
+    assert(Date.now() - started < 5_000);
+});
+
+// ---------------------------------------------------------------------------
+// the injector owns the body (D49)
+// ---------------------------------------------------------------------------
+
+Deno.test("injector: a rewritten body reaches the wire (plain JSON path)", async () => {
+    const unit = await unitOf("mediademo#echo");
+    const seen: Seen[] = [];
+    const engine = new Engine({
+        transport: testTransport(routedFetch({
+            "https://api.demo.test/echo": () =>
+                new Response("{}", { status: 200 }),
+        }, seen)),
+    });
+    const loaded = await engine.load(unit);
+    await loaded.run({ body: { q: "from-caller" } });
+    assertEquals(
+        JSON.parse(bodyText(seen[0].init)) as Json,
+        { q: "injected" },
+    );
+});
+
+Deno.test("multipart: the generated boundary survives a declared content-type", async () => {
+    const unit = await unitOf("mediademo#transcribe");
+    const seen: Seen[] = [];
+    const engine = new Engine({
+        transport: testTransport(routedFetch({
+            "https://api.demo.test/transcribe": () =>
+                new Response("{}", { status: 200 }),
+        }, seen)),
+    });
+    const loaded = await engine.load(unit);
+    await loaded.run({ body: { source_url: AUDIO_URL, diarize: false } });
+    const headers = seen[0].init.headers as Record<string, string>;
+    const contentType = Object.entries(headers)
+        .filter(([key]) => key.toLowerCase() === "content-type")
+        .map(([, value]) => value);
+    assertEquals(
+        contentType.length,
+        1,
+        "exactly one content-type header must go out",
+    );
+    assert(contentType[0].startsWith("multipart/form-data; boundary="));
+    assert(contentType[0].includes("boundary=monid-"));
+});
+
+// ---------------------------------------------------------------------------
+// declaration-time refusals (D49)
+// ---------------------------------------------------------------------------
+
+Deno.test("declaration: a field declared inside a composed body schema compiles", async () => {
+    const bundle = await compileBundle([{
+        provider: defineProvider({
+            name: "mediademo",
+            meta: {
+                displayName: "Media Demo",
+                summary: "Synthetic media-transport provider.",
+                categories: ["media-demo"],
+            },
+            auth: { inject: presets.auth.header("x-demo-key") },
+            request: { baseUrl: "https://api.demo.test" },
+        }),
+        endpoints: [{
+            name: "composed",
+            def: defineEndpoint({
+                meta: {
+                    displayName: "Composed",
+                    summary: "Union body.",
+                    categories: ["media-demo"],
+                },
+                request: {
+                    method: "POST",
+                    path: "/composed",
+                    body: {
+                        encoding: "multipart",
+                        media: [{ field: "file" }],
+                    },
+                },
+                input: {
+                    schema: {
+                        body: z.union([
+                            z.object({ file: z.string() }),
+                            z.object({ url: z.string() }),
+                        ]),
+                    },
+                },
+                usage: { model: { kind: "FREE" } },
+            }),
+        }],
+    }], COMPILE_OPTS);
+    assert(bundle.endpoints["mediademo#composed"] !== undefined);
+});
+
+Deno.test("declaration: a field no permitted shape declares is refused", async () => {
+    await assertRejects(
+        () =>
+            compileBundle([{
+                provider: defineProvider({
+                    name: "mediademo",
+                    meta: {
+                        displayName: "Media Demo",
+                        summary: "Synthetic media-transport provider.",
+                        categories: ["media-demo"],
+                    },
+                    auth: { inject: presets.auth.header("x-demo-key") },
+                    request: { baseUrl: "https://api.demo.test" },
+                }),
+                endpoints: [{
+                    name: "stray",
+                    def: defineEndpoint({
+                        meta: {
+                            displayName: "Stray",
+                            summary: "Media field nothing declares.",
+                            categories: ["media-demo"],
+                        },
+                        request: {
+                            method: "POST",
+                            path: "/stray",
+                            body: {
+                                encoding: "multipart",
+                                media: [{ field: "nope" }],
+                            },
+                        },
+                        input: {
+                            schema: {
+                                body: z.union([
+                                    z.object({ file: z.string() }),
+                                    z.object({ url: z.string() }),
+                                ]),
+                            },
+                        },
+                        usage: { model: { kind: "FREE" } },
+                    }),
+                }],
+            }], COMPILE_OPTS),
+        "is not a property of input.schema.body",
+    );
+});
+
+Deno.test("declaration: overlapping inline destinations are refused", () => {
+    // refused at DECLARATION time — before any fetch could make the overlap
+    // reachable mid-flight
+    assertThrows(
+        () =>
+            defineEndpoint({
+                meta: {
+                    displayName: "Overlap",
+                    summary: "Nested inline destinations.",
+                    categories: ["media-demo"],
+                },
+                request: {
+                    method: "POST",
+                    path: "/overlap",
+                    body: {
+                        encoding: "json",
+                        media: [
+                            { field: "a", path: "$.inline.a" },
+                            { field: "b", path: "$.inline.a.b" },
+                        ],
+                    },
+                },
+                input: {
+                    schema: {
+                        body: z.object({ a: z.string(), b: z.string() }),
+                    },
+                },
+                usage: { model: { kind: "FREE" } },
+            }),
+        "overlap",
+    );
+});
+
+Deno.test("declaration: the DOC rejects a media field its body schema lacks", async () => {
+    const unit = await unitOf("mediademo#speak");
+    const drifted = structuredClone(unit);
+    // the body no longer permits the media source's field
+    drifted.doc.input.schema.body = {
+        type: "object",
+        properties: { text: { type: "string" } },
+    };
+    const engine = new Engine({ transport: testTransport(routedFetch({})) });
+    await expectCode(engine.load(drifted), EngineErrorCode.BAD_DOC);
+});
+
+// ---------------------------------------------------------------------------
 // the relay guard (D50)
 // ---------------------------------------------------------------------------
 
@@ -679,6 +1059,12 @@ Deno.test("relay: the guard refuses everything that is not a public https URL", 
         "https://100.64.0.1/a.mp3",
         "https://[::1]/a.mp3",
         "https://[fd00::1]/a.mp3",
+        "https://[::ffff:127.0.0.1]/a.mp3",
+        "https://[::ffff:7f00:1]/a.mp3",
+        "https://[::ffff:169.254.169.254]/latest",
+        "https://[::ffff:a9fe:a9fe]/latest",
+        "https://[febf::1]/a.mp3",
+        "https://[ff02::1]/a.mp3",
         "https://2130706433/a.mp3",
         "not-a-url",
     ];
@@ -695,8 +1081,12 @@ Deno.test("relay: the guard refuses everything that is not a public https URL", 
             `expected ${url} to be refused`,
         );
     }
-    // ...and the ordinary public case passes
+    // ...and the ordinary public cases pass
     assertMediaUrl("https://files.demo.test/a.mp3?sig=1", "test");
+    assertMediaUrl("https://[2606:4700:4700::1111]/a.mp3", "test");
+    // a PUBLIC address in the mapped spelling is still public
+    assertMediaUrl("https://[::ffff:8.8.8.8]/a.mp3", "test");
+    assertMediaUrl("https://[::ffff:808:808]/a.mp3", "test");
 });
 
 /** directTransport IS the transport that implements the relay — assert it

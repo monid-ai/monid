@@ -384,7 +384,22 @@ export function makeLifecycleUtils(opts: {
                         `relay — this host's transport implements none`,
                 );
             }
-            const media: TransportMedia = await transport.relay(url, fetchOpts);
+            // a relay fetch carries the SAME deadline as the endpoint's own
+            // requests: no IO path in the engine may outlive its timeout
+            const controller = new AbortController();
+            const timer = setTimeout(
+                () => controller.abort(),
+                doc.timeouts.requestMs,
+            );
+            let media: TransportMedia;
+            try {
+                media = await transport.relay(url, {
+                    ...fetchOpts,
+                    signal: controller.signal,
+                });
+            } finally {
+                clearTimeout(timer);
+            }
             return {
                 contentType: baseContentType(media.contentType),
                 base64: toBase64(media.bytes),
@@ -639,6 +654,12 @@ export function makeResourceOpUtils(opts: {
                             label: `${doc.id}: utils.http ${
                                 c.url ?? origin + c.path
                             }`,
+                            ...(response.status >= 200 && response.status < 300
+                                ? {}
+                                : { bestEffort: true }),
+                            ...(doc.timeouts.requestMs !== undefined
+                                ? { timeoutMs: doc.timeouts.requestMs }
+                                : {}),
                         },
                     )
                     : sniffDecode(response),

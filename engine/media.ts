@@ -76,15 +76,79 @@ function isReservedIpv4(host: string): boolean {
         a >= 224; // multicast + reserved + broadcast
 }
 
-/** IPv6 literals (host without brackets): loopback, unspecified, unique-local,
- *  link-local, and IPv4-mapped forms delegate to the IPv4 check. */
+/**
+ * An IPv6 literal (host without brackets) as its 8 numeric groups, or
+ * undefined when it does not parse. A trailing dotted quad is folded into two
+ * hex groups FIRST, so `::ffff:127.0.0.1` and `::ffff:7f00:1` — the two
+ * spellings of the same address — take ONE path below.
+ */
+function ipv6Groups(host: string): number[] | undefined {
+    let text = host.toLowerCase();
+    const dotted = text.match(/:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
+    if (dotted !== null) {
+        const octets = dotted[1].split(".").map((part) => Number(part));
+        if (
+            octets.some((octet) =>
+                !Number.isInteger(octet) || octet < 0 || octet > 255
+            )
+        ) return undefined;
+        const high = ((octets[0] << 8) | octets[1]).toString(16);
+        const low = ((octets[2] << 8) | octets[3]).toString(16);
+        text = `${text.slice(0, -dotted[1].length)}${high}:${low}`;
+    }
+    const halves = text.split("::");
+    if (halves.length > 2) return undefined;
+    const parse = (part: string): number[] =>
+        part === "" ? [] : part.split(":").map((group) => parseInt(group, 16));
+    const head = parse(halves[0]);
+    const tail = halves.length === 2 ? parse(halves[1]) : [];
+    const groups = halves.length === 2
+        ? [
+            ...head,
+            ...new Array(Math.max(0, 8 - head.length - tail.length)).fill(0),
+            ...tail,
+        ]
+        : head;
+    if (groups.length !== 8) return undefined;
+    if (
+        groups.some((group) =>
+            !Number.isInteger(group) || group < 0 || group > 0xffff
+        )
+    ) return undefined;
+    return groups;
+}
+
+/**
+ * IPv6 literals: loopback, unspecified, link-local (fe80::/10 — the WHOLE
+ * range, not just fe80), unique-local (fc00::/7), multicast (ff00::/8), and
+ * both spellings of IPv4-mapped/compatible addresses, whose embedded IPv4 is
+ * classified by the IPv4 rule. An unparseable literal is REFUSED (fail
+ * closed): a guard that cannot classify an address must not wave it through.
+ */
 function isReservedIpv6(host: string): boolean {
-    const normalized = host.toLowerCase();
-    if (normalized === "::" || normalized === "::1") return true;
-    const first = normalized.split(":")[0];
-    if (first === "fe80" || /^f[cd][0-9a-f]{2}$/.test(first)) return true;
-    const mapped = normalized.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    if (mapped) return isReservedIpv4(mapped[1]);
+    const groups = ipv6Groups(host);
+    if (groups === undefined) return true;
+    const [first] = groups;
+    const embedded = (high: number, low: number) =>
+        isReservedIpv4(`${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`);
+    if (groups.every((group) => group === 0)) return true; // ::
+    if (
+        groups.slice(0, 7).every((group) => group === 0) && groups[7] === 1
+    ) return true; // ::1
+    if ((first & 0xffc0) === 0xfe80) return true; // fe80::/10 link-local
+    if ((first & 0xfe00) === 0xfc00) return true; // fc00::/7 unique-local
+    if ((first & 0xff00) === 0xff00) return true; // ff00::/8 multicast
+    const tailZero = (from: number) =>
+        groups.slice(from).every((group) => group === 0);
+    // ::ffff:a.b.c.d (mapped) and ::a.b.c.d (the deprecated compatible form)
+    if (
+        groups.slice(0, 5).every((group) => group === 0) && groups[5] === 0xffff
+    ) {
+        return embedded(groups[6], groups[7]);
+    }
+    if (groups.slice(0, 6).every((group) => group === 0) && !tailZero(6)) {
+        return embedded(groups[6], groups[7]);
+    }
     return false;
 }
 
@@ -174,8 +238,8 @@ export function decodeJsonText(bytes: Uint8Array): string | undefined {
         return undefined;
     }
     if (text.trim() === "") return undefined;
-    const first = text.trim()[0];
-    if (first !== "{" && first !== "[" && first !== '"') return undefined;
+    // ANY JSON value counts — a scalar (`0`, `true`, `null`) included, because
+    // the text path this valve stands in for accepted all of them
     try {
         JSON.parse(text);
     } catch {
@@ -196,6 +260,7 @@ export async function readCapped(
 ): Promise<Uint8Array> {
     const declared = Number(response.headers.get("content-length") ?? "");
     if (Number.isFinite(declared) && declared > maxBytes) {
+        await response.body?.cancel().catch(() => {});
         throw tooLarge(label, maxBytes);
     }
     if (response.body === null) return new Uint8Array(0);
@@ -221,6 +286,29 @@ export async function readCapped(
     return bytes;
 }
 
+/**
+ * `readCapped` for a body that may legitimately be DISCARDED instead of
+ * refused: a provider-error response (D50) carries no billable payload, so an
+ * oversized binary error body yields `undefined` (the stream cancelled) and
+ * the vendor status survives — throwing there would replace a 400 with a
+ * transport failure and lose the zero-usage error result.
+ */
+export async function tryReadCapped(
+    response: Response,
+    maxBytes: number,
+    label: string,
+): Promise<Uint8Array | undefined> {
+    try {
+        return await readCapped(response, maxBytes, label);
+    } catch (error) {
+        if (
+            error instanceof EngineError &&
+            error.code === EngineErrorCode.MEDIA_TOO_LARGE
+        ) return undefined;
+        throw error;
+    }
+}
+
 /** A fetched media file — what the request plan and the relay both need. */
 export interface FetchedMedia {
     bytes: Uint8Array;
@@ -236,15 +324,22 @@ export async function fetchMedia(
     doFetch: typeof fetch,
     url: string,
     label: string,
-    opts: { maxBytes?: number } = {},
+    opts: { maxBytes?: number; signal?: AbortSignal } = {},
 ): Promise<FetchedMedia> {
     assertMediaUrl(url, label);
-    const maxBytes = opts.maxBytes === undefined
-        ? MEDIA_MAX_BYTES
-        : Math.min(opts.maxBytes, MEDIA_MAX_BYTES);
+    // a caller's cap NARROWS; an unusable one (NaN, 0, negative) falls back to
+    // the engine cap rather than to "unbounded"
+    const maxBytes =
+        Number.isFinite(opts.maxBytes) && (opts.maxBytes as number) > 0
+            ? Math.min(opts.maxBytes as number, MEDIA_MAX_BYTES)
+            : MEDIA_MAX_BYTES;
     let response: Response;
     try {
-        response = await doFetch(url, { method: "GET", redirect: "manual" });
+        response = await doFetch(url, {
+            method: "GET",
+            redirect: "manual",
+            ...(opts.signal !== undefined ? { signal: opts.signal } : {}),
+        });
     } catch (error) {
         throw new EngineError(
             EngineErrorCode.EXECUTION_FAILED,
@@ -252,11 +347,15 @@ export async function fetchMedia(
             { cause: error },
         );
     }
+    // every refusal RELEASES the body first: an unread stream holds the
+    // socket, and a guard that leaks connections is a denial of service
     if (response.status >= 300 && response.status < 400) {
+        await response.body?.cancel().catch(() => {});
         // the Location is deliberately NOT named: it may be a signed URL
         throw rejected(label, `redirect refused (status ${response.status})`);
     }
     if (!(response.status >= 200 && response.status < 300)) {
+        await response.body?.cancel().catch(() => {});
         throw rejected(label, `fetch answered ${response.status}`);
     }
     const bytes = await readCapped(response, maxBytes, label);
@@ -310,7 +409,17 @@ export function decodeBase64(value: string): Uint8Array | undefined {
 export async function mediaDescriptor(
     bytes: Uint8Array,
     contentType: string,
-    opts: { artifacts?: ArtifactStore; label: string },
+    opts: {
+        artifacts?: ArtifactStore;
+        label: string;
+        /** PROVIDER-ERROR path: never throw. The engine's contract is that a
+         *  non-2xx settles as data with zero usage, so a body it cannot
+         *  present falls back to its size and type (no base64, no url). */
+        bestEffort?: boolean;
+        /** The settlement bound on `artifacts.put` (D53) — a host port must
+         *  not hold a run open past its own deadline. */
+        timeoutMs?: number;
+    },
 ): Promise<Json> {
     const info: MediaInfo = {
         contentType: baseContentType(contentType),
@@ -321,8 +430,20 @@ export async function mediaDescriptor(
     }
     if (opts.artifacts !== undefined) {
         try {
-            info.url = await opts.artifacts.put(bytes, info.contentType);
+            info.url = await withTimeout(
+                opts.artifacts.put(bytes, info.contentType),
+                opts.timeoutMs,
+                () =>
+                    new EngineError(
+                        EngineErrorCode.EXECUTION_FAILED,
+                        `${opts.label}: the artifact port did not settle within ` +
+                            `${opts.timeoutMs}ms`,
+                    ),
+            );
         } catch (error) {
+            if (opts.bestEffort === true) {
+                return { [MEDIA_KEY]: info } as unknown as Json;
+            }
             throw new EngineError(
                 EngineErrorCode.ARTIFACTS_UNAVAILABLE,
                 `${opts.label}: the artifact port failed to store ` +
@@ -331,6 +452,9 @@ export async function mediaDescriptor(
             );
         }
     } else if (info.base64 === undefined) {
+        if (opts.bestEffort === true) {
+            return { [MEDIA_KEY]: info } as unknown as Json;
+        }
         throw new EngineError(
             EngineErrorCode.ARTIFACTS_UNAVAILABLE,
             `${opts.label}: ${bytes.length} bytes exceed the ` +
@@ -341,6 +465,26 @@ export async function mediaDescriptor(
     // the descriptor IS plain JSON by construction (strings + numbers), which
     // is the whole point: it crosses every boundary a Json crosses (D52)
     return { [MEDIA_KEY]: info } as unknown as Json;
+}
+
+/** Settle a host-port promise within a bound; the timer is always cleared. */
+async function withTimeout<T>(
+    promise: Promise<T>,
+    timeoutMs: number | undefined,
+    onTimeout: () => Error,
+): Promise<T> {
+    if (timeoutMs === undefined || !(timeoutMs > 0)) return await promise;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+        return await Promise.race([
+            promise,
+            new Promise<never>((_, reject) => {
+                timer = setTimeout(() => reject(onTimeout()), timeoutMs);
+            }),
+        ]);
+    } finally {
+        if (timer !== undefined) clearTimeout(timer);
+    }
 }
 
 /** A ready-to-send multipart part (the transport resolves file sources to
