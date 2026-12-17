@@ -25,11 +25,15 @@ uniqueness; input ⊇ slot required props per purpose); resource `slug`
 ## ADDED Requirements
 
 ### Requirement: The identity lock
-A committed `connectors/ids.lock.json` SHALL list every published
-provider/endpoint/resource/webhook id; `deno task ids:check` SHALL fail
-when a locked id no longer compiles (removal/rename) unless the lock is
-regenerated via `--update` (a reviewable diff). New ids never fail the
-check.
+The committed `connectors/ids.lock.json` SHALL list all compiled endpoint
+and resource ids. `deno task ids:check` SHALL fail if an id is missing
+from either the lock or the compiled catalog. For intentional changes,
+authors regenerate the lock with `deno task ids:check --update` and
+commit it alongside the change for review.
+
+#### Scenario: New endpoint omitted from the lock
+- **WHEN** an endpoint is added without updating the lock
+- **THEN** `ids:check` fails and lists the new endpoint id
 
 #### Scenario: Silent rename caught
 - **WHEN** a resource slug changes without a lock update

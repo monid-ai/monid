@@ -1,0 +1,43 @@
+{
+    "name": "synthetic-video-failed",
+    "description": "A HeyGen Video job that fails: the read itself answers 200 and the job carries failure_code and failure_message. Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "data": {
+                        "video_id": "5ce1e0de000000000000000000000001",
+                        "status": "pending",
+                        "input_video_duration": null
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v3/models/videos/5ce1e0de000000000000000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "video_id": "5ce1e0de000000000000000000000001",
+                        "status": "failed",
+                        "model": "heygen-video-1",
+                        "created_at": 1796090000,
+                        "video_url": null,
+                        "duration": null,
+                        "failure_code": "generation_failed",
+                        "failure_message": "The generation could not be completed."
+                    }
+                }
+            }
+        }
+    ]
+}
