@@ -216,6 +216,25 @@ function mediaConnector(): ConnectorSource[] {
                 usage: { model: { kind: "FREE" } },
             }),
         }, {
+            // an injector that REMOVES the body: the removal is final
+            name: "echo-drop",
+            def: defineEndpoint({
+                meta: {
+                    displayName: "Echo Drop",
+                    summary: "An injector that removes the body.",
+                    categories: ["media-demo"],
+                },
+                request: { method: "POST", path: "/echo-drop" },
+                input: { schema: { body: z.object({ q: z.string() }) } },
+                auth: {
+                    inject: ({ data }) => {
+                        const { body: _drop, ...rest } = data.request;
+                        return rest;
+                    },
+                },
+                usage: { model: { kind: "FREE" } },
+            }),
+        }, {
             // bright-data shape: JSON with base64 media embedded in the
             // RESPONSE, lifted out at settle
             name: "snapshot",
@@ -250,6 +269,7 @@ function units(): Promise<Record<string, SealedUnit>> {
         "mediademo#render": sealUnit(bundle, "mediademo#render"),
         "mediademo#snapshot": sealUnit(bundle, "mediademo#snapshot"),
         "mediademo#echo": sealUnit(bundle, "mediademo#echo"),
+        "mediademo#echo-drop": sealUnit(bundle, "mediademo#echo-drop"),
     }));
     return compiled;
 }
@@ -877,6 +897,20 @@ Deno.test("injector: a rewritten body reaches the wire (plain JSON path)", async
         JSON.parse(bodyText(seen[0].init)) as Json,
         { q: "injected" },
     );
+});
+
+Deno.test("injector: an explicitly REMOVED body stays removed", async () => {
+    const unit = await unitOf("mediademo#echo-drop");
+    const seen: Seen[] = [];
+    const engine = new Engine({
+        transport: testTransport(routedFetch({
+            "https://api.demo.test/echo-drop": () =>
+                new Response("{}", { status: 200 }),
+        }, seen)),
+    });
+    const loaded = await engine.load(unit);
+    await loaded.run({ body: { q: "from-caller" } });
+    assertEquals(seen[0].init.body, undefined);
 });
 
 Deno.test("multipart: the generated boundary survives a declared content-type", async () => {
