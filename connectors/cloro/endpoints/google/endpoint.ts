@@ -14,9 +14,10 @@ export default defineEndpoint({
             "cards, People Also Ask, What people are saying, local pack, " +
             "knowledge graph, related searches, and optionally the AI " +
             "Overview with its cited sources. Send a query with country " +
-            "(or gl), or a complete Google search URL. Up to 10 pages per " +
-            "request. Use it for rank tracking and to see which pages the " +
-            "AI Overview cites. For Google News use " +
+            "(or gl), or a complete Google search URL. Up to 3 pages per " +
+            "request, or up to 10 on a phone with infiniteScroll. Use it " +
+            "for rank tracking and to see which pages the AI Overview " +
+            "cites. For Google News use " +
             "cloro#monitor/google/news; for Google AI Mode use " +
             "cloro#monitor/aimode.",
         docsUrl: "https://cloro.com/docs/api-reference/endpoint/monitor-google",

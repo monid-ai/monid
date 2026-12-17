@@ -183,9 +183,27 @@ const cards: {
         evidence: { call: 1 },
     },
     {
-        // num above 100 caps at 10 pages
+        // num above 100 caps at 10 pages (only a phone with infiniteScroll
+        // goes past result 30)
         id: "cloro#monitor/google",
-        body: { url: "https://www.google.com/search?q=laptops&num=250" },
+        body: {
+            url: "https://www.google.com/search?q=laptops&num=250",
+            device: "mobile",
+            infiniteScroll: true,
+        },
+        credits: 23,
+        evidence: { call: 1, extra_page: 9 },
+    },
+    {
+        // infiniteScroll costs the same as the same number of pages
+        id: "cloro#monitor/google",
+        body: {
+            query: "q",
+            country: "US",
+            device: "ios",
+            pages: 10,
+            infiniteScroll: true,
+        },
         credits: 23,
         evidence: { call: 1, extra_page: 9 },
     },
