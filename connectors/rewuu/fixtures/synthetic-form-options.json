@@ -1,0 +1,59 @@
+{
+    "name": "synthetic-form-options",
+    "description": "GET /forms/options: two languages, three tones, two name formats and one rule set. Synthetic: the business's own set is invented.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "opening_question_languages": [
+                        {
+                            "id": "en",
+                            "name": "English"
+                        },
+                        {
+                            "id": "es",
+                            "name": "Spanish"
+                        }
+                    ],
+                    "tones": [
+                        {
+                            "id": "warm",
+                            "name": "Warm"
+                        },
+                        {
+                            "id": "neutral",
+                            "name": "Neutral"
+                        },
+                        {
+                            "id": "professional",
+                            "name": "Professional"
+                        }
+                    ],
+                    "customer_name_formats": [
+                        {
+                            "id": "full_name",
+                            "name": "Full name"
+                        },
+                        {
+                            "id": "first_last",
+                            "name": "First and last name"
+                        }
+                    ],
+                    "rule_sets": [
+                        {
+                            "id": "5d4eaeb8-1159-4509-8d69-f6a46e44c233",
+                            "name": "Cafe visits",
+                            "status": "live",
+                            "all_forms": false
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

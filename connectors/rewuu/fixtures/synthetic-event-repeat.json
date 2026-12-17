@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-event-repeat",
+    "description": "POST /events held by repeat protection: started false with repeat true. Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "started": false,
+                    "repeat": true
+                }
+            }
+        }
+    ]
+}

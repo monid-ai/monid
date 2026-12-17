@@ -1,0 +1,58 @@
+{
+    "name": "synthetic-conversation",
+    "description": "GET /conversations/{conversation_id}: one finished conversation with questions and answers. Synthetic: ids, names, messages, links and times are invented.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/rest/v1/conversations/6f1d2c4a-8b3e-4f7a-9c21-5d0e8a7b3f14"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "6f1d2c4a-8b3e-4f7a-9c21-5d0e8a7b3f14",
+                    "product": "feedback",
+                    "response_id": "6f1d2c4a-8b3e-4f7a-9c21-5d0e8a7b3f14",
+                    "form": {
+                        "id": "2b9e7c1f-4d5a-4e8b-a3c6-7f0d1e2b9a58",
+                        "name": "Cafe visits"
+                    },
+                    "status": "finished",
+                    "submitted_at": "2026-11-21T09:42:17.000Z",
+                    "customer": null,
+                    "event": {
+                        "id": "77590774-cf91-483b-ab4a-5c6968cc60cc",
+                        "type": "visit.completed",
+                        "references": {
+                            "visit_id": "visit_42"
+                        }
+                    },
+                    "messages": [
+                        {
+                            "from": "rewuu",
+                            "text": "Hi! This is a quick feedback chat about a visit to Corner Bean Cafe. How did your visit go?",
+                            "sent_at": "2026-11-21T09:40:02.000Z"
+                        },
+                        {
+                            "from": "customer",
+                            "text": "Good",
+                            "sent_at": "2026-11-21T09:40:20.000Z"
+                        },
+                        {
+                            "from": "rewuu",
+                            "text": "Glad to hear it was good. What stood out about the visit?",
+                            "sent_at": "2026-11-21T09:40:24.000Z"
+                        },
+                        {
+                            "from": "customer",
+                            "text": "Cappuccino and butter cookies",
+                            "sent_at": "2026-11-21T09:40:51.000Z"
+                        }
+                    ],
+                    "rules_carried": [],
+                    "url": "https://rewuu.com/dashboard/private-feedback/6f1d2c4a-8b3e-4f7a-9c21-5d0e8a7b3f14"
+                }
+            }
+        }
+    ]
+}

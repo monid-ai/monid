@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-form-not-found",
+    "description": "GET /forms/{form_id} for an id the business does not have: 404 in Rewuu's one error shape. Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/rest/v1/forms/00000000-0000-4000-8000-000000000000"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "code": "not_found",
+                        "message": "No such form."
+                    }
+                }
+            }
+        }
+    ]
+}

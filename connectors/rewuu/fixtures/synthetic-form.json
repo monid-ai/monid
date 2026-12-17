@@ -1,0 +1,68 @@
+{
+    "name": "synthetic-form",
+    "description": "GET /forms/{form_id}: one scheduled form with its link, settings and rule sets. Synthetic: ids, names, links and times are invented.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/rest/v1/forms/2b9e7c1f-4d5a-4e8b-a3c6-7f0d1e2b9a58"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "2b9e7c1f-4d5a-4e8b-a3c6-7f0d1e2b9a58",
+                    "product": "feedback",
+                    "name": "Cafe visits",
+                    "purpose": "How guests found their visit",
+                    "link": "https://rewuu.com/f/M4o34z9b",
+                    "status": "scheduled",
+                    "created_at": "2026-11-21T09:31:05.000Z",
+                    "opening_question_language": "es",
+                    "tone": "warm",
+                    "customer_disclosure": {
+                        "offer_name": true,
+                        "name_format": "first_last",
+                        "offer_email": true,
+                        "offer_phone": true,
+                        "phone_country_code_required": true,
+                        "custom_fields": [
+                            {
+                                "label": "Order number"
+                            }
+                        ]
+                    },
+                    "validity": {
+                        "mode": "scheduled",
+                        "valid_from": "2026-12-01T09:00:00.000Z",
+                        "valid_until": "2026-12-31T17:00:00.000Z"
+                    },
+                    "response_limit": 100,
+                    "rules": {
+                        "set_ids": [
+                            "5d4eaeb8-1159-4509-8d69-f6a46e44c233"
+                        ],
+                        "excluded_set_ids": [
+                            "9c697cd4-5440-4ae6-a9d7-517f5cafffe0"
+                        ],
+                        "sets": [
+                            {
+                                "id": "5d4eaeb8-1159-4509-8d69-f6a46e44c233",
+                                "name": "Cafe visits",
+                                "status": "live",
+                                "all_forms": false
+                            }
+                        ],
+                        "excluded_sets": [
+                            {
+                                "id": "9c697cd4-5440-4ae6-a9d7-517f5cafffe0",
+                                "name": "Shop visits",
+                                "status": "paused",
+                                "all_forms": true
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

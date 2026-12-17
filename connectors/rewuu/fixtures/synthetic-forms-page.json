@@ -1,0 +1,83 @@
+{
+    "name": "synthetic-forms-page",
+    "description": "GET /forms with two forms and a next cursor. Synthetic: ids, names, links and times are invented.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "2b9e7c1f-4d5a-4e8b-a3c6-7f0d1e2b9a58",
+                            "product": "feedback",
+                            "name": "Cafe visits",
+                            "purpose": "How guests found their visit",
+                            "link": "https://rewuu.com/f/M4o34z9b",
+                            "status": "active",
+                            "created_at": "2026-11-21T09:31:05.000Z",
+                            "opening_question_language": "en",
+                            "tone": "warm",
+                            "customer_disclosure": null,
+                            "validity": {
+                                "mode": "indefinite",
+                                "valid_from": null,
+                                "valid_until": null
+                            },
+                            "response_limit": null,
+                            "rules": {
+                                "set_ids": [],
+                                "excluded_set_ids": [],
+                                "sets": [],
+                                "excluded_sets": []
+                            }
+                        },
+                        {
+                            "id": "5a1c8e3d-9f2b-4c6a-8d0e-1b7a3c5f9e21",
+                            "product": "feedback",
+                            "name": "Shop visits",
+                            "purpose": "What to improve in the shop",
+                            "link": "https://rewuu.com/f/Q7p52y1c",
+                            "status": "scheduled",
+                            "created_at": "2026-11-20T14:02:44.000Z",
+                            "opening_question_language": "es",
+                            "tone": "neutral",
+                            "customer_disclosure": {
+                                "offer_name": true,
+                                "name_format": "first_last",
+                                "offer_email": true,
+                                "offer_phone": false,
+                                "phone_country_code_required": false
+                            },
+                            "validity": {
+                                "mode": "scheduled",
+                                "valid_from": "2026-12-01T09:00:00.000Z",
+                                "valid_until": "2026-12-31T17:00:00.000Z"
+                            },
+                            "response_limit": 100,
+                            "rules": {
+                                "set_ids": [
+                                    "5d4eaeb8-1159-4509-8d69-f6a46e44c233"
+                                ],
+                                "excluded_set_ids": [],
+                                "sets": [
+                                    {
+                                        "id": "5d4eaeb8-1159-4509-8d69-f6a46e44c233",
+                                        "name": "Shop visits",
+                                        "status": "live",
+                                        "all_forms": false
+                                    }
+                                ],
+                                "excluded_sets": []
+                            }
+                        }
+                    ],
+                    "next_cursor": "cursor-synthetic-2"
+                }
+            }
+        }
+    ]
+}

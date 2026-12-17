@@ -46,6 +46,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description: "Employee and product review data for companies.",
     },
     {
+        id: "customer-feedback",
+        displayName: "Customer Feedback",
+        description:
+            "Collect and read customer feedback: forms, questions, and the original conversations.",
+    },
+    {
         id: "funding-data",
         displayName: "Funding Data",
         description: "Fundraising, investors, valuations, and deal activity.",
