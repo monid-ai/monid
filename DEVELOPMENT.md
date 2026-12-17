@@ -255,7 +255,11 @@ IS `estimate(input, elapsedMs)` — the price is an estimation that syncs.
 `stop()` has a voice to match: a stop fn may return a full COMPLETED envelope
 (metered work SETTLES at stop — saperly's hangup), `UNRESOLVED` (host must
 reconcile before money settles), or void (`STOPPED_UNSETTLED`, the classic
-posture). Lifecycle fns also carry `ctx.data.run.runId` (host-stable —
+posture). When `run()` itself hits `runMs`, it stops the job and throws
+`TIMEOUT` with `details: {stop, state, run}`: the stop verdict, the last
+threaded state (`externalRunId`) and the run handle (`runId`, the only handle
+when the vendor never named the job); an `UNRESOLVED` stop there also logs at
+error level. Lifecycle fns also carry `ctx.data.run.runId` (host-stable —
 deterministic vendor idempotency keys), `utils.sleep(ms)` (bounded: 30 s/call,
 120 s/phase), and response `headers` on `HttpResult` (saperly's 302 `location`).
 
