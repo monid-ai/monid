@@ -22,6 +22,7 @@ import {
     envCredentialsPresent,
     envParamsResolver,
     resolveCredentialEnv,
+    substituteUrl,
     type Transport,
 } from "@monid/connector-engine";
 
@@ -251,6 +252,41 @@ Deno.test("INVALID_INPUT: RunInput shape enforced before doc schemas", async () 
         await expectCode(
             loaded.start(input as Parameters<typeof loaded.start>[0]),
             EngineErrorCode.INVALID_INPUT,
+        );
+    }
+});
+
+Deno.test("INVALID_INPUT: empty path placeholder value is rejected", async () => {
+    const unit = clone(await demoUnit());
+    unit.doc.request.url = "https://api.demo.test/items/{id}/sub";
+
+    const error = assertThrows(
+        () => substituteUrl(unit.doc, { pathParams: { id: "" } }),
+        EngineError,
+    );
+    assertEquals(error.code, EngineErrorCode.INVALID_INPUT);
+    assert(error.message.includes("pathParams.id"));
+});
+
+Deno.test("INVALID_INPUT: dot-segment path placeholder values are rejected", async () => {
+    // substituted, `..` turns /items/{id}/sub into /items/../sub, which
+    // the URL parser resolves to /sub — another route, same credentials
+    const unit = clone(await demoUnit());
+    unit.doc.request.url = "https://api.demo.test/items/{id}/sub";
+
+    for (const id of [".", ".."]) {
+        const error = assertThrows(
+            () => substituteUrl(unit.doc, { pathParams: { id } }),
+            EngineError,
+        );
+        assertEquals(error.code, EngineErrorCode.INVALID_INPUT);
+        assert(error.message.includes("pathParams.id"));
+    }
+    // dots inside a longer value are an ordinary segment
+    for (const id of ["...", "a..b", "v1.2"]) {
+        assertEquals(
+            substituteUrl(unit.doc, { pathParams: { id } }),
+            `https://api.demo.test/items/${id}/sub`,
         );
     }
 });
@@ -790,6 +826,33 @@ Deno.test("FN_CONTRACT: a claim on an UNDECLARED credit pool fails closed", asyn
     );
 });
 
+Deno.test("FN_CONTRACT: inherited properties are not declared credit pools", async (t) => {
+    const unit = await usageUnit({
+        model: {
+            kind: "PER_CALL",
+            consumes: { credit: "default", amount: 0.5 },
+        },
+        consolidate: ({ data, utils }) => ({
+            credits: { [utils.json.str(data.output, "$.pool")]: 1 },
+        }),
+    });
+    for (
+        const pool of ["constructor", "toString", "valueOf", "hasOwnProperty"]
+    ) {
+        await t.step(pool, async () => {
+            const loaded = await new Engine({
+                transport: jsonTransport(200, { pool }),
+            }).load(unit);
+            const error = await assertRejects(
+                () => loaded.run({ body: { q: "x" } }),
+                EngineError,
+                `claimed undeclared credit pool "${pool}"`,
+            );
+            assertEquals(error.code, EngineErrorCode.FN_CONTRACT);
+        });
+    }
+});
+
 Deno.test("consolidate.output strip applies even with an EMPTY claim (the octen shape)", async () => {
     // no vendor pool claimed, but the receipt still leaves the payload:
     // {credits: {}, output} — the derived fold settles, output stripped
@@ -824,6 +887,34 @@ Deno.test("consolidate.output strip applies even with an EMPTY claim (the octen 
         evidence: { "RESULT": 1 },
     });
     assertEquals(result.output, { results: [{ id: "a" }], meta: {} });
+});
+
+Deno.test("consolidate.output preserves an explicit null payload", async () => {
+    const engine = new Engine({
+        transport: jsonTransport(200, {
+            results: [{ id: "a" }],
+            vendorTotal: 0,
+        }),
+    });
+    const loaded = await engine.load(
+        await usageUnit({
+            model: {
+                kind: "PER_UNIT",
+                unit: "RESULT",
+                every: 1,
+                consumes: { credit: "default", amount: 0.5 },
+            },
+            evidence: ({ data, utils }) => ({
+                counts: {
+                    "RESULT": utils.json.len(data.output, "$.results"),
+                },
+            }),
+            consolidate: () => ({ credits: {}, output: null }),
+        }),
+    );
+    const result = await loaded.run({ body: { q: "x" } });
+
+    assertEquals(result.output, null);
 });
 
 Deno.test("error settles: zeroUsage forced — neither evidence nor consolidate runs", async () => {
