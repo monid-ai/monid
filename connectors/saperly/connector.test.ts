@@ -253,10 +253,13 @@ Deno.test("saperly place-calls: an upstream refusal is data — zero usage, dige
     assertEquals(out.carrier, undefined);
     assertEquals(out.hint, undefined);
     // the error path strips exactly what the success path strips: the
-    // internal connection id is gone and the RAW connection is
-    // re-projected through the public allowlist
+    // internal connection id is gone, the RAW connection is re-projected
+    // through the public allowlist, and the fixture's cost SENTINELS die
+    // here (they exist so this assertion can fail if the list loses them)
     const raw = out.raw as Record<string, Json>;
     assertEquals(raw.connectionId, undefined);
+    assertEquals(raw.rateCentsPerMin, undefined);
+    assertEquals(raw.costCents, undefined);
     const echoed = raw.connection as Record<string, Json>;
     assertEquals(echoed.id, undefined);
     assertEquals(echoed.manualSecret, undefined);
@@ -300,14 +303,15 @@ Deno.test("saperly place-calls: a CARRIER refusal surfaces the carrier's code, a
             out.hint.includes("$0.00"),
         "D13 must explain the fix and that nothing billed",
     );
-    // plumbing: the Telnyx call control id never reaches the caller
+    // plumbing: the Telnyx call control id never reaches the caller (the
+    // cost-side strip is proven on the consent fixture's sentinels — this
+    // body carries neither key, so asserting their absence here would be
+    // an assertion that cannot fail)
     const raw = out.raw as Record<string, Json>;
     assertEquals(
         (raw.data as Record<string, Json>).call_control_id,
         undefined,
     );
-    assertEquals(raw.rateCentsPerMin, undefined);
-    assertEquals(raw.costCents, undefined);
 });
 
 Deno.test("saperly place-calls: STOP settles the metered work (design D34)", async () => {

@@ -1,6 +1,6 @@
 {
     "name": "synthetic-call-start-rejected",
-    "description": "Upstream refuses the call (RecipientOptedOut 403) - error-as-data, zero usage, no charge. The body echoes the request's connection context (an internal connectionId and the RAW connection object) the way a validating vendor does, so the error projection has the same plumbing to strip as the success path.",
+    "description": "Upstream refuses the call (RecipientOptedOut 403) - error-as-data, zero usage, no charge. The body echoes the request's connection context (an internal connectionId and the RAW connection object) the way a validating vendor does, so the error projection has the same plumbing to strip as the success path; the rateCentsPerMin/costCents SENTINELS (26/12 - never billed, the run is a 403) prove the error strip drops the carrier's cost side instead of merely never having met it.",
     "calls": [
         {
             "req": {
@@ -23,7 +23,9 @@
                         "instructions": "Be helpful.",
                         "manualSecret": "not-a-real-secret",
                         "mcpServers": []
-                    }
+                    },
+                    "rateCentsPerMin": 26,
+                    "costCents": 12
                 }
             }
         }
