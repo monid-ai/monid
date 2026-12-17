@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.korzy.co/v1/records/power_plants%3A57695"
+                "url": "{{request.origin}}/v1/records/power_plants%3A57695"
             },
             "res": {
                 "status": 401,

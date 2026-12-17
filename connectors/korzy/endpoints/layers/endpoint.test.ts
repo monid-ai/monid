@@ -1,6 +1,6 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
-import type { Json } from "@shared/core";
+import type { Json, RunInput } from "@shared/core";
 import {
     estimateEndpoint,
     liveSkip,
@@ -35,7 +35,7 @@ Deno.test(`${ID} happy: free catalog strips root credits while keeping nested la
     // `pluck("$.credits")` is EXACT: nested catalog credit prices survive intact
     assertEquals((out.lookup as Record<string, Json>).credits, 1);
     assertEquals((out.records as Record<string, Json>).credits, 1);
-    assert(Array.isArray(out.layers) && out.layers.length > 0);
+    assertEquals((out.layers as unknown[]).length, 2);
 });
 
 Deno.test(`${ID} provider error: 401 is data and bills nothing`, async () => {
@@ -50,6 +50,31 @@ Deno.test(`${ID} provider error: 401 is data and bills nothing`, async () => {
     assertEquals(result.httpStatus, 401);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test(`${ID} schema gate: takes no endpoint params and rejects unknown top-level RunInput keys`, async () => {
+    const unit = await testSealedUnit(ID);
+    assertEquals(unit.doc.input.schema.body, undefined);
+    assertEquals(unit.doc.input.schema.queryParams, undefined);
+    assertEquals(unit.doc.input.schema.pathParams, undefined);
+
+    const fixture = await loadFixture(`${FIXTURES}layers-ok.json`);
+    await assertRejects(
+        () =>
+            runEndpoint({
+                unit,
+                input: { unexpected: true } as unknown as RunInput,
+                mode: "replay",
+                fixture,
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+
+    assertEquals(await estimateEndpoint(unit, {}), {
+        credits: {},
+        evidence: {},
+    });
 });
 
 Deno.test({
