@@ -11,6 +11,7 @@ import {
     CREDITS_EPSILON,
     creditsDisagree,
     creditsOf,
+    declaredPropertyNames,
     defaultFnUsage,
     defineEndpoint,
     defineProvider,
@@ -19,6 +20,7 @@ import {
     fnKey,
     getPath,
     hasMeteredLines,
+    type Json,
     parseSchema,
     presets,
     pruneUndefined,
@@ -155,6 +157,33 @@ Deno.test("getPath: dotted keys + numeric indexes; unsupported syntax → undefi
     assertEquals(getPath(value, "$.missing.deep"), undefined);
     assertEquals(getPath(value, "$..recursive"), undefined); // not in the subset
     assertEquals(getPath(value, "$.results[*]"), undefined); // no wildcards
+});
+
+Deno.test("declaredPropertyNames: follows local $refs, survives cycles", () => {
+    const root: Json = {
+        type: "object",
+        properties: { plain: { type: "string" } },
+        $defs: {
+            FileBody: {
+                type: "object",
+                properties: { file: { type: "string" } },
+            },
+            Recursive: {
+                anyOf: [{ $ref: "#/$defs/Recursive" }, {
+                    type: "object",
+                    properties: { nested: { type: "string" } },
+                }],
+            },
+        },
+        anyOf: [{ $ref: "#/$defs/FileBody" }, { $ref: "#/$defs/Recursive" }],
+    };
+    const names = [...declaredPropertyNames(root)];
+    assert(names.includes("plain"), "inline properties are collected");
+    assert(names.includes("file"), "a local $ref target is followed");
+    assert(
+        names.includes("nested"),
+        "a cyclic $ref terminates and still collects",
+    );
 });
 
 Deno.test("setPath: copy-on-write, creates MISSING members only, never `__proto__`", () => {

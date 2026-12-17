@@ -18,8 +18,22 @@ const COMPOSED = ["allOf", "anyOf", "oneOf"] as const;
 export function declaredPropertyNames(
     schema: JsonSchemaDoc | undefined,
     into: Set<string> = new Set<string>(),
+    root: JsonSchemaDoc | undefined = schema,
+    visited: Set<string> = new Set<string>(),
 ): Set<string> {
     if (schema === undefined) return into;
+    const reference = schema.$ref;
+    if (typeof reference === "string") {
+        // LOCAL references only (`#/…`): a compiled doc carries no remote
+        // schemas. `visited` makes a recursive body terminate.
+        if (!reference.startsWith("#/") || visited.has(reference)) return into;
+        visited.add(reference);
+        const target = resolvePointer(root, reference);
+        if (target !== undefined) {
+            declaredPropertyNames(target, into, root, visited);
+        }
+        return into;
+    }
     const properties = schema.properties;
     if (
         properties !== null && typeof properties === "object" &&
@@ -34,8 +48,34 @@ export function declaredPropertyNames(
             if (
                 branch !== null && typeof branch === "object" &&
                 !Array.isArray(branch)
-            ) declaredPropertyNames(branch as JsonSchemaDoc, into);
+            ) {
+                declaredPropertyNames(
+                    branch as JsonSchemaDoc,
+                    into,
+                    root,
+                    visited,
+                );
+            }
         }
+        // a branch that is itself a $ref (`{"$ref": "#/$defs/X"}`) is handled
+        // by the recursive call above; a NON-object branch declares nothing
     }
     return into;
+}
+
+/** Resolve a local JSON pointer (`#/$defs/FileBody`, `#/properties/a`). */
+function resolvePointer(
+    root: JsonSchemaDoc | undefined,
+    reference: string,
+): JsonSchemaDoc | undefined {
+    let current: unknown = root;
+    for (const raw of reference.slice(2).split("/")) {
+        if (current === null || typeof current !== "object") return undefined;
+        const key = raw.replaceAll("~1", "/").replaceAll("~0", "~");
+        current = (current as Record<string, unknown>)[key];
+    }
+    return current !== null && typeof current === "object" &&
+            !Array.isArray(current)
+        ? current as JsonSchemaDoc
+        : undefined;
 }

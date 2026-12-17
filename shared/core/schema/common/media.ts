@@ -107,48 +107,77 @@ export function requestBodyPlanIssues(
             path: ["media"],
         });
     }
-    const fields = media.map((source) => source.field);
-    for (const field of fields) {
-        if (fields.indexOf(field) !== fields.lastIndexOf(field)) {
-            issues.push({
-                message:
-                    `request.body.media: field "${field}" is declared twice`,
-                path: ["media"],
-            });
-        }
+    // ONE issue per repeated field — a Map, not a pairwise scan (a doc with
+    // many sources must not produce a quadratic pile of the same complaint)
+    const seenFields = new Map<string, number>();
+    for (const source of media) {
+        seenFields.set(source.field, (seenFields.get(source.field) ?? 0) + 1);
     }
-    // Two inline destinations where one CONTAINS the other cannot both be
-    // written: the outer write replaces the branch the inner one needs, and
-    // the inner write would then fail mid-flight, AFTER both fetches. Refuse
-    // it at declaration time instead.
-    const declaredPaths = media.flatMap((source, index) =>
-        source.path === undefined ? [] : [{ path: source.path, index }]
+    for (const [field, count] of seenFields) {
+        if (count < 2) continue;
+        issues.push({
+            message:
+                `request.body.media: field "${field}" is declared ${count} ` +
+                `times — one source per body field`,
+            path: ["media"],
+        });
+    }
+    // Two destinations that cannot coexist: one CONTAINS the other (the outer
+    // write replaces the branch the inner one needs) or they need DIFFERENT
+    // CONTAINER TYPES at one node (`.a.b` wants an object where `.a[0]` wants
+    // an array). Either way the second write would fail mid-flight, AFTER both
+    // fetches, so it is refused at declaration time. ONE issue is enough to
+    // fail, and it stops there — no quadratic accumulation.
+    const destinations = media.flatMap((source, index) =>
+        source.path === undefined ? [] : [{
+            segments: pathSegments(source.path),
+            path: source.path,
+            index,
+        }]
     );
-    for (const [position, left] of declaredPaths.entries()) {
-        for (const right of declaredPaths.slice(position + 1)) {
-            if (
-                isAncestorPath(left.path, right.path) ||
-                isAncestorPath(right.path, left.path)
-            ) {
-                issues.push({
-                    message: `request.body.media[${left.index}].path and ` +
-                        `media[${right.index}].path overlap ` +
-                        `(${left.path} / ${right.path}) — one would replace ` +
-                        `the other's branch`,
-                    path: ["media"],
-                });
-            }
-        }
+    for (const [position, left] of destinations.entries()) {
+        const clash = destinations.slice(position + 1)
+            .map((right) => destinationClash(left, right))
+            .find((found) => found !== undefined);
+        if (clash === undefined) continue;
+        issues.push({ message: clash, path: ["media"] });
+        break;
     }
     return issues;
 }
 
-/** Is `ancestor` the same node as `path`, or a node `path` descends from? */
-function isAncestorPath(ancestor: string, path: string): boolean {
-    if (ancestor === path) return true;
-    if (!path.startsWith(ancestor)) return false;
-    const next = path[ancestor.length];
-    return next === "." || next === "[";
+/** A destination path as SEGMENTS with canonical indices (`[007]` → `[7]`),
+ *  so two spellings of one node compare equal — the same reading `setPath`
+ *  applies when it writes. */
+function pathSegments(path: string): string[] {
+    const raw = path.slice(1).match(/\.[A-Za-z_][A-Za-z0-9_-]*|\[\d+\]/g) ?? [];
+    return raw.map((segment) =>
+        segment.startsWith("[") ? `[${Number(segment.slice(1, -1))}]` : segment
+    );
+}
+
+/** Why two destinations cannot both be written, or undefined when they can. */
+function destinationClash(
+    left: { segments: string[]; path: string; index: number },
+    right: { segments: string[]; path: string; index: number },
+): string | undefined {
+    const shared = Math.min(left.segments.length, right.segments.length);
+    for (let depth = 0; depth < shared; depth++) {
+        const a = left.segments[depth];
+        const b = right.segments[depth];
+        if (a === b) continue;
+        const aIndex = a.startsWith("[");
+        const bIndex = b.startsWith("[");
+        if (aIndex === bIndex) return undefined; // sibling members / indexes
+        return `request.body.media[${left.index}].path (${left.path}) and ` +
+            `media[${right.index}].path (${right.path}) need different ` +
+            `container types at ${
+                left.segments.slice(0, depth).join("") || "$"
+            }`;
+    }
+    return `request.body.media[${left.index}].path (${left.path}) and ` +
+        `media[${right.index}].path (${right.path}) overlap — one would ` +
+        `replace the other's branch`;
 }
 
 /** One `output.media` entry: a JSON path whose value is base64 media in the
