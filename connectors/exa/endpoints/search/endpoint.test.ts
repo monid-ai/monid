@@ -114,31 +114,64 @@ Deno.test("exa#search category: publication and the older research paper are acc
     }
 });
 
-Deno.test("exa#search lite note: lists exactly the parameters exa#search/lite accepts", async () => {
+/** What Exa's `lite` type accepts, as Exa documents it
+ *  (https://exa.ai/docs/search/quickstart#lite, read 2026-12-17). Any other
+ *  parameter gets a 400 INVALID_REQUEST_BODY under lite. This is Exa's
+ *  contract, not exa#search/lite's schema: that endpoint also leaves out
+ *  contents.snapshotAsOf and compliance, which lite does accept. */
+const EXA_LITE_ACCEPTS = [
+    "query",
+    "objective",
+    "userIdentifier",
+    "metadata",
+    "category",
+    "numResults",
+    "contents.highlights",
+    "contents.text",
+    "contents.snapshotAsOf",
+    "userLocation",
+    "includeDomains",
+    "excludeDomains",
+    "startPublishedDate",
+    "endPublishedDate",
+    "moderation",
+    "compliance",
+    "decisions",
+];
+
+Deno.test("exa#search lite note: names every exposed parameter lite rejects, and where each one goes", async () => {
     const unit = await testSealedUnit("exa#search");
-    const lite = await testSealedUnit("exa#search/lite");
     const note = (unit.doc.meta.notes ?? []).find((n) =>
-        n.startsWith("type lite accepts only ")
+        n.startsWith("type lite rejects ")
     );
     assert(note, "exa#search must carry the lite note");
-    const listed = note.slice("type lite accepts only ".length)
-        .split(". Any other parameter")[0]
+    const listed = note.slice("type lite rejects ".length)
+        .split(" with a 400")[0]
         .split(/, | and /);
-    // the dedicated Lite endpoint's compiled body is the tested list of
-    // what lite accepts; the note names the same fields
-    const body = lite.doc.input.schema.body?.properties as Record<
+    // every parameter exa#search exposes (besides `type` itself) that Exa
+    // does not accept under lite: a newly exposed one must be named here
+    const body = unit.doc.input.schema.body?.properties as Record<
         string,
         { properties?: Record<string, unknown> }
     >;
-    const accepted = Object.keys(body).flatMap((key) =>
+    const exposed = Object.keys(body).flatMap((key) =>
         key === "contents"
             ? Object.keys(body.contents.properties ?? {}).map((sub) =>
                 `contents.${sub}`
             )
             : [key]
     );
-    assertEquals([...listed].sort(), [...accepted].sort());
-    assert(note.endsWith("use type auto for those."));
+    const rejected = exposed.filter((key) =>
+        key !== "type" && !EXA_LITE_ACCEPTS.includes(key)
+    );
+    assertEquals([...listed].sort(), [...rejected].sort());
+    // additionalQueries only works with a deep type, so it is not sent to auto
+    assert(
+        note.endsWith(
+            "Use type auto for these, except additionalQueries, which " +
+                "works only with deep-lite and deep.",
+        ),
+    );
 });
 
 Deno.test("exa#search: the `stream` strip is top-level only — caller schemas keep their `stream` properties", async () => {

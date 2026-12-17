@@ -46,19 +46,32 @@ papers, preprints and journal articles) and SHALL keep accepting
   "publication"` or `category: "research paper"`
 - **THEN** the input passes validation
 
-### Requirement: Search notes list the parameters lite accepts
-`exa#search` SHALL note that `type: "lite"` accepts only `query`,
-`numResults`, `category`, `includeDomains`, `excludeDomains`,
-`startPublishedDate`, `endPublishedDate`, `userLocation`, `moderation`,
-`contents.text` and `contents.highlights`, that Exa rejects any other
-parameter with a 400 and does not charge for it, and SHALL point those
-requests to `type: "auto"`.
+### Requirement: Search notes name the parameters lite rejects
+`exa#search` SHALL note which of the parameters it exposes Exa rejects
+under `type: "lite"` with a 400 that is not charged: `outputSchema`,
+`systemPrompt`, `additionalQueries`, `contents.summary`,
+`contents.subpages`, `contents.subpageTarget`, `contents.extras` and
+`contents.maxAgeHours`. It SHALL point `additionalQueries` to `deep-lite`
+or `deep` and the others to `auto`, and SHALL NOT claim that parameters
+outside this list are rejected.
 
-#### Scenario: A lite request with a parameter outside the list
+#### Scenario: A lite request with a parameter lite rejects
 - **WHEN** a caller reads the `exa#search` notes before sending
-  `type: "lite"` with `additionalQueries` or `contents.subpages`
-- **THEN** the notes say lite does not accept them and to use
-  `type: "auto"`
+  `type: "lite"` with `contents.subpages`
+- **THEN** the notes say lite rejects it with a 400 that is not charged,
+  and to use `type: "auto"`
+
+#### Scenario: A lite request with additionalQueries
+- **WHEN** a caller reads the `exa#search` notes before sending
+  `type: "lite"` with `additionalQueries`
+- **THEN** the notes point it to `deep-lite` or `deep`, not to `auto`,
+  because Exa runs `additionalQueries` only with a deep type
+
+#### Scenario: A lite request with a parameter the note does not name
+- **WHEN** a caller sends `type: "lite"` with `contents.snapshotAsOf`,
+  which the body schema does not list but passes through to Exa
+- **THEN** the notes do not say it is rejected, since Exa accepts it
+  under lite
 
 ### Requirement: Lite search endpoint
 The connector SHALL provide `exa#search/lite` (public path

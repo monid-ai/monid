@@ -65,7 +65,24 @@
       compatibility; passing cases on exa#search, Lite and Deep
 - [x] 6.2 exa#search lite note lists the parameters lite accepts and
       points other requests to `auto`; a test holds the list to the
-      compiled exa#search/lite body
+      compiled exa#search/lite body (superseded by 7.2)
 - [x] 6.3 exa#search settle test: synthetic replay (instant, 12
       requested, 11 returned, 3 with a summary, no `costDollars`) pins
       usage at $0.008
+
+## 7. Maintainer review, second round (2026-12-17)
+
+- [x] 7.1 `scripts/lib.ts` `findEndpointDir`: a def that pins its
+      `endpoint` is identified by that field alone, never by its
+      `request.path` (as `shared/compiler/compile.ts` derives identity), so
+      exa#search no longer resolves to `search-lite` or `search-deep`
+      depending on directory order; the matcher reads the values, so a
+      wrapped `endpoint:` value is found too; a test feeds the exa and
+      keenable sibling defs in both orders
+- [x] 7.2 exa#search lite note names the eight exposed parameters lite
+      rejects, sends `additionalQueries` to `deep-lite` or `deep` and the
+      rest to `auto`, and no longer claims every other parameter is
+      rejected; the test holds the list to Exa's documented lite contract
+      and the exposed body
+- [x] 7.3 `DEVELOPMENT.md` worked example describes the type-selected
+      base, extra results and summaries instead of a flat `call`
