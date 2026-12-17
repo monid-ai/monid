@@ -14,7 +14,7 @@ import {
     zRequestBodyPlan,
 } from "../common/media.ts";
 import { zEndpointMeta } from "../meta/endpoint.ts";
-import { zJsonSchemaDoc } from "./json-schema-doc.ts";
+import { declaredPropertyNames, zJsonSchemaDoc } from "./json-schema-doc.ts";
 import { zFnRef } from "../fn-table/ref.ts";
 import { zTimeouts } from "../sections/timeouts.ts";
 import { zResourceId } from "../resource/ids.ts";
@@ -173,6 +173,24 @@ export const zEndpointDoc = z.strictObject({
     timeouts: zTimeouts,
     /** Hash of the stable serialization (minus this field) — covers $fn ids. */
     hash: zDocHash,
+}).superRefine((doc, ctx) => {
+    // A media source names a body FIELD, so the doc's own body schema must
+    // permit it — the same invariant the compiler enforces, re-checked here
+    // because a doc crosses a trust boundary (the engine loads hand-built
+    // docs too, and a drifted plan would silently send the URL as a field).
+    const sources = doc.request.body?.media ?? [];
+    if (sources.length === 0) return;
+    const declared = declaredPropertyNames(doc.input.schema.body);
+    for (const [index, source] of sources.entries()) {
+        if (declared.has(source.field)) continue;
+        ctx.addIssue({
+            code: "custom",
+            path: ["request", "body", "media", index, "field"],
+            message:
+                `request.body.media[${index}].field "${source.field}" is ` +
+                `not a property of input.schema.body`,
+        });
+    }
 });
 export type EndpointDoc = z.infer<typeof zEndpointDoc>;
 

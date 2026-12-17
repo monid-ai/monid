@@ -6,6 +6,7 @@ import {
     type ConnectorSource,
     contractConfig,
     type Credits,
+    declaredPropertyNames,
     docHash,
     type EndpointDoc,
     type FnRef,
@@ -768,12 +769,9 @@ export async function compileBundle(
             // the compiler adds the ONE check that needs the input schema:
             // a media source names a body field, so that field must exist.
             if (def.request.body !== undefined) {
-                const declared = new Set(Object.keys(
-                    (inputSchemas.body?.properties ?? {}) as Record<
-                        string,
-                        Json
-                    >,
-                ));
+                // composed bodies count: a union/intersection branch that
+                // declares the field permits it (a caller may send that shape)
+                const declared = declaredPropertyNames(inputSchemas.body);
                 for (const source of def.request.body.media ?? []) {
                     if (!declared.has(source.field)) {
                         throw new CompileError(

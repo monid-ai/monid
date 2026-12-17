@@ -117,7 +117,38 @@ export function requestBodyPlanIssues(
             });
         }
     }
+    // Two inline destinations where one CONTAINS the other cannot both be
+    // written: the outer write replaces the branch the inner one needs, and
+    // the inner write would then fail mid-flight, AFTER both fetches. Refuse
+    // it at declaration time instead.
+    const declaredPaths = media.flatMap((source, index) =>
+        source.path === undefined ? [] : [{ path: source.path, index }]
+    );
+    for (const [position, left] of declaredPaths.entries()) {
+        for (const right of declaredPaths.slice(position + 1)) {
+            if (
+                isAncestorPath(left.path, right.path) ||
+                isAncestorPath(right.path, left.path)
+            ) {
+                issues.push({
+                    message: `request.body.media[${left.index}].path and ` +
+                        `media[${right.index}].path overlap ` +
+                        `(${left.path} / ${right.path}) — one would replace ` +
+                        `the other's branch`,
+                    path: ["media"],
+                });
+            }
+        }
+    }
     return issues;
+}
+
+/** Is `ancestor` the same node as `path`, or a node `path` descends from? */
+function isAncestorPath(ancestor: string, path: string): boolean {
+    if (ancestor === path) return true;
+    if (!path.startsWith(ancestor)) return false;
+    const next = path[ancestor.length];
+    return next === "." || next === "[";
 }
 
 /** One `output.media` entry: a JSON path whose value is base64 media in the

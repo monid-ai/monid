@@ -46,6 +46,24 @@ export const zEnvelopePath = zPath.refine(
 }
 
 /**
+ * Define an OWN, ENUMERABLE data property. Plain assignment would treat a
+ * `__proto__` member as the prototype slot — a JSON member is data, never a
+ * prototype, and JSON.parse/stringify must round-trip it.
+ */
+function assign(
+    record: Record<string, Json>,
+    key: string,
+    value: Json,
+): void {
+    Object.defineProperty(record, key, {
+        value,
+        enumerable: true,
+        writable: true,
+        configurable: true,
+    });
+}
+
+/**
  * Write a value at a restricted path, COPY-ON-WRITE along the walk (the
  * caller's value is never mutated). Missing OBJECT members are created —
  * a declared destination inside a vendor's nested body need not pre-exist.
@@ -84,18 +102,29 @@ export function setPath(
             list[index] = written;
             return list;
         }
-        const key = segment.slice(1);
         if (current !== undefined && Array.isArray(current)) return undefined;
-        const record = current !== null && typeof current === "object"
-            ? { ...current as Record<string, Json> }
-            : {};
+        // a PRESENT non-object member is a real value, not an empty slot:
+        // replacing it would silently discard what the caller (or vendor)
+        // sent. Only a MISSING member is created.
+        if (
+            current !== undefined &&
+            (current === null || typeof current !== "object")
+        ) return undefined;
+        const record = current === undefined
+            ? {}
+            : { ...current as Record<string, Json> };
         if (last) {
-            record[key] = next;
+            assign(record, segment.slice(1), next);
             return record;
         }
-        const written = walk(record[key], depth + 1);
+        const key = segment.slice(1);
+        // OWN members only: an inherited name (`toString`) is not a JSON member
+        const written = walk(
+            Object.hasOwn(record, key) ? record[key] : undefined,
+            depth + 1,
+        );
         if (written === undefined) return undefined;
-        record[key] = written;
+        assign(record, key, written);
         return record;
     };
     return walk(value, 0);
