@@ -19,12 +19,17 @@ surface.
 - **connectors/unlimitedscrapers** — provider
   (`presets.auth.header("x-api-key")` on
   one `BASE_URL` constant in `provider.ts` — the Monid deployment's
-  origin) + 15 endpoints:
+  origin) + 15 endpoints on the vendor paths
   `tiktok/user/{posts,profile,followers,following}`,
   `tiktok/video`, `tiktok/video/comments`,
   `tiktok/video/comment/replies`, `tiktok/music`,
   `tiktok/music/videos`, `tiktok/search/{videos,users,suggestions}`,
-  `tiktok/hashtag/search`, `tiktok/hashtag`, `tiktok/hashtag/videos`.
+  `tiktok/hashtag/search`, `tiktok/hashtag`, `tiktok/hashtag/videos`,
+  whose ids (`endpoint`) are the names Monid's hosted catalog already
+  serves for the same calls: `tiktok/{profile,profile-videos,followers,
+  following,video,comments,comment-replies,song,song-videos,
+  search-keyword,search-users,search-suggestions,hashtags,hashtag,
+  search-hashtag}`, so one capability keeps one id.
   One `default` pool in US dollars; the provider declares one flat
   `PER_CALL` model at $0.0005, so every successful call settles $0.0005
   whatever it returned (an empty page included) and every error settles

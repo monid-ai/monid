@@ -48,7 +48,7 @@ const BASE_URL = "https://api.unlimitedscrapers.com/v2";
  * Retryable: 503 `upstream_failed` / `timeout` (the vendor already retried
  * on fresh routes; Retry-After). Final, not retryable, all free:
  * 400 `bad_request`; 401 `invalid_api_key`; 402 `insufficient_credits`
- * (the account is out of credits — top up, then call again); 403
+ * (the operator's vendor account is out of credits); 403
  * `account_suspended`, `following_hidden` / `followers_hidden` (the user
  * hides that list); 404 `not_found` (no such user, video, comment, sound
  * or hashtag; deleted; a private, suspended or audience-restricted
@@ -61,10 +61,10 @@ export default defineProvider({
         displayName: "UnlimitedScrapers",
         summary: "Public TikTok data as JSON — profiles, posts, followers, " +
             "videos, comments, music, hashtags, search — with every field " +
-            "TikTok returns, $0.0005 per call.",
-        description: "UnlimitedScrapers is a TikTok scraper API: $0.0005 " +
-            "per successful call on every endpoint, errors free. Fifteen " +
-            "GET endpoints return public TikTok data with every field " +
+            "TikTok returns.",
+        description: "UnlimitedScrapers is a TikTok scraper API: one flat " +
+            "price per successful call on every endpoint, errors free. " +
+            "Fifteen GET endpoints return public TikTok data with every field " +
             "TikTok sends for each item: a user's profile, posts, " +
             "followers and following; one video, its comments and comment " +
             "replies; a sound and the videos using it; keyword search over " +
@@ -80,9 +80,8 @@ export default defineProvider({
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
-            "$0.0005 per successful call on every endpoint, empty results " +
-            "(data: []) included. Errors cost nothing: 4xx, 404 not_found " +
-            "and 5xx.",
+            "Every successful call is billed, empty results (data: []) " +
+            "included. Errors cost nothing: 4xx, 404 not_found and 5xx.",
             "Items are TikTok's own objects with every field TikTok " +
             "returns (large: a 30-post page is about 2.8 MB). Pass " +
             "fields=clean for a compact shape (about 40 KB for the same " +
@@ -96,19 +95,25 @@ export default defineProvider({
             "(up to 19 digits): read music.id_str.",
             "A 503 (upstream_failed, timeout) is retryable and not " +
             "charged.",
-            "Final answers, not retryable and not charged: 402 " +
-            "insufficient_credits, 403 following_hidden / " +
-            "followers_hidden (the user hides that list), 404 not_found.",
+            "Final answers, not retryable and not charged: 403 " +
+            "following_hidden / followers_hidden (the user hides that " +
+            "list), 404 not_found.",
             "Typical latency is 1-4 s per call (username and URL lookups " +
             "included).",
         ],
     },
     auth: { inject: presets.auth.header("x-api-key") },
-    request: { baseUrl: BASE_URL },
-    // The vendor's shared deadline for all upstream attempts is 25 s, plus
-    // up to 15 s resolving a username or short link before it starts.
-    // v2 bodies are large (a 30-post page is ~2.8 MB, ~570 KB gzipped).
-    timeouts: { requestMs: 45_000, runMs: 45_000 },
+    request: {
+        baseUrl: BASE_URL,
+        headers: { Accept: "application/json" },
+    },
+    // Monid's hosted UnlimitedScrapers adaptor budgets: a request that has
+    // not answered in 30 s ends as a free timeout with a run id, inside a
+    // 40 s run. Measured latency is 1.4-6.1 s (drills 2026-12-14/16); the
+    // vendor's own deadline is 25 s upstream plus up to 15 s resolving a
+    // username or short link. v2 bodies are large (a 30-post page is
+    // ~2.8 MB, ~570 KB gzipped).
+    timeouts: { requestMs: 30_000, runMs: 40_000 },
     usage: {
         /** THE credit system (design D26 / D9): the price is in dollars, so
          *  the pool is USD (exa, keenable). One flat line for every
@@ -136,7 +141,10 @@ export default defineProvider({
     },
     output: {
         /** The vendor's error envelope `{ok: false, error: {code, message,
-         *  retryable}}` → one digestible shape; the raw body rides along. */
+         *  retryable}}` → one digestible shape. Only those three fields
+         *  reach the caller: one operator key serves every caller, so a
+         *  401, 402 or `account_suspended` body describes the operator's
+         *  own vendor account, never the caller's. */
         fromError: ({ data, utils }) => {
             const message = utils.json.optionalGet(
                 data.output,
@@ -153,7 +161,6 @@ export default defineProvider({
                     : "UnlimitedScrapers error",
                 ...(typeof code === "string" ? { code } : {}),
                 ...(typeof retryable === "boolean" ? { retryable } : {}),
-                raw: data.output,
             };
         },
     },

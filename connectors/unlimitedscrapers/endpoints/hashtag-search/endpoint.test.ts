@@ -9,7 +9,7 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 
-const ID = "unlimitedscrapers#tiktok/hashtag/search";
+const ID = "unlimitedscrapers#tiktok/hashtags";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT = { queryParams: { "query": "pasta", "count": 2 } };
 

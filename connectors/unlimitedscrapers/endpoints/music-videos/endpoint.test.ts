@@ -9,7 +9,7 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 
-const ID = "unlimitedscrapers#tiktok/music/videos";
+const ID = "unlimitedscrapers#tiktok/song-videos";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT = { queryParams: { "music_id": "7200000000000000001" } };
 

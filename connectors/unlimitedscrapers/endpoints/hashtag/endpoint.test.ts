@@ -136,6 +136,5 @@ Deno.test(`${ID} no hashtag with exactly this name: final 404, uncharged`, async
         message: "no TikTok hashtag with that name",
         code: "not_found",
         retryable: false,
-        raw: body,
     });
 });

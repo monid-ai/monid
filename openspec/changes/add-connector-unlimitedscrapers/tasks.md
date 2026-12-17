@@ -23,3 +23,15 @@
 - [x] 1.6 `deno task check && deno task test` pass with no network
 - [x] 1.7 One live run per endpoint against v2 (all 15 settle $0.0005;
       a 404 settles 0)
+
+## 2. Monid review (MON-927)
+
+- [x] 2.1 Endpoint ids follow Monid's hosted catalog names via `endpoint`
+      (`/tiktok/profile` ... `/tiktok/search-hashtag`); request paths stay
+      the vendor's; `connectors/ids.lock.json` updated.
+- [x] 2.2 No price in any summary, description or note (Monid callers pay
+      Monid's card; inspect shows it); the "402 insufficient_credits, top
+      up" note removed (operator account).
+- [x] 2.3 `fromError` returns `message`, `code`, `retryable` only.
+- [x] 2.4 Timeouts 30 s request / 40 s run and `Accept: application/json`,
+      as Monid's hosted adaptor.

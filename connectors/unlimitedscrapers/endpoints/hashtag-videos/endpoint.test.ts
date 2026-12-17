@@ -9,7 +9,7 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 
-const ID = "unlimitedscrapers#tiktok/hashtag/videos";
+const ID = "unlimitedscrapers#tiktok/search-hashtag";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT = { queryParams: { "hashtag": "pasta", "count": 2 } };
 
@@ -138,6 +138,5 @@ Deno.test(`${ID} no hashtag with exactly this name: final 404, uncharged`, async
         message: "no TikTok hashtag with that name",
         code: "not_found",
         retryable: false,
-        raw: body,
     });
 });

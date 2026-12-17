@@ -9,7 +9,7 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 
-const ID = "unlimitedscrapers#tiktok/user/following";
+const ID = "unlimitedscrapers#tiktok/following";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT = { queryParams: { "username": "tiktok", "count": 2 } };
 
@@ -136,6 +136,5 @@ Deno.test(`${ID} hidden following list: final 403 following_hidden, uncharged`, 
         message: "this user hides their following list",
         code: "following_hidden",
         retryable: false,
-        raw: body,
     });
 });

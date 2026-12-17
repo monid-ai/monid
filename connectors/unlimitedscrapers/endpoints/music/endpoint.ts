@@ -7,17 +7,15 @@ import { zMusicQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Music",
-        summary:
-            "$0.0005/call: one TikTok sound with every field TikTok returns: title, " +
+        summary: "One TikTok sound with every field TikTok returns: title, " +
             "author, duration, cover, play URL.",
-        description:
-            "$0.0005 per call. Returns one TikTok sound: TikTok's full music object, " +
+        description: "Returns one TikTok sound: TikTok's full music object, " +
             "every field TikTok returns: id (numeric; read id_str), id_str, title, " +
             "author, album, duration (seconds), is_original, user_count, owner_id, " +
             "owner_handle, play_url, covers and the rest. Input: numeric music_id (a " +
             "video's music.id_str) or a tiktok.com/music/... URL; fields=clean for a " +
             "compact shape. For the videos that use it, use " +
-            "unlimitedscrapers#tiktok/music/videos.",
+            "unlimitedscrapers#tiktok/song-videos.",
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
@@ -27,6 +25,7 @@ export default defineEndpoint({
             "music_id) returns 404 not_found, uncharged.",
         ],
     },
+    endpoint: "/tiktok/song",
     request: { method: "GET", path: "/tiktok/music" },
     input: { schema: { queryParams: zMusicQueryParams } },
     // Passthrough documentation of the v2 envelope (AGENT.md: typed

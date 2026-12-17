@@ -7,11 +7,9 @@ import { zUserPostsQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "TikTok User Posts",
-        summary:
-            "$0.0005/call: a TikTok creator's public videos with every field TikTok " +
+        summary: "A TikTok creator's public videos with every field TikTok " +
             "returns, newest first, by username or user_id.",
-        description:
-            "$0.0005 per call. Returns a TikTok creator's public videos and photo " +
+        description: "Returns a TikTok creator's public videos and photo " +
             "posts, newest first, up to 35 per page. Each item is TikTok's full post " +
             "object, every field TikTok returns: id, url, aweme_id, desc (caption), " +
             "create_time, statistics {play_count, digg_count, comment_count, " +
@@ -22,7 +20,7 @@ export default defineEndpoint({
             "numeric user_id; optional count (1-35, default 30), cursor for the next " +
             "page, fields=clean for a compact shape. For one video by id or URL use " +
             "unlimitedscrapers#tiktok/video; for follower counts and bio use " +
-            "unlimitedscrapers#tiktok/user/profile.",
+            "unlimitedscrapers#tiktok/profile.",
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
@@ -33,6 +31,7 @@ export default defineEndpoint({
             "message names the reason).",
         ],
     },
+    endpoint: "/tiktok/profile-videos",
     request: { method: "GET", path: "/tiktok/user/posts" },
     input: { schema: { queryParams: zUserPostsQueryParams } },
     // Passthrough documentation of the v2 envelope (AGENT.md: typed

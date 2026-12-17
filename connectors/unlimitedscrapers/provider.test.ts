@@ -22,23 +22,43 @@ const HERE = fromFileUrl(new URL("./", import.meta.url));
  */
 const PRICE = 0.0005;
 
+/** Monid endpoint id → the vendor's wire path (ids are Monid's catalog
+ *  names, declared with `endpoint`; the request path stays the vendor's). */
+const VENDOR_PATH: Record<string, string> = {
+    "unlimitedscrapers#tiktok/comment-replies": "/tiktok/video/comment/replies",
+    "unlimitedscrapers#tiktok/comments": "/tiktok/video/comments",
+    "unlimitedscrapers#tiktok/followers": "/tiktok/user/followers",
+    "unlimitedscrapers#tiktok/following": "/tiktok/user/following",
+    "unlimitedscrapers#tiktok/hashtag": "/tiktok/hashtag",
+    "unlimitedscrapers#tiktok/hashtags": "/tiktok/hashtag/search",
+    "unlimitedscrapers#tiktok/profile": "/tiktok/user/profile",
+    "unlimitedscrapers#tiktok/profile-videos": "/tiktok/user/posts",
+    "unlimitedscrapers#tiktok/search-hashtag": "/tiktok/hashtag/videos",
+    "unlimitedscrapers#tiktok/search-keyword": "/tiktok/search/videos",
+    "unlimitedscrapers#tiktok/search-suggestions": "/tiktok/search/suggestions",
+    "unlimitedscrapers#tiktok/search-users": "/tiktok/search/users",
+    "unlimitedscrapers#tiktok/song": "/tiktok/music",
+    "unlimitedscrapers#tiktok/song-videos": "/tiktok/music/videos",
+    "unlimitedscrapers#tiktok/video": "/tiktok/video",
+};
+
 const ENDPOINTS: Record<
     string,
     { folder: string; input: RunInput }
 > = {
-    "unlimitedscrapers#tiktok/user/posts": {
+    "unlimitedscrapers#tiktok/profile-videos": {
         folder: "user-posts",
         input: { queryParams: { username: "tiktok", count: 2 } },
     },
-    "unlimitedscrapers#tiktok/user/profile": {
+    "unlimitedscrapers#tiktok/profile": {
         folder: "user-profile",
         input: { queryParams: { username: "tiktok" } },
     },
-    "unlimitedscrapers#tiktok/user/followers": {
+    "unlimitedscrapers#tiktok/followers": {
         folder: "user-followers",
         input: { queryParams: { username: "tiktok", count: 2 } },
     },
-    "unlimitedscrapers#tiktok/user/following": {
+    "unlimitedscrapers#tiktok/following": {
         folder: "user-following",
         input: { queryParams: { username: "tiktok", count: 2 } },
     },
@@ -46,11 +66,11 @@ const ENDPOINTS: Record<
         folder: "video",
         input: { queryParams: { video_id: "7300000000000000001" } },
     },
-    "unlimitedscrapers#tiktok/video/comments": {
+    "unlimitedscrapers#tiktok/comments": {
         folder: "video-comments",
         input: { queryParams: { video_id: "7300000000000000001", count: 2 } },
     },
-    "unlimitedscrapers#tiktok/video/comment/replies": {
+    "unlimitedscrapers#tiktok/comment-replies": {
         folder: "video-comment-replies",
         input: {
             queryParams: {
@@ -60,29 +80,29 @@ const ENDPOINTS: Record<
             },
         },
     },
-    "unlimitedscrapers#tiktok/music": {
+    "unlimitedscrapers#tiktok/song": {
         folder: "music",
         input: { queryParams: { music_id: "7200000000000000001" } },
     },
-    "unlimitedscrapers#tiktok/music/videos": {
+    "unlimitedscrapers#tiktok/song-videos": {
         folder: "music-videos",
         input: { queryParams: { music_id: "7200000000000000001" } },
     },
-    "unlimitedscrapers#tiktok/search/videos": {
+    "unlimitedscrapers#tiktok/search-keyword": {
         folder: "search-videos",
         input: {
             queryParams: { query: "pasta recipe", sort_by: "most-liked" },
         },
     },
-    "unlimitedscrapers#tiktok/search/users": {
+    "unlimitedscrapers#tiktok/search-users": {
         folder: "search-users",
         input: { queryParams: { query: "example creator" } },
     },
-    "unlimitedscrapers#tiktok/search/suggestions": {
+    "unlimitedscrapers#tiktok/search-suggestions": {
         folder: "search-suggestions",
         input: { queryParams: { query: "pasta" } },
     },
-    "unlimitedscrapers#tiktok/hashtag/search": {
+    "unlimitedscrapers#tiktok/hashtags": {
         folder: "hashtag-search",
         input: { queryParams: { query: "pasta", count: 2 } },
     },
@@ -90,7 +110,7 @@ const ENDPOINTS: Record<
         folder: "hashtag",
         input: { queryParams: { hashtag: "pasta" } },
     },
-    "unlimitedscrapers#tiktok/hashtag/videos": {
+    "unlimitedscrapers#tiktok/search-hashtag": {
         folder: "hashtag-videos",
         input: { queryParams: { hashtag: "pasta", count: 2 } },
     },
@@ -239,7 +259,7 @@ Deno.test("unlimitedscrapers: every endpoint takes raw and fields (full|clean) a
 });
 
 Deno.test("unlimitedscrapers: every documented error is data, zero usage, digested by fromError", async () => {
-    const id = "unlimitedscrapers#tiktok/user/profile";
+    const id = "unlimitedscrapers#tiktok/profile";
     const unit = await testSealedUnit(id);
     const cases: [number, string, boolean][] = [
         [400, "bad_request", false],
@@ -280,14 +300,13 @@ Deno.test("unlimitedscrapers: every documented error is data, zero usage, digest
             message: `synthetic ${code}`,
             code,
             retryable,
-            raw: res.body,
         }, code);
     }
 });
 
-Deno.test("unlimitedscrapers: one origin (/v2), one set of usage fns across all 15; price-led descriptions", async () => {
+Deno.test("unlimitedscrapers: one origin (/v2), one set of usage fns across all 15; no price in the copy", async () => {
     const bundle = await testBundle();
-    const first = bundle.endpoints["unlimitedscrapers#tiktok/user/profile"];
+    const first = bundle.endpoints["unlimitedscrapers#tiktok/profile"];
     const origin = first.request.url.slice(
         0,
         first.request.url.indexOf("/tiktok/"),
@@ -312,19 +331,14 @@ Deno.test("unlimitedscrapers: one origin (/v2), one set of usage fns across all 
         );
         assertEquals(doc.meta.categories, ["tiktok"], id);
         assertEquals(origin, "https://api.unlimitedscrapers.com/v2", id);
-        assertEquals(doc.timeouts, { requestMs: 45_000, runMs: 45_000 }, id);
+        assertEquals(doc.timeouts, { requestMs: 30_000, runMs: 40_000 }, id);
+        assertEquals(doc.request.headers?.Accept, "application/json", id);
         assertEquals(
             doc.request.url,
-            origin + "/" + id.split("#")[1],
+            origin + VENDOR_PATH[id],
             id,
         );
-        const dollars = `$${PRICE.toFixed(4)}`;
-        assertEquals(
-            doc.meta.description?.startsWith(`${dollars} per call.`),
-            true,
-            id,
-        );
-        assertEquals(doc.meta.summary.startsWith(`${dollars}/call:`), true, id);
+        assertEquals(/\$\d/.test(JSON.stringify(doc.meta)), false, id);
         assertEquals(
             /empty (page|result)s? costs? 0/i.test(JSON.stringify(doc.meta)),
             false,

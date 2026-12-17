@@ -7,11 +7,9 @@ import { zSearchUsersQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "TikTok User Search",
-        summary:
-            "$0.0005/call: the top TikTok accounts matching a name, with every field " +
+        summary: "The top TikTok accounts matching a name, with every field " +
             "TikTok returns, usually 1-5.",
-        description:
-            "$0.0005 per call. Returns the top TikTok accounts matching a query, " +
+        description: "Returns the top TikTok accounts matching a query, " +
             "usually 1-5. Each item is TikTok's full user object, every field TikTok " +
             "returns: id, url, uid, unique_id (handle), nickname, sec_uid, signature " +
             "(bio), follower_count, following_count, total_favorited, aweme_count, " +
@@ -20,13 +18,14 @@ export default defineEndpoint({
             "(search_card.items). Input: query; fields=clean for a compact shape. " +
             "Name-like queries work best; topic queries can return an empty list. One " +
             "page only. If you already know the handle, use " +
-            "unlimitedscrapers#tiktok/user/profile.",
+            "unlimitedscrapers#tiktok/profile.",
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
             "First page only: has_more is always false.",
         ],
     },
+    endpoint: "/tiktok/search-users",
     request: { method: "GET", path: "/tiktok/search/users" },
     input: { schema: { queryParams: zSearchUsersQueryParams } },
     // Passthrough documentation of the v2 envelope (AGENT.md: typed

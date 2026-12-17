@@ -7,11 +7,9 @@ import { zUserFollowersQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "TikTok User Followers",
-        summary:
-            "$0.0005/call: the public followers of a TikTok account with every field " +
+        summary: "The public followers of a TikTok account with every field " +
             "TikTok returns, up to 50 per page.",
-        description:
-            "$0.0005 per call. Returns the public followers of a TikTok account, up " +
+        description: "Returns the public followers of a TikTok account, up " +
             "to 50 per page. Each item is TikTok's full user object, every field " +
             "TikTok returns: id, url, uid, unique_id (handle), nickname, sec_uid, " +
             "signature (bio), follower_count, following_count, total_favorited, " +
@@ -19,7 +17,7 @@ export default defineEndpoint({
             "count is in meta.tiktok.total. Input: username (handle without @) or " +
             "numeric user_id; optional sec_user_id, count (1-50, default 30), cursor " +
             "for the next page, fields=clean for a compact shape. For the account's " +
-            "own counts use unlimitedscrapers#tiktok/user/profile.",
+            "own counts use unlimitedscrapers#tiktok/profile.",
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
@@ -30,6 +28,7 @@ export default defineEndpoint({
             "account returns 404 not_found, uncharged.",
         ],
     },
+    endpoint: "/tiktok/followers",
     request: { method: "GET", path: "/tiktok/user/followers" },
     input: { schema: { queryParams: zUserFollowersQueryParams } },
     // Passthrough documentation of the v2 envelope (AGENT.md: typed

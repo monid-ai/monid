@@ -9,7 +9,7 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 
-const ID = "unlimitedscrapers#tiktok/music";
+const ID = "unlimitedscrapers#tiktok/song";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT = { queryParams: { "music_id": "7200000000000000001" } };
 
@@ -136,6 +136,5 @@ Deno.test(`${ID} no video uses exactly this music_id: final 404, uncharged`, asy
         message: "TikTok returned no sound with that music_id",
         code: "not_found",
         retryable: false,
-        raw: body,
     });
 });

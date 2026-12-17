@@ -7,11 +7,9 @@ import { zUserProfileQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "TikTok User Profile",
-        summary:
-            "$0.0005/call: one public TikTok profile with every field TikTok returns: " +
+        summary: "One public TikTok profile with every field TikTok returns: " +
             "counts, bio, avatar, verification.",
-        description:
-            "$0.0005 per call. Returns one public TikTok profile: TikTok's whole " +
+        description: "Returns one public TikTok profile: TikTok's whole " +
             "profile answer (common {user_profile_info, user_statics_info, " +
             "user_account_info}, header with the follower, following and like counts, " +
             "nav_bar with the bio, profile_tab), every field, plus id (the user id) " +
@@ -20,7 +18,7 @@ export default defineEndpoint({
             "videos}, url} instead. Input: username (handle without @) or numeric " +
             "user_id. Use it to read an account's counts, or to turn a handle into " +
             "its user_id and sec_uid. For the account's videos use " +
-            "unlimitedscrapers#tiktok/user/posts.",
+            "unlimitedscrapers#tiktok/profile-videos.",
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
@@ -28,6 +26,7 @@ export default defineEndpoint({
             "returns 400, uncharged).",
         ],
     },
+    endpoint: "/tiktok/profile",
     request: { method: "GET", path: "/tiktok/user/profile" },
     input: { schema: { queryParams: zUserProfileQueryParams } },
     // Passthrough documentation of the v2 envelope (AGENT.md: typed

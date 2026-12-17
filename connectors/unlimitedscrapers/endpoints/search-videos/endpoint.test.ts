@@ -9,7 +9,7 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 
-const ID = "unlimitedscrapers#tiktok/search/videos";
+const ID = "unlimitedscrapers#tiktok/search-keyword";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT = {
     queryParams: { "query": "pasta recipe", "sort_by": "most-liked" },

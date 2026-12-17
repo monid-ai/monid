@@ -7,11 +7,9 @@ import { zVideoQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Video",
-        summary:
-            "$0.0005/call: one TikTok video with every field TikTok returns (play and " +
+        summary: "One TikTok video with every field TikTok returns (play and " +
             "download URLs, stats, author, music), by video_id or URL.",
-        description:
-            "$0.0005 per call. Returns one TikTok video or photo post: TikTok's full " +
+        description: "Returns one TikTok video or photo post: TikTok's full " +
             "post object, every field TikTok returns: id, url, aweme_id, desc " +
             "(caption), create_time, statistics {play_count, digg_count, " +
             "comment_count, share_count, collect_count}, author (full user), music " +
@@ -20,8 +18,8 @@ export default defineEndpoint({
             "labels, duet/stitch settings, captions and the rest. Input: numeric " +
             "video_id or the full video URL (vm.tiktok.com short links work); " +
             "fields=clean for a compact shape. For its comments use " +
-            "unlimitedscrapers#tiktok/video/comments; for a creator's videos use " +
-            "unlimitedscrapers#tiktok/user/posts.",
+            "unlimitedscrapers#tiktok/comments; for a creator's videos use " +
+            "unlimitedscrapers#tiktok/profile-videos.",
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
@@ -31,6 +29,7 @@ export default defineEndpoint({
             "uncharged.",
         ],
     },
+    endpoint: "/tiktok/video",
     request: { method: "GET", path: "/tiktok/video" },
     input: { schema: { queryParams: zVideoQueryParams } },
     // Passthrough documentation of the v2 envelope (AGENT.md: typed

@@ -7,11 +7,9 @@ import { zHashtagVideosQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Hashtag Videos",
-        summary:
-            "$0.0005/call: TikTok videos under a hashtag with every field TikTok " +
+        summary: "TikTok videos under a hashtag with every field TikTok " +
             "returns, up to 50 per page.",
-        description:
-            "$0.0005 per call. Returns TikTok videos under a hashtag, up to 50 per " +
+        description: "Returns TikTok videos under a hashtag, up to 50 per " +
             "page. Each item is TikTok's full post object, every field TikTok " +
             "returns: id, url, aweme_id, desc (caption), create_time, statistics " +
             "{play_count, digg_count, comment_count, share_count, collect_count}, " +
@@ -31,6 +29,7 @@ export default defineEndpoint({
             "match the call returns 404 not_found, uncharged.",
         ],
     },
+    endpoint: "/tiktok/search-hashtag",
     request: { method: "GET", path: "/tiktok/hashtag/videos" },
     input: { schema: { queryParams: zHashtagVideosQueryParams } },
     // Passthrough documentation of the v2 envelope (AGENT.md: typed

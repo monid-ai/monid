@@ -15,7 +15,7 @@ export const zVideoCommentRepliesQueryParams = z.object({
     url: zVideoUrl.optional(),
     comment_id: z.string().regex(/^\d+$/).describe(
         "Numeric id of the parent comment, from " +
-            "unlimitedscrapers#tiktok/video/comments.",
+            "unlimitedscrapers#tiktok/comments.",
     ),
     cursor: zCursor.optional(),
     count: zCount(50).optional(),

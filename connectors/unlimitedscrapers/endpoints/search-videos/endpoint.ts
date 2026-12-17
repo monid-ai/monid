@@ -7,11 +7,9 @@ import { zSearchVideosQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Video Search",
-        summary:
-            "$0.0005/call: keyword search over TikTok videos with every field TikTok " +
+        summary: "Keyword search over TikTok videos with every field TikTok " +
             "returns, about 10 per page, with sort and date filters.",
-        description:
-            "$0.0005 per call. Keyword search over TikTok videos (the Videos tab), " +
+        description: "Keyword search over TikTok videos (the Videos tab), " +
             "about 10 per page. Each item is TikTok's full post object, every field " +
             "TikTok returns: id, url, aweme_id, desc (caption), create_time, " +
             "statistics {play_count, digg_count, comment_count, share_count, " +
@@ -23,8 +21,8 @@ export default defineEndpoint({
             "(relevance, most-liked, date-posted), date_posted (all-time, yesterday, " +
             "this-week, this-month, last-3-months, last-6-months), cursor for the " +
             "next page, fields=clean for a compact shape. For accounts use " +
-            "unlimitedscrapers#tiktok/search/users; for hashtags " +
-            "unlimitedscrapers#tiktok/hashtag/search.",
+            "unlimitedscrapers#tiktok/search-users; for hashtags " +
+            "unlimitedscrapers#tiktok/hashtags.",
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
@@ -36,6 +34,7 @@ export default defineEndpoint({
             "rate wall, which shows up as a retryable 503.",
         ],
     },
+    endpoint: "/tiktok/search-keyword",
     request: { method: "GET", path: "/tiktok/search/videos" },
     input: { schema: { queryParams: zSearchVideosQueryParams } },
     // Passthrough documentation of the v2 envelope (AGENT.md: typed
