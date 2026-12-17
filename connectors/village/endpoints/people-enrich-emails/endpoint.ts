@@ -38,7 +38,7 @@ export default defineEndpoint({
          *  answer. Village's public cache still answers first. */
         toRequest: ({ data, utils }) => ({
             ...data.input,
-            body: utils.json.merge(data.input.body ?? {}, {
+            body: utils.json.merge(data.input.body!, {
                 search_deeper: true,
             }),
         }),

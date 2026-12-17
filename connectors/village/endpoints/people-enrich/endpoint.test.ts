@@ -113,6 +113,23 @@ Deno.test({
             },
             mode: "live",
         });
-        assertEquals(result.usage.credits, {}, JSON.stringify(result.output));
+        // shape, not amounts: a 200 carries a person profile; a
+        // cache miss is a 404 problem body; anything else (401, 403, 5xx)
+        // fails the test
+        const seen = JSON.stringify(result.output);
+        const output = result.output as Record<string, unknown>;
+        if (result.httpStatus === 200) {
+            assertEquals(result.isProviderError, false, seen);
+            const data = output.data as Record<string, unknown>;
+            assertEquals(typeof data.full_name, "string", seen);
+            assertEquals(typeof data.linkedin_url, "string", seen);
+        } else {
+            assertEquals(result.httpStatus, 404, seen);
+            assertEquals(result.isProviderError, true, seen);
+            assertEquals(output.type, "not_found", seen);
+            assertEquals(output.status, 404, seen);
+            assertEquals(typeof output.detail, "string", seen);
+            assertEquals(result.usage, { credits: {}, evidence: {} });
+        }
     },
 });

@@ -37,7 +37,7 @@ export default defineEndpoint({
             "up once per call (2 credits per 10). A search with no results " +
             "is free.",
             "To page, send pagination.cursor back as cursor with the SAME " +
-            "prompt and filters.",
+            "prompt or filters.",
             "Complex prompts usually take 20-60 s; wait rather than retry.",
         ],
     },
@@ -45,10 +45,16 @@ export default defineEndpoint({
     input: {
         schema: {
             body: z.union([
-                zSearchInput.required({ prompt: true, limit: true }),
-                zSearchInput.required({ filters: true, limit: true }),
+                zSearchInput.omit({ filters: true }).required({
+                    prompt: true,
+                    limit: true,
+                }),
+                zSearchInput.omit({ prompt: true }).required({
+                    filters: true,
+                    limit: true,
+                }),
             ]).describe(
-                "Send a prompt, filters, or both, plus limit.",
+                "Send a prompt or filters (not both), plus limit.",
             ),
         },
         toRequest: ({ data, utils }) => ({

@@ -69,7 +69,7 @@ Deno.test(`${ID} provider error (synthetic 401): zero usage, body relayed`, asyn
     assertEquals(result.output, fixture.calls[0].res.body);
 });
 
-Deno.test(`${ID}: limit and a prompt or filters are required; the network inputs are closed`, async () => {
+Deno.test(`${ID}: limit and a prompt or filters (not both) are required; the network inputs are closed`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
     const run = (body: Record<string, unknown>) =>
@@ -89,6 +89,8 @@ Deno.test(`${ID}: limit and a prompt or filters are required; the network inputs
             { prompt: "x", limit: 2, list_filter: { company_list_id: 1 } },
             { prompt: "x", limit: 2, stream: true },
             { prompt: "x", limit: 2, include_counts: "network" },
+            // Village: "Send one form; prompt and filters cannot be combined"
+            { prompt: "x", filters: { country: ["Germany"] }, limit: 2 },
         ]
     ) {
         await assertRejects(() => run(bad), Error, "INVALID_INPUT");

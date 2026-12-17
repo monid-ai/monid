@@ -64,8 +64,8 @@ export default defineProvider({
             "Errors are problem bodies (type, title, status, detail, " +
             "traceId); a 402 means the shared Village balance is too low " +
             "to start the call.",
-            "Rate limit: 10,000 requests per hour for the key, shared " +
-            "by every caller.",
+            "10,000 calls an hour for the key, shared by every caller; " +
+            "over it Village answers 429 with Retry-After.",
         ],
     },
     // A Village app's secret key, sent alone: Village data, billed to the app.

@@ -24,6 +24,9 @@ export default defineEndpoint({
             "empty page) is free.",
             "Every call returns a full page of up to 50: Village fetches " +
             "and bills whole pages of 50, so smaller pages are not offered.",
+            "A page another caller fetched minutes earlier is served free " +
+            "from Village's cache but is still billed 1 credit here; the " +
+            "answer does not mark a cached page.",
         ],
     },
     request: { method: "POST", path: "/v2/people/posts" },
@@ -36,7 +39,7 @@ export default defineEndpoint({
          *  credit per non-empty answer matches Village's rule. */
         toRequest: ({ data, utils }) => ({
             ...data.input,
-            body: utils.json.merge(data.input.body ?? {}, { limit: 50 }),
+            body: utils.json.merge(data.input.body!, { limit: 50 }),
         }),
     },
     usage: {
