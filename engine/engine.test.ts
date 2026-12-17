@@ -3124,3 +3124,27 @@ Deno.test("lifecycle: a failed run without a stop hook does not claim it stopped
     assertEquals(line.fields?.stop, StopKind.STOPPED_UNSETTLED);
     assertEquals(line.fields?.externalRunId, "j1");
 });
+
+Deno.test("lifecycle: an abort reason String() cannot convert still comes back as is", async () => {
+    // any value is a valid abort reason; this one throws in String()
+    const controller = new AbortController();
+    controller.abort(Object.create(null));
+    const seen: string[] = [];
+    const loaded = await new Engine({
+        transport: pollScriptTransport(seen, () => ({
+            status: 200,
+            body: { status: "running" },
+        })),
+    }).load(await asyncUnit()); // the engine's own sleeper honours the signal
+    let caught: unknown;
+    try {
+        await loaded.run({ body: { q: "x" } }, { signal: controller.signal });
+    } catch (error) {
+        caught = error;
+    }
+    assert(
+        caught === controller.signal.reason,
+        "the caller gets its own abort reason back, not a logging TypeError",
+    );
+    assertEquals(seen, ["POST /jobs", "POST /jobs/j1/abort"]);
+});

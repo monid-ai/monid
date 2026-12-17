@@ -726,13 +726,13 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 id: this.doc.id,
                 externalRunId: state.externalRunId,
                 runId: run.runId,
-                error: String(error),
+                error: describe(error),
             });
             return;
         }
         const left = {
             ...this.leftBehind(stopped, state, run),
-            error: String(cause),
+            error: describe(cause),
         };
         if (stopped.kind === StopKind.UNRESOLVED) {
             this.logger.error(
@@ -1328,6 +1328,17 @@ export class LoadedResource implements RunnableResource {
             transport: this.ctx.transport,
             sleep: (ms) => (this.ctx.sleep ?? sleep)(ms),
         });
+    }
+}
+
+/** A log field for any thrown value that never throws itself: `String()`
+ *  does for an object with no usable toString, such as
+ *  `Object.create(null)`, which is a valid abort reason. */
+function describe(value: unknown): string {
+    try {
+        return String(value);
+    } catch {
+        return Object.prototype.toString.call(value);
     }
 }
 
