@@ -9,7 +9,9 @@ import {
 } from "../../../schema/common.ts";
 
 /** cloro POST /v1/monitor/aimode request body (OpenAPI mirror). cloro
- *  requires country or gl; a request with neither is a 400. */
+ *  requires country or gl; a request with neither is a 400.
+ *  include.expandProducts is gone from the spec: cloro ignores it since
+ *  2026-10-23, and the strict object rejects it. */
 export const zAimodeBody = z.strictObject({
     prompt: zPrompt.describe("The prompt to send to Google AI Mode."),
     country: zCountry.optional(),
@@ -22,15 +24,11 @@ export const zAimodeBody = z.strictObject({
     ),
     include: z.strictObject({
         html: z.boolean().optional().describe(
-            "Include a URL to the full HTML of the response.",
+            "Include a URL to the full HTML of the response. The URL expires " +
+                "after 24 hours.",
         ),
         markdown: z.boolean().optional().describe(
             "Include the answer as markdown.",
-        ),
-        expandProducts: z.boolean().optional().describe(
-            "Fetch merchant offers for the product clusters in the answer " +
-                "and return them as result.productResults (at most 6). " +
-                "Adds 1 credit per product cluster returned.",
         ),
     }).optional(),
 });
