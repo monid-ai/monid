@@ -1,8 +1,9 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
     assembleUsage,
     flatLines,
+    type Json,
     type RunInput,
     type UsageModel,
 } from "@shared/core";
@@ -12,7 +13,12 @@ import {
     testBundle,
     testSealedUnit,
 } from "@shared/testing";
-import { directTransport, Engine } from "@monid/connector-engine";
+import {
+    directTransport,
+    Engine,
+    EngineError,
+    EngineErrorCode,
+} from "@monid/connector-engine";
 
 /**
  * THE apify test suite (fixture strategy v2): FOUR minimal shared shape
@@ -241,6 +247,79 @@ Deno.test("apify: start-rejected chain — vendor 404 is DATA, digested", async 
     const output = result.output as Record<string, unknown>;
     assertEquals(output.message, "Actor was not found");
     assertEquals(output.type, "actor-not-found");
+});
+
+Deno.test("apify: a NON-ARRAY dataset body fails retriable — never a silent empty success", async () => {
+    // The items read is the LAST step of a run the vendor already charged
+    // for, and this connector has NO usage.consolidate: the derived fold
+    // over the dataset IS the bill. Coercing a non-array body to [] would
+    // settle every item line at zero AND return an empty success for a run
+    // that produced data — so the tick fails EXECUTION_FAILED (retriable)
+    // instead, leaving the run id in state for the host's retry.
+    const id = "apify#apidojo/tweet-scraper";
+    const bodies: Json[] = [
+        { error: "transient" }, // in-band error envelope under a 2xx
+        {}, // shape drift
+        null, // empty body (sniffDecode maps "" / "null" to null)
+    ];
+    for (const body of bodies) {
+        const fixture = await loadFixture(
+            `${HERE}fixtures/run-succeeded.json`,
+        );
+        fixture.calls[3].res.body = body;
+        const error = await assertRejects(() =>
+            runEndpoint({
+                unit: await testSealedUnit(id),
+                input: inputFor(id),
+                mode: "replay",
+                fixture,
+            })
+        );
+        assert(error instanceof EngineError, JSON.stringify(body));
+        assertEquals(error.code, EngineErrorCode.EXECUTION_FAILED);
+        assertEquals(error.retriable, true);
+    }
+});
+
+Deno.test("apify: an EMPTY dataset array is still a success (the empty result is not an anomaly)", async () => {
+    // The guard above must not swallow the ONE honest empty answer: an
+    // actor that ran and delivered nothing returns [], which settles
+    // normally at zero item lines.
+    const id = "apify#apidojo/tweet-scraper";
+    const fixture = await loadFixture(`${HERE}fixtures/run-succeeded.json`);
+    fixture.calls[3].res.body = [];
+    const result = await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: inputFor(id),
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.output, []);
+    // the generic evidence counts 0 items; the PER_UNIT fold draws nothing
+    assertEquals(result.usage, { credits: {}, evidence: { "RESULT": 0 } });
+});
+
+Deno.test("apify#harvestapi/linkedin-profile-search: a NON-ARRAY dataset body fails retriable too", async () => {
+    // This endpoint OVERRIDES the provider poll, so it carries its own
+    // copy of the read — and here the count is load-bearing twice over:
+    // the profile lines bill on it AND the page reconstruction floors on
+    // it, so [] would under-bill both quanta.
+    const fixture = await loadFixture(`${HERE}fixtures/pay-per-event.json`);
+    const id = "apify#harvestapi/linkedin-profile-search";
+    fixture.calls[2].res.body = { error: "transient" };
+    const error = await assertRejects(() =>
+        runEndpoint({
+            unit: await testSealedUnit(id),
+            input: inputFor(id),
+            mode: "replay",
+            fixture,
+        })
+    );
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.EXECUTION_FAILED);
+    assertEquals(error.retriable, true);
 });
 
 Deno.test("apify#harvestapi/linkedin-profile-search: pages reconstructed from LIVE run-record rates (finding 5)", async () => {
