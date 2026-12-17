@@ -1,0 +1,30 @@
+{
+    "name": "synthetic-voice-read",
+    "description": "GET of one cloned voice that is ready. The upstream name is monid- and the id of the run that created it. Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v3/models/audio/voices/c10e0000000000000000000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "voice_id": "c10e0000000000000000000000000001",
+                        "mode": "instant",
+                        "name": "monid-run-0001",
+                        "language": "en",
+                        "gender": null,
+                        "status": "ACTIVE",
+                        "created_at": 1796000000,
+                        "failure_reason": null,
+                        "preview_audio_url": "https://files.example.com/synthetic/preview-c10e.wav",
+                        "tags": null,
+                        "locale": null
+                    }
+                }
+            }
+        }
+    ]
+}
