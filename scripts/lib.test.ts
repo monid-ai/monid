@@ -34,4 +34,16 @@ Deno.test("findEndpointDir resolves path, pinned endpoint, and leaf directory na
             "amazon-search-scraper",
         ),
     );
+    // a group/leaf tail still matches, on either separator
+    assertEquals(
+        await findEndpointDir("apify", "amazon/amazon-search-scraper"),
+        join(
+            REPO_ROOT,
+            "connectors",
+            "apify",
+            "endpoints",
+            "amazon",
+            "amazon-search-scraper",
+        ),
+    );
 });
