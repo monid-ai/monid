@@ -39,6 +39,14 @@ export default defineEndpoint({
             "1-3 pages took 2-9 seconds when measured, and users report up " +
             "to 60 seconds. There is no results-per-page parameter; a url's " +
             "num only sets how many pages are scraped.",
+            "Since 2026-12-16 Google asks for sign-in on result page 4 " +
+            "and later, so cloro answers a request past result 30 with a " +
+            "400: pages above 3, or a url whose start + num is above 30. " +
+            "For up to 10 pages, send device mobile, ios or android with " +
+            "infiniteScroll: true. infiniteScroll on desktop, or with a url " +
+            "whose start is above 0, is a 400. Every result then has page " +
+            "1 and position counts on from 1. cloro enforces these rules; " +
+            "the input schema does not.",
             "A shopping card can carry a productResultToken only in a " +
             "desktop search (device: desktop, the default), on the first " +
             "page, and not every card does. Pass it to " +
