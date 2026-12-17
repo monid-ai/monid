@@ -9,8 +9,8 @@ export default defineEndpoint({
         displayName: "Airdrop Search",
         summary: "Searches and filters airdrop opportunities.",
         description: "Searches and filters airdrop opportunities. Filters: " +
-            "keyword, status, reward type, task type. Returns " +
-            "paginated results with optional task details.",
+            "keyword, lifecycle phase (`phase`), reward type, task type. " +
+            "Returns paginated results with optional task details.",
         docsUrl: "https://docs.asksurf.ai/data-api/search/airdrop",
         categories: ["onchain-data"],
         notes: [

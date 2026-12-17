@@ -1,0 +1,27 @@
+{
+    "name": "website",
+    "description": "Recorded live 2026-11-30: GET /v1/websites/nike.com, one retailer looked up by its domain; the `best_commission_rate` value is replaced with 0.01.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.trychannel3.com/v1/websites/nike.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "pxA7",
+                    "name": "Nike",
+                    "url": "nike.com",
+                    "logo_url": "https://cdn.trychannel3.com/logo-merchant-pxA7",
+                    "description": "Nike is a global brand selling athletic footwear, clothing, and bags.",
+                    "best_commission_rate": 0.01,
+                    "countries": [
+                        "US",
+                        "ES"
+                    ]
+                }
+            }
+        }
+    ]
+}
