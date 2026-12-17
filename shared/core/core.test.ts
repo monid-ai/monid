@@ -17,6 +17,7 @@ import {
     docHash,
     flatLines,
     fnKey,
+    formatZodError,
     getPath,
     hasMeteredLines,
     type Json,
@@ -93,6 +94,41 @@ Deno.test("parseSchema: typed value on success; ValidationError with context + s
     assert(error.message.includes('"a"'));
     assert(error.message.includes('"nested.b"'));
     assert(error.message.indexOf('"a"') < error.message.indexOf('"nested.b"'));
+});
+
+Deno.test("parseSchema / formatZodError: inherited property names in paths format cleanly", () => {
+    const schema = z.record(z.string(), z.number());
+    const bad = {
+        toString: "bad",
+        constructor: "bad",
+        valueOf: "bad",
+        hasOwnProperty: "bad",
+    };
+    const error = assertThrows(
+        () => parseSchema(schema, bad, "proto-keys"),
+        ValidationError,
+    );
+    assert(error.message.startsWith("proto-keys: "));
+    const parsed = JSON.parse(error.message.slice("proto-keys: ".length));
+    for (
+        const key of [
+            "toString",
+            "constructor",
+            "valueOf",
+            "hasOwnProperty",
+        ]
+    ) {
+        assert(Object.hasOwn(parsed, key), `missing formatted path ${key}`);
+        assert(Array.isArray(parsed[key]) && parsed[key].length === 1);
+    }
+    const protoFormatted = formatZodError(
+        new z.ZodError([{
+            code: "custom",
+            path: ["__proto__"],
+            message: "invalid",
+        }]),
+    );
+    assertEquals(protoFormatted, '{"__proto__":["invalid"]}');
 });
 
 // ---------------------------------------------------------------------------
@@ -344,6 +380,51 @@ Deno.test("creditsDisagree: float dust tolerated (1e-9); real deltas + one-sided
     assertEquals(creditsDisagree({ default: 0.5 }, {}), true);
     assertEquals(creditsDisagree({}, { default: 0.5 }), true);
     assertEquals(creditsDisagree({}, {}), false);
+});
+
+Deno.test("usage helpers: guard inherited property names and NaN in credits and counts", () => {
+    // creditsDisagree must not read Object.prototype.constructor or swallow NaN
+    assertEquals(creditsDisagree({ constructor: 5 }, {}), true);
+    assertEquals(creditsDisagree({}, { toString: 1 }), true);
+    assertEquals(
+        creditsDisagree({ default: Number.NaN }, { default: 1 }),
+        true,
+    );
+    assertEquals(
+        creditsDisagree({ default: 1 }, { default: Number.NaN }),
+        true,
+    );
+
+    // creditsOf must ignore inherited properties on quantities and accumulate safely
+    const protoNamedModel = zUsageModel.parse({
+        kind: "COMPOSITE",
+        components: {
+            toString: {
+                kind: "PER_UNIT",
+                unit: "RESULT",
+                consumes: { credit: "constructor", amount: 0.5 },
+            },
+            valueOf: {
+                kind: "PER_CALL",
+                consumes: { credit: "toString", amount: 1 },
+            },
+        },
+    });
+    assertEquals(creditsOf(protoNamedModel, {}), {});
+    assertEquals(
+        creditsOf(protoNamedModel, { toString: 3, valueOf: 1 }),
+        { constructor: 1.5, toString: 1 },
+    );
+
+    // countsMismatch rejects inherited component names not declared on the model
+    assert(
+        countsMismatch(compositeModel, { toString: 1 })
+            ?.includes("names no metered line"),
+    );
+    assert(
+        countsMismatch(compositeModel, { constructor: 1 })
+            ?.includes("names no metered line"),
+    );
 });
 
 // ---------------------------------------------------------------------------

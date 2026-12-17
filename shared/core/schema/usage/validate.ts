@@ -46,10 +46,12 @@ export function creditsOf(
     model: UsageModel,
     quantities: Record<string, number>,
 ): Record<string, number> {
-    const credits: Record<string, number> = {};
+    const credits = new Map<string, number>();
+    const quantityOf = (key: string): number =>
+        Object.hasOwn(quantities, key) ? quantities[key] : 0;
     const draw = (creditId: string, amount: number) => {
-        if (amount <= 0) return;
-        credits[creditId] = (credits[creditId] ?? 0) + amount;
+        if (!Number.isFinite(amount) || amount <= 0) return;
+        credits.set(creditId, (credits.get(creditId) ?? 0) + amount);
     };
     switch (model.kind) {
         case "FREE":
@@ -57,19 +59,19 @@ export function creditsOf(
         case "PER_CALL":
             draw(
                 model.consumes.credit,
-                (quantities[CALL_KEY] ?? 0) > 0 ? model.consumes.amount : 0,
+                quantityOf(CALL_KEY) > 0 ? model.consumes.amount : 0,
             );
-            return credits;
+            return Object.fromEntries(credits);
         case "PER_UNIT":
             draw(
                 model.consumes.credit,
-                Math.ceil((quantities[model.unit] ?? 0) / model.every) *
+                Math.ceil(quantityOf(model.unit) / model.every) *
                     model.consumes.amount,
             );
-            return credits;
+            return Object.fromEntries(credits);
         case "COMPOSITE": {
             for (const [id, component] of Object.entries(model.components)) {
-                const quantity = quantities[id] ?? 0;
+                const quantity = quantityOf(id);
                 if (component.kind === "PER_CALL") {
                     draw(
                         component.consumes.credit,
@@ -83,7 +85,7 @@ export function creditsOf(
                     );
                 }
             }
-            return credits;
+            return Object.fromEntries(credits);
         }
         default:
             model satisfies never;
@@ -143,8 +145,10 @@ export function creditsDisagree(
 ): boolean {
     const pools = new Set([...Object.keys(claim), ...Object.keys(derived)]);
     for (const pool of pools) {
-        const delta = Math.abs((claim[pool] ?? 0) - (derived[pool] ?? 0));
-        if (delta > CREDITS_EPSILON) return true;
+        const claimed = Object.hasOwn(claim, pool) ? claim[pool] : 0;
+        const folded = Object.hasOwn(derived, pool) ? derived[pool] : 0;
+        const delta = Math.abs(claimed - folded);
+        if (!(delta <= CREDITS_EPSILON)) return true;
     }
     return false;
 }
@@ -188,7 +192,8 @@ export function countsMismatch(
         }
         case "COMPOSITE": {
             const bad = keys.find((key) =>
-                model.components[key]?.kind !== "PER_UNIT"
+                !Object.hasOwn(model.components, key) ||
+                model.components[key].kind !== "PER_UNIT"
             );
             return bad !== undefined
                 ? `counts key "${bad}" names no metered line ` +
