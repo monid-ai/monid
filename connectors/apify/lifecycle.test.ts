@@ -267,7 +267,7 @@ Deno.test("apify: a NON-ARRAY dataset body fails retriable — never a silent em
             `${HERE}fixtures/run-succeeded.json`,
         );
         fixture.calls[3].res.body = body;
-        const error = await assertRejects(() =>
+        const error = await assertRejects(async () =>
             runEndpoint({
                 unit: await testSealedUnit(id),
                 input: inputFor(id),
@@ -309,7 +309,7 @@ Deno.test("apify#harvestapi/linkedin-profile-search: a NON-ARRAY dataset body fa
     const fixture = await loadFixture(`${HERE}fixtures/pay-per-event.json`);
     const id = "apify#harvestapi/linkedin-profile-search";
     fixture.calls[2].res.body = { error: "transient" };
-    const error = await assertRejects(() =>
+    const error = await assertRejects(async () =>
         runEndpoint({
             unit: await testSealedUnit(id),
             input: inputFor(id),
