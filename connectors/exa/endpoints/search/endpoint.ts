@@ -49,8 +49,13 @@ export default defineEndpoint({
             "Each result above 10 adds $0.001, and each result summary adds " +
             "$0.001.",
         notes: [
-            "type lite rejects outputSchema, systemPrompt, " +
-            "contents.summary and contents.maxAgeHours.",
+            "type lite accepts only query, numResults, category, " +
+            "includeDomains, excludeDomains, startPublishedDate, " +
+            "endPublishedDate, userLocation, moderation, contents.text and " +
+            "contents.highlights. Any other parameter (outputSchema, " +
+            "systemPrompt, additionalQueries, contents.summary, " +
+            "contents.subpages, ...) is rejected with a 400 and not " +
+            "charged; use type auto for those.",
         ],
         docsUrl: "https://exa.ai/docs/reference/search",
         categories: ["web-search"],

@@ -28,13 +28,16 @@ export const zExaSearchBody = z.object({
     ).optional(),
     category: z.enum([
         "company",
+        "publication",
         "research paper",
         "news",
         "personal site",
         "financial report",
         "people",
     ]).optional().describe(
-        "Data category to focus the search on. 'company' and 'people' do not support " +
+        "Data category to focus the search on. 'publication' returns research " +
+            "papers, preprints and journal articles ('research paper' still works). " +
+            "'company' and 'people' do not support " +
             "published-date filters or excludeDomains — sending them returns 400.",
     ),
     includeDomains: z.array(z.string()).optional().describe(

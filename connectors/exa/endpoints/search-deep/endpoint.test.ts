@@ -130,18 +130,20 @@ Deno.test(`${ID} schema gate: flat-price limits are enforced`, async () => {
             "INVALID_INPUT",
         );
     }
-    await assertInputAccepted({
-        unit,
-        input: {
-            body: {
-                query: "q",
-                type: "deep-lite",
-                numResults: 10,
-                contents: { highlights: true },
-            },
+    const acceptedBodies: Json[] = [
+        {
+            query: "q",
+            type: "deep-lite",
+            numResults: 10,
+            contents: { highlights: true },
         },
-        mode: "replay",
-    });
+        // Exa's publication category and the older research paper value
+        { query: "q", category: "publication" },
+        { query: "q", category: "research paper" },
+    ];
+    for (const body of acceptedBodies) {
+        await assertInputAccepted({ unit, input: { body }, mode: "replay" });
+    }
 });
 
 Deno.test(`${ID} wire body: type defaults to deep; the stream strip is top-level only`, async () => {

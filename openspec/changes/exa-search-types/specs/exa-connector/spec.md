@@ -26,7 +26,39 @@ provider defaults SHALL remain unchanged.
 - **THEN** evidence is `{lite_search: 1, additional_result: 2,
   summary: 12}` and credits are $0.018
 
+#### Scenario: Summaries settle on delivered results
+- **WHEN** `exa#search` runs with `type: "instant"`, `numResults: 12`,
+  `contents.summary: {}`, and Exa returns 11 results, 3 of them carrying
+  a summary, with no `costDollars` receipt
+- **THEN** usage is `{credits: {default: 0.008}, evidence:
+  {lite_search: 1, additional_result: 1, summary: 3}}`
+
 ## ADDED Requirements
+
+### Requirement: Search categories include publication
+`exa#search`, `exa#search/lite` and `exa#search/deep` SHALL accept
+`category: "publication"` (Exa's scholarly publication index: research
+papers, preprints and journal articles) and SHALL keep accepting
+`"research paper"`.
+
+#### Scenario: Publication category is accepted
+- **WHEN** any of the three endpoints runs with `category:
+  "publication"` or `category: "research paper"`
+- **THEN** the input passes validation
+
+### Requirement: Search notes list the parameters lite accepts
+`exa#search` SHALL note that `type: "lite"` accepts only `query`,
+`numResults`, `category`, `includeDomains`, `excludeDomains`,
+`startPublishedDate`, `endPublishedDate`, `userLocation`, `moderation`,
+`contents.text` and `contents.highlights`, that Exa rejects any other
+parameter with a 400 and does not charge for it, and SHALL point those
+requests to `type: "auto"`.
+
+#### Scenario: A lite request with a parameter outside the list
+- **WHEN** a caller reads the `exa#search` notes before sending
+  `type: "lite"` with `additionalQueries` or `contents.subpages`
+- **THEN** the notes say lite does not accept them and to use
+  `type: "auto"`
 
 ### Requirement: Lite search endpoint
 The connector SHALL provide `exa#search/lite` (public path

@@ -129,12 +129,16 @@ Deno.test(`${ID} schema gate: result bounds and category are enforced`, async ()
             "INVALID_INPUT",
         );
     }
-    // the passing near-twin
-    await assertInputAccepted({
-        unit,
-        input: { body: { query: "q", numResults: 10 } },
-        mode: "replay",
-    });
+    // the passing near-twins: 10 results, Exa's publication category and
+    // the older research paper value
+    const acceptedBodies: Json[] = [
+        { query: "q", numResults: 10 },
+        { query: "q", category: "publication" },
+        { query: "q", category: "research paper" },
+    ];
+    for (const body of acceptedBodies) {
+        await assertInputAccepted({ unit, input: { body }, mode: "replay" });
+    }
 });
 
 Deno.test(`${ID} schema gate: unsupported properties are rejected before the wire`, async () => {

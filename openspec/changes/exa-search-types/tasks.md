@@ -57,3 +57,15 @@
 - [x] 5.1 ids.lock.json: `exa#search/deep`, `exa#search/lite`
 - [x] 5.2 Verify: fmt · lint · check · test · test:live (exa) ·
       double-compile · version:check · ids:check · engine:run smoke
+
+## 6. Maintainer review (2026-12-17)
+
+- [x] 6.1 Shared search body: `category` gains `publication` (Exa's
+      scholarly publication index); `research paper` stays for
+      compatibility; passing cases on exa#search, Lite and Deep
+- [x] 6.2 exa#search lite note lists the parameters lite accepts and
+      points other requests to `auto`; a test holds the list to the
+      compiled exa#search/lite body
+- [x] 6.3 exa#search settle test: synthetic replay (instant, 12
+      requested, 11 returned, 3 with a summary, no `costDollars`) pins
+      usage at $0.008

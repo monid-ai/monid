@@ -1,6 +1,7 @@
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
+    assertInputAccepted,
     estimateEndpoint,
     liveSkip,
     loadFixture,
@@ -101,6 +102,44 @@ Deno.test("exa#search: `stream` is not exposed, and stripped defensively before 
     assertEquals(result.isProviderError, false);
 });
 
+Deno.test("exa#search category: publication and the older research paper are accepted", async () => {
+    const unit = await testSealedUnit("exa#search");
+    for (const category of ["publication", "research paper"]) {
+        await assertInputAccepted({
+            unit,
+            input: { body: { query: "q", category } },
+            mode: "replay",
+        });
+    }
+});
+
+Deno.test("exa#search lite note: lists exactly the parameters exa#search/lite accepts", async () => {
+    const unit = await testSealedUnit("exa#search");
+    const lite = await testSealedUnit("exa#search/lite");
+    const note = (unit.doc.meta.notes ?? []).find((n) =>
+        n.startsWith("type lite accepts only ")
+    );
+    assert(note, "exa#search must carry the lite note");
+    const listed = note.slice("type lite accepts only ".length)
+        .split(". Any other parameter")[0]
+        .split(/, | and /);
+    // the dedicated Lite endpoint's compiled body is the tested list of
+    // what lite accepts; the note names the same fields
+    const body = lite.doc.input.schema.body?.properties as Record<
+        string,
+        { properties?: Record<string, unknown> }
+    >;
+    const accepted = Object.keys(body).flatMap((key) =>
+        key === "contents"
+            ? Object.keys(body.contents.properties ?? {}).map((sub) =>
+                `contents.${sub}`
+            )
+            : [key]
+    );
+    assertEquals([...listed].sort(), [...accepted].sort());
+    assert(note.endsWith("use type auto for those."));
+});
+
 Deno.test({
     name: "exa#search live (gated on EXA_API_KEY)",
     ignore: liveSkip("exa"),
@@ -173,4 +212,35 @@ Deno.test("exa#search estimate: extra results and summaries add $0.001 each", as
         summary: 12,
     });
     assertAlmostEquals(usage.credits.default, 0.018, 1e-9);
+});
+
+Deno.test("exa#search settle: without a receipt, summaries are counted on delivered results", async () => {
+    const unit = await testSealedUnit("exa#search");
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-summaries.json`,
+    );
+    const result = await runEndpoint({
+        unit,
+        input: {
+            body: {
+                query: "sodium-ion battery cost reports",
+                type: "instant",
+                numResults: 12,
+                contents: { summary: {} },
+            },
+        },
+        mode: "replay",
+        fixture,
+    });
+
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    // No costDollars receipt, so the fold settles on what was delivered:
+    // 11 results (1 above the included 10), 3 of them with a summary —
+    // $0.004 + $0.001 + $0.003. Counting requested summaries (12) or every
+    // returned row (11) would change the summary count and the credits.
+    assertEquals(result.usage, {
+        credits: { default: 0.008 },
+        evidence: { lite_search: 1, additional_result: 1, summary: 3 },
+    });
 });
