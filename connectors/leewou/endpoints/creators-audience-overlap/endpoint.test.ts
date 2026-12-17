@@ -112,16 +112,16 @@ Deno.test(`${ID} synthetic-submit-replayed-reused: a re-sent submit replayed wit
     assertEquals(result.usage, { credits: {}, evidence: { CREDIT: 0 } });
 });
 
-Deno.test(`${ID} synthetic-submit-stuck: a key still running after 11 re-sends settles the 409 as data, zero usage`, async () => {
+Deno.test(`${ID} synthetic-submit-stuck: a key still running after 10 re-sends settles the 409 as data, zero usage`, async () => {
     const { fixture, result } = await replay("synthetic-submit-stuck");
     assertEquals(result.httpStatus, 409);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals((result.output as { code: string }).code, "conflict");
-    // exactly 12 sends (the submit, then 11 re-sends): with one fewer
+    // exactly 11 sends (the submit, then 10 re-sends): with one fewer
     // recorded answer the last send is lost in transit, and a lost call at
     // the cap ends the run (no answer to settle as data)
-    assertEquals(fixture.calls.length, 12);
+    assertEquals(fixture.calls.length, 11);
     const unit = await testSealedUnit(ID);
     await assertRejects(
         () =>
@@ -129,7 +129,7 @@ Deno.test(`${ID} synthetic-submit-stuck: a key still running after 11 re-sends s
                 unit,
                 input: INPUT,
                 mode: "replay",
-                fixture: { ...fixture, calls: fixture.calls.slice(0, 11) },
+                fixture: { ...fixture, calls: fixture.calls.slice(0, 10) },
             }),
         Error,
         "leewou job submit never answered",
@@ -165,7 +165,7 @@ Deno.test(`${ID} synthetic-key-conflict: a 409 for a key used with another body 
     );
     assertEquals(fixture.calls.length, 1);
     assertEquals(fixture.calls[0].res.headers?.["retry-after"], undefined);
-    // the same answer to the submit and to each of its 11 re-sends, the cap
+    // the same answer to the submit and to each of its 10 re-sends, the cap
     // synthetic-submit-stuck shows
     const unit = await testSealedUnit(ID);
     const answered = (sends: number) =>
@@ -175,15 +175,15 @@ Deno.test(`${ID} synthetic-key-conflict: a 409 for a key used with another body 
             mode: "replay",
             fixture: { ...fixture, calls: Array(sends).fill(fixture.calls[0]) },
         });
-    const result = await answered(12);
+    const result = await answered(11);
     assertEquals(result.httpStatus, 409);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals((result.output as { code: string }).code, "conflict");
-    // every one of the 12 sends was made: with one answer fewer, the last
+    // every one of the 11 sends was made: with one answer fewer, the last
     // send is lost in transit and the run ends without an answer to settle
     await assertRejects(
-        () => answered(11),
+        () => answered(10),
         Error,
         "leewou job submit never answered",
     );
@@ -229,6 +229,111 @@ Deno.test(`${ID}: a job read lost in transit keeps the run open, and the next re
     assertEquals(result.usage.credits, { default: 80 });
     // the submit's Retry-After (2 s), then 15 s after the lost read
     assertEquals(slept, [2_000, 15_000]);
+});
+
+/** One answer per call, in order; "lost" (or none left) fails in transit. */
+type Answer =
+    | "lost"
+    | { status: number; headers?: Record<string, string>; body: Json };
+
+/** Runs the endpoint against these answers: its result, the methods it sent and the waits it took. */
+const runOn = async (answers: Answer[]) => {
+    const sent: string[] = [];
+    const slept: number[] = [];
+    const engine = new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (_input, init) => {
+                sent.push(String(init?.method ?? "GET"));
+                const answer = answers[sent.length - 1];
+                if (answer === undefined || answer === "lost") {
+                    return Promise.reject(new TypeError("connection lost"));
+                }
+                // A proxy's page is text; Leewou answers JSON.
+                const text = typeof answer.body === "string"
+                    ? answer.body
+                    : JSON.stringify(answer.body);
+                return Promise.resolve(
+                    new Response(text, {
+                        status: answer.status,
+                        headers: {
+                            "content-type": typeof answer.body === "string"
+                                ? "text/html"
+                                : "application/json",
+                            ...answer.headers,
+                        },
+                    }),
+                );
+            },
+        }),
+        sleep: (ms) => {
+            slept.push(ms);
+            return Promise.resolve();
+        },
+    });
+    const loaded = await engine.load(await testSealedUnit(ID));
+    return { result: await loaded.run(INPUT), sent, slept };
+};
+
+Deno.test(`${ID}: a gateway's 502, 503 or 504 on the submit is re-sent under the same key, and the job it started settles its 80`, async () => {
+    const happy = await loadFixture(`${fixturesDir}happy.json`);
+    const [submitted, finished] = happy.calls.map((call) => call.res);
+    const gateways: Answer[] = [
+        {
+            status: 504,
+            body: "<html><body><h1>504 Gateway Time-out</h1></body></html>",
+        },
+        { status: 502, body: null },
+        // a 503 without Leewou's {error: {code}} envelope is a proxy's too
+        { status: 503, body: { message: "Service Unavailable" } },
+    ];
+    for (const gateway of gateways) {
+        const { result, sent, slept } = await runOn([
+            gateway,
+            submitted,
+            finished,
+        ]);
+        // the gateway's answer, the same POST again, then the job read
+        assertEquals(sent, ["POST", "POST", "GET"]);
+        assertEquals(result.httpStatus, 200);
+        assertEquals(result.isProviderError, false);
+        assertEquals(result.usage.credits, { default: 80 });
+        // 5 s after the gateway's answer, then the replay's Retry-After (2 s)
+        assertEquals(slept, [5_000, 2_000]);
+    }
+});
+
+Deno.test(`${ID}: Leewou's own 503 on the submit is its answer: relayed at once, one POST, zero usage`, async () => {
+    const { result, sent } = await runOn([{
+        status: 503,
+        headers: { "retry-after": "60" },
+        body: {
+            error: {
+                type: "api_error",
+                code: "temporarily_unavailable",
+                message:
+                    "This analysis is temporarily unavailable. Retry in a minute.",
+            },
+        },
+    }]);
+    assertEquals(sent, ["POST"]);
+    assertEquals(result.httpStatus, 503);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test(`${ID}: a re-sent submit that names a job still processing is read after its Retry-After`, async () => {
+    const happy = await loadFixture(`${fixturesDir}happy.json`);
+    const [submitted, finished] = happy.calls.map((call) => call.res);
+    const { result, sent, slept } = await runOn([
+        "lost",
+        { ...submitted, headers: { ...submitted.headers, "retry-after": "7" } },
+        finished,
+    ]);
+    assertEquals(sent, ["POST", "POST", "GET"]);
+    assertEquals(result.usage.credits, { default: 80 });
+    // 5 s after the lost submit, then the replay's own 7 s
+    assertEquals(slept, [5_000, 7_000]);
 });
 
 Deno.test(`${ID} failed (recorded): no audience data on either creator: a synthesized 422 not_enough_creators, zero usage`, async () => {

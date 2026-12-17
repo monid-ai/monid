@@ -1,5 +1,6 @@
 import type {
     HookLogger,
+    HttpResult,
     LifecycleOutcome,
     LifecycleStartData,
     LifecycleTickData,
@@ -69,21 +70,33 @@ import type {
 /**
  * SUBMIT: one POST, answered at once, under the run's idempotency key.
  *   - AN UNANSWERED SUBMIT KEEPS THE RUN OPEN (the heygen `video.ts`
- *     pattern). That is a POST lost in transit, which may have arrived, or
- *     any `409 conflict`. Leewou answers `conflict` both for "a request
- *     with this Idempotency-Key is still running" (an earlier attempt of
- *     this start, still being accepted) and for "this key was used with a
- *     different request"; the two share one code and nothing documented
- *     tells them apart. The second can't happen here: the key is this
- *     run's own and every attempt of the run sends the same body. So a 409
- *     means a job may exist, and be charged, that no answer has named. The
- *     run stays `RUNNING` with no job id (`stage: "submit"`), and the poll
- *     sends the same submit again under the same key until Leewou names
- *     the job or replays its answer. It doesn't depend on the host
+ *     pattern). Three answers leave a job that may exist, and be charged,
+ *     without any answer naming it:
+ *       - a POST lost in transit, which may have arrived;
+ *       - any `409 conflict`. Leewou answers `conflict` both for "a request
+ *         with this Idempotency-Key is still running" (an earlier attempt
+ *         of this start, still being accepted) and for "this key was used
+ *         with a different request"; the two share one code and nothing
+ *         documented tells them apart. The second can't happen here: the
+ *         key is this run's own and every attempt of the run sends the same
+ *         body;
+ *       - a gateway's answer (a 502 or 504, or a 408 or 5xx without
+ *         Leewou's `{error: {code}}` envelope): the proxy in front of
+ *         Leewou gave up or lost the connection, which can happen after
+ *         Leewou accepted the job.
+ *     The run stays `RUNNING` with no job id (`stage: "submit"`), and the
+ *     poll sends the same submit again under the same key until Leewou
+ *     names the job or replays its answer. It doesn't depend on the host
  *     retrying a failed start. A key that is somehow mismatched stays 409
  *     on every re-send and settles at the cap below, zero-billed.
- *   - A job that comes back finished with `X-Reused-Job: true` settles 0,
- *     whatever its body says, the same rule as a reused job still running.
+ *   - Leewou's own error answer (its `{error: {code}}` envelope, a 5xx
+ *     included) is final: Leewou refused the request, created and charged
+ *     nothing, and freed the key. It is relayed as data at once, so a
+ *     `data_collecting` reaches the agent now, not after the re-sends.
+ *   - A 2xx is settled by `acceptedJob`. The poll settles a re-sent
+ *     submit's 2xx with an identical copy of it (and of `retryAfterMs`): a
+ *     fn compiles to standalone source, with no module scope to share a
+ *     helper through.
  */
 export const submitJob = async (
     { data, utils, logger }: {
@@ -92,6 +105,60 @@ export const submitJob = async (
         logger: HookLogger;
     },
 ): Promise<LifecycleOutcome> => {
+    /** `Retry-After` seconds as a poll delay, clamped to 1-60 seconds. */
+    const retryAfterMs = (r: HttpResult | undefined): number | undefined => {
+        const after = Number(r?.headers["retry-after"]);
+        return Number.isFinite(after) && after > 0
+            ? Math.min(Math.max(after * 1000, 1_000), 60_000)
+            : undefined;
+    };
+    /**
+     * A 2xx submit answer. A job that comes back finished settles on it
+     * with its receipt: 0 when `X-Reused-Job: true`, whatever its body says
+     * (the rule for a reused job still running too), else its
+     * `credits_charged`. One still processing is named in state (with this
+     * request's 0 when reused) and read after `Retry-After`.
+     */
+    const acceptedJob = (r: HttpResult): LifecycleOutcome => {
+        const jobId = utils.json.optionalStr(r.body, "$.id");
+        if (jobId === undefined) {
+            // A keyed retry would replay this same answer.
+            throw Object.assign(
+                new Error("leewou job submit returned no job id"),
+                { retriable: false },
+            );
+        }
+        const reused = r.headers["x-reused-job"] === "true";
+        if (utils.json.optionalStr(r.body, "$.status") === "completed") {
+            const charged = reused
+                ? 0
+                : utils.json.optionalGet(r.body, "$.credits_charged");
+            return {
+                kind: "COMPLETED",
+                httpStatus: r.status,
+                output: r.body,
+                state: {
+                    externalRunId: jobId,
+                    ...(typeof charged === "number"
+                        ? { data: { creditsCharged: charged } }
+                        : {}),
+                },
+            };
+        }
+        // Still processing. Leewou says when to look again, in seconds.
+        const after = retryAfterMs(r);
+        return {
+            kind: "RUNNING",
+            state: {
+                externalRunId: jobId,
+                ...(reused
+                    ? { data: { creditsCharged: 0, reused: true } }
+                    : {}),
+            },
+            ...(after !== undefined ? { pollAfterMs: after } : {}),
+        };
+    };
+
     const res = await utils.request({
         headers: {
             ...data.request.headers,
@@ -103,59 +170,28 @@ export const submitJob = async (
         if (error?.retriable === true) return undefined;
         throw error;
     });
-    if (res === undefined || res.status === 409) {
-        const after = Number(res?.headers["retry-after"]);
+    if (
+        res === undefined || res.status === 409 ||
+        // A gateway's answer, not Leewou's: a 502 or 504 (Leewou never
+        // answers either), or a 408 or 5xx without Leewou's error envelope.
+        res.status === 502 || res.status === 504 ||
+        ((res.status === 408 || res.status >= 500) &&
+            typeof utils.json.optionalGet(res.body, "$.error.code") !==
+                "string")
+    ) {
         logger.warn("leewou job submit unanswered", {
             status: res?.status ?? 0,
         });
         return {
             kind: "RUNNING",
             state: { stage: "submit" },
-            pollAfterMs: Number.isFinite(after) && after > 0
-                ? Math.min(Math.max(after * 1000, 1_000), 60_000)
-                : 5_000,
+            pollAfterMs: retryAfterMs(res) ?? 5_000,
         };
     }
     if (res.status < 200 || res.status >= 300) {
         return { kind: "COMPLETED", httpStatus: res.status, output: res.body };
     }
-    const jobId = utils.json.optionalStr(res.body, "$.id");
-    if (jobId === undefined) {
-        // A keyed retry would replay this same answer.
-        throw Object.assign(
-            new Error("leewou job submit returned no job id"),
-            { retriable: false },
-        );
-    }
-    const reused = res.headers["x-reused-job"] === "true";
-    if (utils.json.optionalStr(res.body, "$.status") === "completed") {
-        const charged = reused
-            ? 0
-            : utils.json.optionalGet(res.body, "$.credits_charged");
-        return {
-            kind: "COMPLETED",
-            httpStatus: res.status,
-            output: res.body,
-            state: {
-                externalRunId: jobId,
-                ...(typeof charged === "number"
-                    ? { data: { creditsCharged: charged } }
-                    : {}),
-            },
-        };
-    }
-    // Still processing. Leewou says when to look again, in seconds.
-    const after = Number(res.headers["retry-after"]);
-    return {
-        kind: "RUNNING",
-        state: {
-            externalRunId: jobId,
-            ...(reused ? { data: { creditsCharged: 0, reused: true } } : {}),
-        },
-        ...(Number.isFinite(after) && after > 0
-            ? { pollAfterMs: Math.min(Math.max(after * 1000, 1_000), 60_000) }
-            : {}),
-    };
+    return acceptedJob(res);
 };
 
 /**
@@ -172,14 +208,21 @@ export const submitJob = async (
  *   - Any other non-2xx (`404 not_found`: no such job) is relayed as data.
  *   - While the submit is unanswered (`stage: "submit"`, see the submit)
  *     there is no job to read: the tick sends the same submit again under
- *     the same key. A 2xx names the job, and the run reads it from the
- *     next tick on (a finished one too: its read settles the same way).
- *     One still unanswered (lost in transit, 408, 409, 429 or 5xx) waits
- *     `Retry-After` (1 to 60 seconds), else 5 seconds. After 10 of those
- *     polls the run settles the last answer as zero-billed data (a lost
- *     call throws): Leewou answers an accepted submit in about a second,
- *     so a key still "running" by then is stuck. Any other answer is
- *     Leewou's to that submit and ends the run as data.
+ *     the same key, and a 2xx is settled by `acceptedJob`, as on the first
+ *     send. A finished job settles on that answer with its receipt (a
+ *     replay of this run's own job states its charge; 0 when reused); a
+ *     later read could fail or return a different status, and must not
+ *     decide a job that already finished. One still processing is read
+ *     after `Retry-After`.
+ *     A re-send still unanswered (lost in transit, 408, 409, 429 or 5xx,
+ *     Leewou's own included: a refusal before Leewou checks the key, such
+ *     as a rate limit, says nothing about the job an earlier send may have
+ *     started) waits `Retry-After` (1 to 60 seconds), else 5 seconds. The
+ *     `MAX_SUBMIT_RESENDS`th re-send still unanswered settles as
+ *     zero-billed data (a lost call throws): Leewou answers an accepted
+ *     submit in about a second, so a key still "running" by then is
+ *     stuck. Any other answer is Leewou's to that submit and ends the run
+ *     as data.
  */
 export const pollJob = async (
     { data, utils, logger }: {
@@ -188,6 +231,63 @@ export const pollJob = async (
         logger: HookLogger;
     },
 ): Promise<LifecycleOutcome> => {
+    /** Re-sends of an unanswered submit before the run settles (D4). */
+    const MAX_SUBMIT_RESENDS = 10;
+    // Identical copies of submitJob's (fns can't share a helper).
+    /** `Retry-After` seconds as a poll delay, clamped to 1-60 seconds. */
+    const retryAfterMs = (r: HttpResult | undefined): number | undefined => {
+        const after = Number(r?.headers["retry-after"]);
+        return Number.isFinite(after) && after > 0
+            ? Math.min(Math.max(after * 1000, 1_000), 60_000)
+            : undefined;
+    };
+    /**
+     * A 2xx submit answer. A job that comes back finished settles on it
+     * with its receipt: 0 when `X-Reused-Job: true`, whatever its body says
+     * (the rule for a reused job still running too), else its
+     * `credits_charged`. One still processing is named in state (with this
+     * request's 0 when reused) and read after `Retry-After`.
+     */
+    const acceptedJob = (r: HttpResult): LifecycleOutcome => {
+        const jobId = utils.json.optionalStr(r.body, "$.id");
+        if (jobId === undefined) {
+            // A keyed retry would replay this same answer.
+            throw Object.assign(
+                new Error("leewou job submit returned no job id"),
+                { retriable: false },
+            );
+        }
+        const reused = r.headers["x-reused-job"] === "true";
+        if (utils.json.optionalStr(r.body, "$.status") === "completed") {
+            const charged = reused
+                ? 0
+                : utils.json.optionalGet(r.body, "$.credits_charged");
+            return {
+                kind: "COMPLETED",
+                httpStatus: r.status,
+                output: r.body,
+                state: {
+                    externalRunId: jobId,
+                    ...(typeof charged === "number"
+                        ? { data: { creditsCharged: charged } }
+                        : {}),
+                },
+            };
+        }
+        // Still processing. Leewou says when to look again, in seconds.
+        const after = retryAfterMs(r);
+        return {
+            kind: "RUNNING",
+            state: {
+                externalRunId: jobId,
+                ...(reused
+                    ? { data: { creditsCharged: 0, reused: true } }
+                    : {}),
+            },
+            ...(after !== undefined ? { pollAfterMs: after } : {}),
+        };
+    };
+
     const state = data.lifecycle.state;
     if (state.stage === "submit") {
         const sent = await utils.request({
@@ -204,11 +304,14 @@ export const pollJob = async (
             sent === undefined || sent.status === 408 ||
             sent.status === 409 || sent.status === 429 || sent.status >= 500
         ) {
+            // `attempts` counts the polls before this one, so this tick is
+            // re-send number attempts + 1.
+            const resend = state.timing.attempts + 1;
             logger.warn("leewou job submit still unanswered", {
                 status: sent?.status ?? 0,
-                attempts: state.timing.attempts,
+                resend,
             });
-            if (state.timing.attempts >= 10) {
+            if (resend >= MAX_SUBMIT_RESENDS) {
                 if (sent === undefined) {
                     throw Object.assign(
                         new Error("leewou job submit never answered"),
@@ -221,12 +324,9 @@ export const pollJob = async (
                     output: sent.body,
                 };
             }
-            const wait = Number(sent?.headers["retry-after"]);
             return {
                 kind: "RUNNING",
-                pollAfterMs: Number.isFinite(wait) && wait > 0
-                    ? Math.min(Math.max(wait * 1000, 1_000), 60_000)
-                    : 5_000,
+                pollAfterMs: retryAfterMs(sent) ?? 5_000,
             };
         }
         if (sent.status < 200 || sent.status >= 300) {
@@ -236,24 +336,8 @@ export const pollJob = async (
                 output: sent.body,
             };
         }
-        const found = utils.json.optionalStr(sent.body, "$.id");
-        if (found === undefined) {
-            throw Object.assign(
-                new Error("leewou job submit returned no job id"),
-                { retriable: false },
-            );
-        }
-        // The whole next state: the job is named, the next tick reads it.
-        return {
-            kind: "RUNNING",
-            state: {
-                externalRunId: found,
-                ...(sent.headers["x-reused-job"] === "true"
-                    ? { data: { creditsCharged: 0, reused: true } }
-                    : {}),
-            },
-            pollAfterMs: 1_000,
-        };
+        // A present state replaces the whole fn-state: `stage` goes.
+        return acceptedJob(sent);
     }
     const jobId = state.externalRunId;
     if (jobId === undefined) {
@@ -275,16 +359,13 @@ export const pollJob = async (
         logger.warn("leewou job status lookup lost in transit", { jobId });
         return { kind: "RUNNING", pollAfterMs: 15_000 };
     }
-    const after = Number(res.headers["retry-after"]);
-    const retryAfterMs = Number.isFinite(after) && after > 0
-        ? Math.min(Math.max(after * 1000, 1_000), 60_000)
-        : undefined;
+    const after = retryAfterMs(res);
     if (res.status === 408 || res.status === 429 || res.status >= 500) {
         logger.warn("leewou job status lookup transient", {
             jobId,
             status: res.status,
         });
-        return { kind: "RUNNING", pollAfterMs: retryAfterMs ?? 15_000 };
+        return { kind: "RUNNING", pollAfterMs: after ?? 15_000 };
     }
     if (res.status < 200 || res.status >= 300) {
         return { kind: "COMPLETED", httpStatus: res.status, output: res.body };
@@ -346,7 +427,7 @@ export const pollJob = async (
             },
         };
     }
-    return retryAfterMs !== undefined
-        ? { kind: "RUNNING", pollAfterMs: retryAfterMs }
+    return after !== undefined
+        ? { kind: "RUNNING", pollAfterMs: after }
         : { kind: "RUNNING" };
 };

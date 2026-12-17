@@ -88,16 +88,39 @@ code, and its docs say to branch on the code. Telling them apart by
 409. The second case can't happen here: the key is the run's own and
 every attempt of the run sends the same body. So a 409, like a submit
 lost in transit, means a job may exist and be charged that no answer has
-named. The run stays `RUNNING` with `stage: "submit"` and no job id, and
-the poll sends the same submit again under the same key until Leewou
-names the job or replays its answer (the heygen pattern). This works
-without the host retrying a failed start: the OSS `run()` calls `start()`
-once. Re-sends wait `Retry-After` (1-60 seconds), else 5 seconds. After
-10 polls the run settles the last 409 as zero-billed data (a lost call
-throws), because Leewou accepts a submit in about a second and a key
-still "running" by then is stuck. A key that was somehow used with
-another body ends the same way, about 50 seconds later than if it were
-settled at once.
+named. A gateway's answer on the submit means the same: a 502 or 504
+(Leewou never answers either itself), or a 408 or 5xx without Leewou's
+`{error: {code}}` envelope, is the proxy in front of Leewou giving up or
+losing the connection, which can happen after Leewou accepted the job.
+Leewou's own error answer, a 5xx included, is final: Leewou refused the
+request, created and charged nothing, and freed the key (its idempotency
+record is kept only for answers it completes). It is relayed as data at
+once, so a `data_collecting` reaches the agent now rather than after the
+re-sends.
+
+The run stays `RUNNING` with `stage: "submit"` and no job id, and the
+poll sends the same submit again under the same key until Leewou names
+the job or replays its answer (the heygen pattern). This works without
+the host retrying a failed start: the OSS `run()` calls `start()` once.
+On a re-send, any 408, 409, 429 or 5xx counts as unanswered, Leewou's own
+included: a refusal before Leewou checks the key, such as a rate limit,
+says nothing about the job an earlier send may have started. Re-sends
+wait `Retry-After` (1-60 seconds), else 5 seconds. The 10th re-send
+still unanswered settles as zero-billed data (a lost call throws), so a
+run sends at most 11 submits: Leewou accepts a submit in about a second,
+and a key still "running" by then is stuck. A key that was somehow used
+with another body ends the same way, about 50 seconds later than if it
+were settled at once.
+
+A re-sent submit's 2xx is settled exactly like the first send's. A job
+that comes back finished settles on that answer with its receipt (an
+idempotent replay of the run's own job states its charge in the body; 0
+when `X-Reused-Job: true`), with no status read: a later read could fail
+or answer something else, and must not decide a job that has already
+finished. One still processing is named and read after `Retry-After`.
+Both fns hold identical copies of that step, because a fn compiles to
+standalone source with no module scope to share a helper through; tests
+run the same answers through both paths.
 
 The poll follows `Retry-After` (Leewou sends 2 to 15 seconds, clamped to
 1-60). A status read lost in transit, or answering 408, 429 or 5xx, says

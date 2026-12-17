@@ -125,11 +125,16 @@ set by the endpoint and never by the caller.
 - **THEN** the request body sent to Leewou has `exclude_hidden: false`
 
 ### Requirement: An unanswered submit is sent again by the run itself
-A job submit lost in transit, or answered `409 conflict` with or
-without `Retry-After`, SHALL keep the run open, and the poll SHALL send
-the same submit again under the same `Idempotency-Key` until Leewou names
-the job. After 10 polls still unanswered, the run SHALL settle the last
-answer as zero-billed data.
+A job submit lost in transit, answered `409 conflict` with or without
+`Retry-After`, or answered by a gateway (a 502 or 504, or a 408 or 5xx
+without Leewou's `{error: {code}}` envelope) SHALL keep the run open, and
+the poll SHALL send the same submit again under the same
+`Idempotency-Key` until Leewou names the job. Leewou's own error answer
+to the first submit SHALL be relayed as data at once. The 10th re-send
+still unanswered SHALL settle as zero-billed data, so a run sends at
+most 11 submits. A re-sent submit's 2xx SHALL settle like the first
+send's: a finished job at once with its receipt (0 when reused) and no
+status read, one still processing read after `Retry-After`.
 
 #### Scenario: The first attempt is still being accepted
 - **WHEN** the submit answers 409 `conflict` with `Retry-After: 2`, the
@@ -144,14 +149,43 @@ answer as zero-billed data.
 - **THEN** usage is `{credits: {default: 80}, evidence: {CREDIT: 80}}`
 
 #### Scenario: The key stays stuck
-- **WHEN** the submit and 11 re-sends all answer 409 `conflict` with
+- **WHEN** the submit and 10 re-sends all answer 409 `conflict` with
   `Retry-After`
 - **THEN** the run settles 409 as a provider error with zero usage
 
 #### Scenario: The key was used with a different body
-- **WHEN** the submit and 11 re-sends all answer 409 `conflict` without
+- **WHEN** the submit and 10 re-sends all answer 409 `conflict` without
   `Retry-After`
 - **THEN** the run settles 409 as a provider error with zero usage
+
+#### Scenario: A gateway answers the submit
+- **WHEN** the submit is answered 502, 504, or 503 without Leewou's error
+  envelope, the re-sent submit answers 202 with the job, and the next poll
+  reads it completed with `credits_charged: 80`
+- **THEN** usage is `{credits: {default: 80}, evidence: {CREDIT: 80}}`
+
+#### Scenario: Leewou refuses the submit itself
+- **WHEN** the submit answers 503 with Leewou's error envelope
+  (`temporarily_unavailable`)
+- **THEN** the run sends one POST and settles 503 as a provider error with
+  zero usage
+
+#### Scenario: A re-sent submit replays a finished job
+- **WHEN** the submit is lost in transit and the re-sent submit answers 200
+  with the job completed and `credits_charged: 20`
+- **THEN** the run sends two POSTs and no status read, and usage is
+  `{credits: {default: 20}, evidence: {CREDIT: 20}}`
+
+#### Scenario: A re-sent submit replays a finished reused job
+- **WHEN** the submit is lost in transit and the re-sent submit answers 200
+  with the job completed and `X-Reused-Job: true`
+- **THEN** the run sends two POSTs and no status read, and usage is
+  `{credits: {}, evidence: {CREDIT: 0}}`
+
+#### Scenario: A re-sent submit names a job still processing
+- **WHEN** the submit is lost in transit and the re-sent submit answers 202
+  with `Retry-After: 7`
+- **THEN** the job is read 7 seconds later
 
 #### Scenario: A status read is lost in transit
 - **WHEN** the submit answers 202 with the job, the first status read is

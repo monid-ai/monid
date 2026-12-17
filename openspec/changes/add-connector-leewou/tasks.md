@@ -63,6 +63,14 @@
       instead of ending the run with the job still running (D4)
 - [x] 5.8 The report's data_collecting note says when to call again in
       minutes; the search keywords description follows the current spec
+- [x] 5.9 A re-sent submit's 2xx settles like the first send's: a finished
+      job at once with its receipt (0 when reused), no status read; one
+      still processing read after `Retry-After` (D4)
+- [x] 5.10 A gateway's answer to the first submit (502, 504, or a 408 or
+      5xx without Leewou's envelope) is re-sent under the same key; Leewou's
+      own error answer is still relayed at once (D4)
+- [x] 5.11 The cap is 10 re-sends (11 submits), in the code, the tests and
+      the spec (D4)
 
 ## 6. Hosting
 
