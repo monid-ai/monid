@@ -57,7 +57,7 @@ import type {
     RunnableEndpoint,
     RunnableResource,
 } from "./interfaces/mod.ts";
-import { EngineError, EngineErrorCode } from "./errors.ts";
+import { EngineError, EngineErrorCode, type TimeoutDetails } from "./errors.ts";
 import {
     type LinkedFns,
     type LinkedResourceFns,
@@ -623,10 +623,45 @@ export class LoadedEndpoint implements RunnableEndpoint {
             if (this.now().getTime() > deadline) {
                 const stopped = await this.stop(runInput, tick.state, run);
                 if (stopped.kind === RunKind.COMPLETED) return stopped;
+                // The vendor job may still be BILLING (a metered async
+                // endpoint): the stop verdict, the last threaded state and
+                // the run handle ride out on the error, so a caller
+                // reconciles (or keeps watching) instead of retrying into
+                // a duplicate paid job.
+                const details: TimeoutDetails = {
+                    stop: stopped,
+                    state: tick.state,
+                    run,
+                };
+                const externalRunId = tick.state.externalRunId ??
+                    (stopped.kind === StopKind.UNRESOLVED
+                        ? stopped.state.externalRunId
+                        : undefined);
+                if (stopped.kind === StopKind.UNRESOLVED) {
+                    // money-critical: a teardown that could not observe
+                    // settlement on work that already spent needs a human,
+                    // not a warn past (stop()'s own warn covers fn throws)
+                    this.logger.error(
+                        "timed-out run left its vendor job UNRESOLVED — " +
+                            "reconcile before money settles",
+                        {
+                            id: this.doc.id,
+                            stop: stopped.kind,
+                            externalRunId,
+                            runId: run.runId,
+                            ...(stopped.reason !== undefined
+                                ? { reason: stopped.reason }
+                                : {}),
+                            state: stopped.state,
+                        },
+                    );
+                }
                 throw new EngineError(
                     EngineErrorCode.TIMEOUT,
                     `${this.doc.id} exceeded runMs ${this.doc.timeouts.runMs}` +
-                        ` (stop: ${stopped.kind})`,
+                        ` (stop: ${stopped.kind}), externalRunId: ` +
+                        `${externalRunId ?? "unknown"}, runId: ${run.runId}`,
+                    { details },
                 );
             }
             // cap the nap by the remaining budget: a fn requesting a long
@@ -901,7 +936,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 const consolidated = this.fns.usageConsolidate(envelope);
                 const claim = pruneZeroCredits(consolidated.credits);
                 for (const pool of Object.keys(claim)) {
-                    if (!(pool in doc.usage.credits)) {
+                    if (!Object.hasOwn(doc.usage.credits, pool)) {
                         throw new EngineError(
                             EngineErrorCode.FN_CONTRACT,
                             `${doc.id}: consolidate claimed undeclared ` +
@@ -930,7 +965,9 @@ export class LoadedEndpoint implements RunnableEndpoint {
                         });
                     }
                 }
-                output = consolidated.output ?? raw;
+                output = consolidated.output !== undefined
+                    ? consolidated.output
+                    : raw;
             } else {
                 output = raw;
             }
@@ -1010,7 +1047,17 @@ export class LoadedEndpoint implements RunnableEndpoint {
                     }
                     : {}),
             });
-            if (seed !== null) effects.provisions = [seed];
+            if (seed !== null) {
+                const binding = this.doc.resources.provisions![0];
+                if (seed.resource !== binding.id) {
+                    throw new EngineError(
+                        EngineErrorCode.PROVISION_CONSTRUCT,
+                        `${this.doc.id}: seed resource "${seed.resource}" ` +
+                            `does not match provision binding "${binding.id}"`,
+                    );
+                }
+                effects.provisions = [seed];
+            }
         }
         const bucketOf = {
             uses: "reconciles",
@@ -1145,8 +1192,7 @@ export class LoadedResource implements RunnableResource {
         resource: OwnedResource,
         window: UsageWindow,
     ): Promise<UsageReading> {
-        const get = this.fns.reconcile[line];
-        if (!get) {
+        if (!Object.hasOwn(this.fns.reconcile, line)) {
             throw new EngineError(
                 EngineErrorCode.NOT_ASYNC,
                 `${this.doc.id} declares no reconcileUsage for line ` +
@@ -1155,6 +1201,7 @@ export class LoadedResource implements RunnableResource {
                     })`,
             );
         }
+        const get = this.fns.reconcile[line];
         const valid = this.parseResource(resource);
         return get({ resource: valid, window }, this.utils());
     }
@@ -1165,8 +1212,7 @@ export class LoadedResource implements RunnableResource {
         resource: OwnedResource,
         args?: Json,
     ): Promise<Json> {
-        const read = this.fns.views[kind];
-        if (!read) {
+        if (!Object.hasOwn(this.fns.views, kind)) {
             throw new EngineError(
                 EngineErrorCode.NOT_ASYNC,
                 `${this.doc.id} declares no view "${kind}" (declared: ${
@@ -1174,6 +1220,7 @@ export class LoadedResource implements RunnableResource {
                 })`,
             );
         }
+        const read = this.fns.views[kind];
         const valid = this.parseResource(resource);
         return read(
             {

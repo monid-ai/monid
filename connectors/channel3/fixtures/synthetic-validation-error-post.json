@@ -1,0 +1,29 @@
+{
+    "name": "synthetic-validation-error-post",
+    "description": "Synthetic: shaped after the vendor's OpenAPI response schema (read 2026-11-26) and v1's drill notes; no live key was available. 422 on a POST, the HTTPValidationError shape the vendor returns for an unknown category slug (v1 drill 2026-11-02): zero-billed data.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "detail": [
+                        {
+                            "loc": [
+                                "body",
+                                "filters",
+                                "category_ids",
+                                0
+                            ],
+                            "msg": "Unknown category: not-a-category",
+                            "type": "value_error"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
