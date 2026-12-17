@@ -656,8 +656,8 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 throw new EngineError(
                     EngineErrorCode.TIMEOUT,
                     `${this.doc.id} exceeded runMs ${this.doc.timeouts.runMs}` +
-                        ` (stop: ${stopped.kind}, externalRunId: ` +
-                        `${externalRunId ?? "unknown"})`,
+                        ` (stop: ${stopped.kind}), externalRunId: ` +
+                        `${externalRunId ?? "unknown"}`,
                     { details },
                 );
             }
