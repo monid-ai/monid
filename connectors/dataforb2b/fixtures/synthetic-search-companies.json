@@ -1,0 +1,112 @@
+{
+    "name": "synthetic-search-companies",
+    "description": "POST /search/companies, 2 results: receipt credits_used 2 (1 record each). Synthetic: the documented response shape with invented companies.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.dataforb2b.ai/search/companies"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "total": 607,
+                    "offset": 0,
+                    "count": 2,
+                    "has_next_page": true,
+                    "credits_used": 2,
+                    "results": [
+                        {
+                            "id": "org_synthetic0001",
+                            "name": "Example Robotics",
+                            "tagline": "Robots, for example",
+                            "industry": "software development",
+                            "headquarters": {
+                                "country": "FR",
+                                "city": "Paris",
+                                "region": "Île-de-France"
+                            },
+                            "founded_year": 2015,
+                            "company_type": "PRIVATELY_HELD",
+                            "links": {
+                                "website": "https://example.com/robotics",
+                                "linkedin": null
+                            },
+                            "size": {
+                                "employees": 120,
+                                "range_min": 51,
+                                "range_max": 200
+                            },
+                            "metrics": {
+                                "followers": 5000
+                            },
+                            "categories": [
+                                "software"
+                            ],
+                            "funding": {
+                                "stage": "series_a",
+                                "total_rounds": 1,
+                                "last_round_amount": 5000000,
+                                "last_round_currency": "USD",
+                                "last_round_date": "2024-01-15",
+                                "rounds": [
+                                    {
+                                        "round": "series_a",
+                                        "amount_usd": 5000000,
+                                        "date": "2024-01-15"
+                                    }
+                                ],
+                                "investors": null,
+                                "other_investors_count": null
+                            },
+                            "growth": {
+                                "percent_1m": 1,
+                                "percent_6m": 5.5,
+                                "percent_12m": 12
+                            },
+                            "technologies": [
+                                {
+                                    "name": "HubSpot",
+                                    "category": "crm",
+                                    "confidence": "high",
+                                    "sources": [
+                                        "job_postings"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "id": "org_synthetic0002",
+                            "name": "Sample Cloud",
+                            "tagline": null,
+                            "industry": "software development",
+                            "headquarters": {
+                                "country": "FR",
+                                "city": "Lyon",
+                                "region": "Auvergne-Rhône-Alpes"
+                            },
+                            "founded_year": 2018,
+                            "company_type": "PRIVATELY_HELD",
+                            "links": {
+                                "website": "https://example.com/cloud",
+                                "linkedin": null
+                            },
+                            "size": {
+                                "employees": 60,
+                                "range_min": 51,
+                                "range_max": 200
+                            },
+                            "metrics": {
+                                "followers": 900
+                            },
+                            "categories": [],
+                            "funding": null,
+                            "growth": null,
+                            "technologies": []
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
