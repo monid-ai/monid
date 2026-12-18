@@ -238,6 +238,9 @@ Deno.test("closed-term lint scopes names lexically", () => {
             `(d) => ({ [typeof fetch](fetch) { return fetch; } })`,
             `(d) => ({ set [typeof fetch](fetch) {} })`,
             `(d) => { class A { [typeof fetch](fetch) { return fetch; } } return A; }`,
+            // a function or class expression's name binds only inside it
+            `(d) => { const g = function fetch() {}; return typeof fetch; }`,
+            `(d) => { const g = class fetch {}; return typeof fetch; }`,
         ]
     ) {
         assertThrows(() => lintClosedTerm(src, "scope"), Error, "free");

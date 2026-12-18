@@ -203,6 +203,19 @@ Deno.test("instantiate: a computed .constructor chain cannot reach Function", ()
         typeof Object.getPrototypeOf(async () => {}).constructor,
         "undefined",
     );
+    // each kind of function has its own constructor, and each is sealed
+    for (
+        const fn of [
+            "async () => {}",
+            "function* () {}",
+            "async function* () {}",
+        ]
+    ) {
+        const src =
+            `() => { const k = "constr" + "uctor"; return (${fn})[k]; }`;
+        const reach = instantiate({ ...entry, src }, ref, "t") as () => unknown;
+        assertEquals(reach(), undefined, fn);
+    }
 });
 
 Deno.test("UNSUPPORTED_FN_ABI: entry targets a newer ABI", async () => {
