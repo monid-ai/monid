@@ -1209,10 +1209,8 @@ export async function compileBundle(
 
 /**
  * Compile ONE resource def → zResourceDoc (design D30). Resources fuse
- * their PROVIDER's execution identity (auth inject + credential shape,
- * request origin, request timeout) — a resource def declares none of it,
- * so a provider hosting resources MUST resolve auth.inject and
- * request.baseUrl at the provider level. Every fn stamps
+ * their PROVIDER's auth injector, credential shape, and request timeout;
+ * the request origin resolves resource → provider. Every fn stamps
  * `schema.resources_since` (the resource family IS the surface).
  */
 /**
@@ -1299,7 +1297,7 @@ async function compileResource(args: {
     }
     const id = `${providerName}/${resourceName}`;
 
-    // ---- fused provider identity (no resource-level overrides) ----------
+    // ---- fused provider identity -----------------------------------------
     const inject = provider.auth?.inject;
     if (!inject) {
         throw new CompileError(
@@ -1317,19 +1315,20 @@ async function compileResource(args: {
         provider.auth?.credentials ?? zDefaultCredentials,
         `${where}: auth.credentials`,
     );
-    const baseUrl = provider.request?.baseUrl;
+    const baseUrl = def.request?.baseUrl ?? provider.request?.baseUrl;
     if (baseUrl === undefined) {
         throw new CompileError(
             CompileErrorCode.DOC_MALFORMED,
-            `${where}: provider request.baseUrl must resolve — resource ops ` +
-                `target the provider origin (declare it in ${providerFile})`,
+            `${where}: request.baseUrl must resolve on the resource or ` +
+                `provider (declare it in ${resourceFile} or ${providerFile})`,
         );
     }
     const parsedBase = new URL(baseUrl);
     if (parsedBase.search !== "" || parsedBase.hash !== "") {
         throw new CompileError(
             CompileErrorCode.DOC_MALFORMED,
-            `${where}: baseUrl must not contain a query string or fragment`,
+            `${where}: baseUrl must not contain a query string or fragment ` +
+                `(got ${baseUrl})`,
         );
     }
     const url = new URL(baseUrl.replace(/[?#]*$/, "").replace(/\/+$/, ""))

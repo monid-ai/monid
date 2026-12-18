@@ -224,6 +224,109 @@ async function bundleOf(mutate?: (c: ConnectorSource[]) => void) {
     return await compileBundle(connectors, COMPILE_OPTS);
 }
 
+Deno.test(
+    "resources compiler: resource request origin overrides the provider",
+    async () => {
+        const inherited = await bundleOf();
+        assertEquals(
+            inherited.resources?.["resdemo/widget"].request.url,
+            "https://api.resdemo.test",
+        );
+
+        const overridden = await bundleOf((connectors) => {
+            connectors[0].resources![0].def.request = {
+                baseUrl: "https://resource.resdemo.test/",
+            };
+            connectors[0].provider.request = undefined;
+        });
+        assertEquals(
+            overridden.resources?.["resdemo/widget"].request.url,
+            "https://resource.resdemo.test",
+        );
+    },
+);
+
+Deno.test(
+    "resources compiler: resource baseUrl rejects query strings and fragments",
+    async (t) => {
+        for (const baseUrl of [
+            "https://resource.resdemo.test?tenant=1",
+            "https://resource.resdemo.test#section",
+        ]) {
+            await t.step(baseUrl, async () => {
+                const error = await assertRejects(
+                    () =>
+                        bundleOf((connectors) => {
+                            connectors[0].resources![0].def.request = {
+                                baseUrl,
+                            };
+                        }),
+                    CompileError,
+                );
+                assert(String(error).includes("query string or fragment"));
+            });
+        }
+    },
+);
+
+Deno.test(
+    "resources compiler: resource baseUrl only accepts HTTP(S) URLs",
+    async () => {
+        await assertRejects(
+            () =>
+                bundleOf((connectors) => {
+                    connectors[0].resources![0].def.request = {
+                        baseUrl: "mailto:ops@example.test",
+                    };
+                }),
+            CompileError,
+        );
+    },
+);
+
+Deno.test(
+    "resources: credentials follow the resolved resource origin",
+    async () => {
+        const requests: Array<{ url: string; apiKey: string | null }> = [];
+        const bundle = await bundleOf((connectors) => {
+            const resource = connectors[0].resources![0].def;
+            resource.request = { baseUrl: "https://resource.resdemo.test" };
+            resource.lifecycle.verify = async ({ utils }) => {
+                await utils.http({ method: "GET", path: "/widgets" });
+                await utils.http({
+                    method: "GET",
+                    url: "https://api.resdemo.test/widgets",
+                });
+                return { active: true };
+            };
+        });
+        const loaded = await new Engine({
+            transport: directTransport({
+                params: () => Promise.resolve({ apiKey: "resource-secret" }),
+                fetch: async (input, init) => {
+                    requests.push({
+                        url: String(input),
+                        apiKey: new Headers(init?.headers).get("x-demo-key"),
+                    });
+                    return new Response("{}", { status: 200 });
+                },
+            }),
+        }).loadResource(sealResourceUnit(bundle, "resdemo/widget"));
+
+        assertEquals(await loaded.verify(OWNED[0]), { active: true });
+        assertEquals(requests, [
+            {
+                url: "https://resource.resdemo.test/widgets",
+                apiKey: "resource-secret",
+            },
+            {
+                url: "https://api.resdemo.test/widgets",
+                apiKey: null,
+            },
+        ]);
+    },
+);
+
 Deno.test("resources: a bound doc without a ResourceReader fails load — NO_RESOURCE_READER", async () => {
     const bundle = await bundleOf();
     const engine = new Engine({
