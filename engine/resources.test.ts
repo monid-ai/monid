@@ -813,3 +813,65 @@ Deno.test("resources: keyed gate requires matching resource and external identit
         assertEquals(calls, 0);
     }
 });
+
+Deno.test("resources: among broader reader rows, the gate binds the matching one", async () => {
+    // the start fn returns the row it was handed, so binding any other
+    // row than the exact match shows up in the output
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].endpoints[1].def.lifecycle = {
+            // deno-lint-ignore require-await
+            start: async ({ data }) => ({
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: data.resources?.id ?? null,
+            }),
+        };
+    });
+    const loaded = await new Engine({
+        resources: {
+            owned: () =>
+                Promise.resolve([
+                    { ...OWNED[0], resource: "other/widget" },
+                    { ...OWNED[0], externalId: "w-2" },
+                    OWNED[0],
+                ]),
+        },
+        transport: scripted([]),
+    }).load(sealUnit(bundle, "resdemo#widgets/use"));
+    const result = await loaded.run({ body: { id: "w-1" } });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.output, OWNED[0]);
+});
+
+Deno.test("resources: stop's lenient gather skips a row that does not match", async () => {
+    // teardown proceeds without the resource rather than with a foreign one
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].endpoints[1].def.lifecycle = {
+            // deno-lint-ignore require-await
+            start: async () => ({
+                kind: "RUNNING",
+                state: { externalRunId: "r-1" },
+            }),
+            // deno-lint-ignore require-await
+            poll: async () => ({ kind: "RUNNING" }),
+            // deno-lint-ignore require-await
+            stop: async ({ data }) => ({
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: data.resources?.id ?? null,
+            }),
+        };
+    });
+    let rows: OwnedResource[] = OWNED;
+    const loaded = await new Engine({
+        resources: { owned: () => Promise.resolve(rows) },
+        transport: scripted([]),
+    }).load(sealUnit(bundle, "resdemo#widgets/use"));
+    const input = { body: { id: "w-1" } };
+    const started = await loaded.start(input);
+    assert(started.kind === "RUNNING");
+    rows = [{ ...OWNED[0], externalId: "w-2" }];
+    const stopped = await loaded.stop(input, started.state);
+    assert(stopped.kind === "COMPLETED");
+    assertEquals(stopped.output, null);
+});
