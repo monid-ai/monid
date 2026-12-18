@@ -267,7 +267,8 @@ everywhere (cloro sends its paid request from poll). `engine:run` prints these
 warnings and errors to stderr. Lifecycle fns also carry `ctx.data.run.runId`
 (host-stable — deterministic vendor idempotency keys), `utils.sleep(ms)`
 (bounded: 30 s/call, 120 s/phase), and response `headers` on `HttpResult`
-(saperly's 302 `location`).
+(saperly's 302 `location`). A COMPLETED stop outcome whose settlement throws is
+`UNRESOLVED` too: the vendor already did the work.
 
 Webhooks are DECLARED on docs and EXECUTED by the host ingress, scope
 POSITIONAL: a hook on the provider def is the vendor-account stream

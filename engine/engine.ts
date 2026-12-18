@@ -500,9 +500,10 @@ export class LoadedEndpoint implements RunnableEndpoint {
      * void (or no stop fn / a swallowed failure on an unmetered doc) is
      * STOPPED_UNSETTLED — the exact pre-resource posture, now stated.
      * NEVER throws for fn failures (cleanup never masks the outcome):
-     * a throw on a doc that bills mid-run work (updateEstimateEveryMs)
-     * surfaces
-     * as UNRESOLVED — someone must go look before money settles.
+     * a throw on a doc that bills mid-run work (updateEstimateEveryMs),
+     * or a COMPLETED outcome whose settlement throws (the vendor already
+     * did the work), surfaces as UNRESOLVED with the last known state —
+     * someone must go look before money settles.
      */
     async stop(
         runInput: RunInput,
@@ -566,18 +567,24 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 state: lastState,
             };
         } catch (error) {
-            this.logger.warn("lifecycle.stop failed (never masks the run)", {
+            // say which step failed: after COMPLETED the vendor already did
+            // the work, so whoever reconciles looks for a charge
+            const failed = settlingCompleted
+                ? "settling the stop's COMPLETED outcome failed"
+                : "lifecycle.stop failed";
+            this.logger.warn(`${failed} (never masks the run)`, {
                 id: this.doc.id,
-                error: String(error),
+                error: describe(error),
             });
-            // a metered doc's failed teardown is a money question — flag it
+            // a metered doc's failed teardown, or a failed settlement of
+            // work the vendor finished, is a money question — flag it
             if (
                 settlingCompleted ||
                 this.doc.usage.updateEstimateEveryMs !== undefined
             ) {
                 return {
                     kind: StopKind.UNRESOLVED,
-                    reason: `lifecycle.stop failed: ${error}`,
+                    reason: `${failed}: ${describe(error)}`,
                     state: prevState,
                 };
             }
