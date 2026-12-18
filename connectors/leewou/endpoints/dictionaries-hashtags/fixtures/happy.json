@@ -1,0 +1,29 @@
+{
+    "name": "happy",
+    "description": "Recorded 2026-12-09: the hashtags dictionary. Free: no credits header.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/dictionaries/hashtags?platform=tiktok&query=travel&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "hashtags": [
+                        {
+                            "tag": "#travel",
+                            "exact": true,
+                            "posts": null
+                        },
+                        {
+                            "tag": "#travellife",
+                            "exact": false,
+                            "posts": null
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,96 @@
+{
+    "name": "synthetic-matched",
+    "description": "Synthetic: the recorded unmatched chain (202, then completed) with the result of Leewou's own documented example: one of two emails matches, credits_charged 4 (4 per matched email).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/email-lookup",
+                "body": {
+                    "emails": [
+                        "creator@example.com",
+                        "nobody@example.com"
+                    ]
+                }
+            },
+            "res": {
+                "status": 202,
+                "headers": {
+                    "location": "/v1/jobs/job_7556efa605f90eb8b6c7938a",
+                    "retry-after": "2"
+                },
+                "body": {
+                    "id": "job_7556efa605f90eb8b6c7938a",
+                    "type": "email_lookup",
+                    "status": "processing",
+                    "created_at": "2026-12-09T10:25:31.881Z",
+                    "completed_at": null,
+                    "input": {
+                        "emails": [
+                            "creator@example.com",
+                            "nobody@example.com"
+                        ]
+                    },
+                    "result": null,
+                    "error": null,
+                    "credits_charged": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/jobs/job_7556efa605f90eb8b6c7938a"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "job_7556efa605f90eb8b6c7938a",
+                    "type": "email_lookup",
+                    "status": "completed",
+                    "created_at": "2026-12-09T10:25:31.881Z",
+                    "completed_at": "2026-12-09T10:25:34.937Z",
+                    "input": {
+                        "emails": [
+                            "creator@example.com",
+                            "nobody@example.com"
+                        ]
+                    },
+                    "result": {
+                        "matched": [
+                            {
+                                "email": "creator@example.com",
+                                "profiles": [
+                                    {
+                                        "platform": "instagram",
+                                        "username": "mkbhd",
+                                        "full_name": "Marques Brownlee",
+                                        "url": "https://www.instagram.com/mkbhd",
+                                        "picture": "https://example.com/mkbhd.jpg",
+                                        "followers": 5302733,
+                                        "is_verified": true
+                                    },
+                                    {
+                                        "platform": "youtube",
+                                        "username": "marquesbrownlee",
+                                        "full_name": "Marques Brownlee",
+                                        "url": "https://www.youtube.com/@marquesbrownlee",
+                                        "picture": "https://yt3.googleusercontent.com/qu4TmIaYUlS41-dJ9gZ7DUR3nilvmB5_11i6OKSdvNnBNiyOusZP1bMN6ICnuxtjFBb6ioKgRQ=s480-c-k-c0x00ffffff-no-rj",
+                                        "followers": 21400000,
+                                        "is_verified": true
+                                    }
+                                ]
+                            }
+                        ],
+                        "unmatched": [
+                            "nobody@example.com"
+                        ],
+                        "unresolved": []
+                    },
+                    "error": null,
+                    "credits_charged": 4
+                }
+            }
+        }
+    ]
+}
