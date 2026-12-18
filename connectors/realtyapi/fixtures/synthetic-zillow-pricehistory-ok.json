@@ -1,0 +1,37 @@
+{
+    "name": "synthetic-zillow-pricehistory-ok",
+    "description": "SYNTHETIC happy chain for realtyapi#zillow/pricehistory: HTTP 200 with the endpoint's result, 1 RESULT. Shapes from RealtyAPI's handler code (2026-12-11); values synthetic, trimmed to the fields the evidence reads plus a few for context. Replace via `deno task record` with REALTYAPI_API_KEY.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?byzpid=44466838"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "200: Success",
+                    "source": "zillow",
+                    "priceHistory": [
+                        {
+                            "date": "2024-05-10",
+                            "event": "Sold",
+                            "price": 289000,
+                            "pricePerSquareFoot": 171,
+                            "priceChangeRate": 0.04,
+                            "source": "Public Record"
+                        },
+                        {
+                            "date": "2024-03-02",
+                            "event": "Listed for sale",
+                            "price": 277000,
+                            "pricePerSquareFoot": 164,
+                            "priceChangeRate": 0,
+                            "source": "MLS"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

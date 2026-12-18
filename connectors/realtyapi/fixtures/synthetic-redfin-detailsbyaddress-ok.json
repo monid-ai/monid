@@ -1,0 +1,47 @@
+{
+    "name": "synthetic-redfin-detailsbyaddress-ok",
+    "description": "SYNTHETIC happy chain for realtyapi#redfin/detailsbyaddress: HTTP 200 with the endpoint's result, 1 RESULT. Shapes from RealtyAPI's handler code (2026-12-11); values synthetic, trimmed to the fields the evidence reads plus a few for context. Replace via `deno task record` with REALTYAPI_API_KEY.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?property_address=166+W+22nd+St+Unit+1D%2C+New+York%2C+NY+10011"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "success",
+                    "message": "Property details by Property ID and Listing ID fetched successfully",
+                    "details": {
+                        "aboveTheFold": {
+                            "addressSectionInfo": {
+                                "streetAddress": {
+                                    "assembledAddress": "166 W 22nd St Unit 1D"
+                                },
+                                "city": "New York",
+                                "state": "NY",
+                                "zip": "10011",
+                                "beds": 2,
+                                "baths": 2,
+                                "sqFt": {
+                                    "value": 1100
+                                },
+                                "priceInfo": {
+                                    "amount": 1595000
+                                }
+                            }
+                        },
+                        "belowTheFold": {
+                            "publicRecordsInfo": null,
+                            "propertyHistoryInfo": null,
+                            "schoolsInfo": null
+                        },
+                        "avm": {
+                            "predictedValue": 1561000
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
