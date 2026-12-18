@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-write",
+    "description": "A successful caption with the PostPeer credit receipt.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.postpeer.dev/v1/ai/write",
+                "body": { "description": "Announce the Friday launch." }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "content": "We launch Friday!",
+                    "creditsCharged": 2
+                }
+            }
+        }
+    ]
+}

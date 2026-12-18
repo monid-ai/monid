@@ -645,6 +645,7 @@
         "ploid#v1/linkedin/search",
         "ploid#v1/search",
         "ploid#v1/socials",
+        "postpeer#v1/ai/write",
         "saperly#call-recordings",
         "saperly#call-transcripts",
         "saperly#get-calls",
