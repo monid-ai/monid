@@ -488,7 +488,11 @@ Deno.test("path substitution: a dot-segment pathParam is refused (INVALID_INPUT)
     const run = loaded.run({ pathParams: { id: ".." } });
     const error = await assertRejects(() => run);
     assert(error instanceof EngineError);
-    assert(String(error.message).includes(`pathParams.id cannot be "."`));
+    assert(
+        String(error.message).includes(
+            `pathParams.id cannot be the dot segment`,
+        ),
+    );
 });
 
 Deno.test("path substitution: everything else substitutes exactly as before", async () => {
