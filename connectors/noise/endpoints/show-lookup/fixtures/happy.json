@@ -1,0 +1,36 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-18 with deno task record (GET /v1/shows/lookup?q=acquired); trimmed and PII-scrubbed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.bringnoise.com/v1/shows/lookup?q=acquired"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": [
+                        {
+                            "name": "Acquired",
+                            "author": "Ben Gilbert",
+                            "artwork": "https://img.transistorcdn.com/SYy-ia3mZbFnUAhbvsUEVW0EZyOaJlbF1tNaO9_3qEw/rs:fill:0:0:1/w:1400/h:1400/q:60/mb:500000/aHR0cHM6Ly9pbWct/dXBsb2FkLXByb2R1/Y3Rpb24udHJhbnNp/c3Rvci5mbS8zNjQx/ZWZhM2YzZTI3YjA5/MDZhYmE3ZWUzNzU2/ZWYzMy5qcGc.jpg",
+                            "feedUrl": "https://feeds.transistor.fm/acquired",
+                            "showId": "acquired"
+                        },
+                        {
+                            "name": "ACQ2 by Acquired",
+                            "author": "Ben Gilbert and David Rosenthal",
+                            "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/e7/00/ba/e700baf3-5905-f3f3-5407-1cee00ed7323/mza_1092016977693271801.jpg/600x600bb.jpg",
+                            "feedUrl": "https://feeds.transistor.fm/acq2",
+                            "itunesId": 1597212401
+                        }
+                    ],
+                    "message": null,
+                    "error": null
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,39 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-18 with deno task record (GET /v1/transcripts/summary); trimmed and PII-scrubbed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.bringnoise.com/v1/transcripts/summary"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "episodes": 7919,
+                        "lines": 2545720,
+                        "searchable": 871860,
+                        "shows": [
+                            {
+                                "showId": "npr-news-now",
+                                "name": "NPR News Now",
+                                "episodes": 672
+                            },
+                            {
+                                "showId": "nightcap",
+                                "name": "Nightcap",
+                                "episodes": 143
+                            }
+                        ],
+                        "engine": "v2",
+                        "open": true
+                    },
+                    "message": null,
+                    "error": null
+                }
+            }
+        }
+    ]
+}

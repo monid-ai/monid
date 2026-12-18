@@ -1,0 +1,202 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-18 with deno task record (GET /v1/topics/artificial-intelligence); trimmed and PII-scrubbed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.bringnoise.com/v1/topics/artificial-intelligence"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "slug": "artificial-intelligence",
+                        "name": "Artificial intelligence",
+                        "pillar": "ai-and-the-future",
+                        "pillarName": "AI and the future",
+                        "listed": true,
+                        "episodes180": 1236,
+                        "shows180": 102,
+                        "episodesAll": 1590,
+                        "showsAll": 108,
+                        "since": "2023-04-26",
+                        "weeks": [
+                            {
+                                "week": "2026-06-22",
+                                "shows": 9,
+                                "episodes": 12,
+                                "active": 60
+                            },
+                            {
+                                "week": "2026-06-29",
+                                "shows": 11,
+                                "episodes": 13,
+                                "active": 55
+                            }
+                        ],
+                        "byMonth": [
+                            {
+                                "month": "2023-04",
+                                "episodes": 1,
+                                "shows": 1
+                            },
+                            {
+                                "month": "2023-09",
+                                "episodes": 1,
+                                "shows": 1
+                            }
+                        ],
+                        "thisWeek": [
+                            {
+                                "episodeId": "the-vergecast-68",
+                                "showId": "the-vergecast",
+                                "showName": "The Vergecast",
+                                "episodeTitle": "Nvidia’s China problem keeps getting worse",
+                                "releasedAt": "2026-12-18",
+                                "at": 2226,
+                                "speaker": "David Pierce",
+                                "role": "host",
+                                "quote": "… Anybody's main idea about how you should use their AI products. And it'll be interesting to see if OpenAI thinks that it still is and actually wants to build an interface for it.",
+                                "link": "https://bringnoise.com/s/the-vergecast/e/the-vergecast-68#t=2226",
+                                "cite": "David Pierce on The Vergecast, Nvidia’s China problem keeps getting worse, at 37:06"
+                            },
+                            {
+                                "episodeId": "the-vergecast-67",
+                                "showId": "the-vergecast",
+                                "showName": "The Vergecast",
+                                "episodeTitle": "The AI world’s Muse moment is here",
+                                "releasedAt": "2026-12-17",
+                                "at": 107,
+                                "speaker": "David Pierce",
+                                "role": "host",
+                                "quote": "… I'm your friend David Pierce, and today on the show, I wanted to find a way to sort of end the year of how we've talked about AI. I had big ideas about doing winners and losers and all this stuff. But then there's been a bunch of really interesting product news over the last few days. …",
+                                "link": "https://bringnoise.com/s/the-vergecast/e/the-vergecast-67#t=107",
+                                "cite": "David Pierce on The Vergecast, The AI world’s Muse moment is here, at 1:47"
+                            }
+                        ],
+                        "thisMonth": [
+                            {
+                                "episodeId": "this-week-in-startups-2365",
+                                "showId": "this-week-in-startups",
+                                "showName": "This Week in Startups",
+                                "episodeTitle": "CLASSIC VC vs BIG VC: Who Wins the Next Decade?",
+                                "releasedAt": "2026-12-10",
+                                "at": 3975,
+                                "speaker": "Jenny Fielding",
+                                "role": "guest",
+                                "quote": "… And that's why you see everyone now investing in physical AI and deep tech. People are worried. …",
+                                "link": "https://bringnoise.com/s/this-week-in-startups/e/this-week-in-startups-2365#t=3975",
+                                "cite": "Jenny Fielding on This Week in Startups, CLASSIC VC vs BIG VC: Who Wins the Next Decade?, at 1:06:15"
+                            },
+                            {
+                                "episodeId": "tbpn-778",
+                                "showId": "tbpn",
+                                "showName": "TBPN",
+                                "episodeTitle": "War on Cloudflare, Apollo Elevates John Zito, Perfect Sparks AI Media Debate | RJ Scaringe & Dara Khosrowshahi, Rick Wilmer, Kristen Michal, Amir Sadeghian, Pejman Nozad",
+                                "releasedAt": "2026-12-09",
+                                "at": 957,
+                                "speaker": "John Coogan",
+                                "role": "host",
+                                "quote": "… Gen AI But I agree with you that there doesn't feel like a new home outside of it's a AI product and you prompt it. Yeah. This is something that you don't really prompt to start.",
+                                "link": "https://bringnoise.com/s/tbpn/e/tbpn-778#t=957",
+                                "cite": "John Coogan on TBPN, War on Cloudflare, Apollo Elevates John Zito, Perfect Sparks AI Media Debate | RJ Scaringe & Dara Khosrowshahi, Rick Wilmer, Kristen Michal, Amir Sadeghian, Pejman Nozad, at 15:57"
+                            }
+                        ],
+                        "earlier": [
+                            {
+                                "episodeId": "big-technology-podcast-40",
+                                "showId": "big-technology-podcast",
+                                "showName": "Big Technology Podcast",
+                                "episodeTitle": "Why The Anthropic IPO Will Fail — With Gary Marcus",
+                                "releasedAt": "2026-11-17",
+                                "at": 2609,
+                                "speaker": "Alex Kantrowitz",
+                                "role": "host",
+                                "quote": "… that weave the company's artificial intelligence capabilities into more everyday office work. a move that puts it into sharper competition with Microsoft and Alphabet. It has something called Cloud Sheets that resembles Microsoft Excel. and Google Sheets. …",
+                                "link": "https://bringnoise.com/s/big-technology-podcast/e/big-technology-podcast-40#t=2609",
+                                "cite": "Alex Kantrowitz on Big Technology Podcast, Why The Anthropic IPO Will Fail — With Gary Marcus, at 43:29"
+                            },
+                            {
+                                "episodeId": "timcast-irl-5",
+                                "showId": "timcast-irl",
+                                "showName": "Timcast IRL",
+                                "episodeTitle": "\"Total EXONERATION\" Massie Impeachment Of Pete Hegseth FAILS, Trump Celebrates w/ Guy Nohra",
+                                "releasedAt": "2026-11-11",
+                                "at": 3810,
+                                "speaker": "Tim Pool",
+                                "role": "host",
+                                "quote": "… Today, as I w I I read the news on AI every single day. I have three different models pulled up. And the funniest thing to me, I tell you all, when I see people, I just saw a comment right now. I don't know if I have it pulled up. Uh 'cause Ian sent me this thing. I don't know, it's not pulled up. …",
+                                "link": "https://bringnoise.com/s/timcast-irl/e/timcast-irl-5#t=3810",
+                                "cite": "Tim Pool on Timcast IRL, \"Total EXONERATION\" Massie Impeachment Of Pete Hegseth FAILS, Trump Celebrates w/ Guy Nohra, at 1:03:30"
+                            }
+                        ],
+                        "landmarks": [
+                            {
+                                "episodeId": "the-a16z-show-1278",
+                                "showId": "the-a16z-show",
+                                "showName": "The a16z Show",
+                                "title": "Why It Still Matters to Know What’s AI | Pangram’s Max Spero",
+                                "releasedAt": "2026-12-03",
+                                "link": "https://bringnoise.com/s/the-a16z-show/e/the-a16z-show-1278"
+                            },
+                            {
+                                "episodeId": "the-a16z-show-1262",
+                                "showId": "the-a16z-show",
+                                "showName": "The a16z Show",
+                                "title": "Can AI Learn to Improve Itself? | Recursive Self-Improvement",
+                                "releasedAt": "2026-11-17",
+                                "link": "https://bringnoise.com/s/the-a16z-show/e/the-a16z-show-1262"
+                            }
+                        ],
+                        "voices": [
+                            {
+                                "name": "Jason Calacanis",
+                                "role": "host",
+                                "episodes": 75,
+                                "shows": 2
+                            },
+                            {
+                                "name": "John Coogan",
+                                "role": "host",
+                                "episodes": 53,
+                                "shows": 1
+                            }
+                        ],
+                        "shows": [
+                            {
+                                "showId": "tbpn",
+                                "showName": "TBPN",
+                                "episodes": 57,
+                                "link": "https://bringnoise.com/s/tbpn"
+                            },
+                            {
+                                "showId": "moonshots-with-peter-diamandis",
+                                "showName": "Moonshots with Peter Diamandis",
+                                "episodes": 48,
+                                "link": "https://bringnoise.com/s/moonshots-with-peter-diamandis"
+                            }
+                        ],
+                        "related": [
+                            {
+                                "kind": "topic",
+                                "slug": "data-centers-and-energy",
+                                "name": "Data centers and power"
+                            },
+                            {
+                                "kind": "topic",
+                                "slug": "chips-and-compute",
+                                "name": "Chips and compute"
+                            }
+                        ],
+                        "link": "https://bringnoise.com/topics/artificial-intelligence",
+                        "updatedAt": "2026-12-18"
+                    },
+                    "message": null,
+                    "error": null
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,81 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-18 with deno task record (GET /v1/transcripts/episodes/acquired-4-4?limit=3); trimmed and PII-scrubbed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.bringnoise.com/v1/transcripts/episodes/acquired-4-4?limit=3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "episodeId": "acquired-4-4",
+                        "status": "done",
+                        "duration": 15813.9,
+                        "speakers": [
+                            {
+                                "label": "S1",
+                                "name": "David Rosenthal",
+                                "role": "host",
+                                "share": 0.4994,
+                                "confidence": 0.944,
+                                "source": "voice"
+                            },
+                            {
+                                "label": "S2",
+                                "name": "Ben Gilbert",
+                                "role": "host",
+                                "share": 0.4994,
+                                "confidence": 0.936,
+                                "source": "voice"
+                            }
+                        ],
+                        "lines": [
+                            {
+                                "i": 0,
+                                "s": 0.6,
+                                "e": 3.4,
+                                "spk": "S1",
+                                "text": "What were you listening to before we hopped on? It's your walkout music."
+                            },
+                            {
+                                "i": 1,
+                                "s": 3.5,
+                                "e": 4.3,
+                                "spk": "S2",
+                                "text": "New Beyoncé."
+                            }
+                        ],
+                        "total": 1135,
+                        "from": 0,
+                        "people": [
+                            {
+                                "name": "David Rosenthal",
+                                "role": "host",
+                                "share": 0.4994,
+                                "labels": [
+                                    "S1"
+                                ]
+                            },
+                            {
+                                "name": "Ben Gilbert",
+                                "role": "host",
+                                "share": 0.4994,
+                                "labels": [
+                                    "S2"
+                                ]
+                            }
+                        ],
+                        "link": "https://bringnoise.com/s/acquired/e/acquired-4-4",
+                        "cite": "Acquired, Microsoft Volume I"
+                    },
+                    "message": null,
+                    "error": null
+                }
+            }
+        }
+    ]
+}

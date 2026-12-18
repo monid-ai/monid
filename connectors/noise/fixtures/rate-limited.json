@@ -1,0 +1,21 @@
+{
+    "name": "rate-limited",
+    "description": "Recorded live 2026-12-18 with curl (GET /v1/transcripts/speakers?q=huber, the 10th call of a burst): HTTP 429 transcripts.slow_down in Noise's error envelope, body unchanged. The speaker lookup's own error chain. The endpoints whose every gate-valid input Noise accepts (people, topics, trends, transcripts/summary, transcripts/episodes/{id}, shows/lookup) replay it as a stand-in for any non-2xx, rebinding the url to their own happy request: the envelope {success: false, data: null, message, error} is the same on every route.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.bringnoise.com/v1/transcripts/speakers?q=huber"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "success": false,
+                    "data": null,
+                    "message": "That's a lot of searches. Try again in a minute.",
+                    "error": "transcripts.slow_down"
+                }
+            }
+        }
+    ]
+}
