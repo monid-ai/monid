@@ -350,6 +350,47 @@ Deno.test("resources: gated instances ride into lifecycle fns as data.resources[
     }]);
 });
 
+Deno.test("resources: a seed must match its provision binding", async (t) => {
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].endpoints[0].def.resources!.provisions![0].seed = (
+            { data, utils },
+        ) => ({
+            resource: utils.json.str(data.output, "$.resource"),
+            externalId: "w-2",
+            data: { color: "red" },
+        });
+    });
+    const unit = sealUnit(bundle, "resdemo#widgets");
+    for (const resource of ["resdemo/other", "other/widget"]) {
+        await t.step(resource, async () => {
+            const make = await new Engine({
+                transport: scripted([{ status: 200, body: { resource } }]),
+                resources: reader([]),
+            }).load(unit);
+            const error = await assertRejects(
+                () => make.run({ body: { color: "red" } }),
+                EngineError,
+                `seed resource "${resource}"`,
+            );
+            assertEquals(error.code, EngineErrorCode.PROVISION_CONSTRUCT);
+            assert(error.message.includes('"resdemo/widget"'));
+        });
+    }
+});
+
+Deno.test("resources: a null provision seed emits no resource effects", async () => {
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].endpoints[0].def.resources!.provisions![0].seed = () =>
+            null;
+    });
+    const make = await new Engine({
+        transport: scripted([{ status: 200, body: {} }]),
+        resources: reader([]),
+    }).load(sealUnit(bundle, "resdemo#widgets"));
+    const result = await make.run({ body: { color: "red" } });
+    assertEquals(result.resources, undefined);
+});
+
 Deno.test("resources: a seed that cannot construct is PROVISION_CONSTRUCT", async () => {
     const bundle = await bundleOf();
     const engine = new Engine({
@@ -444,6 +485,79 @@ Deno.test("resources: utils.sleep is bounded — a per-call breach is FN_CONTRAC
     const loaded = await engine.load(sealUnit(bundle, "resdemo#sleepy"));
     const error = await assertRejects(() => loaded.run({}), EngineError);
     assertEquals(error.code, EngineErrorCode.FN_CONTRACT);
+});
+
+Deno.test("resources: undeclared views and meters reject inherited properties", async (t) => {
+    const unit = sealResourceUnit(await bundleOf(), "resdemo/widget");
+    const loaded = await new Engine({ transport: scripted([]) }).loadResource(
+        unit,
+    );
+    const window = {
+        startIso: "2026-01-01T00:00:00Z",
+        endIso: "2026-02-01T00:00:00Z",
+    };
+    for (
+        const name of [
+            "missing",
+            "constructor",
+            "toString",
+            "valueOf",
+            "hasOwnProperty",
+            "__proto__",
+        ]
+    ) {
+        await t.step(`view ${name}`, async () => {
+            const viewError = await assertRejects(
+                () => loaded.view(name, OWNED[0]),
+                EngineError,
+                `declares no view "${name}"`,
+            );
+            assertEquals(viewError.code, EngineErrorCode.NOT_ASYNC);
+        });
+        await t.step(`meter ${name}`, async () => {
+            const meterError = await assertRejects(
+                () => loaded.reconcileUsage(name, OWNED[0], window),
+                EngineError,
+                `declares no reconcileUsage for line "${name}"`,
+            );
+            assertEquals(meterError.code, EngineErrorCode.NOT_ASYNC);
+        });
+    }
+});
+
+Deno.test("resources: declared views and meters dispatch their linked functions", async () => {
+    const bundle = await bundleOf((connectors) => {
+        const def = connectors[0].resources![0].def;
+        def.views = {
+            details: { read: async ({ data }) => data.resource.data },
+        };
+        def.usage.lines.storage = {
+            price: {
+                unit: "RESULT",
+                every: 1,
+                consumes: { credit: "default", amount: 0.5 },
+            },
+        };
+        def.reconcileUsage = {
+            storage: {
+                everyMs: 3_600_000,
+                get: async () => ({
+                    consumes: { credit: "default", amount: 2 },
+                }),
+            },
+        };
+    });
+    const loaded = await new Engine({ transport: scripted([]) }).loadResource(
+        sealResourceUnit(bundle, "resdemo/widget"),
+    );
+    assertEquals(await loaded.view("details", OWNED[0]), { color: "red" });
+    assertEquals(
+        await loaded.reconcileUsage("storage", OWNED[0], {
+            startIso: "2026-01-01T00:00:00Z",
+            endIso: "2026-02-01T00:00:00Z",
+        }),
+        { consumes: { credit: "default", amount: 2 } },
+    );
 });
 
 Deno.test("resources: refresh patch is validated against the doc's data schema", async () => {

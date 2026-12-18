@@ -1,0 +1,51 @@
+{
+    "name": "synthetic-voices-page",
+    "description": "One page of HeyGen's public voice list with more to come. The url carries the whole query the endpoint sends. Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?limit=2&type=public"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "voice_id": "fe333747c7d04a7188d20a8ea2a222d9",
+                            "mode": "instant",
+                            "name": "Marcus",
+                            "language": "en",
+                            "gender": "male",
+                            "status": "ACTIVE",
+                            "created_at": 1796000000,
+                            "failure_reason": null,
+                            "preview_audio_url": "https://files.example.com/synthetic/preview-fe33.wav",
+                            "tags": [
+                                "Calm"
+                            ],
+                            "locale": "en-US"
+                        },
+                        {
+                            "voice_id": "83548de556df48ba8c09c42a57c51d85",
+                            "mode": "instant",
+                            "name": "Nadine",
+                            "language": "en",
+                            "gender": "female",
+                            "status": "ACTIVE",
+                            "created_at": 1796000000,
+                            "failure_reason": null,
+                            "preview_audio_url": "https://files.example.com/synthetic/preview-8354.wav",
+                            "tags": [
+                                "Calm"
+                            ],
+                            "locale": "en-US"
+                        }
+                    ],
+                    "has_more": true,
+                    "next_token": "tok-2"
+                }
+            }
+        }
+    ]
+}

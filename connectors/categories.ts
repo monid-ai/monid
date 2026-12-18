@@ -62,6 +62,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Person data: profiles, contact discovery, and enrichment.",
     },
     {
+        id: "influencers",
+        displayName: "Influencers",
+        description: "Influencer and creator data: discovery, audience " +
+            "analytics, contacts, and brand collaborations.",
+    },
+    {
         id: "linkedin",
         displayName: "LinkedIn",
         description: "LinkedIn data: profiles, jobs, posts, and companies.",
@@ -252,6 +258,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         displayName: "Speech",
         description:
             "Work with voice, including text-to-speech, transcription, dialogue, and more.",
+    },
+    {
+        id: "decision-models",
+        displayName: "Decision Models",
+        description:
+            "Tools to make structured AI judgments, including classification, rubric scoring, yes/no verification, and more.",
     },
     {
         // The first RESOURCE-backed leaves (add-resource-lifecycle-saperly):
