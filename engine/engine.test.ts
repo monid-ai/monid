@@ -3363,3 +3363,79 @@ Deno.test("lifecycle: cleanup that throws never replaces the caller's error", as
     );
     assertEquals(line?.fields?.error, "[value String() cannot convert]");
 });
+
+Deno.test("lifecycle: failed settlement of a completed stop remains unresolved", async () => {
+    for (const broken of [true, false]) {
+        const unit = await asyncUnit((connectors) => {
+            connectors[0].provider.lifecycle!.stop = async () => ({
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: [1, 2],
+            });
+            if (broken) {
+                connectors[0].endpoints[0].def.output = {
+                    schema: z.object({ required: z.string() }),
+                };
+            }
+        });
+        const loaded = await new Engine({ transport: scriptTransport([]) })
+            .load(unit);
+        const state = testState({ externalRunId: "j1" });
+        const result = await loaded.stop({ body: { q: "x" } }, state);
+        assertEquals(result.kind, broken ? "UNRESOLVED" : "COMPLETED");
+        if (result.kind === "UNRESOLVED") {
+            assertEquals(result.state.externalRunId, "j1");
+            // the reason says the vendor finished: settling failed, not
+            // the stop call
+            assert(
+                result.reason?.startsWith(
+                    "settling the stop's COMPLETED outcome failed",
+                ),
+                `reason: ${result.reason}`,
+            );
+        }
+    }
+});
+
+Deno.test("lifecycle: a stop fn that throws is UNRESOLVED only on a metered doc", async () => {
+    // no outcome came back: an unmetered doc owes nothing, a doc that bills
+    // mid-run needs reconciling. Object.create(null) has no toString, and
+    // neither the log nor the reason may throw on it
+    const cases = [
+        { metered: false, plain: true, kind: StopKind.STOPPED_UNSETTLED },
+        { metered: false, plain: false, kind: StopKind.STOPPED_UNSETTLED },
+        { metered: true, plain: false, kind: StopKind.UNRESOLVED },
+    ];
+    for (const { metered, plain, kind } of cases) {
+        const loaded = await new Engine({ transport: scriptTransport([]) })
+            .load(
+                await asyncUnit((connectors) => {
+                    if (metered) {
+                        connectors[0].provider.usage = {
+                            ...connectors[0].provider.usage!,
+                            updateEstimateEveryMs: 30_000,
+                        };
+                    }
+                    connectors[0].provider.lifecycle!.stop = plain
+                        ? async () => {
+                            throw new Error("vendor abort rejected");
+                        }
+                        : async () => {
+                            throw Object.create(null);
+                        };
+                }),
+            );
+        const result = await loaded.stop(
+            { body: { q: "x" } },
+            testState({ externalRunId: "j1" }),
+        );
+        assertEquals(result.kind, kind);
+        if (result.kind === StopKind.UNRESOLVED) {
+            assertEquals(
+                result.reason,
+                "lifecycle.stop failed: [value String() cannot convert]",
+            );
+            assertEquals(result.state.externalRunId, "j1");
+        }
+    }
+});
