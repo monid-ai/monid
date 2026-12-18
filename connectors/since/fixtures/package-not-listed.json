@@ -1,0 +1,19 @@
+{
+    "name": "package-not-listed",
+    "description": "Since.dev 404 envelope (recorded 2026-12-06): {error: not_listed, message} for a package that is not on the breaking-change pages (npm left-pad). Provider-error data, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.since.dev/v1/packages/npm/left-pad"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "not_listed",
+                    "message": "This package is not on the breaking-change pages. GET /v1/changes reads what changed for any package."
+                }
+            }
+        }
+    ]
+}
