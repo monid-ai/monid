@@ -40,7 +40,7 @@ export default defineEndpoint({
     input: {
         schema: {
             pathParams: zActIdPathParams,
-            queryParams: z.object({
+            queryParams: z.strictObject({
                 limit: z.number().int().min(1).max(25).describe(
                     "Maximum states to return, one provision each. It caps " +
                         "the answer, not the price.",

@@ -20,9 +20,9 @@ import {
  * default the discriminator is not reliably JSON-Schema representable, and
  * `.omit()` does not exist on a union.
  */
-export const zPhotoTo3dBody = z.object({
+export const zPhotoTo3dBody = z.strictObject({
     model: zModel.optional(),
-    images_upload_ids: z.object({
+    images_upload_ids: z.strictObject({
         front: zUploadId.describe("Front view. Required."),
         back: zUploadId.describe("Back view. sculptor only.").optional(),
         left: zUploadId.describe("Left view. sculptor only.").optional(),
@@ -32,7 +32,7 @@ export const zPhotoTo3dBody = z.object({
             "2–4 → multi-view (auto-routed). atelier accepts the front view " +
             "only. Get upl_* ids from the Suzanne uploads endpoint.",
     ).optional(),
-    images_inline: z.object({
+    images_inline: z.strictObject({
         front: z.string().describe("Base64-encoded JPEG or PNG."),
     }).describe(
         "Inline base64 photo, single view only (≤ ~5 MB). NOT accepted by " +

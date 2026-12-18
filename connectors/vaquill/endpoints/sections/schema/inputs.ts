@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Faithful mirror of `StatuteSectionsRequest`. */
-export const zStatuteSectionsBody = z.object({
+export const zStatuteSectionsBody = z.strictObject({
     actIds: z.array(z.string()).min(1).max(50).describe(
         "Section identifiers, up to 50 per call. Duplicates are collapsed " +
             "and order is preserved, so the response lines up with the " +

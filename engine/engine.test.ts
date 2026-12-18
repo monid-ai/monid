@@ -1,7 +1,13 @@
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { z } from "zod";
 import { greaterThan, parse } from "@std/semver";
-import type { ConnectorSource, Json, RunState, SealedUnit } from "@shared/core";
+import type {
+    ConnectorSource,
+    Json,
+    RunInput,
+    RunState,
+    SealedUnit,
+} from "@shared/core";
 import {
     contractConfig,
     defineEndpoint,
@@ -285,6 +291,63 @@ Deno.test("INVALID_INPUT: RunInput shape enforced before doc schemas", async () 
             EngineErrorCode.INVALID_INPUT,
         );
     }
+});
+
+Deno.test("INVALID_INPUT: query params on an endpoint that declares none", async () => {
+    // demoUnit declares a body and no queryParams: a caller's keys would
+    // otherwise reach the vendor unchecked
+    const seen: { url?: string } = {};
+    const engine = new Engine({
+        transport: jsonTransport(200, { results: [] }, seen),
+    });
+    const loaded = await engine.load(await demoUnit());
+    const input = { body: { q: "hi" }, queryParams: { memory: "32768" } };
+    const error = await assertRejects(() => loaded.run(input));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.INVALID_INPUT);
+    assert(error.message.includes("input.queryParams"));
+    assertEquals(seen.url, undefined);
+    assertThrows(() => loaded.estimate(input), EngineError);
+    // omitted or empty is no query at all
+    for (const ok of [{ body: { q: "hi" } }, { ...input, queryParams: {} }]) {
+        assertEquals((await loaded.run(ok)).httpStatus, 200);
+    }
+    assertEquals(seen.url, "https://api.demo.test/search");
+});
+
+Deno.test("INVALID_INPUT: a body on an endpoint that declares none", async () => {
+    // a POST whose inputs are all query parameters, like apollo's
+    // people/match: a caller body would otherwise be sent verbatim
+    const connectors = demoConnector();
+    const endpoint = connectors[0].endpoints[0];
+    endpoint.def.request = { method: "POST", path: "/search" };
+    endpoint.def.input = {
+        schema: { queryParams: z.strictObject({ q: z.string() }) },
+    };
+    delete endpoint.def.output;
+    const unit = sealUnit(
+        await compileBundle(connectors, COMPILE_OPTS),
+        "demo#search",
+    );
+    const seen: { url?: string } = {};
+    const engine = new Engine({
+        transport: jsonTransport(200, { results: [] }, seen),
+    });
+    const loaded = await engine.load(unit);
+    for (const body of [{ webhook_url: "https://example.test" }, [1], "x"]) {
+        const input = { queryParams: { q: "hi" }, body } as RunInput;
+        const error = await assertRejects(() => loaded.run(input));
+        assert(error instanceof EngineError);
+        assertEquals(error.code, EngineErrorCode.INVALID_INPUT);
+        assert(error.message.includes("input.body"));
+    }
+    assertEquals(seen.url, undefined);
+    // absent, null or an empty object is no body at all
+    for (const body of [undefined, null, {}]) {
+        const input = { queryParams: { q: "hi" }, body } as RunInput;
+        assertEquals((await loaded.run(input)).httpStatus, 200);
+    }
+    assertEquals(seen.url, "https://api.demo.test/search?q=hi");
 });
 
 Deno.test("INVALID_INPUT: empty path placeholder value is rejected", async () => {

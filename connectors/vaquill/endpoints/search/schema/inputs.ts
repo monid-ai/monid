@@ -250,7 +250,7 @@ const zField = z.enum([
  *  vendor. Compiles to a `date` format the engine enforces. */
 const zDateString = z.iso.date();
 
-export const zStatuteSearchBody = z.object({
+export const zStatuteSearchBody = z.strictObject({
     query: z.string().min(2).max(500).describe(
         "The search query, in natural language. Ranking is hybrid " +
             "semantic plus keyword, so a question phrased the way a lawyer " +

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Faithful mirror of the `/section/{act_id}/body` query string. */
-export const zSectionBodyQueryParams = z.object({
+export const zSectionBodyQueryParams = z.strictObject({
     format: z.enum(["both", "html", "plain", "content", "operative"]).describe(
         "Which representations to return. A long section otherwise carries " +
             "the same text twice, so name one: `plain` for text, `html` to " +
