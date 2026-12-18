@@ -12,6 +12,7 @@ import {
 } from "@shared/core";
 import type { Logger } from "@shared/logging";
 import { compileBundle } from "@shared/compiler";
+import { instantiate } from "./link.ts";
 import {
     credentialEnvVarFor,
     credentialEnvVarsFor,
@@ -187,6 +188,34 @@ Deno.test("LINK_INTEGRITY: tampered fn source", async () => {
     };
     const engine = new Engine({ transport: jsonTransport(200, {}) });
     await expectCode(engine.load(unit), EngineErrorCode.LINK_INTEGRITY);
+});
+
+Deno.test("instantiate: a computed .constructor chain cannot reach Function", () => {
+    const entry = {
+        api: "0.0.0",
+        kind: "fn",
+        src: `() => { const k = "constr" + "uctor"; return [][k][k]; }`,
+        provenance: "t",
+    } as const;
+    const ref = { $fn: { key: "k" } };
+    assertEquals((instantiate(entry, ref, "t") as () => unknown)(), undefined);
+    assertEquals(
+        typeof Object.getPrototypeOf(async () => {}).constructor,
+        "undefined",
+    );
+    // each kind of function has its own constructor, and each is sealed
+    for (
+        const fn of [
+            "async () => {}",
+            "function* () {}",
+            "async function* () {}",
+        ]
+    ) {
+        const src =
+            `() => { const k = "constr" + "uctor"; return (${fn})[k]; }`;
+        const reach = instantiate({ ...entry, src }, ref, "t") as () => unknown;
+        assertEquals(reach(), undefined, fn);
+    }
 });
 
 Deno.test("UNSUPPORTED_FN_ABI: entry targets a newer ABI", async () => {
