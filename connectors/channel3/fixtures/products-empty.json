@@ -1,0 +1,19 @@
+{
+    "name": "products-empty",
+    "description": "Recorded live 2026-11-30: POST /v1/search in keyword mode with a price cap no offer meets returns an empty page. The vendor deducted a credit for it (dashboard balance checked before and after); the caller is not charged. Binds {{request.url}}, so search, image search, browse and similar share it.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "products": [],
+                    "next_page_token": null
+                }
+            }
+        }
+    ]
+}

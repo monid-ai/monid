@@ -1,0 +1,18 @@
+{
+    "name": "lookup-not-a-product-page",
+    "description": "Recorded live 2026-11-30: POST /v1/lookup with a URL that is no longer a product page answers 422.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "detail": "URL is not a product page"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,413 @@
+{
+    "name": "happy",
+    "description": "Recorded 2026-12-09: the summary format of @liquiddeath's report. X-Credits-Charged: 65. Small lookalike accounts are pseudonymized.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/report",
+                "body": {
+                    "platform": "instagram",
+                    "username": "liquiddeath",
+                    "format": "summary"
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "65"
+                },
+                "body": {
+                    "format": "summary",
+                    "overview": {
+                        "handle": "@liquiddeath",
+                        "platform": "instagram",
+                        "name": "Liquid Death",
+                        "url": "https://www.instagram.com/liquiddeath",
+                        "verified": true,
+                        "account_type": "business",
+                        "language": "English",
+                        "location": "United States",
+                        "bio": "We make bad things good. ⁣ ⁣🫀Low Calorie 🤘Low Sugar 🥤Huge Flavor⁣ #MurderYourThirst",
+                        "followers": 6894135,
+                        "posts": 1060,
+                        "avg_likes": 2360,
+                        "avg_comments": 74,
+                        "avg_views": 86730,
+                        "avg_shares": 680,
+                        "views_per_follower": 0.01,
+                        "engagement_rate_pct": 0.03,
+                        "engagement_vs_similar_creators": {
+                            "median": 0.44,
+                            "better_than_pct": 0
+                        },
+                        "posts_hidden_likes_pct": 1,
+                        "audience_credibility_pct": 57.4,
+                        "content_mix_pct": {
+                            "reels": 60,
+                            "carousel": 30,
+                            "image": 10
+                        },
+                        "posts_per_week": 0.9,
+                        "growth": {
+                            "period": "2026-06 to 2026-12",
+                            "followers_change_pct": -9.3,
+                            "followers_change_last_month_pct": 0.8,
+                            "avg_likes_change_pct": -52.2
+                        },
+                        "pricing": {
+                            "currency": "USD",
+                            "estimate_per_post": {
+                                "reels": "16.7k–25k",
+                                "story": "9713–14.6k",
+                                "static_post": "13.9k–20.8k",
+                                "carousel": "15.3k–22.9k"
+                            },
+                            "drivers": {
+                                "engagement": "Low",
+                                "follower_level": "Mega Influencer",
+                                "audience_location": "Tier 1",
+                                "audience_credibility": "Medium"
+                            }
+                        },
+                        "interests": [
+                            "Music",
+                            "Shopping & Retail"
+                        ],
+                        "data_updated": "2026-12-07"
+                    },
+                    "audience": {
+                        "basis": "followers",
+                        "credibility_pct": 57.4,
+                        "credibility_vs_similar": {
+                            "better_than_pct": 13
+                        },
+                        "follower_types_pct": {
+                            "mass_followers": 41.3,
+                            "real_people": 41.3,
+                            "suspicious": 14.5,
+                            "influencers": 3
+                        },
+                        "countries_pct": {
+                            "United States": 67,
+                            "Brazil": 15.9,
+                            "Canada": 2.4,
+                            "United Kingdom": 2.2,
+                            "India": 1.1,
+                            "Australia": 1,
+                            "Mexico": 0.8
+                        },
+                        "states_pct": {
+                            "California": 13.3,
+                            "Texas": 5.4,
+                            "Florida": 4.2,
+                            "New York": 3.6,
+                            "Pennsylvania": 3.2,
+                            "Colorado": 2.2
+                        },
+                        "cities_pct": {
+                            "Los Angeles": 5.1,
+                            "New York City": 2,
+                            "Chicago": 1.1,
+                            "São Paulo": 1,
+                            "Rio de Janeiro": 0.9,
+                            "Austin": 0.8,
+                            "Philadelphia": 0.8,
+                            "Recife": 0.7,
+                            "San Diego": 0.7,
+                            "Seattle": 0.7
+                        },
+                        "gender_pct": {
+                            "male": 60.5,
+                            "female": 39.5
+                        },
+                        "age_pct": {
+                            "13-17": 4.9,
+                            "18-24": 32.8,
+                            "25-34": 41.8,
+                            "35-44": 16,
+                            "45-64": 4.4
+                        },
+                        "age_by_gender_pct": {
+                            "13-17": "F 2.5 / M 2.4",
+                            "18-24": "F 13.7 / M 19.1",
+                            "25-34": "F 16.9 / M 24.9",
+                            "35-44": "F 5.1 / M 10.9",
+                            "45-64": "F 1.3 / M 3.2"
+                        },
+                        "languages_pct": {
+                            "English": 73.5,
+                            "Portuguese": 20.8,
+                            "Spanish": 1.4,
+                            "French": 0.6,
+                            "German": 0.6,
+                            "Italian": 0.5,
+                            "other": 0.4,
+                            "Dutch": 0.3
+                        },
+                        "ethnicities_pct": {
+                            "White / Caucasian": 73.7,
+                            "Hispanic": 12.1,
+                            "Asian": 8.5,
+                            "African American": 5.7
+                        },
+                        "interests_pct": {
+                            "Television & Film": 34.2,
+                            "Restaurants, Food & Grocery": 30.7,
+                            "Sports": 30.3,
+                            "Clothes, Shoes, Handbags & Accessories": 29.6,
+                            "Friends, Family & Relationships": 28.5,
+                            "Cars & Motorbikes": 28.3,
+                            "Music": 28,
+                            "Camera & Photography": 27.9,
+                            "Toys, Children & Baby": 27.9,
+                            "Art & Design": 23.2,
+                            "Pets": 21.9,
+                            "Electronics & Computers": 21.1,
+                            "Travel, Tourism & Aviation": 19.8,
+                            "Beer, Wine & Spirits": 16.2,
+                            "Shopping & Retail": 16.1
+                        },
+                        "reachability_pct": {
+                            "follows 1500+ accounts": 41.3,
+                            "follows <500 accounts": 31.3,
+                            "follows 500-1000 accounts": 16.9,
+                            "follows 1000-1500 accounts": 10.5
+                        },
+                        "notable_share_pct": 13.3
+                    },
+                    "engagers": {
+                        "basis": "likers",
+                        "credibility_pct": 89.5,
+                        "credibility_vs_similar": {
+                            "better_than_pct": 64
+                        },
+                        "follower_types_pct": {
+                            "real_people": 67.8,
+                            "mass_followers": 20.2,
+                            "influencers": 7.1,
+                            "suspicious": 5
+                        },
+                        "countries_pct": {
+                            "United States": 78.3,
+                            "Canada": 2.3,
+                            "Mexico": 1.9,
+                            "India": 1.6,
+                            "Brazil": 1.5,
+                            "United Kingdom": 1.5
+                        },
+                        "states_pct": {
+                            "California": 17.5,
+                            "Florida": 5.7,
+                            "Texas": 5.7,
+                            "New York": 4.5
+                        },
+                        "cities_pct": {
+                            "Los Angeles": 7,
+                            "New York City": 2.4,
+                            "San Diego": 1.6,
+                            "Chicago": 1.4,
+                            "Phoenix": 0.9,
+                            "Orlando": 0.8
+                        },
+                        "gender_pct": {
+                            "male": 63.6,
+                            "female": 36.4
+                        },
+                        "age_pct": {
+                            "13-17": 4.6,
+                            "18-24": 32.9,
+                            "25-34": 43.1,
+                            "35-44": 15.1,
+                            "45-64": 4.3
+                        },
+                        "age_by_gender_pct": {
+                            "13-17": "F 1.9 / M 2.7",
+                            "18-24": "F 13.9 / M 18.9",
+                            "25-34": "F 15.3 / M 27.9",
+                            "35-44": "F 4.3 / M 10.8",
+                            "45-64": "F 0.9 / M 3.4"
+                        },
+                        "languages_pct": {
+                            "English": 90.6,
+                            "Spanish": 4,
+                            "Portuguese": 1.3,
+                            "Russian": 0.8,
+                            "French": 0.6
+                        },
+                        "ethnicities_pct": {
+                            "White / Caucasian": 72.5,
+                            "Asian": 13.3,
+                            "Hispanic": 11.1,
+                            "African American": 3.1
+                        },
+                        "interests_pct": {
+                            "Television & Film": 41.4,
+                            "Restaurants, Food & Grocery": 35.2,
+                            "Toys, Children & Baby": 34.5,
+                            "Music": 33.3,
+                            "Clothes, Shoes, Handbags & Accessories": 31.9,
+                            "Sports": 31.2,
+                            "Camera & Photography": 31.1,
+                            "Friends, Family & Relationships": 30.1
+                        },
+                        "notable_share_pct": 18.7
+                    },
+                    "content": {
+                        "top_posts": [
+                            {
+                                "date": "2025-09-04",
+                                "type": "video",
+                                "url": "https://www.instagram.com/p/DOL68uxEh95/",
+                                "caption": "Size matters. Bigger is not always better for everyone. Into small ones? Find our 12oz cans of water and iced tea nationwide in grocery stores and Amazon. Link…",
+                                "likes": 811983,
+                                "comments": 11495,
+                                "views": 26033551,
+                                "shares": 1954290
+                            },
+                            {
+                                "date": "2026-01-12",
+                                "type": "video",
+                                "url": "https://www.instagram.com/p/DTacnJzEgRf/",
+                                "caption": "The @elfcosmetics x @liquiddeath sequel is here. ☠️ Soothe the torment of dry lips with new Lip Embalms. 🖤 This limited-edition collection comes in 6 of your…",
+                                "likes": 672781,
+                                "comments": 4833,
+                                "views": 7646922,
+                                "shares": 210937,
+                                "mentions": [
+                                    "@elfcosmetics",
+                                    "@liquiddeath"
+                                ]
+                            }
+                        ],
+                        "recent_posts": [
+                            {
+                                "date": "2026-12-04",
+                                "type": "image",
+                                "url": "https://www.instagram.com/p/DgiMMCglWdw/",
+                                "caption": "MICHAEL REEDER × LIQUID DEATH Suuuper pumped to finally announce this limited edition skateboard deck set in collaboration with @liquiddeath. Each set includes…",
+                                "likes": 2107,
+                                "comments": 76,
+                                "mentions": [
+                                    "@liquiddeath"
+                                ]
+                            },
+                            {
+                                "date": "2026-11-30",
+                                "type": "video",
+                                "url": "https://www.instagram.com/p/DgX8XgkBRFS/",
+                                "caption": "As your kids head back to school today, just remember what they’re really hoping for in their lunchbox is Liquid Death. // Originally posted 03.17.23",
+                                "likes": 1088,
+                                "comments": 37,
+                                "views": 57936,
+                                "shares": 767
+                            }
+                        ],
+                        "top_hashtags_pct": {
+                            "#liquiddeath": 93.1,
+                            "#murderyourthirst": 84.7,
+                            "#deathtoplastic": 77.8,
+                            "#lipembalm": 2.8,
+                            "#momhumor": 2.8,
+                            "#deathtochappedlips": 2.8,
+                            "#pregnant": 2.8,
+                            "#icedtea": 2.8,
+                            "#2": 2.8,
+                            "#irishpub": 2.8
+                        },
+                        "top_mentions_pct": {
+                            "@liquiddeath": 49.1,
+                            "@walmart": 4.7,
+                            "@feastables": 4.7,
+                            "@taylormorrisonhomes": 3.8,
+                            "@darshanshahmd": 3.8,
+                            "@target": 3.8,
+                            "@mrbeast": 3.8,
+                            "@poptartsus": 2.8,
+                            "@7eleven": 2.8,
+                            "@elfcosmetics": 2.8
+                        },
+                        "topics": [
+                            "monsterenergy",
+                            "sponsorme"
+                        ]
+                    },
+                    "sponsored": {
+                        "note": "No sponsored posts detected."
+                    },
+                    "brands": {
+                        "creator_brand_affinity": [
+                            "7-Eleven",
+                            "Amazon"
+                        ],
+                        "audience_brand_affinity": [
+                            "Walt Disney",
+                            "Apple"
+                        ],
+                        "engagers_brand_affinity": [
+                            "Walt Disney",
+                            "Apple"
+                        ],
+                        "note": "Brands ordered by affinity, strongest first."
+                    },
+                    "similar": {
+                        "similar_content": [
+                            "@example_lookalike_1 (3.4K)",
+                            "@example_lookalike_2 (2.9K)"
+                        ],
+                        "similar_audience": [
+                            "@example_lookalike_3 (36.9K)",
+                            "@example_lookalike_4 (7.8K)"
+                        ]
+                    },
+                    "notable_followers": {
+                        "share_of_followers_pct": 13.3,
+                        "followers": [
+                            "@wizkhalifa (40M, verified)",
+                            "@instagramforbusiness (22.9M, verified)"
+                        ],
+                        "engagers": [
+                            "@mancavebartender (512.2K, verified)",
+                            "@sillynubcat (1.7M, verified)"
+                        ]
+                    },
+                    "growth": {
+                        "summary": {
+                            "period": "2026-06 to 2026-12",
+                            "followers_change_pct": -9.3,
+                            "followers_change_last_month_pct": 0.8,
+                            "avg_likes_change_pct": -52.2
+                        },
+                        "monthly": [
+                            {
+                                "month": "2026-06",
+                                "followers": 7601519,
+                                "following": 1715,
+                                "avg_likes": 4942
+                            },
+                            {
+                                "month": "2026-07",
+                                "followers": 7696401,
+                                "following": 1721,
+                                "avg_likes": 3096
+                            }
+                        ]
+                    },
+                    "contacts": {
+                        "links": [
+                            {
+                                "type": "linktree",
+                                "value": "https://linktr.ee/liquiddeath"
+                            },
+                            {
+                                "type": "threads",
+                                "value": "https://threads.net/@liquiddeath"
+                            }
+                        ],
+                        "email": "Not included in reports. Use POST /v1/creators/contacts."
+                    }
+                }
+            }
+        }
+    ]
+}
