@@ -182,12 +182,16 @@ skip both settlement hooks and return zero usage.
 
 For a worked example, follow
 [Exa's search endpoint](connectors/exa/endpoints/search/endpoint.ts) and
-[provider](connectors/exa/provider.ts). The endpoint estimates and counts
-`additional_result` quantities above the included results; the engine adds the
-flat `call` quantity. The provider's `consolidate` extracts `costDollars.total`
-into the `default` credit pool and removes `costDollars` from the payload. The
-endpoint owns its counting rules, while the provider shares receipt extraction
-across endpoints.
+[provider](connectors/exa/provider.ts). The endpoint's model has no flat
+component: `type` selects one base cell (`lite_search`, `standard_search`,
+`deep_search` or `deep_reasoning_search`) that covers the first 10 results.
+`estimate` counts that cell once, the requested results above 10 as
+`additional_result`, and one `summary` per requested result when
+`contents.summary` is set. `evidence` counts the same cell, the delivered
+results above 10, and the delivered results that carry a summary. The provider's
+`consolidate` extracts `costDollars.total` into the `default` credit pool and
+removes `costDollars` from the payload. The endpoint owns its counting rules,
+while the provider shares receipt extraction across endpoints.
 
 ## Resources
 

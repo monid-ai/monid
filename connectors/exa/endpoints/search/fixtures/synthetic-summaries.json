@@ -1,0 +1,98 @@
+{
+    "name": "synthetic-summaries",
+    "description": "SYNTHETIC — not recorded. An instant search that asked for 12 results with summaries and got 11 back, 3 of them carrying a summary, with no costDollars receipt — so the settle falls back to the delivered-results fold.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.exa.ai/search",
+                "body": {
+                    "query": "sodium-ion battery cost reports",
+                    "type": "instant",
+                    "numResults": 12,
+                    "contents": {
+                        "summary": {}
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "requestId": "synthetic-summaries",
+                    "results": [
+                        {
+                            "id": "https://example.com/sodium-ion-1",
+                            "title": "Sodium-ion battery report 1",
+                            "url": "https://example.com/sodium-ion-1",
+                            "publishedDate": "2026-10-02T00:00:00.000Z"
+                        },
+                        {
+                            "id": "https://example.com/sodium-ion-2",
+                            "title": "Sodium-ion battery report 2",
+                            "url": "https://example.com/sodium-ion-2",
+                            "publishedDate": "2026-10-03T00:00:00.000Z",
+                            "summary": "Report 2 compares sodium-ion and lithium iron phosphate cells on cost and cycle life."
+                        },
+                        {
+                            "id": "https://example.com/sodium-ion-3",
+                            "title": "Sodium-ion battery report 3",
+                            "url": "https://example.com/sodium-ion-3",
+                            "publishedDate": "2026-10-04T00:00:00.000Z"
+                        },
+                        {
+                            "id": "https://example.com/sodium-ion-4",
+                            "title": "Sodium-ion battery report 4",
+                            "url": "https://example.com/sodium-ion-4",
+                            "publishedDate": "2026-10-05T00:00:00.000Z"
+                        },
+                        {
+                            "id": "https://example.com/sodium-ion-5",
+                            "title": "Sodium-ion battery report 5",
+                            "url": "https://example.com/sodium-ion-5",
+                            "publishedDate": "2026-10-06T00:00:00.000Z",
+                            "summary": "Report 5 compares sodium-ion and lithium iron phosphate cells on cost and cycle life."
+                        },
+                        {
+                            "id": "https://example.com/sodium-ion-6",
+                            "title": "Sodium-ion battery report 6",
+                            "url": "https://example.com/sodium-ion-6",
+                            "publishedDate": "2026-10-07T00:00:00.000Z"
+                        },
+                        {
+                            "id": "https://example.com/sodium-ion-7",
+                            "title": "Sodium-ion battery report 7",
+                            "url": "https://example.com/sodium-ion-7",
+                            "publishedDate": "2026-10-08T00:00:00.000Z"
+                        },
+                        {
+                            "id": "https://example.com/sodium-ion-8",
+                            "title": "Sodium-ion battery report 8",
+                            "url": "https://example.com/sodium-ion-8",
+                            "publishedDate": "2026-10-09T00:00:00.000Z"
+                        },
+                        {
+                            "id": "https://example.com/sodium-ion-9",
+                            "title": "Sodium-ion battery report 9",
+                            "url": "https://example.com/sodium-ion-9",
+                            "publishedDate": "2026-10-01T00:00:00.000Z",
+                            "summary": "Report 9 compares sodium-ion and lithium iron phosphate cells on cost and cycle life."
+                        },
+                        {
+                            "id": "https://example.com/sodium-ion-10",
+                            "title": "Sodium-ion battery report 10",
+                            "url": "https://example.com/sodium-ion-10",
+                            "publishedDate": "2026-10-02T00:00:00.000Z"
+                        },
+                        {
+                            "id": "https://example.com/sodium-ion-11",
+                            "title": "Sodium-ion battery report 11",
+                            "url": "https://example.com/sodium-ion-11",
+                            "publishedDate": "2026-10-03T00:00:00.000Z"
+                        }
+                    ],
+                    "searchTime": 180
+                }
+            }
+        }
+    ]
+}

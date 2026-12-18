@@ -154,41 +154,78 @@ export async function compileToOutput(
     return { bundle, outputPath, cacheHit: false };
 }
 
+/** One endpoint def found on disk: its directory and its source text. */
+export interface EndpointSource {
+    dir: string;
+    source: string;
+}
+
 /**
  * Locate an endpoint's SOURCE directory under
  * `connectors/<provider>/endpoints/**` — endpoints may sit inside GROUP
  * directories (the platform grouping, e.g. apify/endpoints/amazon/…), and
  * since design D22 the endpoint IDENTITY is the def's native path, not
  * the folder name. `endpoint` is the id tail ("apidojo/tweet-scraper",
- * "v1/company/search", "search"); matched in order:
- *   1. a pinned `endpoint: "/<identity>"` field in the def source,
- *   2. a `request.path` whose trailing-slash-stripped form is the
- *      identity (the default-identity rule),
- *   3. the LEAF directory name (pre-D22 convention — scaffold refreshes
- *      still address dirs directly).
+ * "v1/company/search", "search"). See `matchEndpointDir` for the rules.
  */
 export async function findEndpointDir(
     provider: string,
     endpoint: string,
 ): Promise<string | undefined> {
     const endpointsDir = join(REPO_ROOT, "connectors", provider, "endpoints");
-    let leafMatch: string | undefined;
+    const sources: EndpointSource[] = [];
     for await (
         const entry of walk(endpointsDir, {
             includeFiles: true,
             match: [/endpoint\.ts$/],
         })
     ) {
-        const dir = dirname(entry.path);
-        const source = await Deno.readTextFile(entry.path);
-        if (source.includes(`endpoint: "/${endpoint}"`)) return dir;
-        if (
-            source.includes(`path: "/${endpoint}"`) ||
-            source.includes(`path: "/${endpoint}/"`)
+        sources.push({
+            dir: dirname(entry.path),
+            source: await Deno.readTextFile(entry.path),
+        });
+    }
+    return matchEndpointDir(sources, endpoint);
+}
+
+/**
+ * Pick the def whose identity is `endpoint`, the way the compiler derives
+ * it (`shared/compiler/compile.ts`: `def.endpoint ?? request.path`, trailing
+ * slashes stripped):
+ *   1. a def that pins `endpoint: "/<identity>"` is identified by that
+ *      field ALONE — its `request.path` is the vendor route, which sibling
+ *      defs may share (exa's /search, /search/lite and /search/deep all
+ *      call POST /search);
+ *   2. a def with no pinned `endpoint` is identified by its `request.path`
+ *      with trailing slashes stripped (the default-identity rule);
+ *   3. failing both, the LEAF directory name (pre-D22 convention —
+ *      scaffold refreshes still address dirs directly).
+ * Identities are unique (the compiler rejects duplicates), so 1 and 2 do
+ * not depend on the order `sources` arrive in.
+ */
+export function matchEndpointDir(
+    sources: EndpointSource[],
+    endpoint: string,
+): string | undefined {
+    const identity = `/${endpoint}`;
+    let leafMatch: string | undefined;
+    for (const { dir, source } of sources) {
+        // values are read, not substring-matched: `endpoint: "/search"` is a
+        // prefix of `endpoint: "/search/lite"`, and the formatter may wrap a
+        // long value onto the next line
+        const pinned = /\bendpoint:\s*"([^"]*)"/.exec(source)?.[1];
+        if (pinned !== undefined) {
+            if (pinned === identity) return dir;
+        } else if (
+            [...source.matchAll(/\bpath:\s*"([^"]*)"/g)].some(([, path]) =>
+                path.replace(/\/+$/, "") === identity
+            )
         ) {
             return dir;
         }
-        if (dir.replaceAll("\\", "/").endsWith(`/${endpoint}`)) leafMatch = dir;
+        if (dir.replaceAll("\\", "/").endsWith(`/${endpoint}`)) {
+            leafMatch = dir;
+        }
     }
     return leafMatch;
 }
