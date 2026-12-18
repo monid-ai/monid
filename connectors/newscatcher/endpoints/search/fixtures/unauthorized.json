@@ -1,0 +1,20 @@
+{
+    "name": "unauthorized",
+    "description": "raw recording (newscatcher#news-api/search, scenario unauthorized) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.newscatcherapi.com/news-api/search?q=Nvidia&effort=high"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "message": "The 'x-api-key' parameter has an invalid value. Please provide a valid API key.",
+                    "status_code": 401,
+                    "status": "Unauthorized"
+                }
+            }
+        }
+    ]
+}
