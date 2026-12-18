@@ -21,6 +21,7 @@ import {
     zOwnedResource,
 } from "@shared/core";
 import { directTransport, Engine } from "@monid/connector-engine";
+import type { Logger } from "@shared/logging";
 import { compileToOutput } from "./lib.ts";
 import { admitInto, KvResourceStore, persistEffects } from "./store/kv.ts";
 
@@ -105,8 +106,27 @@ const fixtureRows: OwnedResource[] = options.resources !== undefined
 
 const unit = sealUnit(bundle, endpointId);
 const log = (line: string) => console.error(`[engine:run] ${line}`);
+// the engine's warnings and errors go to stderr (stdout carries only the
+// JSON result): a run that gives up on a live vendor job says where it
+// left it (stop verdict, externalRunId, runId) only through its logger
+const logger: Logger = {
+    debug() {},
+    info() {},
+    warn: (message, fields) =>
+        console.error(
+            `[engine:run] warn: ${message}`,
+            ...(fields ? [fields] : []),
+        ),
+    error: (message, fields) =>
+        console.error(
+            `[engine:run] error: ${message}`,
+            ...(fields ? [fields] : []),
+        ),
+    child: () => logger,
+};
 const engine = new Engine({
     transport: directTransport(),
+    logger,
     resources: store ?? {
         owned: (query) =>
             Promise.resolve(

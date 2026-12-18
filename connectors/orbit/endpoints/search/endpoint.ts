@@ -33,9 +33,17 @@ const orbitDefaults = {
  * THE RECEIPT SETTLES IT. The terminal snapshot carries Orbit's own
  * `billing` receipt and `consumedCredits` is the charge; the provider's
  * evidence and consolidate read it, and this endpoint adds nothing to them.
- * The run is financially terminal when the RECEIPT is: a terminal status
- * whose receipt still reads `open` is polled again, so a settle that lands a
- * moment after the status never bills a partial figure.
+ * The run is financially terminal when the RECEIPT is: a completed status
+ * (`completed` or `completed_with_errors`, both of which delivered people)
+ * settles only on a receipt Orbit has marked `settled`. One that still reads
+ * `open`, carries another value, or is missing is polled again, so a settle
+ * that lands a moment after the status never bills a partial figure —
+ * `SearchSnapshot.billing` is optional and the contract never says a search
+ * without one is free. A `failed` search
+ * ends at once: an error settles at zero, so its receipt changes nothing.
+ * A status Orbit's contract does not list (`SearchSnapshot.status`:
+ * running, completed, completed_with_errors, failed), or none, keeps the
+ * run polling and is logged once per run.
  *
  * THE BUDGET IS MEASURED, NOT GUESSED. Partial-depth and index-only searches
  * settle inside 90 seconds; a full-depth build was measured at 24 to 27
@@ -114,6 +122,10 @@ export default defineEndpoint({
             statusPath: z.string().describe(
                 "The status route Orbit named in `links.status`.",
             ),
+            unlisted: z.array(z.string().nullable()).optional().describe(
+                "Statuses outside Orbit's contract already logged for this " +
+                    "run (`null` for none).",
+            ),
         }),
         start: async ({ data, utils, logger }) => {
             const res = await utils.request({
@@ -188,7 +200,9 @@ export default defineEndpoint({
                 res.body,
                 "$.billing.status",
             );
-            if (status !== "running" && receipt !== "open") {
+            const delivered = status === "completed" ||
+                status === "completed_with_errors";
+            if (delivered && receipt === "settled") {
                 // A search over people Orbit can already answer for never
                 // goes RUNNING at all.
                 logger.info("orbit search settled on submit", {
@@ -202,7 +216,23 @@ export default defineEndpoint({
                     state,
                 };
             }
-            return { kind: "RUNNING", state };
+            if (status === "running" || delivered) {
+                return { kind: "RUNNING", state };
+            }
+            // Outside the contract, or no status: settling would bill a
+            // search that may not be done, so it polls, and says so.
+            const unlisted = status === undefined ? null : String(status);
+            logger.warn(
+                "orbit search status outside its contract — still polling",
+                { searchId, status: unlisted },
+            );
+            return {
+                kind: "RUNNING",
+                state: {
+                    externalRunId: searchId,
+                    data: { statusPath, unlisted: [unlisted] },
+                },
+            };
         },
         poll: async ({ data, utils, logger }) => {
             const searchId = data.lifecycle.state.externalRunId;
@@ -254,10 +284,45 @@ export default defineEndpoint({
                 res.body,
                 "$.billing.status",
             );
-            if (status === "running" || receipt === "open") {
-                // Two minutes in, this is a build rather than a lookup, and
-                // builds run for tens of minutes: fifteen seconds a tick.
-                return data.lifecycle.state.timing.attempts > 24
+            const delivered = status === "completed" ||
+                status === "completed_with_errors";
+            // Two minutes in, this is a build rather than a lookup, and
+            // builds run for tens of minutes: fifteen seconds a tick.
+            const slow = data.lifecycle.state.timing.attempts > 24;
+            if (status !== "running" && status !== "failed" && !delivered) {
+                // Outside the contract, or no status: keep polling, and log
+                // each such status once per run.
+                const unlisted = status === undefined ? null : String(status);
+                const warned = data.lifecycle.state.data?.unlisted ?? [];
+                if (!warned.includes(unlisted)) {
+                    logger.warn(
+                        "orbit search status outside its contract — still polling",
+                        { searchId, status: unlisted },
+                    );
+                    return {
+                        kind: "RUNNING",
+                        state: {
+                            externalRunId: searchId,
+                            data: {
+                                statusPath:
+                                    data.lifecycle.state.data?.statusPath ??
+                                        "/v3/search/" +
+                                            encodeURIComponent(searchId),
+                                unlisted: [...warned, unlisted],
+                            },
+                        },
+                        ...(slow ? { pollAfterMs: 15_000 } : {}),
+                    };
+                }
+                return slow
+                    ? { kind: "RUNNING", pollAfterMs: 15_000 }
+                    : { kind: "RUNNING" };
+            }
+            // Still running, or delivered without a settled receipt (open,
+            // another value, or none yet). A `failed` search ends now
+            // whatever its receipt says.
+            if (status === "running" || (delivered && receipt !== "settled")) {
+                return slow
                     ? { kind: "RUNNING", pollAfterMs: 15_000 }
                     : { kind: "RUNNING" };
             }

@@ -1,0 +1,102 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded. The documented v2 success envelope for GET /v2/tiktok/user/followers (https://api.unlimitedscrapers.com/openapi.json): data is TikTok's own objects plus the vendor's id/url, credits_used 1; every value is a placeholder, no real account data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?username=tiktok&count=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": [
+                        {
+                            "id": "6000000000000000002",
+                            "url": "https://www.tiktok.com/@example.user2",
+                            "uid": "6000000000000000002",
+                            "unique_id": "example.user2",
+                            "nickname": "Example User 2",
+                            "sec_uid": "MS4wLjABAAAAexampleSecUid2",
+                            "signature": "Example bio",
+                            "region": "US",
+                            "follower_count": 200,
+                            "following_count": 20,
+                            "total_favorited": 2000,
+                            "aweme_count": 10,
+                            "custom_verify": "",
+                            "verification_type": 0,
+                            "avatar_thumb": {
+                                "uri": "example/avatars/2",
+                                "url_list": [
+                                    "https://example.com/avatars/2.jpeg"
+                                ],
+                                "width": 720,
+                                "height": 720
+                            },
+                            "avatar_larger": {
+                                "uri": "example/avatars/2-large",
+                                "url_list": [
+                                    "https://example.com/avatars/2-large.jpeg"
+                                ],
+                                "width": 720,
+                                "height": 720
+                            }
+                        },
+                        {
+                            "id": "6000000000000000003",
+                            "url": "https://www.tiktok.com/@example.user3",
+                            "uid": "6000000000000000003",
+                            "unique_id": "example.user3",
+                            "nickname": "Example User 3",
+                            "sec_uid": "MS4wLjABAAAAexampleSecUid3",
+                            "signature": "Example bio",
+                            "region": "US",
+                            "follower_count": 300,
+                            "following_count": 30,
+                            "total_favorited": 3000,
+                            "aweme_count": 15,
+                            "custom_verify": "",
+                            "verification_type": 0,
+                            "avatar_thumb": {
+                                "uri": "example/avatars/3",
+                                "url_list": [
+                                    "https://example.com/avatars/3.jpeg"
+                                ],
+                                "width": 720,
+                                "height": 720
+                            },
+                            "avatar_larger": {
+                                "uri": "example/avatars/3-large",
+                                "url_list": [
+                                    "https://example.com/avatars/3-large.jpeg"
+                                ],
+                                "width": 720,
+                                "height": 720
+                            }
+                        }
+                    ],
+                    "cursor": "eyJleGFtcGxlIjoiY3Vyc29yIn0",
+                    "has_more": true,
+                    "credits_used": 1,
+                    "credits_remaining": 99999,
+                    "request_id": "00000000-0000-4000-8000-000000000001",
+                    "endpoint": "followers",
+                    "target": {
+                        "username": "example.creator1",
+                        "user_id": "6000000000000000001",
+                        "sec_uid": "MS4wLjABAAAAexampleSecUid1"
+                    },
+                    "meta": {
+                        "attempts": 1,
+                        "duration_ms": 1200,
+                        "tiktok": {
+                            "total": 100
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
