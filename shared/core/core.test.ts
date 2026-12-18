@@ -427,6 +427,36 @@ Deno.test("usage helpers: guard inherited property names and NaN in credits and 
     );
 });
 
+Deno.test("creditsOf: an overflowing metered draw stays visible; NaN draws are dropped", () => {
+    // 1e308 / 1 × 2 overflows to Infinity: keep it, never fold it to {}
+    const doubleModel = zUsageModel.parse({
+        kind: "PER_UNIT",
+        unit: "RESULT",
+        consumes: { credit: "default", amount: 2 },
+    });
+    assertEquals(creditsOf(doubleModel, { RESULT: 1e308 }), {
+        default: Infinity,
+    });
+    const doubleComposite = zUsageModel.parse({
+        kind: "COMPOSITE",
+        components: {
+            "actor-start": {
+                kind: "PER_CALL",
+                consumes: { credit: "default", amount: 0.25 },
+            },
+            "comment": {
+                kind: "PER_UNIT",
+                unit: "RESULT",
+                consumes: { credit: "default", amount: 2 },
+            },
+        },
+    });
+    assertEquals(creditsOf(doubleComposite, { "comment": 1e308 }), {
+        default: Infinity,
+    });
+    assertEquals(creditsOf(meteredModel, { RESULT: Number.NaN }), {});
+});
+
 // ---------------------------------------------------------------------------
 // loader owns folder identity (the compiler never sees folder names)
 // ---------------------------------------------------------------------------

@@ -50,7 +50,7 @@ export function creditsOf(
     const quantityOf = (key: string): number =>
         Object.hasOwn(quantities, key) ? quantities[key] : 0;
     const draw = (creditId: string, amount: number) => {
-        if (!Number.isFinite(amount) || amount <= 0) return;
+        if (Number.isNaN(amount) || amount <= 0) return;
         credits.set(creditId, (credits.get(creditId) ?? 0) + amount);
     };
     switch (model.kind) {
