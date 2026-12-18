@@ -1,0 +1,49 @@
+{
+    "name": "synthetic-detail-payment-solver-not-ready",
+    "description": "Synthetic selected facts from final merged Omakase master 5dd1ebbc: automatic payment permanently off for missing payout readiness at merge. Not a real bounty or payment.",
+    "calls": [{
+        "req": {
+            "method": "GET",
+            "url": "https://omakasebox.dev/bounties/bt-012345abcdef.json"
+        },
+        "res": {
+            "status": 200,
+            "body": {
+                "bounty": {
+                    "id": "bt-012345abcdef",
+                    "pay_on_merge": {
+                        "configured": false,
+                        "will_pay": false,
+                        "automatic_charge_off": true,
+                        "provider": null,
+                        "reasons": [
+                            "Automatic charge on merge is off for this bounty because the solver had no payout account connected and ready by merge time (or when an explicit payment was requested). Once connected, the poster can pay by one-click (Checkout or a fresh omakase pay comment), or record an outside payment. Nothing was charged."
+                        ],
+                        "rail_choice": {
+                            "saved_rails": ["stripe"],
+                            "chosen_rail": "stripe",
+                            "selected_rail": "stripe",
+                            "fallback": false,
+                            "account_rail": null,
+                            "override": null,
+                            "needs_choice": false,
+                            "choice_url": "https://omakasebox.dev/setup/payment-rail/?bounty=bt-012345abcdef"
+                        }
+                    },
+                    "owed_now": {
+                        "state": "owed",
+                        "amount": 25,
+                        "currency": "USD",
+                        "payees": [
+                            {
+                                "login": "example-fern",
+                                "methods": [],
+                                "methods_more": 0
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    }]
+}
