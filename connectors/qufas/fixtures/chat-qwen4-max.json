@@ -1,0 +1,50 @@
+{
+    "name": "chat-qwen4-max",
+    "description": "qwen4-max — SSE with usage and receipt. Trimmed Qufas test capture with identifiers and media removed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": "Calculate 17 + 25. Answer with the number only."
+                        }
+                    ],
+                    "max_tokens": 768,
+                    "stream": true,
+                    "enable_thinking": true,
+                    "reasoning_effort": "low",
+                    "model": "qwen4-max",
+                    "stream_options": {
+                        "include_usage": true
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": "data: {\"choices\": [{\"index\": 0, \"delta\": {\"role\": \"assistant\", \"content\": \"42\"}, \"finish_reason\": \"stop\"}]}\n\ndata: {\"choices\": [], \"usage\": {\"prompt_tokens\": 37, \"completion_tokens\": 13, \"total_tokens\": 50, \"prompt_tokens_details\": {\"cached_tokens\": 0, \"text_tokens\": 37}}}\n\ndata: [DONE]\n\n"
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/generations/req_fixture"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "req_fixture",
+                    "model": "qwen4-max",
+                    "status": "completed",
+                    "cost": {
+                        "total": "0.000096900000",
+                        "currency": "USD"
+                    }
+                }
+            }
+        }
+    ]
+}
