@@ -19,16 +19,21 @@ export class ValidationError extends Error {
 
 /** Zod issues as one deterministic line: sorted path → messages JSON. */
 export function formatZodError(error: z.ZodError): string {
-    const byPath: Record<string, string[]> = {};
+    const byPath = new Map<string, string[]>();
     for (const issue of error.issues) {
         const path = issue.path
             .map((
                 part,
             ) => (typeof part === "number" ? `[${part}]` : String(part)))
             .join(".");
-        (byPath[path] ??= []).push(issue.message);
+        let messages = byPath.get(path);
+        if (!messages) {
+            messages = [];
+            byPath.set(path, messages);
+        }
+        messages.push(issue.message);
     }
-    const sorted = Object.entries(byPath).sort((a, b) =>
+    const sorted = [...byPath.entries()].sort((a, b) =>
         a[0].localeCompare(b[0])
     );
     return JSON.stringify(Object.fromEntries(sorted));
