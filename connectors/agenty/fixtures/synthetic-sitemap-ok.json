@@ -1,0 +1,25 @@
+{
+    "name": "synthetic-sitemap-ok",
+    "description": "SYNTHETIC — not recorded. The /sitemap 200 shape from the vendor source (api.agenty.ai, 2026-12-16): page URLs in `links`, sitemap files read in `crawled`.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "links": [
+                        "https://scrapingsandbox.com/",
+                        "https://scrapingsandbox.com/products/wireless-mouse",
+                        "https://scrapingsandbox.com/products/usb-c-hub"
+                    ],
+                    "crawled": [
+                        "https://scrapingsandbox.com/sitemap.xml"
+                    ]
+                }
+            }
+        }
+    ]
+}

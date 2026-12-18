@@ -1,0 +1,24 @@
+{
+    "name": "synthetic-content-ok",
+    "description": "SYNTHETIC — not recorded. The /content 200 shape from the vendor source (api.agenty.ai, 2026-12-16): the rendered HTML in `result`, the page's status and title in `meta`.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "result": "<html><head><title>Scraping Sandbox</title></head><body><h1>Scraping Sandbox</h1><div class=\"product-card\"><span class=\"product-name\">Wireless Mouse</span><span class=\"price\">$24.99</span></div></body></html>",
+                    "meta": {
+                        "status": 200,
+                        "title": "Scraping Sandbox"
+                    },
+                    "errors": []
+                }
+            }
+        }
+    ]
+}
