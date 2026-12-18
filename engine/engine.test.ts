@@ -8,8 +8,11 @@ import {
     defineProvider,
     presets,
     sealUnit,
+    StopKind,
 } from "@shared/core";
+import type { Logger } from "@shared/logging";
 import { compileBundle } from "@shared/compiler";
+import { instantiate } from "./link.ts";
 import {
     credentialEnvVarFor,
     credentialEnvVarsFor,
@@ -22,6 +25,7 @@ import {
     envCredentialsPresent,
     envParamsResolver,
     resolveCredentialEnv,
+    substituteUrl,
     type Transport,
 } from "@monid/connector-engine";
 
@@ -186,6 +190,34 @@ Deno.test("LINK_INTEGRITY: tampered fn source", async () => {
     await expectCode(engine.load(unit), EngineErrorCode.LINK_INTEGRITY);
 });
 
+Deno.test("instantiate: a computed .constructor chain cannot reach Function", () => {
+    const entry = {
+        api: "0.0.0",
+        kind: "fn",
+        src: `() => { const k = "constr" + "uctor"; return [][k][k]; }`,
+        provenance: "t",
+    } as const;
+    const ref = { $fn: { key: "k" } };
+    assertEquals((instantiate(entry, ref, "t") as () => unknown)(), undefined);
+    assertEquals(
+        typeof Object.getPrototypeOf(async () => {}).constructor,
+        "undefined",
+    );
+    // each kind of function has its own constructor, and each is sealed
+    for (
+        const fn of [
+            "async () => {}",
+            "function* () {}",
+            "async function* () {}",
+        ]
+    ) {
+        const src =
+            `() => { const k = "constr" + "uctor"; return (${fn})[k]; }`;
+        const reach = instantiate({ ...entry, src }, ref, "t") as () => unknown;
+        assertEquals(reach(), undefined, fn);
+    }
+});
+
 Deno.test("UNSUPPORTED_FN_ABI: entry targets a newer ABI", async () => {
     const unit = clone(await demoUnit());
     const key = unit.doc.usage.evidence.$fn.key;
@@ -251,6 +283,41 @@ Deno.test("INVALID_INPUT: RunInput shape enforced before doc schemas", async () 
         await expectCode(
             loaded.start(input as Parameters<typeof loaded.start>[0]),
             EngineErrorCode.INVALID_INPUT,
+        );
+    }
+});
+
+Deno.test("INVALID_INPUT: empty path placeholder value is rejected", async () => {
+    const unit = clone(await demoUnit());
+    unit.doc.request.url = "https://api.demo.test/items/{id}/sub";
+
+    const error = assertThrows(
+        () => substituteUrl(unit.doc, { pathParams: { id: "" } }),
+        EngineError,
+    );
+    assertEquals(error.code, EngineErrorCode.INVALID_INPUT);
+    assert(error.message.includes("pathParams.id"));
+});
+
+Deno.test("INVALID_INPUT: dot-segment path placeholder values are rejected", async () => {
+    // substituted, `..` turns /items/{id}/sub into /items/../sub, which
+    // the URL parser resolves to /sub — another route, same credentials
+    const unit = clone(await demoUnit());
+    unit.doc.request.url = "https://api.demo.test/items/{id}/sub";
+
+    for (const id of [".", ".."]) {
+        const error = assertThrows(
+            () => substituteUrl(unit.doc, { pathParams: { id } }),
+            EngineError,
+        );
+        assertEquals(error.code, EngineErrorCode.INVALID_INPUT);
+        assert(error.message.includes("pathParams.id"));
+    }
+    // dots inside a longer value are an ordinary segment
+    for (const id of ["...", "a..b", "v1.2"]) {
+        assertEquals(
+            substituteUrl(unit.doc, { pathParams: { id } }),
+            `https://api.demo.test/items/${id}/sub`,
         );
     }
 });
@@ -855,6 +922,33 @@ Deno.test("FN_CONTRACT: a claim on an UNDECLARED credit pool fails closed", asyn
     );
 });
 
+Deno.test("FN_CONTRACT: inherited properties are not declared credit pools", async (t) => {
+    const unit = await usageUnit({
+        model: {
+            kind: "PER_CALL",
+            consumes: { credit: "default", amount: 0.5 },
+        },
+        consolidate: ({ data, utils }) => ({
+            credits: { [utils.json.str(data.output, "$.pool")]: 1 },
+        }),
+    });
+    for (
+        const pool of ["constructor", "toString", "valueOf", "hasOwnProperty"]
+    ) {
+        await t.step(pool, async () => {
+            const loaded = await new Engine({
+                transport: jsonTransport(200, { pool }),
+            }).load(unit);
+            const error = await assertRejects(
+                () => loaded.run({ body: { q: "x" } }),
+                EngineError,
+                `claimed undeclared credit pool "${pool}"`,
+            );
+            assertEquals(error.code, EngineErrorCode.FN_CONTRACT);
+        });
+    }
+});
+
 Deno.test("consolidate.output strip applies even with an EMPTY claim (the octen shape)", async () => {
     // no vendor pool claimed, but the receipt still leaves the payload:
     // {credits: {}, output} — the derived fold settles, output stripped
@@ -889,6 +983,34 @@ Deno.test("consolidate.output strip applies even with an EMPTY claim (the octen 
         evidence: { "RESULT": 1 },
     });
     assertEquals(result.output, { results: [{ id: "a" }], meta: {} });
+});
+
+Deno.test("consolidate.output preserves an explicit null payload", async () => {
+    const engine = new Engine({
+        transport: jsonTransport(200, {
+            results: [{ id: "a" }],
+            vendorTotal: 0,
+        }),
+    });
+    const loaded = await engine.load(
+        await usageUnit({
+            model: {
+                kind: "PER_UNIT",
+                unit: "RESULT",
+                every: 1,
+                consumes: { credit: "default", amount: 0.5 },
+            },
+            evidence: ({ data, utils }) => ({
+                counts: {
+                    "RESULT": utils.json.len(data.output, "$.results"),
+                },
+            }),
+            consolidate: () => ({ credits: {}, output: null }),
+        }),
+    );
+    const result = await loaded.run({ body: { q: "x" } });
+
+    assertEquals(result.output, null);
 });
 
 Deno.test("error settles: zeroUsage forced — neither evidence nor consolidate runs", async () => {
@@ -1965,6 +2087,196 @@ Deno.test("lifecycle: run() timeout stops the vendor job then throws TIMEOUT", a
     assertEquals(seen[seen.length - 1], {
         method: "POST",
         url: "https://api.asyncdemo.test/jobs/j1/abort",
+    });
+});
+
+/** A run() that outlives its budget DETERMINISTICALLY: runMs 3_500 with a
+ *  clock advancing 1s per read, so TIMEOUT fires after start + one poll,
+ *  whatever the wall clock says. `mutate` shapes the provider (the
+ *  teardown under test, a metered cadence, …); `logger` captures lines;
+ *  `seen` records the wire calls. */
+async function timeoutRun(
+    mutate: (connectors: ConnectorSource[]) => void,
+    logger?: Logger,
+    seen?: Array<{ method: string; url: string }>,
+) {
+    let fakeMs = 0;
+    const engine = new Engine({
+        transport: scriptTransport([
+            { status: 201, body: { jobId: "j1" } },
+            { status: 200, body: { status: "running" } },
+            { status: 200, body: { status: "running" } },
+            { status: 200, body: { status: "running" } },
+        ], seen),
+        ...INSTANT_SLEEP,
+        now: () => new Date(fakeMs += 1_000),
+        ...(logger ? { logger } : {}),
+    });
+    return await engine.load(
+        await asyncUnit((connectors) => {
+            connectors[0].provider.timeouts = {
+                requestMs: 1_000,
+                runMs: 3_500,
+                pollMs: 5,
+            };
+            mutate(connectors);
+        }),
+    );
+}
+
+Deno.test("lifecycle: run() timeout carries the UNRESOLVED stop verdict and its handle", async () => {
+    // the hook below is a CLOSED TERM (AGENT.md): it may close over NOTHING
+    // from this test, so the reason is a LITERAL in there. This constant is
+    // only the assertion's copy of it — the two MUST stay identical.
+    const reason = "vendor never reached a terminal state in budget";
+    const loaded = await timeoutRun((connectors) => {
+        // teardown ran but could not observe settlement — UNRESOLVED is
+        // the money-critical verdict (design D34). Own params + whitelisted
+        // globals only; `kind` is the string literal StopKind.UNRESOLVED
+        // compares equal to.
+        connectors[0].provider.lifecycle!.stop = async () => ({
+            kind: "UNRESOLVED",
+            reason: "vendor never reached a terminal state in budget",
+            state: { externalRunId: "j1", stage: "aborting" },
+        });
+    });
+    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.TIMEOUT);
+    assert(error.details, "a TIMEOUT must carry the stop outcome");
+    assert(error.details.stop.kind === StopKind.UNRESOLVED);
+    // the fn's own last sighting survives verbatim — reason AND state
+    assertEquals(error.details.stop.reason, reason);
+    assertEquals(error.details.stop.state.externalRunId, "j1");
+    assertEquals(error.details.stop.state.stage, "aborting");
+    // …and the last THREADED state rides along beside it
+    assertEquals(error.details.state.externalRunId, "j1");
+    // the message alone is actionable in a log line
+    assert(error.message.includes("stop: UNRESOLVED"));
+    assert(error.message.includes("externalRunId: j1"));
+});
+
+Deno.test("lifecycle: run() timeout on a void teardown still carries externalRunId", async () => {
+    const loaded = await timeoutRun((connectors) => {
+        // fire-and-forget teardown: stop() states STOPPED_UNSETTLED and
+        // has NO state of its own — the threaded state is the only handle
+        connectors[0].provider.lifecycle!.stop = async () => {};
+    });
+    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.TIMEOUT);
+    assert(error.details);
+    assertEquals(error.details.stop.kind, StopKind.STOPPED_UNSETTLED);
+    assertEquals("state" in error.details.stop, false);
+    // the vendor job id is recoverable anyway
+    assertEquals(error.details.state.externalRunId, "j1");
+    // LAST threaded state, not the first: one poll tick was spent
+    assertEquals(error.details.state.timing.attempts, 1);
+    assert(error.message.includes("stop: STOPPED_UNSETTLED"));
+    assert(error.message.includes("externalRunId: j1"));
+});
+
+Deno.test("lifecycle: a submit left unanswered times out with the run handle", async () => {
+    const seen: Array<{ method: string; url: string }> = [];
+    const loaded = await timeoutRun(
+        (connectors) => {
+            // heygen's voice clone: an unanswered submit keeps the run open at
+            // stage "submit" and resends under the run-stable key. The vendor
+            // never named a job, so runId is the only handle to it.
+            const lifecycle = connectors[0].provider.lifecycle!;
+            lifecycle.start = async ({ data, utils }) => {
+                await utils.http({
+                    method: "POST",
+                    path: "/submit/" + encodeURIComponent(data.run.runId),
+                });
+                return { kind: "RUNNING", state: { stage: "submit" } };
+            };
+            lifecycle.poll = async () => ({
+                kind: "RUNNING",
+                state: { stage: "submit" },
+            });
+            lifecycle.stop = async () => {};
+        },
+        undefined,
+        seen,
+    );
+    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.TIMEOUT);
+    assert(error.details);
+    assertEquals(error.details.state.externalRunId, undefined);
+    // the handle on the error IS the one the submit carried
+    const runId = error.details.run.runId;
+    assertEquals(seen[0].url, `https://api.asyncdemo.test/submit/${runId}`);
+    assert(error.message.includes("externalRunId: unknown"));
+    assert(error.message.includes(`runId: ${runId}`));
+});
+
+Deno.test("lifecycle: a throwing teardown on a METERED doc times out as UNRESOLVED", async () => {
+    const logs: Array<{ level: string; message: string; fields?: unknown }> =
+        [];
+    const at =
+        (level: string) =>
+        (message: string, fields?: Record<string, unknown>) => {
+            logs.push({ level, message, fields });
+        };
+    const logger: Logger = {
+        debug: at("debug"),
+        info: at("info"),
+        warn: at("warn"),
+        error: at("error"),
+        child: () => logger,
+    };
+    const loaded = await timeoutRun((connectors) => {
+        // mid-run re-pricing (design D40): this doc BILLS while it runs, so
+        // a teardown that throws is a money question, not a cleanup detail
+        connectors[0].provider.usage = {
+            ...connectors[0].provider.usage!,
+            updateEstimateEveryMs: 30_000,
+        };
+        connectors[0].provider.lifecycle!.stop = async () => {
+            throw new Error("vendor abort rejected");
+        };
+    }, logger);
+    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.TIMEOUT);
+    assert(error.details);
+    assert(error.details.stop.kind === StopKind.UNRESOLVED);
+    // stop()'s swallow path states WHY, and merges the last known state
+    assert(String(error.details.stop.reason).includes("lifecycle.stop failed"));
+    assertEquals(error.details.stop.state.externalRunId, "j1");
+    assertEquals(error.details.state.externalRunId, "j1");
+    // money-critical ⇒ an ERROR line naming the handle, never just a warn
+    const line = logs.find((entry) => entry.level === "error");
+    assert(line, "an UNRESOLVED timeout must log at error level");
+    assert(line.message.includes("UNRESOLVED"));
+    const fields = line.fields as Record<string, unknown>;
+    assertEquals(fields.externalRunId, "j1");
+    assertEquals(fields.runId, error.details.run.runId);
+    assertEquals(fields.stop, StopKind.UNRESOLVED);
+});
+
+Deno.test("lifecycle: a timeout whose teardown SETTLES returns the result, not an error", async () => {
+    const loaded = await timeoutRun((connectors) => {
+        // the teardown observed the terminal state inside its budget: the
+        // COMPLETED outcome settles through the one pipeline (metered work
+        // that already happened bills at stop) — the path that must stay
+        // untouched
+        connectors[0].provider.lifecycle!.stop = async () => ({
+            kind: "COMPLETED",
+            httpStatus: 200,
+            output: [{ id: "a" }],
+        });
+    });
+    const result = await loaded.run({ body: { q: "x" } });
+    assertEquals(result.kind, "COMPLETED");
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    // 1 RESULT × 0.5 — the settle ran exactly as it did before
+    assertEquals(result.usage, {
+        credits: { default: 0.5 },
+        evidence: { "RESULT": 1 },
     });
 });
 
