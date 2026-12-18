@@ -54,7 +54,24 @@ export function validateInput(doc: EndpointDoc, rawInput: unknown): RunInput {
         ["pathParams", schemas.pathParams],
     ];
     for (const [label, schema] of checks) {
-        if (!schema) continue;
+        if (!schema) {
+            // An endpoint that declares no query parameters takes none.
+            // Otherwise a caller's keys reach the vendor unchecked, on the
+            // connector's account and outside the estimate (Apify's run
+            // controls, vaquill's `include=body`). Undeclared pathParams
+            // need no such check: only url placeholders are substituted.
+            if (
+                label === "queryParams" &&
+                Object.keys(runInput.queryParams ?? {}).length > 0
+            ) {
+                throw new EngineError(
+                    EngineErrorCode.INVALID_INPUT,
+                    `${doc.id}: input.queryParams is not accepted ` +
+                        `(the endpoint declares no query parameters)`,
+                );
+            }
+            continue;
+        }
         const value = structuredClone(runInput[label] ?? {});
         const result = validateInputAgainst(schema, value);
         if (!result.ok) {

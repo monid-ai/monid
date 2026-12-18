@@ -287,6 +287,28 @@ Deno.test("INVALID_INPUT: RunInput shape enforced before doc schemas", async () 
     }
 });
 
+Deno.test("INVALID_INPUT: query params on an endpoint that declares none", async () => {
+    // demoUnit declares a body and no queryParams: a caller's keys would
+    // otherwise reach the vendor unchecked
+    const seen: { url?: string } = {};
+    const engine = new Engine({
+        transport: jsonTransport(200, { results: [] }, seen),
+    });
+    const loaded = await engine.load(await demoUnit());
+    const input = { body: { q: "hi" }, queryParams: { memory: "32768" } };
+    const error = await assertRejects(() => loaded.run(input));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.INVALID_INPUT);
+    assert(error.message.includes("input.queryParams"));
+    assertEquals(seen.url, undefined);
+    assertThrows(() => loaded.estimate(input), EngineError);
+    // omitted or empty is no query at all
+    for (const ok of [{ body: { q: "hi" } }, { ...input, queryParams: {} }]) {
+        assertEquals((await loaded.run(ok)).httpStatus, 200);
+    }
+    assertEquals(seen.url, "https://api.demo.test/search");
+});
+
 Deno.test("INVALID_INPUT: empty path placeholder value is rejected", async () => {
     const unit = clone(await demoUnit());
     unit.doc.request.url = "https://api.demo.test/items/{id}/sub";

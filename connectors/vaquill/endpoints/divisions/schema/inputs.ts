@@ -7,7 +7,7 @@ import { zActStatus, zJurisdictionState } from "../../../schema/common.ts";
  * `corpusType` here is the browsable subset, not the full 21-value search
  * vocabulary: only these four have a hierarchy to walk.
  */
-export const zDivisionsQueryParams = z.object({
+export const zDivisionsQueryParams = z.strictObject({
     corpusType: z.enum(["USC", "CFR", "STATE", "REGULATION"]).describe(
         "Corpus to browse. `USC` and `CFR` are the federal code and " +
             "regulations, `STATE` a state statutory code, `REGULATION` a " +

@@ -29,7 +29,7 @@ export default defineEndpoint({
     input: {
         schema: {
             pathParams: zActIdPathParams,
-            queryParams: z.object({
+            queryParams: z.strictObject({
                 limit: z.number().int().min(1).max(100).describe(
                     "Maximum citing sections to return. It caps the " +
                         "answer, not the price.",
