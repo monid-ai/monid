@@ -1,0 +1,106 @@
+{
+    "name": "happy",
+    "description": "raw recording (groundsocial#reddit/search/posts, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.groundsocial.dev/v1/reddit/search/posts?q=mcp+server&limit=3"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "2"
+                },
+                "body": {
+                    "kind": "Listing",
+                    "data": {
+                        "after": "t3_1y9x1rw",
+                        "before": null,
+                        "dist": 3,
+                        "modhash": null,
+                        "geo_filter": "",
+                        "children": [
+                            {
+                                "kind": "t3",
+                                "data": {
+                                    "id": "1yaq6uz",
+                                    "name": "t3_1yaq6uz",
+                                    "title": "6 MCP servers worth checking out if you use Claude Code",
+                                    "author": "MikeBuildsTech",
+                                    "author_fullname": null,
+                                    "subreddit": "ClaudeAI",
+                                    "subreddit_name_prefixed": "r/ClaudeAI",
+                                    "subreddit_id": "t5_7t8hvt",
+                                    "permalink": "/r/ClaudeAI/comments/1yaq6uz/6_mcp_servers_worth_checking_out_if_you_use/",
+                                    "url": "https://www.reddit.com/r/ClaudeAI/comments/1yaq6uz/6_mcp_servers_worth_checking_out_if_you_use/",
+                                    "domain": "self.ClaudeAI",
+                                    "created_utc": 1796189049,
+                                    "score": 216,
+                                    "upvote_ratio": null,
+                                    "ups": 216,
+                                    "downs": 0,
+                                    "num_comments": 32,
+                                    "selftext": "",
+                                    "selftext_html": null,
+                                    "is_self": true,
+                                    "over_18": false,
+                                    "spoiler": false,
+                                    "stickied": false,
+                                    "locked": false,
+                                    "archived": null,
+                                    "link_flair_text": null,
+                                    "link_flair_template_id": null,
+                                    "post_hint": null,
+                                    "thumbnail": "https://styles.redditmedia.com/t5_7t8hvt/styles/communityIcon_97yk0vsmp4cf1.png?width=64&frame=1&auto=webp&s=c2584bef06b25821cde64887ee356242451b03ca",
+                                    "edited": null,
+                                    "removed_by_category": null,
+                                    "gilded": null,
+                                    "num_crossposts": null
+                                }
+                            },
+                            {
+                                "kind": "t3",
+                                "data": {
+                                    "id": "1y8d6f3",
+                                    "name": "t3_1y8d6f3",
+                                    "title": "Top three MCP servers?",
+                                    "author": "JuicerSocial",
+                                    "author_fullname": null,
+                                    "subreddit": "mcp",
+                                    "subreddit_name_prefixed": "r/mcp",
+                                    "subreddit_id": "t5_2s5cc",
+                                    "permalink": "/r/mcp/comments/1y8d6f3/top_three_mcp_servers/",
+                                    "url": "https://www.reddit.com/r/mcp/comments/1y8d6f3/top_three_mcp_servers/",
+                                    "domain": "self.mcp",
+                                    "created_utc": 1795953942,
+                                    "score": 16,
+                                    "upvote_ratio": null,
+                                    "ups": 16,
+                                    "downs": 0,
+                                    "num_comments": 25,
+                                    "selftext": "",
+                                    "selftext_html": null,
+                                    "is_self": true,
+                                    "over_18": false,
+                                    "spoiler": false,
+                                    "stickied": false,
+                                    "locked": false,
+                                    "archived": null,
+                                    "link_flair_text": null,
+                                    "link_flair_template_id": null,
+                                    "post_hint": null,
+                                    "thumbnail": "https://styles.redditmedia.com/t5_2s5cc/styles/communityIcon_1logrrw2a35e1.png?width=64&frame=1&auto=webp&s=c4321f4787cb36a8c8bcfefe8b30699699c3c13b",
+                                    "edited": null,
+                                    "removed_by_category": null,
+                                    "gilded": null,
+                                    "num_crossposts": null
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

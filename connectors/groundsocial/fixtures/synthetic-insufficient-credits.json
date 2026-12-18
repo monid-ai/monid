@@ -1,0 +1,25 @@
+{
+    "name": "synthetic-insufficient-credits",
+    "description": "Balance too low for the call: 402 insufficient_credits, nothing charged (synthetic, body shape from https://groundsocial.dev/docs/errors).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.groundsocial.dev/v1/reddit/search/posts?q=mcp+server&limit=3"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "error": {
+                        "code": "insufficient_credits",
+                        "message": "Not enough credits for this call: it costs 2 credits and the balance is 0.",
+                        "hint": "Buy a credit pack at https://groundsocial.dev/pricing, then retry.",
+                        "docs_url": "https://groundsocial.dev/docs/errors#insufficient_credits",
+                        "retryable": false,
+                        "request_id": "req_01SYNTHETIC0000000000000402"
+                    }
+                }
+            }
+        }
+    ]
+}

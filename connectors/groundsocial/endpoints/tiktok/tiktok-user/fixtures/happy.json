@@ -1,0 +1,95 @@
+{
+    "name": "happy",
+    "description": "raw recording (groundsocial#tiktok/users/{handle}, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.groundsocial.dev/v1/tiktok/users/nasa"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "userInfo": {
+                        "user": {
+                            "id": "7664638705177150477",
+                            "uniqueId": "nasa",
+                            "nickname": "NASA",
+                            "secUid": "MS4wLjABAAAAU9BRVzC8oCaegVnia8IbqWhPb_-dbU7s00Y3wS1_Nx8g5RUaYvyXrpejgjdxTwd6",
+                            "signature": "Making the seemingly impossible, possible.✨",
+                            "verified": true,
+                            "privateAccount": false,
+                            "avatarLarger": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=af0856f2&x-expires=1796536800&x-signature=Ygn7AyTw6o7iLQ0lkdU1E6HDeKA%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                            "avatarThumb": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:100:100.jpeg?dr=9640&refresh_token=348dce66&x-expires=1796536800&x-signature=KybZ2SzhUCnri0wb%2FFXjYpNG0a8%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                            "createTime": 1784562949,
+                            "bioLink": {
+                                "link": "go.nasa.gov/3WyvlQi",
+                                "risk": 0
+                            },
+                            "shortId": "",
+                            "avatarMedium": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:720:720.jpeg?dr=9640&refresh_token=78d3f396&x-expires=1796536800&x-signature=zq1MwQ5hzqNteOUJLzRdxuCLa3A%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                            "ftc": false,
+                            "relation": 0,
+                            "openFavorite": false,
+                            "commentSetting": 0,
+                            "commerceUserInfo": {
+                                "commerceUser": false
+                            },
+                            "duetSetting": 0,
+                            "stitchSetting": 0,
+                            "secret": false,
+                            "isADVirtual": false,
+                            "roomId": "",
+                            "uniqueIdModifyTime": 0,
+                            "ttSeller": false,
+                            "downloadSetting": 0,
+                            "profileTab": {
+                                "showMusicTab": false,
+                                "showQuestionTab": false,
+                                "showPlayListTab": true
+                            },
+                            "followingVisibility": 1,
+                            "recommendReason": "",
+                            "nowInvitationCardUrl": "",
+                            "nickNameModifyTime": 1784563080,
+                            "isEmbedBanned": false,
+                            "canExpPlaylist": true,
+                            "profileEmbedPermission": 1,
+                            "language": "en",
+                            "eventList": [],
+                            "suggestAccountBind": false,
+                            "isOrganization": 1,
+                            "UserStoryStatus": 0,
+                            "shortDramaCreator": {}
+                        },
+                        "stats": {
+                            "followerCount": 2300000,
+                            "followingCount": 23,
+                            "heartCount": 12200000,
+                            "heart": 12200000,
+                            "videoCount": 70,
+                            "diggCount": 0,
+                            "friendCount": 17
+                        },
+                        "statsV2": {
+                            "followerCount": "2337682",
+                            "followingCount": "23",
+                            "heart": "12186786",
+                            "heartCount": "12186786",
+                            "videoCount": "70",
+                            "diggCount": "0",
+                            "friendCount": "17"
+                        }
+                    },
+                    "shareMeta": {
+                        "title": "NASA on TikTok",
+                        "desc": "@nasa 2.3m Followers, 23 Following, 12.2m Likes - Watch awesome short videos created by NASA"
+                    }
+                }
+            }
+        }
+    ]
+}

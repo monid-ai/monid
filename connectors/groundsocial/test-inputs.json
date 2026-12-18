@@ -1,0 +1,97 @@
+{
+    "reddit/search/posts": {
+        "queryParams": {
+            "q": "mcp server",
+            "limit": 3
+        }
+    },
+    "reddit/subreddits/{name}/posts": {
+        "pathParams": {
+            "name": "LocalLLaMA"
+        },
+        "queryParams": {
+            "sort": "top",
+            "t": "day",
+            "limit": 3
+        }
+    },
+    "reddit/posts/{id}": {
+        "pathParams": {
+            "id": "1ycc36w"
+        },
+        "queryParams": {
+            "limit": 5
+        }
+    },
+    "x/users/{username}/tweets": {
+        "pathParams": {
+            "username": "firecrawl"
+        }
+    },
+    "x/tweets/{id}": {
+        "pathParams": {
+            "id": "1585341984679469056"
+        }
+    },
+    "x/search/tweets": {
+        "queryParams": {
+            "q": "from:firecrawl mcp",
+            "product": "latest"
+        }
+    },
+    "tiktok/search/videos": {
+        "queryParams": {
+            "q": "ai agents"
+        }
+    },
+    "tiktok/videos/{id}/transcript": {
+        "pathParams": {
+            "id": "7707446852798549279"
+        }
+    },
+    "tiktok/users/{handle}": {
+        "pathParams": {
+            "handle": "nasa"
+        }
+    },
+    "instagram/users/{username}": {
+        "pathParams": {
+            "username": "natgeo"
+        },
+        "queryParams": {
+            "trim": "true"
+        }
+    },
+    "instagram/posts/{shortcode}/comments": {
+        "pathParams": {
+            "shortcode": "Df147tCiAyB"
+        }
+    },
+    "youtube/videos/{id}/transcript": {
+        "pathParams": {
+            "id": "dQw4w9WgXcQ"
+        }
+    },
+    "youtube/search": {
+        "queryParams": {
+            "q": "mcp server tutorial",
+            "type": "video"
+        }
+    },
+    "linkedin/companies/{company}": {
+        "pathParams": {
+            "company": "firecrawl"
+        }
+    },
+    "linkedin/profiles/{profile}": {
+        "pathParams": {
+            "profile": "williamhgates"
+        }
+    },
+    "facebook/ads/search": {
+        "queryParams": {
+            "q": "crm",
+            "country": "US"
+        }
+    }
+}
