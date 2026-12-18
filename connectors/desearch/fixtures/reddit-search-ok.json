@@ -1,0 +1,50 @@
+{
+    "name": "reddit-search-ok",
+    "description": "Desearch POST /desearch/reddit/search happy path (recorded 2026-12-08, array trimmed by record): a bare JSON array of posts, flat per-call price.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.desearch.ai/desearch/reddit/search",
+                "body": {
+                    "query": "bittensor",
+                    "sort": "top",
+                    "timeframe": "month"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": [
+                    {
+                        "id": "1xticac",
+                        "name": "t3_1xticac",
+                        "title": "Tencent, company of Riot Games and WeChat among much more, selects BitTensor's Chutes SN as launch partner for flag-ship AI Model, Hy4",
+                        "author": "TAO-Samurai",
+                        "subreddit": "bittensor_",
+                        "url": "https://www.reddit.com/r/bittensor_/comments/1xticac/tencent_company_of_riot_games_and_wechat_among/",
+                        "score": 31,
+                        "upvotes": 31,
+                        "commentCount": 1,
+                        "createdAt": "2026-11-11T13:55:27.000Z",
+                        "isVideo": false,
+                        "subredditSubscribers": 9839
+                    },
+                    {
+                        "id": "1xtizax",
+                        "name": "t3_1xtizax",
+                        "title": "Tencent partnership boosts BitTensor's decentralized AI exposure to 1.5B users, driving TAO token demand",
+                        "author": "Mr--Clean--Ass-Naked",
+                        "subreddit": "CryptoCurrency",
+                        "url": "https://www.reddit.com/r/CryptoCurrency/comments/1xtizax/tencent_partnership_boosts_bittensors/",
+                        "score": 20,
+                        "upvotes": 20,
+                        "commentCount": 2,
+                        "createdAt": "2026-11-11T14:21:38.000Z",
+                        "isVideo": false,
+                        "subredditSubscribers": 10180700
+                    }
+                ]
+            }
+        }
+    ]
+}
