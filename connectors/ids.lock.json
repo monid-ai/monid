@@ -631,6 +631,7 @@
         "outbound-dev#people/enrich/phone",
         "outbound-dev#people/filters",
         "outbound-dev#people/search",
+        "pageparse#v1/parse/url",
         "pdl#v5/company/enrich",
         "pdl#v5/company/search",
         "pdl#v5/person/enrich",

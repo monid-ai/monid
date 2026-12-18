@@ -1,0 +1,28 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC happy chain for pageparse#v1/parse/url. Shape from the 200 example and ParseResponse schema in https://api.pageparse.dev/openapi.json (2026-12-11); values synthetic. A two-page PDF: billed_pages 2, cost_usd 0.002. Replace via `deno task record` when PAGEPARSE_API_KEY exists.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.pageparse.dev/v1/parse/url",
+                "body": {
+                    "url": "https://example.com/invoice-48213.pdf"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "request_id": "req_3f9c0a1b2c3d4e5f",
+                    "page_count": 2,
+                    "billed_pages": 2,
+                    "cost_usd": 0.002,
+                    "markdown": "# Invoice 48213\n\n| Item | Qty | Price |\n|---|---|---|\n| Paper | 3 | 99.50 |\n\n## Terms\n\nPayment due in 30 days.",
+                    "source_url": "https://example.com/invoice-48213.pdf",
+                    "ocr_engine": "tesseract",
+                    "processing_ms": 412
+                }
+            }
+        }
+    ]
+}
