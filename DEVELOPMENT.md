@@ -259,9 +259,15 @@ posture). When `run()` itself hits `runMs`, it stops the job and throws
 `TIMEOUT` with `details: {stop, state, run}`: the stop verdict, the last
 threaded state (`externalRunId`) and the run handle (`runId`, the only handle
 when the vendor never named the job); an `UNRESOLVED` stop there also logs at
-error level. Lifecycle fns also carry `ctx.data.run.runId` (host-stable —
-deterministic vendor idempotency keys), `utils.sleep(ms)` (bounded: 30 s/call,
-120 s/phase), and response `headers` on `HttpResult` (saperly's 302 `location`).
+error level. When a poll throws or the nap throws (an aborted `signal`), `run()`
+stops the job once, logs the stop verdict with `externalRunId` and `runId`
+(error level when `UNRESOLVED`), and rethrows the original error, even when the
+log line itself fails. It never retries the poll: a poll is not read-only
+everywhere (cloro sends its paid request from poll). `engine:run` prints these
+warnings and errors to stderr. Lifecycle fns also carry `ctx.data.run.runId`
+(host-stable — deterministic vendor idempotency keys), `utils.sleep(ms)`
+(bounded: 30 s/call, 120 s/phase), and response `headers` on `HttpResult`
+(saperly's 302 `location`).
 
 Webhooks are DECLARED on docs and EXECUTED by the host ingress, scope
 POSITIONAL: a hook on the provider def is the vendor-account stream

@@ -3032,3 +3032,334 @@ Deno.test("MISSING_CREDENTIAL names the variables THIS doc's shape asks for, not
         `no bare alias for a named field, got: ${error.message}`,
     );
 });
+
+Deno.test("lifecycle: run cleans up after poll and sleep failures without replacing the error", async () => {
+    for (const phase of ["poll", "sleep"] as const) {
+        const failure = new EngineError(
+            EngineErrorCode.EXECUTION_FAILED,
+            "original failure",
+        );
+        const seen: string[] = [];
+        const transport: Transport = {
+            execute: async (request) => {
+                seen.push(request.method + " " + request.url);
+                if (request.url.endsWith("/abort")) {
+                    throw new Error("cleanup failed");
+                }
+                if (request.method === "POST") {
+                    return {
+                        status: 201,
+                        headers: {},
+                        body: JSON.stringify({ jobId: "j1" }),
+                    };
+                }
+                throw failure;
+            },
+        };
+        const loaded = await new Engine({
+            transport,
+            sleep: async () => {
+                if (phase === "sleep") throw failure;
+            },
+        }).load(await asyncUnit());
+        const error = await assertRejects(() =>
+            loaded.run({ body: { q: "x" } })
+        );
+        assertEquals(error, failure);
+        assertEquals(
+            seen.filter((url) => url.endsWith("/jobs/j1/abort")).length,
+            1,
+        );
+    }
+});
+
+/** asyncdemo's wire with a scripted poll: start answers j1, abort answers
+ *  200, items answer one row, and every `GET /jobs/j1` asks `poll()`. */
+function pollScriptTransport(
+    seen: string[],
+    poll: () => { status: number; body: unknown },
+): Transport {
+    const reply = (status: number, body: unknown) => ({
+        status,
+        headers: {},
+        body: JSON.stringify(body),
+    });
+    return {
+        execute: async (request) => {
+            const path = request.url.replace("https://api.asyncdemo.test", "");
+            seen.push(request.method + " " + path);
+            if (path.endsWith("/abort")) return reply(200, {});
+            if (request.method === "POST") return reply(201, { jobId: "j1" });
+            if (path === "/jobs/j1") {
+                const answer = poll();
+                return reply(answer.status, answer.body);
+            }
+            return reply(200, [{ id: "a" }]);
+        },
+    };
+}
+
+function captureLogs(): {
+    logger: Logger;
+    logs: Array<
+        { level: string; message: string; fields?: Record<string, unknown> }
+    >;
+} {
+    const logs: Array<
+        { level: string; message: string; fields?: Record<string, unknown> }
+    > = [];
+    const at =
+        (level: string) =>
+        (message: string, fields?: Record<string, unknown>) => {
+            logs.push({ level, message, fields });
+        };
+    const logger: Logger = {
+        debug: at("debug"),
+        info: at("info"),
+        warn: at("warn"),
+        error: at("error"),
+        child: () => logger,
+    };
+    return { logger, logs };
+}
+
+Deno.test("lifecycle: a failed poll stops the job at once and is never retried", async () => {
+    // a retriable failure too: a poll may itself send paid work (cloro's
+    // first poll is its paid request), so polling again could pay twice
+    for (
+        const code of [
+            EngineErrorCode.EXECUTION_FAILED,
+            EngineErrorCode.DECODE_FAILED,
+        ]
+    ) {
+        const failure = new EngineError(code, "poll failed");
+        const seen: string[] = [];
+        const { logger, logs } = captureLogs();
+        const loaded = await new Engine({
+            transport: pollScriptTransport(seen, () => {
+                throw failure;
+            }),
+            ...INSTANT_SLEEP,
+            logger,
+        }).load(await asyncUnit());
+        const error = await assertRejects(() =>
+            loaded.run({ body: { q: "x" } })
+        );
+        assertEquals(error, failure);
+        assertEquals(seen, [
+            "POST /jobs",
+            "GET /jobs/j1",
+            "POST /jobs/j1/abort",
+        ]);
+        // the trace a caller needs to find the job again
+        const line = logs.find((entry) =>
+            entry.message === "failed run cleanup finished"
+        );
+        assert(line, "the cleanup is logged with its verdict and handles");
+        assertEquals(line.fields?.externalRunId, "j1");
+        assertEquals(line.fields?.stop, StopKind.STOPPED_UNSETTLED);
+        assert(typeof line.fields?.runId === "string");
+    }
+});
+
+Deno.test("lifecycle: a failed run logs a metered job it left UNRESOLVED", async () => {
+    const failure = new EngineError(
+        EngineErrorCode.EXECUTION_FAILED,
+        "vendor unreachable",
+    );
+    const seen: string[] = [];
+    const { logger, logs } = captureLogs();
+    const loaded = await new Engine({
+        transport: pollScriptTransport(seen, () => {
+            throw failure;
+        }),
+        ...INSTANT_SLEEP,
+        logger,
+    }).load(
+        await asyncUnit((connectors) => {
+            // bills while it runs (design D40): a teardown that throws is
+            // a money question
+            connectors[0].provider.usage = {
+                ...connectors[0].provider.usage!,
+                updateEstimateEveryMs: 30_000,
+            };
+            connectors[0].provider.lifecycle!.stop = async () => {
+                throw new Error("vendor abort rejected");
+            };
+        }),
+    );
+    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    // the poll error survives the teardown's
+    assertEquals(error, failure);
+    assertEquals(seen.filter((call) => call === "GET /jobs/j1").length, 1);
+    const line = logs.find((entry) => entry.level === "error");
+    assert(line, "a metered job left UNRESOLVED must log at error level");
+    assert(line.message.includes("UNRESOLVED"));
+    assertEquals(line.fields?.stop, StopKind.UNRESOLVED);
+    assertEquals(line.fields?.externalRunId, "j1");
+    assert(typeof line.fields?.runId === "string");
+});
+
+Deno.test("lifecycle: a failed run does not turn a settling stop into its result", async () => {
+    const failure = new EngineError(
+        EngineErrorCode.DECODE_FAILED,
+        "garbled poll body",
+    );
+    const seen: string[] = [];
+    const { logger, logs } = captureLogs();
+    const loaded = await new Engine({
+        transport: pollScriptTransport(seen, () => {
+            throw failure;
+        }),
+        ...INSTANT_SLEEP,
+        logger,
+    }).load(
+        await asyncUnit((connectors) => {
+            connectors[0].provider.lifecycle!.stop = async () => ({
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: [{ id: "a" }],
+            });
+        }),
+    );
+    // like the hosted poll-error path: the run fails, the log keeps the trace
+    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    assertEquals(error, failure);
+    const line = logs.find((entry) =>
+        entry.message === "failed run cleanup finished"
+    );
+    assert(line);
+    assertEquals(line.fields?.stop, "COMPLETED");
+});
+
+Deno.test("lifecycle: a failed run without a stop hook does not claim it stopped the job", async () => {
+    const seen: string[] = [];
+    const { logger, logs } = captureLogs();
+    const loaded = await new Engine({
+        transport: pollScriptTransport(seen, () => {
+            throw new EngineError(
+                EngineErrorCode.DECODE_FAILED,
+                "garbled poll body",
+            );
+        }),
+        ...INSTANT_SLEEP,
+        logger,
+    }).load(
+        await asyncUnit((connectors) => {
+            delete connectors[0].provider.lifecycle!.stop;
+        }),
+    );
+    await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    // nothing was cancelled upstream, so nothing may say it was
+    assertEquals(seen.filter((call) => call.endsWith("/abort")), []);
+    assert(!logs.some((entry) => entry.message.includes("stopped")));
+    const line = logs.find((entry) =>
+        entry.message === "failed run cleanup finished"
+    );
+    assert(line, "the cleanup is logged with its verdict and handles");
+    assertEquals(line.fields?.stop, StopKind.STOPPED_UNSETTLED);
+    assertEquals(line.fields?.externalRunId, "j1");
+});
+
+Deno.test("lifecycle: an abort reason String() cannot convert still comes back as is", async () => {
+    // any value is a valid abort reason; this one throws in String()
+    const controller = new AbortController();
+    controller.abort(Object.create(null));
+    const seen: string[] = [];
+    const loaded = await new Engine({
+        transport: pollScriptTransport(seen, () => ({
+            status: 200,
+            body: { status: "running" },
+        })),
+    }).load(await asyncUnit()); // the engine's own sleeper honours the signal
+    let caught: unknown;
+    try {
+        await loaded.run({ body: { q: "x" } }, { signal: controller.signal });
+    } catch (error) {
+        caught = error;
+    }
+    assert(
+        caught === controller.signal.reason,
+        "the caller gets its own abort reason back, not a logging TypeError",
+    );
+    assertEquals(seen, ["POST /jobs", "POST /jobs/j1/abort"]);
+});
+
+Deno.test("lifecycle: cleanup that throws never replaces the caller's error", async () => {
+    // a host logger that throws at one level
+    const throwingAt = (level: "warn" | "error"): Logger => {
+        const logger: Logger = {
+            debug() {},
+            info() {},
+            warn() {
+                if (level === "warn") throw new Error("warn broke");
+            },
+            error() {
+                if (level === "error") throw new Error("error broke");
+            },
+            child: () => logger,
+        };
+        return logger;
+    };
+    // warn: a void stop logs "cleanup finished"; error: a metered doc whose
+    // stop throws logs UNRESOLVED
+    for (const level of ["warn", "error"] as const) {
+        const controller = new AbortController();
+        controller.abort(new Error("caller gave up"));
+        const loaded = await new Engine({
+            transport: pollScriptTransport([], () => ({
+                status: 200,
+                body: { status: "running" },
+            })),
+            logger: throwingAt(level),
+        }).load(
+            await asyncUnit((connectors) => {
+                if (level === "warn") return;
+                connectors[0].provider.usage = {
+                    ...connectors[0].provider.usage!,
+                    updateEstimateEveryMs: 30_000,
+                };
+                connectors[0].provider.lifecycle!.stop = async () => {
+                    throw new Error("vendor abort rejected");
+                };
+            }),
+        );
+        let caught: unknown;
+        try {
+            await loaded.run({ body: { q: "x" } }, {
+                signal: controller.signal,
+            });
+        } catch (error) {
+            caught = error;
+        }
+        assert(
+            caught === controller.signal.reason,
+            `a logger throwing at ${level} must not replace the abort reason`,
+        );
+    }
+    // String() throws on a revoked Proxy, a valid abort reason too: the log
+    // line still goes out, and the caller gets the Proxy back
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    revoke();
+    const controller = new AbortController();
+    controller.abort(proxy);
+    const { logger, logs } = captureLogs();
+    const loaded = await new Engine({
+        transport: pollScriptTransport([], () => ({
+            status: 200,
+            body: { status: "running" },
+        })),
+        logger,
+    }).load(await asyncUnit());
+    let caught: unknown;
+    try {
+        await loaded.run({ body: { q: "x" } }, { signal: controller.signal });
+    } catch (error) {
+        caught = error;
+    }
+    assert(caught === proxy, "the caller gets its own abort reason back");
+    const line = logs.find((entry) =>
+        entry.message === "failed run cleanup finished"
+    );
+    assertEquals(line?.fields?.error, "[value String() cannot convert]");
+});
