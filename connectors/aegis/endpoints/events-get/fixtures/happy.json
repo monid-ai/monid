@@ -1,0 +1,54 @@
+{
+    "name": "happy",
+    "description": "raw recording (aegis#events/get, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://aegis.int-tech.solutions/api/public/v1/events/ffb9fcaf-c24b-4573-99bb-820697229f8e"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "ffb9fcaf-c24b-4573-99bb-820697229f8e",
+                    "occurred_at": "2026-12-11T00:00:00",
+                    "description": "In Osmaniye and Izmir, authorities arrested 57 organized crime suspects after coordinated raids over firearms offenses and robbery, while nine others were released under judicial control.",
+                    "description_tr": "Osmaniye ve İzmir'de yetkililer, ateşli silah suçları ve yağma nedeniyle düzenlenen eş zamanlı operasyonların ardından 57 organize suç şüphelisini tutukladı; dokuz kişi ise adli kontrol şartıyla serbest bırakıldı.",
+                    "category": {
+                        "main": "crime",
+                        "event": "crimes-against-the-state-terrorism-extremism",
+                        "sub": "arrest-for-terrorist-organization-membership-counter-terrorism-operation"
+                    },
+                    "location": {
+                        "address": [
+                            "Osmaniye, Osmaniye, Turkey",
+                            "İzmir, İzmir, Turkey"
+                        ],
+                        "countries": [
+                            "TR"
+                        ],
+                        "lat": 37.2517882,
+                        "lon": 36.2993502
+                    },
+                    "sources": [
+                        {
+                            "url": "https://www.star.com.tr/guncel/iki-ilde-suc-orgutlerine-darbe-cezaevine-gonderildiler-haber-2059255/",
+                            "domain": "star.com.tr"
+                        },
+                        {
+                            "url": "https://www.haberler.com/guncel/osmaniye-ve-izmir-de-es-zamanli-operasyonda-66-20516321-haberi/",
+                            "domain": "haberler.com"
+                        }
+                    ],
+                    "number_of_sources": 13,
+                    "importance": 0.67,
+                    "actors": [
+                        "authorities",
+                        "suspects"
+                    ],
+                    "why_matched": null
+                }
+            }
+        }
+    ]
+}
