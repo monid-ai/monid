@@ -7,7 +7,7 @@ import {
 
 /** Faithful mirror of `StatuteCountRequest`. Every field is optional: an
  *  empty body counts the whole corpus. */
-export const zStatuteCountBody = z.object({
+export const zStatuteCountBody = z.strictObject({
     corpusType: z.union([zCorpusType, z.array(zCorpusType)]).describe(
         "Restrict the count to one body of law, or a list of them.",
     ).optional(),

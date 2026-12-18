@@ -45,7 +45,7 @@ export const zFaces = z.union([
 );
 
 /** The `params` block — identical on text-to-3d and photo-to-3d. */
-export const zParams = z.object({
+export const zParams = z.strictObject({
     faces: zFaces.optional(),
     // `.describe()` BEFORE `.optional()` — a binding deriving a field with
     // `.unwrap()` keeps only the inner schema, so a describe hung on the

@@ -10,6 +10,13 @@ import { EngineError, EngineErrorCode } from "./errors.ts";
 import type { PreparedRequest } from "./interfaces/mod.ts";
 import { validateAgainst, validateInputAgainst } from "./validate.ts";
 
+/** No input in a location: absent, null, or an empty object. */
+function isEmptyInput(value: unknown): boolean {
+    return value === undefined || value === null ||
+        (typeof value === "object" && !Array.isArray(value) &&
+            Object.keys(value).length === 0);
+}
+
 /**
  * Validate the caller's input: first the RunInput shape itself (the engine
  * boundary trusts no host — CLI, tests, hosted workers all pass through here),
@@ -41,6 +48,15 @@ export function validateInput(doc: EndpointDoc, rawInput: unknown): RunInput {
             );
         }
         runInput.body = body;
+    } else if (!isEmptyInput(runInput.body)) {
+        // An endpoint that declares no body takes none: otherwise the
+        // caller's object is sent verbatim (apollo's people/match reads
+        // `reveal_phone_number` and `webhook_url` from it).
+        throw new EngineError(
+            EngineErrorCode.INVALID_INPUT,
+            `${doc.id}: input.body is not accepted ` +
+                `(the endpoint declares no body)`,
+        );
     }
     // QUERY/PATH PARAMS: same defaults-materializing validation as the
     // body (design D24 — a queryParams-shaped endpoint's estimate must
@@ -61,8 +77,7 @@ export function validateInput(doc: EndpointDoc, rawInput: unknown): RunInput {
             // controls, vaquill's `include=body`). Undeclared pathParams
             // need no such check: only url placeholders are substituted.
             if (
-                label === "queryParams" &&
-                Object.keys(runInput.queryParams ?? {}).length > 0
+                label === "queryParams" && !isEmptyInput(runInput.queryParams)
             ) {
                 throw new EngineError(
                     EngineErrorCode.INVALID_INPUT,
