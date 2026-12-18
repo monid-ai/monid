@@ -1,4 +1,4 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
     assembleUsage,
@@ -164,6 +164,18 @@ const CHAIN_COUNTS: Record<string, Record<string, number>> = {
         videoprocessed: 2,
         default_dataset_item: 2,
     },
+    // ---- fabrikit actors (add-apify-fabrikit-actors): per-result cards
+    // with an input-switched add-on line. Portal's fetchDetails defaults
+    // ON (binding default): the 2 chain rows carry none of the
+    // detail-only fields, so the details line settles 0
+    "fabrikit/portal-inmobiliario-scraper": {
+        property_result: 2,
+        property_details: 0,
+    },
+    // fetchDetails / includeOdds default off → the base line only
+    "fabrikit/mercadolibre-inmuebles-scraper": { property_result: 2 },
+    "fabrikit/mercadolibre-autos-scraper": { vehicle_result: 2 },
+    "fabrikit/flashscore-scraper": { match_result: 2 },
 };
 
 const inputFor = (id: string): RunInput => {
@@ -949,6 +961,161 @@ Deno.test("apify estimates: johnvc D29 gating spot checks (input-switched lines)
             max_videos: 5,
         })).evidence,
         { videoprocessed: 0, default_dataset_item: 5, actor_start: 1 },
+    );
+});
+
+Deno.test("apify estimates: fabrikit spot checks (per-result cards, input-switched add-ons)", async () => {
+    // per-result card: an omitted maxItems is the actor's verified default
+    // (50) — 50 × $0.003 + the start flat
+    const farmatodo = await estimateFor("apify#fabrikit/farmatodo-scraper", {
+        keywords: ["losartan"],
+    });
+    assertEquals(farmatodo.evidence, { product_result: 50, actor_start: 1 });
+    assertAlmostEquals(farmatodo.credits.default, 50 * 0.003 + 0.00005, 1e-12);
+    assertEquals(
+        (await estimateFor("apify#fabrikit/kickstarter-scraper", {
+            query: "e-bike",
+            maxItems: 7,
+        })).evidence,
+        { project_result: 7, actor_start: 1 },
+    );
+    // Portal: fetchDetails defaults ON (the actor's published default), so
+    // the details line is promised for every listing — 50 × ($0.0027 +
+    // $0.0063) + the start flat
+    const portal = await estimateFor(
+        "apify#fabrikit/portal-inmobiliario-scraper",
+        { location: "Providencia" },
+    );
+    assertEquals(portal.evidence, {
+        property_result: 50,
+        property_details: 50,
+        actor_start: 1,
+    });
+    assertAlmostEquals(
+        portal.credits.default,
+        50 * 0.0027 + 50 * 0.0063 + 0.00005,
+        1e-12,
+    );
+    // …and switched off it is the card line alone
+    assertEquals(
+        (await estimateFor("apify#fabrikit/portal-inmobiliario-scraper", {
+            location: "Providencia",
+            fetchDetails: false,
+            maxItems: 10,
+        })).evidence,
+        { property_result: 10, actor_start: 1 },
+    );
+    // Mercado Libre: fetchDetails defaults OFF; on, it promises one detail
+    // page per listing
+    assertEquals(
+        (await estimateFor("apify#fabrikit/mercadolibre-autos-scraper", {
+            make: "Toyota",
+            maxItems: 20,
+        })).evidence,
+        { vehicle_result: 20, actor_start: 1 },
+    );
+    assertEquals(
+        (await estimateFor("apify#fabrikit/mercadolibre-inmuebles-scraper", {
+            country: "MX",
+            location: "Zapopan",
+            fetchDetails: true,
+            maxItems: 20,
+        })).evidence,
+        { property_result: 20, property_details: 20, actor_start: 1 },
+    );
+    // Flashscore: maxItems defaults to 100; includeOdds promises the odds
+    // line at the cap (every match could come back with odds)
+    assertEquals(
+        (await estimateFor("apify#fabrikit/flashscore-scraper", {
+            sports: ["football"],
+        })).evidence,
+        { match_result: 100, actor_start: 1 },
+    );
+    assertEquals(
+        (await estimateFor("apify#fabrikit/flashscore-scraper", {
+            sports: ["tennis"],
+            includeOdds: true,
+            maxItems: 30,
+        })).evidence,
+        { match_result: 30, match_odds: 30, actor_start: 1 },
+    );
+});
+
+Deno.test("apify settles: fabrikit add-on lines bill only the rows that carry them", async () => {
+    const base = await loadFixture(`${HERE}fixtures/run-succeeded.json`);
+    // the shared happy chain, its dataset items swapped for real-shaped rows
+    const chainWith = (rows: Record<string, unknown>[]) => {
+        const chain = structuredClone(base);
+        chain.calls[chain.calls.length - 1].res.body = rows as never;
+        return chain;
+    };
+    const settle = async (
+        id: string,
+        body: RunInput["body"],
+        rows: Record<string, unknown>[],
+    ) => (await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: { body },
+        mode: "replay",
+        fixture: chainWith(rows),
+    })).usage.evidence;
+    // a card row carries every detail-only field as null; a detail page
+    // that failed leaves the row exactly like that (and is not charged)
+    const card = {
+        id: "MLC1",
+        description: null,
+        attributes: null,
+        latitude: null,
+        publishedAt: null,
+    };
+    const detailed = { ...card, id: "MLC2", description: "Luminoso" };
+    assertEquals(
+        await settle(
+            "apify#fabrikit/portal-inmobiliario-scraper",
+            { location: "Providencia" },
+            [card, detailed],
+        ),
+        { property_result: 2, property_details: 1, actor_start: 1 },
+    );
+    // switched off, the details line is absent whatever the rows carry
+    assertEquals(
+        await settle(
+            "apify#fabrikit/mercadolibre-inmuebles-scraper",
+            { location: "Palermo" },
+            [detailed, detailed],
+        ),
+        { property_result: 2, actor_start: 1 },
+    );
+    const vehicleCard = {
+        id: "MLC9",
+        description: null,
+        attributes: null,
+        photos: null,
+        publishedAt: null,
+    };
+    assertEquals(
+        await settle(
+            "apify#fabrikit/mercadolibre-autos-scraper",
+            { make: "Toyota", fetchDetails: true },
+            [vehicleCard, { ...vehicleCard, photos: ["https://x/1.jpg"] }],
+        ),
+        { vehicle_result: 2, vehicle_details: 1, actor_start: 1 },
+    );
+    // odds: only a match whose odds query returned rows is charged
+    assertEquals(
+        await settle(
+            "apify#fabrikit/flashscore-scraper",
+            { sports: ["football"], includeOdds: true },
+            [
+                {
+                    id: "m1",
+                    odds: [{ bookmaker: "b", odds: 1.9 }],
+                    oddsBookmakers: 1,
+                },
+                { id: "m2", odds: [], oddsBookmakers: 0 },
+            ],
+        ),
+        { match_result: 2, match_odds: 1, actor_start: 1 },
     );
 });
 
