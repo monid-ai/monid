@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-insufficient-funds",
+    "description": "SYNTHETIC: the create is refused with 402 insufficient_funds — the connector's Transcribe so wallet (the ONE account every monid run bills) cannot hold the job. No job exists, nothing is held, so the run settles as zero-billed DATA with the vendor's status, `error.code` and `error.request_id`, and a FIXED message: the vendor's text (which states the shared account's balance and the amount it tried to hold) never reaches the caller. Envelope shape per the documented error shape (2026-09-26).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "error": {
+                        "code": "insufficient_funds",
+                        "message": "Your wallet balance is too low to hold this job (needs $0.03). Top up at https://transcribe.so/billing. Docs: https://transcribe.so/developers/docs#insufficient_funds",
+                        "request_id": "req_synthetic_402",
+                        "doc_url": "https://transcribe.so/developers/docs#insufficient_funds"
+                    }
+                }
+            }
+        }
+    ]
+}
