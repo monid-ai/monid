@@ -1,0 +1,21 @@
+{
+    "name": "unauthorized",
+    "description": "RECORDED 2026-12-16: Thor refuses a malformed key with 401 invalid_api_key on every keyed path. Vendor non-2xx is data: zero usage. Serves every endpoint.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "invalid_api_key",
+                        "message": "API key is invalid or revoked"
+                    }
+                }
+            }
+        }
+    ]
+}
