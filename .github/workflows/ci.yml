@@ -1,19 +1,49 @@
-# PR / main CI — typecheck + tests. Publishing is a TAG (publish-catalog.yml);
-# this workflow never touches releases or AWS.
+# PR / main CI — format, lint, typecheck, contract guards + tests. Publishing
+# is a TAG (publish-catalog.yml); this workflow never touches releases or AWS.
 name: ci
 on:
-  pull_request:
-  push:
-    branches: [main]
+    pull_request:
+    push:
+        branches: [main]
 permissions:
-  contents: read
+    contents: read
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-      - run: deno task check
-      - run: bash scripts/test-ci.sh
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  # version:check needs the merge base and skips missing history.
+                  fetch-depth: 0
+            - uses: denoland/setup-deno@v2
+              with:
+                  deno-version: v2.x
+            - run: deno fmt --check
+            - run: deno lint
+            - run: deno task check
+            # D45: changes to public endpoint and resource IDs must be reviewed.
+            - run: deno task ids:check
+            # On push, origin/main already points to the new commit.
+            - run: deno task version:check --base "$BASE_SHA"
+              env:
+                  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+            - run: bash scripts/test-ci.sh
+
+    # scripts/lib.ts must hand out native paths: a Windows drive letter and
+    # a checkout directory with a space both broke REPO_ROOT, and neither
+    # occurs on the default runner (idea from #96).
+    cli-paths:
+        strategy:
+            matrix:
+                os: [ubuntu-latest, windows-latest]
+        runs-on: ${{ matrix.os }}
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  path: repo with spaces
+                  persist-credentials: false
+            - uses: denoland/setup-deno@v2
+              with:
+                  deno-version: v2.x
+            - run: deno test --allow-read --allow-env scripts/lib.test.ts
+              working-directory: repo with spaces

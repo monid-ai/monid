@@ -148,11 +148,11 @@ releases → releases).
   would tax every def). AMENDED post-review: an earlier revision made
   it required + swept every def; reverted — the ids.lock below already
   turns a silent derived-id drift into a CI failure.
-- Stability guard: a committed `connectors/ids.lock.json` (sorted
-  provider/endpoint/resource/webhook ids) + `deno task ids:check` —
-  verifies every locked id still compiles; removals/renames fail unless
-  the lock is regenerated via `ids:check --update` (a reviewable diff in
-  the PR). Uniqueness stays structural (bundle maps + compiler collision
+- `connectors/ids.lock.json` stores sorted endpoint and resource ids.
+  CI runs `deno task ids:check` to compare both lists with the compiled
+  catalog. Additions, removals and renames require a reviewed lock
+  update via `deno task ids:check --update`.
+  Uniqueness stays structural (bundle maps + compiler collision
   errors + folder===slug at the loader).
 
 ## D46 — The local host loop: `IResourceStore` + Deno KV; tunnels are tooling

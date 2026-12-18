@@ -1,0 +1,146 @@
+{
+    "name": "happy",
+    "description": "Recorded 2026-12-09, hand-minimized: @liquiddeath's comments. The submit answers 202 at once (Retry-After 5); the live run then polled 106 more times while processing (Retry-After 5, then 15 after the first 30 seconds) and completed after about 27 minutes with credits_charged 150. Kept: the submit, the first processing poll, the first one at Retry-After 15, and the completed read.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/purchase-intent",
+                "body": {
+                    "platform": "instagram",
+                    "username": "liquiddeath"
+                }
+            },
+            "res": {
+                "status": 202,
+                "headers": {
+                    "location": "/v1/jobs/job_7d1abf3785ed748418986208",
+                    "retry-after": "5"
+                },
+                "body": {
+                    "id": "job_7d1abf3785ed748418986208",
+                    "type": "purchase_intent",
+                    "status": "processing",
+                    "created_at": "2026-12-09T10:19:53.382Z",
+                    "completed_at": null,
+                    "input": {
+                        "platform": "instagram",
+                        "username": "liquiddeath"
+                    },
+                    "result": null,
+                    "error": null,
+                    "credits_charged": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/jobs/job_7d1abf3785ed748418986208"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "retry-after": "5"
+                },
+                "body": {
+                    "id": "job_7d1abf3785ed748418986208",
+                    "type": "purchase_intent",
+                    "status": "processing",
+                    "created_at": "2026-12-09T10:19:53.382Z",
+                    "completed_at": null,
+                    "input": {
+                        "platform": "instagram",
+                        "username": "liquiddeath"
+                    },
+                    "result": null,
+                    "error": null,
+                    "credits_charged": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/jobs/job_7d1abf3785ed748418986208"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "retry-after": "15"
+                },
+                "body": {
+                    "id": "job_7d1abf3785ed748418986208",
+                    "type": "purchase_intent",
+                    "status": "processing",
+                    "created_at": "2026-12-09T10:19:53.382Z",
+                    "completed_at": null,
+                    "input": {
+                        "platform": "instagram",
+                        "username": "liquiddeath"
+                    },
+                    "result": null,
+                    "error": null,
+                    "credits_charged": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/jobs/job_7d1abf3785ed748418986208"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "job_7d1abf3785ed748418986208",
+                    "type": "purchase_intent",
+                    "status": "completed",
+                    "created_at": "2026-12-09T10:19:53.382Z",
+                    "completed_at": "2026-12-09T10:46:28.387Z",
+                    "input": {
+                        "platform": "instagram",
+                        "username": "liquiddeath"
+                    },
+                    "result": {
+                        "platform": "instagram",
+                        "username": "liquiddeath",
+                        "comments_analyzed": 3814,
+                        "purchase_intent_comments": 267,
+                        "purchase_intent_share": 0.07,
+                        "sentiment": {
+                            "positive": 2976,
+                            "neutral": 651,
+                            "negative": 184,
+                            "positive_share": 0.7803,
+                            "neutral_share": 0.1707,
+                            "negative_share": 0.0482
+                        },
+                        "posts": [
+                            {
+                                "url": "https://www.instagram.com/p/DgiMMCglWdw",
+                                "analyzed": true,
+                                "comments": 66,
+                                "purchase_intent_comments": 7,
+                                "positive": 59,
+                                "neutral": 6,
+                                "negative": 1
+                            },
+                            {
+                                "url": "https://www.instagram.com/p/DZFubbQyMa5",
+                                "analyzed": true,
+                                "comments": 520,
+                                "purchase_intent_comments": 16,
+                                "positive": 265,
+                                "neutral": 248,
+                                "negative": 6
+                            }
+                        ]
+                    },
+                    "error": null,
+                    "credits_charged": 150
+                }
+            }
+        }
+    ]
+}
