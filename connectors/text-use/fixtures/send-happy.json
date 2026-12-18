@@ -1,0 +1,54 @@
+{
+    "name": "send-happy",
+    "description": "Synthetic data from a local Text Use test server (fake WhatsApp gateway); ids replaced with example values. A read-and-reply link queues a message: 202.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "link_id": "tu_link_EXAMPLElinkREPLYsend000000000002",
+                    "chat_id": "chat_example1",
+                    "text": "On my way",
+                    "idempotency_key": "k1"
+                }
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "message": {
+                        "id": "msg_example3",
+                        "chat_id": "chat_example1",
+                        "connection_id": "conn_example1",
+                        "platform": "whatsapp",
+                        "sender": {
+                            "contact_id": null,
+                            "name": null,
+                            "handle": "+15557770001",
+                            "is_me": true
+                        },
+                        "sent_at": "2026-12-06T12:46:49.406Z",
+                        "kind": "text",
+                        "text": "On my way\n\nSent using Text-Use.com",
+                        "attachments": [],
+                        "reply_to": null,
+                        "mentions": [],
+                        "reactions": [],
+                        "location": null,
+                        "contact_cards": null,
+                        "poll": null,
+                        "status": "queued",
+                        "failure": null,
+                        "edited_at": null,
+                        "deleted": false,
+                        "forwarded": false,
+                        "history": false,
+                        "source": "api",
+                        "ext": {},
+                        "platform_ids": {}
+                    }
+                }
+            }
+        }
+    ]
+}

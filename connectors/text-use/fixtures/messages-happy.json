@@ -1,0 +1,61 @@
+{
+    "name": "messages-happy",
+    "description": "Synthetic data from a local Text Use test server (fake WhatsApp gateway); ids replaced with example values. One chat's messages.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "link_id": "tu_link_EXAMPLElinkREADonly0000000000001",
+                    "chat_id": "chat_example1",
+                    "limit": 5
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "messages": [
+                        {
+                            "id": "msg_example1",
+                            "chat_id": "chat_example1",
+                            "connection_id": "conn_example1",
+                            "platform": "whatsapp",
+                            "sender": {
+                                "contact_id": "ctc_example1",
+                                "name": "Mom",
+                                "handle": "+15552223333",
+                                "is_me": false
+                            },
+                            "sent_at": "2026-12-06T12:43:09.000Z",
+                            "kind": "text",
+                            "text": "Dinner Sunday at 7?",
+                            "attachments": [],
+                            "reply_to": null,
+                            "mentions": [],
+                            "reactions": [],
+                            "location": null,
+                            "contact_cards": null,
+                            "poll": null,
+                            "status": null,
+                            "failure": null,
+                            "edited_at": null,
+                            "deleted": false,
+                            "forwarded": false,
+                            "history": true,
+                            "source": null,
+                            "ext": {},
+                            "platform_ids": {
+                                "whatsapp": {
+                                    "id": "IN1",
+                                    "chat": "15552223333@s.whatsapp.net"
+                                }
+                            }
+                        }
+                    ],
+                    "next_cursor": null
+                }
+            }
+        }
+    ]
+}

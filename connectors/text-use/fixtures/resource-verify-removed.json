@@ -1,0 +1,25 @@
+{
+    "name": "resource-verify-removed",
+    "description": "Synthetic data from a local Text Use test server (fake WhatsApp gateway); ids replaced with example values. verify: the person removed it; 404 = inactive.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.text-use.com/v0/partner/link",
+                "body": {
+                    "link_id": "tu_link_EXAMPLElinkREADonly0000000000001"
+                }
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "code": "not_found",
+                        "message": "unknown, expired or removed link_id; ask the user to connect again with /v0/partner/connect",
+                        "request_id": "req_example3"
+                    }
+                }
+            }
+        }
+    ]
+}
