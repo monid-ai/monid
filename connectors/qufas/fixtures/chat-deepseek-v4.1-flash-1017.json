@@ -1,0 +1,112 @@
+{
+    "name": "chat-deepseek-v4.1-flash-1017",
+    "description": "deepseek-v4.1-flash-1017 — tool result with USD receipt. Trimmed Qufas test capture with identifiers and media removed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": "Use sum to add 17 and 25. Call the tool now."
+                        },
+                        {
+                            "role": "assistant",
+                            "content": "I'll add those two numbers for you.",
+                            "tool_calls": [
+                                {
+                                    "id": "call_sum",
+                                    "type": "function",
+                                    "function": {
+                                        "name": "sum",
+                                        "arguments": "{\"a\": 17, \"b\": 25}"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "role": "tool",
+                            "tool_call_id": "call_sum",
+                            "content": "42"
+                        }
+                    ],
+                    "max_tokens": 768,
+                    "stream": false,
+                    "tools": [
+                        {
+                            "type": "function",
+                            "function": {
+                                "name": "sum",
+                                "description": "Add two numbers.",
+                                "parameters": {
+                                    "type": "object",
+                                    "properties": {
+                                        "a": {
+                                            "type": "integer"
+                                        },
+                                        "b": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "a",
+                                        "b"
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "tool_choice": "none",
+                    "enable_thinking": false,
+                    "model": "deepseek-v4.1-flash-1017"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "chat.completion",
+                    "model": "deepseek-v4.1-flash-1017",
+                    "choices": [
+                        {
+                            "index": 0,
+                            "finish_reason": "stop",
+                            "message": {
+                                "role": "assistant",
+                                "content": "17 + 25 = **42**"
+                            }
+                        }
+                    ],
+                    "usage": {
+                        "prompt_tokens": 360,
+                        "completion_tokens": 9,
+                        "total_tokens": 369,
+                        "prompt_tokens_details": {
+                            "cached_tokens": 0
+                        }
+                    },
+                    "created": 3600
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/generations/req_fixture"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "req_fixture",
+                    "model": "deepseek-v4.1-flash-1017",
+                    "status": "completed",
+                    "cost": {
+                        "total": "0.000046332000",
+                        "currency": "USD"
+                    }
+                }
+            }
+        }
+    ]
+}

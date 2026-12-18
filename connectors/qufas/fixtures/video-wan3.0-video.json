@@ -1,0 +1,59 @@
+{
+    "name": "video-wan3.0-video",
+    "description": "wan3.0-video — 480P delivery. Trimmed Qufas test capture with identifiers and media removed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "prompt": "An orange paper fox sitting on a stone as leaves flutter in the breeze. Slow camera motion, no text.",
+                    "duration": 2,
+                    "resolution": "480P",
+                    "watermark": false,
+                    "ratio": "16:9",
+                    "audio": false,
+                    "seed": 42,
+                    "prompt_extend": true,
+                    "model": "wan3.0-video"
+                }
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "object": "video",
+                    "model": "wan3.0-video",
+                    "status": "in_progress",
+                    "id": "req_fixture"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/req_fixture"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "video",
+                    "model": "wan3.0-video",
+                    "status": "completed",
+                    "served_model": "wan3.0-video",
+                    "cost_usd": "0.045000000000",
+                    "id": "req_fixture",
+                    "usage": {
+                        "SR": 480,
+                        "fps": 30,
+                        "ratio": "16:9",
+                        "duration": 2,
+                        "video_count": 1,
+                        "input_video_duration": 0,
+                        "output_video_duration": 2
+                    },
+                    "video_url": "https://example.org/video.mp4"
+                }
+            }
+        }
+    ]
+}

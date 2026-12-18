@@ -1,0 +1,47 @@
+{
+    "name": "image-qwen-image-3.0-pro",
+    "description": "qwen-image-3.0-pro — reference edit at large size. Trimmed Qufas test capture with identifiers and media removed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "prompt": "Keep the composition and watercolor style. Change the orange origami fox to vivid blue. Preserve the mossy rock and forest.",
+                    "image": [
+                        "https://example.org/reference.png"
+                    ],
+                    "size": "2048x2048",
+                    "response_format": "url",
+                    "prompt_extend_mode": "direct",
+                    "watermark": false,
+                    "model": "qwen-image-3.0-pro",
+                    "n": 1
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "image",
+                    "model": "qwen-image-3.0-pro",
+                    "status": "completed",
+                    "cost_usd": "0.058500000000",
+                    "id": "req_fixture",
+                    "usage": {
+                        "output_width": 2048,
+                        "output_height": 2048,
+                        "input_image_type": "qima_input_2k",
+                        "input_image_count": 1,
+                        "output_image_type": "qima_output_2k",
+                        "output_image_count": 1
+                    },
+                    "data": [
+                        {
+                            "url": "https://example.org/image.png"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

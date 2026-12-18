@@ -229,6 +229,11 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         // The GENERATIVE leaves: every other id above names data that
         // already exists somewhere and is retrieved. These name an artifact
         // the call creates.
+        id: "text-generation",
+        displayName: "Text Generation",
+        description: "Generate text and code from prompts and conversations.",
+    },
+    {
         id: "video-generation",
         displayName: "Video Generation",
         description:

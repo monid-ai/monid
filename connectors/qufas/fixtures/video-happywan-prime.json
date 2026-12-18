@@ -1,0 +1,61 @@
+{
+    "name": "video-happywan-prime",
+    "description": "happywan-prime — UHD HDR delivery. Trimmed Qufas test capture with identifiers and media removed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "prompt": "An orange paper fox sitting on a stone as leaves flutter in the breeze. Slow camera motion, no text.",
+                    "duration": 2,
+                    "resolution": "4K",
+                    "watermark": false,
+                    "ratio": "UHD",
+                    "audio": false,
+                    "dynamic_range": "hdr",
+                    "output_format": "mp4",
+                    "model": "happywan-prime",
+                    "reference_task_type": "auto"
+                }
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "object": "video",
+                    "model": "happywan-prime",
+                    "status": "in_progress",
+                    "id": "req_fixture"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/req_fixture"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "video",
+                    "model": "happywan-prime",
+                    "status": "completed",
+                    "served_model": "happywan-prime",
+                    "cost_usd": "1.121000000000",
+                    "id": "req_fixture",
+                    "usage": {
+                        "SR": 2160,
+                        "fps": 24,
+                        "ratio": "UHD",
+                        "dynamic_range": "hdr",
+                        "duration": 2,
+                        "video_count": 1,
+                        "input_video_duration": 0,
+                        "output_video_duration": 2
+                    },
+                    "video_url": "https://example.org/video.mp4"
+                }
+            }
+        }
+    ]
+}

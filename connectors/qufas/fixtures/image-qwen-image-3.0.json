@@ -1,0 +1,45 @@
+{
+    "name": "image-qwen-image-3.0",
+    "description": "qwen-image-3.0 — custom size. Trimmed Qufas test capture with identifiers and media removed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "prompt": "A small orange origami fox on a mossy rock in a sunlit forest, minimal watercolor, no letters.",
+                    "size": "1152x896",
+                    "response_format": "url",
+                    "watermark": false,
+                    "negative_prompt": "text, captions",
+                    "seed": 42,
+                    "model": "qwen-image-3.0",
+                    "n": 1
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "image",
+                    "model": "qwen-image-3.0",
+                    "status": "completed",
+                    "cost_usd": "0.022500000000",
+                    "id": "req_fixture",
+                    "usage": {
+                        "output_width": 1152,
+                        "output_height": 896,
+                        "input_image_type": "qima_input_1k",
+                        "input_image_count": 0,
+                        "output_image_type": "qima_output_1k",
+                        "output_image_count": 1
+                    },
+                    "data": [
+                        {
+                            "url": "https://example.org/image.png"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

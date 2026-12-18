@@ -1,0 +1,41 @@
+{
+    "name": "image-qwen-image-2.1-turbo",
+    "description": "qwen-image-2.1-turbo — two inline images. Trimmed Qufas test capture with identifiers and media removed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "prompt": "A small orange origami fox on a mossy rock in a sunlit forest, minimal watercolor, no letters.",
+                    "size": "1024x1024",
+                    "response_format": "b64_json",
+                    "n": 2,
+                    "watermark": false,
+                    "model": "qwen-image-2.1-turbo"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "image",
+                    "model": "qwen-image-2.1-turbo",
+                    "status": "completed",
+                    "cost_usd": "0.020800000000",
+                    "id": "req_fixture",
+                    "usage": {
+                        "image_count": 2
+                    },
+                    "data": [
+                        {
+                            "b64_json": "AA=="
+                        },
+                        {
+                            "b64_json": "AA=="
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

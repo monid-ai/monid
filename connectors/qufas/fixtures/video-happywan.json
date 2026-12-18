@@ -1,0 +1,62 @@
+{
+    "name": "video-happywan",
+    "description": "happywan — last frame requested. Trimmed Qufas test capture with identifiers and media removed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "prompt": "An orange paper fox sitting on a stone as leaves flutter in the breeze. Slow camera motion, no text.",
+                    "duration": 2,
+                    "resolution": "480P",
+                    "watermark": false,
+                    "ratio": "16:9",
+                    "audio": false,
+                    "return_last_frame": true,
+                    "output_format": "mp4",
+                    "model": "happywan",
+                    "reference_task_type": "auto"
+                }
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "object": "video",
+                    "model": "happywan",
+                    "status": "in_progress",
+                    "id": "req_fixture"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/req_fixture"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "video",
+                    "model": "happywan",
+                    "status": "completed",
+                    "served_model": "happywan",
+                    "cost_usd": "0.085000000000",
+                    "id": "req_fixture",
+                    "usage": {
+                        "SR": 480,
+                        "fps": 24,
+                        "ratio": "16:9",
+                        "dynamic_range": "sdr",
+                        "duration": 2,
+                        "video_count": 1,
+                        "input_video_duration": 0,
+                        "output_video_duration": 2
+                    },
+                    "video_url": "https://example.org/video.mp4",
+                    "last_frame_url": "https://example.org/frame.jpg"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,95 @@
+{
+    "name": "chat-qwen3.8-flash",
+    "description": "qwen3.8-flash — tool result with inline debit. Trimmed Qufas test capture with identifiers and media removed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": "Use sum to add 17 and 25. Call the tool now."
+                        },
+                        {
+                            "role": "assistant",
+                            "content": null,
+                            "tool_calls": [
+                                {
+                                    "id": "call_sum",
+                                    "type": "function",
+                                    "function": {
+                                        "name": "sum",
+                                        "arguments": "{\"a\": 17, \"b\": 25}"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "role": "tool",
+                            "tool_call_id": "call_sum",
+                            "content": "42"
+                        }
+                    ],
+                    "max_tokens": 768,
+                    "stream": false,
+                    "tools": [
+                        {
+                            "type": "function",
+                            "function": {
+                                "name": "sum",
+                                "description": "Add two numbers.",
+                                "parameters": {
+                                    "type": "object",
+                                    "properties": {
+                                        "a": {
+                                            "type": "integer"
+                                        },
+                                        "b": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "a",
+                                        "b"
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "tool_choice": "none",
+                    "enable_thinking": false,
+                    "model": "qwen3.8-flash"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "chat.completion",
+                    "model": "qwen3.8-flash",
+                    "cost_usd": "0.000012221000",
+                    "choices": [
+                        {
+                            "index": 0,
+                            "finish_reason": "stop",
+                            "message": {
+                                "role": "assistant",
+                                "content": "The sum of 17 and 25 is **42**."
+                            }
+                        }
+                    ],
+                    "usage": {
+                        "prompt_tokens": 98,
+                        "completion_tokens": 16,
+                        "total_tokens": 114,
+                        "prompt_tokens_details": {
+                            "cached_tokens": 0,
+                            "text_tokens": 98
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
