@@ -788,3 +788,66 @@ Deno.test("trust boundary: a resource doc whose id names a FOREIGN provider fail
         ),
     );
 });
+
+Deno.test("resources: keyed gate requires matching resource and external identity (#263)", async () => {
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].endpoints[1].def.lifecycle = {
+            // deno-lint-ignore require-await
+            start: async ({ data }) => ({
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: data.resources?.id ?? null,
+            }),
+        };
+    });
+    const ownedRow: OwnedResource = {
+        resource: "resdemo/widget",
+        externalId: "w1",
+        data: { color: "green" },
+    };
+    for (
+        const rows of [
+            [ownedRow],
+            [{ ...ownedRow, resource: "other/widget", externalId: "foreign" }],
+        ]
+    ) {
+        let calls = 0;
+        const loaded = await new Engine({
+            resources: { owned: () => Promise.resolve(rows) },
+            transport: {
+                execute: () => {
+                    calls++;
+                    return Promise.resolve({ status: 200, body: "{}" });
+                },
+            },
+        }).load(sealUnit(bundle, "resdemo#widgets/use"));
+        const result = await loaded.run({ body: { id: "foreign" } });
+        assertEquals(result.httpStatus, 404);
+        assertEquals(result.usage.credits, {});
+        assertEquals(calls, 0);
+    }
+
+    // Matching row among broader rows still succeeds and binds the matching row
+    const loaded = await new Engine({
+        resources: {
+            owned: () =>
+                Promise.resolve([
+                    {
+                        resource: "other/widget",
+                        externalId: "w1",
+                        data: { color: "wrong-resource" },
+                    },
+                    {
+                        resource: "resdemo/widget",
+                        externalId: "w2",
+                        data: { color: "wrong-id" },
+                    },
+                    ownedRow,
+                ]),
+        },
+        transport: scripted([]),
+    }).load(sealUnit(bundle, "resdemo#widgets/use"));
+    const ok = await loaded.run({ body: { id: "w1" } });
+    assertEquals(ok.httpStatus, 200);
+    assertEquals(ok.output, ownedRow);
+});
