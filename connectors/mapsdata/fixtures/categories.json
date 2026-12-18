@@ -1,0 +1,31 @@
+{
+    "name": "categories",
+    "description": "Real production category-catalog response for coffee, trimmed to three rows, recorded 2026-12-02.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=coffee"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "categories": [
+                        {
+                            "category_key": "coffee_shop",
+                            "display_name": "Coffee shop"
+                        },
+                        {
+                            "category_key": "coffee_stand",
+                            "display_name": "Coffee stand"
+                        },
+                        {
+                            "category_key": "coffee_store",
+                            "display_name": "Coffee store"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
