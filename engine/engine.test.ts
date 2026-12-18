@@ -1450,7 +1450,10 @@ Deno.test("path substitution: the lifecycle's ctx.data.request is guarded too", 
         };
     };
     const unit = await asyncUnit(mutate, "asyncdemo#jobs/{id}");
-    const engine = new Engine({ transport: jsonTransport(200, {}) });
+    const seen: { url?: string } = {};
+    const engine = new Engine({
+        transport: jsonTransport(201, { jobId: "j1" }, seen),
+    });
     const loaded = await engine.load(unit);
     for (const id of [".", ".."]) {
         await expectCode(
@@ -1458,6 +1461,15 @@ Deno.test("path substitution: the lifecycle's ctx.data.request is guarded too", 
             EngineErrorCode.INVALID_INPUT,
         );
     }
+    assertEquals(seen.url, undefined);
+    // a missing param is INVALID_INPUT too: an ordinary value must still
+    // start, substituted and encoded, so the refusal above is the dot check
+    const started = await loaded.start({
+        body: { q: "hi" },
+        pathParams: { id: "a/b" },
+    });
+    assert(started.kind === "RUNNING");
+    assertEquals(seen.url, "https://api.asyncdemo.test/jobs/a%2Fb");
 });
 
 // ---------------------------------------------------------------------------
