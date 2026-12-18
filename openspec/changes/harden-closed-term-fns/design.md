@@ -10,7 +10,7 @@ Names resolve lexically. `let`, `const`, `class` and function declarations bind 
 
 The lint cannot see keys built at run time (`[][k]` with `k` computed), and computed access cannot be banned: 28 of the 568 catalog fns use it. Before it instantiates a fn, the engine therefore defines `constructor` as undefined, non-writable and non-configurable on the prototypes of ordinary, async, generator and async generator functions.
 
-The seal is process-wide and permanent: host code in the same realm also sees an undefined `.constructor` on its own functions. A `constructor` that is already non-configurable is left as it is, so a host that froze its intrinsics still loads connectors. Such a host must keep fns away from `Function` itself.
+The seal is process-wide and permanent: host code in the same realm also sees an undefined `.constructor` on its own functions. Loading fails closed: if the host locked a `constructor` that is still a function, for example by freezing `Function.prototype`, instantiation throws `LINK_INTEGRITY` rather than run a fn that could reach it. Such a host has to make the constructors inert before it locks them, or run fns in a separate realm. A `constructor` that is locked in place but still writable, as on a sealed prototype, is made inert as usual.
 
 ## Not covered
 

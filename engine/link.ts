@@ -133,30 +133,40 @@ export interface LinkedFns {
  *  Process-wide and permanent: after the first `instantiate`, `.constructor`
  *  is undefined on every function in this realm, host code included. A host
  *  that needs it must run fns in a separate realm instead.
- *  A `constructor` that is already locked (sealed by an earlier call, or by a
- *  host that froze its intrinsics) is left as it is: such a host owns its
- *  intrinsics and must keep fns away from `Function` itself. */
-function sealFunctionConstructors(): void {
+ *  Fails closed: if the host locked a `constructor` that is still live (e.g.
+ *  froze `Function.prototype`), this throws LINK_INTEGRITY rather than run a
+ *  fn that could reach it. */
+function sealFunctionConstructors(label: string): void {
     for (
-        const fn of [
-            function () {},
-            async () => {},
-            function* () {},
-            async function* () {},
-        ]
+        const [name, fn] of [
+            ["Function", function () {}],
+            ["AsyncFunction", async () => {}],
+            ["GeneratorFunction", function* () {}],
+            ["AsyncGeneratorFunction", async function* () {}],
+        ] as const
     ) {
         const proto = Object.getPrototypeOf(fn);
+        const own = Object.getOwnPropertyDescriptor(proto, "constructor");
+        // inert already: sealed by an earlier call
         if (
-            Object.getOwnPropertyDescriptor(proto, "constructor")
-                ?.configurable === false
-        ) {
-            continue;
+            own?.writable === false && own.configurable === false &&
+            own.value === undefined
+        ) continue;
+        try {
+            Object.defineProperty(proto, "constructor", {
+                value: undefined,
+                writable: false,
+                configurable: false,
+            });
+        } catch (error) {
+            throw new EngineError(
+                EngineErrorCode.LINK_INTEGRITY,
+                `${label}: the host locked ${name}.prototype.constructor, so a ` +
+                    `fn could reach it; make it inert before locking it, or ` +
+                    `run fns in a separate realm`,
+                { cause: error },
+            );
         }
-        Object.defineProperty(proto, "constructor", {
-            value: undefined,
-            writable: false,
-            configurable: false,
-        });
     }
 }
 
@@ -167,7 +177,7 @@ export function instantiate(
     label: string,
 ): unknown {
     let value: unknown;
-    sealFunctionConstructors();
+    sealFunctionConstructors(label);
     try {
         value = new Function(`"use strict"; return (${entry.src});`)();
     } catch (error) {
