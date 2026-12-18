@@ -315,6 +315,23 @@ Deno.test("checkPricing (D1): `startup` is flat too, and a metered pin on it is 
     assertEquals(findings.map((finding) => finding.check), ["shape"]);
 });
 
+Deno.test("checkPricing: a `run-started` fee is a flat line next to metered events — no shape finding", () => {
+    const { findings } = check(
+        docWith({
+            run_started: { kind: "PER_CALL", amount: 0.0026 },
+            profile_found: { kind: "PER_UNIT", amount: 0.0104 },
+        }),
+        {
+            "run-started": gold(0.0026),
+            "profile-found": gold(0.0104),
+        },
+    );
+    assertEquals(
+        findings.filter((finding) => finding.check === "shape"),
+        [],
+    );
+});
+
 Deno.test("checkPricing (D2): two events normalizing onto one id join by their SUM", () => {
     // naver-search-api: `apify-actor-start` ($0.00001) + custom `actor_start`
     // ($0.00005) both fire once per run → the line pins 0.00006

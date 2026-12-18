@@ -319,6 +319,12 @@
         "getFollowers": true,
         "getFollowing": false
     },
+    "ntriqpro/maigret-actor": {
+        "usernames": ["sample-maintainer"]
+    },
+    "ntriqpro/sherlock-username-osint": {
+        "usernames": ["sample-maintainer"]
+    },
     "practicaltools/apify-reddit-api": {
         "searches": [
             "deno"

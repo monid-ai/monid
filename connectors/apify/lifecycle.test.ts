@@ -1,8 +1,10 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
+import { SHERLOCK_SITES } from "./endpoints/github/sherlock-username-osint/schema/sites.ts";
 import { fromFileUrl } from "@std/path";
 import {
     assembleUsage,
     flatLines,
+    type Json,
     type RunInput,
     type UsageModel,
 } from "@shared/core";
@@ -58,6 +60,15 @@ const endpointIds = async (): Promise<string[]> => {
  * assembleUsage either way.
  */
 const CHAIN_COUNTS: Record<string, Record<string, number>> = {
+    // The generic fixture has no Actor result status or username.
+    "ntriqpro/sherlock-username-osint": {
+        account_found: 0,
+        username_checked: 0,
+    },
+    "ntriqpro/maigret-actor": {
+        profile_found: 0,
+        username_checked: 0,
+    },
     // input has no onlyCommentsNewerThan → the per-POST date add-on
     // stays off; 2 items = 2 comments
     "apify/facebook-comments-scraper": { comment: 2 },
@@ -402,6 +413,168 @@ Deno.test("apify: PAY_PER_EVENT chain — the derived fold settles; usageTotalUs
         credits: { default: 0.0032 },
         evidence: { profile: 2 },
     });
+});
+
+Deno.test("apify#ntriqpro/sherlock-username-osint: estimate and settle public profile lookups", async () => {
+    const id = "apify#ntriqpro/sherlock-username-osint";
+    const body = { usernames: ["sample-hit", "sample-miss", "sample-timeout"] };
+    const estimated = await estimateFor(id, body);
+    // 3 handles x the 25-site default bundle
+    assertEquals(estimated.evidence, {
+        account_found: 75,
+        username_checked: 3,
+    });
+    const chosen = await estimateFor(id, {
+        usernames: ["sample-hit"],
+        sites: ["GitHub", "Reddit", "Wikipedia", "Pinterest"],
+    });
+    assertEquals(chosen.evidence, { account_found: 4, username_checked: 1 });
+    const widest = await estimateFor(id, {
+        usernames: ["a", "b", "c", "d", "e"],
+        sites: SHERLOCK_SITES.slice(0, 50),
+    });
+    assertEquals(widest.evidence, { account_found: 250, username_checked: 5 });
+
+    const fixture = await loadFixture(`${HERE}fixtures/run-succeeded.json`);
+    const rows: Json[] = [
+        { username: "sample-hit", siteName: "GitHub", status: "Claimed" },
+        { username: "sample-hit", siteName: "GitLab", status: "Claimed" },
+        { username: "sample-miss", status: "No accounts found" },
+        {
+            username: "sample-timeout",
+            status: "notice",
+            noticeCode: "scan-failed",
+        },
+    ];
+    fixture.calls[fixture.calls.length - 1].res.body = rows;
+    const result = await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: { body },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 2 * 0.013 + 2 * 0.013 },
+        evidence: { account_found: 2, username_checked: 2 },
+    });
+    assertEquals(result.output, rows);
+});
+
+Deno.test("apify#ntriqpro/sherlock-username-osint: reject input outside the public profile binding", async () => {
+    const fixture = await loadFixture(`${HERE}fixtures/run-succeeded.json`);
+    const id = "apify#ntriqpro/sherlock-username-osint";
+    const unit = await testSealedUnit(id);
+    const usernames = ["sample-maintainer"];
+    const invalidBodies: Json[] = [
+        { usernames: ["--help"] },
+        { usernames: [] },
+        { usernames, sites: [] },
+        { usernames, sites: ["NotASherlockSite"] },
+        { usernames, sites: SHERLOCK_SITES.slice(0, 51) },
+        { usernames, identityReport: true },
+    ];
+    for (const body of invalidBodies) {
+        await assertRejects(
+            () =>
+                runEndpoint({
+                    unit,
+                    input: { body },
+                    mode: "replay",
+                    fixture: { ...fixture, calls: [] },
+                }),
+            Error,
+            "[INVALID_INPUT]",
+        );
+    }
+});
+
+Deno.test("apify#ntriqpro/maigret-actor: estimate and settle profile searches", async () => {
+    const id = "apify#ntriqpro/maigret-actor";
+    const body = {
+        usernames: [
+            "sample-hit",
+            "sample-miss",
+            "sample-skipped",
+            "sample-error",
+        ],
+        topSites: 200,
+    };
+    const estimated = await estimateFor(id, body);
+    assertEquals(estimated.evidence, {
+        profile_found: 800,
+        run_started: 1,
+        username_checked: 4,
+    });
+    const defaults = await estimateFor(id, { usernames: ["sample-hit"] });
+    assertEquals(defaults.evidence, {
+        profile_found: 100,
+        run_started: 1,
+        username_checked: 1,
+    });
+
+    const fixture = await loadFixture(`${HERE}fixtures/run-succeeded.json`);
+    const rows: Json[] = [
+        { username: null, status: "Run started", rowType: "notice" },
+        { username: "sample-hit", siteName: "GitHub", status: "Claimed" },
+        { username: "sample-hit", siteName: "Reddit", status: "Claimed" },
+        { username: "sample-miss", status: "No results" },
+        {
+            username: "sample-skipped",
+            status: "No results",
+            searchFeeCharged: false,
+        },
+        {
+            username: "sample-error",
+            status: "error",
+            reasonCode: "search-failed-on-our-side",
+        },
+    ];
+    fixture.calls[fixture.calls.length - 1].res.body = rows;
+    const result = await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: { body },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    // run fee + 2 matches + 2 completed searches (the unanswered search and
+    // the failed one are visible rows but carry no fee)
+    assertEquals(result.usage, {
+        credits: { default: 0.0026 + 2 * 0.0104 + 2 * 0.026 },
+        evidence: { profile_found: 2, run_started: 1, username_checked: 2 },
+    });
+    assertEquals(result.output, rows);
+});
+
+Deno.test("apify#ntriqpro/maigret-actor: reject input outside the public binding", async () => {
+    const fixture = await loadFixture(`${HERE}fixtures/run-succeeded.json`);
+    const id = "apify#ntriqpro/maigret-actor";
+    const unit = await testSealedUnit(id);
+    const usernames = ["sample-maintainer"];
+    const invalidBodies: Json[] = [
+        { usernames: ["--help"] },
+        { usernames: [] },
+        { usernames, topSites: 0 },
+        { usernames, topSites: 501 },
+        { usernames, identitySummary: true },
+        { usernames, extractProfileFields: true },
+        { usernames, watchName: "brand-watch" },
+        { usernames, sites: "GitHub" },
+    ];
+    for (const body of invalidBodies) {
+        await assertRejects(
+            () =>
+                runEndpoint({
+                    unit,
+                    input: { body },
+                    mode: "replay",
+                    fixture: { ...fixture, calls: [] },
+                }),
+            Error,
+            "[INVALID_INPUT]",
+        );
+    }
 });
 
 // ---------------------------------------------------------------------------
