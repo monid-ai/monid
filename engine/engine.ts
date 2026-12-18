@@ -286,7 +286,11 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 resource: target.resource,
                 externalId: target.externalId,
             });
-            if (rows.length === 0) {
+            const owned = rows.find((row) =>
+                row.resource === target.resource &&
+                row.externalId === target.externalId
+            );
+            if (!owned) {
                 if (lenient) continue;
                 const at = this.now().toISOString();
                 return {
@@ -312,7 +316,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
                     },
                 };
             }
-            instances[alias] = rows[0];
+            instances[alias] = owned;
         }
         return { targets, instances };
     }
@@ -470,7 +474,9 @@ export class LoadedEndpoint implements RunnableEndpoint {
         // the fresh instances ride in — a host-side refresh mid-run is
         // VISIBLE to the fn, by design
         const gated = await this.gatherGated(runInput);
-        if ("miss" in gated) return gated.miss;
+        if ("miss" in gated) {
+            return await this.ownershipLost(runInput, prevState, run, gated);
+        }
         const outcome = await this.fns.lifecyclePoll(
             {
                 input,
@@ -708,6 +714,42 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 : {}),
             state: unresolved ? stopped.state : state,
         };
+    }
+
+    /** A poll tick whose ownership gate misses AFTER start: the job was
+     *  submitted under a resource this workspace no longer owns (released
+     *  mid-run, or the reader stopped returning it). Stop it once, as
+     *  timeOut() does (stop's lenient gather runs without the missing
+     *  row), and return what that teardown settled. Otherwise the uniform
+     *  404, logged with the handles so a live job is never left silently.
+     *  The pre-start miss in start() stays free of upstream IO. */
+    private async ownershipLost(
+        runInput: RunInput,
+        state: RunState,
+        run: RunHandle | undefined,
+        gated: { miss: RunCompleted },
+    ): Promise<RunCompleted> {
+        const stopped = await this.stop(runInput, state, run);
+        if (stopped.kind === RunKind.COMPLETED) return stopped;
+        const left = this.leftBehind(
+            stopped,
+            state,
+            run ?? { runId: "unknown" },
+        );
+        if (stopped.kind === StopKind.UNRESOLVED) {
+            this.logger.error(
+                "run lost its resource ownership mid-run and left its " +
+                    "vendor job UNRESOLVED — reconcile before money settles",
+                left,
+            );
+        } else {
+            this.logger.warn(
+                "run lost its resource ownership mid-run; teardown did " +
+                    "not settle",
+                left,
+            );
+        }
+        return gated.miss;
     }
 
     /** Best-effort teardown when run() gives up on a live job (a failed

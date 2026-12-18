@@ -788,3 +788,178 @@ Deno.test("trust boundary: a resource doc whose id names a FOREIGN provider fail
         ),
     );
 });
+
+Deno.test("resources: keyed gate requires matching resource and external identity", async () => {
+    const bundle = await bundleOf();
+    for (
+        const rows of [
+            OWNED,
+            [{ ...OWNED[0], resource: "other/widget", externalId: "foreign" }],
+        ]
+    ) {
+        let calls = 0;
+        const loaded = await new Engine({
+            resources: { owned: () => Promise.resolve(rows) },
+            transport: {
+                execute: () => {
+                    calls++;
+                    return Promise.resolve({ status: 200, body: "{}" });
+                },
+            },
+        }).load(sealUnit(bundle, "resdemo#widgets/use"));
+        const result = await loaded.run({ body: { id: "foreign" } });
+        assertEquals(result.httpStatus, 404);
+        assertEquals(result.usage.credits, {});
+        assertEquals(calls, 0);
+    }
+});
+
+Deno.test("resources: among broader reader rows, the gate binds the matching one", async () => {
+    // the start fn returns the row it was handed, so binding any other
+    // row than the exact match shows up in the output
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].endpoints[1].def.lifecycle = {
+            // deno-lint-ignore require-await
+            start: async ({ data }) => ({
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: data.resources?.id ?? null,
+            }),
+        };
+    });
+    const loaded = await new Engine({
+        resources: {
+            owned: () =>
+                Promise.resolve([
+                    { ...OWNED[0], resource: "other/widget" },
+                    { ...OWNED[0], externalId: "w-2" },
+                    OWNED[0],
+                ]),
+        },
+        transport: scripted([]),
+    }).load(sealUnit(bundle, "resdemo#widgets/use"));
+    const result = await loaded.run({ body: { id: "w-1" } });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.output, OWNED[0]);
+});
+
+Deno.test("resources: stop's lenient gather skips a row that does not match", async () => {
+    // teardown proceeds without the resource rather than with a foreign one
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].endpoints[1].def.lifecycle = {
+            // deno-lint-ignore require-await
+            start: async () => ({
+                kind: "RUNNING",
+                state: { externalRunId: "r-1" },
+            }),
+            // deno-lint-ignore require-await
+            poll: async () => ({ kind: "RUNNING" }),
+            // deno-lint-ignore require-await
+            stop: async ({ data }) => ({
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: data.resources?.id ?? null,
+            }),
+        };
+    });
+    let rows: OwnedResource[] = OWNED;
+    const loaded = await new Engine({
+        resources: { owned: () => Promise.resolve(rows) },
+        transport: scripted([]),
+    }).load(sealUnit(bundle, "resdemo#widgets/use"));
+    const input = { body: { id: "w-1" } };
+    const started = await loaded.start(input);
+    assert(started.kind === "RUNNING");
+    rows = [{ ...OWNED[0], externalId: "w-2" }];
+    const stopped = await loaded.stop(input, started.state);
+    assert(stopped.kind === "COMPLETED");
+    assertEquals(stopped.output, null);
+});
+
+Deno.test("resources: ownership lost after start stops the job and settles", async () => {
+    const lifecycle =
+        (withStop: boolean) => (connectors: ConnectorSource[]) => {
+            connectors[0].endpoints[1].def.lifecycle = {
+                // deno-lint-ignore require-await
+                start: async () => ({
+                    kind: "RUNNING",
+                    state: { externalRunId: "r-1" },
+                    pollAfterMs: 1,
+                }),
+                // deno-lint-ignore require-await
+                poll: async () => ({ kind: "RUNNING", pollAfterMs: 1 }),
+                ...(withStop
+                    ? {
+                        stop: async ({ utils }) => {
+                            await utils.http({
+                                method: "POST",
+                                path: "/widgets/hangup",
+                            });
+                            return {
+                                kind: "COMPLETED",
+                                httpStatus: 200,
+                                output: { stopped: true },
+                            };
+                        },
+                    }
+                    : {}),
+            };
+        };
+    // the reader owns w-1 for its first answer, then answers `later`
+    const engineWith = async (later: OwnedResource[], withStop = true) => {
+        let rows: OwnedResource[] = OWNED;
+        const sent: string[] = [];
+        const loaded = await new Engine({
+            resources: {
+                owned: () => {
+                    const now = rows;
+                    rows = later;
+                    return Promise.resolve(now);
+                },
+            },
+            transport: {
+                execute: (req) => {
+                    sent.push(`${req.method} ${req.url}`);
+                    return Promise.resolve({ status: 200, body: "{}" });
+                },
+            },
+            sleep: () => Promise.resolve(),
+        }).load(
+            sealUnit(
+                await bundleOf(lifecycle(withStop)),
+                "resdemo#widgets/use",
+            ),
+        );
+        return { loaded, sent };
+    };
+    const input = { body: { id: "w-1" } };
+    const hangup = ["POST https://api.resdemo.test/widgets/hangup"];
+    // released mid-run, or a reader that now returns another row only
+    for (const later of [[], [{ ...OWNED[0], externalId: "w-2" }]]) {
+        const viaRun = await engineWith(later);
+        const result = await viaRun.loaded.run(input);
+        assertEquals(result.httpStatus, 200);
+        assertEquals(result.output, { stopped: true });
+        assertEquals(viaRun.sent, hangup);
+        // a host that polls directly gets the same teardown
+        const viaPoll = await engineWith(later);
+        const started = await viaPoll.loaded.start(input);
+        assert(started.kind === "RUNNING");
+        const polled = await viaPoll.loaded.poll(input, started.state);
+        assertEquals(polled.kind, "COMPLETED");
+        assertEquals(polled.kind === "COMPLETED" && polled.output, {
+            stopped: true,
+        });
+        assertEquals(viaPoll.sent, hangup);
+    }
+    // not owned before start: the uniform 404, nothing sent, no stop
+    const before = await engineWith([]);
+    const miss = await before.loaded.run({ body: { id: "w-2" } });
+    assertEquals(miss.httpStatus, 404);
+    assertEquals(before.sent, []);
+    // no stop hook to settle with: the uniform 404 as before
+    const noStop = await engineWith([], false);
+    const unsettled = await noStop.loaded.run(input);
+    assertEquals(unsettled.httpStatus, 404);
+    assertEquals(unsettled.usage.credits, {});
+});
