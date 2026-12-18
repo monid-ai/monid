@@ -1,0 +1,18 @@
+{
+    "name": "provider-error",
+    "description": "SearchApi 401 envelope (recorded with an invalid key): {error} body, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.searchapi.io/api/v1/search?q=test&engine=google"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "Invalid API key."
+                }
+            }
+        }
+    ]
+}

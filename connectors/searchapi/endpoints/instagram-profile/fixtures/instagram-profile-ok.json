@@ -1,0 +1,109 @@
+{
+    "name": "instagram-profile-ok",
+    "description": "SearchApi instagram_profile happy path for {\"username\": \"cristiano\"} (arrays trimmed by record). 1 search per call; no vendor meter on the envelope, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.searchapi.io/api/v1/search?username=cristiano&engine=instagram_profile"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "search_QJGXn64VVWFb0p1rn45l1jp7",
+                        "status": "Success",
+                        "created_at": "2026-12-16T10:40:49Z",
+                        "request_time_taken": 1.1,
+                        "parsing_time_taken": 0.03,
+                        "total_time_taken": 1.13,
+                        "request_url": "https://www.instagram.com/cristiano",
+                        "html_url": "https://www.searchapi.io/api/v1/searches/search_QJGXn64VVWFb0p1rn45l1jp7.html",
+                        "json_url": "https://www.searchapi.io/api/v1/searches/search_QJGXn64VVWFb0p1rn45l1jp7"
+                    },
+                    "search_parameters": {
+                        "engine": "instagram_profile",
+                        "username": "cristiano"
+                    },
+                    "profile": {
+                        "username": "cristiano",
+                        "name": "Cristiano Ronaldo",
+                        "avatar": "https://scontent-lax3-1.cdninstagram.com/v/t51.2885-19/472007201_1142000150877579_994350541752907763_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=1&ig_cache_key=GCFCIhyLlVOhpA4EAPM3ZqeMpMwNbkULAAAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=oWmRDyq8mvkQ7kNvwGH4bTL&_nc_oc=AdrAB04oH4GLWqFWAjStKJe58TYZjuKnSeWqykMWDiReNiwuydb3u_6wktx-6FceCw8&_nc_zt=24&_nc_ht=scontent-lax3-1.cdninstagram.com&_nc_ss=7b789&_nc_ct=FQQ1Ciw8FQIVAgAAAA&oh=00_AQWbz",
+                        "is_verified": true,
+                        "posts": 4170,
+                        "followers": 679334513,
+                        "following": 642,
+                        "external_link": "https://hrbl.me/CR7Pro2col",
+                        "bio_links": [
+                            {
+                                "title": "Herbalife Pro2Col",
+                                "url": "https://hrbl.me/CR7Pro2col"
+                            },
+                            {
+                                "title": "AVA CR7",
+                                "url": "https://avacr7.com/pages/black-friday"
+                            }
+                        ]
+                    },
+                    "posts": [
+                        {
+                            "position": 1,
+                            "id": "Dg-PRhhDVmz",
+                            "permalink": "https://www.instagram.com/p/Dg-PRhhDVmz/",
+                            "type": "carousel",
+                            "link": "https://scontent-lax3-1.cdninstagram.com/v/t51.82787-15/966321702_18806473270056421_841879195973752881_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=1&ig_cache_key=NDA1Mjc0MzYzNzczOTk2NDkyOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMzI5MC5zZHIucmVndWxhcl9waG90by5DMy5BUyJ9&_nc_ohc=wXzL8G7K40UQ7kNvwEn3ybR&_nc_oc=Adr-NrSJ5bEUpShMvrlRZXBLCy09XHHAluSFTtRcNDbD7j7sB8AgacI0MZI71IFY6jU&_nc_zt=23&_nc_ht=scontent-lax3-1.cdninstagram.com&_nc_gid=flDtIU4-g9Xs4zTux4Uivw&_n",
+                            "width": 3290,
+                            "height": 4096,
+                            "caption": "Final touches \u26bd\ufe0f",
+                            "thumbnail": "https://scontent-lax3-1.cdninstagram.com/v/t51.82787-15/966321702_18806473270056421_841879195973752881_n.jpg?stp=dst-jpg_e35_p640x640_sh2.08_tt6&_nc_cat=1&ig_cache_key=NDA1Mjc0MzYzNzczOTk2NDkyOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMzI5MC5zZHIucmVndWxhcl9waG90by5DMy5fSSJ9&_nc_ohc=wXzL8G7K40UQ7kNvwEn3ybR&_nc_oc=Adr-NrSJ5bEUpShMvrlRZXBLCy09XHHAluSFTtRcNDbD7j7sB8AgacI0MZI71IFY6jU&_nc_zt=23&_nc_ht=scontent-lax3-1.cdninstagram.com&_nc_gid=flDtIU4-g",
+                            "carousel_items": [
+                                {
+                                    "position": 1,
+                                    "type": "image",
+                                    "link": "https://scontent-lax3-1.cdninstagram.com/v/t51.82787-15/966321702_18806473270056421_841879195973752881_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=1&ig_cache_key=NDA1Mjc0MzYzNzczOTk2NDkyOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMzI5MC5zZHIucmVndWxhcl9waG90by5DMy5BUyJ9&_nc_ohc=wXzL8G7K40UQ7kNvwEn3ybR&_nc_oc=Adr-NrSJ5bEUpShMvrlRZXBLCy09XHHAluSFTtRcNDbD7j7sB8AgacI0MZI71IFY6jU&_nc_zt=23&_nc_ht=scontent-lax3-1.cdninstagram.com&_nc_gid=flDtIU4-g9Xs4zTux4Uivw&_n",
+                                    "width": 3290,
+                                    "height": 4096
+                                },
+                                {
+                                    "position": 2,
+                                    "type": "image",
+                                    "link": "https://scontent-lax3-1.cdninstagram.com/v/t51.82787-15/966321120_18806473267056421_7697057267503728902_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=1&ig_cache_key=NDA1Mjc0MzY0MTI1NDc1MDA5OQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMjU1Mi5zZHIucmVndWxhcl9waG90by5DMy5BUyJ9&_nc_ohc=vDH1HGUOUykQ7kNvwFFG4pp&_nc_oc=Adp5eup3fn-ca2ciwWXJ9vBmGOth391PwGndLF4fOmZDFtCW8KdyZmOoU7c6H5hjXNg&_nc_zt=23&_nc_ht=scontent-lax3-1.cdninstagram.com&_nc_gid=flDtIU4-g9Xs4zTux4Uivw&_",
+                                    "width": 2552,
+                                    "height": 3176
+                                }
+                            ]
+                        },
+                        {
+                            "position": 2,
+                            "id": "Dg28O9NABYH",
+                            "permalink": "https://www.instagram.com/p/Dg28O9NABYH/",
+                            "type": "carousel",
+                            "link": "https://scontent-lax3-1.cdninstagram.com/v/t51.82787-15/946702357_18805118788056421_7097410546973255116_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=1&ig_cache_key=NDA1MDY4OTc2OTkzODY1OTYyNw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTkxMS5zZHIucmVndWxhcl9waG90by5DMy5BUyJ9&_nc_ohc=PGTrtWui93oQ7kNvwEYnp8k&_nc_oc=Adqlbhktwk5IEVseGkl8taFzWRKGqSEVcL5g-BOx0NCP0WHpQKBDaZSBqCpm20oWatQ&_nc_zt=23&_nc_ht=scontent-lax3-1.cdninstagram.com&_nc_gid=flDtIU4-g9Xs4zTux4Uivw&_",
+                            "width": 1911,
+                            "height": 2390,
+                            "caption": "YALLAAAA! \ud83d\udfe1\ud83d\udd35",
+                            "thumbnail": "https://scontent-lax3-1.cdninstagram.com/v/t51.82787-15/946702357_18805118788056421_7097410546973255116_n.jpg?stp=dst-jpg_e35_p640x640_sh2.08_tt6&_nc_cat=1&ig_cache_key=NDA1MDY4OTc2OTkzODY1OTYyNw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTkxMS5zZHIucmVndWxhcl9waG90by5DMy5fSSJ9&_nc_ohc=PGTrtWui93oQ7kNvwEYnp8k&_nc_oc=Adqlbhktwk5IEVseGkl8taFzWRKGqSEVcL5g-BOx0NCP0WHpQKBDaZSBqCpm20oWatQ&_nc_zt=23&_nc_ht=scontent-lax3-1.cdninstagram.com&_nc_gid=flDtIU4-",
+                            "carousel_items": [
+                                {
+                                    "position": 1,
+                                    "type": "image",
+                                    "link": "https://scontent-lax3-1.cdninstagram.com/v/t51.82787-15/946702357_18805118788056421_7097410546973255116_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=1&ig_cache_key=NDA1MDY4OTc2OTkzODY1OTYyNw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTkxMS5zZHIucmVndWxhcl9waG90by5DMy5BUyJ9&_nc_ohc=PGTrtWui93oQ7kNvwEYnp8k&_nc_oc=Adqlbhktwk5IEVseGkl8taFzWRKGqSEVcL5g-BOx0NCP0WHpQKBDaZSBqCpm20oWatQ&_nc_zt=23&_nc_ht=scontent-lax3-1.cdninstagram.com&_nc_gid=flDtIU4-g9Xs4zTux4Uivw&_",
+                                    "width": 1911,
+                                    "height": 2390
+                                },
+                                {
+                                    "position": 2,
+                                    "type": "image",
+                                    "link": "https://scontent-lax3-1.cdninstagram.com/v/t51.82787-15/945785352_18805118845056421_5985598172363768273_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=1&ig_cache_key=NDA1MDY4OTc3Njg1OTQzMDc0MQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMzE5Ny5zZHIucmVndWxhcl9waG90by5DMy5BUyJ9&_nc_ohc=mz-T_PdPo2MQ7kNvwHwRqea&_nc_oc=Ado8uxI9PWpn3cep-2wUhhmQOLv9AcS2zL_1oQ0PvMHIVnTmSsRcHhmNiajerXVuNh4&_nc_zt=23&_nc_ht=scontent-lax3-1.cdninstagram.com&_nc_gid=flDtIU4-g9Xs4zTux4Uivw&_",
+                                    "width": 3197,
+                                    "height": 4000
+                                }
+                            ]
+                        }
+                    ],
+                    "highlights": []
+                }
+            }
+        }
+    ]
+}

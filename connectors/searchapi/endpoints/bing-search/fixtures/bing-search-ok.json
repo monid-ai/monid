@@ -1,0 +1,95 @@
+{
+    "name": "bing-search-ok",
+    "description": "SearchApi bing happy path for {\"q\": \"Restaurants near me\", \"location\": \"10003,New York,United States\"} (arrays trimmed by record). 1 search per call; no vendor meter on the envelope, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.searchapi.io/api/v1/search?q=Restaurants+near+me&location=10003%2CNew+York%2CUnited+States&engine=bing"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "search_yG2Vzg4wPpTgNnl51vMDRdNp",
+                        "status": "Success",
+                        "created_at": "2026-12-16T10:39:49Z",
+                        "request_time_taken": 1.43,
+                        "parsing_time_taken": 0.02,
+                        "total_time_taken": 1.46,
+                        "request_url": "https://www.bing.com/search?form=PERE&q=Restaurants+near+me&cc=US&setlang=en",
+                        "html_url": "https://www.searchapi.io/api/v1/searches/search_yG2Vzg4wPpTgNnl51vMDRdNp.html",
+                        "json_url": "https://www.searchapi.io/api/v1/searches/search_yG2Vzg4wPpTgNnl51vMDRdNp"
+                    },
+                    "search_parameters": {
+                        "engine": "bing",
+                        "q": "Restaurants near me",
+                        "device": "desktop",
+                        "location": "10003,New York,United States",
+                        "location_used": "10003,New York,United States",
+                        "country_code": "US",
+                        "language": "en"
+                    },
+                    "search_information": {
+                        "query_displayed": "Restaurants near me",
+                        "total_results": 31800000,
+                        "page": 1,
+                        "detected_location": "New York, New York",
+                        "detected_latitude": "40.73225402832031",
+                        "detected_longtitude": "-73.98741149902344"
+                    },
+                    "organic_results": [
+                        {
+                            "position": 1,
+                            "title": "THE BEST 10 RESTAURANTS IN NEW YORK, NY - (2026 GUIDE) - Yelp",
+                            "source": "Yelp",
+                            "link": "https://www.yelp.com/search?cflt=restaurants&find_loc=New+York,+NY&msockid=124de1c97f1c689918d7f9f87ed569c4",
+                            "domain": "www.yelp.com",
+                            "displayed_link": "https://www.yelp.com \u203a search",
+                            "snippet": "Best Restaurants in New York, NY - Last Updated December 2026 - Olio e Pi\u00f9, Din Tai Fung, Da Andrea - Greenwich Village, Soothr, \u2026",
+                            "rich_snippet": {
+                                "detected_extensions": {
+                                    "reviews": 22900
+                                },
+                                "extensions": [
+                                    "Reviews: 22.9K"
+                                ]
+                            },
+                            "favicon": "https://th.bing.com/th/id/ODF.JDX5Wp_NDcAtGgRKP6ypAg?w=32&h=32&qlt=90&pcl=fffffa&o=6&pid=1.2"
+                        },
+                        {
+                            "position": 2,
+                            "title": "45 Best Restaurants in NYC Right Now: December 2026",
+                            "source": "Time Out",
+                            "link": "https://www.timeout.com/newyork/restaurants/100-best-new-york-restaurants",
+                            "domain": "www.timeout.com",
+                            "displayed_link": "https://www.timeout.com \u203a newyork \u203a restaurants",
+                            "snippet": "We really like eating around the city, and we're guessing you do, too. So lucky for all of us, \u2026",
+                            "date": "Dec 9, 2026",
+                            "favicon": "https://th.bing.com/th/id/ODF.IReDjiQlJ3rXnf6zbZCF5A?w=32&h=32&qlt=91&pcl=fffffa&o=6&pid=1.2"
+                        }
+                    ],
+                    "related_searches": [
+                        {
+                            "query": "restaurants near me open now",
+                            "link": "https://www.bing.com/ck/a?!&&p=9bfe21d08e7efe92f42b3d29c9c65280ae9326761d7d1925325225ad48042a57JmltdHM9MTc5NzM3OTIwMA&ptn=3&ver=2&hsh=4&fclid=124de1c9-7f1c-6899-18d7-f9f87ed569c4&u=a1L3NlYXJjaD9xPXJlc3RhdXJhbnRzK25lYXIrbWUrb3Blbitub3cmRk9STT1RU1JFMQ&ntb=1"
+                        },
+                        {
+                            "query": "restaurants near me for dinner",
+                            "link": "https://www.bing.com/ck/a?!&&p=9a5313ffba92576277b637cc32f0f0abc44a600bfa35b91a53adadad11a7ecc1JmltdHM9MTc5NzM3OTIwMA&ptn=3&ver=2&hsh=4&fclid=124de1c9-7f1c-6899-18d7-f9f87ed569c4&u=a1L3NlYXJjaD9xPXJlc3RhdXJhbnRzK25lYXIrbWUrZm9yK2Rpbm5lciZGT1JNPVFTUkUy&ntb=1"
+                        }
+                    ],
+                    "pagination": {
+                        "current": 1,
+                        "next": "https://www.bing.com/search?q=Restaurants+near+me&cc=US&setlang=en&rdr=1&rdrig=313CBE3D242E43AA995C7DCDB724774E&FPIG=273DD28C1BB2419AB4595DAE08A60FB4&first=11&FORM=PORE",
+                        "next_page_token": "eyJmaXJzdCI6MTEsInBhZ2UiOjIsInEiOiJSZXN0YXVyYW50cyBuZWFyIG1lIn0",
+                        "other_pages": {
+                            "2": "https://www.bing.com/search?q=Restaurants+near+me&cc=US&setlang=en&rdr=1&rdrig=313CBE3D242E43AA995C7DCDB724774E&FPIG=273DD28C1BB2419AB4595DAE08A60FB4&first=11&FORM=PERE",
+                            "3": "https://www.bing.com/search?q=Restaurants+near+me&cc=US&setlang=en&rdr=1&rdrig=313CBE3D242E43AA995C7DCDB724774E&FPIG=273DD28C1BB2419AB4595DAE08A60FB4&first=21&FORM=PERE1"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

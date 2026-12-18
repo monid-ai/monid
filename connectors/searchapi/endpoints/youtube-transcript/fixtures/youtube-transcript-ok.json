@@ -1,0 +1,55 @@
+{
+    "name": "youtube-transcript-ok",
+    "description": "SearchApi youtube_transcripts happy path for {\"video_id\": \"0e3GPea1Tyg\"} (arrays trimmed by record). 1 search per call; no vendor meter on the envelope, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.searchapi.io/api/v1/search?video_id=0e3GPea1Tyg&engine=youtube_transcripts"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "search_KMjqpW46ERulVXNEaenbZ3LV",
+                        "status": "Success",
+                        "created_at": "2026-12-16T10:40:58Z",
+                        "request_time_taken": 1.54,
+                        "parsing_time_taken": 0.06,
+                        "total_time_taken": 1.6,
+                        "request_url": "https://www.youtube.com/watch?v=0e3GPea1Tyg",
+                        "html_url": "https://www.searchapi.io/api/v1/searches/search_KMjqpW46ERulVXNEaenbZ3LV.html",
+                        "json_url": "https://www.searchapi.io/api/v1/searches/search_KMjqpW46ERulVXNEaenbZ3LV"
+                    },
+                    "search_parameters": {
+                        "engine": "youtube_transcripts",
+                        "video_id": "0e3GPea1Tyg",
+                        "lang": "en"
+                    },
+                    "transcripts": [
+                        {
+                            "text": "\u200b\u200b\u200b \u200b- [Mr. Beast] I've \u200b \u200b\u200b \u200b\u200b \u200brecreated every single set\u200b \u200b\u200b",
+                            "start": 0.133,
+                            "duration": 0
+                        },
+                        {
+                            "text": "\u200b\u200b\u200b \u200b- [Mr. Beast] I've \u200b \u200b\u200b \u200b\u200b \u200brecreated every single set\u200b \u200b\u200b",
+                            "start": 0.133,
+                            "duration": 1.801
+                        }
+                    ],
+                    "available_languages": [
+                        {
+                            "name": "Arabic",
+                            "lang": "ar"
+                        },
+                        {
+                            "name": "Chinese (Simplified)",
+                            "lang": "zh-Hans"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

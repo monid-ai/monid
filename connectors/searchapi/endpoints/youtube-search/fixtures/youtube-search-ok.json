@@ -1,0 +1,291 @@
+{
+    "name": "youtube-search-ok",
+    "description": "SearchApi youtube happy path for {\"q\": \"Fortnite\"} (arrays trimmed by record). 1 search per call; no vendor meter on the envelope, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.searchapi.io/api/v1/search?q=Fortnite&engine=youtube"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "search_DWmO1QkoEbuV5YK7Q4J2r8Ga",
+                        "status": "Success",
+                        "created_at": "2026-12-16T10:40:53Z",
+                        "request_time_taken": 1.29,
+                        "parsing_time_taken": 0.03,
+                        "total_time_taken": 1.32,
+                        "request_url": "https://www.youtube.com/results?search_query=Fortnite&gl=US&hl=en",
+                        "html_url": "https://www.searchapi.io/api/v1/searches/search_DWmO1QkoEbuV5YK7Q4J2r8Ga.html",
+                        "json_url": "https://www.searchapi.io/api/v1/searches/search_DWmO1QkoEbuV5YK7Q4J2r8Ga"
+                    },
+                    "search_parameters": {
+                        "engine": "youtube",
+                        "q": "Fortnite",
+                        "hl": "en",
+                        "gl": "US"
+                    },
+                    "search_information": {
+                        "total_results": 21588177
+                    },
+                    "channels": [
+                        {
+                            "position": 9,
+                            "id": "UClG8odDC8TS6Zpqk9CGVQiQ",
+                            "title": "Fortnite",
+                            "link": "https://www.youtube.com/@fortnite",
+                            "description": "A free multiplayer game where you compete in Battle Royale, collaborate to create your private island in Creative, or quest in\u00a0...",
+                            "is_verified": true,
+                            "subscribers": 13900000,
+                            "thumbnail": {
+                                "static": "https://yt3.ggpht.com/MfdgBBj3EzRcrLXBFDBN8GF5MI7JUj-nocpHVbY57EJCic-RUcEqkmVC_Sb9GuLsLHz1ybDEKQ=s88-c-k-c0x00ffffff-no-rj-mo",
+                                "rich": "https://yt3.ggpht.com/MfdgBBj3EzRcrLXBFDBN8GF5MI7JUj-nocpHVbY57EJCic-RUcEqkmVC_Sb9GuLsLHz1ybDEKQ=s176-c-k-c0x00ffffff-no-rj-mo"
+                            }
+                        }
+                    ],
+                    "videos": [
+                        {
+                            "position": 2,
+                            "id": "ARbsxKGp_iI",
+                            "title": "Fortnite WINTERFEST IS IN TROUBLE..",
+                            "link": "https://www.youtube.com/watch?v=ARbsxKGp_iI",
+                            "description": "Fortnite WINTERFEST IS IN TROUBLE.. Item Shop Code: T5G #UseCodeT5G #fortnite #epicpartner Join Our Discord:\u00a0...",
+                            "views": 261135,
+                            "channel": {
+                                "id": "UCYn6CZe5UGIyPe9WJb0pTrg",
+                                "title": "Top5Gaming",
+                                "link": "https://www.youtube.com/@T5G",
+                                "is_verified": true,
+                                "thumbnail": "https://yt3.ggpht.com/ytc/AIdro_lGBVhE-M4Df_efWwy-yrGc3HkF4CWi1z06aEYrtXW6mpU=s68-c-k-c0x00ffffff-no-rj"
+                            },
+                            "length": "8:18",
+                            "published_time": "11h ago",
+                            "badges": [
+                                "New",
+                                "4K"
+                            ],
+                            "thumbnail": {
+                                "static": "https://i.ytimg.com/vi/ARbsxKGp_iI/hq720.jpg?sqp=-oaymwEnCOgCEMoBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLD2CHiX0CV8gNYDrXrjOn_-dheJ6w",
+                                "rich": "https://i.ytimg.com/vi/ARbsxKGp_iI/hq720.jpg?sqp=-oaymwEnCNAFEJQDSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLBnLXiVlQVfB6r27SApUWOtE82Mjw"
+                            }
+                        },
+                        {
+                            "position": 3,
+                            "id": "IC6GvJ3eyGs",
+                            "title": "I Won the HARDEST Solo Lobby in Fortnite...",
+                            "link": "https://www.youtube.com/watch?v=IC6GvJ3eyGs",
+                            "description": "I Won a Fortnite Lobby with ALL Infinite Player in First Person Fortnite! Code \"Zemie\" in the Fortnite Item Shop! (EpicPartner)\u00a0...",
+                            "views": 124956,
+                            "channel": {
+                                "id": "UCWNtatGQsZcusgK8yWZq4dA",
+                                "title": "Zemie",
+                                "link": "https://www.youtube.com/@Zemie",
+                                "is_verified": true,
+                                "thumbnail": "https://yt3.ggpht.com/ytc/AIdro_kC-CkLSDMWvuBGWFyjHHZojrcogJpj69Jyo6B_snLnTJY=s68-c-k-c0x00ffffff-no-rj"
+                            },
+                            "length": "17:21",
+                            "published_time": "1d ago",
+                            "badges": [
+                                "New"
+                            ],
+                            "thumbnail": {
+                                "static": "https://i.ytimg.com/vi/IC6GvJ3eyGs/hq720_custom_2.jpg?sqp=CIDVidkG-oaymwEnCOgCEMoBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLAEOfDOD6mAwx3xI9oLwCWWURL8KQ",
+                                "rich": "https://i.ytimg.com/vi/IC6GvJ3eyGs/hq720_custom_2.jpg?sqp=CIDVidkG-oaymwEnCNAFEJQDSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLAZsnfqUravROm0ZkIFiRHBUD3kGQ"
+                            }
+                        }
+                    ],
+                    "sections": [
+                        {
+                            "section_title": "Fortnite item shop",
+                            "position": 10,
+                            "items": [
+                                {
+                                    "position": 1,
+                                    "id": "rG8A1I8KVuA",
+                                    "title": "Fortnite Shop HATSUNE MIKU IS BACK AND MORE! [November 15th, 2026] (Fortnite Chapter 7)",
+                                    "link": "https://www.youtube.com/watch?v=rG8A1I8KVuA",
+                                    "views": 24030,
+                                    "channel": {
+                                        "id": "UCIZP6nCTyU9VV0zIhY7q1Aw",
+                                        "title": "I Talk",
+                                        "link": "https://www.youtube.com/@ThisIsITalk",
+                                        "is_verified": true,
+                                        "thumbnail": "https://yt3.ggpht.com/cK-eowhfeNRMVOaWN3SeIQ5w-DOXazpuOIgHIJlWcdf33K2OPDHiqaR_ahwGxGIEUtzjSHbamA=s68-c-k-c0x00ffffff-no-rj"
+                                    },
+                                    "length": "3:49",
+                                    "published_time": "1mo ago",
+                                    "thumbnail": {
+                                        "static": "https://i.ytimg.com/vi/rG8A1I8KVuA/hq720.jpg?sqp=-oaymwEnCOgCEMoBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLAyV0jJJq16EyQS2NsZou8OEqPFqg",
+                                        "rich": "https://i.ytimg.com/vi/rG8A1I8KVuA/hq720.jpg?sqp=-oaymwEnCNAFEJQDSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLAaDNalHm5BIZ1P78q-rgF2z4xA9Q"
+                                    }
+                                },
+                                {
+                                    "position": 2,
+                                    "id": "d1vRFbjEQi0",
+                                    "title": "Fortnite Shop *NEW* DRAKE IN FORTNITE & NEW PASS! [December 5th, 2026] (Fortnite Chapter 7)",
+                                    "link": "https://www.youtube.com/watch?v=d1vRFbjEQi0",
+                                    "views": 50691,
+                                    "channel": {
+                                        "id": "UCIZP6nCTyU9VV0zIhY7q1Aw",
+                                        "title": "I Talk",
+                                        "link": "https://www.youtube.com/@ThisIsITalk",
+                                        "is_verified": true,
+                                        "thumbnail": "https://yt3.ggpht.com/cK-eowhfeNRMVOaWN3SeIQ5w-DOXazpuOIgHIJlWcdf33K2OPDHiqaR_ahwGxGIEUtzjSHbamA=s68-c-k-c0x00ffffff-no-rj"
+                                    },
+                                    "length": "14:01",
+                                    "published_time": "10d ago",
+                                    "thumbnail": {
+                                        "static": "https://i.ytimg.com/vi/d1vRFbjEQi0/hq720.jpg?sqp=-oaymwEnCOgCEMoBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLCRiAHSrLopyOBno7A_XUl-ampWXQ",
+                                        "rich": "https://i.ytimg.com/vi/d1vRFbjEQi0/hq720.jpg?sqp=-oaymwEnCNAFEJQDSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLB99Sq-IyfuiJ9NMPbWMK58rCAm8w"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "section_title": "Fortnite gameplay",
+                            "position": 11,
+                            "items": [
+                                {
+                                    "position": 1,
+                                    "id": "h6ccn2k1vmc",
+                                    "title": "Infinite Royale Fortnite Gameplay High Kill Win(Infinite Invasion)",
+                                    "link": "https://www.youtube.com/watch?v=h6ccn2k1vmc",
+                                    "views": 62185,
+                                    "channel": {
+                                        "id": "UC-jtt2CB2r525jz-ed2lDxg",
+                                        "title": "Default",
+                                        "link": "https://www.youtube.com/@DefaultNoob0",
+                                        "thumbnail": "https://yt3.ggpht.com/IPXGHNXEiXuw310xuGTAaTyI2YmNoHnmN7tO-q4c7KBNfeJbU3OR3bHO7BY3T5bZli2BZFiD=s68-c-k-c0x00ffffff-no-rj"
+                                    },
+                                    "length": "12:01",
+                                    "published_time": "10d ago",
+                                    "thumbnail": {
+                                        "static": "https://i.ytimg.com/vi/h6ccn2k1vmc/hq720.jpg?sqp=-oaymwEnCOgCEMoBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLApq7W7ksCIF9pKwCn9iV00uA9doA",
+                                        "rich": "https://i.ytimg.com/vi/h6ccn2k1vmc/hq720.jpg?sqp=-oaymwEnCNAFEJQDSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLDj__phMQGwa8kQ-QSBtWM0c8902A"
+                                    }
+                                },
+                                {
+                                    "position": 2,
+                                    "id": "GM8eMSqGJKI",
+                                    "title": "64 Elimination Solo \"ONE PIECE MAP\" Wins Gameplay One Piece Season (PS5 Controller)",
+                                    "link": "https://www.youtube.com/watch?v=GM8eMSqGJKI",
+                                    "views": 56090,
+                                    "channel": {
+                                        "id": "UCoppQqyvv80dt_RL3HtNLcQ",
+                                        "title": "More KapoKarti",
+                                        "link": "https://www.youtube.com/@MoreKapoKarti",
+                                        "thumbnail": "https://yt3.ggpht.com/QcTtVF1z7-tdytXrdyOjQPFOSnIAYBkUiBUbdmac9w2k2tYaVKJhjfOFFXb1G-inaxeWHBw18-I=s68-c-k-c0x00ffffff-no-rj"
+                                    },
+                                    "length": "31:28",
+                                    "published_time": "1mo ago",
+                                    "badges": [
+                                        "4K"
+                                    ],
+                                    "thumbnail": {
+                                        "static": "https://i.ytimg.com/vi/GM8eMSqGJKI/hq720.jpg?sqp=-oaymwEnCOgCEMoBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLA92GkUZQukWOr-iJhLm4Ou6cAePA",
+                                        "rich": "https://i.ytimg.com/vi/GM8eMSqGJKI/hq720.jpg?sqp=-oaymwEnCNAFEJQDSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLBS9zMvhjcnf8BS7gkyKS0Rt_mYhg"
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    "shorts": [
+                        {
+                            "position": 1,
+                            "items": [
+                                {
+                                    "position": 1,
+                                    "id": "fCSunEi1n2k",
+                                    "title": "Fortnite Should NOT Have Buffed Gambit's Deck",
+                                    "link": "https://www.youtube.com/shorts/fCSunEi1n2k",
+                                    "views": 653000,
+                                    "thumbnail": "https://i.ytimg.com/vi/fCSunEi1n2k/oardefault.jpg?sqp=-oaymwEoCJUDENAFSFqQAgHyq4qpAxcIARUAAIhC2AEB4gEKCBgQAhgGOAFAAQ==&rs=AOn4CLBTpAe8OHAnfvdIHpMC0Y3om8F2KA"
+                                },
+                                {
+                                    "position": 2,
+                                    "id": "RqRCLz8mnZs",
+                                    "title": "FORTNTIE DOOMSDAY SUCKS \ud83d\ude2d #fortnite #funny",
+                                    "link": "https://www.youtube.com/shorts/RqRCLz8mnZs",
+                                    "views": 52000,
+                                    "thumbnail": "https://i.ytimg.com/vi/RqRCLz8mnZs/hq720.jpg?sqp=-oaymwEoCJUDENAFSFryq4qpAxoIARUAAIhC0AEB2AEB4gEKCBgQAhgGOAFAAQ==&rs=AOn4CLA93FcpOgfmYzXtfZGS87UpN6hLRQ"
+                                }
+                            ]
+                        },
+                        {
+                            "position": 5,
+                            "items": [
+                                {
+                                    "position": 1,
+                                    "id": "HVKRAXE1AUA",
+                                    "title": "Don't want these as gifts \ud83d\ude2d #shorts #fortnite",
+                                    "link": "https://www.youtube.com/shorts/HVKRAXE1AUA",
+                                    "views": 117000,
+                                    "thumbnail": "https://i.ytimg.com/vi/HVKRAXE1AUA/oardefault.jpg?sqp=-oaymwEoCJUDENAFSFqQAgHyq4qpAxcIARUAAIhC2AEB4gEKCBgQAhgGOAFAAQ==&rs=AOn4CLAol3InZm2p1c34UXm4gEXg3tg1CA"
+                                },
+                                {
+                                    "position": 2,
+                                    "id": "v2Ksf7WMtBk",
+                                    "title": "Bro's not worthy \ud83d\ude4f #shorts #fortnite",
+                                    "link": "https://www.youtube.com/shorts/v2Ksf7WMtBk",
+                                    "views": 487000,
+                                    "thumbnail": "https://i.ytimg.com/vi/v2Ksf7WMtBk/oardefault.jpg?sqp=-oaymwEoCJUDENAFSFqQAgHyq4qpAxcIARUAAIhC2AEB4gEKCBgQAhgGOAFAAQ==&rs=AOn4CLBJ3nM2T_Vdw2VP8LOMujrQh1WRuA"
+                                }
+                            ]
+                        }
+                    ],
+                    "featured_channel": {
+                        "id": "UCSfzB-fSSgoJOAZT-LOKCAA",
+                        "title": "Fortnite",
+                        "subtitle": "Video game \u2022 Released: 2017",
+                        "link": "https://www.youtube.com/channel/UCSfzB-fSSgoJOAZT-LOKCAA",
+                        "highlighted_video": {
+                            "id": "KUOx_iMiIhI",
+                            "title": "Doomsday x Fortnite Recharge | Bande-annonce",
+                            "subtitle": "Fortnite FR \u2022 61K \u2022 1d ago",
+                            "link": "https://www.youtube.com/watch?v=KUOx_iMiIhI",
+                            "length": "0:40"
+                        },
+                        "highligted_video": {
+                            "id": "KUOx_iMiIhI",
+                            "title": "Doomsday x Fortnite Recharge | Bande-annonce",
+                            "subtitle": "Fortnite FR \u2022 61K \u2022 1d ago",
+                            "link": "https://www.youtube.com/watch?v=KUOx_iMiIhI",
+                            "length": "0:40"
+                        },
+                        "videos": [
+                            {
+                                "id": "hAuGyrSxfN8",
+                                "title": "D\u00e9barquez sur l'\u00eele Doomsday et combattez aux c\u00f4t\u00e9s des Avengers ou du Docteur Fatalis !",
+                                "subtitle": "9K \u2022 1d ago",
+                                "link": "https://www.youtube.com/watch?v=hAuGyrSxfN8&pp=ygUIRm9ydG5pdGU%3D",
+                                "length": "0:39",
+                                "channel": {
+                                    "id": "UC-rxbkEj6SkT4v2lniSBsVA",
+                                    "title": "Fortnite FR",
+                                    "link": "https://www.youtube.com/@FortniteFR"
+                                },
+                                "thumbnail": "https://i.ytimg.com/vi/hAuGyrSxfN8/hq720_2.jpg?sqp=-oaymwFBCOgCEMoBSFryq4qpAzMIARUAAIhCGADYAQHiAQoIGBACGAY4AUAB8AEB-AG2CIACgA-KAgwIABABGFAgRCh_MA8=&rs=AOn4CLChJfrHbwwzutridi6me31enTc5Iw"
+                            },
+                            {
+                                "id": "PsgzyDTFl_k",
+                                "title": "Drop into Doomsday Island and fight alongside the Avengers or Doctor Doom!",
+                                "subtitle": "238K \u2022 1d ago",
+                                "link": "https://www.youtube.com/watch?v=PsgzyDTFl_k&pp=ygUIRm9ydG5pdGU%3D",
+                                "length": "0:39",
+                                "channel": {
+                                    "title": "Fortnite and 2 more"
+                                },
+                                "thumbnail": "https://i.ytimg.com/vi/PsgzyDTFl_k/hq720.jpg?sqp=-oaymwFBCOgCEMoBSFryq4qpAzMIARUAAIhCGADYAQHiAQoIGBACGAY4AUAB8AEB-AG2CIACgA-KAgwIABABGHIgNyg4MA8=&rs=AOn4CLBnORl2BFj50EOvy1UA4915jQt8gA"
+                            }
+                        ]
+                    },
+                    "pagination": {
+                        "next_page_token": "SBSCAQtBUmJzeEtHcF9pSYIBC0lDNkd2SjNleUdzggELQnJPaWF0VXBfcDiCAQtJT29UbU1CUThrOIIBC0NYUlliY0oyN0VzggELaGpPUURJb21KU3OCARhVQ2xHOG9kREM4VFM2WnBxazlDR1ZRaVGyAQYKBAgLEALqAQQIAhAZ"
+                    }
+                }
+            }
+        }
+    ]
+}
