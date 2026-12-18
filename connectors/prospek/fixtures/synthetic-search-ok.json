@@ -1,0 +1,63 @@
+{
+    "name": "synthetic-search-ok",
+    "description": "Two dental clinics in Campinas-SP, more pages after. Invented companies.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "activityCode": "8630504",
+                    "state": "SP",
+                    "city": "Campinas",
+                    "limit": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 2,
+                    "companies": [
+                        {
+                            "cnpj": "11222333000181",
+                            "legalName": "CLINICA ODONTOLOGICA EXEMPLO LTDA",
+                            "tradeName": "Sorriso Exemplo",
+                            "activity": {
+                                "code": "8630504",
+                                "description": "Atividade odontológica"
+                            },
+                            "city": "Campinas",
+                            "state": "SP",
+                            "zipPrefix": "13010",
+                            "phone": "(19) 3333-0001",
+                            "email": "contato@sorrisoexemplo.com.br",
+                            "size": "micro",
+                            "headOffice": true,
+                            "openedOn": "2026-10-02"
+                        },
+                        {
+                            "cnpj": "44555666000172",
+                            "legalName": "ODONTO MODELO SERVICOS LTDA",
+                            "tradeName": null,
+                            "activity": {
+                                "code": "8630504",
+                                "description": "Atividade odontológica"
+                            },
+                            "city": "Campinas",
+                            "state": "SP",
+                            "zipPrefix": "13010",
+                            "phone": "(19) 99999-0002",
+                            "email": "agenda@odontomodelo.com.br",
+                            "size": "micro",
+                            "headOffice": true,
+                            "openedOn": "2026-10-02"
+                        }
+                    ],
+                    "hasMore": true,
+                    "nextCursor": "7",
+                    "cursorLimitReached": false
+                }
+            }
+        }
+    ]
+}
