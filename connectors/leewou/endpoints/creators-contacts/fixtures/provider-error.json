@@ -1,0 +1,28 @@
+{
+    "name": "provider-error",
+    "description": "Recorded 2026-12-09: 400 invalid_request, the Instagram home page is not a profile link. Zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/contacts",
+                "body": {
+                    "platform": "instagram",
+                    "username": "https://www.instagram.com/"
+                }
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "invalid_request",
+                        "message": "This link is not a profile (it's the home page). Use the creator's profile link or handle.",
+                        "param": "username",
+                        "request_id": "req_c3fe5236ef2fc092d0c5"
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,30 @@
+{
+    "name": "recorded-meta-ai-refused",
+    "description": "Real recording, 2026-12-13, complete: a 'best X' prompt that Meta AI refuses to a logged-out user. No X-Credits-Charged header.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.cloro.dev/v1/monitor/meta-ai",
+                "body": {
+                    "prompt": "What are the best retinol serums?",
+                    "country": "US"
+                }
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "success": false,
+                    "error": {
+                        "code": "PROMPT_REFUSED",
+                        "message": "Meta AI blocks this prompt for logged-out users. Retrying will not help. No credits were charged.",
+                        "details": {
+                            "errorType": "metaAiPromptBlocked"
+                        },
+                        "timestamp": "2026-12-14T00:47:00.975Z"
+                    }
+                }
+            }
+        }
+    ]
+}
