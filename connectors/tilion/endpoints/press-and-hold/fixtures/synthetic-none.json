@@ -1,0 +1,38 @@
+{
+    "name": "synthetic-none",
+    "description": "SYNTHETIC, not recorded: no press-and-hold challenge on the page: ok true but data.detected false - a no-op, free like every call.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/agent",
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "task": "solve_press_and_hold",
+                    "params": {}
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "task": "solve_press_and_hold",
+                    "ok": true,
+                    "data": {
+                        "detected": false,
+                        "cleared": false,
+                        "title": "Example Domain"
+                    },
+                    "steps": [
+                        "no challenge found"
+                    ],
+                    "error": null,
+                    "meta": {},
+                    "job_id": null,
+                    "status": null,
+                    "approval_id": null
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,117 @@
+{
+    "name": "resource-egress",
+    "description": "Hand-built on the terminal status record shape captured from prod 2026-12-08 (back.tilion.dev, release 7ed9a94f, PR #886 fields egress_bytes, egress_bytes_by_tier, exit_tier; cleanup done). Byte figures are set by hand to test the meters: residential 40 MiB + mobile 10 MiB (premium 50 MiB) and datacenter 2 GiB. Read three times: premium, datacenter, then the period-2 guard.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "state": "closed",
+                    "mode": "ephemeral",
+                    "region": "us",
+                    "reason": "closed",
+                    "origin": "customer",
+                    "cause": null,
+                    "created_at": 1796626755.4034765,
+                    "last_active": 1796626840.869974,
+                    "idle_timeout": 300.0,
+                    "ttl": 3600.0,
+                    "closed_at": 1796626840.8700397,
+                    "cleanup": "done",
+                    "cleaned_at": 1796626841.1,
+                    "cleanup_finished_at": 1796626841.1,
+                    "retained_until": 1796630440.8700397,
+                    "profile_save": null,
+                    "egress_bytes": 2199912448,
+                    "egress_bytes_by_tier": {
+                        "datacenter": 2147483648,
+                        "isp": 0,
+                        "residential": 41943040,
+                        "mobile": 10485760,
+                        "byo": 0
+                    },
+                    "exit_tier": "residential"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "state": "closed",
+                    "mode": "ephemeral",
+                    "region": "us",
+                    "reason": "closed",
+                    "origin": "customer",
+                    "cause": null,
+                    "created_at": 1796626755.4034765,
+                    "last_active": 1796626840.869974,
+                    "idle_timeout": 300.0,
+                    "ttl": 3600.0,
+                    "closed_at": 1796626840.8700397,
+                    "cleanup": "done",
+                    "cleaned_at": 1796626841.1,
+                    "cleanup_finished_at": 1796626841.1,
+                    "retained_until": 1796630440.8700397,
+                    "profile_save": null,
+                    "egress_bytes": 2199912448,
+                    "egress_bytes_by_tier": {
+                        "datacenter": 2147483648,
+                        "isp": 0,
+                        "residential": 41943040,
+                        "mobile": 10485760,
+                        "byo": 0
+                    },
+                    "exit_tier": "residential"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "state": "closed",
+                    "mode": "ephemeral",
+                    "region": "us",
+                    "reason": "closed",
+                    "origin": "customer",
+                    "cause": null,
+                    "created_at": 1796626755.4034765,
+                    "last_active": 1796626840.869974,
+                    "idle_timeout": 300.0,
+                    "ttl": 3600.0,
+                    "closed_at": 1796626840.8700397,
+                    "cleanup": "done",
+                    "cleaned_at": 1796626841.1,
+                    "cleanup_finished_at": 1796626841.1,
+                    "retained_until": 1796630440.8700397,
+                    "profile_save": null,
+                    "egress_bytes": 2199912448,
+                    "egress_bytes_by_tier": {
+                        "datacenter": 2147483648,
+                        "isp": 0,
+                        "residential": 41943040,
+                        "mobile": 10485760,
+                        "byo": 0
+                    },
+                    "exit_tier": "residential"
+                }
+            }
+        }
+    ]
+}
