@@ -1,0 +1,128 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/permits/search.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/permits/search",
+                "body": {
+                    "filters": {
+                        "date_from": "2024-01-01",
+                        "program": [
+                            "building"
+                        ],
+                        "work_tags": [
+                            "generator"
+                        ]
+                    },
+                    "limit": 25,
+                    "where": {
+                        "county_fips": "51107",
+                        "state": "VA"
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "coverage": {
+                        "state": "partial",
+                        "note": "2 of 9 authorities here are collected; not collected: Virginia Department of Energy, Division of Geology and Mineral Resources, Town of Hamilton, Town of Hillsboro, Town of Lovettsville, Town of Middleburg and 2 more. Counts here cover the collected authorities only.",
+                        "cells": [
+                            {
+                                "county_fips": "51107",
+                                "authority_id": "va:county:51107",
+                                "name": "Loudoun County",
+                                "state": "complete",
+                                "programs": [
+                                    "building",
+                                    "electrical"
+                                ],
+                                "feed_ids": [
+                                    "va-loudoun-landmarc-issued",
+                                    "va-loudoun-landmarc-submitted"
+                                ],
+                                "permits": 253546,
+                                "date_from": "1900-01-01",
+                                "newest_record_at": "2026-12-15",
+                                "as_of": "2026-12-15",
+                                "published_at": "2026-12-15T22:51:07.287437Z",
+                                "note": "This feed lists open permits only; permits no longer listed keep their last status (see last_seen_at and delisted_on). This feed lists issued permits only; statuses after issuance (finaled, expired, revoked) are not published, so its permits stay issued. Building permits back to January 2015 from the county's issued-permit reports (status as of each report). Loudoun County adopted zoning map amendments and district actions. Loudoun County Health Department permitted domestic, irrigation, heat pu",
+                                "place_geoid": null,
+                                "program": null,
+                                "effective_from": null,
+                                "effective_to": null
+                            },
+                            {
+                                "county_fips": "51107",
+                                "authority_id": "va:state:51000",
+                                "name": "Virginia Department of Energy, Division of Geology and Mineral Resources",
+                                "state": "complete",
+                                "programs": [
+                                    "grading_row"
+                                ],
+                                "feed_ids": [
+                                    "va-energy-mineral-mining-permits"
+                                ],
+                                "permits": 6,
+                                "date_from": "1968-02-27",
+                                "newest_record_at": "2002-07-25",
+                                "as_of": "2026-12-15",
+                                "published_at": "2026-12-15T22:51:07.287437Z",
+                                "note": "This feed lists issued permits only; statuses after issuance (finaled, expired, revoked) are not published, so its permits stay issued. Virginia Energy Mineral Mining Permits (ArcGIS) (454 live records). Town zoning permits (Leesburg, Purcellville, Middleburg, Hamilton, Hillsboro, Lovettsville, Round Hill) are not collected; county building, trade and health permits inside the towns are.",
+                                "place_geoid": null,
+                                "program": null,
+                                "effective_from": null,
+                                "effective_to": null
+                            }
+                        ]
+                    },
+                    "as_of": "2026-12-15T22:51:07.287437Z",
+                    "geocode": null,
+                    "parcel": null,
+                    "permits": [
+                        {
+                            "permit_id": "pmt_51_12d2122849823b24",
+                            "permit_number": "BLDC-2026-052854",
+                            "authority": {
+                                "authority_id": "va:county:51107",
+                                "name": "Loudoun County"
+                            },
+                            "program": "building",
+                            "category": "alteration",
+                            "use_class": "commercial",
+                            "raw_type": "Building (Commercial)",
+                            "description": "This scope is for the installation of (4) generators and the associated platform in the existing equipment yard. Additionally, STS, PDUs and RPPs will be installed within the existing data hall space."
+                        },
+                        {
+                            "permit_id": "pmt_51_67cd67419ef8db13",
+                            "permit_number": "BLDC-2026-037787",
+                            "authority": {
+                                "authority_id": "va:county:51107",
+                                "name": "Loudoun County"
+                            },
+                            "program": "building",
+                            "category": "new_construction",
+                            "use_class": "commercial",
+                            "raw_type": "Building (Commercial)",
+                            "description": "1. New Generator with pad. (149 SF) 2. Trash Enclosure Expansion (including footing) (233 SF)"
+                        }
+                    ],
+                    "total": 47,
+                    "total_capped": false,
+                    "next_cursor": "WyIyMDI1LTA1LTAyIiwzNzI0ODEwNzY4NzMyMTY1OTc5LCI0ODdlYmY2YmRmMDNiNzAzNDZjNjI2MTJhNWFkZjE1MCJd",
+                    "sources": [
+                        {
+                            "source_id": "LOCAL_PERMITS",
+                            "feed_ids": [
+                                "legacy-va-loudoun-issued-reports",
+                                "legacy-va-loudoun-landmarc-issued"
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

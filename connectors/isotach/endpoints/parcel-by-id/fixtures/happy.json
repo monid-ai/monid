@@ -1,0 +1,214 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/parcels/{parcel_id}.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.isotach.ai/v1/parcels/51107%3A079497885000?fields=parcel"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "location": {
+                        "lat": 37.531076,
+                        "lon": -77.424876,
+                        "precision": "rooftop",
+                        "matched_address": "2101 E Main St, Richmond, VA 23223",
+                        "confidence": 1.0
+                    },
+                    "matched_by": "parcel_id",
+                    "parcel": {
+                        "parcel_id": "51760:E0000227004",
+                        "apn": "E0000227004",
+                        "address": "2113 E Main St"
+                    },
+                    "nearby": [],
+                    "fields": {
+                        "owner_name": {
+                            "value": "Wolf Haxall Llc",
+                            "unit": "",
+                            "confidence": "high",
+                            "notes": "County assessor record, as published in the parcel record (column owner)"
+                        },
+                        "area_acres": {
+                            "value": 0.34801663184932546,
+                            "unit": "acres",
+                            "confidence": "medium",
+                            "notes": "The county states no acreage for this parcel; area calculated by Isotach from the county parcel boundary on the WGS84 spheroid."
+                        },
+                        "zoning_code": {
+                            "value": "B-5",
+                            "unit": "",
+                            "confidence": "high",
+                            "notes": "County assessor record, as published in the parcel record (column zoning)"
+                        },
+                        "parcel_value_usd": {
+                            "value": 5566000.0,
+                            "unit": "USD",
+                            "confidence": "high",
+                            "notes": "County assessor record, as published in the parcel record (column parval)"
+                        },
+                        "land_value_usd": {
+                            "value": 1070000.0,
+                            "unit": "USD",
+                            "confidence": "high",
+                            "notes": "County assessor record, as published in the parcel record (column landval)"
+                        },
+                        "improvement_value_usd": {
+                            "value": 4496000.0,
+                            "unit": "USD",
+                            "confidence": "high",
+                            "notes": "County assessor record, as published in the parcel record (column improvval)"
+                        },
+                        "sale_date": {
+                            "value": "2017-05-23",
+                            "unit": "",
+                            "confidence": "high",
+                            "notes": "County assessor record, as published in the parcel record (column saledate)"
+                        },
+                        "sale_price_usd": {
+                            "value": 10500000.0,
+                            "unit": "USD",
+                            "confidence": "high",
+                            "notes": "County assessor record, as published in the parcel record (column saleprice)"
+                        },
+                        "property_tax_usd": {
+                            "value": 66792.0,
+                            "unit": "USD",
+                            "confidence": "high",
+                            "notes": "County assessor record, as published in the parcel record (column taxamt)"
+                        },
+                        "ownership_transfer_date": {
+                            "value": "2017-05-23",
+                            "unit": "",
+                            "confidence": "high",
+                            "notes": "County assessor record, as published in the parcel record (column ownership_transfer_date)"
+                        },
+                        "tax_year": {
+                            "value": "2026",
+                            "unit": "",
+                            "confidence": "high",
+                            "notes": "County assessor record, as published in the parcel record (column taxyear)"
+                        },
+                        "parcel_value_basis": {
+                            "value": "FAIR MARKET",
+                            "unit": "",
+                            "confidence": "high",
+                            "notes": "County assessor record, as published in the parcel record (column parvaltype)"
+                        },
+                        "delinquency_as_of_date": {
+                            "value": "2026-08-31",
+                            "unit": "",
+                            "confidence": "high",
+                            "notes": "From the county's public delinquent-tax list as of 2026-08-31"
+                        }
+                    },
+                    "missing": {
+                        "has_homestead_exemption": {
+                            "reason": "the parcel record does not report has_homestead_exemption",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "agricultural_value_usd": {
+                            "reason": "the parcel record does not report agval",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "mortgage_date": {
+                            "reason": "the Isotach data store has this parcel, but no record of it from the county source of this field",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "mortgage_amount_usd": {
+                            "reason": "the Isotach data store has this parcel, but no record of it from the county source of this field",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "mortgage_lender": {
+                            "reason": "the Isotach data store has this parcel, but no record of it from the county source of this field",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "open_mortgages": {
+                            "reason": "the Isotach data store has this parcel, but no record of it from the county source of this field",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "lis_pendens_date": {
+                            "reason": "the Isotach data store has this parcel, but no record of it from the county source of this field",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "is_tax_delinquent": {
+                            "reason": "this county publishes only a partial list (for example the parcels offered at a tax sale), and the parcel is not on it: whether it is delinquent is unknown",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "tax_delinquent_amount_usd": {
+                            "reason": "this county publishes only a partial list (for example the parcels offered at a tax sale), and the parcel is not on it: whether it is delinquent is unknown",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "tax_delinquent_first_year": {
+                            "reason": "this county publishes only a partial list (for example the parcels offered at a tax sale), and the parcel is not on it: whether it is delinquent is unknown",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "tax_delinquent_year_count": {
+                            "reason": "this county publishes only a partial list (for example the parcels offered at a tax sale), and the parcel is not on it: whether it is delinquent is unknown",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "tax_sale_status": {
+                            "reason": "this county publishes only a partial list (for example the parcels offered at a tax sale), and the parcel is not on it: whether it is delinquent is unknown",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "tax_sale_date": {
+                            "reason": "this county publishes only a partial list (for example the parcels offered at a tax sale), and the parcel is not on it: whether it is delinquent is unknown",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "tax_lien_holder": {
+                            "reason": "this county publishes only a partial list (for example the parcels offered at a tax sale), and the parcel is not on it: whether it is delinquent is unknown",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "default_notice_date": {
+                            "reason": "the Isotach data store has this parcel, but no record of it from the county source of this field",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "deed_history": {
+                            "reason": "the Isotach data store has this parcel, but no record of it from the county source of this field",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "deed_history_count": {
+                            "reason": "the Isotach data store has this parcel, but no record of it from the county source of this field",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "first_recorded_conveyance_date": {
+                            "reason": "the Isotach data store has this parcel, but no record of it from the county source of this field",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "prior_owner_names": {
+                            "reason": "the Isotach data store has this parcel, but no record of it from the county source of this field",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        },
+                        "ohio_assessed_value_usd": {
+                            "reason": "no statutory assessment ratio on file for VA (Ohio only)",
+                            "state": "source_reported_absence",
+                            "retryable": false
+                        }
+                    },
+                    "fetched_at": "2026-12-16T06:06:43.932031Z"
+                }
+            }
+        }
+    ]
+}

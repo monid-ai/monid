@@ -1,0 +1,59 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/marine/route.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/marine/route",
+                "body": {
+                    "waypoints": [
+                        {
+                            "lat": 12.6,
+                            "lng": 43.3
+                        },
+                        {
+                            "lat": 13.5,
+                            "lng": 42.8
+                        },
+                        {
+                            "lat": 15.0,
+                            "lng": 41.9
+                        }
+                    ],
+                    "speed_kn": 14,
+                    "incident_radius_nm": 50,
+                    "incident_lookback_years": 3
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "route": {
+                        "waypoint_count": 3,
+                        "distance_nm": 168.4
+                    },
+                    "as_of": "2026-12-01",
+                    "route_jwc_exposure": {
+                        "in_listed_area": true,
+                        "areas": [
+                            "Red Sea / Bab el-Mandeb"
+                        ]
+                    },
+                    "route_advisory_exposure": {
+                        "active_advisories": 2
+                    },
+                    "route_chokepoints": {
+                        "chokepoints": [
+                            "Bab el-Mandeb"
+                        ]
+                    },
+                    "route_incidents": {
+                        "count": 14,
+                        "radius_nm": 50
+                    }
+                }
+            }
+        }
+    ]
+}

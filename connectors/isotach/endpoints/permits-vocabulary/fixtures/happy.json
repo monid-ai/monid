@@ -1,0 +1,112 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/permits/vocabulary.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.isotach.ai/v1/permits/vocabulary"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "programs": [
+                        "building",
+                        "electrical"
+                    ],
+                    "statuses": [
+                        "applied",
+                        "in_review"
+                    ],
+                    "open_statuses": [
+                        "applied",
+                        "in_review"
+                    ],
+                    "categories": [
+                        "new_construction",
+                        "addition"
+                    ],
+                    "use_classes": [
+                        "residential",
+                        "commercial"
+                    ],
+                    "work_tags": [
+                        "new_building",
+                        "addition"
+                    ],
+                    "work_tag_groups": {
+                        "energy": [
+                            "solar",
+                            "battery_storage"
+                        ],
+                        "structure": [
+                            "new_building",
+                            "addition"
+                        ],
+                        "systems": [
+                            "hvac",
+                            "electrical_service"
+                        ]
+                    },
+                    "event_types": [
+                        "applied",
+                        "issued"
+                    ],
+                    "coverage_states": [
+                        "complete",
+                        "partial"
+                    ],
+                    "authority_kinds": [
+                        "county",
+                        "city"
+                    ],
+                    "parcel_match_methods": [
+                        "apn",
+                        "address"
+                    ],
+                    "date_fields": [
+                        "filed",
+                        "issued"
+                    ],
+                    "tags_match": [
+                        "any",
+                        "all"
+                    ],
+                    "sorts": [
+                        "date_desc",
+                        "date_asc"
+                    ],
+                    "parcel_sorts": [
+                        "permit_count_desc",
+                        "latest_date_desc"
+                    ],
+                    "stats_group_by": [
+                        "year",
+                        "month"
+                    ],
+                    "stats_measures": [
+                        "permits",
+                        "valuation_usd_total"
+                    ],
+                    "includes": [
+                        "events",
+                        "parcels"
+                    ],
+                    "where_kinds": [
+                        "authority",
+                        "area"
+                    ],
+                    "where_shapes": [
+                        {
+                            "authority_id": "va:county:51107"
+                        },
+                        {
+                            "state": "VA",
+                            "county_fips": "51107"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

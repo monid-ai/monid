@@ -1,0 +1,33 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/permits.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.isotach.ai/v1/permits?id=pmt_25_dc0b8fe9bf656c45"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "permits": [
+                        {
+                            "permit_id": "pmt_25_dc0b8fe9bf656c45",
+                            "permit_number": "204129",
+                            "authority": {
+                                "authority_id": "ma:city:2511000",
+                                "name": "City of Cambridge"
+                            },
+                            "program": "electrical",
+                            "category": "installation",
+                            "use_class": "unknown",
+                            "raw_type": "Solar Installation",
+                            "description": "Install 7.6 kW solar panels on roof. Will not exceed roof panel but will add 6\" to roof panel. 19 total panels"
+                        }
+                    ],
+                    "missing": []
+                }
+            }
+        }
+    ]
+}

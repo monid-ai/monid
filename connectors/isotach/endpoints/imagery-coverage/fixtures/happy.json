@@ -1,0 +1,83 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/imagery/coverage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/imagery/coverage",
+                "body": {
+                    "lat": 39.0155,
+                    "lon": -77.459,
+                    "radius_m": 250,
+                    "start": "2020-01-01T00:00:00Z",
+                    "end": "2026-12-31T00:00:00Z",
+                    "validate_pixels": true,
+                    "validation_sample_limit": 4
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "bbox": [
+                        -77.4618904,
+                        39.0132542
+                    ],
+                    "profile": "viewing",
+                    "status": "partial",
+                    "total_scenes_indexed": 100,
+                    "usable_scenes_count": 97,
+                    "validated_scenes_count": 4,
+                    "earliest_usable_capture": "2020-07-01T00:00:00Z",
+                    "latest_usable_capture": "2026-12-15T16:02:26.981000Z",
+                    "best_gsd_m": 0.0762,
+                    "by_collection": [
+                        {
+                            "collection_id": "aerial_metro",
+                            "tier": "high_res_aerial",
+                            "indexed_count": 21,
+                            "min_gsd_m": 0.0762,
+                            "earliest": "2020-07-01T00:00:00+00:00",
+                            "latest": "2026-07-01T00:00:00+00:00"
+                        },
+                        {
+                            "collection_id": "aerial_national",
+                            "tier": "high_res_aerial",
+                            "indexed_count": 7,
+                            "min_gsd_m": 0.3,
+                            "earliest": "2020-07-01T00:00:00+00:00",
+                            "latest": "2025-08-10T16:00:00+00:00"
+                        }
+                    ],
+                    "pixel_checks": [
+                        {
+                            "scene_id": "scn_8c3c8d6688257c85",
+                            "collection_id": "optical_10m",
+                            "captured_on": "2026-12-15T16:02:28.064000+00:00",
+                            "gsd_m": 10.0,
+                            "status": "no_usable_pixels",
+                            "valid_pixel_pct": 0.0,
+                            "blank_pct": 100.0,
+                            "cloud_pct": 100.0,
+                            "usable": false,
+                            "reason": "cloud_obscured"
+                        },
+                        {
+                            "scene_id": "scn_b142f0545cf43fbe",
+                            "collection_id": "optical_10m",
+                            "captured_on": "2026-11-23T16:12:26.415000+00:00",
+                            "gsd_m": 10.0,
+                            "status": "no_usable_pixels",
+                            "valid_pixel_pct": 0.0,
+                            "blank_pct": 36.8,
+                            "cloud_pct": 100.0,
+                            "usable": false,
+                            "reason": "cloud_obscured"
+                        }
+                    ],
+                    "notes": "Catalog footprints were validated against actual clipped pixels."
+                }
+            }
+        }
+    ]
+}

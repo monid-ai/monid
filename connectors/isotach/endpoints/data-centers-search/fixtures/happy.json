@@ -1,0 +1,105 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/data-centers/search.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/data-centers/search",
+                "body": {
+                    "where": {
+                        "state": "AZ"
+                    },
+                    "filters": {
+                        "status": [
+                            "operational"
+                        ],
+                        "kind": [
+                            "enterprise_or_hyperscale"
+                        ]
+                    },
+                    "limit": 50
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "facilities": [
+                        {
+                            "facility_id": "dc_3f1ba107f43e005a",
+                            "name": "Apple Data Center",
+                            "operator": "Apple Inc.",
+                            "status": "operational",
+                            "kind": "enterprise_or_hyperscale",
+                            "state": "AZ",
+                            "county_fips": "04013",
+                            "city": "Mesa",
+                            "address": "3740 South Signal Butte Road",
+                            "lat": 33.34701916598117,
+                            "lng": -111.60405623419837,
+                            "capacity_mw": null,
+                            "capacity_kind": null,
+                            "capacity_basis": null,
+                            "capacity_figures": [],
+                            "building_area_m2": 241691.08965245588,
+                            "distance_m": null,
+                            "updated_at": "2026-12-08"
+                        },
+                        {
+                            "facility_id": "dc_4944ab7180d37812",
+                            "name": "EdgeConneX PHX02 Data Center",
+                            "operator": "EdgeConneX",
+                            "status": "operational",
+                            "kind": "enterprise_or_hyperscale",
+                            "state": "AZ",
+                            "county_fips": "04013",
+                            "city": "Mesa",
+                            "address": "8604 East Elliot Road",
+                            "lat": 33.35201066594793,
+                            "lng": -111.64752987080625,
+                            "capacity_mw": 115.2,
+                            "capacity_kind": "planned_mw",
+                            "capacity_basis": {
+                                "kind": "planned_mw",
+                                "mw": 115.2,
+                                "as_of": "2024-09-01",
+                                "match": {
+                                    "method": "record",
+                                    "claim_name": "EdgeConneX PHX02 Data Center",
+                                    "claim_address": "8604 East Elliot Road",
+                                    "distance_m": 0.1
+                                }
+                            },
+                            "capacity_figures": [
+                                {
+                                    "kind": "planned_mw",
+                                    "mw": 115.2,
+                                    "as_of": "2024-09-01",
+                                    "match": {
+                                        "method": "record",
+                                        "claim_name": "EdgeConneX PHX02 Data Center",
+                                        "claim_address": "8604 East Elliot Road",
+                                        "distance_m": 0.1
+                                    }
+                                }
+                            ],
+                            "building_area_m2": 60768.474601565395,
+                            "distance_m": null,
+                            "updated_at": "2026-12-08"
+                        }
+                    ],
+                    "total": 14,
+                    "offset": 0,
+                    "next_offset": null,
+                    "coverage": {
+                        "state": "complete",
+                        "counties": 15,
+                        "counties_loaded": 15,
+                        "note": "15 of 15 counties in this area are loaded; every county here is loaded.",
+                        "as_of": "2026-12-08"
+                    }
+                }
+            }
+        }
+    ]
+}

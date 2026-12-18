@@ -1,0 +1,25 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/marine/vessel/{vessel_id}.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.isotach.ai/v1/marine/vessel/IMO9321483?as_of=2026-12-01"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "vessel_id": "IMO9321483",
+                    "as_of": "2026-12-01",
+                    "sanctioned": false,
+                    "lists_checked": [
+                        "OFAC",
+                        "EU"
+                    ],
+                    "matches": []
+                }
+            }
+        }
+    ]
+}

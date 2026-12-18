@@ -1,0 +1,63 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/imagery/parcels/screen.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/imagery/parcels/screen",
+                "body": {
+                    "county_fips": 48453,
+                    "min_shift": 0.25,
+                    "peak_year": 2025,
+                    "limit": 5
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "county_fips": 48453,
+                    "indexed": true,
+                    "count": 5,
+                    "parcels": [
+                        {
+                            "parcel_id": "48453:271846",
+                            "county_fips": 48453,
+                            "parcel_key": "1506531246986279209",
+                            "latest_year": 2025,
+                            "shift_1yr": 0.55935,
+                            "peak_change_year": 2025,
+                            "peak_shift": 0.55935,
+                            "total_shift": 0.55388,
+                            "latest_usable_on": null,
+                            "latest_highres_on": null,
+                            "best_gsd_m": null,
+                            "last_change_class": null,
+                            "last_change_area_sqm": null,
+                            "filing_link_status": "not_checked",
+                            "last_comparison_id": null
+                        },
+                        {
+                            "parcel_id": "48453:271854",
+                            "county_fips": 48453,
+                            "parcel_key": "-7612354098456125566",
+                            "latest_year": 2025,
+                            "shift_1yr": 0.55707,
+                            "peak_change_year": 2025,
+                            "peak_shift": 0.55707,
+                            "total_shift": 0.27819,
+                            "latest_usable_on": null,
+                            "latest_highres_on": null,
+                            "best_gsd_m": null,
+                            "last_change_class": null,
+                            "last_change_area_sqm": null,
+                            "filing_link_status": "not_checked",
+                            "last_comparison_id": null
+                        }
+                    ],
+                    "notes": null
+                }
+            }
+        }
+    ]
+}

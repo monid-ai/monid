@@ -1,0 +1,39 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/marine/meta/fields.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.isotach.ai/v1/marine/meta/fields"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "fields": [
+                        {
+                            "name": "maritime_zone_type",
+                            "value_type": "string",
+                            "unit": null,
+                            "description": "Maritime zone the point lies in: internal_waters, archipelagic_waters, territorial_sea (12 nm), contiguous_zone (24 nm), exclusive_economic_zone (200 nm) or high_seas.",
+                            "null_meaning": "Empty when the point is on land or in inland water.",
+                            "ttl_seconds": 2592000,
+                            "gated": false,
+                            "coverage_note": null
+                        },
+                        {
+                            "name": "eez_sovereign",
+                            "value_type": "string",
+                            "unit": null,
+                            "description": "Sovereign state of the exclusive economic zone containing the point, such as Saudi Arabia; joint or overlapping claims list each party as \"A; B\".",
+                            "null_meaning": "Empty when the point is in no exclusive economic zone, such as on the high seas or on land.",
+                            "ttl_seconds": 2592000,
+                            "gated": false,
+                            "coverage_note": null
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

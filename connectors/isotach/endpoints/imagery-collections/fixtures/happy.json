@@ -1,0 +1,45 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/imagery/collections.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.isotach.ai/v1/imagery/collections"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "collections": [
+                        {
+                            "collection_id": "aerial_metro",
+                            "title": "High-Resolution Metro Aerial Orthophotos (2.5\u201330 cm)",
+                            "tier": "high_res_aerial",
+                            "native_gsd_m": 0.15,
+                            "temporal_start_year": 1926,
+                            "temporal_end_year": 2026,
+                            "available_styles": [
+                                "true_color",
+                                "true_color_enhanced"
+                            ],
+                            "notes": "Multi-decade sub-foot metro and regional aerial orthophotos across major US corridors."
+                        },
+                        {
+                            "collection_id": "aerial_national",
+                            "title": "National High-Resolution Aerial Imagery (30\u2013100 cm)",
+                            "tier": "high_res_aerial",
+                            "native_gsd_m": 0.6,
+                            "temporal_start_year": 1996,
+                            "temporal_end_year": 2025,
+                            "available_styles": [
+                                "true_color",
+                                "true_color_enhanced"
+                            ],
+                            "notes": "Nationwide high-resolution leaf-on aerial imagery; 4-band near-infrared styles are supported on modern captures."
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
