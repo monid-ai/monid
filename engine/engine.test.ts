@@ -3148,3 +3148,82 @@ Deno.test("lifecycle: an abort reason String() cannot convert still comes back a
     );
     assertEquals(seen, ["POST /jobs", "POST /jobs/j1/abort"]);
 });
+
+Deno.test("lifecycle: cleanup that throws never replaces the caller's error", async () => {
+    // a host logger that throws at one level
+    const throwingAt = (level: "warn" | "error"): Logger => {
+        const logger: Logger = {
+            debug() {},
+            info() {},
+            warn() {
+                if (level === "warn") throw new Error("warn broke");
+            },
+            error() {
+                if (level === "error") throw new Error("error broke");
+            },
+            child: () => logger,
+        };
+        return logger;
+    };
+    // warn: a void stop logs "cleanup finished"; error: a metered doc whose
+    // stop throws logs UNRESOLVED
+    for (const level of ["warn", "error"] as const) {
+        const controller = new AbortController();
+        controller.abort(new Error("caller gave up"));
+        const loaded = await new Engine({
+            transport: pollScriptTransport([], () => ({
+                status: 200,
+                body: { status: "running" },
+            })),
+            logger: throwingAt(level),
+        }).load(
+            await asyncUnit((connectors) => {
+                if (level === "warn") return;
+                connectors[0].provider.usage = {
+                    ...connectors[0].provider.usage!,
+                    updateEstimateEveryMs: 30_000,
+                };
+                connectors[0].provider.lifecycle!.stop = async () => {
+                    throw new Error("vendor abort rejected");
+                };
+            }),
+        );
+        let caught: unknown;
+        try {
+            await loaded.run({ body: { q: "x" } }, {
+                signal: controller.signal,
+            });
+        } catch (error) {
+            caught = error;
+        }
+        assert(
+            caught === controller.signal.reason,
+            `a logger throwing at ${level} must not replace the abort reason`,
+        );
+    }
+    // String() throws on a revoked Proxy, a valid abort reason too: the log
+    // line still goes out, and the caller gets the Proxy back
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    revoke();
+    const controller = new AbortController();
+    controller.abort(proxy);
+    const { logger, logs } = captureLogs();
+    const loaded = await new Engine({
+        transport: pollScriptTransport([], () => ({
+            status: 200,
+            body: { status: "running" },
+        })),
+        logger,
+    }).load(await asyncUnit());
+    let caught: unknown;
+    try {
+        await loaded.run({ body: { q: "x" } }, { signal: controller.signal });
+    } catch (error) {
+        caught = error;
+    }
+    assert(caught === proxy, "the caller gets its own abort reason back");
+    const line = logs.find((entry) =>
+        entry.message === "failed run cleanup finished"
+    );
+    assertEquals(line?.fields?.error, "[value String() cannot convert]");
+});

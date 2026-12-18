@@ -641,7 +641,12 @@ export class LoadedEndpoint implements RunnableEndpoint {
             } catch (error) {
                 // a failed poll or a failed or aborted nap leaves a
                 // submitted job running
-                await this.abandon(runInput, state, run, error);
+                try {
+                    await this.abandon(runInput, state, run, error);
+                } catch {
+                    // cleanup never replaces the caller's error, not even
+                    // when the host's logger throws
+                }
                 throw error;
             }
         }
@@ -708,7 +713,8 @@ export class LoadedEndpoint implements RunnableEndpoint {
     /** Best-effort teardown when run() gives up on a live job (a failed
      *  poll, a failed or aborted nap): stop ONCE with the last
      *  good state and the run handle, and log where the job was left.
-     *  Never throws — the caller rethrows its own error. Like the hosted
+     *  The caller swallows anything it throws (a throwing logger) and
+     *  rethrows its own error. Like the hosted
      *  PROVIDER_POLL_ERROR path, the stop result is not the run's result
      *  (the run fails, unbilled); the log keeps the trace. */
     private async abandon(
@@ -1333,12 +1339,12 @@ export class LoadedResource implements RunnableResource {
 
 /** A log field for any thrown value that never throws itself: `String()`
  *  does for an object with no usable toString, such as
- *  `Object.create(null)`, which is a valid abort reason. */
+ *  `Object.create(null)` or a revoked Proxy, both valid abort reasons. */
 function describe(value: unknown): string {
     try {
         return String(value);
     } catch {
-        return Object.prototype.toString.call(value);
+        return "[value String() cannot convert]";
     }
 }
 
