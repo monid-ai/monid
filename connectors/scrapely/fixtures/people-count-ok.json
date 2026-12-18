@@ -1,0 +1,30 @@
+{
+    "name": "people-count-ok",
+    "description": "Recorded 2026-12-14: POST /people/search with count_only true. The body carries only the match total (and the query time) - no rows, no charged_usd - so there is no claim and the fold counts 0 people: free.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "bio_contains": [
+                        "founder"
+                    ],
+                    "location_contains": [
+                        "london"
+                    ],
+                    "min_followers": 1000,
+                    "has_website": true,
+                    "count_only": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "total": 3791,
+                    "ms": 778
+                }
+            }
+        }
+    ]
+}
