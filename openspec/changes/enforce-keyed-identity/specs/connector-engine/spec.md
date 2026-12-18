@@ -18,7 +18,7 @@ Keyed ownership gates SHALL require a row whose resource and externalId both equ
 - **THEN** the stop fn runs without that resource
 
 ### Requirement: Ownership lost after start is torn down
-When a poll's keyed ownership gate misses after start, the engine SHALL stop the job once, through stop's lenient gather, and SHALL return the run that teardown settled. If the teardown does not settle, the engine SHALL return the uniform 404 and log where the job was left, at error level when UNRESOLVED. A miss before start SHALL stay free of upstream IO.
+When a poll's keyed ownership gate misses after start, the engine SHALL stop the job once, through stop's lenient gather, and SHALL return the run that teardown settled. If it does not settle, the engine SHALL throw `OWNERSHIP_LOST` carrying the stop verdict, the last state and the run handle, and SHALL NOT stop the job again. A miss before start SHALL stay a 404 free of upstream IO.
 
 #### Scenario: Resource released mid-run
 - **WHEN** start ran with the row owned and a later poll's reader returns no matching row
@@ -28,6 +28,7 @@ When a poll's keyed ownership gate misses after start, the engine SHALL stop the
 - **WHEN** a host calls poll after ownership is lost
 - **THEN** the same teardown runs and poll returns the settled run
 
-#### Scenario: Nothing to settle with
-- **WHEN** the endpoint has no stop hook
-- **THEN** poll returns the uniform 404 with zero usage
+#### Scenario: The teardown does not settle
+- **WHEN** stop reports UNRESOLVED, or the endpoint has no stop hook
+- **THEN** run and poll throw `OWNERSHIP_LOST` with the stop verdict, the last state and the run handle
+- **AND** the job was stopped once, even when the host logger throws

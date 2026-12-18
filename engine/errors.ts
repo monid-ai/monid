@@ -34,6 +34,11 @@ export const EngineErrorCode = {
      *  verdict + the last threaded state (the vendor handle to reconcile
      *  with — a metered async job may still be BILLING). */
     TIMEOUT: "TIMEOUT",
+    /** A poll's keyed ownership gate missed AFTER start and the teardown
+     *  stop() ran did not settle. Carries TimeoutDetails, like TIMEOUT:
+     *  the job ran on a resource no longer owned, so it is not the
+     *  pre-start 404 — a host reconciles with the handles. */
+    OWNERSHIP_LOST: "OWNERSHIP_LOST",
     /** Doc declares a `resource` binding but EngineCtx carries no
      *  ResourceReader — a HOST wiring gap, caught at load() (fail-closed:
      *  a bound endpoint without its ownership window must not run). */
@@ -63,9 +68,9 @@ const RETRIABLE: ReadonlySet<EngineErrorCode> = new Set([
 ]);
 
 /**
- * What a TIMEOUT carries out of `run()` (design D34's resolution duty,
- * stated on the throw): the stop verdict, the last threaded run state, and
- * the run handle.
+ * What a TIMEOUT (or an OWNERSHIP_LOST) carries out of `run()` (design
+ * D34's resolution duty, stated on the throw): the stop verdict, the last
+ * threaded run state, and the run handle.
  * A metered async endpoint can be BILLING while the run budget expires —
  * WITHOUT these handles a caller can only retry, which buys the vendor job
  * a SECOND time. With them a host reconciles (`externalRunId`, or `runId`
@@ -92,8 +97,8 @@ export interface TimeoutDetails {
 export class EngineError extends Error {
     readonly code: EngineErrorCode;
     readonly retriable: boolean;
-    /** Structured payload for the codes that carry one (TIMEOUT — see
-     *  TimeoutDetails). Absent for every other code. */
+    /** Structured payload for the codes that carry one (TIMEOUT and
+     *  OWNERSHIP_LOST — see TimeoutDetails). Absent for every other code. */
     readonly details?: TimeoutDetails;
 
     constructor(

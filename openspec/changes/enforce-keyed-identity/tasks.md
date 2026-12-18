@@ -5,3 +5,4 @@
 - [x] Run relevant checks
 - [x] Cover the bound row among broader rows and stop's lenient gather
 - [x] Stop and settle a job whose ownership is lost after start
+- [x] Throw OWNERSHIP_LOST with the handles when that teardown does not settle

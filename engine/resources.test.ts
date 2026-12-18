@@ -11,6 +11,7 @@ import {
     zBundle,
 } from "@shared/core";
 import { compileBundle, CompileError } from "@shared/compiler";
+import type { Logger } from "@shared/logging";
 import {
     directTransport,
     Engine,
@@ -876,90 +877,150 @@ Deno.test("resources: stop's lenient gather skips a row that does not match", as
     assertEquals(stopped.output, null);
 });
 
-Deno.test("resources: ownership lost after start stops the job and settles", async () => {
-    const lifecycle =
-        (withStop: boolean) => (connectors: ConnectorSource[]) => {
-            connectors[0].endpoints[1].def.lifecycle = {
-                // deno-lint-ignore require-await
-                start: async () => ({
-                    kind: "RUNNING",
-                    state: { externalRunId: "r-1" },
-                    pollAfterMs: 1,
-                }),
-                // deno-lint-ignore require-await
-                poll: async () => ({ kind: "RUNNING", pollAfterMs: 1 }),
-                ...(withStop
-                    ? {
-                        stop: async ({ utils }) => {
-                            await utils.http({
-                                method: "POST",
-                                path: "/widgets/hangup",
-                            });
-                            return {
-                                kind: "COMPLETED",
-                                httpStatus: 200,
-                                output: { stopped: true },
-                            };
-                        },
-                    }
-                    : {}),
-            };
-        };
-    // the reader owns w-1 for its first answer, then answers `later`
-    const engineWith = async (later: OwnedResource[], withStop = true) => {
-        let rows: OwnedResource[] = OWNED;
-        const sent: string[] = [];
-        const loaded = await new Engine({
-            resources: {
-                owned: () => {
-                    const now = rows;
-                    rows = later;
-                    return Promise.resolve(now);
+/** resdemo's use endpoint as an async job: start submits, poll keeps it
+ *  running, and stop (when present) hangs up, then settles or not. */
+const asyncUse = (stop: "settles" | "unresolved" | "none") =>
+(
+    connectors: ConnectorSource[],
+) => {
+    connectors[0].endpoints[1].def.lifecycle = {
+        // deno-lint-ignore require-await
+        start: async () => ({
+            kind: "RUNNING",
+            state: { externalRunId: "r-1" },
+            pollAfterMs: 1,
+        }),
+        // deno-lint-ignore require-await
+        poll: async () => ({ kind: "RUNNING", pollAfterMs: 1 }),
+        ...(stop === "settles"
+            ? {
+                stop: async ({ utils }) => {
+                    await utils.http({
+                        method: "POST",
+                        path: "/widgets/hangup",
+                    });
+                    return {
+                        kind: "COMPLETED",
+                        httpStatus: 200,
+                        output: { stopped: true },
+                    };
                 },
-            },
-            transport: {
-                execute: (req) => {
-                    sent.push(`${req.method} ${req.url}`);
-                    return Promise.resolve({ status: 200, body: "{}" });
+            }
+            : stop === "unresolved"
+            ? {
+                stop: async ({ utils }) => {
+                    await utils.http({
+                        method: "POST",
+                        path: "/widgets/hangup",
+                    });
+                    return { kind: "UNRESOLVED", reason: "never settled" };
                 },
-            },
-            sleep: () => Promise.resolve(),
-        }).load(
-            sealUnit(
-                await bundleOf(lifecycle(withStop)),
-                "resdemo#widgets/use",
-            ),
-        );
-        return { loaded, sent };
+            }
+            : {}),
     };
-    const input = { body: { id: "w-1" } };
-    const hangup = ["POST https://api.resdemo.test/widgets/hangup"];
+};
+
+/** An engine whose reader owns w-1 for its first answer, then answers
+ *  `later`; `sent` records every request. */
+async function losingOwnership(
+    later: OwnedResource[],
+    stop: "settles" | "unresolved" | "none",
+    logger?: Logger,
+) {
+    let rows: OwnedResource[] = OWNED;
+    const sent: string[] = [];
+    const loaded = await new Engine({
+        resources: {
+            owned: () => {
+                const now = rows;
+                rows = later;
+                return Promise.resolve(now);
+            },
+        },
+        transport: {
+            execute: (req) => {
+                sent.push(`${req.method} ${req.url}`);
+                return Promise.resolve({ status: 200, body: "{}" });
+            },
+        },
+        sleep: () => Promise.resolve(),
+        ...(logger ? { logger } : {}),
+    }).load(
+        sealUnit(await bundleOf(asyncUse(stop)), "resdemo#widgets/use"),
+    );
+    return { loaded, sent };
+}
+
+const USE = { body: { id: "w-1" } };
+const HANGUP = ["POST https://api.resdemo.test/widgets/hangup"];
+
+Deno.test("resources: ownership lost after start stops the job and settles", async () => {
     // released mid-run, or a reader that now returns another row only
     for (const later of [[], [{ ...OWNED[0], externalId: "w-2" }]]) {
-        const viaRun = await engineWith(later);
-        const result = await viaRun.loaded.run(input);
+        const viaRun = await losingOwnership(later, "settles");
+        const result = await viaRun.loaded.run(USE);
         assertEquals(result.httpStatus, 200);
         assertEquals(result.output, { stopped: true });
-        assertEquals(viaRun.sent, hangup);
+        assertEquals(viaRun.sent, HANGUP);
         // a host that polls directly gets the same teardown
-        const viaPoll = await engineWith(later);
-        const started = await viaPoll.loaded.start(input);
+        const viaPoll = await losingOwnership(later, "settles");
+        const started = await viaPoll.loaded.start(USE);
         assert(started.kind === "RUNNING");
-        const polled = await viaPoll.loaded.poll(input, started.state);
+        const polled = await viaPoll.loaded.poll(USE, started.state);
         assertEquals(polled.kind, "COMPLETED");
         assertEquals(polled.kind === "COMPLETED" && polled.output, {
             stopped: true,
         });
-        assertEquals(viaPoll.sent, hangup);
+        assertEquals(viaPoll.sent, HANGUP);
     }
     // not owned before start: the uniform 404, nothing sent, no stop
-    const before = await engineWith([]);
+    const before = await losingOwnership([], "settles");
     const miss = await before.loaded.run({ body: { id: "w-2" } });
     assertEquals(miss.httpStatus, 404);
     assertEquals(before.sent, []);
-    // no stop hook to settle with: the uniform 404 as before
-    const noStop = await engineWith([], false);
-    const unsettled = await noStop.loaded.run(input);
-    assertEquals(unsettled.httpStatus, 404);
-    assertEquals(unsettled.usage.credits, {});
+});
+
+Deno.test("resources: a teardown that does not settle throws OWNERSHIP_LOST with the handles, once", async () => {
+    const quiet: Logger = {
+        debug() {},
+        info() {},
+        warn() {},
+        error() {
+            throw new Error("logger broke");
+        },
+        child: () => quiet,
+    };
+    for (const logger of [undefined, quiet]) {
+        // UNRESOLVED: the hangup ran but never settled
+        const viaRun = await losingOwnership([], "unresolved", logger);
+        const error = await assertRejects(
+            () => viaRun.loaded.run(USE),
+            EngineError,
+        );
+        assertEquals(error.code, EngineErrorCode.OWNERSHIP_LOST);
+        assertEquals(error.details?.stop.kind, "UNRESOLVED");
+        assertEquals(error.details?.state.externalRunId, "r-1");
+        assert(error.details?.run.runId);
+        // stopped once: no second teardown from run()'s cleanup
+        assertEquals(viaRun.sent, HANGUP);
+    }
+    // a host that polls directly gets the same error
+    const viaPoll = await losingOwnership([], "unresolved");
+    const started = await viaPoll.loaded.start(USE);
+    assert(started.kind === "RUNNING");
+    const polled = await assertRejects(
+        () => viaPoll.loaded.poll(USE, started.state),
+        EngineError,
+    );
+    assertEquals(polled.code, EngineErrorCode.OWNERSHIP_LOST);
+    // no stop hook: nothing settled, the handles still ride out
+    const noStop = await losingOwnership([], "none");
+    const unsettled = await assertRejects(
+        () => noStop.loaded.run(USE),
+        EngineError,
+    );
+    assertEquals(unsettled.code, EngineErrorCode.OWNERSHIP_LOST);
+    assertEquals(unsettled.details?.stop.kind, "STOPPED_UNSETTLED");
+    assertEquals(unsettled.details?.state.externalRunId, "r-1");
+    assertEquals(noStop.sent, []);
 });

@@ -475,7 +475,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
         // VISIBLE to the fn, by design
         const gated = await this.gatherGated(runInput);
         if ("miss" in gated) {
-            return await this.ownershipLost(runInput, prevState, run, gated);
+            return await this.ownershipLost(runInput, prevState, run);
         }
         const outcome = await this.fns.lifecyclePoll(
             {
@@ -645,6 +645,8 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 // could pay twice
                 tick = await this.poll(runInput, state, run);
             } catch (error) {
+                // poll already ran the teardown when it lost ownership
+                if (isOwnershipLost(error)) throw error;
                 // a failed poll or a failed or aborted nap leaves a
                 // submitted job running
                 try {
@@ -720,36 +722,39 @@ export class LoadedEndpoint implements RunnableEndpoint {
      *  submitted under a resource this workspace no longer owns (released
      *  mid-run, or the reader stopped returning it). Stop it once, as
      *  timeOut() does (stop's lenient gather runs without the missing
-     *  row), and return what that teardown settled. Otherwise the uniform
-     *  404, logged with the handles so a live job is never left silently.
-     *  The pre-start miss in start() stays free of upstream IO. */
+     *  row), and return what that teardown settled. Otherwise throw
+     *  OWNERSHIP_LOST with the stop verdict, state and run handle, so a
+     *  host can tell it from the pre-start 404 and reconcile. The
+     *  pre-start miss in start() stays free of upstream IO. */
     private async ownershipLost(
         runInput: RunInput,
         state: RunState,
         run: RunHandle | undefined,
-        gated: { miss: RunCompleted },
     ): Promise<RunCompleted> {
         const stopped = await this.stop(runInput, state, run);
         if (stopped.kind === RunKind.COMPLETED) return stopped;
-        const left = this.leftBehind(
-            stopped,
-            state,
-            run ?? { runId: "unknown" },
-        );
+        const handle = run ?? { runId: "unknown" };
+        const left = this.leftBehind(stopped, state, handle);
         if (stopped.kind === StopKind.UNRESOLVED) {
-            this.logger.error(
-                "run lost its resource ownership mid-run and left its " +
-                    "vendor job UNRESOLVED — reconcile before money settles",
-                left,
-            );
-        } else {
-            this.logger.warn(
-                "run lost its resource ownership mid-run; teardown did " +
-                    "not settle",
-                left,
-            );
+            try {
+                this.logger.error(
+                    "run lost its resource ownership mid-run and left its " +
+                        "vendor job UNRESOLVED — reconcile before money " +
+                        "settles",
+                    left,
+                );
+            } catch {
+                // best-effort: a throwing host logger must not replace
+                // the error below, nor make run() stop the job again
+            }
         }
-        return gated.miss;
+        throw new EngineError(
+            EngineErrorCode.OWNERSHIP_LOST,
+            `${this.doc.id} lost ownership of its resource mid-run ` +
+                `(stop: ${stopped.kind}), externalRunId: ` +
+                `${left.externalRunId ?? "unknown"}, runId: ${handle.runId}`,
+            { details: { stop: stopped, state, run: handle } },
+        );
     }
 
     /** Best-effort teardown when run() gives up on a live job (a failed
@@ -1387,6 +1392,17 @@ function describe(value: unknown): string {
         return String(value);
     } catch {
         return "[value String() cannot convert]";
+    }
+}
+
+/** Whether a thrown value is OWNERSHIP_LOST, without throwing itself:
+ *  `instanceof` does on a revoked Proxy, also a valid abort reason. */
+function isOwnershipLost(value: unknown): boolean {
+    try {
+        return value instanceof EngineError &&
+            value.code === EngineErrorCode.OWNERSHIP_LOST;
+    } catch {
+        return false;
     }
 }
 
