@@ -51,23 +51,23 @@ const CHATGPT_BODY = {
 };
 
 Deno.test("cloro billing: the X-Credits-Charged claim settles the bill", async () => {
-    const result = await run(CHATGPT, CHATGPT_BODY, { [METER]: "9" });
+    const result = await run(CHATGPT, CHATGPT_BODY, { [METER]: "7" });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    // 7 base + 2 state; ads are free and no shopping product loaded
+    // 5 base + 2 state; ads are free and no shopping product loaded
     assertEquals(result.usage, {
-        credits: { default: 9 },
+        credits: { default: 7 },
         evidence: { call: 1, state_targeting: 1 },
     });
 });
 
 Deno.test("cloro billing: a fractional claim for shopping products settles the bill", async () => {
     // 3 products whose offers loaded, 0.5 credits each
-    const result = await run(CHATGPT, CHATGPT_BODY, { [METER]: "10.5" });
+    const result = await run(CHATGPT, CHATGPT_BODY, { [METER]: "8.5" });
     assertEquals(result.usage, {
-        credits: { default: 10.5 },
+        credits: { default: 8.5 },
         evidence: { call: 1, state_targeting: 1 },
-        mismatch: { derived: { default: 9 } },
+        mismatch: { derived: { default: 7 } },
     });
 });
 
@@ -77,7 +77,7 @@ Deno.test("cloro billing: a claim that differs from the card wins, the card ride
     assertEquals(result.usage, {
         credits: { default: 8 },
         evidence: { call: 1, state_targeting: 1 },
-        mismatch: { derived: { default: 9 } },
+        mismatch: { derived: { default: 7 } },
     });
 });
 
@@ -96,7 +96,7 @@ Deno.test("cloro billing: missing or malformed meters fall back to the card", as
     ) {
         const result = await run(CHATGPT, CHATGPT_BODY, headers);
         assertEquals(result.usage, {
-            credits: { default: 9 },
+            credits: { default: 7 },
             evidence: { call: 1, state_targeting: 1 },
         }, JSON.stringify(headers));
     }
@@ -123,7 +123,7 @@ Deno.test("cloro billing: provider errors settle zero and are digested", async (
 });
 
 // The card, per endpoint, with no meter header. Rate card:
-// https://cloro.com/docs/guides/providers (checked 2026-12-13).
+// https://cloro.com/docs/guides/providers (checked 2026-12-18).
 const cards: {
     id: string;
     body: Record<string, Json>;
@@ -133,25 +133,25 @@ const cards: {
     {
         id: CHATGPT,
         body: { prompt: "p", country: "US" },
-        credits: 7,
+        credits: 5,
         evidence: { call: 1 },
     },
     {
         id: CHATGPT,
         body: { prompt: "p", country: "US", include: { markdown: true } },
-        credits: 7,
+        credits: 5,
         evidence: { call: 1 },
     },
     {
         id: "cloro#monitor/gemini",
         body: { prompt: "p", country: "US", state: "NY" },
-        credits: 8,
+        credits: 6,
         evidence: { call: 1, state_targeting: 1 },
     },
     {
         id: "cloro#monitor/google",
         body: { query: "q", country: "US" },
-        credits: 5,
+        credits: 3,
         evidence: { call: 1 },
     },
     {
@@ -162,7 +162,7 @@ const cards: {
             pages: 3,
             include: { aioverview: {} },
         },
-        credits: 11,
+        credits: 9,
         evidence: { call: 1, extra_page: 2, ai_overview: 1 },
     },
     {
@@ -172,83 +172,83 @@ const cards: {
             url: "https://www.google.com/search?q=laptops&num=30",
             include: { paaAioverview: true },
         },
-        credits: 11,
+        credits: 9,
         evidence: { call: 1, extra_page: 2, ai_overview: 1 },
     },
     {
         // num is read from the query string, never from the fragment
         id: "cloro#monitor/google",
         body: { url: "https://www.google.com/search?q=laptops#x&num=100" },
-        credits: 5,
+        credits: 3,
         evidence: { call: 1 },
     },
     {
         // num above 100 caps at 10 pages
         id: "cloro#monitor/google",
         body: { url: "https://www.google.com/search?q=laptops&num=250" },
-        credits: 23,
+        credits: 21,
         evidence: { call: 1, extra_page: 9 },
     },
     {
         id: "cloro#monitor/google/news",
         body: { query: "q", country: "US" },
-        credits: 5,
+        credits: 3,
         evidence: { call: 1 },
     },
     {
         id: "cloro#monitor/google/news",
         body: { query: "q", gl: "us", pages: 2 },
-        credits: 7,
+        credits: 5,
         evidence: { call: 1, extra_page: 1 },
     },
     {
         // one price, so the model is a leaf and the line is its unit
         id: AIMODE,
         body: { prompt: "p", country: "US" },
-        credits: 6,
+        credits: 4,
         evidence: { RESULT: 1 },
     },
     {
         id: BING_AIMODE,
         body: { prompt: "p", country: "DE", include: { markdown: true } },
-        credits: 6,
+        credits: 4,
         evidence: { call: 1 },
     },
     {
         id: BING_AIMODE,
         body: { prompt: "p", country: "US", state: "NY" },
-        credits: 8,
+        credits: 6,
         evidence: { call: 1, state_targeting: 1 },
     },
     {
         id: META_AI,
         body: { prompt: "p", country: "DE", include: { markdown: true } },
-        credits: 6,
+        credits: 4,
         evidence: { call: 1 },
     },
     {
         id: META_AI,
         body: { prompt: "p", country: "US", state: "NY" },
-        credits: 8,
+        credits: 6,
         evidence: { call: 1, state_targeting: 1 },
     },
     {
         id: BING,
         body: { query: "q", country: "US", include: { html: true } },
-        credits: 5,
+        credits: 3,
         evidence: { call: 1 },
     },
     {
         // false does not turn on the add-on
         id: BING,
         body: { query: "q", country: "US", include: { aioverview: false } },
-        credits: 5,
+        credits: 3,
         evidence: { call: 1 },
     },
     {
         id: BING,
         body: { query: "q", country: "DE", include: { aioverview: true } },
-        credits: 7,
+        credits: 5,
         evidence: { call: 1, ai_overview: 1 },
     },
     {
@@ -258,7 +258,7 @@ const cards: {
             country: "US",
             include: { aioverview: { markdown: true } },
         },
-        credits: 7,
+        credits: 5,
         evidence: { call: 1, ai_overview: 1 },
     },
     {
@@ -271,13 +271,13 @@ const cards: {
             first: 11,
             include: { aioverview: true },
         },
-        credits: 11,
+        credits: 9,
         evidence: { call: 1, extra_page: 2, ai_overview: 1 },
     },
     {
         id: GOOGLE_PRODUCT,
         body: { productResultToken: "t" },
-        credits: 3,
+        credits: 1,
         evidence: { RESULT: 1 },
     },
 ];
@@ -369,19 +369,19 @@ for (const answer of answers) {
             const receipt = await run(
                 id,
                 body,
-                { [METER]: "5" },
+                { [METER]: "9" },
                 answer.result,
             );
             assertEquals(
                 receipt.usage.credits,
-                answer.billed ? { default: 5 } : {},
+                answer.billed ? { default: 9 } : {},
                 id,
             );
             assertEquals("mismatch" in receipt.usage, answer.billed, id);
             const card = await run(id, body, {}, answer.result);
             assertEquals(
                 card.usage.credits,
-                answer.billed ? { default: id === CHATGPT ? 7 : 6 } : {},
+                answer.billed ? { default: id === CHATGPT ? 5 : 4 } : {},
                 id,
             );
         }
@@ -451,9 +451,9 @@ Deno.test("cloro empty answer: a results page is billed when any block holds som
     ) {
         for (const id of RESULTS_PAGES) {
             const body = { query: "q", country: "US" };
-            const { usage } = await run(id, body, { [METER]: "5" }, result);
+            const { usage } = await run(id, body, { [METER]: "3" }, result);
             assertEquals(usage, {
-                credits: billed ? { default: 5 } : {},
+                credits: billed ? { default: 3 } : {},
                 evidence: { call: billed ? 1 : 0 },
             }, `${id} ${JSON.stringify(result)}`);
         }
@@ -462,15 +462,15 @@ Deno.test("cloro empty answer: a results page is billed when any block holds som
 
 Deno.test("cloro empty answer: a news search is billed for its articles only", async () => {
     const body = { query: "q", country: "US" };
-    const none = await run(GOOGLE_NEWS, body, { [METER]: "5" }, {
+    const none = await run(GOOGLE_NEWS, body, { [METER]: "3" }, {
         newsResults: [],
         html: ["https://example.com/page.html"],
     });
     assertEquals(none.usage, { credits: {}, evidence: { call: 0 } });
-    const one = await run(GOOGLE_NEWS, body, { [METER]: "5" }, {
+    const one = await run(GOOGLE_NEWS, body, { [METER]: "3" }, {
         newsResults: [{ position: 1 }],
     });
-    assertEquals(one.usage, { credits: { default: 5 }, evidence: { call: 1 } });
+    assertEquals(one.usage, { credits: { default: 3 }, evidence: { call: 1 } });
 });
 
 Deno.test("cloro empty answer: a product lookup is billed for a product only", async () => {
@@ -493,7 +493,7 @@ Deno.test("cloro empty answer: a product lookup is billed for a product only", a
 Deno.test("cloro estimates: holds match the card before the run", async () => {
     const estimate = async (id: string, body: Record<string, Json>) =>
         (await estimateEndpoint(await testSealedUnit(id), { body })).credits;
-    assertEquals(await estimate(CHATGPT, CHATGPT_BODY), { default: 11 });
+    assertEquals(await estimate(CHATGPT, CHATGPT_BODY), { default: 9 });
     assertEquals(
         await estimate("cloro#monitor/google", {
             query: "q",
@@ -501,18 +501,18 @@ Deno.test("cloro estimates: holds match the card before the run", async () => {
             pages: 4,
             include: { aioverview: { markdown: true } },
         }),
-        { default: 13 },
+        { default: 11 },
     );
     assertEquals(
         await estimate("cloro#monitor/google/news", {
             query: "q",
             country: "US",
         }),
-        { default: 5 },
+        { default: 3 },
     );
     assertEquals(
         await estimate(AIMODE, { prompt: "p", country: "US" }),
-        { default: 6 },
+        { default: 4 },
     );
     assertEquals(
         await estimate(BING_AIMODE, {
@@ -520,7 +520,7 @@ Deno.test("cloro estimates: holds match the card before the run", async () => {
             country: "US",
             state: "CA",
         }),
-        { default: 8 },
+        { default: 6 },
     );
     assertEquals(
         await estimate(META_AI, {
@@ -528,7 +528,7 @@ Deno.test("cloro estimates: holds match the card before the run", async () => {
             country: "US",
             state: "CA",
         }),
-        { default: 8 },
+        { default: 6 },
     );
     assertEquals(
         await estimate(BING, {
@@ -536,15 +536,15 @@ Deno.test("cloro estimates: holds match the card before the run", async () => {
             country: "US",
             include: { aioverview: {} },
         }),
-        { default: 7 },
+        { default: 5 },
     );
     assertEquals(
         await estimate(BING, { query: "q", country: "US", pages: 4 }),
-        { default: 11 },
+        { default: 9 },
     );
     assertEquals(
         await estimate(GOOGLE_PRODUCT, { productResultToken: "t" }),
-        { default: 3 },
+        { default: 1 },
     );
 });
 
@@ -777,7 +777,9 @@ Deno.test({
 });
 
 // Real recordings (2026-09-21 and 2026-12-13): the receipt settles an
-// answer, and an empty one is free whatever the receipt says.
+// answer, and an empty one is free whatever the receipt says. They were
+// made before cloro removed the 2-credit sync surcharge, so each receipt is
+// 2 credits above the card, and the card rides as mismatch.
 for (
     const recorded of <{
         id: string;
@@ -791,7 +793,11 @@ for (
             file: "./endpoints/google/fixtures/recorded-google.json",
             body: { query: "project management software", country: "US" },
             receipt: "5",
-            usage: { credits: { default: 5 }, evidence: { call: 1 } },
+            usage: {
+                credits: { default: 5 },
+                evidence: { call: 1 },
+                mismatch: { derived: { default: 3 } },
+            },
         },
         {
             id: GOOGLE,
@@ -809,7 +815,11 @@ for (
                 country: "US",
             },
             receipt: "7",
-            usage: { credits: { default: 7 }, evidence: { call: 1 } },
+            usage: {
+                credits: { default: 7 },
+                evidence: { call: 1 },
+                mismatch: { derived: { default: 5 } },
+            },
         },
         {
             // 3 products x 0.5; the response does not say how many loaded
@@ -824,7 +834,7 @@ for (
             usage: {
                 credits: { default: 8.5 },
                 evidence: { call: 1 },
-                mismatch: { derived: { default: 7 } },
+                mismatch: { derived: { default: 5 } },
             },
         },
         {
@@ -836,7 +846,11 @@ for (
                 country: "US",
             },
             receipt: "6",
-            usage: { credits: { default: 6 }, evidence: { call: 1 } },
+            usage: {
+                credits: { default: 6 },
+                evidence: { call: 1 },
+                mismatch: { derived: { default: 4 } },
+            },
         },
         {
             id: GEMINI,
@@ -853,7 +867,11 @@ for (
             file: "./endpoints/aimode/fixtures/recorded-aimode.json",
             body: { prompt: "best running shoes under $150", country: "US" },
             receipt: "6",
-            usage: { credits: { default: 6 }, evidence: { RESULT: 1 } },
+            usage: {
+                credits: { default: 6 },
+                evidence: { RESULT: 1 },
+                mismatch: { derived: { default: 4 } },
+            },
         },
         {
             id: BING_AIMODE,
@@ -863,7 +881,11 @@ for (
                 country: "US",
             },
             receipt: "6",
-            usage: { credits: { default: 6 }, evidence: { call: 1 } },
+            usage: {
+                credits: { default: 6 },
+                evidence: { call: 1 },
+                mismatch: { derived: { default: 4 } },
+            },
         },
         {
             id: BING,
@@ -878,6 +900,7 @@ for (
             usage: {
                 credits: { default: 9 },
                 evidence: { call: 1, extra_page: 1, ai_overview: 1 },
+                mismatch: { derived: { default: 7 } },
             },
         },
         {
@@ -889,7 +912,11 @@ for (
                 include: { markdown: true },
             },
             receipt: "6",
-            usage: { credits: { default: 6 }, evidence: { call: 1 } },
+            usage: {
+                credits: { default: 6 },
+                evidence: { call: 1 },
+                mismatch: { derived: { default: 4 } },
+            },
         },
         {
             id: META_AI,
@@ -904,6 +931,7 @@ for (
             usage: {
                 credits: { default: 8 },
                 evidence: { call: 1, state_targeting: 1 },
+                mismatch: { derived: { default: 6 } },
             },
         },
         {
@@ -922,7 +950,11 @@ for (
                 "./endpoints/google-product/fixtures/recorded-google-product.json",
             body: { productResultToken: "removed-from-the-recording" },
             receipt: "3",
-            usage: { credits: { default: 3 }, evidence: { RESULT: 1 } },
+            usage: {
+                credits: { default: 3 },
+                evidence: { RESULT: 1 },
+                mismatch: { derived: { default: 1 } },
+            },
         },
     ]
 ) {
