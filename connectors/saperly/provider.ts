@@ -39,11 +39,15 @@ import { defineProvider, type Json, presets } from "@shared/core";
  */
 
 /**
- * The ONE user-facing projection (success AND error surfaces): deep-strip
- * the cost-side/plumbing keys, then re-project an embedded RAW connection
- * response into the PUBLIC allowlist shape (never its internal id).
- * Authored once, wired into BOTH output slots — identical source interns
- * to a single fnTable entry.
+ * The user-facing SUCCESS projection: deep-strip the cost-side/plumbing
+ * keys, then re-project an embedded RAW connection response into the
+ * PUBLIC allowlist shape (never its internal id).
+ *
+ * The ERROR slot runs `saperlyErrorEnvelope` below — the same plumbing
+ * strip PLUS the carrier digest. The two fns cannot share code (closed
+ * terms have no imports), so the plumbing list is duplicated verbatim;
+ * the tests assert both paths strip the same keys, so drift is caught
+ * rather than assumed.
  */
 const stripSaperlyInternalKeys = (
     { data, utils }: {
@@ -75,6 +79,9 @@ const stripSaperlyInternalKeys = (
         // per-minute price — the carrier's rate/cost never leak.
         "rateCentsPerMin",
         "costCents",
+        // The CARRIER's own call handle (`v3:…`) — plumbing. The handle a
+        // caller acts on is the Saperly callId (the run's externalRunId).
+        "call_control_id",
     ]);
     // pluck (exact removal), never a deep merge INTO the raw node — a
     // merge would keep the internal `id` under the projected fields
@@ -105,6 +112,116 @@ const stripSaperlyInternalKeys = (
     return out;
 };
 
+/**
+ * The ERROR surface (design D12 — digest, never hide): the vendor's own
+ * envelope is a carrier relay (`{data, errors[], the_carrier_error}` on a
+ * Telnyx rejection) with no normalized `code`/`message` and internal ids
+ * embedded. A caller who hits one cannot tell WHICH refusal they got or
+ * what would fix it, so this projection lifts the actionable facts to the
+ * top and keeps the stripped body under `raw`:
+ *
+ *   - `code`   — the vendor's own error code (`errors[0].code`, else a
+ *                top-level code / `_tag`), read off the WIRE before the
+ *                strip ever touches the body;
+ *   - `title`  — the vendor's short title, when it has one;
+ *   - `message`— `errors[0].detail`, else the vendor's message;
+ *   - `carrier`— `{name, code}` lifted from `the_carrier_error.error_code`
+ *                (Saperly dials over Telnyx; the `v3:` call-control ids
+ *                and `D`-codes in its rejections are Telnyx's);
+ *   - `hint`   — the action, for the failure class the catalog cannot
+ *                prevent (D13: the destination country is not in the
+ *                provider-managed outbound voice profile).
+ *
+ * Plumbing is stripped exactly as on the success path — the same key list,
+ * plus the carrier's `call_control_id` — so a raw carrier blob can never
+ * hand out a rate, a cost, or an internal id (issue #83).
+ */
+const saperlyErrorEnvelope = (
+    { data, utils }: {
+        data: { output: Json };
+        utils: {
+            json: {
+                omit(value: Json, keys: string[]): Json;
+                pick(value: Json, paths: string[]): Record<string, Json>;
+                merge(value: Json, fields: Record<string, Json>): Json;
+                optionalGet(value: Json, path: string): Json | undefined;
+                pluck(
+                    value: Json,
+                    path: string,
+                ): { value?: Json; rest: Json };
+            };
+        };
+    },
+): Json => {
+    const $ = utils.json;
+    // a defensive read: the ERROR path must never throw on a shape it did
+    // not expect (optionalStr would on a present-but-non-string leaf)
+    const read = (path: string) => {
+        const value = $.optionalGet(data.output, path);
+        return typeof value === "string" && value.length > 0
+            ? value
+            : undefined;
+    };
+    const code = read("$.errors[0].code") ?? read("$.code") ??
+        read("$.error_code") ?? read("$._tag");
+    const title = read("$.errors[0].title") ?? read("$.title");
+    const detail = read("$.errors[0].detail") ?? read("$.message") ??
+        read("$.error");
+    const carrierCode = read("$.the_carrier_error.error_code");
+    // D13 — outbound voice profile destination whitelist: the ONE refusal
+    // the provider's account owns, observed end to end in issue #83.
+    const hint = carrierCode === "D13"
+        ? "The destination country is not in the whitelisted destinations " +
+            "of the outbound voice profile Saperly dials through, so the " +
+            "call was accepted and dialed, then refused by the carrier. " +
+            "Only the Saperly account (the provider) can enable it: the " +
+            "call billed $0.00, and the number's monthly rent continues."
+        : undefined;
+
+    let raw = $.omit(data.output, [
+        "monthlyPriceCents",
+        "currency",
+        "nextChargeAt",
+        "connectionId",
+        "webhookUrl",
+        "rateCentsPerMin",
+        "costCents",
+        "call_control_id",
+    ]);
+    const plucked = $.pluck(raw, "$.connection");
+    const connection = plucked.value;
+    if (
+        connection !== undefined && connection !== null &&
+        typeof connection === "object" && !Array.isArray(connection)
+    ) {
+        raw = $.merge(plucked.rest, {
+            connection: $.pick(connection, [
+                "$.name",
+                "$.mode",
+                "$.instructions",
+                "$.language",
+                "$.tts",
+                "$.llm",
+                "$.callControl",
+                "$.complianceEnabled",
+                "$.disclosure",
+                "$.smsAutoReply",
+                "$.recordingEnabled",
+            ]),
+        });
+    }
+    return {
+        ...(code !== undefined ? { code } : {}),
+        ...(title !== undefined ? { title } : {}),
+        message: detail ?? title ?? "Saperly API error",
+        ...(carrierCode !== undefined
+            ? { carrier: { name: "telnyx", code: carrierCode } }
+            : {}),
+        ...(hint !== undefined ? { hint } : {}),
+        raw,
+    };
+};
+
 export default defineProvider({
     name: "saperly",
     meta: {
@@ -130,6 +247,17 @@ export default defineProvider({
             "blocked automatically upstream (RecipientOptedOut, 403, no " +
             "charge). Compliance documentation for commercial outreach " +
             "is the caller's responsibility.",
+            // issue #83: the coverage fact a caller can only learn by
+            // spending money, unless the catalog says it up front.
+            "Outbound DESTINATION COVERAGE is not a connector setting: " +
+            "numbers are US numbers and outgoing calls are dialed through " +
+            "the provider's OWN outbound voice profile, whose whitelisted " +
+            "destination countries only the Saperly account can change. A " +
+            "country outside it is refused by the carrier (Telnyx D13) " +
+            "AFTER the call is accepted and dialed — the run fails with " +
+            "that carrier code and bills $0.00, while the number's $2/month " +
+            "rent continues. Confirm the destination is reachable before " +
+            "provisioning a number for it.",
         ],
     },
     auth: { inject: presets.auth.bearer() },
@@ -138,8 +266,9 @@ export default defineProvider({
     output: {
         fromResponse: stripSaperlyInternalKeys,
         // ERROR surfaces must not bypass the strip (v1: the relay choke
-        // point sanitized non-2xx bodies too) — same fn, same entry.
-        fromError: stripSaperlyInternalKeys,
+        // point sanitized non-2xx bodies too) — and a carrier rejection
+        // must say WHICH code refused it (issue #83).
+        fromError: saperlyErrorEnvelope,
     },
     webhooks: {
         /**
