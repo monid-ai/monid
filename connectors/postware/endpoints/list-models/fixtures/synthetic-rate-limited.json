@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-rate-limited",
+    "description": "Synthetic: shaped after https://postware.ai/docs/gateways (read 2026-12-02); no gateway key was available to record it. 429 rate_limited: free.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.postware.ai/w/ws-3f9c1b7a2d4e6f8091a2b3c4/v1/schema"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "error": {
+                        "code": "rate_limited",
+                        "message": "too many requests"
+                    }
+                }
+            }
+        }
+    ]
+}

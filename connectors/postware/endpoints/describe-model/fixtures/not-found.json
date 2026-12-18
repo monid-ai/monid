@@ -1,0 +1,21 @@
+{
+    "name": "not-found",
+    "description": "Recorded live 2026-12-02. 404 for a model the workspace does not have: free.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.postware.ai/w/ws-3f9c1b7a2d4e6f8091a2b3c4/v1/schema/nosuchmodel"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "code": "not_found",
+                        "message": "model nosuchmodel not found"
+                    }
+                }
+            }
+        }
+    ]
+}
