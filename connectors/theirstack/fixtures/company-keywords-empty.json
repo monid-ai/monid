@@ -1,0 +1,24 @@
+{
+    "name": "company-keywords-empty",
+    "description": "A company lookup that found nothing: empty data, no credit (X-Credits-Charged said 0). Recorded live 2026-12-07 and hand-minimized.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [],
+                    "metadata": {
+                        "total_results": null,
+                        "truncated_results": 0,
+                        "truncated_companies": 0,
+                        "total_companies": null
+                    }
+                }
+            }
+        }
+    ]
+}

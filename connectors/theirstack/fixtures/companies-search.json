@@ -1,0 +1,125 @@
+{
+    "name": "companies-search",
+    "description": "A company search page of two companies (3 credits each, the API's X-Credits-Charged said 6). Recorded live 2026-12-07 and hand-minimized.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "metadata": {
+                        "total_results": null,
+                        "truncated_results": 0,
+                        "truncated_companies": 0,
+                        "total_companies": null
+                    },
+                    "data": [
+                        {
+                            "id": "+dsCba/WODO2y2iQgIj4CA==",
+                            "name": "Siemens Energy",
+                            "domain": "siemens-energy.com",
+                            "linkedin_url": "https://www.linkedin.com/company/siemens-energy/",
+                            "industry": "Renewable Energy Power Generation",
+                            "employee_count": 52675,
+                            "employee_count_range": "10,000+",
+                            "country_code": "ES",
+                            "city": null,
+                            "founded_year": null,
+                            "funding_stage": "post_ipo_debt",
+                            "total_funding_usd": null,
+                            "annual_revenue_usd": null,
+                            "num_jobs": 46757,
+                            "num_jobs_last_30_days": 2535,
+                            "num_technologies": 1286,
+                            "has_blurred_data": false,
+                            "technology_slugs": [
+                                "trackit",
+                                "transcend"
+                            ],
+                            "technologies_found": [
+                                {
+                                    "technology": {
+                                        "name": "Snowflake",
+                                        "category": "Data Warehousing",
+                                        "type": "technology",
+                                        "slug": "snowflake",
+                                        "category_slug": "data-warehousing",
+                                        "parent_category": "Business Intelligence And Analytics",
+                                        "parent_category_slug": "business-intelligence-and-analytics",
+                                        "logo": "https://media.theirstack.com/technology/logo/snowflake/logo.png",
+                                        "logo_thumbnail": "https://media.theirstack.com/technology/logo/snowflake/thumbnail.png"
+                                    },
+                                    "confidence": "high",
+                                    "jobs": 612,
+                                    "jobs_last_7_days": 7,
+                                    "jobs_last_30_days": 48,
+                                    "jobs_last_180_days": 184,
+                                    "first_date_found": "2022-03-04",
+                                    "last_date_found": "2026-12-03",
+                                    "rank_within_category": 1,
+                                    "relative_occurrence_within_category": 0.9372128844261169,
+                                    "theirstack_score": 3.6141669750213623,
+                                    "company_name": "Siemens Energy"
+                                }
+                            ],
+                            "jobs_found": []
+                        },
+                        {
+                            "id": "MfEQ1733KinF1Hzgt0AbTslxmUlEN+L9z+FGt51+6wE=",
+                            "name": "NTT DATA Europe & Latam",
+                            "domain": "nttdata.com",
+                            "linkedin_url": "https://www.linkedin.com/company/ntt-data-europe-latam/",
+                            "industry": "IT Services and IT Consulting",
+                            "employee_count": 20000,
+                            "employee_count_range": "10,000+",
+                            "country_code": "ES",
+                            "city": "Madrid",
+                            "founded_year": 1967,
+                            "funding_stage": null,
+                            "total_funding_usd": null,
+                            "annual_revenue_usd": 26317298000,
+                            "num_jobs": 37962,
+                            "num_jobs_last_30_days": 1685,
+                            "num_technologies": 1971,
+                            "has_blurred_data": false,
+                            "technology_slugs": [
+                                "checkmk",
+                                "fedora"
+                            ],
+                            "technologies_found": [
+                                {
+                                    "technology": {
+                                        "name": "Snowflake",
+                                        "category": "Data Warehousing",
+                                        "type": "technology",
+                                        "slug": "snowflake",
+                                        "category_slug": "data-warehousing",
+                                        "parent_category": "Business Intelligence And Analytics",
+                                        "parent_category_slug": "business-intelligence-and-analytics",
+                                        "logo": "https://media.theirstack.com/technology/logo/snowflake/logo.png",
+                                        "logo_thumbnail": "https://media.theirstack.com/technology/logo/snowflake/thumbnail.png"
+                                    },
+                                    "confidence": "high",
+                                    "jobs": 387,
+                                    "jobs_last_7_days": 4,
+                                    "jobs_last_30_days": 27,
+                                    "jobs_last_180_days": 232,
+                                    "first_date_found": "2023-10-13",
+                                    "last_date_found": "2026-12-01",
+                                    "rank_within_category": 1,
+                                    "relative_occurrence_within_category": 0.5251017808914185,
+                                    "theirstack_score": 3.177521228790283,
+                                    "company_name": "NTT DATA Europe & Latam"
+                                }
+                            ],
+                            "jobs_found": []
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
