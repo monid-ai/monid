@@ -1,0 +1,153 @@
+{
+    "name": "lookup-geocode-ok",
+    "description": "Single address geocode + parcel lookup (default at/near): 1 credit.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "address": "1600 Glenarm Pl, Denver, CO 80202",
+                    "at": [
+                        "parcel"
+                    ],
+                    "near": {}
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "point": {
+                        "longitude": -104.98981057887156,
+                        "latitude": 39.74394695382625
+                    },
+                    "address": {
+                        "input": "1600 Glenarm Pl, Denver, CO 80202",
+                        "matched": "1600 GLENARM PL, DENVER, CO 80202",
+                        "match": "exact",
+                        "candidates": [
+                            {
+                                "address": "1600 GLENARM PL, DENVER, CO 80202",
+                                "point": {
+                                    "longitude": -104.98981057887156,
+                                    "latitude": 39.74394695382625
+                                },
+                                "score": 1
+                            },
+                            {
+                                "address": "1600 GLENARM PL COMM, DENVER, CO 80202",
+                                "point": {
+                                    "longitude": -104.98981057887156,
+                                    "latitude": 39.74394695382625
+                                },
+                                "score": 0.95
+                            }
+                        ]
+                    },
+                    "at": {
+                        "parcel": [
+                            {
+                                "id": "parcel:08031-60aa602ee57379c74e26",
+                                "name": "1600 GLENARM PL",
+                                "props": {
+                                    "korzy_id": "08031-60aa602ee57379c74e26",
+                                    "parcelid": "0234610041998",
+                                    "alternate_parcel_number": "041",
+                                    "statefp": "08",
+                                    "geoid": "08031",
+                                    "countyname": "Denver County",
+                                    "updated": "2026-12-15",
+                                    "parceladdr": "1600 GLENARM PL",
+                                    "parcelcity": "DENVER",
+                                    "situs_state": "CO",
+                                    "situs_zip": "80202-4311",
+                                    "municipality": "Denver",
+                                    "subdivision": null,
+                                    "legal_description": "EAST DENVER B195 L8 TO 16 MASTER CARD",
+                                    "longitude": -104.98981057887156,
+                                    "latitude": 39.74394695382625,
+                                    "taxacres": null,
+                                    "land_use_code": "1225",
+                                    "usedesc": "RESIDENTIAL-MULTI UNIT APTS",
+                                    "zoning_code": "D-C",
+                                    "zoning_description": "Downtown  (AS, C, CPV, GT, LD, TD)",
+                                    "yearbuilt": null,
+                                    "bldgsqft": null,
+                                    "living_area_sqft": null,
+                                    "building_count": null,
+                                    "totalvalue": 0,
+                                    "land_value_usd": null,
+                                    "improvement_value_usd": null,
+                                    "assessed_value_usd": 0,
+                                    "market_value_usd": 0,
+                                    "taxable_value_usd": null,
+                                    "tax_year": null,
+                                    "tax_amount_usd": null,
+                                    "saledate": "2026-06-15",
+                                    "saleamt": 0,
+                                    "last_sale_document": null,
+                                    "zoning_status": "zoned",
+                                    "zoning_status_basis": "zoning_code"
+                                },
+                                "as_of": "2026-12-16"
+                            },
+                            {
+                                "id": "parcel:08031-a12dd8103d2642aee62d",
+                                "name": "1600 GLENARM PL RESD",
+                                "props": {
+                                    "korzy_id": "08031-a12dd8103d2642aee62d",
+                                    "parcelid": "0234610041000",
+                                    "alternate_parcel_number": "041",
+                                    "statefp": "08",
+                                    "geoid": "08031",
+                                    "countyname": "Denver County",
+                                    "updated": "2026-12-15",
+                                    "parceladdr": "1600 GLENARM PL RESD",
+                                    "parcelcity": "DENVER",
+                                    "situs_state": "CO",
+                                    "situs_zip": "80202-4311",
+                                    "municipality": "Denver",
+                                    "subdivision": null,
+                                    "legal_description": "EAST DENVER B195 L8 TO 16 ALLOC 93% & ALL RES IMPS THERE ON SEE 02346-10-042 FOR COMM IMPS",
+                                    "longitude": -104.98981057887156,
+                                    "latitude": 39.74394695382625,
+                                    "taxacres": null,
+                                    "land_use_code": "1225",
+                                    "usedesc": "RESIDENTIAL-MULTI UNIT APTS",
+                                    "zoning_code": "D-C",
+                                    "zoning_description": "Downtown  (AS, C, CPV, GT, LD, TD)",
+                                    "yearbuilt": null,
+                                    "bldgsqft": null,
+                                    "living_area_sqft": null,
+                                    "building_count": null,
+                                    "totalvalue": 113286600,
+                                    "land_value_usd": 7861700,
+                                    "improvement_value_usd": 105424900,
+                                    "assessed_value_usd": 0,
+                                    "market_value_usd": 113286600,
+                                    "taxable_value_usd": null,
+                                    "tax_year": null,
+                                    "tax_amount_usd": null,
+                                    "saledate": "2018-07-11",
+                                    "saleamt": 131000000,
+                                    "last_sale_document": "2018086406",
+                                    "zoning_status": "zoned",
+                                    "zoning_status_basis": "zoning_code"
+                                },
+                                "as_of": "2026-12-16"
+                            }
+                        ]
+                    },
+                    "near": {},
+                    "coverage": {},
+                    "credits": {
+                        "charged": 1,
+                        "refunded": 0
+                    },
+                    "credits_url": "/v1/layers#attribution",
+                    "request_id": "4622e6d9-703e-4206-9745-a4e585f8c495"
+                }
+            }
+        }
+    ]
+}

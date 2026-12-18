@@ -1,0 +1,26 @@
+{
+    "name": "lookup-not-found",
+    "description": "Unmatched US address returning HTTP 404 address_not_found: zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "address": "999999 Nonexistent Way, Denver, CO 80202",
+                    "at": [
+                        "parcel"
+                    ],
+                    "near": {}
+                }
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "detail": "No match for this address; check the street, city and state",
+                    "code": "address_not_found"
+                }
+            }
+        }
+    ]
+}
