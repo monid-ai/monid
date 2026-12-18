@@ -1,0 +1,20 @@
+{
+    "name": "synthetic-cursor-expired",
+    "description": "Synthetic, shaped after the vendor OpenAPI (a continuation older than 24 hours): 400 CURSOR_EXPIRED, not charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://getyoutubetranscript.com/api/v1/channel/videos?continuation=c_expired_cursor"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "success": false,
+                    "code": "CURSOR_EXPIRED",
+                    "message": "This page cursor has expired. Start again from the first page."
+                }
+            }
+        }
+    ]
+}
