@@ -1,0 +1,98 @@
+{
+    "name": "stores-ok",
+    "description": "elsinore#stores filtered to one tracked store (COSRX US): captured from the live public API with curl on 2026-12-09 (keyless, so `deno task record` was not needed); no headers kept",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?ids=7495173442985953451"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "stores": [
+                        {
+                            "seller_id": "7495173442985953451",
+                            "slug": "cosrx-us",
+                            "shop_name": "COSRX US",
+                            "logo_url": "https://p16-oec-general-useast5.ttcdn-us.com/tos-useast5-i-omjb5zjo8w-tx/fe6a1d51edb8400fb026b9305636b866~tplv-fhlh96nyum-resize-png:300:300.png?dr=12184&t=555f072d&ps=933b5bde&shp=905da467&shcp=d9d491bf&idc=useast5&from=2422056039",
+                            "store_url": "https://shop.tiktok.com/us/store/shop/7495173442985953451",
+                            "active_products": 94,
+                            "first_seen_at": "2026-12-04T13:35:20Z",
+                            "last_crawl_at": "2026-12-08T12:31:14Z",
+                            "last_complete_crawl_at": "2026-12-08T12:31:14Z",
+                            "baseline_done": 1,
+                            "last_public_event": {
+                                "kind": "delisted",
+                                "title": "[COSRX Official] Pigment Control Skincare Routine Set - Low pH Cleanser, PDRN Toner, Alpha-Arbutin Serum, Eye Patch, Vitamin E Sunscreen (Contains PDRN)",
+                                "detected_at": "2026-12-08T12:31:14Z"
+                            },
+                            "public_changes": 66,
+                            "checks_30d": [
+                                {
+                                    "date": "2026-12-04",
+                                    "checked": true,
+                                    "complete": true,
+                                    "failed": false,
+                                    "events": 40,
+                                    "public_events": 0
+                                },
+                                {
+                                    "date": "2026-12-05",
+                                    "checked": true,
+                                    "complete": true,
+                                    "failed": false,
+                                    "events": 44,
+                                    "public_events": 14
+                                },
+                                {
+                                    "date": "2026-12-06",
+                                    "checked": true,
+                                    "complete": true,
+                                    "failed": false,
+                                    "events": 18,
+                                    "public_events": 16
+                                },
+                                {
+                                    "date": "2026-12-07",
+                                    "checked": true,
+                                    "complete": true,
+                                    "failed": false,
+                                    "events": 6,
+                                    "public_events": 4
+                                },
+                                {
+                                    "date": "2026-12-08",
+                                    "checked": true,
+                                    "complete": true,
+                                    "failed": false,
+                                    "events": 34,
+                                    "public_events": 32
+                                }
+                            ],
+                            "last_price_change": {
+                                "product_id": "1731369931883450539",
+                                "title": "[COSRX Official] 3x3x3x3 Hydrogel Glow Therapy Face Masks Set - Peptide, Snail Mucin, Alpha-Arbutin, 5PDRN Formulas, Brighten, Lift, Soothe, Deep Nourishing, Gentle Moisturizing, Firming Deep Hydration, Daily Hydrating Moisturizer Beauty Products, Glowup",
+                                "url": "https://shop.tiktok.com/us/pdp/cosrx-official-hydrogel-glow-therapy-set-3x3x3-pack/1731369931883450539",
+                                "prices": [
+                                    {
+                                        "at": "2026-12-04T13:50:48Z",
+                                        "sale_price_cents": 3899
+                                    },
+                                    {
+                                        "at": "2026-12-07T12:02:16Z",
+                                        "sale_price_cents": 5265
+                                    },
+                                    {
+                                        "at": "2026-12-08T12:04:33Z",
+                                        "sale_price_cents": 3899
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
