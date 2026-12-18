@@ -1,0 +1,26 @@
+{
+    "name": "not-found",
+    "description": "Recorded from the live MiroMiro API on 2026-12-11 with deno task record (an error answer (404)), long arrays and strings trimmed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://miromiro.app/api/v1/code?url=https%3A%2F%2Fresend.com&selector=%23no-such-section"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": true,
+                    "url": "https://miromiro.app/api/v1/code?url=https%3A%2F%2Fresend.com&selector=%23no-such-section",
+                    "statusCode": 404,
+                    "statusMessage": "No element matches #no-such-section",
+                    "message": "No element matches #no-such-section",
+                    "data": {
+                        "code": "not_found",
+                        "requestId": "req_0353fe15ab7e4597b5f6"
+                    }
+                }
+            }
+        }
+    ]
+}
