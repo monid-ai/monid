@@ -18,8 +18,7 @@ import { z } from "zod";
  * BILLING. cloro bills one pool of credits per organization. A request
  * costs the engine's base credits, plus the add-ons the request turns on
  * (state targeting, ChatGPT shopping products, Google and Bing AI Overview,
- * extra Google and Bing pages). A sync request has no surcharge: it costs
- * the same as an async task. Each endpoint states that card as one `call`
+ * extra Google and Bing pages). Each endpoint states that card as one `call`
  * line (the base) and one PER_UNIT line per add-on; AI Mode and Google
  * product have no add-on, so their one line is the whole model.
  * Rate card: https://cloro.com/docs/guides/providers (checked 2026-12-18).

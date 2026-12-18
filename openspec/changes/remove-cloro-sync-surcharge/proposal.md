@@ -3,9 +3,9 @@
 ## Why
 
 cloro removed the 2-credit sync surcharge on 2026-12-XX. A synchronous
-`/v1/monitor/*` request now costs the same as an async task: the base
-credits plus the add-ons. The connector sends every run as one synchronous
-request, so each card was 2 credits too high.
+`/v1/monitor/*` request now costs the base credits plus the add-ons. The
+connector sends every run as one synchronous request, so each card was 2
+credits too high.
 
 ## What Changes
 
