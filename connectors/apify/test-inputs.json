@@ -319,6 +319,9 @@
         "getFollowers": true,
         "getFollowing": false
     },
+    "ntriqpro/sherlock-username-osint": {
+        "usernames": ["sample-maintainer"]
+    },
     "practicaltools/apify-reddit-api": {
         "searches": [
             "deno"
