@@ -1,0 +1,28 @@
+{
+    "name": "live-invalid-url",
+    "description": "Recorded live from hydrafetch#markdown on 2026-12-19: a URL the API refuses, 400 with the error envelope. Shared by markdown and scrape.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "url": "not a url at all"
+                }
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "success": false,
+                    "error": {
+                        "code": "INVALID_INPUT",
+                        "message": "url must be a URL address"
+                    },
+                    "meta": {
+                        "requestId": "01a28d6f-6902-71ec-96d7-72c55d3d026a"
+                    }
+                }
+            }
+        }
+    ]
+}
