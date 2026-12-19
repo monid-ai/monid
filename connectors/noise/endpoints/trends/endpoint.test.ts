@@ -11,6 +11,7 @@ import {
 
 const ID = "noise#v1/trends";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+const sharedDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 const INPUT: RunInput = {};
 
 Deno.test(`${ID} happy (recorded): free, Noise's envelope unchanged`, async () => {
@@ -31,13 +32,10 @@ Deno.test(`${ID} happy (recorded): free, Noise's envelope unchanged`, async () =
 
 Deno.test(`${ID} provider error (shared 429 stand-in): isProviderError true, empty usage`, async () => {
     const unit = await testSealedUnit(ID);
-    const fixture = await loadFixture(
-        `${fixturesDir}../../../fixtures/rate-limited.json`,
-    );
     // Noise accepts every input this gate passes, so the shared recorded
-    // 429 stands in for any non-2xx, bound to this endpoint's own request
-    const happy = await loadFixture(`${fixturesDir}happy.json`);
-    fixture.calls[0].req.url = happy.calls[0].req.url;
+    // 429 stands in for any non-2xx; it binds {{request.url}}, this
+    // endpoint's bare request
+    const fixture = await loadFixture(`${sharedDir}rate-limited.json`);
     const result = await runEndpoint({
         unit,
         input: INPUT,

@@ -11,6 +11,7 @@ import {
 
 const ID = "noise#v1/shows/lookup";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+const sharedDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 const INPUT: RunInput = { queryParams: { q: "acquired" } };
 
 Deno.test(`${ID} happy (recorded): free, Noise's envelope unchanged`, async () => {
@@ -31,16 +32,13 @@ Deno.test(`${ID} happy (recorded): free, Noise's envelope unchanged`, async () =
 
 Deno.test(`${ID} provider error (shared 429 stand-in): isProviderError true, empty usage`, async () => {
     const unit = await testSealedUnit(ID);
-    const fixture = await loadFixture(
-        `${fixturesDir}../../../fixtures/rate-limited.json`,
-    );
     // Noise accepts every input this gate passes, so the shared recorded
-    // 429 stands in for any non-2xx, bound to this endpoint's own request
-    const happy = await loadFixture(`${fixturesDir}happy.json`);
-    fixture.calls[0].req.url = happy.calls[0].req.url;
+    // 429 stands in for any non-2xx. q is required, so the chain bound to
+    // {{request.url}}?q=huber, run with q huber
+    const fixture = await loadFixture(`${sharedDir}rate-limited-q.json`);
     const result = await runEndpoint({
         unit,
-        input: INPUT,
+        input: { queryParams: { q: "huber" } },
         mode: "replay",
         fixture,
     });

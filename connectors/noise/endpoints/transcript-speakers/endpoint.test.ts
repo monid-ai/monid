@@ -10,12 +10,12 @@ import {
 } from "@shared/testing";
 
 const ID = "noise#v1/transcripts/speakers";
-const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+const sharedDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 const INPUT: RunInput = { queryParams: { q: "huber" } };
 
 Deno.test(`${ID} happy (recorded): free, Noise's envelope unchanged`, async () => {
     const unit = await testSealedUnit(ID);
-    const fixture = await loadFixture(`${fixturesDir}happy.json`);
+    const fixture = await loadFixture(`${sharedDir}transcript-speakers.json`);
     const result = await runEndpoint({
         unit,
         input: INPUT,
@@ -31,9 +31,8 @@ Deno.test(`${ID} happy (recorded): free, Noise's envelope unchanged`, async () =
 
 Deno.test(`${ID} provider error (recorded 429 transcripts.slow_down): isProviderError true, empty usage`, async () => {
     const unit = await testSealedUnit(ID);
-    const fixture = await loadFixture(
-        `${fixturesDir}../../../fixtures/rate-limited.json`,
-    );
+    // the recorded 429 at its own request: {{request.url}}?q=huber
+    const fixture = await loadFixture(`${sharedDir}rate-limited-q.json`);
     const result = await runEndpoint({
         unit,
         input: INPUT,

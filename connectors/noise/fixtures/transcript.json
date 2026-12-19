@@ -1,11 +1,11 @@
 {
-    "name": "happy",
-    "description": "Recorded live 2026-12-18 with deno task record (GET /v1/transcripts/episodes/acquired-4-4?limit=3); trimmed and PII-scrubbed by the recorder.",
+    "name": "transcript",
+    "description": "Recorded live 2026-12-18 with deno task record (GET /v1/transcripts/episodes/acquired-4-4?limit=3); trimmed and PII-scrubbed by the recorder. The episode transcript's happy chain: the url binds {{request.origin}} and carries the path id and the query, so it serves noise#v1/transcripts/episodes/{id} run with id acquired-4-4 and limit 3.",
     "calls": [
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.bringnoise.com/v1/transcripts/episodes/acquired-4-4?limit=3"
+                "url": "{{request.origin}}/v1/transcripts/episodes/acquired-4-4?limit=3"
             },
             "res": {
                 "status": 200,

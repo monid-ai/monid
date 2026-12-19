@@ -22,9 +22,17 @@
 
 - [x] 2.1 Recorded happy chain per endpoint (`deno task record`,
       2026-12-18); recorded error chains for the six lookups and
-      search (404); one provider-level recorded 429 chain, the speaker
-      lookup's error and the stand-in for the six endpoints with no
-      gate-valid input Noise rejects. The show and episode chains
+      search (404); one recorded 429, the speaker lookup's error and
+      the stand-in for the six endpoints with no gate-valid input Noise
+      rejects, as provider-level shared chains bound with
+      `{{request.url}}` / `{{request.origin}}` (no test rewrites a
+      url): `rate-limited` (bare `{{request.url}}`: people, topics,
+      trends, transcripts/summary), `rate-limited-q` (the recorded
+      `{{request.url}}?q=huber`: the speaker lookup, shows/lookup) and
+      `rate-limited-transcript` (transcripts/episodes/{id}, whose path
+      id no `{{request.url}}` chain can carry). The transcript and
+      speaker lookup happy chains sit beside them, bound the same way
+      (`transcript`, `transcript-speakers`). The show and episode chains
       hand-edited: every listener-keyed record holds a non-empty
       placeholder so the strip is proven against it
 - [x] 2.2 Per endpoint: happy replay (whole usage, output equals the

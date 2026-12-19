@@ -59,9 +59,12 @@ category.
 - **Fixtures** — one recorded happy chain per endpoint, and a recorded
   error chain for each endpoint Noise can reject once the gate passes
   (404 on the six lookups and on search), all with `deno task record` on
-  2026-12-18; plus one provider-level recorded 429 chain, the speaker
-  lookup's own error and the stand-in for the six endpoints that have no
-  gate-valid input Noise rejects.
+  2026-12-18; plus one recorded 429, the speaker lookup's own error and
+  the stand-in for the six endpoints that have no gate-valid input Noise
+  rejects, as provider-level shared chains bound with `{{request.url}}`
+  (bare, and with the recorded `?q=huber`) and, for the episode
+  transcript's path id, `{{request.origin}}`. The transcript and speaker
+  lookup happy chains are provider-level shared chains too.
 - **connectors/categories.ts** — the `podcasts` leaf (same id and wording
   as the open PR #269, so the two cannot disagree).
 - **ids.lock.json** — the 14 new ids.

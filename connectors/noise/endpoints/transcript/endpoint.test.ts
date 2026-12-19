@@ -10,7 +10,7 @@ import {
 } from "@shared/testing";
 
 const ID = "noise#v1/transcripts/episodes/{id}";
-const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+const sharedDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 const INPUT: RunInput = {
     pathParams: { id: "acquired-4-4" },
     queryParams: { limit: 3 },
@@ -18,7 +18,7 @@ const INPUT: RunInput = {
 
 Deno.test(`${ID} happy (recorded): free, Noise's envelope unchanged`, async () => {
     const unit = await testSealedUnit(ID);
-    const fixture = await loadFixture(`${fixturesDir}happy.json`);
+    const fixture = await loadFixture(`${sharedDir}transcript.json`);
     const result = await runEndpoint({
         unit,
         input: INPUT,
@@ -34,13 +34,12 @@ Deno.test(`${ID} happy (recorded): free, Noise's envelope unchanged`, async () =
 
 Deno.test(`${ID} provider error (shared 429 stand-in): isProviderError true, empty usage`, async () => {
     const unit = await testSealedUnit(ID);
-    const fixture = await loadFixture(
-        `${fixturesDir}../../../fixtures/rate-limited.json`,
-    );
     // Noise accepts every input this gate passes, so the shared recorded
-    // 429 stands in for any non-2xx, bound to this endpoint's own request
-    const happy = await loadFixture(`${fixturesDir}happy.json`);
-    fixture.calls[0].req.url = happy.calls[0].req.url;
+    // 429 stands in for any non-2xx. The path id means {{request.url}}
+    // cannot serve it: the chain binds {{request.origin}} plus this request
+    const fixture = await loadFixture(
+        `${sharedDir}rate-limited-transcript.json`,
+    );
     const result = await runEndpoint({
         unit,
         input: INPUT,

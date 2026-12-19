@@ -11,13 +11,11 @@ export const zShow = z.string().min(1).describe(
         "search hit, a lookup match or a show carries).",
 );
 
-/** An episode id. */
 export const zEpisodeId = z.string().min(1).describe(
     "Episode id, e.g. 'modern-wisdom-1188' (the episodeId a search hit or " +
         "a show's episode list carries).",
 );
 
-/** Hosts or guests only. */
 export const zRole = z.enum(["host", "guest"]);
 
 /** A path-only or parameterless GET takes no query parameters. Declared so a
