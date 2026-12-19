@@ -11,7 +11,7 @@ meeting the selection bar used in [PR #64](https://github.com/monid-ai/monid/pul
 ## What changes
 
 - Add `apify#ntriqpro/sherlock-username-osint` using the existing Apify lifecycle.
-- Accept up to five handles and up to 50 sites chosen from the 462 non-adult
+- Accept up to five handles and up to 50 sites chosen from the 413 non-adult
   sites of the Sherlock 0.16.2 list. With no choice, the 25 highest-ranked
   sites of the Actor's own shortlist are checked. The request is restricted
   to public profiles. The caller can select sites by name but cannot supply

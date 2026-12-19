@@ -8,7 +8,7 @@ export default defineEndpoint({
         summary:
             "Check whether an authorized handle appears on public profile pages.",
         description:
-            "Checks the supplied handles on sites chosen from the Sherlock list of 462 non-adult " +
+            "Checks the supplied handles on sites chosen from the Sherlock list of 413 non-adult " +
             "sites (25 top-ranked sites by default, at most 50 per request). A match is " +
             "evidence of handle use on a site, not proof that two profiles belong to the same person.",
         docsUrl: "https://apify.com/ntriqpro/sherlock-username-osint",

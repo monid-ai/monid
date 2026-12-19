@@ -1,5 +1,8 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { SHERLOCK_SITES } from "./endpoints/github/sherlock-username-osint/schema/sites.ts";
+import {
+    SHERLOCK_DEFAULT_SITES,
+    SHERLOCK_SITES,
+} from "./endpoints/github/sherlock-username-osint/schema/sites.ts";
 import { fromFileUrl } from "@std/path";
 import {
     assembleUsage,
@@ -426,7 +429,7 @@ Deno.test("apify#ntriqpro/sherlock-username-osint: estimate and settle public pr
     });
     const chosen = await estimateFor(id, {
         usernames: ["sample-hit"],
-        sites: ["GitHub", "Reddit", "Wikipedia", "Pinterest"],
+        sites: ["GitHub", "GitLab", "Pinterest", "Medium"],
     });
     assertEquals(chosen.evidence, { account_found: 4, username_checked: 1 });
     const widest = await estimateFor(id, {
@@ -471,6 +474,10 @@ Deno.test("apify#ntriqpro/sherlock-username-osint: reject input outside the publ
         { usernames: [] },
         { usernames, sites: [] },
         { usernames, sites: ["NotASherlockSite"] },
+        // Names the Actor's site filter drops, and a name on the engine's
+        // false-positive exclusion list: refused here, never narrowed there.
+        { usernames, sites: ["osu!"] },
+        { usernames, sites: ["Reddit"] },
         { usernames, sites: SHERLOCK_SITES.slice(0, 51) },
         { usernames, identityReport: true },
     ];
@@ -487,6 +494,17 @@ Deno.test("apify#ntriqpro/sherlock-username-osint: reject input outside the publ
             "[INVALID_INPUT]",
         );
     }
+});
+
+Deno.test("apify#ntriqpro/sherlock-username-osint: every allowed site survives the Actor's site filter", () => {
+    // Actor src/main.js keeps only names matching this pattern; any other name
+    // would be dropped there and an emptied list scans every site.
+    const actorFilter = /^[A-Za-z0-9 ._-]+$/;
+    assertEquals(SHERLOCK_SITES.filter((s) => !actorFilter.test(s)), []);
+    assertEquals(
+        SHERLOCK_DEFAULT_SITES.filter((s) => !SHERLOCK_SITES.includes(s)),
+        [],
+    );
 });
 
 Deno.test("apify#ntriqpro/maigret-actor: estimate and settle profile searches", async () => {
@@ -517,7 +535,7 @@ Deno.test("apify#ntriqpro/maigret-actor: estimate and settle profile searches", 
     const rows: Json[] = [
         { username: null, status: "Run started", rowType: "notice" },
         { username: "sample-hit", siteName: "GitHub", status: "Claimed" },
-        { username: "sample-hit", siteName: "Reddit", status: "Claimed" },
+        { username: "sample-hit", siteName: "GitLab", status: "Claimed" },
         { username: "sample-miss", status: "No results" },
         {
             username: "sample-skipped",
@@ -529,6 +547,16 @@ Deno.test("apify#ntriqpro/maigret-actor: estimate and settle profile searches", 
             status: "error",
             reasonCode: "search-failed-on-our-side",
         },
+        {
+            username: "sample-limit-paid",
+            status: "Charging limit reached",
+            searchFeeCharged: true,
+        },
+        {
+            username: "sample-limit-unpaid",
+            status: "Charging limit reached",
+            searchFeeCharged: false,
+        },
     ];
     fixture.calls[fixture.calls.length - 1].res.body = rows;
     const result = await runEndpoint({
@@ -538,11 +566,12 @@ Deno.test("apify#ntriqpro/maigret-actor: estimate and settle profile searches", 
         fixture,
     });
     assertEquals(result.httpStatus, 200);
-    // run fee + 2 matches + 2 completed searches (the unanswered search and
-    // the failed one are visible rows but carry no fee)
+    // run fee + 2 matches + 3 completed searches (the unanswered search, the
+    // failed one and the limit row whose search fee was not paid are visible
+    // rows but carry no fee; the limit row that paid it does)
     assertEquals(result.usage, {
-        credits: { default: 0.0026 + 2 * 0.0104 + 2 * 0.026 },
-        evidence: { profile_found: 2, run_started: 1, username_checked: 2 },
+        credits: { default: 0.0026 + 2 * 0.0104 + 3 * 0.026 },
+        evidence: { profile_found: 2, run_started: 1, username_checked: 3 },
     });
     assertEquals(result.output, rows);
 });

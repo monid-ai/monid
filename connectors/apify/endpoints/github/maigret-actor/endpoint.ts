@@ -62,8 +62,10 @@ export default defineEndpoint({
         }),
         evidence: ({ data }) => {
             // Actor src/main.js: one fee per delivered Claimed row, and one
-            // fee per username whose search delivered a Claimed row or a
-            // "No results" row not marked searchFeeCharged:false.
+            // fee per username whose search delivered a Claimed row, a
+            // "No results" row not marked searchFeeCharged:false, or a
+            // "Charging limit reached" row marked searchFeeCharged:true (the
+            // limit paid the search fee but not a profile).
             const rows = Array.isArray(data.output) ? data.output : [];
             let matches = 0;
             const checked: string[] = [];
@@ -77,7 +79,9 @@ export default defineEndpoint({
                 if (status === "Claimed") matches += 1;
                 if (
                     (status === "Claimed" ||
-                        (status === "No results" && !unfeed)) &&
+                        (status === "No results" && !unfeed) ||
+                        (status === "Charging limit reached" &&
+                            fields.searchFeeCharged === true)) &&
                     !checked.includes(username)
                 ) {
                     checked.push(username);
