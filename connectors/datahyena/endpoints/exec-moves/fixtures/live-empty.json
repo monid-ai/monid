@@ -1,0 +1,28 @@
+{
+    "name": "live-empty",
+    "description": "Recorded live from datahyena#exec-moves on 2026-12-19: no rows, 0 credits. The account balance (meta.creditsRemaining) is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.datahyena.com/v1/exec-moves?roleSeniority=c_level&limit=2&since=1990-01-01&until=1990-01-02"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": [],
+                    "pagination": {
+                        "hasMore": false,
+                        "nextCursor": null
+                    },
+                    "meta": {
+                        "endpoint": "exec_moves.list",
+                        "creditsUsed": 0,
+                        "creditsRemaining": 9999
+                    }
+                }
+            }
+        }
+    ]
+}
