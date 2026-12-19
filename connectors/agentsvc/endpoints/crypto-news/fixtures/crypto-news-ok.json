@@ -1,0 +1,104 @@
+{
+    "name": "crypto-news-ok",
+    "description": "raw recording (agentsvc#crypto-news, scenario crypto-news-ok) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://agentsvc.io/api/v1/proxy/crypto-news",
+                "body": {
+                    "coins": [
+                        "BTC",
+                        "ETH"
+                    ],
+                    "limit": 10
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "count": 10,
+                        "lookback_hours": 48,
+                        "filters": {
+                            "query": [],
+                            "coins": [
+                                "BTC",
+                                "ETH"
+                            ]
+                        },
+                        "articles": [
+                            {
+                                "title": "Bitcoin’s ‘Waystone’ quantum plan drops Tripwire, old BTC wallets move $92 million, and more",
+                                "source": "The Block",
+                                "url": "https://www.theblock.co/newsletters/the-daily/2026-12-19-bitcoin-waystone-quantum-plan-drops-tripwireold-btc-wallets-move-92-million-more-crypto-news-456197",
+                                "published": "2026-12-19T05:30:00.000Z",
+                                "summary": "In today's newsletter, Bitcoin developers revise quantum upgrade proposal after community pushback; dormant bitcoin addresses move $92 million after more than a decade; and more.",
+                                "tickers": [
+                                    "BTC"
+                                ],
+                                "covered_by": [
+                                    "The Block",
+                                    "Cointelegraph"
+                                ],
+                                "importance": 3.97,
+                                "also": [
+                                    {
+                                        "source": "Cointelegraph",
+                                        "title": "Bitcoin developers unveil ‘Waystone’ to protect BTC from quantum theft",
+                                        "url": "https://cointelegraph.com/news/bitcoin-developers-controversial-quantum-security-plan-waystone"
+                                    },
+                                    {
+                                        "source": "The Block",
+                                        "title": "Bitcoin developers publish revised ‘Waystone’ quantum upgrade proposal following community pushback",
+                                        "url": "https://www.theblock.co/news/ecosystems/2026-12-17-bitcoin-developers-revise-post-quantum-upgrade-proposal-456053"
+                                    }
+                                ]
+                            },
+                            {
+                                "title": "Bitcoin Developers Publish Waystone Proposal to Upgrade Bitcoin’s Cryptography, Dropping Tripwire",
+                                "source": "Bitcoin Magazine",
+                                "url": "https://bitcoinmagazine.com/news/bitcoin-developers-publish-waystone",
+                                "published": "2026-12-18T16:30:00.000Z",
+                                "summary": "Bitcoin Magazine Bitcoin Developers Publish Waystone Proposal to Upgrade Bitcoin’s Cryptography, Dropping Tripwire Several Bitcoin developers published Waystone, a revised proposal for upgrading Bitcoin’s cryptography. This post Bitcoin Developers Publish Waystone Proposal to Upgrade Bitcoin’s Crypt",
+                                "tickers": [
+                                    "BTC"
+                                ],
+                                "covered_by": [
+                                    "Bitcoin Magazine",
+                                    "Decrypt"
+                                ],
+                                "importance": 2.2,
+                                "also": [
+                                    {
+                                        "source": "Decrypt",
+                                        "title": "Bitcoin Developers Drop 'Tripwire' in Revised Quantum-Era Upgrade Plan Dubbed 'Waystone'",
+                                        "url": "https://decrypt.co/385362/bitcoin-developers-drop-tripwire-in-revised-quantum-era-upgrade-plan-dubbed-waystone"
+                                    }
+                                ]
+                            }
+                        ],
+                        "sources_ok": [
+                            "Cointelegraph",
+                            "Decrypt"
+                        ],
+                        "sources_failed": [
+                            "CoinDesk"
+                        ],
+                        "fetched_at": "2026-12-19T06:52:06.135Z"
+                    },
+                    "payment": {
+                        "method": "credit",
+                        "status": "settled",
+                        "charged_usd": 0.0025,
+                        "credit_balance_usdc": 0.04,
+                        "status_url": "https://agentsvc.io/api/v1/calls/acb5d2c2-fdeb-45b9-9e74-26d9b4ad45d9"
+                    },
+                    "request_id": "acb5d2c2-fdeb-45b9-9e74-26d9b4ad45d9",
+                    "generated_at": "2026-12-19T06:52:06.135Z"
+                }
+            }
+        }
+    ]
+}

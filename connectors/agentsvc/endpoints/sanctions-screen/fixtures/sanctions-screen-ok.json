@@ -1,0 +1,67 @@
+{
+    "name": "sanctions-screen-ok",
+    "description": "raw recording (agentsvc#sanctions-screen, scenario sanctions-screen-ok) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://agentsvc.io/api/v1/proxy/sanctions-screen",
+                "body": {
+                    "name": "Banco Nacional de Cuba"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "query": "Banco Nacional de Cuba",
+                        "threshold": 0.85,
+                        "match_count": 1,
+                        "is_potential_match": true,
+                        "matches": [
+                            {
+                                "score": 1,
+                                "list": "OFAC SDN",
+                                "id": "306",
+                                "name": "BANCO NACIONAL DE CUBA",
+                                "type": "entity",
+                                "programs": "CUBA",
+                                "aliases": [
+                                    "NATIONAL BANK OF CUBA"
+                                ],
+                                "matched_on": "banco nacional de cuba"
+                            }
+                        ],
+                        "complete": true,
+                        "lists": {
+                            "OFAC SDN": 19635,
+                            "EU": 8009,
+                            "UN": 1008,
+                            "loaded_at": "2026-12-17T00:23:25.211Z",
+                            "per_list_loaded_at": {
+                                "OFAC SDN": "2026-12-19T00:54:32.215Z",
+                                "EU": "2026-12-17T00:23:25.211Z",
+                                "UN": "2026-12-18T22:41:41.636Z"
+                            },
+                            "sources": [
+                                "OFAC SDN + ALT (US Treasury)",
+                                "EU Financial Sanctions consolidated list"
+                            ]
+                        },
+                        "disclaimer": "Fuzzy name screening aid. A match is not a determination; verify identifiers (date of birth, nationality, addresses) against the official list before acting."
+                    },
+                    "payment": {
+                        "method": "credit",
+                        "status": "settled",
+                        "charged_usd": 0.005,
+                        "credit_balance_usdc": 0.016,
+                        "status_url": "https://agentsvc.io/api/v1/calls/12d703f3-70f8-49c1-bd37-0ece187ef585"
+                    },
+                    "request_id": "12d703f3-70f8-49c1-bd37-0ece187ef585",
+                    "generated_at": "2026-12-19T06:52:40.662Z"
+                }
+            }
+        }
+    ]
+}
