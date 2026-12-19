@@ -4,7 +4,7 @@
 
 - [x] 1.1 Capture the published OpenAPI (`https://api.datahyena.com/v1/openapi.json`); pin base url, auth header, the six list routes' query params and the `limit` bounds (1 to 100, default 20)
 - [x] 1.2 Confirm the meter: every success envelope carries `meta.creditsUsed` and `meta.creditsRemaining`; zero rows bill zero
-- [ ] 1.3 Record live fixtures with a key (`deno task record`) and replace the synthetic ones
+- [x] 1.3 Record live fixtures with a key (`deno task record`) and replace the synthetic ones
 
 ## 2. Provider and endpoints
 

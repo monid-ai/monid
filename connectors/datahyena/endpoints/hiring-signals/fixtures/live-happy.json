@@ -1,0 +1,148 @@
+{
+    "name": "live-happy",
+    "description": "Recorded live from datahyena#hiring-signals on 2026-12-19: two rows billed 2 credits. The account balance (meta.creditsRemaining) is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.datahyena.com/v1/hiring-signals?eventType=leadership_opening&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": [
+                        {
+                            "id": "01a1a00e-ec9c-7059-a16c-be0b483dc049",
+                            "eventType": "leadership_opening",
+                            "company": {
+                                "id": "019df869-7539-708c-abb1-7541b6b59bb4",
+                                "name": "PerkinElmer",
+                                "domain": "perkinelmer.com",
+                                "website": "https://www.perkinelmer.com/",
+                                "description": "For 85 years, PerkinElmer has pushed the boundaries of science in our food, industrial, life science and environmental markets.",
+                                "linkedinHandle": "company/perkinelmer",
+                                "linkedinUrl": "https://www.linkedin.com/company/perkinelmer",
+                                "linkedinGeoId": "103644278",
+                                "linkedinIndustryId": "12",
+                                "naicsCode": "5417",
+                                "naicsLevel": 4,
+                                "hqCity": "Shelton",
+                                "hqCountry": {
+                                    "code": "US",
+                                    "name": "United States"
+                                },
+                                "industryGroup": "Biotechnology Research",
+                                "industrySubTags": [
+                                    "biotechnology"
+                                ],
+                                "verticals": [
+                                    "healthcare"
+                                ],
+                                "employeeCountBucket": "5001-10000",
+                                "foundedYear": 1937,
+                                "operatingStatus": null,
+                                "businessModel": null
+                            },
+                            "function": "other",
+                            "seniority": "director",
+                            "roleFamily": null,
+                            "country": null,
+                            "technologies": [],
+                            "announcedAt": "2026-12-25",
+                            "endedAt": "2026-11-07",
+                            "active": false,
+                            "roleCount": 1,
+                            "roles": [
+                                {
+                                    "title": "Safety & EHS Director - Project Farma",
+                                    "function": "other",
+                                    "seniority": "director",
+                                    "roleFamily": null,
+                                    "location": "Raleigh, NC",
+                                    "postedAt": "2026-12-25",
+                                    "url": "https://jobs.perkinelmer.com/job/raleigh/safety-and-ehs-director-project-farma/43930/102595058528",
+                                    "salary": {
+                                        "min": 149000,
+                                        "max": 172000,
+                                        "currency": "USD",
+                                        "interval": "year"
+                                    },
+                                    "technologies": []
+                                }
+                            ],
+                            "board": "careers_page",
+                            "discoveredAt": "2026-11-03T06:18:15.062Z"
+                        },
+                        {
+                            "id": "01a28d53-99f7-7bb0-a74d-28b4cae532c6",
+                            "eventType": "leadership_opening",
+                            "company": {
+                                "id": "019df869-732e-7f80-a4cb-0b747078192a",
+                                "name": "Medidata Solutions",
+                                "domain": "medidata.com",
+                                "website": "http://www.medidata.com",
+                                "description": "Medidata is powering smarter treatments and healthier people through digital solutions to support clinical trials.",
+                                "linkedinHandle": "company/medidata-solutions",
+                                "linkedinUrl": "https://www.linkedin.com/company/medidata-solutions",
+                                "linkedinGeoId": "103644278",
+                                "linkedinIndustryId": "4",
+                                "naicsCode": "5132",
+                                "naicsLevel": 4,
+                                "hqCity": "New York",
+                                "hqCountry": {
+                                    "code": "US",
+                                    "name": "United States"
+                                },
+                                "industryGroup": "Software Development",
+                                "industrySubTags": [
+                                    "Tech"
+                                ],
+                                "verticals": [
+                                    "saas"
+                                ],
+                                "employeeCountBucket": "1001-5000",
+                                "foundedYear": 1999,
+                                "operatingStatus": null,
+                                "businessModel": null
+                            },
+                            "function": "engineering",
+                            "seniority": "director",
+                            "roleFamily": null,
+                            "country": null,
+                            "technologies": [],
+                            "announcedAt": "2026-12-19",
+                            "endedAt": null,
+                            "active": true,
+                            "roleCount": 1,
+                            "roles": [
+                                {
+                                    "title": "Director, Platform Quality & Validation Operation",
+                                    "function": "engineering",
+                                    "seniority": "director",
+                                    "roleFamily": null,
+                                    "location": null,
+                                    "postedAt": null,
+                                    "url": "https://www.medidata.com/en/careers/director-platform-quality-validation-operation-551107/job/",
+                                    "salary": null,
+                                    "technologies": []
+                                }
+                            ],
+                            "board": "careers_page",
+                            "discoveredAt": "2026-12-19T08:03:16.078Z"
+                        }
+                    ],
+                    "pagination": {
+                        "hasMore": true,
+                        "nextCursor": "eyJpIjoiMDFhMjhkNTMtOTlmNy03YmIwLWE3NGQtMjhiNGNhZTUzMmM2In0.MLemyW8p4K9jQC_vID_CL7"
+                    },
+                    "meta": {
+                        "endpoint": "hiring_signals.list",
+                        "creditsUsed": 2,
+                        "creditsRemaining": 9999
+                    }
+                }
+            }
+        }
+    ]
+}

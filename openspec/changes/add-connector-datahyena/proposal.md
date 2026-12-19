@@ -12,7 +12,7 @@ The surface is uniform: one synchronous GET each against `https://api.datahyena.
   - `GET /funding-events`, `/acquisitions`, `/exec-moves`, `/hiring-signals`, `/companies`, `/investors`: PER_UNIT·RESULT at 1 credit per row, `limit` between 1 and 100 in the mirror (the vendor bounds) with the vendor default of 20 applied at the binding, estimate = `limit`.
   - The mirrors follow the published spec (checked 2026-12-19): every value list the vendor publishes (countries, industry groups, NAICS codes, verticals, round types, hiring signal types, functions, role families, technologies) is an enum, kept in `schema/values.ts` with its source; dates accept YYYY-MM-DD or an ISO-8601 timestamp; `until` exists only on the four event routes.
   - Lists are sent as repeated query keys, which is the vendor's own spelling, so no endpoint reshapes the request or the output.
-- Synthetic fixtures (`synthetic-` prefix) for every endpoint (happy and empty), to be replaced via `deno task record` once a key is held.
+- Fixtures recorded live on 2026-12-19 for every endpoint (two rows and an empty result each), with the account balance replaced by a placeholder and person names in exec-moves replaced by placeholders; one synthetic acquisitions fixture whose credit claim differs from its row count.
 - `connectors/ids.lock.json`: the six new ids.
 
 ## Capabilities

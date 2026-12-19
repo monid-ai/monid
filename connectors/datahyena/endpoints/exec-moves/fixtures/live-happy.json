@@ -1,0 +1,138 @@
+{
+    "name": "live-happy",
+    "description": "Recorded live from datahyena#exec-moves on 2026-12-19: two rows billed 2 credits. The account balance (meta.creditsRemaining) is a placeholder. Person names are placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.datahyena.com/v1/exec-moves?roleSeniority=c_level&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": [
+                        {
+                            "id": "01a28d98-f072-741d-b50d-e966ad2997ca",
+                            "person": {
+                                "id": "01a28d98-f059-75c8-bcf3-8131d36d5130",
+                                "name": "Example Person 1",
+                                "linkedinHandle": null,
+                                "linkedinUrl": null
+                            },
+                            "company": {
+                                "id": "01a28d99-faf5-7278-a882-43fb01facce8",
+                                "name": "Orexo",
+                                "domain": "orexo.com",
+                                "website": "http://www.orexo.com",
+                                "description": "Orexo AB is a Swedish pharmaceutical company dedicated to advancing treatments for severe diseases and life-saving rescue medications to meet future healthcare needs, developing improved medications based on proprietary drug delivery technologies.",
+                                "linkedinHandle": "company/orexo-ab",
+                                "linkedinUrl": "https://www.linkedin.com/company/orexo-ab",
+                                "linkedinGeoId": "105117694",
+                                "linkedinIndustryId": "15",
+                                "naicsCode": "3254",
+                                "naicsLevel": 4,
+                                "hqCity": "Fyrislund",
+                                "hqCountry": {
+                                    "code": "SE",
+                                    "name": "Sweden"
+                                },
+                                "industryGroup": "Pharmaceutical Manufacturing",
+                                "industrySubTags": [
+                                    "life-sciences"
+                                ],
+                                "verticals": [
+                                    "healthcare"
+                                ],
+                                "employeeCountBucket": "51-200",
+                                "foundedYear": 1995,
+                                "operatingStatus": "active",
+                                "businessModel": null
+                            },
+                            "fromCompany": null,
+                            "role": "interim chief financial officer (CFO)",
+                            "roleSeniority": "c_level",
+                            "moveType": "appointment",
+                            "announcedAt": "2026-12-18",
+                            "effectiveDate": "2027-01-01",
+                            "discoveredAt": "2026-12-19T09:19:00.188Z"
+                        },
+                        {
+                            "id": "01a28d52-7512-71d7-90c5-7536ec330b45",
+                            "person": {
+                                "id": "01a28d52-74ff-7989-a051-39fcafea3a8b",
+                                "name": "Example Person 2",
+                                "linkedinHandle": null,
+                                "linkedinUrl": null
+                            },
+                            "company": {
+                                "id": "019df869-7ed9-71d7-8269-62782d1e11cf",
+                                "name": "Verisk",
+                                "domain": "verisk.com",
+                                "website": "https://www.verisk.com/",
+                                "description": "Verisk is a leading strategic data analytics and technology partner to the global insurance industry.",
+                                "linkedinHandle": "company/verisk-analytics",
+                                "linkedinUrl": "https://www.linkedin.com/company/verisk-analytics",
+                                "linkedinGeoId": "103644278",
+                                "linkedinIndustryId": "84",
+                                "naicsCode": "519",
+                                "naicsLevel": 3,
+                                "hqCity": "Jersey City",
+                                "hqCountry": {
+                                    "code": "US",
+                                    "name": "United States"
+                                },
+                                "industryGroup": "Information Services",
+                                "industrySubTags": [
+                                    "Tech"
+                                ],
+                                "verticals": [],
+                                "employeeCountBucket": "5001-10000",
+                                "foundedYear": 1971,
+                                "operatingStatus": null,
+                                "businessModel": null
+                            },
+                            "fromCompany": {
+                                "id": null,
+                                "name": "AAA Northeast",
+                                "domain": null,
+                                "website": null,
+                                "description": null,
+                                "linkedinHandle": null,
+                                "linkedinUrl": null,
+                                "linkedinGeoId": null,
+                                "linkedinIndustryId": null,
+                                "naicsCode": null,
+                                "naicsLevel": null,
+                                "hqCity": null,
+                                "hqCountry": null,
+                                "industryGroup": null,
+                                "industrySubTags": [],
+                                "verticals": [],
+                                "employeeCountBucket": null,
+                                "foundedYear": null,
+                                "operatingStatus": null,
+                                "businessModel": null
+                            },
+                            "role": "Chief Human Resources Officer",
+                            "roleSeniority": "c_level",
+                            "moveType": "appointment",
+                            "announcedAt": "2026-12-18",
+                            "effectiveDate": "2027-01-07",
+                            "discoveredAt": "2026-12-19T08:02:01.090Z"
+                        }
+                    ],
+                    "pagination": {
+                        "hasMore": true,
+                        "nextCursor": "eyJpIjoiMDFhMjhkNTItNzUxMi03MWQ3LTkwYzUtNzUzNmVjMzMwYjQ1In0.zfnr2KejAlga2injx7iWAu"
+                    },
+                    "meta": {
+                        "endpoint": "exec_moves.list",
+                        "creditsUsed": 2,
+                        "creditsRemaining": 9999
+                    }
+                }
+            }
+        }
+    ]
+}

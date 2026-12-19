@@ -11,9 +11,11 @@ const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const ID = "datahyena#investors";
 const INPUT = { queryParams: { "type": ["vc"], "limit": 2 } };
 
-Deno.test(`${ID} happy (synthetic): rows are the unit; the creditsUsed claim wins; creditsRemaining stripped`, async () => {
+const EMPTY = { queryParams: { "search": "zzqxvnonexistent", "limit": 2 } };
+
+Deno.test(`${ID} happy (live): rows are the unit, the creditsUsed claim bills, the balance is stripped`, async () => {
     const unit = await testSealedUnit(ID);
-    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    const fixture = await loadFixture(`${fixturesDir}live-happy.json`);
     const result = await runEndpoint({
         unit,
         input: INPUT,
@@ -27,16 +29,18 @@ Deno.test(`${ID} happy (synthetic): rows are the unit; the creditsUsed claim win
         evidence: { RESULT: 2 },
     });
     const output = result.output as Record<string, unknown>;
-    assertEquals(output.meta, {});
+    const meta = output.meta as Record<string, unknown>;
+    assertEquals("creditsUsed" in meta, false);
+    assertEquals("creditsRemaining" in meta, false);
     assertEquals((output.data as unknown[]).length, 2);
 });
 
-Deno.test(`${ID} empty (synthetic): zero rows bill nothing`, async () => {
+Deno.test(`${ID} empty (live): zero rows bill nothing`, async () => {
     const unit = await testSealedUnit(ID);
-    const fixture = await loadFixture(`${fixturesDir}synthetic-empty.json`);
+    const fixture = await loadFixture(`${fixturesDir}live-empty.json`);
     const result = await runEndpoint({
         unit,
-        input: INPUT,
+        input: EMPTY,
         mode: "replay",
         fixture,
     });
@@ -51,7 +55,7 @@ Deno.test(`${ID}: limit defaults to the vendor's 20 and is capped at 100`, async
         await estimateEndpoint(unit, { queryParams: withoutLimit }),
         { credits: { default: 20 }, evidence: { RESULT: 20 } },
     );
-    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    const fixture = await loadFixture(`${fixturesDir}live-happy.json`);
     for (const limit of [0, 101]) {
         await assertRejects(
             () =>

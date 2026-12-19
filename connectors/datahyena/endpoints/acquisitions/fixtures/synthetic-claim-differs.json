@@ -1,6 +1,6 @@
 {
-    "name": "synthetic-happy",
-    "description": "SYNTHETIC chain for datahyena#acquisitions (shape from the published OpenAPI): 2 rows with meta.creditsUsed 3, so the test tells the vendor's credit claim apart from the row evidence; the account-level creditsRemaining is stripped.",
+    "name": "synthetic-claim-differs",
+    "description": "SYNTHETIC, derived from the live acquisitions shape: 2 rows with meta.creditsUsed 3, so the test tells the vendor's credit claim apart from the row evidence. The account balance is a placeholder.",
     "calls": [
         {
             "req": {
@@ -49,7 +49,7 @@
                     },
                     "meta": {
                         "creditsUsed": 3,
-                        "creditsRemaining": 498
+                        "creditsRemaining": 9999
                     }
                 }
             }

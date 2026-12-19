@@ -1,0 +1,28 @@
+{
+    "name": "live-empty",
+    "description": "Recorded live from datahyena#investors on 2026-12-19: no rows, 0 credits. The account balance (meta.creditsRemaining) is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.datahyena.com/v1/investors?search=zzqxvnonexistent&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": [],
+                    "pagination": {
+                        "hasMore": false,
+                        "nextCursor": null
+                    },
+                    "meta": {
+                        "endpoint": "investors.list",
+                        "creditsUsed": 0,
+                        "creditsRemaining": 9999
+                    }
+                }
+            }
+        }
+    ]
+}
