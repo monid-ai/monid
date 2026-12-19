@@ -1,0 +1,62 @@
+{
+    "name": "malformed-token-web-scrape",
+    "description": "Recorded 2026-12-19 against POST https://agentsvc.io/api/v1/proxy/web-scrape with the malformed credit token `asvc_cr_invalid` (accepts and request.input_schema trimmed). The vendor answers HTTP 402 with charged false. A non-2xx response is DATA: zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://agentsvc.io/api/v1/proxy/web-scrape",
+                "body": {
+                    "url": "https://example.com",
+                    "max_chars": 8000
+                }
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "x402Version": 1,
+                    "error": "malformed_credit_token",
+                    "success": false,
+                    "message": "The credit token in the Authorization header is not readable.",
+                    "fault": "payment",
+                    "retryable": true,
+                    "charged": false,
+                    "hint": "The credit token is incomplete or damaged: expected \"asvc_cr_\" plus 40 letters and digits, got 15 characters in total. Copy the token again exactly as you received it. Check it with GET https://agentsvc.io/api/v1/credits. Or pay this call with x402 using the requirements in PAYMENT-REQUIRED.",
+                    "payment": {
+                        "price_usd": 0.0015,
+                        "amount_atomic": "1500",
+                        "asset": "USDC",
+                        "asset_contract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                        "network": "eip155:8453",
+                        "network_v1": "base",
+                        "chain_id": 8453,
+                        "pay_to": "0x622efA6Ceb83a5b6EdBC931332f4db68B7f74F27",
+                        "scheme": "exact",
+                        "x402_versions_accepted": [
+                            1,
+                            2
+                        ],
+                        "also_accepted": {
+                            "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+                            "asset_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+                            "pay_to": "5JzPS5qpEwUM1vTC9GG7uqvwJdHzbEwfoPHf2Ki977tg",
+                            "see": "accepts[1] (v1 body) or PAYMENT-REQUIRED accepts[1] (v2)"
+                        }
+                    },
+                    "try_free": "https://agentsvc.io/api/v1/try/web-scrape",
+                    "no_wallet": "No wallet: get free start credit at https://agentsvc.io/start (email code) and send \"Authorization: Bearer <token>\" instead of paying.",
+                    "service_info": "https://agentsvc.io/api/v1/services/web-scrape",
+                    "docs": "https://agentsvc.io/docs",
+                    "request": {
+                        "method": "POST",
+                        "content_type": "application/json",
+                        "example_input": {
+                            "url": "https://example.com",
+                            "max_chars": 8000
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

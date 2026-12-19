@@ -397,4 +397,18 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to pull public government records, including financial " +
             "disclosures, filings, registries, and more.",
     },
+    {
+        id: "email-verification",
+        displayName: "Email Verification",
+        description:
+            "Tools to check email addresses, including mailbox existence, " +
+            "catch-all and disposable detection, and more.",
+    },
+    {
+        id: "domain-data",
+        displayName: "Domain Data",
+        description:
+            "Tools to look up domains, including registration, DNS, email " +
+            "security records, and more.",
+    },
 ]);

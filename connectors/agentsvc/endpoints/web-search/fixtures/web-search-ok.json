@@ -1,0 +1,52 @@
+{
+    "name": "web-search-ok",
+    "description": "raw recording (agentsvc#web-search, scenario web-search-ok) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://agentsvc.io/api/v1/proxy/web-search",
+                "body": {
+                    "query": "x402 payment protocol"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "query": "x402 payment protocol",
+                        "heading": "x402",
+                        "abstract": "x402 is free for the customer and the merchant—just pay nominal payment network fees ... content, and any scenario where traditional payment ...",
+                        "abstract_url": "https://x402.org/",
+                        "abstract_source": "x402.org",
+                        "answer": "",
+                        "results": [
+                            {
+                                "title": "x402",
+                                "url": "https://x402.org/",
+                                "snippet": "x402 is free for the customer and the merchant—just pay nominal payment network fees ... content, and any scenario where traditional payment ..."
+                            },
+                            {
+                                "title": "What is the x402 Payment Protocol? | NOWNodes Blog",
+                                "url": "https://nownodes.io/blog/x402-payment-protocol/",
+                                "snippet": "Home > Blog > Uncategorized > What is the x402 Payment Protocol? ... What is the x402 Payment Protocol? ... The x402 protocol is a ..."
+                            }
+                        ],
+                        "source": "mojeek",
+                        "attribution": "Results by Mojeek (https://www.mojeek.com)"
+                    },
+                    "payment": {
+                        "method": "credit",
+                        "status": "settled",
+                        "charged_usd": 0.0055,
+                        "credit_balance_usdc": 0.0105,
+                        "status_url": "https://agentsvc.io/api/v1/calls/4b75eff9-1ec0-4d59-abe2-ef5dbb29c909"
+                    },
+                    "request_id": "4b75eff9-1ec0-4d59-abe2-ef5dbb29c909",
+                    "generated_at": "2026-12-19T06:52:50.123Z"
+                }
+            }
+        }
+    ]
+}

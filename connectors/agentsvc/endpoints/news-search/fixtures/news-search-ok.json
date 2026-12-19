@@ -1,0 +1,61 @@
+{
+    "name": "news-search-ok",
+    "description": "raw recording (agentsvc#news-search, scenario news-search-ok) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://agentsvc.io/api/v1/proxy/news-search",
+                "body": {
+                    "query": "AI agents",
+                    "limit": 5
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "query": "AI agents",
+                        "articles": [
+                            {
+                                "title": "AI agents need identity controls, not just vulnerability scans - InfotechLead AI Agent Security: Identity and Access Governance",
+                                "url": "https://infotechlead.com/artificial-intelligence/ai-agent-security-identity-access-governance-100346",
+                                "source": "infotechlead.com",
+                                "published_at": "2026-12-18T17:15:00.000Z",
+                                "snippet": "",
+                                "score": 0.1735,
+                                "tone": -1.04
+                            },
+                            {
+                                "title": "Wonderful introduces Wonders, goal-driven AI agents that enable every employee to lead a team of AI agents",
+                                "url": "https://business-review.eu/tech/wonderful-introduces-wonders-goal-driven-ai-agents-that-enable-every-employee-to-lead-a-team-of-ai-agents-304677",
+                                "source": "business-review.eu",
+                                "published_at": "2026-12-18T14:00:00.000Z",
+                                "snippet": "",
+                                "score": 0.1647,
+                                "tone": 0.73
+                            }
+                        ],
+                        "total_found": 10,
+                        "sources_queried": [
+                            "Hacker News",
+                            "GDELT news index"
+                        ],
+                        "newest_published_at": "2026-12-18T17:15:00.000Z",
+                        "attribution": "Web news index built from the GDELT Project (gdeltproject.org)"
+                    },
+                    "payment": {
+                        "method": "credit",
+                        "status": "settled",
+                        "charged_usd": 0.005,
+                        "credit_balance_usdc": 0.021,
+                        "status_url": "https://agentsvc.io/api/v1/calls/75aea538-62db-4ff3-a45d-52eb6179a142"
+                    },
+                    "request_id": "75aea538-62db-4ff3-a45d-52eb6179a142",
+                    "generated_at": "2026-12-19T06:52:31.666Z"
+                }
+            }
+        }
+    ]
+}

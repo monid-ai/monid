@@ -1,0 +1,43 @@
+{
+    "name": "web-scrape-ok",
+    "description": "raw recording (agentsvc#web-scrape, scenario web-scrape-ok) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://agentsvc.io/api/v1/proxy/web-scrape",
+                "body": {
+                    "url": "https://example.com",
+                    "max_chars": 8000
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "url": "https://example.com/",
+                        "status": 200,
+                        "title": "Example Domain",
+                        "description": "",
+                        "markdown": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.",
+                        "word_count": 25,
+                        "truncated": false,
+                        "rendered": false,
+                        "fetch_ms": 315,
+                        "fetched_at": "2026-12-19T06:53:15.983Z"
+                    },
+                    "payment": {
+                        "method": "credit",
+                        "status": "settled",
+                        "charged_usd": 0.0015,
+                        "credit_balance_usdc": 0.009,
+                        "status_url": "https://agentsvc.io/api/v1/calls/c8dfaa27-35a7-49b8-a503-0cb1161e1618"
+                    },
+                    "request_id": "c8dfaa27-35a7-49b8-a503-0cb1161e1618",
+                    "generated_at": "2026-12-19T06:53:15.984Z"
+                }
+            }
+        }
+    ]
+}

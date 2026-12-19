@@ -1,0 +1,91 @@
+{
+    "name": "domain-check-ok",
+    "description": "raw recording (agentsvc#domain-check, scenario domain-check-ok) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://agentsvc.io/api/v1/proxy/domain-check",
+                "body": {
+                    "domain": "github.com"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "domain": "github.com",
+                        "registration": {
+                            "registered": true,
+                            "likely_available": false,
+                            "method": "rdap",
+                            "registrar": "MarkMonitor Inc.",
+                            "created": "2007-10-09",
+                            "expires": "2028-10-09",
+                            "updated": "2026-09-07",
+                            "status": [
+                                "client delete prohibited",
+                                "client transfer prohibited"
+                            ],
+                            "nameservers": [
+                                "dns1.p08.nsone.net",
+                                "dns2.p08.nsone.net"
+                            ]
+                        },
+                        "dns": {
+                            "a": [
+                                "140.82.121.4"
+                            ],
+                            "nameservers": [
+                                "dns1.p08.nsone.net",
+                                "dns2.p08.nsone.net"
+                            ],
+                            "mx": [
+                                {
+                                    "priority": 0,
+                                    "exchange": "github-com.mail.protection.outlook.com"
+                                }
+                            ],
+                            "caa": [
+                                {
+                                    "critical": 0,
+                                    "issue": "digicert.com"
+                                },
+                                {
+                                    "critical": 0,
+                                    "issue": "globalsign.com"
+                                }
+                            ],
+                            "dnssec": false
+                        },
+                        "email_security": {
+                            "spf": "v=spf1 ip4:192.30.252.0/22 ip4:172.170.10.240/28 ip4:40.78.162.192/28 ip4:172.170.3.48/28 include:spf.protection.outlook.com include:_netblocks.google.com include:_netblocks2.google.com include:mail.zendesk.com include:_spf.salesforce.com include:servers.mcsv.net include:mktomail.com include:sendgrid.net ip4:62.253.227.114 ip4:166.78.69.169 ip4:166.78.69.170 ip4:166.78.71.131 ~all",
+                            "dmarc": "v=DMARC1; p=quarantine; sp=reject; pct=100; rua=mailto:user@example.com; ruf=mailto:user@example.com; fo=1",
+                            "dmarc_policy": "quarantine",
+                            "dkim_selectors_found": [
+                                "google",
+                                "selector1"
+                            ],
+                            "score": 95,
+                            "grade": "A",
+                            "findings": [
+                                "DNSSEC not enabled"
+                            ]
+                        },
+                        "checked_at": "2026-12-19T06:52:15.620Z"
+                    },
+                    "payment": {
+                        "method": "credit",
+                        "status": "settled",
+                        "charged_usd": 0.009,
+                        "credit_balance_usdc": 0.031,
+                        "status_url": "https://agentsvc.io/api/v1/calls/6a640585-b9da-48c2-af8b-6f4d8314d59e"
+                    },
+                    "request_id": "6a640585-b9da-48c2-af8b-6f4d8314d59e",
+                    "generated_at": "2026-12-19T06:52:15.621Z"
+                }
+            }
+        }
+    ]
+}
