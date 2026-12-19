@@ -1,0 +1,21 @@
+{
+    "name": "rate-limited-transcript",
+    "description": "Recorded live 2026-12-18 with curl (GET /v1/transcripts/speakers?q=huber, the 10th call of a burst): HTTP 429 transcripts.slow_down in Noise's error envelope, body unchanged. The same recorded answer bound to the episode transcript's request ({{request.origin}} plus the path id and query of its happy chain): transcripts/episodes/{id} always carries a path id, so {{request.url}} cannot serve it. The stand-in for any non-2xx on that endpoint, which Noise answers 200 for every gate-valid input (the envelope {success: false, data: null, message, error} is the same on every route).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/transcripts/episodes/acquired-4-4?limit=3"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "success": false,
+                    "data": null,
+                    "message": "That's a lot of searches. Try again in a minute.",
+                    "error": "transcripts.slow_down"
+                }
+            }
+        }
+    ]
+}

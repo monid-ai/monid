@@ -1,0 +1,21 @@
+{
+    "name": "rate-limited-q",
+    "description": "Recorded live 2026-12-18 with curl (GET /v1/transcripts/speakers?q=huber, the 10th call of a burst): HTTP 429 transcripts.slow_down in Noise's error envelope, body unchanged. The request as recorded: binds {{request.url}} plus the recorded query, so it serves every noise GET whose one parameter is q=huber. The speaker lookup's own error chain, and the stand-in for any non-2xx on shows/lookup (which always carries q) run with q huber (the envelope {success: false, data: null, message, error} is the same on every route).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=huber"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "success": false,
+                    "data": null,
+                    "message": "That's a lot of searches. Try again in a minute.",
+                    "error": "transcripts.slow_down"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,32 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-18 with deno task record (GET /v1/discover/shows/acquired/similar); trimmed and PII-scrubbed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.bringnoise.com/v1/discover/shows/acquired/similar"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": [
+                        {
+                            "showId": "cheeky-pint",
+                            "name": "Cheeky Pint",
+                            "score": 0.83
+                        },
+                        {
+                            "showId": "masters-of-scale",
+                            "name": "Masters of Scale",
+                            "score": 0.828
+                        }
+                    ],
+                    "message": null,
+                    "error": null
+                }
+            }
+        }
+    ]
+}

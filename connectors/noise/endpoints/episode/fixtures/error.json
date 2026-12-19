@@ -1,0 +1,21 @@
+{
+    "name": "error",
+    "description": "Recorded live 2026-12-18 with deno task record (GET /v1/episodes/no-such-episode): HTTP 404 episode.not_found in Noise's error envelope, body unchanged.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.bringnoise.com/v1/episodes/no-such-episode"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "success": false,
+                    "data": null,
+                    "message": "That episode doesn't exist.",
+                    "error": "episode.not_found"
+                }
+            }
+        }
+    ]
+}
