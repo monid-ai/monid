@@ -2,13 +2,15 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import type { Json } from "@shared/core";
 import { fromFileUrl } from "@std/path";
 import {
+    assertInputAccepted,
     liveSkip,
     loadFixture,
     runEndpoint,
+    testBundle,
     testSealedUnit,
 } from "@shared/testing";
 
-const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+const fixturesDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 
 const HAPPY_BODY: Record<string, Json> = {
     hts_code: "9503.00.0073",
@@ -49,6 +51,48 @@ Deno.test("unitcostlab#v1/cn-us-landed-cost happy (recorded): $0.12 flat call; r
     assertEquals(dutyStack.ieepa_status, "TERMINATED_2026_02_20");
     assertEquals(summary.total_landed_cost_usd, 1918.33);
     assertEquals(compliance.risk_level, "HIGH");
+});
+
+Deno.test("unitcostlab carrier quotes: decimal prices survive compilation and one flat charge", async () => {
+    const unit = await testSealedUnit("unitcostlab#v1/cn-us-landed-cost");
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-carrier-quotes.json`,
+    );
+    const body = fixture.calls[0].req.body;
+    const result = await runEndpoint({
+        unit,
+        input: { body },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 0.12 },
+        evidence: { CALL: 1 },
+    });
+    const output = result.output as Record<string, unknown>;
+    const routes = output.shipping_comparison as Record<string, unknown>;
+    assertEquals(routes.lowest_mode, "air_freight");
+    assertEquals(routes.saving_usd, 109.78);
+    assertEquals(routes.lowest_margin_pct, 52.3075);
+    assertEquals(routes.lowest_max_unit_fob_usd, 6.2);
+    assertEquals(routes.landed_usd, {
+        express_air: 2284.65,
+        air_freight: 2174.87,
+        ocean_lcl: 2175.58,
+    });
+});
+
+Deno.test("unitcostlab inherits its error handler from the provider", async () => {
+    const bundle = await testBundle();
+    const doc = bundle.endpoints["unitcostlab#v1/cn-us-landed-cost"];
+    const key = doc.output.fromError?.$fn.key;
+    assert(key);
+    assertEquals(
+        bundle.fnTable[key].provenance,
+        "connectors/unitcostlab/provider.ts#output.fromError",
+    );
 });
 
 Deno.test("unitcostlab#v1/cn-us-landed-cost provider error (recorded 401): digested error, zero usage", async () => {
@@ -112,8 +156,28 @@ Deno.test("unitcostlab#v1/cn-us-landed-cost provider error (recorded 400): diges
 Deno.test("unitcostlab#v1/cn-us-landed-cost input validation: required fields, corridor, bounds, and strict keys enforced", async () => {
     const unit = await testSealedUnit("unitcostlab#v1/cn-us-landed-cost");
     const fixture = await loadFixture(`${fixturesDir}happy.json`);
+    for (
+        const hts_code of [
+            "950300",
+            "9503-00-00",
+            "9503 00 00 73",
+            "9503.00.0073",
+        ]
+    ) {
+        await assertInputAccepted({
+            unit,
+            input: { body: { ...HAPPY_BODY, hts_code } },
+            mode: "replay",
+        });
+    }
     const rejected: Json[] = [
         {},
+        { ...HAPPY_BODY, hts_code: "......" },
+        { ...HAPPY_BODY, hts_code: "9503.00.0" },
+        { ...HAPPY_BODY, hts_code: "9503....00" },
+        { ...HAPPY_BODY, pricing: { sale_price_usd: -1 } },
+        { ...HAPPY_BODY, pricing: { target_margin_pct: 100 } },
+        { ...HAPPY_BODY, freight_quotes_usd: { air_freight: -1 } },
         { hts_code: "9503.00.0073", quantity: 500 },
         { hts_code: "9503.00.0073", unit_fob_usd: 0, quantity: 500 },
         { hts_code: "9503.00.0073", unit_fob_usd: 2.4, quantity: 0 },

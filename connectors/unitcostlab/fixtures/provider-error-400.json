@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://api.unitcostlab.com/v1/cn-us-landed-cost",
+                "url": "{{request.url}}",
                 "body": {
                     "unit_fob_usd": 2.4,
                     "quantity": 500
