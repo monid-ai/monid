@@ -68,10 +68,6 @@ const CHAIN_COUNTS: Record<string, Record<string, number>> = {
         account_found: 0,
         username_checked: 0,
     },
-    "ntriqpro/maigret-actor": {
-        profile_found: 0,
-        username_checked: 0,
-    },
     // input has no onlyCommentsNewerThan → the per-POST date add-on
     // stays off; 2 items = 2 comments
     "apify/facebook-comments-scraper": { comment: 2 },
@@ -506,109 +502,6 @@ Deno.test("apify#ntriqpro/sherlock-username-osint: every allowed site survives t
         [],
     );
 });
-
-Deno.test("apify#ntriqpro/maigret-actor: estimate and settle profile searches", async () => {
-    const id = "apify#ntriqpro/maigret-actor";
-    const body = {
-        usernames: [
-            "sample-hit",
-            "sample-miss",
-            "sample-skipped",
-            "sample-error",
-        ],
-        topSites: 200,
-    };
-    const estimated = await estimateFor(id, body);
-    assertEquals(estimated.evidence, {
-        profile_found: 800,
-        run_started: 1,
-        username_checked: 4,
-    });
-    const defaults = await estimateFor(id, { usernames: ["sample-hit"] });
-    assertEquals(defaults.evidence, {
-        profile_found: 100,
-        run_started: 1,
-        username_checked: 1,
-    });
-
-    const fixture = await loadFixture(`${HERE}fixtures/run-succeeded.json`);
-    const rows: Json[] = [
-        { username: null, status: "Run started", rowType: "notice" },
-        { username: "sample-hit", siteName: "GitHub", status: "Claimed" },
-        { username: "sample-hit", siteName: "GitLab", status: "Claimed" },
-        { username: "sample-miss", status: "No results" },
-        {
-            username: "sample-skipped",
-            status: "No results",
-            searchFeeCharged: false,
-        },
-        {
-            username: "sample-error",
-            status: "error",
-            reasonCode: "search-failed-on-our-side",
-        },
-        {
-            username: "sample-limit-paid",
-            status: "Charging limit reached",
-            searchFeeCharged: true,
-        },
-        {
-            username: "sample-limit-unpaid",
-            status: "Charging limit reached",
-            searchFeeCharged: false,
-        },
-    ];
-    fixture.calls[fixture.calls.length - 1].res.body = rows;
-    const result = await runEndpoint({
-        unit: await testSealedUnit(id),
-        input: { body },
-        mode: "replay",
-        fixture,
-    });
-    assertEquals(result.httpStatus, 200);
-    // run fee + 2 matches + 3 completed searches (the unanswered search, the
-    // failed one and the limit row whose search fee was not paid are visible
-    // rows but carry no fee; the limit row that paid it does)
-    assertEquals(result.usage, {
-        credits: { default: 0.0026 + 2 * 0.0104 + 3 * 0.026 },
-        evidence: { profile_found: 2, run_started: 1, username_checked: 3 },
-    });
-    assertEquals(result.output, rows);
-});
-
-Deno.test("apify#ntriqpro/maigret-actor: reject input outside the public binding", async () => {
-    const fixture = await loadFixture(`${HERE}fixtures/run-succeeded.json`);
-    const id = "apify#ntriqpro/maigret-actor";
-    const unit = await testSealedUnit(id);
-    const usernames = ["sample-maintainer"];
-    const invalidBodies: Json[] = [
-        { usernames: ["--help"] },
-        { usernames: [] },
-        { usernames, topSites: 0 },
-        { usernames, topSites: 501 },
-        { usernames, identitySummary: true },
-        { usernames, extractProfileFields: true },
-        { usernames, watchName: "brand-watch" },
-        { usernames, sites: "GitHub" },
-    ];
-    for (const body of invalidBodies) {
-        await assertRejects(
-            () =>
-                runEndpoint({
-                    unit,
-                    input: { body },
-                    mode: "replay",
-                    fixture: { ...fixture, calls: [] },
-                }),
-            Error,
-            "[INVALID_INPUT]",
-        );
-    }
-});
-
-// ---------------------------------------------------------------------------
-// doc surface: typed state + usage.model on every compiled doc
-// ---------------------------------------------------------------------------
 
 Deno.test("apify docs: every doc carries lifecycle.stateSchema + usage.model", async () => {
     const bundle = await testBundle();

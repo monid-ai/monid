@@ -41,11 +41,8 @@ import type { DriftCtx, DriftFinding, DriftSuite } from "./contract.ts";
 /** Flat (once-per-run) events: the `start` family, bare `request`, and
  *  the `setup` / `startup` names the johnvc fleet publishes for its
  *  "one-time fee per Actor run" (each such actor's own event text,
- *  2026-09-22; no other fleet actor publishes either name), plus the
- *  `run-started` fee of ntriqpro/maigret-actor ("charged once per run
- *  when the run starts", live card 2026-12-18). */
-const FLAT_EVENT =
-    /(^|[-_])start($|[-_])|^request$|^setup$|^startup$|^run-started$/;
+ *  2026-09-22; no other fleet actor publishes either name). */
+const FLAT_EVENT = /(^|[-_])start($|[-_])|^request$|^setup$|^startup$/;
 
 /** Events billed PER GIGABYTE of actor run memory (`actor-start-gb`):
  *  the published eventPriceUsd is a $/GB rate, and the actor bills it
