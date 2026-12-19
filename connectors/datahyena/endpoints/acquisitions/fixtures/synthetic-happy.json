@@ -1,6 +1,6 @@
 {
     "name": "synthetic-happy",
-    "description": "SYNTHETIC chain for datahyena#acquisitions (shape from the published OpenAPI; replace via `deno task record` once a key is held): 2 rows, meta.creditsUsed 2 plus the account-level creditsRemaining the provider strips.",
+    "description": "SYNTHETIC chain for datahyena#acquisitions (shape from the published OpenAPI): 2 rows with meta.creditsUsed 3, so the test tells the vendor's credit claim apart from the row evidence; the account-level creditsRemaining is stripped.",
     "calls": [
         {
             "req": {
@@ -48,7 +48,7 @@
                         "hasMore": false
                     },
                     "meta": {
-                        "creditsUsed": 2,
+                        "creditsUsed": 3,
                         "creditsRemaining": 498
                     }
                 }

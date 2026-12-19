@@ -5,6 +5,7 @@ import {
     zIndustryGroups,
     zListPaging,
     zNaics,
+    zUpdatedSince,
     zUsd,
 } from "../../../schema/common.ts";
 
@@ -27,17 +28,18 @@ export const zCompaniesQueryParams = z.object({
         "5001-10000",
         "10001+",
         "unknown",
-    ])).min(1).optional().describe("Headcount buckets (OR)."),
-    foundedYearMin: z.number().int().optional(),
-    foundedYearMax: z.number().int().optional(),
+    ])).optional().describe("Headcount buckets (OR)."),
+    foundedYearMin: z.number().min(0).optional(),
+    foundedYearMax: z.number().min(0).optional(),
     minFundingUsdLast12mo: zUsd.optional().describe(
         "Raised at least this much (whole USD) in the last 12 months.",
     ),
-    minKnownPeople: z.number().int().min(0).optional(),
+    minKnownPeople: z.number().min(0).optional(),
     hasKnownFounder: z.boolean().optional(),
     sort: z.enum(["recent", "prominence"]).optional(),
     order: z.enum(["asc", "desc"]).optional().describe(
         "Direction for the prominence sort.",
     ),
     ...zListPaging,
+    since: zUpdatedSince,
 }).strict();

@@ -1,7 +1,7 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zHiringSignalsQueryParams } from "./schema/inputs.ts";
 
-/** GET /hiring-signals — billed per row returned. */
+/** GET /hiring-signals: billed per row returned. */
 export default defineEndpoint({
     meta: {
         displayName: "List Hiring Signals",
@@ -23,7 +23,17 @@ export default defineEndpoint({
         categories: ["jobs", "company-news"],
     },
     request: { method: "GET", path: "/hiring-signals" },
-    input: { schema: { queryParams: zHiringSignalsQueryParams } },
+    input: {
+        schema: {
+            // the vendor's default page size, applied at the binding so the
+            // estimate always has a row count (D25)
+            queryParams: zHiringSignalsQueryParams.extend({
+                limit: zHiringSignalsQueryParams.shape.limit.unwrap().default(
+                    20,
+                ),
+            }),
+        },
+    },
     usage: {
         model: {
             kind: UsageModelKind.PER_UNIT,

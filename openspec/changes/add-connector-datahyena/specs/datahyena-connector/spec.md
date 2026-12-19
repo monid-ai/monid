@@ -14,8 +14,10 @@ The datahyena provider SHALL declare name `datahyena`, `request.baseUrl` `https:
 - **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
 
 ### Requirement: Row-billed list endpoints bound by limit
-Each of `datahyena#funding-events`, `#acquisitions`, `#exec-moves`, `#hiring-signals`, `#companies` and `#investors` SHALL model usage as PER_UNIT·RESULT at 1 credit per row, SHALL require `limit` between 1 and 100, and SHALL estimate the run at `limit` rows.
+Each of `datahyena#funding-events`, `#acquisitions`, `#exec-moves`, `#hiring-signals`, `#companies` and `#investors` SHALL model usage as PER_UNIT·RESULT at 1 credit per row, SHALL accept `limit` between 1 and 100, defaulting to the vendor's 20 at the binding, and SHALL estimate the run at `limit` rows.
 
-#### Scenario: limit is required and capped
-- **WHEN** a caller omits `limit`, or passes 0 or 101
+#### Scenario: limit defaults and is capped
+- **WHEN** a caller omits `limit`
+- **THEN** the run is estimated at 20 rows
+- **WHEN** a caller passes 0 or 101
 - **THEN** input validation rejects the run before any request is sent

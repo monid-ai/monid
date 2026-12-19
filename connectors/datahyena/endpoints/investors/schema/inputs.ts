@@ -1,9 +1,11 @@
 import { z } from "zod";
 import {
     zCountries,
+    zCountryCodes,
     zDate,
     zDomain,
     zListPaging,
+    zUpdatedSince,
     zUsd,
 } from "../../../schema/common.ts";
 
@@ -22,19 +24,20 @@ export const zInvestorsQueryParams = z.object({
         "family_office",
         "syndicate",
         "unknown",
-    ])).min(1).optional().describe("Investor types (OR)."),
+    ])).optional().describe("Investor types (OR)."),
     countries: zCountries.optional(),
-    investsIn: zCountries.optional().describe(
+    investsIn: zCountryCodes.optional().describe(
         "Countries of the companies they funded (OR).",
     ),
     domain: zDomain.optional().describe("Exact investor domain."),
     minRoundUsd: zUsd.optional().describe(
         "Joined at least one round of this size (whole USD).",
     ),
-    minRounds: z.number().int().min(1).optional(),
+    minRounds: z.number().min(1).optional(),
     activeSince: zDate.optional().describe(
         "Latest round on or after this date.",
     ),
     hasFirmographics: z.boolean().optional(),
     ...zListPaging,
+    since: zUpdatedSince,
 }).strict();

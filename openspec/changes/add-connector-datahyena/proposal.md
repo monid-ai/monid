@@ -9,7 +9,8 @@ The surface is uniform: one synchronous GET each against `https://api.datahyena.
 ## What Changes
 
 - **connectors/datahyena**: 6 endpoints, all sync GETs inheriting the provider's header auth, timeouts, credit pool, vendor-meter `usage.consolidate` (plucks `meta.creditsUsed`, strips the account-level `meta.creditsRemaining`) and generic `usage.evidence` (the length of the `data` array).
-  - `GET /funding-events`, `/acquisitions`, `/exec-moves`, `/hiring-signals`, `/companies`, `/investors`: PER_UNIT·RESULT at 1 credit per row, `limit` REQUIRED and capped at 100 (the vendor maximum) at the binding, estimate = `limit`.
+  - `GET /funding-events`, `/acquisitions`, `/exec-moves`, `/hiring-signals`, `/companies`, `/investors`: PER_UNIT·RESULT at 1 credit per row, `limit` between 1 and 100 in the mirror (the vendor bounds) with the vendor default of 20 applied at the binding, estimate = `limit`.
+  - The mirrors follow the published spec (checked 2026-12-19): every value list the vendor publishes (countries, industry groups, NAICS codes, verticals, round types, hiring signal types, functions, role families, technologies) is an enum, kept in `schema/values.ts` with its source; dates accept YYYY-MM-DD or an ISO-8601 timestamp; `until` exists only on the four event routes.
   - Lists are sent as repeated query keys, which is the vendor's own spelling, so no endpoint reshapes the request or the output.
 - Synthetic fixtures (`synthetic-` prefix) for every endpoint (happy and empty), to be replaced via `deno task record` once a key is held.
 - `connectors/ids.lock.json`: the six new ids.

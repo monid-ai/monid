@@ -1,7 +1,7 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zInvestorsQueryParams } from "./schema/inputs.ts";
 
-/** GET /investors — billed per row returned. */
+/** GET /investors: billed per row returned. */
 export default defineEndpoint({
     meta: {
         displayName: "Search Investors",
@@ -18,7 +18,15 @@ export default defineEndpoint({
         categories: ["funding-data"],
     },
     request: { method: "GET", path: "/investors" },
-    input: { schema: { queryParams: zInvestorsQueryParams } },
+    input: {
+        schema: {
+            // the vendor's default page size, applied at the binding so the
+            // estimate always has a row count (D25)
+            queryParams: zInvestorsQueryParams.extend({
+                limit: zInvestorsQueryParams.shape.limit.unwrap().default(20),
+            }),
+        },
+    },
     usage: {
         model: {
             kind: UsageModelKind.PER_UNIT,

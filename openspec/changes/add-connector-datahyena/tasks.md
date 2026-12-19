@@ -9,7 +9,7 @@
 ## 2. Provider and endpoints
 
 - [x] 2.1 `provider.ts`: header auth, `/v1` baseUrl, timeouts, credit pool, vendor-meter `usage.consolidate`, `usage.evidence`
-- [x] 2.2 `schema/common.ts`: shared filters (date, countries, industry groups, verticals, NAICS, domain, USD, paging)
-- [x] 2.3 Six list endpoints with PER_UNIT·RESULT usage, `limit` required and capped, estimate = `limit`
-- [x] 2.4 Replay tests: happy, empty, and the `limit` bound for each
+- [x] 2.2 `schema/common.ts`: shared filters (date, countries, industry groups, verticals, NAICS, domain, USD, paging, event window); `schema/values.ts`: the vendor value lists
+- [x] 2.3 Six list endpoints with PER_UNIT·RESULT usage, `limit` capped at 100 and defaulted to 20 at the binding, estimate = `limit`
+- [x] 2.4 Replay tests: happy, empty, and the `limit` default and bound for each; the vendor value lists; `until` refused on companies; a credit claim that differs from the row count
 - [x] 2.5 `ids.lock.json` entries

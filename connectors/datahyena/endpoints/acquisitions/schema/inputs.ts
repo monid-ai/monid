@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
     zCountries,
     zDomain,
+    zEventWindow,
     zIndustryGroups,
     zListPaging,
     zNaics,
@@ -12,7 +13,11 @@ import {
 /** GET /acquisitions query params. */
 export const zAcquisitionsQueryParams = z.object({
     paymentType: z.array(z.enum(["cash", "stock", "mixed", "undisclosed"]))
-        .min(1).optional().describe("Payment types (OR)."),
+        .optional().describe("Payment types (OR)."),
+    status: z.array(z.enum(["announced", "completed", "terminated"]))
+        .optional().describe(
+            "Deal status (OR); terminated means called off or blocked.",
+        ),
     isMerger: z.boolean().optional().describe(
         "true for mergers, false for acquisitions.",
     ),
@@ -27,4 +32,5 @@ export const zAcquisitionsQueryParams = z.object({
         "Datahyena company id, as acquirer or target.",
     ),
     ...zListPaging,
+    ...zEventWindow,
 }).strict();

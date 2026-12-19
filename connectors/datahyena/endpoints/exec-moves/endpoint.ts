@@ -1,7 +1,7 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zExecMovesQueryParams } from "./schema/inputs.ts";
 
-/** GET /exec-moves — billed per row returned. */
+/** GET /exec-moves: billed per row returned. */
 export default defineEndpoint({
     meta: {
         displayName: "List Executive Moves",
@@ -19,7 +19,15 @@ export default defineEndpoint({
         categories: ["company-news", "people-enrichment"],
     },
     request: { method: "GET", path: "/exec-moves" },
-    input: { schema: { queryParams: zExecMovesQueryParams } },
+    input: {
+        schema: {
+            // the vendor's default page size, applied at the binding so the
+            // estimate always has a row count (D25)
+            queryParams: zExecMovesQueryParams.extend({
+                limit: zExecMovesQueryParams.shape.limit.unwrap().default(20),
+            }),
+        },
+    },
     usage: {
         model: {
             kind: UsageModelKind.PER_UNIT,

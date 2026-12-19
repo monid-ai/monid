@@ -1,7 +1,7 @@
 import { defineProvider, presets } from "@shared/core";
 
 /**
- * Datahyena (datahyena.com) — company events: funding rounds, acquisitions
+ * Datahyena (datahyena.com): company events, funding rounds, acquisitions
  * and mergers, executive moves and hiring signals, each dated and attached to
  * a resolved company. Every endpoint is ONE synchronous GET against
  * `https://api.datahyena.com/v1`, auth `X-API-Key: <key>`, envelope

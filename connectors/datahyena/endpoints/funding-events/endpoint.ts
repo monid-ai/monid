@@ -1,7 +1,7 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zFundingEventsQueryParams } from "./schema/inputs.ts";
 
-/** GET /funding-events — billed per row returned. */
+/** GET /funding-events: billed per row returned. */
 export default defineEndpoint({
     meta: {
         displayName: "List Funding Rounds",
@@ -24,7 +24,17 @@ export default defineEndpoint({
         categories: ["funding-data"],
     },
     request: { method: "GET", path: "/funding-events" },
-    input: { schema: { queryParams: zFundingEventsQueryParams } },
+    input: {
+        schema: {
+            // the vendor's default page size, applied at the binding so the
+            // estimate always has a row count (D25)
+            queryParams: zFundingEventsQueryParams.extend({
+                limit: zFundingEventsQueryParams.shape.limit.unwrap().default(
+                    20,
+                ),
+            }),
+        },
+    },
     usage: {
         model: {
             kind: UsageModelKind.PER_UNIT,

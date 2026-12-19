@@ -1,7 +1,7 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zAcquisitionsQueryParams } from "./schema/inputs.ts";
 
-/** GET /acquisitions — billed per row returned. */
+/** GET /acquisitions: billed per row returned. */
 export default defineEndpoint({
     meta: {
         displayName: "List Acquisitions and Mergers",
@@ -21,7 +21,17 @@ export default defineEndpoint({
         categories: ["funding-data", "company-news"],
     },
     request: { method: "GET", path: "/acquisitions" },
-    input: { schema: { queryParams: zAcquisitionsQueryParams } },
+    input: {
+        schema: {
+            // the vendor's default page size, applied at the binding so the
+            // estimate always has a row count (D25)
+            queryParams: zAcquisitionsQueryParams.extend({
+                limit: zAcquisitionsQueryParams.shape.limit.unwrap().default(
+                    20,
+                ),
+            }),
+        },
+    },
     usage: {
         model: {
             kind: UsageModelKind.PER_UNIT,

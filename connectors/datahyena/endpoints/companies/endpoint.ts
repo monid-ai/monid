@@ -1,7 +1,7 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zCompaniesQueryParams } from "./schema/inputs.ts";
 
-/** GET /companies — billed per row returned. */
+/** GET /companies: billed per row returned. */
 export default defineEndpoint({
     meta: {
         displayName: "Search Companies",
@@ -21,7 +21,15 @@ export default defineEndpoint({
         categories: ["company-enrichment"],
     },
     request: { method: "GET", path: "/companies" },
-    input: { schema: { queryParams: zCompaniesQueryParams } },
+    input: {
+        schema: {
+            // the vendor's default page size, applied at the binding so the
+            // estimate always has a row count (D25)
+            queryParams: zCompaniesQueryParams.extend({
+                limit: zCompaniesQueryParams.shape.limit.unwrap().default(20),
+            }),
+        },
+    },
     usage: {
         model: {
             kind: UsageModelKind.PER_UNIT,

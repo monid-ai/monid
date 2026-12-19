@@ -1,7 +1,11 @@
 import { assertEquals, assertRejects } from "@std/assert";
-import type { Json } from "@shared/core";
 import { fromFileUrl } from "@std/path";
-import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
+import {
+    estimateEndpoint,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
 
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const ID = "datahyena#companies";
@@ -40,22 +44,41 @@ Deno.test(`${ID} empty (synthetic): zero rows bill nothing`, async () => {
     assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
 });
 
-Deno.test(`${ID}: limit is required and capped at 100`, async () => {
+Deno.test(`${ID}: limit defaults to the vendor's 20 and is capped at 100`, async () => {
     const unit = await testSealedUnit(ID);
+    const { limit: _limit, ...withoutLimit } = INPUT.queryParams;
+    assertEquals(
+        await estimateEndpoint(unit, { queryParams: withoutLimit }),
+        { credits: { default: 20 }, evidence: { RESULT: 20 } },
+    );
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
-    for (const limit of [undefined, 0, 101]) {
-        const queryParams: Record<string, Json> = {
-            ...INPUT.queryParams,
-            limit: limit ?? null,
-        };
-        if (limit === undefined) delete queryParams.limit;
-        await assertRejects(() =>
-            runEndpoint({
-                unit,
-                input: { queryParams },
-                mode: "replay",
-                fixture,
-            })
+    for (const limit of [0, 101]) {
+        await assertRejects(
+            () =>
+                runEndpoint({
+                    unit,
+                    input: { queryParams: { ...INPUT.queryParams, limit } },
+                    mode: "replay",
+                    fixture,
+                }),
+            Error,
+            "INVALID_INPUT",
         );
     }
+});
+
+Deno.test(`${ID}: until is not a companies filter, refused before any call`, async () => {
+    const unit = await testSealedUnit(ID);
+    await assertRejects(
+        () =>
+            runEndpoint({
+                unit,
+                input: {
+                    queryParams: { ...INPUT.queryParams, until: "2026-12-01" },
+                },
+                mode: "replay",
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
 });

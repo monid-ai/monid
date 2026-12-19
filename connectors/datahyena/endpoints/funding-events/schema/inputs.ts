@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
     zCountries,
     zDomain,
+    zEventWindow,
     zIndustryGroups,
     zListPaging,
     zNaics,
@@ -11,10 +12,32 @@ import {
 
 /** GET /funding-events query params. */
 export const zFundingEventsQueryParams = z.object({
-    round: z.array(z.string().min(1)).min(1).optional().describe(
-        "Round labels (OR): pre-seed, seed, angel, series-a … series-g, " +
-            "venture, debt, grant, private-equity and more.",
-    ),
+    round: z.array(z.enum([
+        "pre-seed",
+        "seed",
+        "angel",
+        "series-a",
+        "series-b",
+        "series-c",
+        "series-d",
+        "series-e",
+        "series-f",
+        "series-g",
+        "series-h",
+        "series-i",
+        "growth",
+        "private-equity",
+        "extension",
+        "bridge",
+        "convertible",
+        "safe",
+        "debt",
+        "grant",
+        "pre-ipo",
+        "secondary",
+        "pipe",
+        "other",
+    ])).optional().describe("Round labels (OR)."),
     minAmountUsd: zUsd.optional(),
     maxAmountUsd: zUsd.optional(),
     countries: zCountries.optional(),
@@ -30,7 +53,7 @@ export const zFundingEventsQueryParams = z.object({
         "1001-5000",
         "5001-10000",
         "10001+",
-    ])).min(1).optional().describe("Company headcount buckets (OR)."),
+    ])).optional().describe("Company headcount buckets (OR)."),
     domain: zDomain.optional(),
     companyId: z.string().min(1).optional().describe("Datahyena company id."),
     enrichedOnly: z.boolean().optional().describe(
@@ -38,4 +61,5 @@ export const zFundingEventsQueryParams = z.object({
             "description.",
     ),
     ...zListPaging,
+    ...zEventWindow,
 }).strict();
