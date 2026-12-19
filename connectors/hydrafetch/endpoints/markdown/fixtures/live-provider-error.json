@@ -1,0 +1,28 @@
+{
+    "name": "live-provider-error",
+    "description": "Recorded live from hydrafetch#markdown on 2026-12-19, trimmed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.hydrafetch.com/v1/web/markdown",
+                "body": {
+                    "url": "not a url at all"
+                }
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "success": false,
+                    "error": {
+                        "code": "INVALID_INPUT",
+                        "message": "url must be a URL address"
+                    },
+                    "meta": {
+                        "requestId": "01a28d6f-6902-71ec-96d7-72c55d3d026a"
+                    }
+                }
+            }
+        }
+    ]
+}

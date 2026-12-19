@@ -1,0 +1,30 @@
+{
+    "name": "live-unresolved",
+    "description": "Recorded live from hydrafetch#brand on 2026-12-19, trimmed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.hydrafetch.com/v1/web/brand?domain=zz-no-such-company-9f3k2.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "domain": "zz-no-such-company-9f3k2.com",
+                        "name": null,
+                        "description": null,
+                        "tagline": null,
+                        "assets": [],
+                        "colors": [],
+                        "fonts": [],
+                        "socials": [],
+                        "links": {},
+                        "sources": {},
+                        "resolvedAt": null
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,28 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "SYNTHETIC, not recorded. The documented error envelope for a page that could not be read (422 blocked); errors are never charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.hydrafetch.com/v1/web/scrape",
+                "body": {
+                    "url": "https://blocked.example"
+                }
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "success": false,
+                    "error": {
+                        "code": "BLOCKED",
+                        "message": "The site refused to serve this page"
+                    },
+                    "meta": {
+                        "requestId": "REQ1"
+                    }
+                }
+            }
+        }
+    ]
+}

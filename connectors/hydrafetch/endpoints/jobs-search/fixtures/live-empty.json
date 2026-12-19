@@ -1,0 +1,22 @@
+{
+    "name": "live-empty",
+    "description": "Recorded live from hydrafetch#index/jobs/search on 2026-12-19, trimmed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.hydrafetch.com/v1/web/index/jobs/search",
+                "body": {
+                    "query": "zzqxv underwater basketweaving sommelier",
+                    "limit": 3
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "data": []
+                }
+            }
+        }
+    ]
+}

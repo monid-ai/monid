@@ -1,0 +1,182 @@
+{
+    "name": "live-happy",
+    "description": "Recorded live from hydrafetch#brand on 2026-12-19, trimmed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.hydrafetch.com/v1/web/brand?domain=stripe.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "domain": "stripe.com",
+                        "aliases": [
+                            "stripe.com",
+                            "dashboard.stripe.com"
+                        ],
+                        "name": "Stripe",
+                        "description": "Developer of an online financial infrastructure platform designed to accept payments, grow revenue, and accelerate new business opportunities.",
+                        "tagline": "Financial infrastructure to grow your revenue.",
+                        "naics": {
+                            "code": "5223",
+                            "level": "industry_group",
+                            "title": "Activities Related to Credit Intermediation",
+                            "sector": {
+                                "code": "52",
+                                "title": "Finance and Insurance"
+                            },
+                            "confidence": 0.8
+                        },
+                        "assets": [
+                            {
+                                "kind": "symbol",
+                                "variant": "mono",
+                                "url": "https://media.hydrafetch.com/brand/71/719225772b5a619f2c9e.svg",
+                                "format": "svg",
+                                "resolution": {
+                                    "width": 512,
+                                    "height": 512,
+                                    "aspectRatio": 1
+                                },
+                                "colors": [
+                                    {
+                                        "hex": "#ffffff",
+                                        "name": "White"
+                                    },
+                                    {
+                                        "hex": "#533afd",
+                                        "name": "Indigo"
+                                    }
+                                ],
+                                "blurhash": null
+                            },
+                            {
+                                "kind": "favicon",
+                                "variant": "mono",
+                                "url": "https://media.hydrafetch.com/brand/a8/a8760e79231b8bd796b6.webp",
+                                "format": "webp",
+                                "resolution": {
+                                    "width": 48,
+                                    "height": 48,
+                                    "aspectRatio": 1
+                                },
+                                "colors": [
+                                    {
+                                        "hex": "#533afd",
+                                        "name": "Indigo"
+                                    },
+                                    {
+                                        "hex": "#ffffff",
+                                        "name": "White"
+                                    }
+                                ],
+                                "blurhash": "LmGufBoh4tWHs=WEWDt507WD?Tod"
+                            }
+                        ],
+                        "colors": [
+                            {
+                                "hex": "#533afd",
+                                "name": "Indigo",
+                                "role": "primary",
+                                "weight": 0.589
+                            },
+                            {
+                                "hex": "#0d1738",
+                                "name": "Deep Blue",
+                                "role": "accent",
+                                "weight": 1
+                            }
+                        ],
+                        "fonts": [
+                            {
+                                "role": "body",
+                                "family": "sohne-var",
+                                "weight": 1
+                            },
+                            {
+                                "family": "Source Code Pro",
+                                "weight": 0.01
+                            }
+                        ],
+                        "socials": [
+                            {
+                                "url": "https://twitter.com/stripe",
+                                "handle": "stripe",
+                                "platform": "twitter"
+                            },
+                            {
+                                "url": "https://youtube.com/@stripe",
+                                "handle": "stripe",
+                                "platform": "youtube"
+                            }
+                        ],
+                        "links": {
+                            "blog": "https://stripe.com/en-de/blog",
+                            "careers": "https://stripe.com/en-de/careers",
+                            "pricing": "https://stripe.com/en-de/pricing",
+                            "privacy": "https://stripe.com/en-de/privacy"
+                        },
+                        "email": "user@example.com",
+                        "legalName": "Stripe, Inc.",
+                        "metaDescription": "Stripe is a financial services platform that helps all types of businesses accept payments, build flexible billing models and manage money movement.",
+                        "foundedYear": 2010,
+                        "sources": {
+                            "name": {
+                                "source": "declared",
+                                "confidence": 0.95
+                            },
+                            "email": {
+                                "source": "declared",
+                                "confidence": 0.9
+                            },
+                            "fonts": {
+                                "source": "harvested",
+                                "confidence": 0.95
+                            },
+                            "links": {
+                                "source": "declared",
+                                "confidence": 0.9
+                            },
+                            "naics": {
+                                "source": "harvested",
+                                "confidence": 0.8
+                            },
+                            "assets": {
+                                "source": "harvested",
+                                "confidence": 0.8
+                            },
+                            "colors": {
+                                "source": "harvested",
+                                "confidence": 0.7
+                            },
+                            "socials": {
+                                "source": "declared",
+                                "confidence": 0.8
+                            },
+                            "tagline": {
+                                "source": "declared",
+                                "confidence": 0.8
+                            },
+                            "legalName": {
+                                "source": "external"
+                            },
+                            "description": {
+                                "source": "external"
+                            },
+                            "foundedYear": {
+                                "source": "external"
+                            },
+                            "metaDescription": {
+                                "source": "declared",
+                                "confidence": 0.95
+                            }
+                        },
+                        "resolvedAt": "2026-12-18T03:27:10.739Z"
+                    }
+                }
+            }
+        }
+    ]
+}
