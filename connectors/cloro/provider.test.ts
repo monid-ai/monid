@@ -778,8 +778,11 @@ Deno.test({
 
 // Real recordings (2026-09-21 and 2026-12-13): the receipt settles an
 // answer, and an empty one is free whatever the receipt says. They were
-// made before cloro removed the 2-credit sync surcharge, so each receipt is
-// 2 credits above the card, and the card rides as mismatch.
+// made before cloro removed the 2-credit sync surcharge, so a receipt for an
+// answer is 2 credits above the card, and the card rides as mismatch. The
+// shopping receipt is 3.5 above (2 for the surcharge, 1.5 for 3 products that
+// the card cannot count). An empty answer claims no receipt and has no
+// mismatch.
 for (
     const recorded of <{
         id: string;

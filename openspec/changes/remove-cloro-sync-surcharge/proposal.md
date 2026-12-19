@@ -18,9 +18,12 @@ credits too high.
   description, the endpoint notes and the base-line descriptions no longer
   name a sync surcharge.
 - **Tests**: the card, the estimate and the claim tests use the new values.
-  The real recordings were made before the change, so each receipt is 2
-  credits above the card. The receipt still settles the run, and the card
-  rides as `mismatch`.
+  The real recordings were made before the change, so a receipt for an
+  answer is 2 credits above the card. The ChatGPT shopping recording is 3.5
+  credits above (8.5 against 5): 2 for the old surcharge and 1.5 for the 3
+  shopping products, which the card cannot count before the run. The receipt
+  still settles the run, and the card rides as `mismatch`. An empty answer
+  is free, so its receipt is not claimed and there is no `mismatch`.
 
 ## Impact
 
