@@ -1,11 +1,11 @@
 {
-    "name": "synthetic-provider-error",
-    "description": "SYNTHETIC, not recorded. The documented error envelope for a page that could not be read (422 blocked); errors are never charged.",
+    "name": "synthetic-blocked",
+    "description": "SYNTHETIC, not recorded. The documented error envelope for a page that could not be read (422 BLOCKED); errors are never charged. Shared by markdown and scrape.",
     "calls": [
         {
             "req": {
                 "method": "POST",
-                "url": "https://api.hydrafetch.com/v1/web/scrape",
+                "url": "{{request.url}}",
                 "body": {
                     "url": "https://blocked.example"
                 }

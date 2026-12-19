@@ -26,19 +26,7 @@ export default defineEndpoint({
         categories: ["web-scraping"],
     },
     request: { method: "POST", path: "/markdown" },
-    input: {
-        schema: { body: zMarkdownBody },
-        toRequest: ({ data, utils }) => {
-            const body = data.input.body ?? {};
-            return {
-                ...data.input,
-                body: utils.json.merge(body, {
-                    timeout: utils.json.optionalNum(body, "$.timeout") ??
-                        80_000,
-                }),
-            };
-        },
-    },
+    input: { schema: { body: zMarkdownBody } },
     usage: {
         model: {
             kind: UsageModelKind.PER_UNIT,

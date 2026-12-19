@@ -24,7 +24,7 @@ export default defineEndpoint({
         categories: ["jobs"],
     },
     request: { method: "POST", path: "/index/jobs/search" },
-    input: { schema: { body: zJobsSearchBody } },
+    input: { schema: { body: zJobsSearchBody.required({ limit: true }) } },
     usage: {
         model: {
             kind: UsageModelKind.PER_UNIT,

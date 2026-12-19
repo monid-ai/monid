@@ -1,11 +1,11 @@
 {
-    "name": "live-happy",
-    "description": "Recorded live from hydrafetch#markdown on 2026-12-19, trimmed by the recorder. The workspace balance is a placeholder.",
+    "name": "live-page",
+    "description": "Recorded live from hydrafetch#markdown on 2026-12-19: one page read, 201 with the page and its receipt (creditsUsed 1). Shared by markdown and scrape. The workspace balance is a placeholder.",
     "calls": [
         {
             "req": {
                 "method": "POST",
-                "url": "https://api.hydrafetch.com/v1/web/markdown",
+                "url": "{{request.url}}",
                 "body": {
                     "url": "https://example.com",
                     "maxAge": 0,

@@ -1,4 +1,4 @@
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json } from "@shared/core";
 import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
@@ -30,3 +30,15 @@ Deno.test(`${ID} unreadable (synthetic): data null is free`, async () => {
     assertEquals(result.httpStatus, 200);
     assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
 });
+
+const NO_PAGE: Record<string, Json>[] = [{}, { maxAge: 0 }];
+for (const queryParams of NO_PAGE) {
+    Deno.test(`${ID}: ${JSON.stringify(queryParams)} names no page, refused before any call`, async () => {
+        const unit = await testSealedUnit(ID);
+        await assertRejects(
+            () => runEndpoint({ unit, input: { queryParams }, mode: "replay" }),
+            Error,
+            "INVALID_INPUT",
+        );
+    });
+}

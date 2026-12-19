@@ -15,19 +15,7 @@ export default defineEndpoint({
         categories: ["web-scraping"],
     },
     request: { method: "POST", path: "/screenshot" },
-    input: {
-        schema: { body: zScreenshotBody },
-        toRequest: ({ data, utils }) => {
-            const body = data.input.body ?? {};
-            return {
-                ...data.input,
-                body: utils.json.merge(body, {
-                    timeout: utils.json.optionalNum(body, "$.timeout") ??
-                        80_000,
-                }),
-            };
-        },
-    },
+    input: { schema: { body: zScreenshotBody } },
     usage: {
         model: {
             kind: UsageModelKind.PER_CALL,

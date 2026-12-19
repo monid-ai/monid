@@ -25,7 +25,7 @@ export const zMapBody = z.object({
     order: z.enum(["newest", "oldest", "sitemap"]).optional().describe(
         "Sort by last-modified date; newest first by default.",
     ),
-    before: z.string().min(1).max(40).optional().describe(
+    before: z.string().min(1).optional().describe(
         "Only URLs last modified at or before this ISO timestamp, to page " +
             "through a large archive.",
     ),

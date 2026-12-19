@@ -1,11 +1,11 @@
 {
-    "name": "live-provider-error",
-    "description": "Recorded live from hydrafetch#markdown on 2026-12-19, trimmed by the recorder.",
+    "name": "live-invalid-url",
+    "description": "Recorded live from hydrafetch#markdown on 2026-12-19: a URL the API refuses, 400 with the error envelope. Shared by markdown and scrape.",
     "calls": [
         {
             "req": {
                 "method": "POST",
-                "url": "https://api.hydrafetch.com/v1/web/markdown",
+                "url": "{{request.url}}",
                 "body": {
                     "url": "not a url at all"
                 }

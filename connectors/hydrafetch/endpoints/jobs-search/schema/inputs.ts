@@ -29,8 +29,8 @@ export const zJobsSearchBody = z.object({
     postedWithinDays: z.number().int().min(1).max(365).optional().describe(
         "Only jobs posted in the last N days.",
     ),
-    limit: z.number().int().min(1).max(100).describe(
-        "How many jobs to return, best matches first.",
+    limit: z.number().int().min(1).max(100).optional().describe(
+        "How many jobs to return, best matches first. Defaults to 10.",
     ),
     includeDescriptions: z.boolean().optional().describe(
         "Include each job's description when we have it.",

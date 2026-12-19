@@ -1,11 +1,7 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { z } from "zod";
 import { zScrapeBody } from "./schema/inputs.ts";
 
-/**
- * `POST /scrape`: one URL in several formats at once. The binding offers
- * only the formats the page credit covers, so the price stays one credit
- * per delivered page; `data.usage.creditsUsed` is the evidence and claim.
- */
 export default defineEndpoint({
     meta: {
         displayName: "Scrape Page",
@@ -23,16 +19,21 @@ export default defineEndpoint({
     },
     request: { method: "POST", path: "/scrape" },
     input: {
-        schema: { body: zScrapeBody },
-        toRequest: ({ data, utils }) => {
-            const body = data.input.body ?? {};
-            return {
-                ...data.input,
-                body: utils.json.merge(body, {
-                    timeout: utils.json.optionalNum(body, "$.timeout") ??
-                        80_000,
-                }),
-            };
+        schema: {
+            // the flat page credit covers these formats only; summary, json
+            // and brand each add credits upstream, so the binding leaves
+            // them out and one page stays one credit
+            body: zScrapeBody.extend({
+                formats: z.array(z.enum([
+                    "markdown",
+                    "html",
+                    "rawHtml",
+                    "links",
+                    "structured",
+                ])).optional().describe(
+                    zScrapeBody.shape.formats.description ?? "",
+                ),
+            }),
         },
     },
     usage: {

@@ -30,3 +30,12 @@ Deno.test(`${ID} unresolved (live): an empty record is free`, async () => {
     assertEquals(result.httpStatus, 200);
     assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
 });
+
+Deno.test(`${ID} slow brand (synthetic 202): polls the job and bills the resolved brand`, async () => {
+    const { result } = await replay("synthetic-job");
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 5 },
+        evidence: { RESULT: 1 },
+    });
+});

@@ -1,4 +1,12 @@
-import { defineProvider, presets } from "@shared/core";
+import {
+    defineProvider,
+    type HookLogger,
+    type LifecycleOutcome,
+    type LifecycleStartData,
+    type LifecycleTickData,
+    type LifecycleUtils,
+    presets,
+} from "@shared/core";
 
 /**
  * Hydrafetch (hydrafetch.com): web data for agents: any URL as clean
@@ -16,7 +24,109 @@ import { defineProvider, presets } from "@shared/core";
  *     `data.usage.creditsUsed`; the claim is plucked and the whole `usage`
  *     block (it carries the workspace balance) is stripped. Routes without
  *     a receipt settle on the rate card.
+ *   - `lifecycle`: Hydrafetch answers inline for up to 90 s, then answers
+ *     202 `{ jobId, status: "running" }` and keeps working; the job still
+ *     charges when it finishes. A 2xx other than 202 settles at once. A
+ *     202 polls `GET /v1/web/jobs/{id}`: `completed` carries exactly the
+ *     body the call would have answered, so it settles through the same
+ *     evidence and receipt; `failed` carries `{ code, message, status }`
+ *     and settles as error-as-data at that status, never billed. A 429 or
+ *     5xx on a status read keeps polling; results are kept for an hour.
  */
+
+const startCall = async (
+    { utils }: {
+        data: LifecycleStartData;
+        utils: LifecycleUtils;
+        logger: HookLogger;
+    },
+): Promise<LifecycleOutcome> => {
+    const res = await utils.request();
+    if (res.status !== 202) {
+        return { kind: "COMPLETED", httpStatus: res.status, output: res.body };
+    }
+    const jobId = utils.json.optionalStr(res.body, "$.jobId");
+    if (jobId === undefined || jobId === "") {
+        throw Object.assign(
+            new Error("hydrafetch answered 202 without a job id"),
+            { retriable: false },
+        );
+    }
+    return {
+        kind: "RUNNING",
+        state: { externalRunId: jobId },
+        pollAfterMs: 3_000,
+    };
+};
+
+const pollCall = async (
+    { data, utils, logger }: {
+        data: LifecycleTickData;
+        utils: LifecycleUtils;
+        logger: HookLogger;
+    },
+): Promise<LifecycleOutcome> => {
+    const jobId = data.lifecycle.state.externalRunId;
+    if (jobId === undefined) {
+        throw Object.assign(
+            new Error("hydrafetch poll without externalRunId in state"),
+            { retriable: false },
+        );
+    }
+    const res = await utils.http({
+        method: "GET",
+        path: "/v1/web/jobs/" + encodeURIComponent(jobId),
+    }).catch((error) => {
+        if (error?.retriable === true) return undefined;
+        throw error;
+    });
+    if (res === undefined || res.status === 429 || res.status >= 500) {
+        logger.warn("hydrafetch job status read failed, polling again", {
+            jobId,
+            status: res?.status ?? 0,
+        });
+        return { kind: "RUNNING", pollAfterMs: 5_000 };
+    }
+    if (res.status < 200 || res.status >= 300) {
+        return { kind: "COMPLETED", httpStatus: res.status, output: res.body };
+    }
+    const status = utils.json.optionalStr(res.body, "$.status");
+    if (status === "completed") {
+        return {
+            kind: "COMPLETED",
+            httpStatus: 200,
+            output: utils.json.get(res.body, "$.result"),
+        };
+    }
+    if (status === "failed") {
+        const failedWith = utils.json.optionalNum(res.body, "$.error.status");
+        return {
+            kind: "COMPLETED",
+            httpStatus: failedWith !== undefined && failedWith >= 400
+                ? failedWith
+                : 502,
+            providerHttpStatus: 200,
+            output: {
+                success: false,
+                error: {
+                    code: utils.json.optionalStr(res.body, "$.error.code") ??
+                        "JOB_FAILED",
+                    message: utils.json.optionalStr(
+                        res.body,
+                        "$.error.message",
+                    ) ?? "The job failed",
+                },
+            },
+        };
+    }
+    if (status !== "running") {
+        logger.warn("hydrafetch job status not recognised, polling again", {
+            jobId,
+            status: status ?? "",
+        });
+    }
+    return { kind: "RUNNING", pollAfterMs: 3_000 };
+};
 export default defineProvider({
     name: "hydrafetch",
     meta: {
@@ -43,7 +153,11 @@ export default defineProvider({
     },
     auth: { inject: presets.auth.header("X-API-Key") },
     request: { baseUrl: "https://api.hydrafetch.com/v1/web" },
-    timeouts: { requestMs: 120_000, runMs: 120_000 },
+    // the vendor gives up on a job 300 s after it is queued and charges
+    // one that finishes in time; the run outlasts that so it never drops a
+    // billed result
+    timeouts: { requestMs: 120_000, runMs: 310_000 },
+    lifecycle: { start: startCall, poll: pollCall },
     usage: {
         credits: {
             default: {
