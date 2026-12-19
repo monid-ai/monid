@@ -1,0 +1,23 @@
+{
+    "name": "provider-error-401",
+    "description": "Recorded HTTP 401 invalid API key response from live https://api.unitcostlab.com/v1/cn-us-landed-cost (headers dropped).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "hts_code": "9503.00.0073",
+                    "unit_fob_usd": 2.4,
+                    "quantity": 500
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "INVALID_API_KEY"
+                }
+            }
+        }
+    ]
+}
