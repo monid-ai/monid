@@ -1,0 +1,179 @@
+{
+    "name": "synthetic-competitor-ad-angle-tracker",
+    "description": "Synthetic B016 snapshot from the public UnitCostLab catalog, analyzed offline. The elapsed time and remaining balance are simulated. No paid request was made.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "product": "competitor-ad-angle-tracker",
+                    "input": {
+                        "mode": "creative",
+                        "platform": "meta",
+                        "advertiser_id": "page-7",
+                        "region": "US",
+                        "samples": [
+                            {
+                                "observed_at": "2026-05-01T12:00:00Z",
+                                "complete": true,
+                                "comments": [],
+                                "ads": [
+                                    {
+                                        "ad_id": "a",
+                                        "status": "active",
+                                        "video_id": "v1",
+                                        "angles": [
+                                            "free shipping"
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "observed_at": "2026-05-04T12:00:00Z",
+                                "complete": false,
+                                "ads": [],
+                                "comments": []
+                            },
+                            {
+                                "observed_at": "2026-05-08T12:00:00Z",
+                                "complete": true,
+                                "ads": [
+                                    {
+                                        "ad_id": "a",
+                                        "status": "active",
+                                        "video_id": "v2",
+                                        "angles": [
+                                            "two-day delivery"
+                                        ]
+                                    },
+                                    {
+                                        "ad_id": "b",
+                                        "status": "active",
+                                        "landing_url": "https://shop.example/kit",
+                                        "angles": [
+                                            "bundle"
+                                        ]
+                                    }
+                                ],
+                                "comments": [
+                                    {
+                                        "comment_id": "c1",
+                                        "video_id": "v2",
+                                        "objection": "late arrival"
+                                    },
+                                    {
+                                        "comment_id": "c2",
+                                        "video_id": "unrelated",
+                                        "objection": "size"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "product": "competitor-ad-angle-tracker",
+                    "as_of": "2026-05-08T12:00:00.000Z",
+                    "elapsed_ms": 1,
+                    "coverage_complete": false,
+                    "sample_count": 3,
+                    "result": {
+                        "mode": "creative",
+                        "platform": "meta",
+                        "advertiser_id": "page-7",
+                        "region": "US",
+                        "as_of": "2026-05-08T12:00:00Z",
+                        "incomplete_samples": 1,
+                        "compared_from": "2026-05-01T12:00:00Z",
+                        "last_complete": "2026-05-08T12:00:00Z",
+                        "limitation": "Only complete snapshots are compared. Absence cannot confirm a stop. Comment links require a unique match and do not establish ad performance.",
+                        "action": "REVIEW_NEW_CLAIM",
+                        "status": "COMPARABLE",
+                        "active_ads": 2,
+                        "changes": {
+                            "first_observed": 1,
+                            "confirmed_new": 0,
+                            "reappeared": 0,
+                            "creative_changed": 1,
+                            "not_observed": 0,
+                            "confirmed_stopped": 0
+                        },
+                        "inactive_unconfirmed": 0,
+                        "added_angles": {
+                            "count": 2,
+                            "items": [
+                                "bundle",
+                                "two-day delivery"
+                            ]
+                        },
+                        "removed_angles": {
+                            "count": 1,
+                            "items": [
+                                "free shipping"
+                            ]
+                        },
+                        "creative_counts_by_angle": {
+                            "count": 3,
+                            "items": [
+                                {
+                                    "angle": "bundle",
+                                    "before": 0,
+                                    "now": 1,
+                                    "change": "NEW"
+                                },
+                                {
+                                    "angle": "two-day delivery",
+                                    "before": 0,
+                                    "now": 1,
+                                    "change": "NEW"
+                                },
+                                {
+                                    "angle": "free shipping",
+                                    "before": 1,
+                                    "now": 0,
+                                    "change": "ABSENT"
+                                }
+                            ]
+                        },
+                        "linked_objections": {
+                            "count": 1,
+                            "items": [
+                                {
+                                    "ad_id": "a",
+                                    "angles": [
+                                        "two-day delivery"
+                                    ],
+                                    "objection": "late arrival",
+                                    "comments": 1
+                                }
+                            ]
+                        },
+                        "comment_evidence": {
+                            "direct": 1,
+                            "landing_only": 0,
+                            "ambiguous": 0,
+                            "outside_window": 0,
+                            "unlinked": 1
+                        },
+                        "direct_new_claim_link": true,
+                        "unmatched_comments": 1,
+                        "ads_without_comments": {
+                            "count": 1,
+                            "items": [
+                                "b"
+                            ]
+                        }
+                    },
+                    "credits_charged": 8,
+                    "credits_remaining": 123,
+                    "charged": true,
+                    "ledger_unit_version": "cent_v2"
+                }
+            }
+        }
+    ]
+}
