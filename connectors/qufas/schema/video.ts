@@ -8,6 +8,7 @@ import {
     mediaReceipt,
     mediaUrl,
     prompt,
+    sourceUrl,
 } from "./common.ts";
 
 type Video =
@@ -59,7 +60,10 @@ export function video(model: Video, name: string) {
             "480P",
             "720P",
             "1080P",
-            ...(four ? ["4K"] as const : []),
+            "480p",
+            "720p",
+            "1080p",
+            ...(four ? ["4K", "4k"] as const : []),
         ]).default("720P"),
         ratio: z.enum([
             "adaptive",
@@ -87,7 +91,7 @@ export function video(model: Video, name: string) {
                     "reference_video",
                     ...(happy ? [] : ["file", "link"]),
                 ]),
-                url: mediaUrl,
+                url: sourceUrl,
             }),
         ])).max(happy ? 70 : 21).optional(),
         audio: z.boolean().optional(),
@@ -107,7 +111,11 @@ export function video(model: Video, name: string) {
                 seed: z.int().min(-1).max(2147483647).optional(),
                 prompt_extend: z.boolean().optional(),
             }),
-        ...(four ? { dynamic_range: z.enum(["sdr", "hdr"]).optional() } : {}),
+        ...(four
+            ? { dynamic_range: z.enum(["sdr", "hdr"]).optional() }
+            : happy
+            ? { dynamic_range: z.literal("sdr").optional() }
+            : {}),
     });
     return defineEndpoint({
         meta: {
@@ -139,10 +147,13 @@ export function video(model: Video, name: string) {
         usage: {
             model: { kind: UsageModelKind.COMPOSITE, components: rates(model) },
             estimate: ({ data }) => {
-                const b = data.input.body;
+                const b: typeof data.input.body & {
+                    dynamic_range?: "sdr" | "hdr";
+                } = data.input.body;
                 // Only HappyWan accepts this field and the schema materializes its default.
                 const happy = "reference_task_type" in b;
-                const hdr = b.dynamic_range === "hdr" && b.resolution === "4K";
+                const hdr = b.dynamic_range === "hdr" &&
+                    b.resolution.toUpperCase() === "4K";
                 const tier = b.resolution.toLowerCase() + (hdr ? "_hdr" : "");
                 const max = happy ? 45 : 30;
                 const output = b.duration === -1 ? max : b.duration;

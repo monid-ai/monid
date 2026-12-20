@@ -1,7 +1,14 @@
-import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { defineEndpoint, preset, Unit, UsageModelKind } from "@shared/core";
 import { z } from "zod";
 import { chatStart } from "./chat-start.ts";
-import { bindModel, imageSource, line, mediaUrl, prompt } from "./common.ts";
+import {
+    bindModel,
+    flashImage,
+    imageSource,
+    line,
+    prompt,
+    sourceUrl,
+} from "./common.ts";
 
 const text = z.union([
     z.strictObject({ role: z.enum(["system", "user"]), content: prompt }),
@@ -11,6 +18,19 @@ const text = z.union([
         reasoning_content: z.string().optional(),
     }),
 ]);
+const flashVisual = z.strictObject({
+    role: z.literal("user"),
+    content: z.array(z.union([
+        z.strictObject({ type: z.literal("text"), text: prompt }),
+        z.strictObject({
+            type: z.literal("image_url"),
+            image_url: z.strictObject({
+                url: flashImage,
+                detail: z.enum(["low", "high", "auto"]).optional(),
+            }),
+        }),
+    ])).min(1),
+});
 const visual = z.strictObject({
     role: z.literal("user"),
     content: z.array(z.union([
@@ -21,11 +41,28 @@ const visual = z.strictObject({
         }),
         z.strictObject({
             type: z.literal("video_url"),
-            video_url: z.strictObject({ url: mediaUrl }),
+            video_url: z.strictObject({ url: sourceUrl }),
         }),
     ])).min(1),
 });
 
+const efforts = z.enum([
+    "none",
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max",
+]);
+const flashThinking = z.union([
+    z.boolean(),
+    z.strictObject({
+        type: z.enum(["enabled", "disabled"]),
+        reasoning_effort: efforts.optional(),
+    }),
+    z.strictObject({ reasoning_effort: efforts }),
+]).nullable();
 const fnName = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
 const tool = z.strictObject({
     type: z.literal("function"),
@@ -35,30 +72,38 @@ const tool = z.strictObject({
         parameters: z.looseObject({ type: z.literal("object") }),
     }),
 });
-const toolTurn = z.union([
-    z.strictObject({
-        role: z.literal("tool"),
-        tool_call_id: prompt,
-        content: z.string(),
-    }),
-    z.strictObject({
-        role: z.literal("assistant"),
-        content: z.string().nullable(),
-        reasoning_content: z.string().optional(),
-        tool_calls: z.array(z.strictObject({
-            id: prompt,
-            type: z.literal("function"),
-            function: z.strictObject({ name: fnName, arguments: z.string() }),
-        })).min(1),
-    }),
-]);
+const toolTurn = (flash: boolean) =>
+    z.union([
+        z.strictObject({
+            role: z.literal("tool"),
+            tool_call_id: prompt,
+            name: fnName.optional(),
+            content: z.string(),
+        }),
+        z.strictObject({
+            role: z.literal("assistant"),
+            content: flash
+                ? z.string().nullable().optional()
+                : z.string().nullable(),
+            reasoning_content: z.string().optional(),
+            tool_calls: z.array(z.strictObject({
+                id: prompt,
+                type: z.literal("function"),
+                function: z.strictObject({
+                    name: fnName,
+                    arguments: z.string(),
+                }),
+            })).min(1),
+        }),
+    ]);
 
 type ChatModel =
     | "qwen4-max"
     | "qwen3.8-flash"
     | "glm-5.3"
     | "deepseek-v4-pro"
-    | "deepseek-v4.1-flash-1017";
+    | "deepseek-v4.1-flash-1017"
+    | "deepseek-v4.1-flash-1214";
 type Rates = readonly [number, number, number];
 function tokens([input, cached, output]: Rates) {
     return {
@@ -72,6 +117,65 @@ function tokens([input, cached, output]: Rates) {
     };
 }
 
+type ChatEstimate = (ctx: {
+    data: {
+        input: {
+            body: {
+                messages: unknown;
+                tools?: unknown;
+                max_tokens?: number;
+                prompt_cache_key?: unknown;
+                max_completion_tokens?: number;
+                enable_thinking?: unknown;
+                reasoning_effort?: unknown;
+            };
+        };
+    };
+}) => { counts: { input: number; output: number } };
+const chatEstimate = preset(
+    "qufas.chatEstimate",
+    (model: string): ChatEstimate => ({ data }) => {
+        const body = data.input.body;
+        let input = 0;
+        for (
+            const ch of JSON.stringify({
+                messages: body.messages,
+                tools: body.tools,
+            })
+        ) {
+            const n = ch.codePointAt(0)!;
+            input += n <= 127 ? 1 : n <= 2047 ? 2 : n <= 65535 ? 3 : 4;
+        }
+        // JSON Schema counts code points. The gateway counts UTF-16 units.
+        if (
+            body.prompt_cache_key !== undefined &&
+            (typeof body.prompt_cache_key !== "string" ||
+                body.prompt_cache_key.length > 256)
+        ) {
+            throw new Error("Invalid prompt_cache_key length.");
+        }
+        const qwen4 = model === "qwen4-max";
+        const standard = body.enable_thinking === false ||
+            body.reasoning_effort === "none";
+        const output = body.max_tokens ?? body.max_completion_tokens ??
+            (qwen4
+                ? (standard ? 131072 : 262144)
+                : model.startsWith("deepseek-v4.1-flash-")
+                ? 384000
+                : 8192);
+        if (
+            qwen4 &&
+            standard &&
+            output > 131072
+        ) {
+            throw new Error(
+                "Standard mode allows at most 131072 output tokens.",
+            );
+        }
+        return { counts: { input, output } };
+    },
+);
+
 export function chat(
     model: ChatModel,
     name: string,
@@ -80,23 +184,40 @@ export function chat(
     rates: Rates,
     offPeak?: Rates,
 ) {
+    const flash = model.startsWith("deepseek-v4.1-flash-");
     const vision = model === "qwen3.8-flash";
-    const body = z.strictObject({
+    const history = toolTurn(flash);
+    const declaration = flash
+        ? tool.extend({
+            function: tool.shape.function.extend({
+                parameters: tool.shape.function.shape.parameters.optional(),
+            }),
+        })
+        : tool;
+    const primary = z.strictObject({
         messages: z.array(
             vision
-                ? z.union([text, visual, toolTurn])
+                ? z.union([text, visual, history])
                 : model === "qwen4-max"
                 ? text
-                : z.union([text, toolTurn]),
+                : flash
+                ? z.union([text, flashVisual, history])
+                : z.union([text, history]),
         ).min(1),
-        max_tokens: z.int().min(1).max(max),
-        ...(model === "glm-5.3"
-            ? {}
-            : { enable_thinking: z.boolean().optional() }),
+        max_tokens: z.int().min(1).max(max).optional(),
+        ...(model === "deepseek-v4.1-flash-1214"
+            ? {
+                prompt_cache_key: prompt.max(256).optional(),
+                x_session_id: z.string().regex(/^[\x21-\x7e]{1,256}$/)
+                    .optional(),
+            }
+            : {}),
+        enable_thinking: (model === "glm-5.3" ? z.literal(true) : z.boolean())
+            .optional(),
         ...(model === "qwen4-max" ? {} : {
-            tools: z.array(tool).min(1).optional(),
+            tools: z.array(declaration).min(1).optional(),
             tool_choice: z.union([
-                model.endsWith("1017")
+                flash
                     ? z.enum(["auto", "none", "required"])
                     : z.enum(["auto", "none"]),
                 z.strictObject({
@@ -106,7 +227,7 @@ export function chat(
             ]).optional(),
             response_format: z.union([
                 z.strictObject({ type: z.enum(["text", "json_object"]) }),
-                ...(vision || model.endsWith("1017")
+                ...(vision || flash
                     ? [z.strictObject({
                         type: z.literal("json_schema"),
                         json_schema: z.strictObject({
@@ -123,13 +244,13 @@ export function chat(
         stream: z.boolean().optional(),
         top_p: z.number().gt(0).max(1).optional(),
         stop: z.union([prompt, z.array(prompt).min(1).max(4)]).optional(),
-        ...(vision || model === "qwen4-max" || model.endsWith("1017")
+        ...(vision || model === "qwen4-max" || flash
             ? {
                 seed: z.int().min(0).max(2147483647).optional(),
                 presence_penalty: z.number().min(-2).max(2).optional(),
             }
             : {}),
-        ...(vision || model.endsWith("1017")
+        ...(vision || flash
             ? { parallel_tool_calls: z.boolean().optional() }
             : {}),
         ...(vision || model === "qwen4-max"
@@ -138,45 +259,55 @@ export function chat(
                 thinking_budget: z.int().min(1).max(max).optional(),
             }
             : {}),
-        ...(model === "qwen4-max"
-            ? {
-                reasoning_effort: z.enum([
-                    "none",
-                    "minimal",
-                    "low",
-                    "medium",
-                    "high",
-                    "xhigh",
-                    "max",
-                ]).optional(),
-            }
+        ...(model === "qwen4-max" || flash
+            ? { reasoning_effort: efforts.optional() }
             : model === "deepseek-v4-pro"
             ? { reasoning_effort: z.enum(["high", "max"]).optional() }
-            : model.endsWith("1017")
+            : {}),
+        ...(flash
             ? {
-                reasoning_effort: z.enum([
-                    "none",
-                    "low",
-                    "medium",
-                    "high",
-                    "max",
-                ]).optional(),
+                thinking: flashThinking.optional(),
+                reasoning: z.strictObject({ effort: efforts }).optional(),
             }
             : {}),
         ...(model === "glm-5.3" ? { tool_stream: z.boolean().optional() } : {}),
-        temperature: z.number().min(0).lt(2).optional(),
+        temperature:
+            (flash ? z.number().min(0).max(2) : z.number().min(0).lt(2))
+                .optional(),
     });
+    const body = !flash
+        ? z.union([
+            primary,
+            primary.omit({ max_tokens: true }).extend({
+                max_completion_tokens: primary.shape.max_tokens.unwrap(),
+            }),
+        ])
+        : primary;
     const low = offPeak ? tokens(offPeak) : undefined;
     return defineEndpoint({
         meta: {
             displayName: name,
             summary,
             description: summary +
-                " Send a conversation and a completion token limit. Returns the assistant response, reasoning when supplied, and token usage as JSON.",
+                " Send a conversation. Set a completion limit to control the reservation. Returns the assistant response, reasoning when supplied, and token usage as JSON.",
             categories: ["text-generation"],
             docsUrl: "https://qufas.ai/docs/api-reference/chat-completions",
             notes: [
                 "Set stream to true for SSE. Local hosts can observe deltas with streamingTransport. Estimates count serialized input bytes and the completion cap.",
+                ...(flash
+                    ? ["Up to eight HTTPS or inline PNG, JPEG or WebP images and 10 MiB inline per request. Visual tokens can exceed the text estimate."]
+                    : []),
+                flash
+                    ? "Omitting max_tokens can reserve 384000 output tokens. Temperature accepts 0 through 2 inclusive. Use reasoning_effort, thinking.reasoning_effort or reasoning.effort."
+                    : "Use at most one of max_tokens and max_completion_tokens. Omission uses the service default and can reserve a large budget.",
+                ...(model === "deepseek-v4.1-flash-1214"
+                    ? [
+                        "Optional routing hints. prompt_cache_key accepts nonblank text up to 256 UTF-16 units. x_session_id sets X-Session-ID on the chat POST only (1–256 visible ASCII characters without spaces). Reuse opaque values for related turns. Cache hits are not guaranteed.",
+                    ]
+                    : []),
+                ...(model === "qwen4-max"
+                    ? ["Standard mode allows 131072 tokens."]
+                    : []),
                 ...(vision
                     ? ["Image and video token usage depends on the media and can exceed the text estimate."]
                     : []),
@@ -220,20 +351,7 @@ export function chat(
                         : {}),
                 },
             },
-            estimate: ({ data }) => {
-                const body = data.input.body;
-                let input = 0;
-                for (
-                    const ch of JSON.stringify({
-                        messages: body.messages,
-                        tools: body.tools,
-                    })
-                ) {
-                    const n = ch.codePointAt(0)!;
-                    input += n <= 127 ? 1 : n <= 2047 ? 2 : n <= 65535 ? 3 : 4;
-                }
-                return { counts: { input, output: body.max_tokens } };
-            },
+            estimate: chatEstimate(model),
             evidence: ({ data, utils }) => {
                 const read = (key: string) =>
                     utils.json.optionalNum(data.output, "$.usage." + key);

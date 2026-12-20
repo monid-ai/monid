@@ -18,6 +18,73 @@ export default defineProvider({
     auth: { inject: presets.auth.bearer() },
     request: { baseUrl: "https://qufas.ai" },
     timeouts: { requestMs: 610000, runMs: 1800000, pollMs: 10000 },
+    output: {
+        fromError: ({ data, utils }) => {
+            const status = utils.json.optionalGet(
+                data.output,
+                "$.qufas_http_status",
+            );
+            if (status !== 429 && status !== 402 && status !== 409) {
+                return data.output;
+            }
+            const raw = utils.json.optionalGet(data.output, "$.code");
+            const delay = utils.json.optionalGet(data.output, "$.delay");
+            const id = utils.json.optionalGet(data.output, "$.id");
+            const identity: Record<string, string | number> =
+                typeof id === "string" && /^req_[a-z0-9]{1,96}$/.test(id)
+                    ? { request_id: id }
+                    : {};
+            if (status === 409) {
+                const code = raw === "operation_pending_review" ||
+                        raw === "duplicate_request" ||
+                        raw === "idempotency_conflict"
+                    ? raw
+                    : "request_conflict";
+                return {
+                    error: {
+                        code,
+                        type: "request_conflict",
+                        ...identity,
+                        message:
+                            "Check the original request and its receipt. Do not resubmit with a new key.",
+                    },
+                };
+            }
+            const budget = raw === "monthly_spend_limit_exceeded" ||
+                raw === "budget_exceeded";
+            const temporary = status === 429 && !budget;
+            const code = status === 402
+                ? "insufficient_balance"
+                : budget
+                ? raw
+                : typeof raw === "string" &&
+                        /^(tokenhub_42900[1-6]|provider_rate_limit|rate_limit_exceeded|provider_rejected|rate_limited)$/
+                            .test(raw)
+                ? raw
+                : "rate_limit_exceeded";
+            const seconds =
+                temporary && typeof delay === "string" && /^\d+$/.test(delay) &&
+                    Number.isSafeInteger(Number(delay))
+                    ? Number(delay)
+                    : undefined;
+            if (seconds !== undefined) identity.retry_after_seconds = seconds;
+            return {
+                error: {
+                    code,
+                    type: temporary ? "rate_limit_error" : "quota_error",
+                    message: status === 402
+                        ? "Check available balance and pending reservations."
+                        : budget
+                        ? "Check the monthly spending limit before trying again."
+                        : seconds === undefined
+                        ? "Rate limited. Wait before trying again."
+                        : "Rate limited. Wait at least " + seconds +
+                            " seconds before trying again.",
+                    ...identity,
+                },
+            };
+        },
+    },
     usage: {
         credits: { default: { label: "US dollars" } },
         // An inline cost or an ID-matched generation receipt overrides the rate card.
@@ -125,6 +192,25 @@ export default defineProvider({
                     "Idempotency-Key": data.run.runId,
                 },
             });
+            if (
+                res.status === 429 || res.status === 402 || res.status === 409
+            ) {
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: res.status,
+                    output: {
+                        qufas_http_status: res.status,
+                        code:
+                            utils.json.optionalGet(res.body, "$.error.code") ??
+                                null,
+                        delay: res.headers["retry-after"] ?? null,
+                        id: res.headers["x-qufas-request-id"] ??
+                            res.headers["x-request-id"] ??
+                            utils.json.optionalGet(res.body, "$.request_id") ??
+                            null,
+                    },
+                };
+            }
             const output = res.body;
             if (res.status < 200 || res.status >= 300) {
                 return { kind: "COMPLETED", httpStatus: res.status, output };
@@ -166,9 +252,42 @@ export default defineProvider({
             const path = data.request.url.endsWith("/videos")
                 ? "/v1/videos/"
                 : "/v1/images/generations/";
-            const res = await utils.http({ method: "GET", path: path + id });
+            // Direct poll callers still receive a failed tick. The local
+            // orchestrator may retry this specific read using the saved ID.
+            const transient = (reason: string) =>
+                Object.assign(
+                    new Error(
+                        "Temporary Qufas lookup failure for " + id + ": " +
+                            reason,
+                    ),
+                    { readOnlyPoll: true },
+                );
+            const res = await utils.http({ method: "GET", path: path + id })
+                .catch((error) => {
+                    if (error?.code !== "EXECUTION_FAILED") throw error;
+                    throw transient("transport");
+                });
             if (res.status === 408 || res.status === 429 || res.status >= 500) {
-                throw new Error("Retry Qufas job lookup: " + res.status);
+                const code = utils.json.optionalGet(res.body, "$.error.code");
+                const delay = res.headers["retry-after"];
+                if (
+                    code === "monthly_spend_limit_exceeded" ||
+                    code === "budget_exceeded" ||
+                    (delay !== undefined &&
+                        (!/^\d+$/.test(delay) ||
+                            !Number.isSafeInteger(Number(delay) * 1000)))
+                ) {
+                    throw Object.assign(
+                        new Error(
+                            "Check quota or wait before looking up " + id +
+                                ". Do not resubmit.",
+                        ),
+                        { retriable: false },
+                    );
+                }
+                throw Object.assign(transient(String(res.status)), {
+                    retryAfterMs: Number(delay ?? 0) * 1000,
+                });
             }
             const output = res.body;
             if (res.status < 200 || res.status >= 300) {

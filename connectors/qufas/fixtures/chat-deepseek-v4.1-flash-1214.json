@@ -1,0 +1,49 @@
+{
+    "name": "chat-deepseek-v4.1-flash-1214",
+    "description": "Flash 1214. Redacted Qufas streaming test with four data events, usage and verified USD receipt.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": "Reply only OK."
+                        }
+                    ],
+                    "reasoning_effort": "none",
+                    "max_tokens": 64,
+                    "stream": true,
+                    "model": "deepseek-v4.1-flash-1214",
+                    "stream_options": {
+                        "include_usage": true
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": "data: {\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"logprobs\":null}]}\n\ndata: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\"OK\"},\"logprobs\":null}]}\n\ndata: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\",\"logprobs\":null}]}\n\ndata: {\"choices\":[],\"usage\":{\"prompt_tokens\":8,\"completion_tokens\":2,\"total_tokens\":10,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens_details\":{\"reasoning_tokens\":0}}}\n\ndata: [DONE]\n\n"
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/generations/req_fixture"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "req_fixture",
+                    "model": "deepseek-v4.1-flash-1214",
+                    "status": "completed",
+                    "cost": {
+                        "total": "0.000001872000",
+                        "currency": "USD"
+                    }
+                }
+            }
+        }
+    ]
+}

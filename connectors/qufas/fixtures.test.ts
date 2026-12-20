@@ -10,6 +10,7 @@ const cases = [
     ["chat", "glm-5.3", 0.00008211],
     ["chat", "deepseek-v4-pro", 0.000139536],
     ["chat", "deepseek-v4.1-flash-1017", 0.000046332],
+    ["chat", "deepseek-v4.1-flash-1214", 0.000001872],
     ["image", "qwen-image-3.0", 0.0225],
     ["image", "qwen-image-3.0-pro", 0.0585],
     ["image", "qwen-image-2.1-turbo", 0.0208],
@@ -54,7 +55,7 @@ for (const [kind, model, usd] of cases) {
                         );
                         const res = await replay(input, init);
                         // The recorder deliberately drops request IDs. Supply an inert one only
-                        // for the two chains that exercise a generation lookup. replayFetch
+                        // for the chains that exercise a generation lookup. replayFetch
                         // JSON-encodes all bodies, so restore the event stream's wire format.
                         if (
                             index === 1 && kind === "chat" &&
@@ -94,7 +95,11 @@ for (const [kind, model, usd] of cases) {
                 const chat = result.output as {
                     choices: { message: { content: string } }[];
                 };
-                assert(chat.choices[0].message.content.includes("42"));
+                assert(
+                    chat.choices[0].message.content.includes(
+                        model.endsWith("1214") ? "OK" : "42",
+                    ),
+                );
             } else {
                 assertEquals(
                     result.output,

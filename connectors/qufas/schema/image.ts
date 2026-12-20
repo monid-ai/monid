@@ -85,11 +85,13 @@ export function image(
                         : image
                         ? 1
                         : 0;
-                    counts[
-                        size === "1024x1024" || size === "1024*1024"
-                            ? "output"
-                            : "large"
-                    ] = n;
+                    // Qwen Image 3.0 tiers use pixel area. Unknown output sizes
+                    // reserve the higher tier, then settle on the delivered type.
+                    const [w, h] = size.split(/[x*]/).map(Number);
+                    const area = w * h;
+                    const small = area >= 512 ** 2 && area <= 2250000 &&
+                        w <= 8 * h && h <= 8 * w;
+                    counts[small ? "output" : "large"] = n;
                 } else counts.RESULT = n;
                 return { counts };
             },

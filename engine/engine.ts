@@ -619,6 +619,8 @@ export class LoadedEndpoint implements RunnableEndpoint {
             }
         }
         let tick = await this.start(runInput, run);
+        let remainingReadRetries = 2;
+        let pendingReadError: EngineError | undefined;
         while (tick.kind === RunKind.RUNNING) {
             if (this.now().getTime() > deadline) {
                 return await this.timeOut(runInput, tick.state, run);
@@ -633,11 +635,48 @@ export class LoadedEndpoint implements RunnableEndpoint {
                     Math.min(tick.pollAfterMs, Math.max(remaining, 0)),
                     opts?.signal,
                 );
-                // NOT retried on failure, even a retriable one: a poll is
-                // not read-only everywhere (cloro sends its paid request
-                // from poll, with no idempotency key), so a second attempt
-                // could pay twice
-                tick = await this.poll(runInput, state, run);
+                // A delayed wake-up must not send a late recovery GET.
+                if (
+                    pendingReadError &&
+                    (opts?.signal?.aborted || this.now().getTime() >= deadline)
+                ) throw pendingReadError;
+                pendingReadError = undefined;
+                // A poll may itself be billable. A retriable error alone is
+                // insufficient. Only an explicit read-only failure signaled by
+                // the hook can repeat this tick. Never rerun start or sleep on
+                // cancellation. Respect the server delay, saved state and deadline.
+                try {
+                    tick = await this.poll(runInput, state, run);
+                } catch (error) {
+                    if (
+                        tick.kind === RunKind.RUNNING &&
+                        remainingReadRetries > 0 && state.externalRunId &&
+                        !opts?.signal?.aborted &&
+                        this.now().getTime() < deadline &&
+                        error instanceof EngineError &&
+                        error.code === EngineErrorCode.EXECUTION_FAILED &&
+                        error.cause instanceof Error &&
+                        "readOnlyPoll" in error.cause &&
+                        error.cause.readOnlyPoll === true
+                    ) {
+                        const delay = "retryAfterMs" in error.cause
+                            ? error.cause.retryAfterMs
+                            : 0;
+                        if (
+                            typeof delay !== "number" ||
+                            !Number.isSafeInteger(delay) || delay < 0
+                        ) throw error;
+                        const pollAfterMs = Math.max(tick.pollAfterMs, delay);
+                        if (pollAfterMs >= deadline - this.now().getTime()) {
+                            throw error;
+                        }
+                        tick = { ...tick, pollAfterMs };
+                        pendingReadError = error;
+                        remainingReadRetries--;
+                        continue;
+                    }
+                    throw error;
+                }
             } catch (error) {
                 // a failed poll or a failed or aborted nap leaves a
                 // submitted job running

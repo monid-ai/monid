@@ -12,26 +12,61 @@ export const chatStart = async (
     const body = data.input.body as Json;
     const get = (key: string) => utils.json.optionalGet(body, "$." + key);
     const model = get("model");
-    const effort = get("reasoning_effort");
+    const flash = model === "deepseek-v4.1-flash-1017" ||
+        model === "deepseek-v4.1-flash-1214";
+    let effort = get("reasoning_effort");
     const budget = get("thinking_budget");
-    const disabled = get("enable_thinking") === false || effort === "none";
+    let enabled = get("enable_thinking");
     const tools = get("tools"), choice = get("tool_choice");
     const invalid = (message: string) => ({
         kind: "COMPLETED" as const,
         httpStatus: 400,
         output: { error: { code: "invalid_parameters", message } },
     });
+    if (flash) {
+        // Mirror the public gateway's precedence without dropping SDK aliases.
+        const thinking = get("thinking");
+        const mode = typeof thinking === "boolean"
+            ? thinking
+            : thinking && typeof thinking === "object" && "type" in thinking
+            ? thinking.type === "enabled"
+            : undefined;
+        const reasoning = get("reasoning");
+        const levels = [
+            effort,
+            thinking && typeof thinking === "object" &&
+                "reasoning_effort" in thinking
+                ? thinking.reasoning_effort
+                : undefined,
+            reasoning && typeof reasoning === "object" && "effort" in reasoning
+                ? reasoning.effort
+                : undefined,
+        ].filter((v) => v !== undefined);
+        if (
+            levels.some((v) => v !== levels[0]) ||
+            (mode !== undefined && enabled !== undefined && enabled !== mode)
+        ) {
+            return invalid("Conflicting thinking controls.");
+        }
+        effort = levels[0];
+        // An explicit thinking.type wins over effort, including "none".
+        if (mode === false || (mode === true && effort === "none")) {
+            effort = undefined;
+        }
+        enabled = enabled ?? mode;
+    }
+    const disabled = enabled === false || effort === "none";
     if (effort !== undefined && budget !== undefined) {
         return invalid("Choose a reasoning effort or a thinking budget.");
     }
     if (
         disabled &&
-        (get("enable_thinking") === true || budget !== undefined ||
+        (enabled === true || budget !== undefined ||
             effort !== undefined && effort !== "none")
     ) return invalid("The selected controls require thinking.");
     if (
         model === "qwen4-max" && disabled &&
-        utils.json.num(body, "$.max_tokens") > 131072
+        Number(get("max_tokens")) > 131072
     ) return invalid("Standard mode allows at most 131072 output tokens.");
     if (
         (get("parallel_tool_calls") || choice && choice !== "none") &&
@@ -47,13 +82,81 @@ export const chatStart = async (
     if (get("tool_stream") && !get("stream")) {
         return invalid("tool_stream requires stream.");
     }
-    const res = await utils.request({
-        headers: { ...data.request.headers, "Idempotency-Key": data.run.runId },
-    });
+    if (flash) {
+        const messages = get("messages");
+        let images = 0, bytes = 0;
+        for (const turn of Array.isArray(messages) ? messages : []) {
+            const parts = utils.json.optionalGet(turn, "$.content");
+            if (!Array.isArray(parts)) continue;
+            for (const part of parts) {
+                const src = utils.json.optionalGet(part, "$.image_url.url");
+                if (typeof src !== "string") continue;
+                images++;
+                if (src.startsWith("data:")) {
+                    const data = src.slice(src.indexOf(",") + 1);
+                    const bare = data.replace(/=+$/, "");
+                    if (
+                        bare.length % 4 === 1 ||
+                        data.length - bare.length > 2 ||
+                        (bare !== data && data.length % 4 !== 0)
+                    ) {
+                        return invalid("Invalid inline image encoding.");
+                    }
+                    bytes += Math.floor(bare.length * 3 / 4);
+                }
+            }
+        }
+        if (images > 8 || bytes > 10 * 1024 * 1024) {
+            return invalid(
+                "Flash accepts at most 8 images and 10 MiB of inline data.",
+            );
+        }
+    }
+    const key = get("prompt_cache_key"), session = get("x_session_id");
+    if (
+        (key !== undefined || session !== undefined) &&
+        model !== "deepseek-v4.1-flash-1214"
+    ) return invalid("Unsupported cache hints.");
+    if (
+        key !== undefined &&
+        (typeof key !== "string" || !key.trim() || key.length > 256)
+    ) return invalid("Invalid prompt_cache_key.");
+    const headers: Record<string, string> = {
+        ...data.request.headers,
+        "Idempotency-Key": data.run.runId,
+    };
+    let wire = body;
+    if (
+        body && typeof body === "object" && !Array.isArray(body) &&
+        "x_session_id" in body
+    ) {
+        const { x_session_id, ...rest } = body;
+        if (
+            typeof x_session_id !== "string" ||
+            !/^[\x21-\x7e]{1,256}$/.test(x_session_id)
+        ) return invalid("Invalid X-Session-ID.");
+        headers["X-Session-ID"] = x_session_id;
+        wire = rest;
+    }
+    const res = await utils.request({ body: wire, headers });
+    if (res.status === 429 || res.status === 402 || res.status === 409) {
+        return {
+            kind: "COMPLETED",
+            httpStatus: res.status,
+            output: {
+                qufas_http_status: res.status,
+                code: utils.json.optionalGet(res.body, "$.error.code") ?? null,
+                delay: res.headers["retry-after"] ?? null,
+                id: res.headers["x-qufas-request-id"] ??
+                    res.headers["x-request-id"] ??
+                    utils.json.optionalGet(res.body, "$.request_id") ?? null,
+            },
+        };
+    }
     if (res.status < 200 || res.status >= 300) {
         return { kind: "COMPLETED", httpStatus: res.status, output: res.body };
     }
-    const requestId = res.headers["x-qufas-request-id"] ??
+    let requestId: string | undefined = res.headers["x-qufas-request-id"] ??
         res.headers["x-request-id"];
     let output = res.body;
     const fail = (message: string): never => {
@@ -67,6 +170,14 @@ export const chatStart = async (
             { retriable: false },
         );
     };
+    if (
+        utils.json.optionalGet(output, "$.object") === "billing.operation" &&
+        utils.json.optionalGet(output, "$.status") === "settled"
+    ) {
+        fail(
+            "This operation was already settled. Check the original receipt. Do not resubmit.",
+        );
+    }
     if (get("stream") === true && typeof output === "string") {
         let done = false, finish = "", content = "", reasoning = "";
         const calls: {
@@ -78,9 +189,16 @@ export const chatStart = async (
             object: "chat.completion",
             model: model!,
         };
-        for (const line of output.split(/\r?\n/)) {
-            if (!line.startsWith("data:")) continue;
-            const raw = line.slice(5).trim();
+        // Fold data fields at the blank line, including CR-only streams.
+        const events = output.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n")
+            .split(/\n\n+/);
+        events.pop(); // SSE discards an event that has no dispatch boundary.
+        for (const block of events) {
+            const raw = block.split("\n").filter((line) =>
+                line === "data" || line.startsWith("data:")
+            )
+                .map((line) => line.slice(5).replace(/^ /, "")).join("\n")
+                .trim();
             if (!raw) continue;
             if (done) fail("Unexpected data after SSE completion");
             if (raw === "[DONE]") {
@@ -96,17 +214,62 @@ export const chatStart = async (
             if (
                 !chunk || chunk.error || !Array.isArray(chunk.choices) ||
                 chunk.choices.length > 1
-            ) fail("Qufas stream failed");
+            ) {
+                if (chunk?.error?.code === "operation_pending_review") {
+                    fail(
+                        "Operation pending review. Check the original receipt. Do not resubmit.",
+                    );
+                }
+                fail("Qufas stream failed");
+            }
             if (chunk.id) result.id = chunk.id;
             if (chunk.created) result.created = chunk.created;
-            if (chunk.usage) result.usage = chunk.usage;
+            if (chunk.usage) {
+                result.usage = chunk.usage;
+                if (chunk.choices.length === 0 && requestId === undefined) {
+                    const candidate = chunk.metadata?.request_id;
+                    if (
+                        typeof candidate === "string" &&
+                        /^req_[a-z0-9]{1,96}$/.test(candidate)
+                    ) {
+                        requestId = candidate;
+                    }
+                }
+            }
             const c = chunk.choices[0];
-            if (!c) continue;
+            if (!chunk.choices.length) continue;
+            if (!c || typeof c !== "object" || Array.isArray(c)) {
+                fail("Invalid stream choice");
+            }
             const delta = c.delta ?? {};
+            if (
+                typeof delta !== "object" || Array.isArray(delta) ||
+                [
+                    delta.content,
+                    delta.reasoning_content,
+                    delta.reasoning,
+                    c.finish_reason,
+                ].some((v) => v != null && typeof v !== "string")
+            ) fail("Invalid stream delta");
             if (c.finish_reason) finish = c.finish_reason;
             content += delta.content ?? "";
             reasoning += delta.reasoning_content ?? delta.reasoning ?? "";
+            if (
+                delta.tool_calls !== undefined &&
+                !Array.isArray(delta.tool_calls)
+            ) fail("Invalid tool deltas");
             for (const part of delta.tool_calls ?? []) {
+                if (
+                    !part || typeof part !== "object" || Array.isArray(part) ||
+                    (part.id !== undefined && typeof part.id !== "string") ||
+                    (part.type !== undefined && part.type !== "function") ||
+                    (part.function !== undefined &&
+                        (!part.function || typeof part.function !== "object" ||
+                            Array.isArray(part.function))) ||
+                    [part.function?.name, part.function?.arguments].some((v) =>
+                        v !== undefined && typeof v !== "string"
+                    )
+                ) fail("Invalid tool delta");
                 const index = part.index;
                 if (
                     !Number.isInteger(index) || index < 0 ||
@@ -159,29 +322,70 @@ export const chatStart = async (
         !utils.json.optionalGet(output, "$.cost_usd") && requestId &&
         /^req_[a-z0-9]{1,96}$/.test(requestId)
     ) {
-        const receipt = await utils.http({
-            method: "GET",
-            path: "/v1/generations/" + requestId,
-            requestMs: 15000,
-        }).catch(() => undefined);
-        if (receipt?.status === 200) {
+        // The original GET budget is 15s. Only Flash needs confirmation.
+        // Leave the completion in memory while waiting for its own receipt.
+        const strict = flash;
+        let wait = 0, remaining = 15000;
+        for (let attempt = 0; attempt < (strict ? 3 : 1); attempt++) {
+            if (wait >= remaining) break;
+            if (wait) await utils.sleep(wait);
+            const requestMs = strict
+                ? Math.min(4500, remaining - wait)
+                : remaining;
+            remaining -= wait + requestMs;
+            wait = (attempt + 1) * 250;
+            const receipt = await utils.http({
+                method: "GET",
+                path: "/v1/generations/" + requestId,
+                requestMs,
+            }).catch((error) => {
+                if (error?.retriable === false) fail("Invalid receipt lookup");
+                return undefined;
+            });
+            if (receipt && (receipt.status === 429 || receipt.status === 503)) {
+                const code = utils.json.optionalGet(
+                    receipt.body,
+                    "$.error.code",
+                );
+                if (
+                    code === "monthly_spend_limit_exceeded" ||
+                    code === "budget_exceeded"
+                ) break;
+                const delay = receipt.headers["retry-after"];
+                if (delay !== undefined) {
+                    if (!/^\d+$/.test(delay)) break;
+                    wait = Math.max(wait, Number(delay) * 1000);
+                }
+            }
+            if (
+                !receipt || receipt.status === 408 || receipt.status === 429 ||
+                receipt.status >= 500
+            ) continue;
+            if (receipt.status !== 200) break;
             const r = receipt.body;
             if (
                 utils.json.optionalGet(r, "$.id") !== requestId ||
                 utils.json.optionalGet(r, "$.model") !== model
-            ) fail("Mismatched Qufas generation receipt");
+            ) {
+                fail("Mismatched Qufas generation receipt");
+            }
+            const status = utils.json.optionalGet(r, "$.status");
+            if (status === "failed" || status === "cancelled") break;
+            if (status !== "completed") continue;
+            const currency = utils.json.optionalGet(r, "$.cost.currency");
             const total = utils.json.optionalGet(r, "$.cost.total");
-            if (
-                utils.json.optionalGet(r, "$.status") === "completed" &&
-                utils.json.optionalGet(r, "$.cost.currency") === "USD" &&
-                total != null
-            ) output = utils.json.merge(output, { cost_usd: total });
+            if (currency != null && currency !== "USD") {
+                fail("Unexpected Qufas receipt currency");
+            }
+            if (total == null || currency !== "USD") continue;
+            output = utils.json.merge(output, { cost_usd: total });
+            break;
         }
     }
     const charged = utils.json.optionalGet(output, "$.cost_usd");
-    if (model === "deepseek-v4.1-flash-1017" && !charged) {
+    if (flash && !charged) {
         fail(
-            "Missing confirmed Flash 1017 debit. Check the original request ID before retrying.",
+            "Missing confirmed Flash debit. Reconcile the original request ID. Do not resubmit the generation.",
         );
     }
     return { kind: "COMPLETED", httpStatus: res.status, output };

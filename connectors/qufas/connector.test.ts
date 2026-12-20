@@ -74,6 +74,7 @@ const chatPrices: Record<string, number> = {
     "glm-5.3": 0.000110568,
     "deepseek-v4-pro": 0.00016014,
     "deepseek-v4.1-flash-1017": 0.0000199134,
+    "deepseek-v4.1-flash-1214": 0.0000199134,
 };
 const imagePrices: Record<string, number> = {
     "qwen-image-3.0": 0.027,
@@ -105,7 +106,9 @@ for (const [model, price] of Object.entries(chatPrices)) {
         async () => {
             const { loaded, calls } = await load("chat", model, [
                 200,
-                model.endsWith("1017") ? { ...reply, cost_usd: price } : reply,
+                model.startsWith("deepseek-v4.1-flash-")
+                    ? { ...reply, cost_usd: price }
+                    : reply,
             ]);
             const result = await loaded.start({ body: chatBody }, run);
             assert(result.kind === "COMPLETED");
@@ -544,9 +547,11 @@ Deno.test("qufas: custom image dimensions and base64 output", async () => {
         size: "1600x960",
         response_format: "b64_json",
     };
-    assertAlmostEquals(loaded.estimate({ body }).credits.default, 0.0585);
+    assertAlmostEquals(loaded.estimate({ body }).credits.default, 0.03225);
     const result = await loaded.run({ body });
     assertEquals(calls[0].body?.size, "1600x960");
+    // The returned 2K receipt overrides the estimated 1K request.
+    assertAlmostEquals(result.usage.credits.default, 0.0585);
     assertEquals(result.usage.mismatch, undefined);
 });
 
