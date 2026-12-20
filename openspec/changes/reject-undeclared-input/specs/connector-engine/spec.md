@@ -26,8 +26,9 @@ every phase that validates it; query parameters a connector builds in
 ### Requirement: An undeclared body is refused
 When an endpoint declares no `body` schema, the engine SHALL reject a
 caller body other than absent, `null` or an empty object with
-`INVALID_INPUT`, before any request is sent. The check SHALL apply to
-caller input only, in every phase that validates it.
+`INVALID_INPUT`, before any request is sent, and SHALL NOT send an empty
+one. The check SHALL apply to caller input only, in every phase that
+validates it.
 
 #### Scenario: Caller body on an endpoint without a body schema
 - **WHEN** a run passes `body: {webhook_url: "https://example.test"}` to a POST that declares only query parameters
@@ -36,4 +37,8 @@ caller input only, in every phase that validates it.
 
 #### Scenario: No body
 - **WHEN** the same endpoint runs with the body absent, `null` or `{}`
-- **THEN** the run proceeds as before
+- **THEN** the run proceeds with no body sent
+
+#### Scenario: An empty body on a GET
+- **WHEN** a GET that declares no body runs with `null` or `{}`
+- **THEN** the request goes out without a body, rather than failing in fetch

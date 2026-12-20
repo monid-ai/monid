@@ -6,19 +6,16 @@
       schema, any caller query key fails `INVALID_INPUT`; omitted or
       empty passes
 - [x] 1.2 `engine/request.ts` `validateInput`: with no `body` schema, any
-      caller body other than absent, `null` or `{}` fails `INVALID_INPUT`
+      caller body other than absent, `null` or `{}` fails `INVALID_INPUT`,
+      and an empty one is dropped rather than sent
 - [x] 1.3 `engine/deno.json`: `0.6.1` → `0.6.2`
 
 ## 2. Connectors
 
-- [x] 2.1 query schemas → `z.strictObject`: firecrawl
-      `batch-scrape-status` and `crawl-status`; suzanne `model-download`;
-      vaquill `divisions`, `section-body`, `section-changes`,
-      `section-cited-by`, `section-cross-state`, `section-related`
-- [x] 2.2 body schemas → `z.strictObject`: vaquill `count`, `resolve`,
-      `search`, `sections`; suzanne `text-to-3d`, `photo-to-3d` and the
-      shared `zParams`
-- [x] 2.3 left open on purpose: apify, keenable, exa, firecrawl bodies
+- [x] 2.1 no schema file changes: mirrors stay vendor-faithful and
+      tightening stays at the binding (AGENT.md, D25)
+- [x] 2.2 channel3: the provider test's comment and task 9.4 point at
+      this change
 
 ## 3. Tests
 
@@ -28,8 +25,10 @@
 - [x] 3.2 an object, array or string body on a POST that declares no
       body is `INVALID_INPUT` and nothing reaches the transport; absent,
       `null` and `{}` still run
-- [x] 3.3 a lifecycle fn's own `utils.http` query still goes out on an
+- [x] 3.3 on a GET that declares no body, `null` and `{}` are not sent
+      (checked through the real `Request` constructor)
+- [x] 3.4 a lifecycle fn's own `utils.http` query still goes out on an
       endpoint with no query schema (existing list-spelling test)
-- [x] 3.4 a probe of every compiled endpoint: no unknown query key reaches
-      the transport, and an unknown body field reaches it only on the
-      four connectors in 2.3
+- [x] 3.5 a probe of every compiled endpoint: an unknown query key reaches
+      the transport only through the 9 open query schemas, and no
+      schema-less non-GET endpoint sends a caller body

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { zJurisdictionState } from "../../../schema/common.ts";
 
 /** Faithful mirror of `StatuteResolveBatchRequest`. */
-export const zStatuteResolveBody = z.strictObject({
+export const zStatuteResolveBody = z.object({
     citations: z.array(z.string()).min(1).max(500).describe(
         "Bluebook citation strings to resolve, e.g. " +
             "`42 U.S.C. 1983` or `Tex. Penal Code 22.01`. Duplicates are " +

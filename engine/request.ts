@@ -48,7 +48,11 @@ export function validateInput(doc: EndpointDoc, rawInput: unknown): RunInput {
             );
         }
         runInput.body = body;
-    } else if (!isEmptyInput(runInput.body)) {
+    } else if (isEmptyInput(runInput.body)) {
+        // no body declared: `null` or `{}` is no body at all, and is not
+        // sent (a GET cannot carry one; fetch would refuse it)
+        delete runInput.body;
+    } else {
         // An endpoint that declares no body takes none: otherwise the
         // caller's object is sent verbatim (apollo's people/match reads
         // `reveal_phone_number` and `webhook_url` from it).

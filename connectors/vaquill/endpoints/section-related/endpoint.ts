@@ -26,7 +26,7 @@ export default defineEndpoint({
     input: {
         schema: {
             pathParams: zActIdPathParams,
-            queryParams: z.strictObject({
+            queryParams: z.object({
                 limit: z.number().int().min(1).max(10).describe(
                     "How many sections to return on EACH side.",
                 ).optional(),

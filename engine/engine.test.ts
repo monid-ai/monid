@@ -350,6 +350,29 @@ Deno.test("INVALID_INPUT: a body on an endpoint that declares none", async () =>
     assertEquals(seen.url, "https://api.demo.test/search?q=hi");
 });
 
+Deno.test("no body declared: an empty body on a GET is not sent", async () => {
+    // fetch refuses a GET that carries a body, so `null` or `{}` must not
+    // reach it
+    const bodies: unknown[] = [];
+    const engine = new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "k" }),
+            fetch: (input, init) => {
+                // the real Request constructor makes fetch's own check
+                new Request(String(input), init);
+                bodies.push(init?.body);
+                return Promise.resolve(Response.json({ results: [] }));
+            },
+        }),
+    });
+    const loaded = await engine.load(await queryUnit());
+    for (const body of [undefined, null, {}]) {
+        const input = { queryParams: { q: "hi" }, body } as RunInput;
+        assertEquals((await loaded.run(input)).httpStatus, 200);
+    }
+    assertEquals(bodies, [undefined, undefined, undefined]);
+});
+
 Deno.test("INVALID_INPUT: empty path placeholder value is rejected", async () => {
     const unit = clone(await demoUnit());
     unit.doc.request.url = "https://api.demo.test/items/{id}/sub";

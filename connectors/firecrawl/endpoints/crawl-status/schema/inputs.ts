@@ -15,7 +15,7 @@ export const zCrawlStatusPathParams = z.object({
  * `…/v2/crawl/<id>?skip=N` (verified against a real recording, 2026-09-16).
  * The mirror carries it because the vendor does.
  */
-export const zCrawlStatusQueryParams = z.strictObject({
+export const zCrawlStatusQueryParams = z.object({
     skip: z.number().int().min(0).optional().describe(
         "How many results to skip — the `skip` value carried by the previous " +
             "response's `next` URL. Omit for the first chunk.",

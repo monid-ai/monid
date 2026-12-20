@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Faithful mirror of the `/section/{act_id}/changes` query string. */
-export const zSectionChangesQueryParams = z.strictObject({
+export const zSectionChangesQueryParams = z.object({
     limit: z.number().int().min(1).max(200).describe(
         "Max changes to return on this page.",
     ).optional(),

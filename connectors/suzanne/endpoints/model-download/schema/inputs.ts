@@ -9,4 +9,4 @@ export const zDownloadPathParams = z.object({ job_id: zJobId });
  * server-side default for `format`, so the binding REQUIRES it rather than
  * inventing one client-side (v1 defaulted to glb).
  */
-export const zDownloadQueryParams = z.strictObject({ format: zFormat });
+export const zDownloadQueryParams = z.object({ format: zFormat });

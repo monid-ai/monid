@@ -15,7 +15,7 @@ export const zBatchScrapeStatusPathParams = z.object({
  * `…/v2/batch/scrape/<id>?skip=N`. The mirror carries it because the vendor
  * does.
  */
-export const zBatchScrapeStatusQueryParams = z.strictObject({
+export const zBatchScrapeStatusQueryParams = z.object({
     skip: z.number().int().min(0).optional().describe(
         "How many results to skip — the `skip` value carried by the previous " +
             "response's `next` URL. Omit for the first chunk.",
