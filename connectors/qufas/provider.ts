@@ -1,3 +1,4 @@
+// Qufas USD rates, verified 2026-12-18 against https://qufas.ai/docs/models-and-pricing
 import { defineProvider, presets } from "@shared/core";
 
 export default defineProvider({

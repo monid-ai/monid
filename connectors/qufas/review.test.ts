@@ -307,16 +307,15 @@ Deno.test("qufas R09 Qwen4 output aliases are exclusive and equivalent", async (
     ) {
         assertThrows(() => loaded.estimate({ body: invalid as Json }));
     }
-    assertEquals(
-        (await loaded.run({
+    const error = await assertRejects(() =>
+        loaded.run({
             body: {
                 messages,
                 enable_thinking: false,
                 max_completion_tokens: 131073,
             },
-        })).httpStatus,
-        400,
-    );
+        }), EngineError);
+    assertEquals(error.code, "INVALID_INPUT");
     assertEquals(calls.length, 1);
 });
 Deno.test("qufas R10 HTTPS port validation for input and delivered output", async () => {
@@ -832,12 +831,14 @@ Deno.test("qufas invalid cache hints never dispatch, all other models reject bot
         ]
     ) {
         const input = { body: { ...body, ...bad } };
-        assertThrows(() => loaded.estimate(input));
-        const status = await loaded.run(input).then(
-            (r) => r.httpStatus,
-            () => 400,
+        assertEquals(
+            assertThrows(() => loaded.estimate(input), EngineError).code,
+            "INVALID_INPUT",
         );
-        assertEquals(status, 400);
+        assertEquals(
+            (await assertRejects(() => loaded.run(input), EngineError)).code,
+            "INVALID_INPUT",
+        );
     }
     assertEquals(calls.length, 0);
     for (
@@ -1033,5 +1034,168 @@ Deno.test("qufas no extra GET if Retry-After sleep crosses the deadline or is ca
             loaded.run(prompt, { signal: signal.signal })
         );
         assertEquals(calls, ["POST", "GET"]);
+    }
+});
+
+Deno.test("qufas review: Retry-After applies to every retryable Flash receipt", async () => {
+    for (const model of [flash, edition]) {
+        for (const status of [500, 408, 429, 502, 503, 504, 200]) {
+            const receipt = { ...debit, model };
+            const retry = Response.json({ ...receipt, status: "pending" }, {
+                status,
+                headers: { "retry-after": "10" },
+            });
+            const session = await setup(model, paid(), retry, receipt);
+            const result = await session.loaded.run({ body });
+            assertEquals(session.delays, [10000], model + " HTTP " + status);
+            assertEquals(result.usage.credits.default, 0.001);
+            assertEquals(session.calls.map((c) => c.method), [
+                "POST",
+                "GET",
+                "GET",
+            ]);
+            assertEquals(session.calls[1].url, session.calls[2].url);
+        }
+    }
+});
+Deno.test("qufas review: invalid waits, exhausted budgets and quota stop receipt recovery", async () => {
+    for (const status of [408, 500, 502, 200]) {
+        for (
+            const [code, delay] of [
+                ["temporary", "11"],
+                ["temporary", "invalid"],
+                ["temporary", "9999999999999999"],
+                ["monthly_spend_limit_exceeded", "1"],
+                ["budget_exceeded", "0"],
+            ]
+        ) {
+            const res = Response.json({
+                ...debit,
+                status: "pending",
+                error: { code },
+            }, { status, headers: { "retry-after": delay } });
+            const session = await setup(flash, paid(), res, debit);
+            const e = await assertRejects(
+                () => session.loaded.run({ body }),
+                EngineError,
+                id,
+            );
+            assertEquals(e.retriable, false);
+            assertEquals(session.delays, []);
+            assertEquals(session.calls.map((c) => c.method), ["POST", "GET"]);
+        }
+    }
+});
+Deno.test("qufas review: completed receipts do not trigger a wait or another GET", async () => {
+    const session = await setup(
+        flash,
+        paid(),
+        Response.json(debit, { headers: { "retry-after": "60" } }),
+    );
+    assertEquals(
+        (await session.loaded.run({ body })).usage.credits.default,
+        0.001,
+    );
+    assertEquals(session.delays, []);
+    assertEquals(session.calls.length, 2);
+});
+async function checkInvalid(model: string, fields: Record<string, Json>) {
+    const { loaded, calls } = await setup(model);
+    const input = { body: { messages, ...fields } };
+    const err = assertThrows(() => loaded.estimate(input), EngineError);
+    assertEquals(err.code, "INVALID_INPUT");
+    for (const exec of [() => loaded.start(input), () => loaded.run(input)]) {
+        const failure = await assertRejects(exec, EngineError);
+        assertEquals(failure.code, "INVALID_INPUT");
+        assertEquals(failure.retriable, false);
+    }
+    assertEquals(calls, []);
+}
+Deno.test("qufas review: standard mode rejects both output aliases as INVALID_INPUT", async () => {
+    for (const cap of ["max_tokens", "max_completion_tokens"]) {
+        const { loaded, calls } = await setup("qwen4-max");
+        for (
+            const mode of [{ enable_thinking: false }, {
+                reasoning_effort: "none",
+            }] as Record<string, Json>[]
+        ) {
+            await checkInvalid("qwen4-max", { ...mode, [cap]: 131073 });
+            assertEquals(
+                loaded.estimate({ body: { messages, ...mode, [cap]: 131072 } })
+                    .evidence.output,
+                131072,
+            );
+        }
+        assertEquals(
+            loaded.estimate({ body: { messages, [cap]: 262144 } }).evidence
+                .output,
+            262144,
+        );
+        assertEquals(calls, []);
+    }
+});
+Deno.test("qufas review: 1214 cache key validates UTF-16 length before estimate or dispatch", async () => {
+    for (
+        const key of [
+            "😸".repeat(129),
+            "文".repeat(255) + "😸",
+            "😸".repeat(128) + "b",
+            "\n".repeat(255) + "😸",
+        ]
+    ) {
+        await checkInvalid(edition, { prompt_cache_key: key });
+    }
+    const { loaded, calls } = await setup(edition);
+    for (let pairs = 0; pairs <= 128; pairs++) {
+        const key = "😸".repeat(pairs) + "文".repeat(256 - 2 * pairs);
+        const estimate = (prompt_cache_key: string) =>
+            loaded.estimate({ body: { ...body, prompt_cache_key } });
+        assertEquals(estimate(key).evidence.output, 120);
+        assertEquals(
+            assertThrows(() => estimate("x" + key), EngineError).code,
+            "INVALID_INPUT",
+        );
+    }
+    assertEquals(calls, []);
+});
+Deno.test("qufas review: recovered polls count all attempts and only active time", async () => {
+    for (const failures of [1, 2]) {
+        let now = 0;
+        const calls: string[] = [];
+        const loaded = await new Engine({
+            now: () => new Date(now),
+            sleep: async (ms) => {
+                now += ms;
+            },
+            transport: directTransport({
+                params: async () => ({ apiKey: "placeholder" }),
+                fetch: async (url, init) => {
+                    calls.push(init!.method!);
+                    if (calls.length === 1) {
+                        now += 25;
+                        return Response.json(pending);
+                    }
+                    assertEquals(
+                        String(url),
+                        "https://qufas.ai/v1/videos/" + id,
+                    );
+                    if (calls.length <= failures + 1) {
+                        now += 100;
+                        return Response.json({}, { status: 503 });
+                    }
+                    now += 50;
+                    return Response.json({ ...clip, cost_usd: "0.425" });
+                },
+            }),
+        }).load(await testSealedUnit("qufas#v1/video/" + video));
+        const result = await loaded.run(prompt);
+        assertEquals(calls, ["POST", ...Array(failures + 1).fill("GET")]);
+        assertEquals(result.timing.startRequestMs, 25);
+        assertEquals(result.timing.attempts, failures + 1);
+        assertEquals(result.timing.pollMsTotal, failures * 100 + 50);
+        assertEquals(
+            result.timing.providerTotalMs,
+            25 + (failures + 1) * 10000 + failures * 100 + 50,
+        );
     }
 });

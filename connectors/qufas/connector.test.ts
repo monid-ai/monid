@@ -6,7 +6,7 @@ import {
     assertThrows,
 } from "@std/assert";
 import { testBundle, testSealedUnit } from "@shared/testing";
-import { directTransport, Engine } from "@monid/connector-engine";
+import { directTransport, Engine, EngineError } from "@monid/connector-engine";
 import type { Json } from "@shared/core";
 
 // Synthetic Qufas envelopes. Exercise the compiled hooks, including transport auth,
@@ -68,6 +68,7 @@ async function load(
     }).load(unit);
     return { loaded, calls };
 }
+// Qufas USD rates, verified 2026-12-18 against https://qufas.ai/docs/models-and-pricing
 const chatPrices: Record<string, number> = {
     "qwen4-max": 0.0001918875,
     "qwen3.8-flash": 0.000012683,
@@ -319,12 +320,11 @@ Deno.test("qufas: invalid 4K and Qwen combinations stay local", async () => {
     assertEquals((await loaded.run(input)).httpStatus, 400);
     assertEquals(calls.length, 0);
     const qwen = await load("chat", "qwen4-max");
-    assertEquals(
-        (await qwen.loaded.run({
+    const error = await assertRejects(() =>
+        qwen.loaded.run({
             body: { ...chatBody, max_tokens: 131073, enable_thinking: false },
-        })).httpStatus,
-        400,
-    );
+        }), EngineError);
+    assertEquals(error.code, "INVALID_INPUT");
     assertEquals(qwen.calls.length, 0);
 });
 Deno.test("qufas: forward multimodal prompts and function definitions as data", async () => {

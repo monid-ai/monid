@@ -160,7 +160,13 @@ that a generation was free.
 Read-only recovery uses the original ID. For numeric `Retry-After` seconds the
 host waits at least that long or stops if the wait cannot fit. Invalid delays
 and monthly limits stop recovery. Flash receipt reads share a 15-second budget.
+This includes HTTP 408, 429, 5xx and pending or incomplete HTTP 200 receipts.
+The local runner counts recovered polls and their durations, excluding waits.
 Direct poll callers and hosted workers control their own scheduling.
+
+The engine rejects both Qwen4-Max output aliases above 131072 in standard mode
+and Flash 1214 cache keys longer than 256 UTF-16 units with `INVALID_INPUT`
+before estimation or dispatch.
 
 ## Metering
 

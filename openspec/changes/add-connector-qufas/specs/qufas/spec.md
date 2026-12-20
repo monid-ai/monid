@@ -93,3 +93,18 @@ the completion limit and SHALL retain validation of explicit limits.
 
 - **WHEN** a chat request contains no output limit
 - **THEN** omit the limit on the wire and estimate using the gateway default.
+
+#### Scenario: An invalid bound is supplied
+
+- **WHEN** either Qwen4-Max standard output alias exceeds 131072 or a
+  Flash 1214 prompt cache key exceeds 256 UTF-16 units
+- **THEN** estimation and execution SHALL reject the request with
+  `INVALID_INPUT` before dispatch.
+
+#### Scenario: A read recovers
+
+- **WHEN** a retryable HTTP error or incomplete receipt supplies a delay
+- **THEN** each subsequent lookup SHALL honor it within the original budget.
+  A completed valid receipt needs no further lookup. The local media runner
+  SHALL include recovered poll attempts and active time in its totals while
+  preserving the original job ID and excluding backoff time.

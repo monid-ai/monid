@@ -124,7 +124,6 @@ type ChatEstimate = (ctx: {
                 messages: unknown;
                 tools?: unknown;
                 max_tokens?: number;
-                prompt_cache_key?: unknown;
                 max_completion_tokens?: number;
                 enable_thinking?: unknown;
                 reasoning_effort?: unknown;
@@ -146,14 +145,6 @@ const chatEstimate = preset(
             const n = ch.codePointAt(0)!;
             input += n <= 127 ? 1 : n <= 2047 ? 2 : n <= 65535 ? 3 : 4;
         }
-        // JSON Schema counts code points. The gateway counts UTF-16 units.
-        if (
-            body.prompt_cache_key !== undefined &&
-            (typeof body.prompt_cache_key !== "string" ||
-                body.prompt_cache_key.length > 256)
-        ) {
-            throw new Error("Invalid prompt_cache_key length.");
-        }
         const qwen4 = model === "qwen4-max";
         const standard = body.enable_thinking === false ||
             body.reasoning_effort === "none";
@@ -163,18 +154,23 @@ const chatEstimate = preset(
                 : model.startsWith("deepseek-v4.1-flash-")
                 ? 384000
                 : 8192);
-        if (
-            qwen4 &&
-            standard &&
-            output > 131072
-        ) {
-            throw new Error(
-                "Standard mode allows at most 131072 output tokens.",
-            );
-        }
         return { counts: { input, output } };
     },
 );
+
+// JSON Schema maxLength counts code points. Each non-BMP point costs
+// one extra UTF-16 unit. For n such points, reject 257-n or more points.
+// 129 non-BMP points alone always overflow. Use standard schema keywords
+// so sealed units enforce the same limit before estimate and dispatch.
+const cacheKey = prompt.max(256).meta({
+    not: {
+        anyOf: Array.from({ length: 129 }, (_, i) => ({
+            minLength: 256 - i,
+            pattern: "^(?:[\\u0000-\\uFFFF]*[^\\u0000-\\uFFFF]){" + (i + 1) +
+                "}",
+        })),
+    },
+});
 
 export function chat(
     model: ChatModel,
@@ -207,7 +203,7 @@ export function chat(
         max_tokens: z.int().min(1).max(max).optional(),
         ...(model === "deepseek-v4.1-flash-1214"
             ? {
-                prompt_cache_key: prompt.max(256).optional(),
+                prompt_cache_key: cacheKey.optional(),
                 x_session_id: z.string().regex(/^[\x21-\x7e]{1,256}$/)
                     .optional(),
             }
@@ -275,7 +271,7 @@ export function chat(
             (flash ? z.number().min(0).max(2) : z.number().min(0).lt(2))
                 .optional(),
     });
-    const body = !flash
+    const schema = !flash
         ? z.union([
             primary,
             primary.omit({ max_tokens: true }).extend({
@@ -283,6 +279,29 @@ export function chat(
             }),
         ])
         : primary;
+    // Limit both aliases only when standard mode is explicitly selected.
+    const body = model === "qwen4-max"
+        ? schema.meta({
+            if: {
+                anyOf: [
+                    {
+                        required: ["enable_thinking"],
+                        properties: { enable_thinking: { const: false } },
+                    },
+                    {
+                        required: ["reasoning_effort"],
+                        properties: { reasoning_effort: { const: "none" } },
+                    },
+                ],
+            },
+            then: {
+                properties: {
+                    max_tokens: { maximum: 131072 },
+                    max_completion_tokens: { maximum: 131072 },
+                },
+            },
+        })
+        : schema;
     const low = offPeak ? tokens(offPeak) : undefined;
     return defineEndpoint({
         meta: {

@@ -342,44 +342,48 @@ export const chatStart = async (
                 if (error?.retriable === false) fail("Invalid receipt lookup");
                 return undefined;
             });
-            if (receipt && (receipt.status === 429 || receipt.status === 503)) {
-                const code = utils.json.optionalGet(
-                    receipt.body,
-                    "$.error.code",
-                );
+            if (!receipt) continue;
+            if (receipt.status === 200) {
+                const r = receipt.body;
                 if (
-                    code === "monthly_spend_limit_exceeded" ||
-                    code === "budget_exceeded"
-                ) break;
-                const delay = receipt.headers["retry-after"];
-                if (delay !== undefined) {
-                    if (!/^\d+$/.test(delay)) break;
-                    wait = Math.max(wait, Number(delay) * 1000);
+                    utils.json.optionalGet(r, "$.id") !== requestId ||
+                    utils.json.optionalGet(r, "$.model") !== model
+                ) {
+                    fail("Mismatched Qufas generation receipt");
                 }
-            }
+                const status = utils.json.optionalGet(r, "$.status");
+                if (status === "failed" || status === "cancelled") break;
+                if (status === "completed") {
+                    const currency = utils.json.optionalGet(
+                        r,
+                        "$.cost.currency",
+                    );
+                    const total = utils.json.optionalGet(r, "$.cost.total");
+                    if (currency != null && currency !== "USD") {
+                        fail("Unexpected Qufas receipt currency");
+                    }
+                    if (total != null && currency === "USD") {
+                        output = utils.json.merge(output, { cost_usd: total });
+                        break;
+                    }
+                }
+            } else if (
+                receipt.status !== 408 && receipt.status !== 429 &&
+                receipt.status < 500
+            ) break;
+            // Only retryable errors and pending or incomplete receipts reach here.
+            // Apply the same quota and delay rules before scheduling any next GET.
+            const code = utils.json.optionalGet(receipt.body, "$.error.code");
             if (
-                !receipt || receipt.status === 408 || receipt.status === 429 ||
-                receipt.status >= 500
-            ) continue;
-            if (receipt.status !== 200) break;
-            const r = receipt.body;
-            if (
-                utils.json.optionalGet(r, "$.id") !== requestId ||
-                utils.json.optionalGet(r, "$.model") !== model
-            ) {
-                fail("Mismatched Qufas generation receipt");
+                code === "monthly_spend_limit_exceeded" ||
+                code === "budget_exceeded"
+            ) break;
+            const delay = receipt.headers["retry-after"];
+            if (delay !== undefined) {
+                const ms = Number(delay) * 1000;
+                if (!/^\d+$/.test(delay) || !Number.isSafeInteger(ms)) break;
+                wait = Math.max(wait, ms);
             }
-            const status = utils.json.optionalGet(r, "$.status");
-            if (status === "failed" || status === "cancelled") break;
-            if (status !== "completed") continue;
-            const currency = utils.json.optionalGet(r, "$.cost.currency");
-            const total = utils.json.optionalGet(r, "$.cost.total");
-            if (currency != null && currency !== "USD") {
-                fail("Unexpected Qufas receipt currency");
-            }
-            if (total == null || currency !== "USD") continue;
-            output = utils.json.merge(output, { cost_usd: total });
-            break;
         }
     }
     const charged = utils.json.optionalGet(output, "$.cost_usd");

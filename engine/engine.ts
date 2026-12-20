@@ -645,14 +645,16 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 // insufficient. Only an explicit read-only failure signaled by
                 // the hook can repeat this tick. Never rerun start or sleep on
                 // cancellation. Respect the server delay, saved state and deadline.
+                const pollStarted = this.now();
                 try {
                     tick = await this.poll(runInput, state, run);
                 } catch (error) {
+                    const failedAt = this.now().getTime();
                     if (
                         tick.kind === RunKind.RUNNING &&
                         remainingReadRetries > 0 && state.externalRunId &&
                         !opts?.signal?.aborted &&
-                        this.now().getTime() < deadline &&
+                        failedAt < deadline &&
                         error instanceof EngineError &&
                         error.code === EngineErrorCode.EXECUTION_FAILED &&
                         error.cause instanceof Error &&
@@ -667,10 +669,25 @@ export class LoadedEndpoint implements RunnableEndpoint {
                             !Number.isSafeInteger(delay) || delay < 0
                         ) throw error;
                         const pollAfterMs = Math.max(tick.pollAfterMs, delay);
-                        if (pollAfterMs >= deadline - this.now().getTime()) {
+                        if (pollAfterMs >= deadline - failedAt) {
                             throw error;
                         }
-                        tick = { ...tick, pollAfterMs };
+                        // poll() stamps only returned outcomes. Account for
+                        // this recovered failure without charging sleep time
+                        // or changing any hook-owned state.
+                        const timing = this.advanceTiming(
+                            state.timing,
+                            pollStarted,
+                            Math.max(
+                                0,
+                                failedAt - pollStarted.getTime(),
+                            ),
+                        );
+                        tick = {
+                            ...tick,
+                            state: { ...state, timing },
+                            pollAfterMs,
+                        };
                         pendingReadError = error;
                         remainingReadRetries--;
                         continue;
