@@ -282,6 +282,13 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description: "Send and receive SMS from owned phone numbers.",
     },
     {
+        id: "customer-support",
+        displayName: "Customer Support",
+        description:
+            "Tools to run customer support, including help desk email " +
+            "inboxes, support tickets, replies, AI agents, and more.",
+    },
+    {
         id: "token-prices",
         displayName: "Token Prices",
         description:

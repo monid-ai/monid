@@ -1,0 +1,64 @@
+{
+    "name": "synthetic-resource-ops",
+    "description": "Resource ops in order: verify (alive), refresh (re-read), release (delete inbox, then its agent).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/inboxes/7"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "inbox_id": 7,
+                    "account_id": 99,
+                    "name": "Acme Support",
+                    "email": "acme-support@e.ticketdesk.ai",
+                    "prefix": "ACME",
+                    "agent_id": 11,
+                    "created_at": "2026-12-20T00:00:00.000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/inboxes/7"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "inbox_id": 7,
+                    "account_id": 99,
+                    "name": "Acme Help",
+                    "email": "acme-support@e.ticketdesk.ai",
+                    "prefix": "ACME",
+                    "agent_id": 11,
+                    "created_at": "2026-12-20T00:00:00.000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/inboxes/7"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "Inbox deleted"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/agents/11"
+            },
+            "res": {
+                "status": 404,
+                "body": "No agent found"
+            }
+        }
+    ]
+}

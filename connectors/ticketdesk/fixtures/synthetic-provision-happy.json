@@ -1,0 +1,55 @@
+{
+    "name": "synthetic-provision-happy",
+    "description": "The provision saga: create the AI agent, turn on its ai_response automation, create the inbox bound to it.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/agents"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "agent_id": 11,
+                    "account_id": 99,
+                    "name": "Acme Support AI",
+                    "provider": "default",
+                    "api_key": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "PUT",
+                "url": "{{request.origin}}/v1/automations/11"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "automation_id": 3,
+                    "agent_id": 11,
+                    "type": "ai_response",
+                    "is_enabled": true
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/inboxes"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "inbox_id": 7,
+                    "account_id": 99,
+                    "name": "Acme Support",
+                    "email": "acme-support@e.ticketdesk.ai",
+                    "prefix": "ACME",
+                    "agent_id": 11,
+                    "created_at": "2026-12-20T00:00:00.000Z"
+                }
+            }
+        }
+    ]
+}

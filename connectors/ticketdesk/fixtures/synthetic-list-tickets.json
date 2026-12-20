@@ -1,0 +1,79 @@
+{
+    "name": "synthetic-list-tickets",
+    "description": "GET /v1/tickets filtered to the gated inbox. The second row names another inbox and must be dropped.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?inbox_id=7"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "total": 2,
+                    "limit": 100,
+                    "offset": 0,
+                    "returned": 2,
+                    "result": [
+                        {
+                            "ticket_id": 42,
+                            "account_id": 99,
+                            "subject": "Cannot log in",
+                            "description": "The login page says my password is wrong.",
+                            "state": "open",
+                            "priority": "high",
+                            "source": "email",
+                            "tags": [
+                                "login"
+                            ],
+                            "requester": {
+                                "requester_id": 5,
+                                "name": "Jane Doe",
+                                "email": "jane@example.com"
+                            },
+                            "participants": [],
+                            "attachments": [],
+                            "inbox": {
+                                "inbox_id": 7,
+                                "name": "Acme Support",
+                                "email": "acme-support@e.ticketdesk.ai",
+                                "prefix": "ACME",
+                                "agent_id": 11
+                            },
+                            "created_at": "2026-12-19T10:00:00.000Z",
+                            "inbox_id": 7
+                        },
+                        {
+                            "ticket_id": 43,
+                            "account_id": 99,
+                            "subject": "Cannot log in",
+                            "description": "The login page says my password is wrong.",
+                            "state": "open",
+                            "priority": "high",
+                            "source": "email",
+                            "tags": [
+                                "login"
+                            ],
+                            "requester": {
+                                "requester_id": 5,
+                                "name": "Jane Doe",
+                                "email": "jane@example.com"
+                            },
+                            "participants": [],
+                            "attachments": [],
+                            "inbox": {
+                                "inbox_id": 8,
+                                "name": "Acme Support",
+                                "email": "acme-support@e.ticketdesk.ai",
+                                "prefix": "ACME",
+                                "agent_id": 11
+                            },
+                            "created_at": "2026-12-19T10:00:00.000Z",
+                            "inbox_id": 8
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

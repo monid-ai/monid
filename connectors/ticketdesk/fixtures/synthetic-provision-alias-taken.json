@@ -1,0 +1,61 @@
+{
+    "name": "synthetic-provision-alias-taken",
+    "description": "The alias is taken: the inbox create fails with 400, so the new agent is deleted and nothing is seeded.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/agents"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "agent_id": 11,
+                    "account_id": 99,
+                    "name": "Acme Support AI",
+                    "provider": "default",
+                    "api_key": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "PUT",
+                "url": "{{request.origin}}/v1/automations/11"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "automation_id": 3,
+                    "agent_id": 11,
+                    "type": "ai_response",
+                    "is_enabled": true
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/inboxes"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "message": "This email has already taken, enter a new email address"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/agents/11"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "Agent deleted"
+                }
+            }
+        }
+    ]
+}

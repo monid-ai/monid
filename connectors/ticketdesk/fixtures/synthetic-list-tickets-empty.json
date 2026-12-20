@@ -1,0 +1,16 @@
+{
+    "name": "synthetic-list-tickets-empty",
+    "description": "Ticketdesk answers an empty ticket list with 404; the connector returns an empty page.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?inbox_id=7&state=closed"
+            },
+            "res": {
+                "status": 404,
+                "body": "No tickets found"
+            }
+        }
+    ]
+}

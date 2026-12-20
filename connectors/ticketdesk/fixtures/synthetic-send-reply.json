@@ -1,0 +1,62 @@
+{
+    "name": "synthetic-send-reply",
+    "description": "Anchor read of ticket 42, then the reply activity (emailed upstream).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/tickets/42"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ticket_id": 42,
+                    "account_id": 99,
+                    "subject": "Cannot log in",
+                    "description": "The login page says my password is wrong.",
+                    "state": "open",
+                    "priority": "high",
+                    "source": "email",
+                    "tags": [
+                        "login"
+                    ],
+                    "requester": {
+                        "requester_id": 5,
+                        "name": "Jane Doe",
+                        "email": "jane@example.com"
+                    },
+                    "participants": [],
+                    "attachments": [],
+                    "inbox": {
+                        "inbox_id": 7,
+                        "name": "Acme Support",
+                        "email": "acme-support@e.ticketdesk.ai",
+                        "prefix": "ACME",
+                        "agent_id": 11
+                    },
+                    "created_at": "2026-12-19T10:00:00.000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/activities"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "activity_id": 3,
+                    "ticket_id": 42,
+                    "account_id": 99,
+                    "type": "reply",
+                    "actor_type": "ai",
+                    "actor_name": "Acme Support",
+                    "content": "Your account is unlocked now.",
+                    "idempotency_key": "k-1",
+                    "created_at": "2026-12-20T09:00:00.000Z"
+                }
+            }
+        }
+    ]
+}

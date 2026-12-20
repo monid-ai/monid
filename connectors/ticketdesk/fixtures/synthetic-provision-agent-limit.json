@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-provision-agent-limit",
+    "description": "The account is at its AI agent limit: the first call fails with 402 and nothing else is called.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/agents"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "message": "Agent limit: 40, please upgrade your plan to create more agents"
+                }
+            }
+        }
+    ]
+}
