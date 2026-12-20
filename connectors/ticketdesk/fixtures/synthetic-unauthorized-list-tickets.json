@@ -1,0 +1,16 @@
+{
+    "name": "synthetic-unauthorized-list-tickets",
+    "description": "A revoked key: the ticket list answers 401.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?inbox_id=7"
+            },
+            "res": {
+                "status": 401,
+                "body": "Unauthorized"
+            }
+        }
+    ]
+}

@@ -1,0 +1,50 @@
+{
+    "name": "synthetic-provision-no-ai-replies",
+    "description": "The inbox exists but the automation call fails: provisioning degrades to an inbox without AI replies instead of failing.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/agents"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "agent_id": 11,
+                    "account_id": 99,
+                    "name": "Acme Support AI",
+                    "provider": "default",
+                    "api_key": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/inboxes"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "inbox_id": 7,
+                    "account_id": 99,
+                    "name": "Acme Support",
+                    "email": "acme-support@e.ticketdesk.ai",
+                    "prefix": "ACME",
+                    "agent_id": 11,
+                    "created_at": "2026-12-20T00:00:00.000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "PUT",
+                "url": "{{request.origin}}/v1/automations/11"
+            },
+            "res": {
+                "status": 500,
+                "body": "Internal Server Error"
+            }
+        }
+    ]
+}

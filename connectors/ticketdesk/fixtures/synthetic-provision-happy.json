@@ -1,6 +1,6 @@
 {
     "name": "synthetic-provision-happy",
-    "description": "The provision saga: create the AI agent, turn on its ai_response automation, create the inbox bound to it.",
+    "description": "The provision saga: create the AI agent, create the inbox bound to it, then turn on its ai_response automation.",
     "calls": [
         {
             "req": {
@@ -20,21 +20,6 @@
         },
         {
             "req": {
-                "method": "PUT",
-                "url": "{{request.origin}}/v1/automations/11"
-            },
-            "res": {
-                "status": 200,
-                "body": {
-                    "automation_id": 3,
-                    "agent_id": 11,
-                    "type": "ai_response",
-                    "is_enabled": true
-                }
-            }
-        },
-        {
-            "req": {
                 "method": "POST",
                 "url": "{{request.origin}}/v1/inboxes"
             },
@@ -48,6 +33,21 @@
                     "prefix": "ACME",
                     "agent_id": 11,
                     "created_at": "2026-12-20T00:00:00.000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "PUT",
+                "url": "{{request.origin}}/v1/automations/11"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "automation_id": 3,
+                    "agent_id": 11,
+                    "type": "ai_response",
+                    "is_enabled": true
                 }
             }
         }

@@ -1,0 +1,30 @@
+{
+    "name": "synthetic-release-happy",
+    "description": "Release teardown: delete the inbox, then its agent.",
+    "calls": [
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/inboxes/7"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "Inbox deleted"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/agents/11"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "Agent deleted"
+                }
+            }
+        }
+    ]
+}

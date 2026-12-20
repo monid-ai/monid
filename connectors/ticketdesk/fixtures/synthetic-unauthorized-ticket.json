@@ -1,0 +1,16 @@
+{
+    "name": "synthetic-unauthorized-ticket",
+    "description": "A revoked key: the ticket anchor read answers 401 (shared by every ticket-scoped endpoint).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/tickets/42"
+            },
+            "res": {
+                "status": 401,
+                "body": "Unauthorized"
+            }
+        }
+    ]
+}

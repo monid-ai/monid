@@ -1,0 +1,28 @@
+{
+    "name": "synthetic-release-agent-fails",
+    "description": "The inbox delete succeeds but the agent delete answers 500: the run fails, so no release mark and the row stays for a retry.",
+    "calls": [
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/inboxes/7"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "Inbox deleted"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/agents/11"
+            },
+            "res": {
+                "status": 500,
+                "body": "Internal Server Error"
+            }
+        }
+    ]
+}

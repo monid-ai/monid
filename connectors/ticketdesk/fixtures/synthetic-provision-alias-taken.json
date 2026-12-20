@@ -20,21 +20,6 @@
         },
         {
             "req": {
-                "method": "PUT",
-                "url": "{{request.origin}}/v1/automations/11"
-            },
-            "res": {
-                "status": 200,
-                "body": {
-                    "automation_id": 3,
-                    "agent_id": 11,
-                    "type": "ai_response",
-                    "is_enabled": true
-                }
-            }
-        },
-        {
-            "req": {
                 "method": "POST",
                 "url": "{{request.origin}}/v1/inboxes"
             },

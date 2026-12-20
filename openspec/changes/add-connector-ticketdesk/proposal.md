@@ -26,9 +26,15 @@ every ticket call is scoped to an inbox the workspace owns.
   `refresh` re-reads name, address, and agent pointer.
 - **10 endpoints**:
   - `ticketdesk#provision-inboxes`: saga `POST /v1/agents` →
-    `PUT /v1/automations/{agent_id}` (`ai_response`, first reply) →
-    `POST /v1/inboxes`. A failure after the agent exists deletes it. FREE.
-  - `ticketdesk#release-inboxes`: local ack + RELEASES mark. FREE.
+    `POST /v1/inboxes` → `PUT /v1/automations/{agent_id}` (`ai_response`,
+    first reply). Only the inbox create can strand anything: a rejected
+    create deletes the agent (3 attempts); a create that throws is
+    reconciled against the newest inboxes (the new `agent_id` is unique)
+    before the agent is deleted. A failed automation degrades to an inbox
+    without AI replies instead of failing. FREE.
+  - `ticketdesk#release-inboxes`: deletes the inbox, then its agent, IN
+    the run; the RELEASES mark exists only when both succeed (404 =
+    gone), so a failed delete keeps the ownership row for a retry. FREE.
   - `ticketdesk#list-inboxes`: served from `utils.resources.owned`. FREE.
   - `ticketdesk#list-tickets`: `GET /v1/tickets?inbox_id=`, strict query
     whitelist, rows re-filtered to the inbox, upstream's empty-404 becomes
@@ -43,6 +49,15 @@ every ticket call is scoped to an inbox the workspace owns.
 - **New category leaf `customer-support`** in `connectors/categories.ts`.
 - Fixtures: all `synthetic-`, shaped from the Ticketdesk API source
   (controllers and services), no recordings yet.
+- Tests: one `endpoint.test.ts` per endpoint (happy with whole-usage
+  deep-equal, provider error, schema gate with a passing near-twin, and
+  ownership cases), one provenance test per provider, and live tests for
+  the read endpoints, gated on `liveSkip("ticketdesk")` plus
+  `TICKETDESK_E2E_INBOX_ID` / `TICKETDESK_E2E_TICKET_ID`. The mutating
+  endpoints (provision, release, create, state, reply, note) have no live
+  test: each changes real data, and replies email real customers.
+  `test-data.ts` adds `replayAll`, a replay run that fails unless every
+  recorded call is made and can make a chosen call throw.
 
 ## Tenancy, enforced structurally
 
@@ -54,9 +69,10 @@ every ticket call is scoped to an inbox the workspace owns.
   inbox filter away. The query schema is strict; only `inbox_id`,
   `state`, `priority`, `search`, `offset`, `limit` reach the wire.
 - Ticket-scoped calls fetch the ticket first and require
-  `inbox.inbox_id` to equal the gated inbox. Foreign, unknown, and
-  mismatched ids are the same 404, and a reply to a foreign ticket is
-  never sent (and never billed).
+  `inbox.inbox_id` to equal the gated inbox. A foreign ticket and a
+  missing one get the same status, body, and no upstream status, so ids
+  cannot be probed; a reply to a foreign ticket is never sent (and never
+  billed).
 - `assignee`/`user_id`, attachments, agents, automations, canned
   responses, and team members are not exposed: they name objects on the
   shared account.

@@ -50,25 +50,29 @@ export default defineEndpoint({
                 method: "GET",
                 path: "/v1/tickets/" + body.ticket_id,
             });
+            // ONE answer for a missing ticket and a ticket of another
+            // inbox: same status, same body, no upstream status, so a
+            // caller cannot probe which ticket ids exist
+            if (
+                res.status === 404 ||
+                (res.status >= 200 && res.status < 300 &&
+                    $.optionalGet(res.body, "$.inbox.inbox_id") !==
+                        Number(body.inbox_id))
+            ) {
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: 404,
+                    output: {
+                        code: "ticket_not_found",
+                        message: "Ticket " + body.ticket_id + " not found",
+                    } as Json,
+                };
+            }
             if (res.status < 200 || res.status >= 300) {
                 return {
                     kind: "COMPLETED",
                     httpStatus: res.status,
                     output: res.body,
-                };
-            }
-            if (
-                $.optionalGet(res.body, "$.inbox.inbox_id") !==
-                    Number(body.inbox_id)
-            ) {
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: 404,
-                    providerHttpStatus: res.status,
-                    output: {
-                        code: "ticket_not_found",
-                        message: "Ticket " + body.ticket_id + " not found",
-                    } as Json,
                 };
             }
             return {

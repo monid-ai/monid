@@ -32,6 +32,23 @@ SHALL throw on any other failure.
 - **THEN** the agent is deleted, the vendor error is the output, and
   nothing is seeded
 
+#### Scenario: An inbox create that throws
+- **WHEN** the inbox create throws (the outcome is unknown)
+- **THEN** the newest inboxes are read; an inbox naming the new agent
+  completes the run as created and seeded
+- **AND** otherwise the agent is deleted and the original error rethrown
+
+#### Scenario: AI replies cannot be enabled
+- **WHEN** the inbox exists but the `ai_response` automation fails
+- **THEN** the inbox is still seeded, with `ai_replies: false`
+
+#### Scenario: Release deletes before it releases
+- **WHEN** `/release-inboxes` is called for an owned inbox
+- **THEN** the run deletes the inbox and then its agent, and only when
+  both succeed (or are already gone) does it emit the RELEASES mark
+- **AND** when either delete fails, the run completes as that error with
+  no mark, so the ownership row stays
+
 ### Requirement: Ticket calls are scoped to an owned inbox
 Every ticket endpoint SHALL bind `uses` on its `inbox_id`. Endpoints
 addressing one ticket SHALL fetch it first and continue only when
@@ -45,6 +62,12 @@ list SHALL accept only `inbox_id`, `state`, `priority`, `search`,
   not own
 - **THEN** the run completes 404 with zero usage and no upstream call
 
+#### Scenario: Foreign and missing tickets are indistinguishable
+- **WHEN** a ticket endpoint names a ticket of another inbox, or one that
+  does not exist
+- **THEN** both complete 404 `ticket_not_found` with the same body and
+  no `providerHttpStatus`
+
 #### Scenario: A foreign ticket under an owned inbox
 - **WHEN** `/send-replies` names owned inbox 7 and ticket 43 of inbox 8
 - **THEN** the run completes 404 `ticket_not_found`, no reply is sent,
@@ -52,7 +75,14 @@ list SHALL accept only `inbox_id`, `state`, `priority`, `search`,
 
 #### Scenario: Query keys that would widen the filter
 - **WHEN** `/list-tickets` receives `joinOperator` or `filters`
-- **THEN** the input is rejected before any upstream call
+- **THEN** the input is rejected as INVALID_INPUT before any upstream
+  call
+
+#### Scenario: Whitespace-only text
+- **WHEN** a text field (reply or note content, subject, name) is only
+  whitespace
+- **THEN** the input is rejected as INVALID_INPUT (the compiled JSON
+  Schema cannot trim, so each such field carries a `\S` pattern)
 
 ### Requirement: Replies are the only billed call
 `/send-replies` SHALL be PER_CALL 0.01 in pool `default`; every other

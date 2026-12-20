@@ -1,14 +1,17 @@
 import { z } from "zod";
-import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { defineEndpoint, type Json, UsageModelKind } from "@shared/core";
 import { zInboxId } from "../../../schema/common.ts";
 
 /**
- * /release-inboxes: give up an inbox you own (the RELEASES anchor).
+ * /release-inboxes: delete an inbox you own and its AI agent (the RELEASES
+ * anchor).
  *
- * The run makes NO upstream call: the RELEASES binding pre-gates
- * ownership, and a success settle emits `resources.releases = [target]`.
- * The HOST then runs the resource's `lifecycle.release` once, which
- * deletes the inbox and its AI agent upstream.
+ * The teardown runs IN the run, before the release mark exists: delete the
+ * inbox, then its agent (404 = already gone). The engine emits
+ * `resources.releases` on a successful settle only, so when either delete
+ * fails the run completes as that error, the ownership row stays, and the
+ * caller can retry. The resource's own `lifecycle.release` repeats the
+ * same deletes idempotently for host-driven teardown.
  */
 export const zReleaseInboxBody = z.object({
     inbox_id: zInboxId,
@@ -25,10 +28,12 @@ export default defineEndpoint({
             "tickets. Read or export any tickets you need first.",
         docsUrl: "https://ticketdesk.ai/docs/api",
         categories: ["customer-support"],
+        notes: [
+            "If a delete fails, the inbox stays yours and the call can be " +
+            "retried.",
+        ],
     },
     endpoint: "/release-inboxes",
-    /** The real upstream route: documentation only. start never calls
-     *  it; the host's teardown does, through the resource doc. */
     request: { method: "DELETE", path: "/inboxes/{id}" },
     input: {
         schema: { body: zReleaseInboxBody },
@@ -46,17 +51,47 @@ export default defineEndpoint({
     },
     usage: { model: { kind: UsageModelKind.FREE } },
     lifecycle: {
-        /** LOCAL ack: the release itself is the settle mark's job. */
-        // deno-lint-ignore require-await
-        start: async ({ data }) => ({
-            kind: "COMPLETED",
-            httpStatus: 202,
-            output: {
-                inbox_id: (data.input.body as Record<string, unknown>)
-                    .inbox_id as string,
-                status: "release_requested",
-                note: "The inbox and its AI agent are being deleted.",
-            },
-        }),
+        start: async ({ data, utils }) => {
+            const body = data.input.body!;
+            const ok = (status: number) =>
+                (status >= 200 && status < 300) || status === 404 ||
+                status === 410;
+            const inbox = await utils.http({
+                method: "DELETE",
+                path: "/v1/inboxes/" + body.inbox_id,
+            });
+            if (!ok(inbox.status)) {
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: inbox.status,
+                    output: inbox.body,
+                };
+            }
+            const agent = utils.json.optionalStr(
+                data.resources?.inbox_id?.data ?? {},
+                "$.externalRefs.agent",
+            );
+            if (agent !== undefined) {
+                const del = await utils.http({
+                    method: "DELETE",
+                    path: "/v1/agents/" + agent,
+                });
+                if (!ok(del.status)) {
+                    return {
+                        kind: "COMPLETED",
+                        httpStatus: del.status,
+                        output: del.body,
+                    };
+                }
+            }
+            return {
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: {
+                    inbox_id: body.inbox_id,
+                    status: "released",
+                } as Json,
+            };
+        },
     },
 });

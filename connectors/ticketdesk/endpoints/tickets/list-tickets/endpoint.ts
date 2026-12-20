@@ -17,7 +17,7 @@ export const zListTicketsQuery = z.object({
     inbox_id: zInboxId,
     state: zState.optional().describe("Only open or only closed tickets."),
     priority: zPriority.optional(),
-    search: z.string().trim().min(1).max(50).optional().describe(
+    search: z.string().min(1).max(50).regex(/\S/).optional().describe(
         "Match subject, requester name, email, or phone; or a ticket " +
             "number.",
     ),

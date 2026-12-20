@@ -11,20 +11,20 @@ import { zInboxId, zPriority } from "../../../schema/common.ts";
  */
 export const zCreateTicketBody = z.object({
     inbox_id: zInboxId,
-    subject: z.string().trim().min(2).max(200),
+    subject: z.string().min(2).max(200).regex(/\S/),
     requester: z.object({
-        name: z.string().trim().min(1).max(200).optional(),
+        name: z.string().min(1).max(200).regex(/\S/).optional(),
         email: z.email().optional(),
-        phone: z.string().trim().min(1).max(40).optional(),
+        phone: z.string().min(1).max(40).regex(/\S/).optional(),
     }).strict().describe(
         "The customer the ticket is about. Give at least an email to be " +
             "able to reply.",
     ),
-    description: z.string().trim().min(1).max(20000).optional().describe(
+    description: z.string().min(1).max(20000).regex(/\S/).optional().describe(
         "The first message of the ticket.",
     ),
     priority: zPriority.optional(),
-    tags: z.array(z.string().trim().min(1).max(50)).max(20).optional(),
+    tags: z.array(z.string().min(1).max(50).regex(/\S/)).max(20).optional(),
 }).strict();
 
 export default defineEndpoint({

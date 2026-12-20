@@ -9,7 +9,7 @@ import { zTicketRef } from "../../../schema/common.ts";
  */
 export const zAddNoteBody = z.object({
     ...zTicketRef,
-    content: z.string().trim().min(1).max(20000).describe(
+    content: z.string().min(1).max(20000).regex(/\S/).describe(
         "The note text. Visible to the team only, never emailed.",
     ),
 }).strict();
@@ -41,25 +41,29 @@ export default defineEndpoint({
                 method: "GET",
                 path: "/v1/tickets/" + body.ticket_id,
             });
+            // ONE answer for a missing ticket and a ticket of another
+            // inbox: same status, same body, no upstream status, so a
+            // caller cannot probe which ticket ids exist
+            if (
+                ticket.status === 404 ||
+                (ticket.status >= 200 && ticket.status < 300 &&
+                    $.optionalGet(ticket.body, "$.inbox.inbox_id") !==
+                        Number(body.inbox_id))
+            ) {
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: 404,
+                    output: {
+                        code: "ticket_not_found",
+                        message: "Ticket " + body.ticket_id + " not found",
+                    } as Json,
+                };
+            }
             if (ticket.status < 200 || ticket.status >= 300) {
                 return {
                     kind: "COMPLETED",
                     httpStatus: ticket.status,
                     output: ticket.body,
-                };
-            }
-            if (
-                $.optionalGet(ticket.body, "$.inbox.inbox_id") !==
-                    Number(body.inbox_id)
-            ) {
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: 404,
-                    providerHttpStatus: ticket.status,
-                    output: {
-                        code: "ticket_not_found",
-                        message: "Ticket " + body.ticket_id + " not found",
-                    } as Json,
                 };
             }
             const inboxName = $.optionalStr(

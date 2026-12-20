@@ -5,31 +5,37 @@ import { defineEndpoint, type Json, UsageModelKind } from "@shared/core";
  * /provision-inboxes: create an email inbox with its own AI agent
  * (upstream `POST /v1/inboxes`), the CREATES anchor of `ticketdesk/inbox`.
  *
- * start runs a 3-call saga, AGENT FIRST so nothing customer-facing exists
- * until the inbox is the last step:
+ * start runs a 3-call saga ordered so that only ONE step can strand
+ * anything:
  *   1. `POST /v1/agents`: the inbox's own AI agent;
- *   2. `PUT /v1/automations/{agent_id}`: an enabled `ai_response`
- *      automation, so the agent answers the first email of every ticket
- *      (the same setup Ticketdesk's own MCP `create_inbox` performs);
- *   3. `POST /v1/inboxes` with that `agent_id`.
- * A failure at step 2 or 3 deletes the agent (best effort) and completes
- * as the vendor's error, as data: no inbox, no seed, no charge.
+ *   2. `POST /v1/inboxes` with that `agent_id`. Once this succeeds the
+ *      inbox is seeded and owned, and its release deletes the agent too;
+ *   3. `PUT /v1/automations/{agent_id}`: an enabled `ai_response`
+ *      automation (what Ticketdesk's own MCP `create_inbox` sets up). A
+ *      failure here DEGRADES: the inbox is still provisioned, with
+ *      `ai_replies: false`.
+ * Step 2 is the only window. A rejected create deletes the agent (bounded
+ * retries). A create that THROWS is ambiguous: start reconciles against
+ * the newest inboxes (the new agent_id is unique), completes as success
+ * if the inbox exists, else deletes the agent, then rethrows the original
+ * error. An agent that still cannot be deleted is logged at error level
+ * with its id: a failed run has no state to persist it in.
  */
 export const zProvisionInboxBody = z.object({
-    name: z.string().trim().min(1).max(60).describe(
+    name: z.string().min(1).max(60).regex(/\S/).describe(
         "Inbox name shown to customers and in the help desk, usually the " +
             "company or team, e.g. 'Acme Support'.",
     ),
-    alias: z.string().trim().min(2).max(60).regex(/^[a-zA-Z0-9._-]+$/)
+    alias: z.string().min(2).max(60).regex(/^[a-zA-Z0-9._-]+$/)
         .describe(
             "The address alias, the part before @e.ticketdesk.ai, e.g. " +
                 "'acme-support'. Letters, numbers, dots, dashes, " +
                 "underscores. Must be unused.",
         ),
-    prefix: z.string().trim().max(10).optional().describe(
+    prefix: z.string().max(10).regex(/^\S*$/).optional().describe(
         "Optional ticket subject prefix, e.g. 'ACME'.",
     ),
-    instructions: z.string().trim().min(1).max(8192).optional().describe(
+    instructions: z.string().min(1).max(8192).regex(/\S/).optional().describe(
         "The AI agent's system prompt: who it speaks for, tone, what to " +
             "escalate. Omit for a friendly default support persona for " +
             "'name'.",
@@ -94,11 +100,7 @@ export default defineEndpoint({
         start: async ({ data, utils, logger }) => {
             const $ = utils.json;
             const body = data.input.body!;
-            const fail = (status: number, output: Json) => ({
-                kind: "COMPLETED" as const,
-                httpStatus: status,
-                output,
-            });
+            const alias = body.alias.toLowerCase();
 
             // 1. the inbox's own AI agent
             const agent = await utils.http({
@@ -116,82 +118,147 @@ export default defineEndpoint({
                             "the question to the team.",
                 },
             });
-            const agentId = $.optionalNum(agent.body, "$.agent_id");
             if (agent.status < 200 || agent.status >= 300) {
-                return fail(agent.status, agent.body);
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: agent.status,
+                    output: agent.body,
+                };
             }
+            const agentId = $.optionalNum(agent.body, "$.agent_id");
             if (agentId === undefined) {
-                return fail(502, {
-                    code: "malformed_agent",
-                    message: "Ticketdesk agent response had no agent_id",
-                } as Json);
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: 502,
+                    providerHttpStatus: agent.status,
+                    output: {
+                        code: "malformed_agent",
+                        message: "Ticketdesk agent response had no agent_id",
+                    } as Json,
+                };
             }
 
-            // best-effort cleanup: never masks the original outcome
+            // bounded retries; an agent that still exists after them is
+            // the alarm (error log), never a masked original outcome
             const deleteAgent = async () => {
-                try {
-                    const del = await utils.http({
-                        method: "DELETE",
-                        path: "/v1/agents/" + agentId,
-                    });
-                    if (
-                        !(del.status >= 200 && del.status < 300) &&
-                        del.status !== 404
-                    ) {
-                        logger.warn("orphan agent cleanup failed", {
-                            agentId,
-                            status: del.status,
+                for (let attempt = 1; attempt <= 3; attempt++) {
+                    try {
+                        const del = await utils.http({
+                            method: "DELETE",
+                            path: "/v1/agents/" + agentId,
                         });
+                        if (
+                            (del.status >= 200 && del.status < 300) ||
+                            del.status === 404
+                        ) {
+                            return;
+                        }
+                    } catch (_cleanupError) {
+                        // transient: retried below
                     }
-                } catch (cleanupError) {
-                    logger.warn("orphan agent cleanup threw", {
-                        agentId,
-                        error: String(cleanupError),
-                    });
+                    if (attempt < 3) await utils.sleep(attempt * 1000);
                 }
+                logger.error(
+                    "ticketdesk orphan agent: delete it manually",
+                    { agentId },
+                );
             };
 
-            // 2. AI replies on: answer the first email of each ticket
-            const automation = await utils.http({
-                method: "PUT",
-                path: "/v1/automations/" + agentId,
-                body: {
-                    type: "ai_response",
-                    is_enabled: true,
-                    config: {
-                        reply_mode: "first",
-                        prompt: "Write a professional and helpful email " +
-                            "response to this customer support ticket.",
-                        delay: { from: 0, to: 0 },
+            // 2. the inbox, answered by the new agent
+            let inbox;
+            try {
+                inbox = await utils.http({
+                    method: "POST",
+                    path: "/v1/inboxes",
+                    body: {
+                        name: body.name,
+                        email: alias,
+                        agent_id: agentId,
+                        ...(body.prefix !== undefined
+                            ? { prefix: body.prefix }
+                            : {}),
                     },
-                },
-            });
-            if (automation.status < 200 || automation.status >= 300) {
-                await deleteAgent();
-                return fail(automation.status, automation.body);
+                });
+            } catch (createError) {
+                // AMBIGUOUS: the create may have committed upstream
+                let found: Json | undefined;
+                let conclusive = false;
+                try {
+                    const newest = await utils.http({
+                        method: "GET",
+                        path: "/v1/inboxes",
+                        queryParams: { limit: "20" },
+                    });
+                    if (newest.status === 404) {
+                        conclusive = true;
+                    } else if (newest.status >= 200 && newest.status < 300) {
+                        conclusive = true;
+                        const rows = $.optionalGet(newest.body, "$.result");
+                        found = (Array.isArray(rows) ? rows : []).find(
+                            (row) =>
+                                $.optionalGet(row, "$.agent_id") === agentId,
+                        );
+                    }
+                } catch (_reconcileError) {
+                    conclusive = false;
+                }
+                if (found !== undefined) {
+                    // it committed: continue as a created inbox
+                    inbox = { status: 200, body: found };
+                } else {
+                    if (conclusive) {
+                        await deleteAgent();
+                    } else {
+                        logger.error(
+                            "ticketdesk inbox create outcome unknown; " +
+                                "agent kept",
+                            { agentId, alias },
+                        );
+                    }
+                    throw createError;
+                }
             }
-
-            // 3. the inbox itself, answered by the new agent
-            const inbox = await utils.http({
-                method: "POST",
-                path: "/v1/inboxes",
-                body: {
-                    name: body.name,
-                    email: body.alias.toLowerCase(),
-                    agent_id: agentId,
-                    ...(body.prefix !== undefined
-                        ? { prefix: body.prefix }
-                        : {}),
-                },
-            });
             if (inbox.status < 200 || inbox.status >= 300) {
                 await deleteAgent();
-                return fail(inbox.status, inbox.body);
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: inbox.status,
+                    output: inbox.body,
+                };
+            }
+
+            // 3. AI replies on. The inbox exists now: never fail from here
+            let aiReplies = false;
+            try {
+                const automation = await utils.http({
+                    method: "PUT",
+                    path: "/v1/automations/" + agentId,
+                    body: {
+                        type: "ai_response",
+                        is_enabled: true,
+                        config: {
+                            reply_mode: "first",
+                            prompt: "Write a professional and helpful email " +
+                                "response to this customer support ticket.",
+                            delay: { from: 0, to: 0 },
+                        },
+                    },
+                });
+                aiReplies = automation.status >= 200 &&
+                    automation.status < 300;
+            } catch (_automationError) {
+                aiReplies = false;
+            }
+            if (!aiReplies) {
+                logger.warn(
+                    "ticketdesk inbox provisioned without AI replies",
+                    { agentId },
+                );
             }
             return {
                 kind: "COMPLETED",
                 httpStatus: inbox.status,
-                output: $.merge(inbox.body, { ai_replies: true }),
+                output: $.merge(inbox.body, { ai_replies: aiReplies }),
             };
         },
     },

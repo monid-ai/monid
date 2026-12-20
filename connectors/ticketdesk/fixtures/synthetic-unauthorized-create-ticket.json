@@ -1,0 +1,16 @@
+{
+    "name": "synthetic-unauthorized-create-ticket",
+    "description": "A revoked key: the ticket create answers 401.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 401,
+                "body": "Unauthorized"
+            }
+        }
+    ]
+}
