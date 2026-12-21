@@ -14,6 +14,7 @@ import {
     type LifecycleSleepFn,
     type LifecycleUtils,
     type MoneyUtil,
+    type OwnedResource,
     PATH_PATTERN,
     type ResourceOpUtils,
     type RunInput,
@@ -463,7 +464,12 @@ export function makeBoundedSleep(
 
 /** The REAL ownership window: validates the fn's query shape
  *  (FN_CONTRACT — the fn wrote it), delegates to the host reader
- *  (failures → RESOURCE_OP_FAILED, retriable). */
+ *  (failures → RESOURCE_OP_FAILED, retriable), and returns only the rows
+ *  the query names: that resource, and with an `externalId` that exact
+ *  instance. A reader that answers more (every row it has) can then
+ *  neither pass an ownership check (`rows.length > 0`) nor hand a hook
+ *  another instance as `rows[0]`; the engine's own gate reads the same
+ *  window. */
 export function makeResourcesWindow(
     label: string,
     reader: ResourceReader,
@@ -479,8 +485,10 @@ export function makeResourcesWindow(
                     }`,
                 );
             }
+            const { resource, externalId } = parsed.data;
+            let rows: OwnedResource[];
             try {
-                return await reader.owned(parsed.data);
+                rows = await reader.owned(parsed.data);
             } catch (error) {
                 // NORMALIZE host-reader failures to the retriable code —
                 // a foreign EngineError code from a reader (e.g. a host
@@ -496,6 +504,10 @@ export function makeResourcesWindow(
                     { cause: error },
                 );
             }
+            return rows.filter((row) =>
+                row.resource === resource &&
+                (externalId === undefined || row.externalId === externalId)
+            );
         },
     };
 }

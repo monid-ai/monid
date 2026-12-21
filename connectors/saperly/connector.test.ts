@@ -1,7 +1,8 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import { type Json, type OwnedResource, RunKind, StopKind } from "@shared/core";
-import { fnUtils } from "@monid/connector-engine";
+import type { Logger } from "@shared/logging";
+import { Engine, fnUtils } from "@monid/connector-engine";
 import {
     estimateEndpoint,
     liveSkip,
@@ -48,6 +49,19 @@ const NOOP_LOGGER = {
     info() {},
     warn() {},
     error() {},
+};
+
+/** A host logger that throws at warn and error. */
+const THROWING_LOGGER: Logger = {
+    debug() {},
+    info() {},
+    warn() {
+        throw new Error("logger broke");
+    },
+    error() {
+        throw new Error("logger broke");
+    },
+    child: () => THROWING_LOGGER,
 };
 
 // ---------------------------------------------------------------------------
@@ -266,6 +280,28 @@ Deno.test("saperly place-calls: STOP settles the metered work (design D34)", asy
     assertEquals(stopped.usage.evidence, { SECOND: 53 });
 });
 
+Deno.test("saperly place-calls: a host logger that throws does not change what STOP settles", async () => {
+    // the carrier's claim (0.25) and our fold (0.28) disagree, so the
+    // settle warns: a logger that throws there must not unsettle the stop
+    for (const logger of [undefined, THROWING_LOGGER]) {
+        const loaded = await loadEndpoint({
+            unit: await testSealedUnit("saperly#place-calls"),
+            input: CALL_INPUT,
+            mode: "replay",
+            fixture: await fixture("synthetic-call-stop-settled"),
+            resources: OWNED,
+            ...(logger ? { logger } : {}),
+        });
+        const run = { runId: "test-run-1" };
+        const started = await loaded.start(CALL_INPUT, run);
+        assert(started.kind === RunKind.RUNNING);
+        const stopped = await loaded.stop(CALL_INPUT, started.state, run);
+        assert(stopped.kind === RunKind.COMPLETED, "stop settles");
+        assertEquals(stopped.usage.credits, { default: 0.25 });
+        assertEquals(stopped.usage.mismatch?.derived, { default: 0.28 });
+    }
+});
+
 Deno.test("saperly place-calls: STOP that cannot observe settlement is UNRESOLVED", async () => {
     const loaded = await loadEndpoint({
         unit: await testSealedUnit("saperly#place-calls"),
@@ -376,6 +412,81 @@ Deno.test("saperly get-numbers: foreign id → the uniform 404 from the pre-gate
     });
     assertEquals(result.httpStatus, 404);
     assertEquals(result.usage.credits, {});
+});
+
+/** The workspace's other number, on its own connection. */
+const NUM_2: OwnedResource = {
+    resource: "saperly/phone-number",
+    externalId: "num-2",
+    data: {
+        phoneNumber: "+14155558888",
+        country: "US",
+        numberType: "local",
+        externalRefs: { connection: "conn-2" },
+    },
+    syncedAt: "2026-09-16T00:00:00.000Z",
+};
+
+/** An engine whose reader ignores the query and answers both numbers,
+ *  the other one first. Its transport records every request and answers
+ *  each with a connection named after the path's last segment. */
+const overbroad = async (endpoint: string) => {
+    const sent: string[] = [];
+    const loaded = await new Engine({
+        transport: {
+            execute: (request) => {
+                const path = new URL(request.url).pathname;
+                sent.push(`${request.method} ${path}`);
+                const id = path.split("/").pop();
+                return Promise.resolve({
+                    status: 200,
+                    body: JSON.stringify({ id, name: "Persona " + id }),
+                });
+            },
+        },
+        resources: { owned: () => Promise.resolve([NUM_2, ...OWNED]) },
+    }).load(await testSealedUnit(`saperly#${endpoint}`));
+    return { loaded, sent };
+};
+
+Deno.test("saperly: a reader that answers every number still reaches only the one named", async () => {
+    // get-numbers reads the named number's connection, not the first row's
+    const read = await overbroad("get-numbers");
+    const got = await read.loaded.run({ body: { numberId: "num-1" } });
+    assertEquals(read.sent, ["GET /connections/conn-1"]);
+    assertEquals(got.httpStatus, 200);
+    const out = got.output as Record<string, Json>;
+    assertEquals(out.numberId, "num-1");
+    assertEquals(out.phoneNumber, "+14155559999");
+    assertEquals(
+        (out.connection as Record<string, Json>).name,
+        "Persona conn-1",
+    );
+
+    // update-numbers patches the named number's connection, and says so
+    const update = await overbroad("update-numbers");
+    const updated = await update.loaded.run({
+        body: { numberId: "num-1", connection: { instructions: "Be brief." } },
+    });
+    assertEquals(update.sent, ["PATCH /connections/conn-1"]);
+    assertEquals(updated.output, { numberId: "num-1", status: "updated" });
+    assertEquals(updated.resources?.refreshes, [{
+        resource: "saperly/phone-number",
+        externalId: "num-1",
+    }]);
+
+    // the call reads check ownership themselves: a number the workspace
+    // does not own is the uniform 404, and nothing reaches the carrier
+    for (
+        const endpoint of ["get-calls", "call-recordings", "call-transcripts"]
+    ) {
+        const calls = await overbroad(endpoint);
+        const miss = await calls.loaded.run({
+            body: { numberId: "num-9", callId: "call-1" },
+        });
+        assertEquals(miss.httpStatus, 404, endpoint);
+        assertEquals(calls.sent, [], endpoint);
+    }
 });
 
 Deno.test("saperly update-numbers: PATCH in place; a success marks the refresh", async () => {

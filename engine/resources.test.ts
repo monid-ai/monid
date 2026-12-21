@@ -1,6 +1,7 @@
 import {
     assert,
     assertEquals,
+    assertMatch,
     assertRejects,
     assertStrictEquals,
     assertStringIncludes,
@@ -1016,6 +1017,47 @@ Deno.test("resources: stop's lenient gather skips a row that does not match", as
     assertEquals(stopped.output, null);
 });
 
+Deno.test("resources: a hook's owned() answers only the rows its query names", async () => {
+    // a reader that ignores the query and answers every row it has, the
+    // named instance last: a hook still gets only what it asked for
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].endpoints[1].def.lifecycle = {
+            start: async ({ utils }) => ({
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: {
+                    named: await utils.resources.owned({
+                        resource: "resdemo/widget",
+                        externalId: "w-1",
+                    }),
+                    unowned: await utils.resources.owned({
+                        resource: "resdemo/widget",
+                        externalId: "w-9",
+                    }),
+                    listed: await utils.resources.owned({
+                        resource: "resdemo/widget",
+                    }),
+                },
+            }),
+        };
+    });
+    const other = { ...OWNED[0], externalId: "w-2" };
+    const foreign = { ...OWNED[0], resource: "other/widget" };
+    const loaded = await new Engine({
+        resources: {
+            owned: () => Promise.resolve([foreign, other, OWNED[0]]),
+        },
+        transport: scripted([]),
+    }).load(sealUnit(bundle, "resdemo#widgets/use"));
+    const result = await loaded.run({ body: { id: "w-1" } });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.output, {
+        named: [OWNED[0]],
+        unowned: [],
+        listed: [other, OWNED[0]],
+    });
+});
+
 /** resdemo's use endpoint as an async job: start submits, poll keeps it
  *  running, and stop (when present) hangs up, then settles, stays
  *  UNRESOLVED (its reason is the runId it was handed), or fails. */
@@ -1090,7 +1132,10 @@ async function asyncEngine(
         resources: {
             owned: () => {
                 const read = reads[Math.min(calls++, reads.length - 1)];
-                if (opts.late) late = true;
+                // a run that never sees ownership lost would poll this
+                // fixed clock forever: past 20 reads, the clock moves past
+                // runMs so it ends in TIMEOUT and the test fails, not hangs
+                if (opts.late || calls > 20) late = true;
                 return read === "fails"
                     ? Promise.reject(new Error("reader down"))
                     : Promise.resolve(read);
@@ -1205,6 +1250,12 @@ Deno.test("resources: a teardown that does not settle throws OWNERSHIP_LOST with
     assertEquals(polled.code, EngineErrorCode.OWNERSHIP_LOST);
     const minted = polled.details?.stop;
     assert(minted?.kind === "UNRESOLVED" && minted.reason);
+    // a fresh UUID, never a shared placeholder (vendor idempotency keys
+    // derive from it)
+    assertMatch(
+        minted.reason,
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+    );
     assertEquals(polled.details?.run.runId, minted.reason);
     assertStringIncludes(polled.message, `runId: ${minted.reason}`);
     // no stop hook: nothing settled, the handles still ride out
@@ -1340,6 +1391,84 @@ Deno.test("resources: a failed resource read at stop is logged apart from a fail
         assertEquals(
             [read.length, hook.length],
             [1, stop === "fails" ? 1 : 0],
+            stop,
+        );
+    }
+});
+
+Deno.test("resources: a host logger that throws changes no hook's result", async () => {
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].endpoints[1].def.lifecycle = {
+            // deno-lint-ignore require-await
+            start: async ({ logger }) => {
+                logger.warn("answering", { id: "w-1" });
+                logger.error("still answering", { id: "w-1" });
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: 200,
+                    output: { done: true },
+                };
+            },
+        };
+    });
+    for (const logger of [undefined, throwingLogger]) {
+        const loaded = await new Engine({
+            resources: reader(OWNED),
+            transport: scripted([]),
+            ...(logger ? { logger } : {}),
+        }).load(sealUnit(bundle, "resdemo#widgets/use"));
+        const result = await loaded.run(USE);
+        assertEquals(result.httpStatus, 200);
+        assertEquals(result.output, { done: true });
+    }
+});
+
+Deno.test("resources: an ownership-loss teardown counts in the poll tick that found it", async () => {
+    for (const stop of ["settles", "unresolved"] as const) {
+        // the poll's ownership read takes 750 ms and misses, stop's own
+        // read 100 ms, the hangup 50 ms: one tick of 900 ms, one attempt
+        let clock = Date.parse("2026-01-01T00:00:00Z");
+        let reads = 0;
+        const loaded = await new Engine({
+            resources: {
+                owned: () => {
+                    reads++;
+                    if (reads === 2) clock += 750;
+                    if (reads === 3) clock += 100;
+                    return Promise.resolve(reads === 1 ? OWNED : []);
+                },
+            },
+            transport: {
+                execute: () => {
+                    clock += 50;
+                    return Promise.resolve({ status: 200, body: "{}" });
+                },
+            },
+            now: () => new Date(clock),
+        }).load(
+            sealUnit(await bundleOf(asyncUse(stop)), "resdemo#widgets/use"),
+        );
+        const started = await loaded.start(USE);
+        assert(started.kind === "RUNNING" && started.state.timing);
+        const before = started.state.timing;
+        let after: { attempts: number; pollMsTotal: number } | undefined;
+        if (stop === "settles") {
+            const polled = await loaded.poll(USE, started.state);
+            assert(polled.kind === "COMPLETED");
+            after = polled.timing;
+        } else {
+            const error = await assertRejects(
+                () => loaded.poll(USE, started.state),
+                EngineError,
+            );
+            assertEquals(error.code, EngineErrorCode.OWNERSHIP_LOST);
+            const stopped = error.details?.stop;
+            assert(stopped?.kind === "UNRESOLVED");
+            after = stopped.state.timing;
+        }
+        assertEquals(
+            [after?.attempts, after?.pollMsTotal],
+            [before.attempts + 1, before.pollMsTotal + 900],
             stop,
         );
     }

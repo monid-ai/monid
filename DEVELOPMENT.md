@@ -241,18 +241,27 @@ What USERS do to a resource is ordinary ENDPOINTS, bound via ONE purpose-keyed
 Everything derives from it: each `key` (a JSONPath into the validated input)
 resolves a target and PRE-GATES ownership in canonical order (uses → updates →
 releases → reads, declaration order within) — a foreign id answers a uniform
-vendor-shaped 404 as data, zero usage, upstream untouched. Every GATED instance
-rides into the lifecycle fns as `data.resources[alias]` (`as` ?? the key path's
-last segment, unique across purposes); pure hooks stay input-only. A success
-settle emits `RunCompleted.resources` (`provisions` from the seed fn on the RAW
-envelope — including per-line `observedUsage`;
-`releases`/`refreshes`/`reconciles` targets bucketed by purpose) — the host's
-persistence work-order. `ensure` (uses/reads) runs pre-start as its own
-activity: its seeds persist BEFORE the run executes, so a crash never orphans an
-upstream resource. A binding also unlocks `utils.resources.owned(...)` — the
-run-scoped ownership window served by the host's `ResourceReader` port
-(structurally withheld elsewhere: `RESOURCES_UNDECLARED`); loading a bound doc
-without a reader fails `NO_RESOURCE_READER`.
+vendor-shaped 404 as data, zero usage, upstream untouched. The gate takes only
+the row whose resource and `externalId` both match, and
+`utils.resources.owned(...)` answers only the rows its query names (that
+resource, and with an `externalId` that exact instance), however many the reader
+returns. That 404 is the pre-start answer. When a later poll finds the row gone
+(released mid-run, or the reader stops returning it), the job is already
+running: `poll()` stops it once and returns the result if that teardown settles,
+else throws `OWNERSHIP_LOST` (non-retriable) with the same
+`details: {stop, state, run}` as `TIMEOUT` below; `run()` rethrows it without a
+second stop. Every GATED instance rides into the lifecycle fns as
+`data.resources[alias]` (`as` ?? the key path's last segment, unique across
+purposes); pure hooks stay input-only. A success settle emits
+`RunCompleted.resources` (`provisions` from the seed fn on the RAW envelope —
+including per-line `observedUsage`; `releases`/`refreshes`/`reconciles` targets
+bucketed by purpose) — the host's persistence work-order. `ensure` (uses/reads)
+runs pre-start as its own activity: its seeds persist BEFORE the run executes,
+so a crash never orphans an upstream resource. A binding also unlocks
+`utils.resources.owned(...)` — the run-scoped ownership window served by the
+host's `ResourceReader` port (structurally withheld elsewhere:
+`RESOURCES_UNDECLARED`); loading a bound doc without a reader fails
+`NO_RESOURCE_READER`.
 
 Mid-run metering is the ESTIMATE re-run: `zEstimateData` carries an optional
 `elapsedMs` (absent at admission — the author's floor prices the hold; set on
@@ -268,8 +277,9 @@ threaded state (`externalRunId`) and the run handle (`runId`, the only handle
 when the vendor never named the job); an `UNRESOLVED` stop there also logs at
 error level. When a poll throws or the nap throws (an aborted `signal`), `run()`
 stops the job once, logs the stop verdict with `externalRunId` and `runId`
-(error level when `UNRESOLVED`), and rethrows the original error, even when the
-log line itself fails. It never retries the poll: a poll is not read-only
+(error level when `UNRESOLVED`), and rethrows the original error. A host logger
+that throws never changes an outcome: the engine, and every hook's `ctx.logger`,
+drop the failed line. It never retries the poll: a poll is not read-only
 everywhere (cloro sends its paid request from poll). `engine:run` prints these
 warnings and errors to stderr. Lifecycle fns also carry `ctx.data.run.runId`
 (host-stable — deterministic vendor idempotency keys), `utils.sleep(ms)`

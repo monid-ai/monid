@@ -59,8 +59,10 @@ type Answer = { status: number; body: unknown } | "lost";
  *  in order, what it sent, how long it may take, every wait, and what was
  *  logged. Only
  *  the waits move its clock (and 1 ms a look, as the engine asks to be past
- *  the deadline, not at it), so a run that never ends meets its budget. */
-const fake = (responses: Answer[]) => {
+ *  the deadline, not at it), so a run that never ends meets its budget.
+ *  With `logThrows`, every log line is recorded and then throws, as a
+ *  broken host logger would. */
+const fake = (responses: Answer[], logThrows = false) => {
     const seen: string[] = [];
     const sent: { headers: Headers; body: unknown }[] = [];
     const slept: number[] = [];
@@ -69,6 +71,7 @@ const fake = (responses: Answer[]) => {
     const logged: { level: string; fields: unknown }[] = [];
     const log = (level: string) => (_: string, fields?: unknown) => {
         logged.push({ level, fields });
+        if (logThrows) throw new Error("logger broke");
     };
     const logger: Logger = {
         debug: log("debug"),
@@ -426,11 +429,11 @@ Deno.test("mapsdataai#jobs: a stopped scrape settles the emails it delivered and
 });
 
 /** Start a scrape, stop it, and say what the stop answered and did. */
-const stopAfter = async (answers: Answer[]) => {
+const stopAfter = async (answers: Answer[], logThrows = false) => {
     const { engine, seen, slept, allowed, logged } = fake([
         ACCEPTED,
         ...answers,
-    ]);
+    ], logThrows);
     const loaded = await engine.load(await testSealedUnit(JOBS));
     const started = await loaded.start(SCRAPE);
     assert(started.kind === "RUNNING");
@@ -606,30 +609,34 @@ Deno.test("mapsdataai#jobs: the submit counts emails unless told otherwise, unde
 
 Deno.test("mapsdataai#jobs: a stop reads on through lost calls and a link not signed yet", async () => {
     const done = await ended({});
-    const { stopped, seen, slept, allowed } = await stopAfter([
-        "lost", // the cancel: the next round sends it again
-        "lost",
-        { status: 503, body: {} }, // not taken: so does the next
-        { status: 503, body: {} },
-        CANCELLING, // taken: never sent again
-        "lost",
-        await ended({ download_urls: null }),
-        done,
-    ]);
-    assert(stopped.kind === "COMPLETED");
-    assertEquals(stopped.usage.credits, TWO_EMAILS);
-    assertEquals(seen, [
-        CANCEL,
-        READ,
-        CANCEL,
-        READ,
-        CANCEL,
-        READ,
-        READ,
-        READ,
-    ]);
-    assertEquals(slept, [5_000, 5_000, 5_000, 5_000]);
-    assertEquals(new Set(allowed), new Set([5_000]));
+    // each lost read is logged: a host logger that throws there changes
+    // neither the reads nor what settles
+    for (const logThrows of [false, true]) {
+        const { stopped, seen, slept, allowed } = await stopAfter([
+            "lost", // the cancel: the next round sends it again
+            "lost",
+            { status: 503, body: {} }, // not taken: so does the next
+            { status: 503, body: {} },
+            CANCELLING, // taken: never sent again
+            "lost",
+            await ended({ download_urls: null }),
+            done,
+        ], logThrows);
+        assert(stopped.kind === "COMPLETED");
+        assertEquals(stopped.usage.credits, TWO_EMAILS);
+        assertEquals(seen, [
+            CANCEL,
+            READ,
+            CANCEL,
+            READ,
+            CANCEL,
+            READ,
+            READ,
+            READ,
+        ]);
+        assertEquals(slept, [5_000, 5_000, 5_000, 5_000]);
+        assertEquals(new Set(allowed), new Set([5_000]));
+    }
 
     // 409: the job had already ended, so it settles on the first read
     const late = await stopAfter([

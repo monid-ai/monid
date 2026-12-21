@@ -193,7 +193,16 @@ export interface RunnableEndpoint {
      *  No binding / no ensure ⇒ []. Hosts call it as its own activity;
      *  the OSS run() calls it inline. */
     ensure(runInput: RunInput): Promise<ProvisionSeed[]>;
+    /** A keyed resource the workspace does not own answers the uniform
+     *  404 as data (zero usage, upstream untouched): the job was never
+     *  submitted. */
     start(runInput: RunInput, run?: RunHandle): Promise<RunStartResult>;
+    /** One poll tick. When the ownership gate misses here, AFTER start
+     *  (the row was released mid-run, or the reader stopped returning
+     *  it), the job is already running: poll stops it once and returns
+     *  the COMPLETED result if that teardown settles; otherwise it throws
+     *  OWNERSHIP_LOST (non-retriable) with `details: {stop, state, run}`
+     *  to reconcile with. Never the pre-start 404. */
     poll(
         runInput: RunInput,
         state: RunState,

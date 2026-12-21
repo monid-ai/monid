@@ -1,6 +1,7 @@
 import { assert, assertEquals, assertMatch, assertRejects } from "@std/assert";
 import type { Json, RunInput } from "@shared/core";
 import { testBundle, testSealedUnit } from "@shared/testing";
+import type { Logger } from "@shared/logging";
 import { directTransport, Engine } from "@monid/connector-engine";
 
 /**
@@ -42,8 +43,9 @@ type Answer =
 /** An engine whose fetch answers `responses` in order and records every
  *  request it was asked to send, how long each may take, and every wait
  *  between polls. `timed` gives it a clock that only those waits move (and
- *  a millisecond a read), so a run's budget passes without waiting for it. */
-const fake = (responses: Answer[], timed = false) => {
+ *  a millisecond a read), so a run's budget passes without waiting for it.
+ *  `logger` is the host logger (default: the engine's silent one). */
+const fake = (responses: Answer[], timed = false, logger?: Logger) => {
     const seen: Sent[] = [];
     const slept: number[] = [];
     const allowed: number[] = [];
@@ -85,8 +87,22 @@ const fake = (responses: Answer[], timed = false) => {
             return Promise.resolve();
         },
         ...(timed ? { now: () => new Date(clock += 1) } : {}),
+        ...(logger ? { logger } : {}),
     });
     return { engine, seen, slept, allowed };
+};
+
+/** A host logger that throws at warn and error. */
+const THROWING_LOGGER: Logger = {
+    debug() {},
+    info() {},
+    warn() {
+        throw new Error("logger broke");
+    },
+    error() {
+        throw new Error("logger broke");
+    },
+    child: () => THROWING_LOGGER,
 };
 
 /** Run one endpoint to its end and return every request the engine sent. */
@@ -835,21 +851,29 @@ Deno.test("outbound-dev#people/enrich/batch: a stop call lost in transit keeps t
         chargedUsd: "0.020000",
     });
     // The cancel is lost, then taken; the first read is lost, the next ends.
-    const drained = fake([
-        { status: 202, body: job("running") },
-        "lost",
-        { status: 202, body: job("running") },
-        "lost",
-        { status: 200, body: ended },
-    ]);
-    const first = await drained.engine.load(
-        await testSealedUnit("outbound-dev#people/enrich/batch"),
-    );
-    const started = await first.start(input);
-    assert(started.kind === "RUNNING");
-    const stopped = await first.stop(input, started.state);
-    assert(stopped.kind === "COMPLETED");
-    assertEquals(stopped.usage.credits, { default: 0.02 });
+    // Each loss is logged: a host logger that throws there changes nothing.
+    for (const logger of [undefined, THROWING_LOGGER]) {
+        const drained = fake(
+            [
+                { status: 202, body: job("running") },
+                "lost",
+                { status: 202, body: job("running") },
+                "lost",
+                { status: 200, body: ended },
+            ],
+            false,
+            logger,
+        );
+        const first = await drained.engine.load(
+            await testSealedUnit("outbound-dev#people/enrich/batch"),
+        );
+        const started = await first.start(input);
+        assert(started.kind === "RUNNING");
+        const stopped = await first.stop(input, started.state);
+        assert(stopped.kind === "COMPLETED");
+        assertEquals(stopped.usage.credits, { default: 0.02 });
+        assertEquals(drained.seen.length, 5);
+    }
 
     // Every call after the start is lost: nothing was read, so nothing can
     // be called settled. A throw would have read as nothing owed.
