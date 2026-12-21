@@ -1,0 +1,67 @@
+{
+    "name": "recorded-meta-ai-places",
+    "description": "Real recording, 2026-12-13, cut down: an answer about places with a state, receipt 6 + 2 = 8. The sources are empty, as recorded; map and places are shortened and the text keeps its first lines.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.cloro.dev/v1/monitor/meta-ai",
+                "body": {
+                    "prompt": "Which hotels near Zilker Park in Austin do you recommend?",
+                    "country": "US",
+                    "state": "TX"
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "8"
+                },
+                "body": {
+                    "success": true,
+                    "result": {
+                        "text": "Most hotels closest to Zilker Park are actually just across the river in South Congress / SoCo — about a 5-10 minute drive or 15-20 minute walk/bike to Barton Springs Pool and the main lawn. Here are my top picks by vibe:",
+                        "sources": [],
+                        "citationPills": [],
+                        "map": [
+                            {
+                                "position": 1,
+                                "title": "South Congress Hotel",
+                                "itemType": "PLACE",
+                                "address": {
+                                    "streetAddress": "1603 S Congress Ave",
+                                    "locality": "Austin",
+                                    "region": "TX",
+                                    "postalCode": "78704",
+                                    "country": "US"
+                                }
+                            },
+                            {
+                                "position": 2,
+                                "title": "Hotel Saint Cecilia",
+                                "itemType": "PLACE",
+                                "address": {
+                                    "streetAddress": "112 Academy Dr",
+                                    "locality": "Austin",
+                                    "region": "TX",
+                                    "postalCode": "78704-1852",
+                                    "country": "US"
+                                }
+                            }
+                        ],
+                        "places": [
+                            {
+                                "position": 1,
+                                "title": "Zilker Park"
+                            },
+                            {
+                                "position": 2,
+                                "title": "Hotel San Jose"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

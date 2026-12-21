@@ -41,6 +41,16 @@ let cachedBundle: Promise<Bundle> | undefined;
 /** Compile all connectors once per test process — tests run the ARTIFACT. */
 export function testBundle(): Promise<Bundle> {
     cachedBundle ??= (async () => {
+        const variable = "MONID_TEST_BUNDLE";
+        if (
+            Deno.permissions.querySync({ name: "env", variable }).state ===
+                "granted"
+        ) {
+            const path = Deno.env.get(variable);
+            if (path) {
+                return JSON.parse(await Deno.readTextFile(path)) as Bundle;
+            }
+        }
         const connectorsDir = join(REPO_ROOT, "connectors");
         const [connectors, leafCategories, compilerDenoJson] = await Promise
             .all([
@@ -233,19 +243,21 @@ export async function loadResource(
  * bill it renders.
  *
  * No fixture and no mode: `usage.estimate` is a PURE hook over the validated
- * input, so there is nothing to replay. The transport rejects every call,
- * which turns an estimate that reaches for IO into a test failure rather than
- * a silent network hit (the same guard `deno task engine:estimate` uses).
+ * input, so there is nothing to replay. The transport and the resource reader
+ * reject every call, which turns an estimate that reaches for IO into a test
+ * failure rather than a silent network hit. A resource-bound doc needs a
+ * reader just to load (D32); the estimate itself never reads it.
+ * `deno task engine:estimate` prints this function's result.
  */
 export async function estimateEndpoint(
     unit: SealedUnit,
     input: RunInput,
 ): Promise<Usage> {
+    const noIo = () =>
+        Promise.reject(new Error("estimate is pure — no IO allowed"));
     const loaded = await new Engine({
-        transport: {
-            execute: () =>
-                Promise.reject(new Error("estimate is pure — no IO allowed")),
-        },
+        transport: { execute: noIo },
+        resources: { owned: noIo },
     }).load(unit);
     return loaded.estimate(input);
 }

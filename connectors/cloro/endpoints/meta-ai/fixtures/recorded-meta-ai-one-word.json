@@ -1,0 +1,30 @@
+{
+    "name": "recorded-meta-ai-one-word",
+    "description": "Real recording, 2026-12-13, complete: a one-word answer with no sources, which cloro charges 6 for.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.cloro.dev/v1/monitor/meta-ai",
+                "body": {
+                    "prompt": "What is the capital of France? Reply with one word.",
+                    "country": "US"
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "6"
+                },
+                "body": {
+                    "success": true,
+                    "result": {
+                        "text": "Paris",
+                        "sources": [],
+                        "citationPills": []
+                    }
+                }
+            }
+        }
+    ]
+}
