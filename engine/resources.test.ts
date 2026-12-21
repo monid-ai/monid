@@ -273,6 +273,138 @@ Deno.test("resources: utils.resources on an UNBOUND doc throws RESOURCES_UNDECLA
     assert(String(error).includes("RESOURCES_UNDECLARED"));
 });
 
+Deno.test("resources: request.baseUrl overrides the provider origin and defaults to it", async () => {
+    const inherited = await bundleOf();
+    const inheritedDoc = inherited.resources?.["resdemo/widget"];
+    assert(inheritedDoc);
+    assertEquals(
+        inheritedDoc.request.url,
+        "https://api.resdemo.test",
+    );
+
+    const overridden = await bundleOf((connectors) => {
+        const resource = connectors[0].resources?.[0];
+        assert(resource);
+        for (const endpoint of connectors[0].endpoints) {
+            endpoint.def.request.baseUrl = "https://api.resdemo.test";
+        }
+        delete connectors[0].provider.request;
+        resource.def.request = {
+            baseUrl: "https://resource.resdemo.test",
+        };
+    });
+    const overriddenDoc = overridden.resources?.["resdemo/widget"];
+    assert(overriddenDoc);
+    assertEquals(
+        overriddenDoc.request.url,
+        "https://resource.resdemo.test",
+    );
+    // same doc shape, same engine behavior: the override raises no floor
+    assertEquals(overriddenDoc.minEngineVersion, inheritedDoc.minEngineVersion);
+});
+
+Deno.test("resources compiler: resource and provider must resolve a base URL", async () => {
+    await assertRejects(
+        () =>
+            bundleOf((connectors) => {
+                delete connectors[0].provider.request;
+            }),
+        CompileError,
+        "request.baseUrl must resolve",
+    );
+});
+
+Deno.test("resources compiler: request.baseUrl rejects query strings and fragments", async () => {
+    for (
+        const baseUrl of [
+            "https://resource.resdemo.test?token=value",
+            "https://resource.resdemo.test#section",
+        ]
+    ) {
+        await assertRejects(
+            () =>
+                bundleOf((connectors) => {
+                    const resource = connectors[0].resources?.[0];
+                    assert(resource);
+                    resource.def.request = { baseUrl };
+                }),
+            CompileError,
+            "must not contain a query string or fragment",
+        );
+    }
+});
+
+Deno.test("resources compiler: request.baseUrl must not carry a path", async () => {
+    // utils.http resolves paths against the origin: a base path would be
+    // dropped without a word, whether the resource or the provider set it
+    for (
+        const setOrigin of [
+            (connectors: ConnectorSource[]) => {
+                connectors[0].resources![0].def.request = {
+                    baseUrl: "https://resource.resdemo.test/v2",
+                };
+            },
+            (connectors: ConnectorSource[]) => {
+                connectors[0].provider.request = {
+                    ...connectors[0].provider.request,
+                    baseUrl: "https://api.resdemo.test/v1",
+                };
+            },
+        ]
+    ) {
+        await assertRejects(
+            () => bundleOf(setOrigin),
+            CompileError,
+            "request.baseUrl must not contain a path",
+        );
+    }
+    // a trailing slash is no path
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].resources![0].def.request = {
+            baseUrl: "https://resource.resdemo.test/",
+        };
+    });
+    assertEquals(
+        bundle.resources?.["resdemo/widget"]?.request.url,
+        "https://resource.resdemo.test",
+    );
+});
+
+Deno.test("resources: auth is scoped to the resolved resource origin", async () => {
+    const bundle = await bundleOf((connectors) => {
+        const source = connectors[0].resources?.[0];
+        assert(source);
+        const resource = source.def;
+        resource.request = { baseUrl: "https://resource.resdemo.test" };
+        resource.lifecycle.verify = async ({ utils }) => {
+            await utils.http({ method: "GET", path: "/widgets" });
+            await utils.http({
+                method: "GET",
+                url: "https://api.resdemo.test/widgets",
+            });
+            return { active: true };
+        };
+    });
+    const requests: Array<{ url: string; hasAuth: boolean }> = [];
+    const loaded = await new Engine({
+        transport: {
+            execute: (request) => {
+                requests.push({
+                    url: request.url,
+                    hasAuth: request.auth !== undefined,
+                });
+                return Promise.resolve({ status: 200, body: "{}" });
+            },
+        },
+    }).loadResource(sealResourceUnit(bundle, "resdemo/widget"));
+
+    await loaded.verify(OWNED[0]);
+    assertEquals(requests, [
+        { url: "https://resource.resdemo.test/widgets", hasAuth: true },
+        { url: "https://api.resdemo.test/widgets", hasAuth: false },
+    ]);
+});
+
 Deno.test("resources: ownership gate — foreign is the uniform 404; owned proceeds; CREATES seeds", async () => {
     const bundle = await bundleOf();
     const engine = new Engine({
