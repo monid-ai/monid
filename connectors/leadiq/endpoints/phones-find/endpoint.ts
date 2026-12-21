@@ -16,8 +16,8 @@ export default defineEndpoint({
             "mobile when there is one. Returns `found` and, when true, " +
             "the `phone`, its `type` (such as PersonalMobile or " +
             "WorkMobile), its verification `status`, and the person's " +
-            "`personId` and `linkedinUrl`. An unknown person or an " +
-            "ambiguous clue is `found: false`. Billed when a number is " +
+            "`personId` and `linkedinUrl`. An unknown person is " +
+            "`found: false`. Billed when a number is " +
             "found; a miss is free, so it is safe to try first in a " +
             "chain of providers.",
         docsUrl: "https://data.leadiq.com/docs",

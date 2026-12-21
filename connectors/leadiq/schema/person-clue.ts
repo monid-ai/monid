@@ -60,6 +60,6 @@ export const PERSON_CLUE_NOTES: string[] = [
     "When several clues are given only the strongest is used: `personId`, " +
     "then `linkedinUrl`, `linkedinId`, `email`, then name + company. A " +
     "phone number is never a clue.",
-    "A clue that matches several people returns nobody. Prefer `personId` " +
-    "or `linkedinUrl` over a name.",
+    "A clue that matches several people answers the best match among " +
+    "them. Prefer `personId` or `linkedinUrl` over a name.",
 ];

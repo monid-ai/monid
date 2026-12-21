@@ -3,6 +3,7 @@ import type { Json } from "@shared/core";
 import { fromFileUrl } from "@std/path";
 import {
     estimateEndpoint,
+    liveSkip,
     loadFixture,
     runEndpoint,
     testSealedUnit,
@@ -15,9 +16,6 @@ const THREE = [
     "person1@example.com",
     "person2@example.com",
 ];
-
-// NO live test on purpose: every verdict on this route is charged, and a
-// live test must never spend the account's credits.
 
 Deno.test(`${ID} happy (recorded): a repeated address is charged once`, async () => {
     const unit = await testSealedUnit(ID);
@@ -93,4 +91,43 @@ Deno.test(`${ID} schema gate: 1-10 well-formed addresses`, async () => {
             JSON.stringify(body),
         );
     }
+    // the passing near-twins: both ends of the 1-10 range clear the gate
+    for (const count of [1, 10]) {
+        assertEquals(
+            await estimateEndpoint(unit, {
+                body: { emails: eleven.slice(0, count) },
+            }),
+            {
+                credits: { email_verification: count },
+                evidence: { RESULT: count },
+            },
+        );
+    }
+});
+
+Deno.test({
+    // every verdict is charged, so a live run spends ONE verification
+    name: `${ID} live (gated on LEADIQ_CREDENTIALS_API_KEY; one verification)`,
+    ignore: liveSkip("leadiq"),
+    fn: async () => {
+        const unit = await testSealedUnit(ID);
+        const result = await runEndpoint({
+            unit,
+            input: { body: { emails: ["person1@example.com"] } },
+            mode: "live",
+        });
+        assertEquals(
+            result.isProviderError,
+            false,
+            JSON.stringify(result.output),
+        );
+        // shape, not amounts: one slot per address, each stating its charge
+        const slots = (result.output as Record<string, Json>).data as Record<
+            string,
+            Json
+        >[];
+        assertEquals(slots.length, 1);
+        assertEquals(typeof slots[0].email, "string");
+        assertEquals(typeof slots[0].charged, "boolean");
+    },
 });

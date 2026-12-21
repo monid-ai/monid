@@ -16,8 +16,8 @@ export default defineEndpoint({
             "`found` and, when true, the `email`, its verification " +
             "`status` (Verified or VerifiedLikely), and the person's " +
             "`personId` and `linkedinUrl`. Only verified addresses count: " +
-            "an unverified or invalid address, an unknown person, or an " +
-            "ambiguous clue is `found: false`. Billed when an email is " +
+            "an unverified or invalid address or an unknown person is " +
+            "`found: false`. Billed when an email is " +
             "found; a miss is free, so it is safe to try first in a " +
             "chain of providers.",
         docsUrl: "https://data.leadiq.com/docs",

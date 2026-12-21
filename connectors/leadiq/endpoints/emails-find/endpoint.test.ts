@@ -119,6 +119,8 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
+        // shape, not amounts: an empty 200 must not pass as a miss
+        assertEquals((result.output as Record<string, Json>).found, false);
         assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
     },
 });

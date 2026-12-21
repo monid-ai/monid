@@ -23,10 +23,8 @@ import { defineProvider, presets } from "@shared/core";
  * with one documented exception
  * the docs name on `emails/verify` (a timed-out batch).
  *
- * KNOWN GAP (open with LeadIQ before this goes live): a clue that matches
- * SEVERAL people answers `ambiguous` / `found: false` and may cost the
- * account the profile price for up to two of them. Nothing in the response
- * says whether it did, so `evidence` counts it as zero.
+ * A clue that matches SEVERAL people answers the best match among them,
+ * charged as the one contact it returns. `found: false` is never charged.
  */
 export default defineProvider({
     name: "leadiq",
