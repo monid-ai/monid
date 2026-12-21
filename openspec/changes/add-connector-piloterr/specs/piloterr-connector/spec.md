@@ -5,15 +5,15 @@
 ### Requirement: Piloterr provider definition
 The piloterr provider SHALL declare name `piloterr`, `request.baseUrl` `https://api.piloterr.com`, auth `presets.auth.header("x-api-key")`, timeouts 120 s / 120 s, one credit pool `default` ("Piloterr credits") and a provider-level PER_CALL model of 1 credit, and NO `usage.consolidate` (responses carry no usage receipt).
 
-#### Scenario: Piloterr Website Crawler consumes 1 credit
+#### Scenario: Piloterr Website Crawler consumes 100 credits
 - **WHEN** `GET /v2/website/crawler` returns 200
 - **THEN** usage is `{credits: {default: 1}, evidence: {CALL: 1}}`
 - **AND** the vendor payload rides through unchanged
-#### Scenario: Piloterr Website Rendering consumes 2 credits
+#### Scenario: Piloterr Website Rendering consumes 200 credits
 - **WHEN** `GET /v2/website/rendering` returns 200
 - **THEN** usage is `{credits: {default: 2}, evidence: {CALL: 1}}`
 - **AND** the vendor payload rides through unchanged
-#### Scenario: Piloterr Website Technology consumes 1 credit
+#### Scenario: Piloterr Website Technology consumes 100 credits
 - **WHEN** `GET /v2/website/technology` returns 200
 - **THEN** usage is `{credits: {default: 1}, evidence: {CALL: 1}}`
 - **AND** the vendor payload rides through unchanged

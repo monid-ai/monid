@@ -2,13 +2,13 @@
 
 ## 1. Provider
 
-- [x] 1.1 provider.ts: auth the `x-api-key` header, baseUrl, 120 s timeouts, one `default` pool, provider-level PER_CALL 1 (no consolidate)
+- [x] 1.1 provider.ts: auth the `x-api-key` header, baseUrl, 120 s timeouts, one `default` pool, provider-level PER_CALL 100 (no consolidate)
 
 ## 2. Endpoints (3)
 
-- [x] 2.1 website-crawler: GET /v2/website/crawler, strict queryParams, PER_CALL 1
-- [x] 2.2 website-rendering: GET /v2/website/rendering, strict queryParams, PER_CALL 2
-- [x] 2.3 website-technology: GET /v2/website/technology, strict queryParams, PER_CALL 1
+- [x] 2.1 website-crawler: GET /v2/website/crawler, strict queryParams, PER_CALL 100
+- [x] 2.2 website-rendering: GET /v2/website/rendering, strict queryParams, PER_CALL 200
+- [x] 2.3 website-technology: GET /v2/website/technology, strict queryParams, PER_CALL 100
 
 ## 3. Fixtures + tests
 

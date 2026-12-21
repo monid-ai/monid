@@ -4,7 +4,7 @@ import { zPiloterrWebsiteTechnologyQueryParams } from "./schema/inputs.ts";
 /**
  * GET /v2/website/technology — Detect the technologies a website runs.
  *
- * Billing: 1 Piloterr credits per successful request. Errors are free.
+ * Billing: 100 Piloterr credits per successful request. Errors are free.
  */
 export default defineEndpoint({
     meta: {
@@ -16,7 +16,9 @@ export default defineEndpoint({
             "headers.",
         docsUrl: "https://docs.piloterr.com",
         categories: ["web-extraction"],
-        notes: ["1 Piloterr credits per successful request. Errors are free."],
+        notes: [
+            "100 Piloterr credits per successful request. Errors are free.",
+        ],
     },
     request: { method: "GET", path: "/v2/website/technology" },
     input: { schema: { queryParams: zPiloterrWebsiteTechnologyQueryParams } },

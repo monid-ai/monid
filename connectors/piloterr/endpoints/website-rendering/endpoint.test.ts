@@ -11,7 +11,7 @@ import {
 const fixturesDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 const input = { "queryParams": { "query": "https://example.com" } };
 
-Deno.test("piloterr#v2/website/rendering happy (synthetic): 2 credits; payload rides through", async () => {
+Deno.test("piloterr#v2/website/rendering happy (synthetic): 200 credits; payload rides through", async () => {
     const unit = await testSealedUnit("piloterr#v2/website/rendering");
     const fixture = await loadFixture(
         `${fixturesDir}synthetic-website-rendering-ok.json`,
@@ -20,7 +20,7 @@ Deno.test("piloterr#v2/website/rendering happy (synthetic): 2 credits; payload r
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 2 },
+        credits: { default: 200 },
         evidence: { CALL: 1 },
     });
     assertEquals(result.output, fixture.calls[0].res.body);

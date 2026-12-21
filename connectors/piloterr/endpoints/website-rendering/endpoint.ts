@@ -4,7 +4,7 @@ import { zPiloterrWebsiteRenderingQueryParams } from "./schema/inputs.ts";
 /**
  * GET /v2/website/rendering — Fetch a page's HTML after a headless browser runs its JavaScript.
  *
- * Billing: 2 Piloterr credits per successful request. Errors are free.
+ * Billing: 200 Piloterr credits per successful request. Errors are free.
  */
 export default defineEndpoint({
     meta: {
@@ -18,7 +18,9 @@ export default defineEndpoint({
             "`wait_in_seconds` gives slow pages more time.",
         docsUrl: "https://docs.piloterr.com",
         categories: ["web-scraping"],
-        notes: ["2 Piloterr credits per successful request. Errors are free."],
+        notes: [
+            "200 Piloterr credits per successful request. Errors are free.",
+        ],
     },
     request: { method: "GET", path: "/v2/website/rendering" },
     input: { schema: { queryParams: zPiloterrWebsiteRenderingQueryParams } },
@@ -26,7 +28,7 @@ export default defineEndpoint({
         model: {
             kind: UsageModelKind.PER_CALL,
             label: "call",
-            consumes: { credit: "default", amount: 2 },
+            consumes: { credit: "default", amount: 200 },
         },
     },
 });

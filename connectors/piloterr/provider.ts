@@ -4,10 +4,10 @@ import { defineProvider, presets, UsageModelKind } from "@shared/core";
  * Piloterr (www.piloterr.com). Synchronous GET endpoints against
  * `https://api.piloterr.com`, auth the `x-api-key` header.
  *
- * Billing: Piloterr bills credits per successful request: the crawler 1
- * credit, rendering 2 credits, technology detection 1 credit (published
- * pricing: https://docs.piloterr.com/credits; measured in the Treg catalog
- * run, 2026-11-09). No response
+ * Billing: Piloterr bills credits per successful request: the crawler 100
+ * credits, rendering 200 credits, technology detection 100 credits (published
+ * pricing: https://docs.piloterr.com/credits, December 2026 credit
+ * unit). No response
  * carries a usage receipt, so the derived fold settles.
  */
 export default defineProvider({
@@ -36,7 +36,7 @@ export default defineProvider({
         model: {
             kind: UsageModelKind.PER_CALL,
             label: "call",
-            consumes: { credit: "default", amount: 1 },
+            consumes: { credit: "default", amount: 100 },
         },
     },
 });
