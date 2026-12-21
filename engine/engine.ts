@@ -505,6 +505,8 @@ export class LoadedEndpoint implements RunnableEndpoint {
      * happened bills at stop); UNRESOLVED demands host reconciliation;
      * void (or no stop fn / a swallowed failure on an unmetered doc) is
      * STOPPED_UNSETTLED — the exact pre-resource posture, now stated.
+     * A resource read that fails here does not skip the hook: it runs
+     * without instances, as when every row is gone mid-run.
      * NEVER throws for fn failures, nor for a host logger that throws
      * while reporting one (cleanup never masks the outcome):
      * a throw on a doc that bills mid-run work (updateEstimateEveryMs),
@@ -526,11 +528,25 @@ export class LoadedEndpoint implements RunnableEndpoint {
         try {
             const input = this.deriveInput(runInput);
             const request = this.requestInfo(input);
+            // the targets come from the input alone, so a settlement marks
+            // the same ones whatever the reader answers
+            const targets = this.resolveTargets(runInput);
             // LENIENT gather — teardown proceeds even when a row is gone
-            // mid-run (missing instances are simply absent from the map)
-            const gated = await this.gatherGated(runInput, true);
-            const instances = "miss" in gated ? undefined : gated.instances;
-            const targets = "miss" in gated ? [] : gated.targets;
+            // mid-run (missing instances are simply absent from the map),
+            // and when the reader itself fails: the hook then runs with no
+            // instances, as if every row were gone, rather than not at all
+            let instances: GatedResources | undefined;
+            try {
+                const gated = await this.gatherGated(runInput, true);
+                if (!("miss" in gated)) instances = gated.instances;
+            } catch (error) {
+                this.logBestEffort(
+                    "warn",
+                    "the resource read for lifecycle.stop failed; " +
+                        "stopping without resources",
+                    { id: this.doc.id, error: describe(error) },
+                );
+            }
             const outcome = await this.fns.lifecycleStop(
                 {
                     input,
@@ -579,16 +595,10 @@ export class LoadedEndpoint implements RunnableEndpoint {
             const failed = settlingCompleted
                 ? "settling the stop's COMPLETED outcome failed"
                 : "lifecycle.stop failed";
-            try {
-                this.logger.warn(`${failed} (never masks the run)`, {
-                    id: this.doc.id,
-                    error: describe(error),
-                });
-            } catch {
-                // best-effort: a throwing host logger must not keep the
-                // verdict below from its caller (ownershipLost() would
-                // lose OWNERSHIP_LOST, and run() would stop the job again)
-            }
+            this.logBestEffort("warn", `${failed} (never masks the run)`, {
+                id: this.doc.id,
+                error: describe(error),
+            });
             // a metered doc's failed teardown, or a failed settlement of
             // work the vendor finished, is a money question — flag it
             if (
@@ -702,7 +712,8 @@ export class LoadedEndpoint implements RunnableEndpoint {
             // money-critical: a teardown that could not observe settlement
             // on work that already spent needs a human, not a warn past
             // (stop()'s own warn covers fn throws)
-            this.logger.error(
+            this.logBestEffort(
+                "error",
                 "timed-out run left its vendor job UNRESOLVED — " +
                     "reconcile before money settles",
                 left,
@@ -740,6 +751,21 @@ export class LoadedEndpoint implements RunnableEndpoint {
         };
     }
 
+    /** A log line that never throws: a host logger that throws must not
+     *  change a teardown's verdict or replace a give-up path's error (nor,
+     *  by rejecting, make run() stop the job a second time). */
+    private logBestEffort(
+        level: "warn" | "error",
+        message: string,
+        fields: Record<string, unknown>,
+    ): void {
+        try {
+            this.logger[level](message, fields);
+        } catch {
+            // best-effort
+        }
+    }
+
     /** A poll tick whose ownership gate misses AFTER start: the job was
      *  submitted under a resource this workspace no longer owns (released
      *  mid-run, or the reader stopped returning it). Stop it once, as
@@ -761,17 +787,12 @@ export class LoadedEndpoint implements RunnableEndpoint {
         if (stopped.kind === RunKind.COMPLETED) return stopped;
         const left = this.leftBehind(stopped, state, handle);
         if (stopped.kind === StopKind.UNRESOLVED) {
-            try {
-                this.logger.error(
-                    "run lost its resource ownership mid-run and left its " +
-                        "vendor job UNRESOLVED — reconcile before money " +
-                        "settles",
-                    left,
-                );
-            } catch {
-                // best-effort: a throwing host logger must not replace
-                // the error below, nor make run() stop the job again
-            }
+            this.logBestEffort(
+                "error",
+                "run lost its resource ownership mid-run and left its " +
+                    "vendor job UNRESOLVED — reconcile before money settles",
+                left,
+            );
         }
         throw new EngineError(
             EngineErrorCode.OWNERSHIP_LOST,

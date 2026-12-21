@@ -25,6 +25,7 @@ import {
     EngineError,
     EngineErrorCode,
     type ResourceReader,
+    type RunCompleted,
     type Transport,
 } from "./mod.ts";
 
@@ -938,22 +939,29 @@ const asyncUse = (stop: StopMode) =>
     };
 };
 
-/** An engine whose reader owns w-1 for its first answer, then answers
- *  `later`; `sent` records every request. Its nap is instant but
- *  honors an aborted signal. */
-async function losingOwnership(
-    later: OwnedResource[],
+/** One answer of the reader: rows, or a read that fails. */
+type Read = OwnedResource[] | "fails";
+
+/** An engine over the async use endpoint whose reader gives `reads` in
+ *  turn (the last one repeats); `sent` records every request. Its nap is
+ *  instant but honors an aborted signal. With `late`, the clock passes
+ *  runMs once the first read (start's gate) has answered. */
+async function asyncEngine(
+    reads: Read[],
     stop: StopMode,
-    logger?: Logger,
+    opts: { logger?: Logger; late?: boolean } = {},
 ) {
-    let rows: OwnedResource[] = OWNED;
+    let calls = 0;
+    let late = false;
     const sent: string[] = [];
     const loaded = await new Engine({
         resources: {
             owned: () => {
-                const now = rows;
-                rows = later;
-                return Promise.resolve(now);
+                const read = reads[Math.min(calls++, reads.length - 1)];
+                if (opts.late) late = true;
+                return read === "fails"
+                    ? Promise.reject(new Error("reader down"))
+                    : Promise.resolve(read);
             },
         },
         transport: {
@@ -964,12 +972,37 @@ async function losingOwnership(
         },
         sleep: (_ms, signal) =>
             signal?.aborted ? Promise.reject(signal.reason) : Promise.resolve(),
-        ...(logger ? { logger } : {}),
+        now: () =>
+            new Date(late ? "2030-01-01T00:00:00Z" : "2026-01-01T00:00:00Z"),
+        ...(opts.logger ? { logger: opts.logger } : {}),
     }).load(
         sealUnit(await bundleOf(asyncUse(stop)), "resdemo#widgets/use"),
     );
     return { loaded, sent };
 }
+
+/** An engine whose reader owns w-1 for its first answer, then answers
+ *  `later`. */
+function losingOwnership(
+    later: OwnedResource[],
+    stop: StopMode,
+    logger?: Logger,
+) {
+    return asyncEngine([OWNED, later], stop, { logger });
+}
+
+/** A host logger that throws at warn and error. */
+const throwingLogger: Logger = {
+    debug() {},
+    info() {},
+    warn() {
+        throw new Error("logger broke");
+    },
+    error() {
+        throw new Error("logger broke");
+    },
+    child: () => throwingLogger,
+};
 
 const USE = { body: { id: "w-1" } };
 const HANGUP = ["POST https://api.resdemo.test/widgets/hangup"];
@@ -1001,18 +1034,7 @@ Deno.test("resources: ownership lost after start stops the job and settles", asy
 });
 
 Deno.test("resources: a teardown that does not settle throws OWNERSHIP_LOST with the handles, once", async () => {
-    const broken: Logger = {
-        debug() {},
-        info() {},
-        warn() {
-            throw new Error("logger broke");
-        },
-        error() {
-            throw new Error("logger broke");
-        },
-        child: () => broken,
-    };
-    for (const logger of [undefined, broken]) {
+    for (const logger of [undefined, throwingLogger]) {
         // UNRESOLVED: the hangup ran but never settled
         const viaRun = await losingOwnership([], "unresolved", logger);
         const error = await assertRejects(
@@ -1081,4 +1103,112 @@ Deno.test("resources: another run's OWNERSHIP_LOST as the abort reason still sto
     assertStrictEquals(thrown, lost);
     // B never ran a teardown of its own, so its cleanup stops its job
     assertEquals(b.sent, HANGUP);
+});
+
+Deno.test("resources: every give-up path stops the job once, whatever stop's resource read and the logger do", async () => {
+    const reads: Array<[string, Read]> = [
+        ["owned", OWNED],
+        ["gone", []],
+        ["fails", "fails"],
+    ];
+    const paths = ["lost", "pollFails", "timeout", "abort"] as const;
+    const stops: StopMode[] = ["settles", "unresolved", "fails", "none"];
+    for (const path of paths) {
+        for (const [readName, stopRead] of reads) {
+            for (const stop of stops) {
+                for (const logger of [undefined, throwingLogger]) {
+                    const label = `${path}, stop's read ${readName}, ` +
+                        `stop ${stop}, ${
+                            logger ? "throwing" : "default"
+                        } logger`;
+                    // start's gate owns w-1; then the path's own reads,
+                    // and the last one is stop's lenient read
+                    const plan: Read[] = path === "lost"
+                        ? [OWNED, [], stopRead]
+                        : path === "pollFails"
+                        ? [OWNED, "fails", stopRead]
+                        : [OWNED, stopRead];
+                    const { loaded, sent } = await asyncEngine(plan, stop, {
+                        logger,
+                        late: path === "timeout",
+                    });
+                    const abort = new AbortController();
+                    const reason = new Error("caller aborted");
+                    if (path === "abort") abort.abort(reason);
+                    const outcome = await loaded.run(USE, {
+                        signal: abort.signal,
+                    }).then((result) => result, (error: unknown) => error);
+                    // the job is stopped exactly once, even when stop's
+                    // resource read fails (none without a stop hook)
+                    assertEquals(sent, stop === "none" ? [] : HANGUP, label);
+                    // and the caller gets the path's own outcome, never
+                    // the logger's error
+                    const settles = stop === "settles" &&
+                        (path === "lost" || path === "timeout");
+                    if (settles) {
+                        assert(!(outcome instanceof Error), label);
+                        assertEquals(
+                            (outcome as RunCompleted).output,
+                            { stopped: true },
+                            label,
+                        );
+                    } else if (path === "abort") {
+                        assertStrictEquals(outcome, reason, label);
+                    } else {
+                        assert(outcome instanceof EngineError, label);
+                        assertEquals(
+                            outcome.code,
+                            path === "lost"
+                                ? EngineErrorCode.OWNERSHIP_LOST
+                                : path === "timeout"
+                                ? EngineErrorCode.TIMEOUT
+                                : EngineErrorCode.RESOURCE_OP_FAILED,
+                            label,
+                        );
+                        if (path !== "pollFails") {
+                            assertEquals(
+                                outcome.details?.state.externalRunId,
+                                "r-1",
+                                label,
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+});
+
+Deno.test("resources: a failed resource read at stop is logged apart from a failed stop hook", async () => {
+    for (const stop of ["settles", "fails"] as const) {
+        const warned: string[] = [];
+        const recording: Logger = {
+            debug() {},
+            info() {},
+            warn(message: string) {
+                warned.push(message);
+            },
+            error() {},
+            child: () => recording,
+        };
+        // ownership lost on the poll, then stop's own read fails
+        const { loaded, sent } = await asyncEngine(
+            [OWNED, [], "fails"],
+            stop,
+            { logger: recording },
+        );
+        await loaded.run(USE).catch(() => undefined);
+        assertEquals(sent, HANGUP);
+        const read = warned.filter((message) =>
+            message.startsWith("the resource read for lifecycle.stop failed")
+        );
+        const hook = warned.filter((message) =>
+            message.startsWith("lifecycle.stop failed")
+        );
+        assertEquals(
+            [read.length, hook.length],
+            [1, stop === "fails" ? 1 : 0],
+            stop,
+        );
+    }
 });

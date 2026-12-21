@@ -40,3 +40,14 @@ When a poll's keyed ownership gate misses after start, the engine SHALL stop the
 #### Scenario: Another run's error as the abort reason
 - **WHEN** a caller aborts a run's nap with another run's `OWNERSHIP_LOST`
 - **THEN** the run stops its own job once and rethrows that error, since only the `OWNERSHIP_LOST` its own poll threw skips its cleanup
+
+### Requirement: A failed read or a throwing logger does not skip teardown
+stop SHALL run the stop hook even when its lenient resource read fails, without instances as when every row is gone, and SHALL log that failure apart from a failure of the hook. A host logger that throws SHALL NOT change a teardown's verdict, nor replace the error of a run that times out or loses ownership.
+
+#### Scenario: The resource read fails at stop
+- **WHEN** stop's lenient read rejects after a run lost ownership, failed a poll, timed out or was aborted
+- **THEN** the stop hook runs once without instances and the run ends with that path's own outcome
+
+#### Scenario: The host logger throws
+- **WHEN** the host logger throws at warn and error during any of those teardowns
+- **THEN** the job is still stopped once and the caller gets that path's own outcome, not the logger's error
