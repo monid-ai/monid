@@ -254,8 +254,8 @@ export const zQuery = z.object({
         "YE",
         "ZM",
         "IC",
-    ]).optional().describe(
-        "Two-letter country code or region code; ANYWHERE by default.",
+    ]).or(z.string().regex(/^(\d{4}|0)$/)).optional().describe(
+        "Two-letter country code, 4-digit region code (e.g. 2050) or 0; ANYWHERE by default.",
     ),
     platform: z.enum([
         "google_play",
