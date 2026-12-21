@@ -1,4 +1,10 @@
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import {
+    assert,
+    assertEquals,
+    assertRejects,
+    assertStrictEquals,
+    assertStringIncludes,
+} from "@std/assert";
 import { z } from "zod";
 import type { ConnectorSource, Json, OwnedResource } from "@shared/core";
 import {
@@ -878,8 +884,10 @@ Deno.test("resources: stop's lenient gather skips a row that does not match", as
 });
 
 /** resdemo's use endpoint as an async job: start submits, poll keeps it
- *  running, and stop (when present) hangs up, then settles or not. */
-const asyncUse = (stop: "settles" | "unresolved" | "none") =>
+ *  running, and stop (when present) hangs up, then settles, stays
+ *  UNRESOLVED (its reason is the runId it was handed), or fails. */
+type StopMode = "settles" | "unresolved" | "fails" | "none";
+const asyncUse = (stop: StopMode) =>
 (
     connectors: ConnectorSource[],
 ) => {
@@ -908,12 +916,22 @@ const asyncUse = (stop: "settles" | "unresolved" | "none") =>
             }
             : stop === "unresolved"
             ? {
+                stop: async ({ data, utils }) => {
+                    await utils.http({
+                        method: "POST",
+                        path: "/widgets/hangup",
+                    });
+                    return { kind: "UNRESOLVED", reason: data.run.runId };
+                },
+            }
+            : stop === "fails"
+            ? {
                 stop: async ({ utils }) => {
                     await utils.http({
                         method: "POST",
                         path: "/widgets/hangup",
                     });
-                    return { kind: "UNRESOLVED", reason: "never settled" };
+                    throw new Error("hangup failed");
                 },
             }
             : {}),
@@ -921,10 +939,11 @@ const asyncUse = (stop: "settles" | "unresolved" | "none") =>
 };
 
 /** An engine whose reader owns w-1 for its first answer, then answers
- *  `later`; `sent` records every request. */
+ *  `later`; `sent` records every request. Its nap is instant but
+ *  honors an aborted signal. */
 async function losingOwnership(
     later: OwnedResource[],
-    stop: "settles" | "unresolved" | "none",
+    stop: StopMode,
     logger?: Logger,
 ) {
     let rows: OwnedResource[] = OWNED;
@@ -943,7 +962,8 @@ async function losingOwnership(
                 return Promise.resolve({ status: 200, body: "{}" });
             },
         },
-        sleep: () => Promise.resolve(),
+        sleep: (_ms, signal) =>
+            signal?.aborted ? Promise.reject(signal.reason) : Promise.resolve(),
         ...(logger ? { logger } : {}),
     }).load(
         sealUnit(await bundleOf(asyncUse(stop)), "resdemo#widgets/use"),
@@ -981,16 +1001,18 @@ Deno.test("resources: ownership lost after start stops the job and settles", asy
 });
 
 Deno.test("resources: a teardown that does not settle throws OWNERSHIP_LOST with the handles, once", async () => {
-    const quiet: Logger = {
+    const broken: Logger = {
         debug() {},
         info() {},
-        warn() {},
+        warn() {
+            throw new Error("logger broke");
+        },
         error() {
             throw new Error("logger broke");
         },
-        child: () => quiet,
+        child: () => broken,
     };
-    for (const logger of [undefined, quiet]) {
+    for (const logger of [undefined, broken]) {
         // UNRESOLVED: the hangup ran but never settled
         const viaRun = await losingOwnership([], "unresolved", logger);
         const error = await assertRejects(
@@ -998,13 +1020,27 @@ Deno.test("resources: a teardown that does not settle throws OWNERSHIP_LOST with
             EngineError,
         );
         assertEquals(error.code, EngineErrorCode.OWNERSHIP_LOST);
-        assertEquals(error.details?.stop.kind, "UNRESOLVED");
         assertEquals(error.details?.state.externalRunId, "r-1");
-        assert(error.details?.run.runId);
+        // the error names the runId the stop hook was handed
+        const stopped = error.details?.stop;
+        assert(stopped?.kind === "UNRESOLVED");
+        assertEquals(stopped.reason, error.details?.run.runId);
         // stopped once: no second teardown from run()'s cleanup
         assertEquals(viaRun.sent, HANGUP);
+        // the hangup itself failed: stop()'s warn is best-effort too,
+        // so the verdict still reaches the error and nothing stops twice
+        const failing = await losingOwnership([], "fails", logger);
+        const failed = await assertRejects(
+            () => failing.loaded.run(USE),
+            EngineError,
+        );
+        assertEquals(failed.code, EngineErrorCode.OWNERSHIP_LOST);
+        assertEquals(failed.details?.stop.kind, "STOPPED_UNSETTLED");
+        assertEquals(failed.details?.state.externalRunId, "r-1");
+        assertEquals(failing.sent, HANGUP);
     }
-    // a host that polls directly gets the same error
+    // a host that polls directly, with no run handle, gets the same
+    // error; it names the runId the teardown handed the stop hook
     const viaPoll = await losingOwnership([], "unresolved");
     const started = await viaPoll.loaded.start(USE);
     assert(started.kind === "RUNNING");
@@ -1013,6 +1049,10 @@ Deno.test("resources: a teardown that does not settle throws OWNERSHIP_LOST with
         EngineError,
     );
     assertEquals(polled.code, EngineErrorCode.OWNERSHIP_LOST);
+    const minted = polled.details?.stop;
+    assert(minted?.kind === "UNRESOLVED" && minted.reason);
+    assertEquals(polled.details?.run.runId, minted.reason);
+    assertStringIncludes(polled.message, `runId: ${minted.reason}`);
     // no stop hook: nothing settled, the handles still ride out
     const noStop = await losingOwnership([], "none");
     const unsettled = await assertRejects(
@@ -1023,4 +1063,22 @@ Deno.test("resources: a teardown that does not settle throws OWNERSHIP_LOST with
     assertEquals(unsettled.details?.stop.kind, "STOPPED_UNSETTLED");
     assertEquals(unsettled.details?.state.externalRunId, "r-1");
     assertEquals(noStop.sent, []);
+});
+
+Deno.test("resources: another run's OWNERSHIP_LOST as the abort reason still stops this job", async () => {
+    // run A loses ownership: its teardown runs, then OWNERSHIP_LOST
+    const a = await losingOwnership([], "unresolved");
+    const lost = await assertRejects(() => a.loaded.run(USE), EngineError);
+    assertEquals(lost.code, EngineErrorCode.OWNERSHIP_LOST);
+    assertEquals(a.sent, HANGUP);
+    // run B still owns w-1; its caller aborts B's nap with A's error
+    const b = await losingOwnership(OWNED, "unresolved");
+    const abort = new AbortController();
+    abort.abort(lost);
+    const thrown = await assertRejects(() =>
+        b.loaded.run(USE, { signal: abort.signal })
+    );
+    assertStrictEquals(thrown, lost);
+    // B never ran a teardown of its own, so its cleanup stops its job
+    assertEquals(b.sent, HANGUP);
 });

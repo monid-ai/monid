@@ -505,7 +505,8 @@ export class LoadedEndpoint implements RunnableEndpoint {
      * happened bills at stop); UNRESOLVED demands host reconciliation;
      * void (or no stop fn / a swallowed failure on an unmetered doc) is
      * STOPPED_UNSETTLED — the exact pre-resource posture, now stated.
-     * NEVER throws for fn failures (cleanup never masks the outcome):
+     * NEVER throws for fn failures, nor for a host logger that throws
+     * while reporting one (cleanup never masks the outcome):
      * a throw on a doc that bills mid-run work (updateEstimateEveryMs),
      * or a COMPLETED outcome whose settlement throws (the vendor already
      * did the work), surfaces as UNRESOLVED with the last known state —
@@ -578,10 +579,16 @@ export class LoadedEndpoint implements RunnableEndpoint {
             const failed = settlingCompleted
                 ? "settling the stop's COMPLETED outcome failed"
                 : "lifecycle.stop failed";
-            this.logger.warn(`${failed} (never masks the run)`, {
-                id: this.doc.id,
-                error: describe(error),
-            });
+            try {
+                this.logger.warn(`${failed} (never masks the run)`, {
+                    id: this.doc.id,
+                    error: describe(error),
+                });
+            } catch {
+                // best-effort: a throwing host logger must not keep the
+                // verdict below from its caller (ownershipLost() would
+                // lose OWNERSHIP_LOST, and run() would stop the job again)
+            }
             // a metered doc's failed teardown, or a failed settlement of
             // work the vendor finished, is a money question — flag it
             if (
@@ -657,8 +664,11 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 // could pay twice
                 tick = await this.poll(runInput, state, run);
             } catch (error) {
-                // poll already ran the teardown when it lost ownership
-                if (isOwnershipLost(error)) throw error;
+                // this run's poll already stopped the job when it lost
+                // ownership: its OWNERSHIP_LOST carries this run's handle.
+                // Another run's, given as the abort reason of this nap,
+                // leaves this job running like any other failure
+                if (isOwnershipLostBy(error, run)) throw error;
                 // a failed poll or a failed or aborted nap leaves a
                 // submitted job running
                 try {
@@ -743,9 +753,12 @@ export class LoadedEndpoint implements RunnableEndpoint {
         state: RunState,
         run: RunHandle | undefined,
     ): Promise<RunCompleted> {
-        const stopped = await this.stop(runInput, state, run);
+        // ONE handle for the teardown and the error: a direct poll may
+        // pass none, and stop() would then mint a runId the error never
+        // shows. run()'s own handle is kept as is (run() checks for it).
+        const handle = run ?? this.runInfo(undefined);
+        const stopped = await this.stop(runInput, state, handle);
         if (stopped.kind === RunKind.COMPLETED) return stopped;
-        const handle = run ?? { runId: "unknown" };
         const left = this.leftBehind(stopped, state, handle);
         if (stopped.kind === StopKind.UNRESOLVED) {
             try {
@@ -1407,12 +1420,14 @@ function describe(value: unknown): string {
     }
 }
 
-/** Whether a thrown value is OWNERSHIP_LOST, without throwing itself:
+/** Whether a thrown value is the OWNERSHIP_LOST that `run`'s own poll
+ *  threw (it carries that very handle), without throwing itself:
  *  `instanceof` does on a revoked Proxy, also a valid abort reason. */
-function isOwnershipLost(value: unknown): boolean {
+function isOwnershipLostBy(value: unknown, run: RunHandle): boolean {
     try {
         return value instanceof EngineError &&
-            value.code === EngineErrorCode.OWNERSHIP_LOST;
+            value.code === EngineErrorCode.OWNERSHIP_LOST &&
+            value.details?.run === run;
     } catch {
         return false;
     }

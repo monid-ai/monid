@@ -18,7 +18,7 @@ Keyed ownership gates SHALL require a row whose resource and externalId both equ
 - **THEN** the stop fn runs without that resource
 
 ### Requirement: Ownership lost after start is torn down
-When a poll's keyed ownership gate misses after start, the engine SHALL stop the job once, through stop's lenient gather, and SHALL return the run that teardown settled. If it does not settle, the engine SHALL throw `OWNERSHIP_LOST` carrying the stop verdict, the last state and the run handle, and SHALL NOT stop the job again. A miss before start SHALL stay a 404 free of upstream IO.
+When a poll's keyed ownership gate misses after start, the engine SHALL stop the job once, through stop's lenient gather, and SHALL return the run that teardown settled. If it does not settle, the engine SHALL throw `OWNERSHIP_LOST` with the stop verdict, the last state and the run handle that teardown used, and SHALL NOT stop the job again. A miss before start SHALL stay a 404 free of upstream IO.
 
 #### Scenario: Resource released mid-run
 - **WHEN** start ran with the row owned and a later poll's reader returns no matching row
@@ -29,6 +29,14 @@ When a poll's keyed ownership gate misses after start, the engine SHALL stop the
 - **THEN** the same teardown runs and poll returns the settled run
 
 #### Scenario: The teardown does not settle
-- **WHEN** stop reports UNRESOLVED, or the endpoint has no stop hook
+- **WHEN** stop reports UNRESOLVED, the stop hook fails, or the endpoint has no stop hook
 - **THEN** run and poll throw `OWNERSHIP_LOST` with the stop verdict, the last state and the run handle
 - **AND** the job was stopped once, even when the host logger throws
+
+#### Scenario: A direct poll with no run handle
+- **WHEN** a host polls without a run handle and the teardown does not settle
+- **THEN** the run handle on `OWNERSHIP_LOST` is the one the stop hook received
+
+#### Scenario: Another run's error as the abort reason
+- **WHEN** a caller aborts a run's nap with another run's `OWNERSHIP_LOST`
+- **THEN** the run stops its own job once and rethrows that error, since only the `OWNERSHIP_LOST` its own poll threw skips its cleanup
