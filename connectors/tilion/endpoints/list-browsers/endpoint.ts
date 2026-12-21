@@ -16,10 +16,11 @@ export default defineEndpoint({
         description: "List the browser sessions you opened and have not " +
             "closed: each with its session_id (what every session endpoint " +
             "takes), region, exit_tier, persona, created_at and expires_at " +
-            "as recorded when it opened. Use it to find a session you forgot " +
-            "to close: an unexpected 429 concurrency_limit on Open Browser is " +
-            "almost always that. For a session's live state read Browser " +
-            "Status.",
+            "as recorded when it opened. Use it to find sessions you forgot " +
+            "to close. A 429 concurrency_limit on Open Browser means " +
+            "browser capacity is busy across all users, not only yours: " +
+            "close sessions you no longer need, wait a minute and retry. " +
+            "For a session's live state read Browser Status.",
         docsUrl: "https://docs.tilion.dev/sessions/sessions",
         categories: ["browser-automation"],
         notes: [

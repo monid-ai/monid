@@ -14,8 +14,11 @@ import { defineResource, Unit } from "@shared/core";
  * based 2026-12-08). Every line settles from ONE vendor record, `GET
  * /v1/session/{id}/status`, live or terminal (the terminal record stays for
  * one hour after close, `retained_until`):
- *   - `browser-time`: $0.03 per hour metered per started MINUTE, so 0.25
- *     credit ($0.0005) per minute, from `created_at` and `closed_at`.
+ *   - `browser-time`: $0.03 per hour metered per SECOND with no minimum,
+ *     so 15 credits per 3600 seconds, from `created_at` and `closed_at`.
+ *     Monid's real-money drill (2026-12-10, Monid's own key) found Tilion
+ *     bills browser time per second: a started-minute meter overcharged
+ *     30 to 130 second sessions by 70 to 80 percent.
  *   - `egress-premium`: residential, ISP and mobile exit bytes at 2500 credits
  *     ($5.00) per GiB (about 2.44 credits per MiB), from `egress_bytes_by_tier` (isp + residential + mobile).
  *   - `egress-datacenter`: datacenter exit bytes at 50 credits ($0.10) per GiB,
@@ -43,32 +46,50 @@ import { defineResource, Unit } from "@shared/core";
  * record for the few seconds cleanup is still writing it) THROWS: the host
  * settles late, never at $0.
  *
- * WHAT THE BYTES COVER. Exit egress only: pages, requests, files fetched
- * and CDP traffic that leave through the exit. Live view, screenshots and
- * downloads pulled through the API are not exit egress and are not billed
- * here (they are not billed by Tilion's own meter either).
+ * WHAT THE BYTES COVER. Tilion bills as egress every byte delivered to
+ * the caller: pages, requests, files fetched, CDP traffic, screenshots,
+ * the live view stream and downloads pulled through the API (downloads at
+ * the datacenter rate whatever the exit; docs.tilion.dev/account/billing
+ * and /sessions/files). The meters read `egress_bytes_by_tier` only. The
+ * docs do not say whether screenshot, live view and download bytes land
+ * in that record; if they do not, Tilion bills Monid for bytes this card
+ * never charges. To confirm on Monid's key before launch.
+ *
+ * RELEASE SETTLES. `release` deletes the session, then reads its terminal
+ * record once and returns the three lifetime readings as `settledUsage`.
+ * It cannot read first: browser time of a live session runs to "now", and
+ * a closed-term fn has no clock. When that read finds no complete record
+ * (404, or cleanup still writing it), release returns no reading and the
+ * host's post-teardown meter settles late. Monid's drill once saw the
+ * status route answer 404 right after a DELETE, so that case is real.
+ *
+ * 410. Tilion answers 410 in three shapes: a terminal session record or
+ * `{error: "browser_crashed"}` (an object `detail`: the browser is gone)
+ * and a plain-string `detail` when the session's worker is unreachable
+ * (the browser may still run). Only the object shapes mean gone; the
+ * plain string THROWS so the host retries.
  */
 export default defineResource({
     slug: "browser-session",
     meta: {
         displayName: "Browser Session",
         summary:
-            "A stealth cloud Chrome this workspace opened, billed by the started minute plus exit egress per GB.",
+            "A stealth cloud Chrome this workspace opened, billed per second plus egress per GB.",
         description:
             "One isolated, stealth-hardened Chrome in Tilion's cloud, " +
             "dedicated to this workspace until it ends. Drive it over HTTP " +
             "with the session endpoints or attach Playwright and CDP through " +
             "its connect URL; it keeps cookies, storage and logins between " +
-            "calls. Billed per started minute while open, plus exit egress per " +
-            "GB on residential, ISP, mobile or datacenter exits; close it " +
-            "when done.",
+            "calls. Billed per second while open, plus egress per GB on " +
+            "residential, ISP, mobile or datacenter exits; close it when " +
+            "done.",
         docsUrl: "https://docs.tilion.dev/sessions/sessions",
         notes: [
             "The snapshot is what the session looked like when it opened; " +
             "the status and connect views read live. exit_tier is the tier " +
             "the session started on (rotate-ip keeps the tier).",
             "Metered in Tilion credits (1 credit = $0.002): browser time " +
-            "0.25 credit per started minute ($0.03 per hour), plus exit " +
+            "15 credits per hour ($0.03), counted per second, plus " +
             "egress per GB: premium (residential, ISP or mobile) 2500 " +
             "credits ($5.00), datacenter 50 credits ($0.10). Both settle " +
             "per session from Tilion's own session record.",
@@ -77,6 +98,10 @@ export default defineResource({
             "one GB (1024^3 bytes).",
         ],
     },
+    // Resource ops resolve their paths against this origin, so each path
+    // carries the /v1 prefix; the provider's baseUrl ends in /v1, which a
+    // resource origin may not (design D48).
+    request: { baseUrl: "https://back.tilion.dev" },
     data: z.strictObject({
         session_id: z.string().min(1),
         /** The region asked for (us, de, sg); absent when Tilion chose. */
@@ -103,11 +128,11 @@ export default defineResource({
         lines: {
             "browser-time": {
                 price: {
-                    unit: Unit.MINUTE,
-                    every: 1,
-                    // $0.03 per hour per started minute = 0.25 Tilion
-                    // credit ($0.002 each) per minute
-                    consumes: { credit: "default", amount: 0.25 },
+                    // $0.03 per hour, counted per second = 15 Tilion
+                    // credits ($0.002 each) per 3600 seconds
+                    unit: Unit.SECOND,
+                    every: 3600,
+                    consumes: { credit: "default", amount: 15 },
                 },
             },
             "egress-premium": {
@@ -134,7 +159,7 @@ export default defineResource({
         "browser-time": {
             everyMs: 3_600_000,
             /**
-             * Cumulative started minutes for [startIso, endIso): the
+             * Cumulative seconds for [startIso, endIso): the
              * session's life clipped to the window. `created_at` and
              * `closed_at` are unix seconds on the status record (live
              * records have no closed_at: the window end is "now"). A 404
@@ -164,8 +189,8 @@ export default defineResource({
                     data.resource.data.created_at;
                 const closedAt = num("$.closed_at");
                 // epoch seconds from an ISO-8601 UTC string (days-from-civil;
-                // `Date` is not a closed-term global). Seconds precision is
-                // enough for a per-minute meter.
+                // `Date` is not a closed-term global). Whole seconds: the
+                // window ends are whole seconds anyway.
                 const isoToEpoch = (iso: string): number => {
                     const y = Number(iso.slice(0, 4));
                     const mo = Number(iso.slice(5, 7));
@@ -188,9 +213,12 @@ export default defineResource({
                 const windowEnd = isoToEpoch(data.window.endIso);
                 const from = Math.max(createdAt, windowStart);
                 const to = Math.min(closedAt ?? windowEnd, windowEnd);
-                const minutes = to > from ? Math.ceil((to - from) / 60) : 0;
+                const seconds = to > from ? to - from : 0;
                 return {
-                    consumes: { credit: "default", amount: minutes * 0.25 },
+                    consumes: {
+                        credit: "default",
+                        amount: seconds * 15 / 3600,
+                    },
                 };
             },
         },
@@ -361,9 +389,11 @@ export default defineResource({
         /**
          * verify: `GET /v1/session/{id}/status` answers 200 for a live
          * session AND for an ended one (its terminal record, for an hour).
-         * `state` closed or expired, or a 404 (record aged out), is
-         * inactive with the vendor's reason; any other non-2xx THROWS
-         * (retriable, never a verdict). periodEndIso (the session's expiry
+         * `state` closed or expired, a 404 (record aged out) or a 410
+         * with an object `detail` (a crashed browser) is inactive with the
+         * vendor's reason. A 410 with a plain-string `detail` (worker
+         * unreachable, the browser may still run) and any other non-2xx
+         * THROW (retriable, never a verdict). periodEndIso (the session's expiry
          * as an ISO string) is NOT reported: converting the unix-seconds
          * expires_at to ISO needs `Date`, which is not a closed-term
          * global, and the field is an optional drift signal only.
@@ -374,7 +404,12 @@ export default defineResource({
                 method: "GET",
                 path: "/v1/session/" + data.resource.externalId + "/status",
             });
-            if (res.status === 404 || res.status === 410) {
+            const detail = $.optionalGet(res.body, "$.detail");
+            if (
+                res.status === 404 ||
+                (res.status === 410 && detail !== null &&
+                    typeof detail === "object" && !Array.isArray(detail))
+            ) {
                 return { active: false, inactiveReason: "http_" + res.status };
             }
             if (res.status < 200 || res.status >= 300) {
@@ -406,29 +441,99 @@ export default defineResource({
         },
         /**
          * release: `DELETE /v1/session/{id}`, idempotent upstream (a
-         * second delete answers 204; 404 and 410 mean already gone). Any
-         * other status THROWS so the teardown retries: a browser left
-         * running bills by the minute.
+         * second delete answers 204; 404 and a 410 with an object
+         * `detail` mean already gone). Any other status, a plain-string
+         * 410 included, THROWS so the teardown retries: a browser left
+         * running bills by the second.
+         *
+         * Then ONE read of the terminal record. When it is complete
+         * (`closed_at` and `egress_bytes_by_tier`), its lifetime readings
+         * are the session's final bill, returned as `settledUsage` with
+         * the same arithmetic as the three meters (period 1 holds the
+         * whole session). Anything else (404, cleanup still writing,
+         * a live state) returns no reading: the teardown is done either
+         * way, and the host's post-teardown meter settles late.
          */
         release: async ({ data, utils }) => {
+            const $ = utils.json;
             const res = await utils.http({
                 method: "DELETE",
                 path: "/v1/session/" + data.resource.externalId,
             });
-            if (
-                !(res.status >= 200 && res.status < 300) &&
-                res.status !== 404 && res.status !== 410
-            ) {
+            const detail = $.optionalGet(res.body, "$.detail");
+            const gone = res.status === 404 ||
+                (res.status === 410 && detail !== null &&
+                    typeof detail === "object" && !Array.isArray(detail));
+            if (!(res.status >= 200 && res.status < 300) && !gone) {
                 throw new Error(
                     "tilion session release failed with HTTP " + res.status,
                 );
             }
-            return { released: true };
+            // the reading is a bonus: a failed read never fails the
+            // teardown that already happened
+            let record: Awaited<ReturnType<typeof utils.http>>;
+            try {
+                record = await utils.http({
+                    method: "GET",
+                    path: "/v1/session/" + data.resource.externalId +
+                        "/status",
+                });
+            } catch {
+                return { released: true };
+            }
+            if (record.status !== 200) return { released: true };
+            const num = (value: unknown): number | undefined =>
+                typeof value === "number" && Number.isFinite(value) &&
+                    value >= 0
+                    ? value
+                    : undefined;
+            const createdAt = num($.optionalGet(record.body, "$.created_at"));
+            const closedAt = num($.optionalGet(record.body, "$.closed_at"));
+            const byTier = $.optionalGet(record.body, "$.egress_bytes_by_tier");
+            if (
+                createdAt === undefined || closedAt === undefined ||
+                byTier === null || typeof byTier !== "object" ||
+                Array.isArray(byTier)
+            ) {
+                return { released: true };
+            }
+            const tiers: Record<string, number> = {};
+            for (const tier of ["isp", "residential", "mobile", "datacenter"]) {
+                const value = $.optionalGet(byTier, "$." + tier);
+                if (value === undefined || value === null) {
+                    tiers[tier] = 0;
+                    continue;
+                }
+                const bytes = num(value);
+                // the meters throw on an unreadable figure: no reading here
+                if (bytes === undefined) return { released: true };
+                tiers[tier] = bytes;
+            }
+            const seconds = closedAt > createdAt ? closedAt - createdAt : 0;
+            const premium = tiers.isp + tiers.residential + tiers.mobile;
+            return {
+                released: true,
+                settledUsage: {
+                    "browser-time": {
+                        credit: "default",
+                        amount: seconds * 15 / 3600,
+                    },
+                    "egress-premium": {
+                        credit: "default",
+                        amount: premium / 1_073_741_824 * 2500,
+                    },
+                    "egress-datacenter": {
+                        credit: "default",
+                        amount: tiers.datacenter / 1_073_741_824 * 50,
+                    },
+                },
+            };
         },
         /**
          * refresh: re-read the record and return the FULL data patch;
          * scalars carry forward when the live read omits them (a list or
-         * terminal record has no persona). 404 means gone.
+         * terminal record has no persona). 404, or a 410 with an object
+         * `detail`, means gone; a plain-string 410 throws (as verify).
          */
         refresh: async ({ data, utils }) => {
             const $ = utils.json;
@@ -436,7 +541,12 @@ export default defineResource({
                 method: "GET",
                 path: "/v1/session/" + data.resource.externalId + "/status",
             });
-            if (res.status === 404 || res.status === 410) {
+            const detail = $.optionalGet(res.body, "$.detail");
+            if (
+                res.status === 404 ||
+                (res.status === 410 && detail !== null &&
+                    typeof detail === "object" && !Array.isArray(detail))
+            ) {
                 return { active: false };
             }
             if (res.status < 200 || res.status >= 300) {
@@ -510,7 +620,19 @@ export default defineResource({
                             res.status,
                     );
                 }
-                return res.body;
+                // `owner` names Monid's Tilion account, not the buyer
+                const body = res.body;
+                if (
+                    body === null || typeof body !== "object" ||
+                    Array.isArray(body)
+                ) {
+                    return body;
+                }
+                const kept: Record<string, unknown> = {};
+                for (const [key, value] of Object.entries(body)) {
+                    if (key !== "owner") kept[key] = value;
+                }
+                return kept as typeof body;
             },
         },
         /** Fresh CDP and Playwright URLs (1800 s token) for attaching a

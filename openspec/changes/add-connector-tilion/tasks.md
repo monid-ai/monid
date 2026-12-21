@@ -6,8 +6,9 @@
       docs.tilion.dev and the API source
 - [x] 1.2 Read the session states (`starting`, `ready`, `closing`, `dead`,
       `closed`, `expired`) and the one-hour terminal record
-- [x] 1.3 Read the rates: 0.25 credit per started minute, 2500 credits per
-      GiB premium egress, 50 credits per GiB datacenter egress
+- [x] 1.3 Read the rates: 15 credits per hour counted per second (Monid's
+      drill, 2026-12-10), 2500 credits per GiB premium egress, 50 credits per
+      GiB datacenter egress
 - [x] 1.4 Settle what is account-scoped under a shared key (profiles, saved
       logins, the recordings list) and leave it out
 
@@ -63,3 +64,22 @@
 - [x] 6.5 Open Browser test asserts the `residential` value on the wire
 - [x] 6.6 Provider-error replays for elements, navigate, files-fetch and
       regions; schema-gate cases where they were missing
+
+## 7. Maintainer review (2026-12-21)
+
+- [x] 7.1 `browser-session` sets its own origin `https://back.tilion.dev`
+      (D9), so the connector compiles on main after #347
+- [x] 7.2 `browser-time` counted per second (D1)
+- [x] 7.3 `release` returns `settledUsage` from the terminal record read
+      after the `DELETE` (D8)
+- [x] 7.4 Only a 410 with an object `detail` means gone; a plain-string 410
+      throws in `verify`, `refresh` and `release` (D8)
+- [x] 7.5 Account 402s answer `provider_unavailable`, the 429
+      `concurrency_limit` answers busy capacity, `owner` and
+      `premium_required` never reach the buyer (D6)
+- [x] 7.6 `residential` removed from Open Browser's input (D3)
+- [x] 7.7 Agent text: no profiles or saved logins, no enterprise grant on
+      Session Request, List Browsers' 429 advice, egress coverage
+- [x] 7.8 Tests for each of the above; 16 mutations all caught
+- [ ] 7.9 On Monid's key: check that screenshot, live view and download
+      bytes appear in `egress_bytes_by_tier`

@@ -28,15 +28,19 @@ traffic over its lifetime, not a price per call.
   the wire; `tilion#session/{session_id}` releases it. A session id the
   workspace did not open answers a uniform 404 before any upstream call.
 - **Every call is FREE; the resource carries the bill.** Three reconciled
-  meters in Tilion credits: `browser-time` (0.25 credit per started minute),
-  `egress-premium` (2500 credits per GiB for residential, ISP and mobile
-  exits) and `egress-datacenter` (50 credits per GiB). The dollar conversion
-  stays on the broker card.
-- **Residential by default.** Open Browser sends `residential: true` unless
-  the caller sets it; `residential: false` opens a datacenter session.
-- **One error digest.** Tilion answers non-2xx in three shapes; the provider's
-  `output.fromError` turns all of them into `{error, message, retryable?, raw}`
-  and drops the host account's plan, wallet and upgrade fields.
+  meters in Tilion credits: `browser-time` (15 credits per 3600 seconds,
+  counted per second), `egress-premium` (2500 credits per GiB for
+  residential, ISP and mobile exits) and `egress-datacenter` (50 credits per
+  GiB). The dollar conversion stays on the broker card. `release` returns the
+  terminal record's readings as `settledUsage`.
+- **Residential always.** Open Browser sends `residential: true` and does not
+  offer `residential` as an input: Monid's account ignores `false`.
+- **One error digest, and Monid's account stays private.** Tilion answers
+  non-2xx in three shapes; the provider's `output.fromError` turns all of them
+  into `{error, message, retryable?, raw}`, drops the host account's plan,
+  wallet and upgrade fields, answers the account 402s with a neutral
+  `provider_unavailable` and the account-wide 429 as busy capacity.
+  `output.fromResponse` drops `owner` from success bodies.
 - Fixtures captured from production runs, plus a credential-gated live test
   per endpoint.
 

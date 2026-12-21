@@ -24,19 +24,25 @@ so a foreign or unknown id answers a uniform 404 before any upstream call.
 key's other sessions.
 
 `tilion#session/{session_id}` is a local acknowledgement; the resource's
-`release` op runs the `DELETE` (204, 404 and 410 conclude). `verify` reads
-`GET /v1/session/{id}/status`. A session also ends after `idle_timeout` seconds
-without a drive call (default 300) or at its `ttl` (default 3600, maximum
-604800). Drive calls reset the idle clock; reads do not.
+`release` op runs the `DELETE` (204, 404 and a 410 with an object `detail`
+conclude), then reads the terminal record once and returns it as `settledUsage`.
+`verify` reads `GET /v1/session/{id}/status`. A 410 whose `detail` is a plain
+string (the session's worker is unreachable, the browser may still run) throws
+in every op, so the host retries. The resource's own origin is
+`https://back.tilion.dev` and its paths carry `/v1`, because a resource origin
+may not have a path. A session also ends after `idle_timeout` seconds without a
+drive call (default 300) or at its `ttl` (default 3600, maximum 604800). Drive
+calls reset the idle clock; reads do not.
 
 ## Inputs and wire mapping
 
-Open Browser sends `residential: true` unless the body sets it; a body with
-`residential: false` opens a datacenter session, billed at the datacenter egress
-rate instead of the premium one. `proxy_type` can still pick `isp`. Optional
-inputs are Tilion's own, among them `region`, `geo` (country, state, city or
-ZIP), `mode`, `ttl`, `idle_timeout`, `persona`, `device_class`, `site`,
-`stealth`, `start_url`, `block_ads` and `record`. Unknown keys are rejected.
+Open Browser always sends `residential: true`, and `residential` is not an
+input: in Monid's real-money drill (2026-12-10) Monid's account ignored
+`residential: false` and every session exited residential. `proxy_type` can
+still pick `isp`. Optional inputs are Tilion's own, among them `region`, `geo`
+(country, state, city or ZIP), `mode`, `ttl`, `idle_timeout`, `persona`,
+`device_class`, `site`, `stealth`, `start_url`, `block_ads` and `record`.
+Unknown keys are rejected.
 
 `act` takes one action per call: `click`, `type`, `fill`, `press`, `scroll`,
 `hover`, `right_click`, `drag`, `set_range`, `set_clipboard`, `wait_for`. Target
@@ -57,25 +63,40 @@ $0.002; the broker converts):
 
 | Line                | Rate                                      | Read from                                         |
 | ------------------- | ----------------------------------------- | ------------------------------------------------- |
-| `browser-time`      | 0.25 credit per started minute ($0.03/h)  | `created_at`, `closed_at` on the status record    |
+| `browser-time`      | 15 credits per 3600 seconds ($0.03/h)     | `created_at`, `closed_at` on the status record    |
 | `egress-premium`    | 2500 credits per GiB ($5), about 2.44/MiB | `egress_bytes_by_tier` isp + residential + mobile |
 | `egress-datacenter` | 50 credits per GiB ($0.10)                | `egress_bytes_by_tier.datacenter`                 |
 
-The period is one week from creation, longer than the 7-day ttl cap, so a
-session's lifetime bytes settle once; a window that starts a day or more after
-`created_at` answers 0. A non-2xx status read, a record without
+Browser time is counted per second with no minimum: Monid's drill found Tilion
+bills it that way, and a started-minute meter overcharged short sessions by 70
+to 80 percent. The period is one week from creation, longer than the 7-day ttl
+cap, so a session's lifetime bytes settle once; a window that starts a day or
+more after `created_at` answers 0. A non-2xx status read, a record without
 `egress_bytes_by_tier`, or null figures in the seconds after close throw, so the
-host settles late instead of billing 0. Exit egress is what the browser sends
-and receives through its exit; live view, screenshots and downloads pulled
-through the API are not exit egress.
+host settles late instead of billing 0. `release` returns the terminal record's
+readings as `settledUsage` when the record is complete right after the `DELETE`;
+when it is not (404, cleanup still writing), the host's post-teardown meter
+settles late.
+
+Tilion bills as egress every byte it delivers: pages, requests, CDP traffic,
+screenshots, the live view stream and downloads (downloads at the datacenter
+rate). The docs do not say whether screenshot, live view and download bytes
+appear in `egress_bytes_by_tier`; this needs a check on Monid's key before
+launch.
 
 ## Error shape
 
 Tilion answers non-2xx with `{detail}` as a string, an `{error, message}` object
 or a 422 list. `output.fromError` digests all three into
 `{error, message, retryable?, raw}` and drops owner, plan, tier, wallet,
-balance, credit and upgrade fields so buyers never see the host's account. An
-ended session answers 410 with its terminal record, digested as `session_ended`.
+balance, credit, required, redeem, checkout and upgrade fields so buyers never
+see the host's account. The account 402s (`insufficient_credits`,
+`quota_exceeded`, `premium_egress_exhausted`) answer a neutral
+`provider_unavailable` with no raw body, and the account-wide 429
+`concurrency_limit` answers "busy, wait and retry" without the plan's limit.
+`output.fromResponse` drops `owner` from success bodies and turns a set
+`premium_required` into "residential unlock unavailable". An ended session
+answers 410 with its terminal record, digested as `session_ended`.
 
 ## Not offered
 

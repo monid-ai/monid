@@ -100,7 +100,7 @@ Deno.test("tilion: every session route is bound to the browser-session resource"
     );
 });
 
-Deno.test("tilion: every endpoint is FREE (only browser minutes and egress bill, in Tilion credits, through the resource)", async () => {
+Deno.test("tilion: every endpoint is FREE (only browser seconds and egress bill, in Tilion credits, through the resource)", async () => {
     const bundle = await testBundle();
     const priced = (await tilionIds()).filter((id) =>
         bundle.endpoints[id].usage.model.kind !== "FREE"
@@ -113,11 +113,13 @@ Deno.test("tilion: every endpoint is FREE (only browser minutes and egress bill,
         count: 1,
         anchor: "CREATION_TIME",
     });
+    // per second, 15 credits ($0.03) per hour: Tilion bills browser time
+    // per second with no minimum (Monid's drill, 2026-12-10)
     assertEquals(card?.lines["browser-time"], {
         price: {
-            unit: "MINUTE",
-            every: 1,
-            consumes: { credit: "default", amount: 0.25 },
+            unit: "SECOND",
+            every: 3600,
+            consumes: { credit: "default", amount: 15 },
         },
     });
     assertEquals(card?.lines["egress-premium"], {

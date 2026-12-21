@@ -26,9 +26,6 @@ export default defineEndpoint({
         docsUrl: "https://docs.tilion.dev/sessions/http-request",
         categories: ["browser-automation"],
         notes: [
-            "Enterprise-gated: the route answers 403 " +
-            "browser_request_not_enabled unless the key is allowed for it. " +
-            "The Monid key needs that grant before this endpoint works.",
             "Response bytes bill as egress at the session's exit tier; " +
             "there is no per-request fee.",
             "A same-origin request blocked by the page's Content-Security- " +

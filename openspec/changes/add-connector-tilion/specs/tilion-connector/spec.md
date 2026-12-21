@@ -6,8 +6,9 @@
 The tilion provider SHALL declare name `tilion`, `request.baseUrl`
 `https://back.tilion.dev/v1`, auth `presets.auth.bearer()`, timeouts 30 s
 request / 60 s run, the category `browser-automation`, and a provider-level
-`output.fromError`. The provider SHALL NOT declare a credit pool or a
-lifecycle.
+`output.fromError` and `output.fromResponse`. The provider SHALL NOT declare a
+credit pool or a lifecycle. No answer SHALL pass on a fact about Monid's own
+Tilion account: its wallet, plan, quota or owner.
 
 #### Scenario: Vendor non-2xx is zero-billed data
 - **WHEN** any endpoint receives a non-2xx response from Tilion
@@ -25,8 +26,31 @@ lifecycle.
 
 #### Scenario: Host account fields never reach the buyer
 - **WHEN** an error body carries `plan`, `tier`, `wallet`, `balance`,
-  `credits`, `owner`, `upgrade` or `upgrade_url` at any depth
+  `credits`, `owner`, `required`, `redeem_url`, `checkout`, `upgrade` or
+  `upgrade_url` at any depth
 - **THEN** none of those keys is present in the output or under `raw`
+
+#### Scenario: An account 402 is a neutral answer
+- **WHEN** Tilion answers 402 `insufficient_credits`, `quota_exceeded` or
+  `premium_egress_exhausted`
+- **THEN** the output is `{error: "provider_unavailable", message,
+  retryable: true}` with no `raw`
+
+#### Scenario: The account-wide session cap reads as busy capacity
+- **WHEN** Tilion answers 429 `concurrency_limit`
+- **THEN** the output is `{error: "concurrency_limit", message,
+  retryable: true}`, the message says to wait and retry, and there is no
+  `raw`
+
+#### Scenario: Success bodies drop the owner
+- **WHEN** a 2xx body carries a top-level `owner`
+- **THEN** the output omits it and relays every other field
+
+#### Scenario: premium_required becomes a plain notice
+- **WHEN** a Read Page body carries a `premium_required` that is not null or
+  false
+- **THEN** the output's `premium_required` is
+  `"residential unlock unavailable"`
 
 ### Requirement: The browser session is an owned resource
 The connector SHALL define the resource `tilion/browser-session`.
@@ -52,7 +76,11 @@ keyed on that id.
 ### Requirement: Close Browser acknowledges locally and the resource releases
 `tilion#session/{session_id}` SHALL make no upstream call, answer 202 and emit
 one `releases` effect. The resource's `release` op SHALL send
-`DELETE /session/{id}` and treat 204, 404 and 410 as released.
+`DELETE /session/{id}` and treat 2xx, 404 and a 410 with an object `detail`
+as released, then SHALL read `GET /session/{id}/status` once and return the
+terminal record's three readings as `settledUsage` when the record carries
+`closed_at` and `egress_bytes_by_tier`. The resource SHALL resolve its paths
+against `https://back.tilion.dev`.
 
 #### Scenario: Local acknowledgement
 - **WHEN** Close Browser runs on an owned session
@@ -60,14 +88,32 @@ one `releases` effect. The resource's `release` op SHALL send
   `resources.releases` names that session
 
 #### Scenario: Release is idempotent
-- **WHEN** the `release` op receives 404 or 410
+- **WHEN** the `release` op's `DELETE` receives 404, or 410
+  `browser_crashed`
 - **THEN** it reports the session released
+
+#### Scenario: Release settles from the terminal record
+- **WHEN** the `DELETE` succeeds and the status record that follows carries
+  `closed_at` and `egress_bytes_by_tier`
+- **THEN** `release` returns `settledUsage` for `browser-time`,
+  `egress-premium` and `egress-datacenter`, computed as the meters compute
+  them
+
+#### Scenario: Release without a complete record
+- **WHEN** the status read after the `DELETE` answers 404, or the record's
+  `egress_bytes_by_tier` is still null
+- **THEN** `release` reports the session released with no `settledUsage`
+
+#### Scenario: An unreachable worker is not a released session
+- **WHEN** the `DELETE` answers 410 with a plain-string `detail`
+- **THEN** `release` throws
 
 ### Requirement: Resource state follows the vendor's session state
 The resource's `verify` and `refresh` ops SHALL read
 `GET /session/{id}/status`, report active for `starting` and `ready`, report
-inactive for `closed`, `expired`, `closing` and `dead`, and throw on any other
-state.
+inactive for `closed`, `expired`, `closing` and `dead`, for 404 and for a 410
+with an object `detail`, and throw on any other state or status, a 410 with a
+plain-string `detail` included.
 
 #### Scenario: A closed session is inactive
 - **WHEN** the status record says `state: "closed"`
@@ -77,22 +123,26 @@ state.
 - **WHEN** the status record carries a state outside the six known ones
 - **THEN** the op throws
 
+#### Scenario: An unreachable worker is not a verdict
+- **WHEN** the status route answers 410 with a plain-string `detail`
+- **THEN** `verify` and `refresh` throw
+
 ### Requirement: Every call is free and the resource is metered
 Every tilion endpoint SHALL declare `UsageModelKind.FREE`. The resource SHALL
 declare three `reconcileUsage` meters on the `default` credit: `browser-time`
-at 0.25 credit per started minute, `egress-premium` at 2500 credits per GiB of
+at 15 credits per 3600 seconds, counted per second with no rounding,
+`egress-premium` at 2500 credits per GiB of
 residential, ISP and mobile bytes, and `egress-datacenter` at 50 credits per
-GiB of datacenter bytes. The status record carries lifetime byte totals, so
-an egress meter SHALL answer 0 for a window whose start, taken to the whole
-second, is a day or more after `created_at`.
+GiB of datacenter bytes.
 
 #### Scenario: A call settles nothing
 - **WHEN** any endpoint completes with 2xx
 - **THEN** usage is `{credits: {}, evidence: {}}`
 
-#### Scenario: Browser time rounds up to the started minute
+#### Scenario: Browser time is counted per second
 - **WHEN** a session was open for 61 seconds inside the window
-- **THEN** `browser-time` consumes 0.5 credit
+- **THEN** `browser-time` consumes 61 × 15 / 3600 credits (about 0.254), not
+  the 0.5 credit of two started minutes
 
 #### Scenario: A failed meter read does not bill zero
 - **WHEN** any meter's status read is non-2xx, or an egress meter reads a
@@ -100,24 +150,28 @@ second, is a day or more after `created_at`.
   day after `created_at`
 - **THEN** the meter throws
 
+### Requirement: Egress settles once per session
+The status record carries lifetime byte totals, so an egress meter SHALL
+answer 0 for a window whose start, taken to the whole second, is a day or
+more after `created_at`.
+
 #### Scenario: Egress is not billed again in a later period
 - **WHEN** an egress meter's status read is 2xx for a window whose start,
   taken to the whole second, is a day or more after `created_at`
 - **THEN** it consumes 0
 
-### Requirement: Open Browser defaults to a residential exit
-`tilion#session` SHALL send `residential: true` when the input omits it and
-SHALL send the caller's value unchanged when it is present. The input schema
-SHALL NOT expose `profile`, `profile_id` or `proxy`, and `proxy_type` SHALL
-accept `residential` and `isp` only.
+### Requirement: Open Browser always opens a residential exit
+`tilion#session` SHALL send `residential: true` on every create. The input
+schema SHALL NOT expose `residential`, `profile`, `profile_id` or `proxy`, and
+`proxy_type` SHALL accept `residential` and `isp` only.
 
 #### Scenario: Default
 - **WHEN** Open Browser runs with `{region: "us"}`
 - **THEN** the wire body is `{residential: true, region: "us"}`
 
-#### Scenario: Explicit datacenter
-- **WHEN** Open Browser runs with `{region: "us", residential: false}`
-- **THEN** the wire body carries `residential: false`
+#### Scenario: residential is not an input
+- **WHEN** Open Browser runs with `{residential: false}`
+- **THEN** the run fails INVALID_INPUT
 
 #### Scenario: Profiles are refused before the wire
 - **WHEN** Open Browser runs with a `profile` key

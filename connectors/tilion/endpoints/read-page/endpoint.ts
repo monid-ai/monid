@@ -28,9 +28,12 @@ export default defineEndpoint({
         docsUrl: "https://docs.tilion.dev/reading/extract",
         categories: ["browser-automation"],
         notes: [
-            "Free: no per-read charge; only the session's browser minutes " +
+            "Free: no per-read charge; only the session's browser time " +
             "and egress bill. A blocked, empty or login-walled read is " +
             "reported in status, never charged.",
+            "A blocked page may be retried through a stronger exit " +
+            "(self_healed true); the bytes of that retry bill as premium " +
+            "egress ($5.00 per GB).",
             "The read drives the session: it waits up to 3 s for a running " +
             "drive and then answers 409 session_busy; 409 " +
             "session_driven_by_client while a client is attached.",

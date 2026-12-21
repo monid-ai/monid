@@ -1,6 +1,6 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
-import type { RunInput } from "@shared/core";
+import type { Json, RunInput } from "@shared/core";
 import {
     liveSkip,
     loadFixture,
@@ -152,4 +152,29 @@ Deno.test({
             assertEquals(typeof out.status, "string");
             assertEquals(typeof out.markdown, "string");
         }),
+});
+
+Deno.test(`${ID} premium_required describes Monid's plan: it becomes a plain notice, the rest is relayed`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-premium-required.json`,
+    );
+    const result = await runEndpoint({
+        unit,
+        input: {
+            body: {
+                url: "https://example.com/protected",
+                session_id: SESSION_ID,
+            },
+        },
+        mode: "replay",
+        fixture,
+        resources: OWNED,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, ZERO_USAGE);
+    assertEquals(result.output, {
+        ...(fixture.calls[0].res.body as Record<string, Json>),
+        premium_required: "residential unlock unavailable",
+    });
 });

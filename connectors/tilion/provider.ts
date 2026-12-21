@@ -15,8 +15,8 @@ import { defineProvider, presets, UsageModelKind } from "@shared/core";
  * owner decision 2026-12-07). Two things bill, both per session through
  * the resource rate card (resources/browser-session), both read from
  * Tilion's own session record: browser time at $0.03 per hour, metered per
- * started minute, and exit egress per GB (premium, residential, ISP or
- * mobile, $5.00; datacenter $0.10). Bring-your-own proxy ($0.20) is not
+ * second, and egress per GB (premium, residential, ISP or mobile, $5.00;
+ * datacenter $0.10). Bring-your-own proxy ($0.20) is not
  * offered here. Actions, screenshots, page reads and CAPTCHA solves are
  * unlimited, so EVERY endpoint here is FREE. A flat $0 PER_CALL is
  * unrepresentable (zConsumes.amount must be positive), so FREE is the
@@ -40,6 +40,16 @@ import { defineProvider, presets, UsageModelKind } from "@shared/core";
  * shapes into ONE `{error, message, retryable?, raw}` so callers branch on
  * a stable slug. An ended session answers 410 with its terminal record:
  * digested as `session_ended`.
+ *
+ * MONID'S ACCOUNT STAYS PRIVATE. Every call runs on Monid's key, so a
+ * wallet, plan or quota fact in a Tilion body is about Monid, not the
+ * buyer. `fromError` drops those fields, answers the three account 402s
+ * (insufficient_credits, quota_exceeded, premium_egress_exhausted) with a
+ * neutral `provider_unavailable` (an agent would otherwise tell its user
+ * to top up the wrong wallet), and words the account-wide 429
+ * `concurrency_limit` as busy capacity. `fromResponse` drops `owner` from
+ * success bodies and rewrites Read Page's `premium_required`, which
+ * describes Monid's plan. Same rules as the V1 Tilion adaptor.
  */
 export default defineProvider({
     name: "tilion",
@@ -60,14 +70,11 @@ export default defineProvider({
         notes: [
             "Use a browser session opened by this workspace. Defaults: " +
             "5-minute idle timeout and 1-hour lifetime.",
-            "Browser time costs $0.03/hour, billed per started minute; " +
-            "close sessions when finished. Calls have no per-action " +
-            "charge; exit traffic bills $5/GB residential or $0.10/GB " +
-            "datacenter.",
+            "Browser time costs $0.03/hour, billed per second; close " +
+            "sessions when finished. Calls have no per-action charge; " +
+            "traffic bills $5/GB, downloads $0.10/GB.",
             "Run one drive operation at a time. An attached CDP/Playwright " +
             "client blocks HTTP drives with 409; status reads still work.",
-            "Profiles and saved logins are account-wide under Monid’s " +
-            "shared key.",
         ],
     },
     auth: { inject: presets.auth.bearer() },
@@ -89,10 +96,33 @@ export default defineProvider({
     },
     output: {
         /**
+         * Success bodies: `owner` (Monid's Tilion account) is dropped, and
+         * Read Page's `premium_required` (set when a page needs a paid
+         * exit Monid's plan cannot use) becomes a plain notice. Top level
+         * only: nested objects can be page or site data.
+         */
+        fromResponse: ({ data }) => {
+            const out = data.output;
+            if (out === null || typeof out !== "object" || Array.isArray(out)) {
+                return out;
+            }
+            const kept: Record<string, unknown> = {};
+            for (const [key, value] of Object.entries(out)) {
+                if (key === "owner") continue;
+                kept[key] = key === "premium_required" &&
+                        value !== null && value !== false
+                    ? "residential unlock unavailable"
+                    : value;
+            }
+            return kept as typeof out;
+        },
+        /**
          * THE error digest: Tilion's three `detail` shapes and the
          * top-level `{error}` bodies become one `{error, message,
          * retryable?, raw}`. Runs only on provider errors, after zero-usage
-         * forcing; the raw body rides under `raw` (digest, never hide).
+         * forcing; the raw body rides under `raw` (digest, never hide),
+         * except for the account 402s and the account-wide 429, whose
+         * bodies hold only Monid's account facts.
          */
         fromError: ({ data, utils }) => {
             const $ = utils.json;
@@ -112,7 +142,8 @@ export default defineProvider({
                         key === "upgrade" || key === "upgrade_url" ||
                         key === "owner" || key === "plan" || key === "tier" ||
                         key === "wallet" || key === "balance" ||
-                        key === "credits"
+                        key === "credits" || key === "redeem_url" ||
+                        key === "checkout" || key === "required"
                     ) {
                         continue;
                     }
@@ -120,6 +151,32 @@ export default defineProvider({
                 }
                 return kept;
             };
+            const named = $.optionalGet(data.output, "$.detail.error") ??
+                $.optionalGet(data.output, "$.error");
+            const slug = typeof named === "string" ? named : undefined;
+            if (
+                slug === "insufficient_credits" || slug === "quota_exceeded" ||
+                slug === "premium_egress_exhausted"
+            ) {
+                return {
+                    error: "provider_unavailable",
+                    message: "The browser provider is temporarily " +
+                        "unavailable. Try again later.",
+                    retryable: true,
+                };
+            }
+            if (slug === "concurrency_limit") {
+                // the cap is Monid's whole account, shared by every
+                // workspace: `limit` is a plan fact, and the session to
+                // close is usually not the caller's
+                return {
+                    error: "concurrency_limit",
+                    message: "Browser capacity is busy right now. Wait a " +
+                        "minute and retry, and close sessions you no " +
+                        "longer need.",
+                    retryable: true,
+                };
+            }
             const out = scrub(data.output) as typeof data.output;
             const isObject = out !== null && typeof out === "object" &&
                 !Array.isArray(out);

@@ -1,6 +1,6 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
-import type { RunInput } from "@shared/core";
+import type { Json, RunInput } from "@shared/core";
 import {
     liveSkip,
     loadFixture,
@@ -18,7 +18,14 @@ import {
 const ID = "tilion#session/{session_id}/status";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 
-Deno.test(`${ID} live record (captured 2026-12-07): free read, body relayed whole`, async () => {
+/** The vendor body minus `owner` (Monid's Tilion account), which the
+ *  provider's fromResponse drops from every success body. */
+const withoutOwner = (body: unknown): Record<string, Json> => {
+    const { owner: _owner, ...rest } = body as Record<string, Json>;
+    return rest;
+};
+
+Deno.test(`${ID} live record (captured 2026-12-07): free read, body relayed without owner`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}live.json`);
     const result = await runEndpoint({
@@ -31,7 +38,11 @@ Deno.test(`${ID} live record (captured 2026-12-07): free read, body relayed whol
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, ZERO_USAGE);
-    assertEquals(result.output, fixture.calls[0].res.body);
+    assertEquals(
+        "owner" in (fixture.calls[0].res.body as Record<string, unknown>),
+        true,
+    );
+    assertEquals(result.output, withoutOwner(fixture.calls[0].res.body));
 });
 
 Deno.test(`${ID} terminal record (captured 2026-12-07): an ended session still answers 200 here`, async () => {
@@ -47,7 +58,7 @@ Deno.test(`${ID} terminal record (captured 2026-12-07): an ended session still a
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, ZERO_USAGE);
-    assertEquals(result.output, fixture.calls[0].res.body);
+    assertEquals(result.output, withoutOwner(fixture.calls[0].res.body));
     assertEquals((result.output as Record<string, unknown>).state, "closed");
 });
 

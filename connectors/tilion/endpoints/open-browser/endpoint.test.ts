@@ -1,6 +1,6 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
-import type { RunInput } from "@shared/core";
+import type { Json, RunInput } from "@shared/core";
 import {
     liveSkip,
     loadFixture,
@@ -18,7 +18,7 @@ import {
 const ID = "tilion#session";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 
-Deno.test(`${ID} happy (captured 2026-12-07, residential by default): 201 provisions the browser-session seed, free call`, async () => {
+Deno.test(`${ID} happy (captured 2026-12-07, residential always): 201 provisions the browser-session seed, free call, owner dropped`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}happy.json`);
     const result = await runEndpoint({
@@ -33,7 +33,14 @@ Deno.test(`${ID} happy (captured 2026-12-07, residential by default): 201 provis
     assertEquals(result.httpStatus, 201);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, ZERO_USAGE);
-    assertEquals(result.output, fixture.calls[0].res.body);
+    // `owner` names Monid's Tilion account: the provider's fromResponse
+    // drops it, everything else is relayed
+    const { owner: _owner, ...relayed } = fixture.calls[0].res.body as Record<
+        string,
+        Json
+    >;
+    assertEquals(typeof _owner, "string");
+    assertEquals(result.output, relayed);
     const seed = result.resources?.provisions?.[0];
     assertEquals(seed?.resource, "tilion/browser-session");
     assertEquals(seed?.externalId, SESSION_ID);
@@ -72,7 +79,7 @@ Deno.test(`${ID} a 422 ttl_exceeds_plan is data: digested slug, zero usage, noth
     assertEquals(result.resources, undefined);
 });
 
-Deno.test(`${ID} the residential switch on the wire: true when omitted, false when the caller sends false`, async () => {
+Deno.test(`${ID} the residential switch on the wire: always true (the caller cannot send it)`, async () => {
     // replay matches method and URL only, so capture the issued body
     const fixture = await loadFixture(`${fixturesDir}happy.json`);
     const bodies: unknown[] = [];
@@ -93,10 +100,10 @@ Deno.test(`${ID} the residential switch on the wire: true when omitted, false wh
     });
     const loaded = await engine.load(await testSealedUnit(ID));
     await loaded.run({ body: { region: "us" } });
-    await loaded.run({ body: { region: "us", residential: false } });
+    await loaded.run({ body: { region: "us", proxy_type: "isp" } });
     assertEquals(bodies, [
         { residential: true, region: "us" },
-        { residential: false, region: "us" },
+        { residential: true, region: "us", proxy_type: "isp" },
     ]);
 });
 
@@ -108,6 +115,10 @@ Deno.test(`${ID}: the schema gate refuses malformed input before the wire`, asyn
         { body: { proxy: { server: "http://proxy:8080" } } },
         { body: { ttl: 2 } },
         { body: { geo: { zip: "123" } } },
+        // not offered: Monid's account ignores false (every session exits
+        // residential), so the binding omits it
+        { body: { residential: false } },
+        { body: { residential: true } },
     ];
     for (const bad of bads) {
         await assertRejects(
@@ -124,25 +135,6 @@ Deno.test(`${ID}: the schema gate refuses malformed input before the wire`, asyn
     }
 });
 
-Deno.test(`${ID} residential false asks for a datacenter session: the switch goes on the wire as sent and the seed is datacenter`, async () => {
-    const unit = await testSealedUnit(ID);
-    const fixture = await loadFixture(`${fixturesDir}datacenter.json`);
-    const result = await runEndpoint({
-        unit,
-        input: { body: { region: "us", residential: false } },
-        mode: "replay",
-        fixture,
-        resources: OWNED,
-    });
-    assertEquals(result.httpStatus, 201);
-    assertEquals(result.usage, ZERO_USAGE);
-    const seed = result.resources?.provisions?.[0];
-    assertEquals(
-        (seed?.data as Record<string, unknown>).exit_tier,
-        "datacenter",
-    );
-});
-
 Deno.test({
     name: `${ID} live (gated on TILION_API_KEY)`,
     ignore: liveSkip("tilion"),
@@ -156,4 +148,81 @@ Deno.test({
             assertEquals(typeof data.created_at, "number");
             return Promise.resolve();
         }),
+});
+
+Deno.test(`${ID} an account 402 (wallet, plan or premium traffic) answers a neutral provider_unavailable: no top-up text, no links, no raw body`, async () => {
+    const unit = await testSealedUnit(ID);
+    for (
+        const name of [
+            "synthetic-402-insufficient-credits",
+            "synthetic-402-quota-exceeded",
+            "synthetic-402-premium-egress-exhausted",
+        ]
+    ) {
+        const fixture = await loadFixture(`${fixturesDir}${name}.json`);
+        const result = await runEndpoint({
+            unit,
+            input: { body: { region: "us" } },
+            mode: "replay",
+            fixture,
+            resources: OWNED,
+        });
+        assertEquals(result.isProviderError, true, name);
+        assertEquals(result.usage, ZERO_USAGE, name);
+        assertEquals(result.resources, undefined, name);
+        assertEquals(result.output, {
+            error: "provider_unavailable",
+            message:
+                "The browser provider is temporarily unavailable. Try again later.",
+            retryable: true,
+        }, name);
+    }
+});
+
+Deno.test(`${ID} a 429 concurrency_limit is the shared account's cap: busy capacity, wait and retry, no limit or plan fields`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-429-concurrency-limit.json`,
+    );
+    const result = await runEndpoint({
+        unit,
+        input: { body: { region: "us" } },
+        mode: "replay",
+        fixture,
+        resources: OWNED,
+    });
+    assertEquals(result.httpStatus, 429);
+    assertEquals(result.usage, ZERO_USAGE);
+    assertEquals(result.output, {
+        error: "concurrency_limit",
+        message: "Browser capacity is busy right now. Wait a minute and " +
+            "retry, and close sessions you no longer need.",
+        retryable: true,
+    });
+});
+
+Deno.test(`${ID} plan and wallet fields are dropped from any error body; the caller's own facts (max_ttl) stay`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-ttl-exceeds-plan-with-plan-fields.json`,
+    );
+    const result = await runEndpoint({
+        unit,
+        input: { body: { ttl: 50000 } },
+        mode: "replay",
+        fixture,
+        resources: OWNED,
+    });
+    assertEquals(result.httpStatus, 422);
+    assertEquals(result.output, {
+        error: "ttl_exceeds_plan",
+        message: "ttl is above your plan's maximum of 1800 seconds",
+        raw: {
+            detail: {
+                error: "ttl_exceeds_plan",
+                max_ttl: 1800,
+                message: "ttl is above your plan's maximum of 1800 seconds",
+            },
+        },
+    });
 });
