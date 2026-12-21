@@ -1,7 +1,13 @@
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { z } from "zod";
 import { greaterThan, parse } from "@std/semver";
-import type { ConnectorSource, Json, RunState, SealedUnit } from "@shared/core";
+import type {
+    ConnectorSource,
+    Json,
+    RunInput,
+    RunState,
+    SealedUnit,
+} from "@shared/core";
 import {
     contractConfig,
     defineEndpoint,
@@ -285,6 +291,86 @@ Deno.test("INVALID_INPUT: RunInput shape enforced before doc schemas", async () 
             EngineErrorCode.INVALID_INPUT,
         );
     }
+});
+
+Deno.test("INVALID_INPUT: query params on an endpoint that declares none", async () => {
+    // demoUnit declares a body and no queryParams: a caller's keys would
+    // otherwise reach the vendor unchecked
+    const seen: { url?: string } = {};
+    const engine = new Engine({
+        transport: jsonTransport(200, { results: [] }, seen),
+    });
+    const loaded = await engine.load(await demoUnit());
+    const input = { body: { q: "hi" }, queryParams: { memory: "32768" } };
+    const error = await assertRejects(() => loaded.run(input));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.INVALID_INPUT);
+    assert(error.message.includes("input.queryParams"));
+    assertEquals(seen.url, undefined);
+    assertThrows(() => loaded.estimate(input), EngineError);
+    // omitted or empty is no query at all
+    for (const ok of [{ body: { q: "hi" } }, { ...input, queryParams: {} }]) {
+        assertEquals((await loaded.run(ok)).httpStatus, 200);
+    }
+    assertEquals(seen.url, "https://api.demo.test/search");
+});
+
+Deno.test("INVALID_INPUT: a body on an endpoint that declares none", async () => {
+    // a POST whose inputs are all query parameters, like apollo's
+    // people/match: a caller body would otherwise be sent verbatim
+    const connectors = demoConnector();
+    const endpoint = connectors[0].endpoints[0];
+    endpoint.def.request = { method: "POST", path: "/search" };
+    endpoint.def.input = {
+        schema: { queryParams: z.strictObject({ q: z.string() }) },
+    };
+    delete endpoint.def.output;
+    const unit = sealUnit(
+        await compileBundle(connectors, COMPILE_OPTS),
+        "demo#search",
+    );
+    const seen: { url?: string } = {};
+    const engine = new Engine({
+        transport: jsonTransport(200, { results: [] }, seen),
+    });
+    const loaded = await engine.load(unit);
+    for (const body of [{ webhook_url: "https://example.test" }, [1], "x"]) {
+        const input = { queryParams: { q: "hi" }, body } as RunInput;
+        const error = await assertRejects(() => loaded.run(input));
+        assert(error instanceof EngineError);
+        assertEquals(error.code, EngineErrorCode.INVALID_INPUT);
+        assert(error.message.includes("input.body"));
+    }
+    assertEquals(seen.url, undefined);
+    // absent, null or an empty object is no body at all
+    for (const body of [undefined, null, {}]) {
+        const input = { queryParams: { q: "hi" }, body } as RunInput;
+        assertEquals((await loaded.run(input)).httpStatus, 200);
+    }
+    assertEquals(seen.url, "https://api.demo.test/search?q=hi");
+});
+
+Deno.test("no body declared: an empty body on a GET is not sent", async () => {
+    // fetch refuses a GET that carries a body, so `null` or `{}` must not
+    // reach it
+    const bodies: unknown[] = [];
+    const engine = new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "k" }),
+            fetch: (input, init) => {
+                // the real Request constructor makes fetch's own check
+                new Request(String(input), init);
+                bodies.push(init?.body);
+                return Promise.resolve(Response.json({ results: [] }));
+            },
+        }),
+    });
+    const loaded = await engine.load(await queryUnit());
+    for (const body of [undefined, null, {}]) {
+        const input = { queryParams: { q: "hi" }, body } as RunInput;
+        assertEquals((await loaded.run(input)).httpStatus, 200);
+    }
+    assertEquals(bodies, [undefined, undefined, undefined]);
 });
 
 Deno.test("INVALID_INPUT: empty path placeholder value is rejected", async () => {
@@ -3362,4 +3448,80 @@ Deno.test("lifecycle: cleanup that throws never replaces the caller's error", as
         entry.message === "failed run cleanup finished"
     );
     assertEquals(line?.fields?.error, "[value String() cannot convert]");
+});
+
+Deno.test("lifecycle: failed settlement of a completed stop remains unresolved", async () => {
+    for (const broken of [true, false]) {
+        const unit = await asyncUnit((connectors) => {
+            connectors[0].provider.lifecycle!.stop = async () => ({
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: [1, 2],
+            });
+            if (broken) {
+                connectors[0].endpoints[0].def.output = {
+                    schema: z.object({ required: z.string() }),
+                };
+            }
+        });
+        const loaded = await new Engine({ transport: scriptTransport([]) })
+            .load(unit);
+        const state = testState({ externalRunId: "j1" });
+        const result = await loaded.stop({ body: { q: "x" } }, state);
+        assertEquals(result.kind, broken ? "UNRESOLVED" : "COMPLETED");
+        if (result.kind === "UNRESOLVED") {
+            assertEquals(result.state.externalRunId, "j1");
+            // the reason says the vendor finished: settling failed, not
+            // the stop call
+            assert(
+                result.reason?.startsWith(
+                    "settling the stop's COMPLETED outcome failed",
+                ),
+                `reason: ${result.reason}`,
+            );
+        }
+    }
+});
+
+Deno.test("lifecycle: a stop fn that throws is UNRESOLVED only on a metered doc", async () => {
+    // no outcome came back: an unmetered doc owes nothing, a doc that bills
+    // mid-run needs reconciling. Object.create(null) has no toString, and
+    // neither the log nor the reason may throw on it
+    const cases = [
+        { metered: false, plain: true, kind: StopKind.STOPPED_UNSETTLED },
+        { metered: false, plain: false, kind: StopKind.STOPPED_UNSETTLED },
+        { metered: true, plain: false, kind: StopKind.UNRESOLVED },
+    ];
+    for (const { metered, plain, kind } of cases) {
+        const loaded = await new Engine({ transport: scriptTransport([]) })
+            .load(
+                await asyncUnit((connectors) => {
+                    if (metered) {
+                        connectors[0].provider.usage = {
+                            ...connectors[0].provider.usage!,
+                            updateEstimateEveryMs: 30_000,
+                        };
+                    }
+                    connectors[0].provider.lifecycle!.stop = plain
+                        ? async () => {
+                            throw new Error("vendor abort rejected");
+                        }
+                        : async () => {
+                            throw Object.create(null);
+                        };
+                }),
+            );
+        const result = await loaded.stop(
+            { body: { q: "x" } },
+            testState({ externalRunId: "j1" }),
+        );
+        assertEquals(result.kind, kind);
+        if (result.kind === StopKind.UNRESOLVED) {
+            assertEquals(
+                result.reason,
+                "lifecycle.stop failed: [value String() cannot convert]",
+            );
+            assertEquals(result.state.externalRunId, "j1");
+        }
+    }
 });
