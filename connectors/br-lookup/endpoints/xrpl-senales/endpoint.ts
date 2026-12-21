@@ -10,7 +10,7 @@ export default defineEndpoint({
             "Public XRPL account facts used as signals, not a credit or sanctions score.",
         description:
             "Official source: XRP Ledger mainnet account data. Data date: ledger close, field fetched_at. Answers: public XRPL account facts used as signals, not a credit or sanctions score. Input: path address. Output fields: senales. Example: /v1/xrpl/cuenta/rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De/senales. Price: US$0.01. Not a KYB or background-check product.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/xrpl/cuenta/{address}/senales" },
     input: {

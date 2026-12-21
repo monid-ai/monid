@@ -11,7 +11,7 @@ export default defineEndpoint({
             "Company verification brazil / KYB Brazil company fact check by CNPJ — active or not, opening date, public QSA, Simples/MEI, flags (inativa, baixada, recem_aberta). For counterparty risk, credit check and loan broker due diligence (XRPL lending, XLS-66, RLUSD).",
         description:
             "Official source: Receita Federal (Brazilian IRS) open CNPJ file (CC BY). Data date: fetched_at, cached 24h. Answers: company verification brazil / KYB Brazil company fact check by CNPJ — active or not, opening date, public QSA, Simples/MEI, flags (inativa, baixada, recem_aberta). For counterparty risk, credit check and loan broker due diligence (XRPL lending, XLS-66, RLUSD). Input: path cnpj. Example: /v1/empresa/00000000000191/check. Price: US$0.03. No score.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/empresa/{cnpj}/check" },
     input: {

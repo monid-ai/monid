@@ -9,7 +9,7 @@ export default defineEndpoint({
         summary: "Argentina national public holidays in that year.",
         description:
             "Official source: Argentine national holiday statutes, not a scraped calendar. Data date: the requested year. Answers: Argentina national public holidays in that year. Input: path ano. Output fields: feriados (data, nome). Example: /v1/ar/feriados/2026. Price: US$0.001. Bridge days are not invented.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/ar/feriados/{ano}" },
     input: {

@@ -10,7 +10,7 @@ export default defineEndpoint({
             "Sanctions screening of a borrower or counterparty (KYB, loan broker due diligence, RLUSD/XRPL lending) — does this name appear on the OFAC SDN list (aliases included)?",
         description:
             "Official source: OFAC SDN list (CSV). Data date: list publication, cached 24h, fetched_at. Answers: sanctions screening of a borrower or counterparty (KYB, loan broker due diligence, RLUSD/XRPL lending) — does this name appear on the OFAC SDN list (aliases included)? Input: query nombre, normalized match. Output: total, registros (ent_num, nombre, tipo, programas, alias), truncado. Example: /v1/sancoes/ofac?nombre=BANCO%20NACIONAL%20DE%20CUBA. Price: US$0.003. Screening aid, up to 20 hits.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/sancoes/ofac" },
     input: {

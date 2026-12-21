@@ -9,7 +9,7 @@ export default defineEndpoint({
             "Official list of the 24 Argentine provinces (provincias) and their ids.",
         description:
             "Official source: Georef API, datos.gob.ar. Data date: field fetched_at, cached 7 days. Answers: official list of the 24 Argentine provinces (provincias) and their ids. Input: none. Output fields: provincias (id, nombre), total. Example: /v1/ar/provincias. Price: US$0.001. Municipalities are not included.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/ar/provincias" },
     input: {

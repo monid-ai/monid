@@ -11,7 +11,7 @@ export default defineEndpoint({
             "Brazil official PTAX close for every published currency on a date.",
         description:
             "Official source: Banco Central do Brasil Olinda PTAX boletim (ODbL 1.0). Data date: field data, cached 1h. Answers: Brazil official PTAX close for every published currency on a date. Input: query date YYYY-MM-DD. Output fields: data, moedas (simbolo, compra, venda). Example: /v1/bcb/ptax/boletim?date=2026-11-13. Price: US$0.003.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/bcb/ptax/boletim" },
     input: {

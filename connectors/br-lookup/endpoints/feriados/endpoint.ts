@@ -9,7 +9,7 @@ export default defineEndpoint({
         summary: "Brazil national public holidays in that year.",
         description:
             "Official source: computed from Brazilian federal holiday law, not a scraped calendar. Data date: the requested year. Answers: Brazil national public holidays in that year. Input: path ano. Output fields: feriados (data, nome). Example: /v1/feriados/2026. Price: US$0.002. Carnival is not in this national list.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/feriados/{ano}" },
     input: {

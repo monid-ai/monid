@@ -11,7 +11,7 @@ export default defineEndpoint({
             "KYB Brazil company sanctions / counterparty check — is this CNPJ in CEIS, CNEP, CEPIM or leniency lists?",
         description:
             "Official source: Portal da Transparência open-data ZIPs (CEIS, CNEP, CEPIM, leniency). Data date: per file, index refreshed daily, fetched_at. Answers: KYB Brazil company sanctions / counterparty check — is this CNPJ in CEIS, CNEP, CEPIM or leniency lists? Input: path cnpj, 14 characters. Output fields: encontrado, total, por_cadastro, registros, datasets. Example: /v1/br/sancoes/00000000000191. Price: US$0.003. CNPJ only. Not a criminal-record search.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/br/sancoes/{cnpj}" },
     input: {

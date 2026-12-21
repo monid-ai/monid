@@ -10,7 +10,7 @@ export default defineEndpoint({
             "Search Brazil ANVISA medicine registrations by name or ingredient.",
         description:
             "Official source: ANVISA public medicine registry. Data date: field fetched_at, cached. Answers: search Brazil ANVISA medicine registrations by name or ingredient. Input: query q. Output fields: resultados. Example: /v1/saude/anvisa?q=glibenclamida. Price: US$0.002. Public reference data, not medical advice.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/saude/anvisa" },
     input: {

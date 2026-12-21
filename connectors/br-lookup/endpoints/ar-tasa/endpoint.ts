@@ -9,7 +9,7 @@ export default defineEndpoint({
         summary: "Argentina policy interest rate.",
         description:
             "Official source: BCRA monetary policy statistics. Data date: field fecha, cached 6h. Answers: Argentina policy interest rate. Input: none. Output fields: fecha, valor. Example: /v1/ar/bcra/tasa. Price: US$0.002.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/ar/bcra/tasa" },
     input: {

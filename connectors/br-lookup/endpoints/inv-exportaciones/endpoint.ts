@@ -10,7 +10,7 @@ export default defineEndpoint({
         summary: "Argentina wine export totals from the official file.",
         description:
             "Official source: INV open data on Argentine wine exports. Data date: last month in the published file, cached. Answers: Argentina wine export totals from the official file. Input: query anio. Output fields: resumen, filas. Example: /v1/ar/inv/exportaciones?anio=2025. Price: US$0.002.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/ar/inv/exportaciones" },
     input: {

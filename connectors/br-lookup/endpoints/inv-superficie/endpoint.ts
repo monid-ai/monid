@@ -9,8 +9,8 @@ export default defineEndpoint({
             "Argentina vineyard area (superficie de vinedo) by province",
         summary: "Argentina vineyard area (superficie) by province.",
         description:
-            "Official source: INV open data on vineyard area. Data date: published year in the file, cached. Answers: Argentina vineyard area (superficie) by province. Input: query anio and optional provincia. Output fields: filas. Example: /v1/ar/inv/superficie?anio=2024&provincia=Mendoza. Price: US$0.002.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+            "Official source: INV open data on vineyard area. Data date: published year in the file, cached. Answers: Argentina vineyard area (superficie) by province. Input: query anio and provincia (both required). Output fields: filas. Example: /v1/ar/inv/superficie?anio=2024&provincia=Mendoza. Price: US$0.002.",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/ar/inv/superficie" },
     input: {

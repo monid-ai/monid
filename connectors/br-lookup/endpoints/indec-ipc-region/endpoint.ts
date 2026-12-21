@@ -10,7 +10,7 @@ export default defineEndpoint({
         summary: "Argentina regional CPI (inflation) level.",
         description:
             "Official source: INDEC regional IPC open data. Data date: field fecha, cached 6h. Answers: Argentina regional CPI (inflation) level. Input: query region, for example cuyo. Output fields: fecha, nivel. Example: /v1/ar/indec/ipc-region?region=cuyo. Price: US$0.002.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/ar/indec/ipc-region" },
     input: {

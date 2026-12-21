@@ -10,7 +10,7 @@ export default defineEndpoint({
             "KYB Brazil listed company, counterparty risk for credit underwriting and loan broker due diligence — is this CNPJ a CVM issuer, suspended or in judicial recovery?",
         description:
             "Official source: CVM cadastro de companhias abertas (CSV). Data date: file date, cached 24h, fetched_at. Answers: KYB Brazil listed company, counterparty risk for credit underwriting and loan broker due diligence — is this CNPJ a CVM issuer, suspended or in judicial recovery? Input: path cnpj, 14 characters. Output fields: encontrado, registros (situacion, sector, codigo_cvm). Example: /v1/br/cvm/cia/08773135000100. Price: US$0.003. Not a credit rating. Negative result is valid.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/br/cvm/cia/{cnpj}" },
     input: {

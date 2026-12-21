@@ -9,7 +9,7 @@ export default defineEndpoint({
         summary: "Brazil inflation — latest monthly IPCA percent change.",
         description:
             "Official source: IBGE IPCA, republished by Banco Central do Brasil SGS series 433 (ODbL 1.0). Data date: field data, cached 1h. Answers: Brazil inflation — latest monthly IPCA percent change. Input: none. Output fields: data, valor, unidade (%). Example: /v1/bcb/ipca. Price: US$0.002.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/bcb/ipca" },
     input: {

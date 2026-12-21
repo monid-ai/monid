@@ -11,7 +11,7 @@ export default defineEndpoint({
             "KYB Brazil company verification / consulta CNPJ — razao_social, situacao (Ativa, Suspensa, Baixada), CNAE, address, natureza, porte, Simples, MEI. For company verification brazil, credit underwriting and loan broker due diligence.",
         description:
             "Official source: Receita Federal (Brazilian IRS) open CNPJ file via Minha Receita (CC BY). Data date: monthly dump, cached 24h, fetched_at. Answers: KYB Brazil company verification / consulta CNPJ — razao_social, situacao (Ativa, Suspensa, Baixada), CNAE, address, natureza, porte, Simples, MEI. For company verification brazil, credit underwriting and loan broker due diligence. Input: path cnpj, 14 characters. Example: /v1/cnpj/00000000000191. Price: US$0.002. No CPF, no QSA, no score.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/cnpj/{cnpj}" },
     input: {

@@ -1,8 +1,9 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { RunInput } from "@shared/core";
 import {
     estimateEndpoint,
+    liveSkip,
     loadFixture,
     runEndpoint,
     testBundle,
@@ -11,10 +12,13 @@ import {
 
 const FIXTURES = fromFileUrl(new URL("./fixtures/", import.meta.url));
 
+/** A settled PER_CALL Selic call: the catalog price, one call of evidence. */
+const HAPPY_USAGE = { credits: { default: 0.002 }, evidence: { CALL: 1 } };
+
 /**
  * The BR LOOKUP rate table: price per call in US dollars, as listed in the
- * live catalog (https://207-246-77-68.sslip.io/.well-known/x402, read
- * 2026-12-07), plus one valid input, its wire path and one near-valid bad
+ * live catalog (https://brlookup.duckdns.org/.well-known/x402, read
+ * 2026-12-20), plus one valid input, its wire path and one near-valid bad
  * input per endpoint. Literals on purpose: deriving them from each doc would
  * make the test a tautology. A new endpoint must state its row here.
  */
@@ -431,6 +435,53 @@ const ROWS: {
         valid: { "queryParams": { "rapido": "1", "estado": "SP" } },
         bad: { "queryParams": { "estado": "XX1" } },
     },
+    {
+        id: "br-lookup#v1/br/clima",
+        price: 0.002,
+        url: "/v1/br/clima?cidade=S%C3%A3o%20Paulo&uf=SP",
+        valid: { "queryParams": { "cidade": "São Paulo", "uf": "SP" } },
+        bad: { "queryParams": { "uf": "SP" } },
+    },
+    {
+        id: "br-lookup#v1/br/clima/previsao",
+        price: 0.002,
+        url: "/v1/br/clima/previsao?ibge=3550308",
+        valid: { "queryParams": { "ibge": "3550308" } },
+        bad: { "queryParams": { "ibge": "355030" } },
+    },
+    {
+        id: "br-lookup#v1/ar/clima",
+        price: 0.002,
+        url: "/v1/ar/clima?ciudad=Rosario",
+        valid: { "queryParams": { "ciudad": "Rosario" } },
+        bad: { "queryParams": { "lat": -32.95 } },
+    },
+    {
+        id: "br-lookup#v1/ar/clima/pronostico",
+        price: 0.002,
+        url: "/v1/ar/clima/pronostico?ciudad=C%C3%B3rdoba",
+        valid: { "queryParams": { "ciudad": "Córdoba" } },
+        bad: { "queryParams": { "ciudad": "" } },
+    },
+    {
+        id: "br-lookup#v1/voos/busca",
+        price: 0.015,
+        url: "/v1/voos/busca?origem=FLN&destino=EZE&data=2027-01-19",
+        valid: {
+            "queryParams": {
+                "origem": "FLN",
+                "destino": "EZE",
+                "data": "2027-01-19",
+            },
+        },
+        bad: {
+            "queryParams": {
+                "origem": "FLN",
+                "destino": "EZE",
+                "data": "2027-01-32",
+            },
+        },
+    },
 ];
 
 const ids = () => ROWS.map((r) => r.id).sort();
@@ -440,7 +491,7 @@ Deno.test("br-lookup docs: the compiled ids are exactly the rate table", async (
     const compiled = Object.keys(bundle.endpoints).filter((id) =>
         id.startsWith("br-lookup#")
     ).sort();
-    assertEquals(compiled.length, 55);
+    assertEquals(compiled.length, 60);
     assertEquals(compiled, ids());
 });
 
@@ -457,7 +508,7 @@ Deno.test("br-lookup rate card: every endpoint is one PER_CALL line at the catal
     }
 });
 
-Deno.test("br-lookup provenance: one shared auth fn across all 55 docs", async () => {
+Deno.test("br-lookup provenance: one shared auth fn across all 60 docs", async () => {
     const bundle = await testBundle();
     const docs = ROWS.map((r) => bundle.endpoints[r.id]);
     const key = docs[0].auth.inject.$fn.key;
@@ -483,7 +534,7 @@ Deno.test("br-lookup unpaid (recorded 402): data, not an exception, zero usage, 
         // pins the URL the compiled doc builds: path params substituted,
         // query params in the catalog's order (a space is sent as "+")
         const fixture = structuredClone(recorded);
-        fixture.calls[0].req.url = `https://207-246-77-68.sslip.io${
+        fixture.calls[0].req.url = `https://brlookup.duckdns.org${
             row.url.replaceAll("%20", "+")
         }`;
         const result = await runEndpoint({
@@ -510,4 +561,173 @@ Deno.test("br-lookup input gates: a near-valid bad input is INVALID_INPUT, its v
         );
         await estimateEndpoint(unit, row.valid);
     }
+});
+
+/**
+ * Selector and single-field gates beyond the one bad input per row: each
+ * case is INVALID_INPUT locally, and its twin (same endpoint) is accepted.
+ */
+const GATES: { id: string; bad: RunInput; ok: RunInput }[] = [
+    // BCRA deudores: legal-entity CUIT prefixes 30/33/34 only
+    {
+        id: "br-lookup#v1/ar/bcra/deudores/{cuit}",
+        bad: { "pathParams": { "cuit": "20123456786" } },
+        ok: { "pathParams": { "cuit": "33693450239" } },
+    },
+    // RePET and UN list: at least one of nombre / documento
+    {
+        id: "br-lookup#v1/ar/repet",
+        bad: { "queryParams": {} },
+        ok: { "queryParams": { "documento": "12345678" } },
+    },
+    {
+        id: "br-lookup#v1/ar/repet",
+        bad: { "queryParams": { "nombre": "   " } },
+        ok: { "queryParams": { "nombre": "ABBAS", "documento": "1" } },
+    },
+    {
+        id: "br-lookup#v1/sancoes/onu",
+        bad: { "queryParams": {} },
+        ok: { "queryParams": { "documento": "12345678" } },
+    },
+    // zName: at least 3 visible characters
+    {
+        id: "br-lookup#v1/sancoes/ofac",
+        bad: { "queryParams": { "nombre": "  A  B " } },
+        ok: { "queryParams": { "nombre": " A B C " } },
+    },
+    // inv superficie: provincia is required
+    {
+        id: "br-lookup#v1/ar/inv/superficie",
+        bad: { "queryParams": { "anio": 2024 } },
+        ok: { "queryParams": { "anio": 2024, "provincia": "Mendoza" } },
+    },
+    // PNCP: de and ate are both required
+    {
+        id: "br-lookup#v1/br/pncp/contratacoes",
+        bad: { "queryParams": { "de": "2026-11-20", "uf": "SC" } },
+        ok: { "queryParams": { "de": "2026-11-20", "ate": "2026-11-23" } },
+    },
+    // registries: digits only
+    {
+        id: "br-lookup#v1/br/ans/operadora/{doc}",
+        bad: { "pathParams": { "doc": "abc" } },
+        ok: { "pathParams": { "doc": "326305" } },
+    },
+    {
+        id: "br-lookup#v1/saude/anvisa/{registro}",
+        bad: { "pathParams": { "registro": "1.0235" } },
+        ok: { "pathParams": { "registro": "125680259" } },
+    },
+    {
+        id: "br-lookup#v1/saude/cmed/{registro}",
+        bad: { "pathParams": { "registro": "abc" } },
+        ok: { "pathParams": { "registro": "1558404790029" } },
+    },
+    // weather: lat and lon travel together; a coordinate pair is enough
+    {
+        id: "br-lookup#v1/br/clima",
+        bad: { "queryParams": { "lon": -48.55 } },
+        ok: { "queryParams": { "lat": -27.6, "lon": -48.55 } },
+    },
+    {
+        id: "br-lookup#v1/ar/clima/pronostico",
+        bad: { "queryParams": {} },
+        ok: { "queryParams": { "provincia": "Mendoza" } },
+    },
+    // flights: documented enums and IATA shape
+    {
+        id: "br-lookup#v1/voos/busca",
+        bad: {
+            "queryParams": {
+                "origem": "FLN",
+                "destino": "EZE",
+                "data": "2027-01-19",
+                "moeda": "EUR",
+            },
+        },
+        ok: {
+            "queryParams": {
+                "origem": "FLN",
+                "destino": "EZE",
+                "data": "2027-01-19",
+                "volta": "2027-01-26",
+                "adultos": 2,
+                "cabine": "business",
+                "moeda": "USD",
+            },
+        },
+    },
+    {
+        id: "br-lookup#v1/voos/busca",
+        bad: {
+            "queryParams": {
+                "origem": "FLNX",
+                "destino": "EZE",
+                "data": "2027-01-19",
+            },
+        },
+        ok: {
+            "queryParams": {
+                "origem": "fln",
+                "destino": "eze",
+                "data": "2027-01-19",
+            },
+        },
+    },
+];
+
+Deno.test("br-lookup selector and field gates: each bad case is INVALID_INPUT, its twin is accepted", async () => {
+    for (const gate of GATES) {
+        const unit = await testSealedUnit(gate.id);
+        await assertRejects(
+            async () => await estimateEndpoint(unit, gate.bad),
+            Error,
+            "INVALID_INPUT",
+            `${gate.id} ${JSON.stringify(gate.bad)}`,
+        );
+        await estimateEndpoint(unit, gate.ok);
+    }
+});
+
+Deno.test("br-lookup happy (recorded 200): whole usage is the catalog price, output is the body", async () => {
+    // fixtures/selic-ok.json is the real response BR LOOKUP captured from
+    // its own paid route and publishes free at /v1/samples/selic.
+    const recorded = await loadFixture(`${FIXTURES}selic-ok.json`);
+    const result = await runEndpoint({
+        unit: await testSealedUnit("br-lookup#v1/bcb/selic"),
+        input: {},
+        mode: "replay",
+        fixture: recorded,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, HAPPY_USAGE);
+    assertEquals(result.output, recorded.calls[0].res.body);
+});
+
+/**
+ * Live shape check, opt-in. There is no API key: set
+ * BR_LOOKUP_CREDENTIALS_LIVE=1 to run it. It sends ONE unpaid GET, so
+ * nothing is ever paid; the server must answer the x402 v2 402 shape and
+ * the engine must settle it at zero usage.
+ */
+Deno.test({
+    name:
+        "br-lookup live (gated on BR_LOOKUP_CREDENTIALS_LIVE): unpaid GET is the x402 v2 402 shape",
+    ignore: liveSkip("br-lookup", ["live"]),
+    fn: async () => {
+        const result = await runEndpoint({
+            unit: await testSealedUnit("br-lookup#v1/bcb/selic"),
+            input: {},
+            mode: "live",
+        });
+        assertEquals(result.httpStatus, 402);
+        assertEquals(result.isProviderError, true);
+        assertEquals(result.usage, { credits: {}, evidence: {} });
+        const output = result.output as Record<string, unknown>;
+        assertEquals(output.x402Version, 2);
+        assertEquals(output.error, "payment_required");
+        assert(Array.isArray(output.accepts) && output.accepts.length > 0);
+    },
 });

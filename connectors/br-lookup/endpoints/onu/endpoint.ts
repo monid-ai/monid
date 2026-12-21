@@ -10,15 +10,22 @@ export default defineEndpoint({
             "Sanctions screening of a borrower or counterparty (KYB, loan broker due diligence, XRPL lending XLS-66) — does this name or document appear on the UN consolidated list?",
         description:
             "Official source: UN Security Council consolidated list (XML). Data date: dateGenerated, cached 24h, fetched_at. Answers: sanctions screening of a borrower or counterparty (KYB, loan broker due diligence, XRPL lending XLS-66) — does this name or document appear on the UN consolidated list? Input: query nombre and/or documento, normalized match. Output: date_generated, total, registros, truncado. Example: /v1/sancoes/onu?nombre=ERIC. Price: US$0.003. Screening aid, up to 20 hits.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/sancoes/onu" },
     input: {
         schema: {
-            queryParams: z.object({
-                nombre: zName.optional(),
-                documento: zDocumento.optional(),
-            }).strict(),
+            // at least one selector: a union of .required arms
+            queryParams: z.union([
+                z.object({
+                    nombre: zName,
+                    documento: zDocumento.optional(),
+                }).strict(),
+                z.object({
+                    nombre: zName.optional(),
+                    documento: zDocumento,
+                }).strict(),
+            ]),
         },
     },
     usage: {

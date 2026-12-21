@@ -2,23 +2,24 @@
 
 ## Why
 
-BR LOOKUP (https://207-246-77-68.sslip.io, contact brlookup@gmail.com)
+BR LOOKUP (https://brlookup.duckdns.org, contact brlookup@gmail.com)
 serves official public data from Brazil and Argentina, plus public XRP
 Ledger facts, to AI agents: company checks by CNPJ (Receita Federal, TCU,
 CEIS/CNEP/CEPIM, forced-labor list, CVM, ANS, IBAMA, PGFN), CEP, Selic,
 IPCA, PTAX, holidays, Argentine official and market dollar, BCRA, INDEC,
 ANSES, OFAC and UN sanctions name search, ANVISA/CMED/CNES health
-registries and EV chargers. Every route is one synchronous GET with a flat
+registries, EV chargers, current weather and forecasts for both countries
+(METAR/INMET, SMN) and indicative flight fares. Every route is one synchronous GET with a flat
 price per call. Agents that use Monid today have no source for these
 datasets.
 
 ## What Changes
 
-- **connectors/br-lookup** — 55 synchronous GET endpoints against
-  `https://207-246-77-68.sslip.io`, one pool of US dollars, every
+- **connectors/br-lookup** — 60 synchronous GET endpoints against
+  `https://brlookup.duckdns.org`, one pool of US dollars, every
   endpoint `PER_CALL` at the catalog price (US$0.001 to US$0.03; the rate
   table is pinned in `provider.test.ts`, read from
-  `/.well-known/x402` on 2026-12-07).
+  `/.well-known/x402` on 2026-12-20).
 - **Payment is x402 v2, not an API key.** An unpaid GET answers HTTP 402
   with the options in the `PAYMENT-REQUIRED` header and the body. The
   server accepts USDC on Base (`eip155:8453`, Coinbase CDP facilitator)
@@ -38,10 +39,10 @@ datasets.
 - **No `usage.consolidate`.** The responses carry no meter; the engine
   settles zero on any non-2xx, and the server never settles a payment when
   its official source cannot answer (it returns 409 or 503 first).
-- **Tests**: one table-driven `provider.test.ts` for the 55 endpoints (rate
+- **Tests**: one table-driven `provider.test.ts` for the 60 endpoints (rate
   table, shared auth fn, estimate, unpaid 402 replay with the exact wire
   URL, input gates with passing twins), the litescrape/channel3 layout, not
-  55 near-identical endpoint files.
+  60 near-identical endpoint files.
 
 ## Non-goals
 

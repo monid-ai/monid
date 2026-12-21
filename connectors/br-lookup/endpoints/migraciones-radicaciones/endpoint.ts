@@ -10,7 +10,7 @@ export default defineEndpoint({
             "Argentina residence permits granted, filterable by year and nationality.",
         description:
             "Official source: Dirección Nacional de Migraciones open data. Data date: published year. Answers: Argentina residence permits granted, filterable by year and nationality. Input: anio, optional nacionalidad. Output fields: total, filas. Example: /v1/ar/migraciones/radicaciones?anio=2024&nacionalidad=Brasil. Price: US$0.002.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/ar/migraciones/radicaciones" },
     input: {

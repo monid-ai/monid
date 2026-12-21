@@ -11,7 +11,7 @@ export default defineEndpoint({
             "Argentina border entries and exits (movimientos migratorios).",
         description:
             "Official source: Dirección Nacional de Migraciones open data. Data date: published year. Answers: Argentina border entries and exits (movimientos migratorios). Input: query anio. Output fields: total, filas. Example: /v1/ar/migraciones/movimientos?anio=2024. Price: US$0.002.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/ar/migraciones/movimientos" },
     input: {

@@ -21,6 +21,11 @@ export const zCuit = z.string().regex(/^\d{11}$/).describe(
     "Argentine CUIT or CUIL, 11 digits, no hyphens. Example: 30000000007.",
 );
 
+export const zCuitEmpresa = z.string().regex(/^(30|33|34)\d{9}$/).describe(
+    "Argentine company CUIT, 11 digits, no hyphens, legal-entity prefix 30, " +
+        "33 or 34 (personal CUIT/CUIL is not accepted). Example: 30546689979.",
+);
+
 export const zXrplAddress = z.string().regex(/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/)
     .describe(
         "XRP Ledger classic address (starts with r). Example: rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De.",
@@ -43,7 +48,7 @@ export const zUf = z.string().regex(/^[A-Za-z]{2}$/).describe(
     "Brazilian state (UF), two letters. Example: SC.",
 );
 
-export const zRegistro = z.string().min(1).describe(
+export const zRegistro = z.string().regex(/^\d+$/).describe(
     "Registry number exactly as the official source publishes it, digits only.",
 );
 
@@ -67,7 +72,7 @@ export const zRegion = z.string().min(2).describe(
     "INDEC region: patagonia, cuyo, noreste (nea), noroeste (noa), pampeana or gba.",
 );
 
-export const zName = z.string().min(3).describe(
+export const zName = z.string().min(3).regex(/^\s*\S(?:\s*\S){2}/).describe(
     "Name to match, at least 3 visible characters. Matching is normalized " +
         "(case and accents ignored). Example: BANCO NACIONAL DE CUBA.",
 );
@@ -111,4 +116,41 @@ export const zConector = z.string().min(1).describe(
 
 export const zRapido = z.enum(["1", "0"]).describe(
     "1 keeps only fast chargers (50 kW or more).",
+);
+
+export const zCidadeBr = z.string().min(1).max(80).describe(
+    "Brazilian city (municipality) name, up to 80 characters. Example: " +
+        "Florianopolis.",
+);
+
+export const zIbge7 = z.string().regex(/^\d{7}$/).describe(
+    "IBGE municipality code, 7 digits. Example: 3550308.",
+);
+
+export const zCiudadAr = z.string().min(1).max(80).describe(
+    "Argentine city or locality name, up to 80 characters. Example: Rosario.",
+);
+
+export const zProvinciaAr = z.string().min(1).max(80).describe(
+    "Argentine province, up to 80 characters. Example: Mendoza or CABA.",
+);
+
+export const zIata = z.string().regex(/^[A-Za-z]{3}$/).describe(
+    "Airport IATA code, 3 letters. Example: FLN.",
+);
+
+export const zAdultos = z.number().int().min(1).max(9).describe(
+    "Adult passengers, 1 to 9. Default 1.",
+);
+
+export const zCabine = z.enum([
+    "economy",
+    "premium_economy",
+    "business",
+    "first",
+])
+    .describe("Cabin class. Default economy.");
+
+export const zMoeda = z.enum(["BRL", "ARS", "USD"]).describe(
+    "Preferred currency for fares: BRL, ARS or USD. Default BRL.",
 );

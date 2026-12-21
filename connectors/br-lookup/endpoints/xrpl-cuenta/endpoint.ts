@@ -9,7 +9,7 @@ export default defineEndpoint({
         summary: "XRPL account balance and flags for a classic r-address.",
         description:
             "Official source: XRP Ledger mainnet account_info. Data date: ledger close, field fetched_at. Answers: XRPL account balance and flags for a classic r-address. Input: path address. Output fields: balance, flags, sequence. Example: /v1/xrpl/cuenta/rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De. Price: US$0.002. Ledger facts, not a risk score.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/xrpl/cuenta/{address}" },
     input: {

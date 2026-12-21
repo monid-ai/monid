@@ -10,7 +10,7 @@ export default defineEndpoint({
         summary: "Is this Argentina CUIT check digit valid?",
         description:
             "Official source: none. Local CUIT check-digit math, no tax-agency lookup. Data date: none. Answers: is this Argentina CUIT check digit valid? Input: path cuit, 11 digits. Output fields: valido. Example: /v1/ar/cuit/30000000007/digitos. Price: US$0.001. Does not return a tax record.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/ar/cuit/{cuit}/digitos" },
     input: {

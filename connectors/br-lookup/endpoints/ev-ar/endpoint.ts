@@ -19,7 +19,7 @@ export default defineEndpoint({
             "EV charging stations Argentina, fast chargers, Tesla Supercharger Argentina (public points; YPF Tesla Superchargers appear once mapped).",
         description:
             "Official source: OpenStreetMap (ODbL) and Open Charge Map contributor export (CC BY 4.0). Data date: fetched_at, cached 24h. Answers: EV charging stations Argentina, fast chargers, Tesla Supercharger Argentina (public points; YPF Tesla Superchargers appear once mapped). Input: optional lat, lon, radio_km, provincia, min_kw, operador, conector, rapido=1 (>=50 kW). Output: total, cargadores. Example: /v1/ar/ev/cargadores?rapido=1. Price: US$0.003. Not live occupancy; not an official registry.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/ar/ev/cargadores" },
     input: {

@@ -8,7 +8,7 @@ export default defineEndpoint({
         summary: "RLUSD issued supply on the XRP Ledger.",
         description:
             "Official source: XRP Ledger mainnet, Ripple RLUSD issuer. Data date: ledger close, field fetched_at. Answers: RLUSD issued supply on the XRP Ledger. Input: none. Output fields: suministro. Example: /v1/xrpl/rlusd/suministro. Price: US$0.002.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/xrpl/rlusd/suministro" },
     input: {

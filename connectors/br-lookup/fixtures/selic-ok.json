@@ -1,0 +1,30 @@
+{
+    "name": "selic-ok",
+    "description": "Successful GET of /v1/bcb/selic. The body is the real response BR LOOKUP captured from its own paid route and publishes for free at https://brlookup.duckdns.org/v1/samples/selic (captured_at 2026-11-21T18:51:19.181Z, read 2026-12-20); no payment was invented. HTTP 200 settles the PER_CALL catalog price.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://brlookup.duckdns.org/v1/bcb/selic"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "serie": 432,
+                    "nome": "Taxa de juros - Meta Selic definida pelo Copom",
+                    "unidade": "% a.a.",
+                    "data": "09/12/2026",
+                    "valor": "13.75",
+                    "source": {
+                        "name": "Banco Central do Brasil — SGS serie 432 (meta Selic)",
+                        "url": "https://dadosabertos.bcb.gov.br/",
+                        "license": "Open Database License (ODbL) 1.0",
+                        "notice": "Contiene información del Banco Central do Brasil bajo la Open Database License (ODbL) 1.0. Atribución: Banco Central do Brasil. Si republicas estos registros como base de datos, esa base derivada debe ofrecerse bajo la misma licencia: https://opendatacommons.org/licenses/odbl/1-0/",
+                        "upstream": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json"
+                    },
+                    "fetched_at": "2026-11-21T18:51:19.174Z"
+                }
+            }
+        }
+    ]
+}

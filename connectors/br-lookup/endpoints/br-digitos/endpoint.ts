@@ -10,7 +10,7 @@ export default defineEndpoint({
         summary: "Are these Brazil CPF or CNPJ check digits valid?",
         description:
             "Official source: none. Local check-digit math, no bureau or registry lookup. Data date: none. Answers: are these Brazil CPF or CNPJ check digits valid? Input: path documento, 11 or 14 digits. Output fields: valido, tipo. Example: /v1/br/documento/00000000000191/digitos. Price: US$0.001. Does not look up the person or company.",
-        docsUrl: "https://207-246-77-68.sslip.io/llms.txt",
+        docsUrl: "https://brlookup.duckdns.org/llms.txt",
     },
     request: { method: "GET", path: "/v1/br/documento/{documento}/digitos" },
     input: {
