@@ -57,7 +57,7 @@ import type {
     RunnableEndpoint,
     RunnableResource,
 } from "./interfaces/mod.ts";
-import { EngineError, EngineErrorCode } from "./errors.ts";
+import { EngineError, EngineErrorCode, type TimeoutDetails } from "./errors.ts";
 import {
     type LinkedFns,
     type LinkedResourceFns,
@@ -500,9 +500,10 @@ export class LoadedEndpoint implements RunnableEndpoint {
      * void (or no stop fn / a swallowed failure on an unmetered doc) is
      * STOPPED_UNSETTLED — the exact pre-resource posture, now stated.
      * NEVER throws for fn failures (cleanup never masks the outcome):
-     * a throw on a doc that bills mid-run work (updateEstimateEveryMs)
-     * surfaces
-     * as UNRESOLVED — someone must go look before money settles.
+     * a throw on a doc that bills mid-run work (updateEstimateEveryMs),
+     * or a COMPLETED outcome whose settlement throws (the vendor already
+     * did the work), surfaces as UNRESOLVED with the last known state —
+     * someone must go look before money settles.
      */
     async stop(
         runInput: RunInput,
@@ -514,6 +515,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
         }
         const prevState = this.parseThreadedState(state);
         const t0 = this.now();
+        let settlingCompleted = false;
         try {
             const input = this.deriveInput(runInput);
             const request = this.requestInfo(input);
@@ -539,6 +541,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 return { kind: StopKind.STOPPED_UNSETTLED };
             }
             if (outcome.kind === RunKind.COMPLETED) {
+                settlingCompleted = true;
                 return this.fromOutcome(
                     outcome,
                     input,
@@ -564,15 +567,24 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 state: lastState,
             };
         } catch (error) {
-            this.logger.warn("lifecycle.stop failed (never masks the run)", {
+            // say which step failed: after COMPLETED the vendor already did
+            // the work, so whoever reconciles looks for a charge
+            const failed = settlingCompleted
+                ? "settling the stop's COMPLETED outcome failed"
+                : "lifecycle.stop failed";
+            this.logger.warn(`${failed} (never masks the run)`, {
                 id: this.doc.id,
-                error: String(error),
+                error: describe(error),
             });
-            // a metered doc's failed teardown is a money question — flag it
-            if (this.doc.usage.updateEstimateEveryMs !== undefined) {
+            // a metered doc's failed teardown, or a failed settlement of
+            // work the vendor finished, is a money question — flag it
+            if (
+                settlingCompleted ||
+                this.doc.usage.updateEstimateEveryMs !== undefined
+            ) {
                 return {
                     kind: StopKind.UNRESOLVED,
-                    reason: `lifecycle.stop failed: ${error}`,
+                    reason: `${failed}: ${describe(error)}`,
                     state: prevState,
                 };
             }
@@ -621,25 +633,136 @@ export class LoadedEndpoint implements RunnableEndpoint {
         let tick = await this.start(runInput, run);
         while (tick.kind === RunKind.RUNNING) {
             if (this.now().getTime() > deadline) {
-                const stopped = await this.stop(runInput, tick.state, run);
-                if (stopped.kind === RunKind.COMPLETED) return stopped;
-                throw new EngineError(
-                    EngineErrorCode.TIMEOUT,
-                    `${this.doc.id} exceeded runMs ${this.doc.timeouts.runMs}` +
-                        ` (stop: ${stopped.kind})`,
-                );
+                return await this.timeOut(runInput, tick.state, run);
             }
             // cap the nap by the remaining budget: a fn requesting a long
             // pollAfterMs must not delay TIMEOUT + best-effort stop past
             // runMs (the loop re-checks the deadline before the next poll)
             const remaining = deadline - this.now().getTime();
-            await doSleep(
-                Math.min(tick.pollAfterMs, Math.max(remaining, 0)),
-                opts?.signal,
-            );
-            tick = await this.poll(runInput, tick.state, run);
+            const state = tick.state;
+            try {
+                await doSleep(
+                    Math.min(tick.pollAfterMs, Math.max(remaining, 0)),
+                    opts?.signal,
+                );
+                // NOT retried on failure, even a retriable one: a poll is
+                // not read-only everywhere (cloro sends its paid request
+                // from poll, with no idempotency key), so a second attempt
+                // could pay twice
+                tick = await this.poll(runInput, state, run);
+            } catch (error) {
+                // a failed poll or a failed or aborted nap leaves a
+                // submitted job running
+                try {
+                    await this.abandon(runInput, state, run, error);
+                } catch {
+                    // cleanup never replaces the caller's error, not even
+                    // when the host's logger throws
+                }
+                throw error;
+            }
         }
         return tick;
+    }
+
+    /** run() out of runMs: stop the job, and either return what a settling
+     *  teardown observed or throw TIMEOUT carrying the vendor handles. */
+    private async timeOut(
+        runInput: RunInput,
+        state: RunState,
+        run: RunHandle,
+    ): Promise<RunCompleted> {
+        const stopped = await this.stop(runInput, state, run);
+        if (stopped.kind === RunKind.COMPLETED) return stopped;
+        // The vendor job may still be BILLING (a metered async endpoint):
+        // the stop verdict, the last threaded state and the run handle ride
+        // out on the error, so a caller reconciles (or keeps watching)
+        // instead of retrying into a duplicate paid job.
+        const details: TimeoutDetails = { stop: stopped, state, run };
+        const left = this.leftBehind(stopped, state, run);
+        if (stopped.kind === StopKind.UNRESOLVED) {
+            // money-critical: a teardown that could not observe settlement
+            // on work that already spent needs a human, not a warn past
+            // (stop()'s own warn covers fn throws)
+            this.logger.error(
+                "timed-out run left its vendor job UNRESOLVED — " +
+                    "reconcile before money settles",
+                left,
+            );
+        }
+        throw new EngineError(
+            EngineErrorCode.TIMEOUT,
+            `${this.doc.id} exceeded runMs ${this.doc.timeouts.runMs}` +
+                ` (stop: ${stopped.kind}), externalRunId: ` +
+                `${left.externalRunId ?? "unknown"}, runId: ${run.runId}`,
+            { details },
+        );
+    }
+
+    /** Where a run that gave up on a live vendor job left it: the stop
+     *  verdict and the handles to reconcile with (the threaded state's
+     *  externalRunId, else the one an UNRESOLVED stop carries, and the
+     *  runId the vendor saw) — log fields for both give-up paths. */
+    private leftBehind(
+        stopped: RunStopResult,
+        state: RunState,
+        run: RunHandle,
+    ): Record<string, unknown> & { externalRunId: string | undefined } {
+        const unresolved = stopped.kind === StopKind.UNRESOLVED;
+        return {
+            id: this.doc.id,
+            stop: stopped.kind,
+            externalRunId: state.externalRunId ??
+                (unresolved ? stopped.state.externalRunId : undefined),
+            runId: run.runId,
+            ...(unresolved && stopped.reason !== undefined
+                ? { reason: stopped.reason }
+                : {}),
+            state: unresolved ? stopped.state : state,
+        };
+    }
+
+    /** Best-effort teardown when run() gives up on a live job (a failed
+     *  poll, a failed or aborted nap): stop ONCE with the last
+     *  good state and the run handle, and log where the job was left.
+     *  The caller swallows anything it throws (a throwing logger) and
+     *  rethrows its own error. Like the hosted
+     *  PROVIDER_POLL_ERROR path, the stop result is not the run's result
+     *  (the run fails, unbilled); the log keeps the trace. */
+    private async abandon(
+        runInput: RunInput,
+        state: RunState,
+        run: RunHandle,
+        cause: unknown,
+    ): Promise<void> {
+        let stopped: RunStopResult;
+        try {
+            stopped = await this.stop(runInput, state, run);
+        } catch (error) {
+            // stop() swallows fn failures; this guards the engine's own
+            this.logger.warn("run cleanup failed", {
+                id: this.doc.id,
+                externalRunId: state.externalRunId,
+                runId: run.runId,
+                error: describe(error),
+            });
+            return;
+        }
+        const left = {
+            ...this.leftBehind(stopped, state, run),
+            error: describe(cause),
+        };
+        if (stopped.kind === StopKind.UNRESOLVED) {
+            this.logger.error(
+                "failed run left its vendor job UNRESOLVED — " +
+                    "reconcile before money settles",
+                left,
+            );
+        } else {
+            // neutral: STOPPED_UNSETTLED also covers a doc with no stop
+            // hook and a stop hook that threw — `stop` says which verdict
+            this.logger.warn("failed run cleanup finished", left);
+        }
     }
 
     // ---- shared pipeline pieces ----
@@ -886,7 +1009,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 const consolidated = this.fns.usageConsolidate(envelope);
                 const claim = pruneZeroCredits(consolidated.credits);
                 for (const pool of Object.keys(claim)) {
-                    if (!(pool in doc.usage.credits)) {
+                    if (!Object.hasOwn(doc.usage.credits, pool)) {
                         throw new EngineError(
                             EngineErrorCode.FN_CONTRACT,
                             `${doc.id}: consolidate claimed undeclared ` +
@@ -915,7 +1038,9 @@ export class LoadedEndpoint implements RunnableEndpoint {
                         });
                     }
                 }
-                output = consolidated.output ?? raw;
+                output = consolidated.output !== undefined
+                    ? consolidated.output
+                    : raw;
             } else {
                 output = raw;
             }
@@ -995,7 +1120,17 @@ export class LoadedEndpoint implements RunnableEndpoint {
                     }
                     : {}),
             });
-            if (seed !== null) effects.provisions = [seed];
+            if (seed !== null) {
+                const binding = this.doc.resources.provisions![0];
+                if (seed.resource !== binding.id) {
+                    throw new EngineError(
+                        EngineErrorCode.PROVISION_CONSTRUCT,
+                        `${this.doc.id}: seed resource "${seed.resource}" ` +
+                            `does not match provision binding "${binding.id}"`,
+                    );
+                }
+                effects.provisions = [seed];
+            }
         }
         const bucketOf = {
             uses: "reconciles",
@@ -1130,8 +1265,7 @@ export class LoadedResource implements RunnableResource {
         resource: OwnedResource,
         window: UsageWindow,
     ): Promise<UsageReading> {
-        const get = this.fns.reconcile[line];
-        if (!get) {
+        if (!Object.hasOwn(this.fns.reconcile, line)) {
             throw new EngineError(
                 EngineErrorCode.NOT_ASYNC,
                 `${this.doc.id} declares no reconcileUsage for line ` +
@@ -1140,6 +1274,7 @@ export class LoadedResource implements RunnableResource {
                     })`,
             );
         }
+        const get = this.fns.reconcile[line];
         const valid = this.parseResource(resource);
         return get({ resource: valid, window }, this.utils());
     }
@@ -1150,8 +1285,7 @@ export class LoadedResource implements RunnableResource {
         resource: OwnedResource,
         args?: Json,
     ): Promise<Json> {
-        const read = this.fns.views[kind];
-        if (!read) {
+        if (!Object.hasOwn(this.fns.views, kind)) {
             throw new EngineError(
                 EngineErrorCode.NOT_ASYNC,
                 `${this.doc.id} declares no view "${kind}" (declared: ${
@@ -1159,6 +1293,7 @@ export class LoadedResource implements RunnableResource {
                 })`,
             );
         }
+        const read = this.fns.views[kind];
         const valid = this.parseResource(resource);
         return read(
             {
@@ -1211,6 +1346,17 @@ export class LoadedResource implements RunnableResource {
             transport: this.ctx.transport,
             sleep: (ms) => (this.ctx.sleep ?? sleep)(ms),
         });
+    }
+}
+
+/** A log field for any thrown value that never throws itself: `String()`
+ *  does for an object with no usable toString, such as
+ *  `Object.create(null)` or a revoked Proxy, both valid abort reasons. */
+function describe(value: unknown): string {
+    try {
+        return String(value);
+    } catch {
+        return "[value String() cannot convert]";
     }
 }
 

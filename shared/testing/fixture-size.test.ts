@@ -151,6 +151,36 @@ Deno.test("recordingFetch: an allowlisted header is captured AND relayed", async
     assertEquals(relayed.headers.get("set-cookie"), null);
 });
 
+Deno.test("recordingFetch: JSON null and other payloads retain their values through replay", async () => {
+    for (
+        const [raw, expected] of [
+            ["null", null],
+            ["  null\n", null],
+            ['"null"', "null"],
+            ["false", false],
+            ["0", 0],
+            ['""', ""],
+            ['{"value":null}', { value: null }],
+            ["[null]", [null]],
+            ["plain text", "plain text"],
+        ] as const
+    ) {
+        const calls: Parameters<typeof scrubCalls>[0] = [];
+        const response = await recordingFetch(
+            () => Promise.resolve(new Response(raw)),
+            calls,
+        )("https://api.test/value");
+        assertEquals(await response.text(), raw, "live payload is preserved");
+        assertEquals<unknown>(calls[0].res.body, expected, raw);
+        const replayed = await replayFetch({
+            name: "payload",
+            description: "Recorded payload preserves its decoded value.",
+            calls,
+        })("https://api.test/value");
+        assertEquals(await replayed.json(), expected, raw);
+    }
+});
+
 Deno.test("replayFetch: recorded headers are served back; absent ⇒ none", async () => {
     const serve = replayFetch({
         name: "redirect",
@@ -175,6 +205,72 @@ Deno.test("replayFetch: recorded headers are served back; absent ⇒ none", asyn
     assertEquals(redirect.headers.get("location"), "https://s3.test/m.glb");
     const plain = await serve("https://api.test/plain", { method: "GET" });
     assertEquals(plain.headers.get("location"), null);
+});
+
+Deno.test("replayFetch: no-content statuses have no response body", async () => {
+    for (const status of [204, 205, 304]) {
+        for (const body of [null, ""]) {
+            const serve = replayFetch({
+                name: "no-content",
+                description: "A response with a status that forbids a body.",
+                calls: [{
+                    req: { method: "DELETE", url: "https://api.test/item" },
+                    res: { status, body, headers: { "retry-after": "1" } },
+                }],
+            });
+            const response = await serve("https://api.test/item", {
+                method: "DELETE",
+            });
+            assertEquals(response.status, status);
+            assertEquals(response.body, null);
+            assertEquals(await response.text(), "");
+            assertEquals(response.headers.get("retry-after"), "1");
+        }
+    }
+});
+
+Deno.test("recordingFetch: no-content responses survive recording and replay", async () => {
+    for (const status of [204, 205, 304]) {
+        const calls: Parameters<typeof scrubCalls>[0] = [];
+        const record = recordingFetch(
+            () =>
+                Promise.resolve(
+                    new Response(null, {
+                        status,
+                        headers: { "retry-after": "1", "set-cookie": "secret" },
+                    }),
+                ),
+            calls,
+        );
+        const response = await record("https://api.test/item", {
+            method: "DELETE",
+        });
+        assertEquals(response.status, status);
+        assertEquals(response.body, null);
+        assertEquals(await response.text(), "");
+        assertEquals(response.headers.get("set-cookie"), null);
+        assertEquals(calls[0].res.headers, { "retry-after": "1" });
+        const replayed = await replayFetch({
+            name: "empty",
+            description: "Recorded empty response.",
+            calls,
+        })("https://api.test/item", { method: "DELETE" });
+        assertEquals(replayed.status, status);
+        assertEquals(replayed.body, null);
+    }
+});
+
+Deno.test("replayFetch: JSON null remains a body for ordinary statuses", async () => {
+    const response = await replayFetch({
+        name: "json-null",
+        description: "A JSON null payload is not an absent body.",
+        calls: [{
+            req: { method: "GET", url: "https://api.test/item" },
+            res: { status: 200, body: null },
+        }],
+    })("https://api.test/item");
+    assert(response.body !== null);
+    assertEquals(await response.text(), "null");
 });
 
 Deno.test("trimCalls/scrubCalls: response headers ride through both passes", () => {
