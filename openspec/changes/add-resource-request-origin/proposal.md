@@ -20,5 +20,7 @@ same-origin calls to those separate hosts.
 
 ## Impact
 
-The resource compatibility floor advances to engine `0.6.0`. Endpoint docs,
-provider auth, and resource lifecycle function signatures do not change.
+The engine takes a patch bump; no compatibility floor moves, because the
+compiled resource document keeps its shape. Endpoint docs, provider auth, and
+resource lifecycle function signatures do not change. A resource base URL
+with a path now fails compilation instead of losing the path at run time.

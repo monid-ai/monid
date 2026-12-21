@@ -299,7 +299,8 @@ Deno.test("resources: request.baseUrl overrides the provider origin and defaults
         overriddenDoc.request.url,
         "https://resource.resdemo.test",
     );
-    assertEquals(overriddenDoc.minEngineVersion, "0.6.0");
+    // same doc shape, same engine behavior: the override raises no floor
+    assertEquals(overriddenDoc.minEngineVersion, inheritedDoc.minEngineVersion);
 });
 
 Deno.test("resources compiler: resource and provider must resolve a base URL", async () => {
@@ -331,6 +332,42 @@ Deno.test("resources compiler: request.baseUrl rejects query strings and fragmen
             "must not contain a query string or fragment",
         );
     }
+});
+
+Deno.test("resources compiler: request.baseUrl must not carry a path", async () => {
+    // utils.http resolves paths against the origin: a base path would be
+    // dropped without a word, whether the resource or the provider set it
+    for (
+        const setOrigin of [
+            (connectors: ConnectorSource[]) => {
+                connectors[0].resources![0].def.request = {
+                    baseUrl: "https://resource.resdemo.test/v2",
+                };
+            },
+            (connectors: ConnectorSource[]) => {
+                connectors[0].provider.request = {
+                    ...connectors[0].provider.request,
+                    baseUrl: "https://api.resdemo.test/v1",
+                };
+            },
+        ]
+    ) {
+        await assertRejects(
+            () => bundleOf(setOrigin),
+            CompileError,
+            "request.baseUrl must not contain a path",
+        );
+    }
+    // a trailing slash is no path
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].resources![0].def.request = {
+            baseUrl: "https://resource.resdemo.test/",
+        };
+    });
+    assertEquals(
+        bundle.resources?.["resdemo/widget"]?.request.url,
+        "https://resource.resdemo.test",
+    );
 });
 
 Deno.test("resources: auth is scoped to the resolved resource origin", async () => {

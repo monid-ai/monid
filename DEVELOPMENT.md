@@ -207,7 +207,8 @@ Resource lifecycle calls use the provider's `request.baseUrl` by default. A
 resource may set `request: { baseUrl: "https://..." }` to override that origin
 when its API is hosted separately. `utils.http` resolves relative paths against
 the compiled resource origin, and provider credentials are injected only for
-requests to that same origin.
+requests to that same origin. The base URL must not carry a path (the compiler
+refuses one): put the prefix in each `utils.http` path.
 
 The def declares WHAT the resource is (`data` — the stored-snapshot schema),
 what the PLATFORM may do unprompted (`lifecycle.verify` / `lifecycle.release` /

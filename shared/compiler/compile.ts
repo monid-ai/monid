@@ -1333,6 +1333,17 @@ async function compileResource(args: {
                 `fragment`,
         );
     }
+    // resource ops resolve `path` against the ORIGIN (utils.http), so a
+    // base path would be dropped without a word — endpoints concatenate
+    // theirs. Refuse it rather than send calls to the wrong route.
+    if (parsedBase.pathname !== "/") {
+        throw new CompileError(
+            CompileErrorCode.DOC_MALFORMED,
+            `${where}: request.baseUrl must not contain a path (got ` +
+                `${baseUrl}) — resource ops resolve paths against the ` +
+                `origin, so put the prefix in each utils.http path`,
+        );
+    }
     const url = new URL(baseUrl.replace(/[?#]*$/, "").replace(/\/+$/, ""))
         .toString().replace(/\/+$/, "");
 
