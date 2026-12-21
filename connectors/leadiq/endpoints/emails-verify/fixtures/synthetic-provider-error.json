@@ -1,0 +1,24 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "SYNTHETIC (shape from LeadIQ's published response schema at data.leadiq.com/docs; values are placeholders, not recorded traffic — replace via `deno task record`): POST /v1/emails/verify — without credits for the whole batch nothing runs: 402 — zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://data.leadiq.com/v1/emails/verify",
+                "body": {
+                    "emails": [
+                        "person1@example.com"
+                    ]
+                }
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "code": "insufficient_credits",
+                    "message": "Not enough credits to verify these emails. Nothing was charged."
+                }
+            }
+        }
+    ]
+}

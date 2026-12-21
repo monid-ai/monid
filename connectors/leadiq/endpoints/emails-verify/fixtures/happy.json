@@ -1,0 +1,35 @@
+{
+    "name": "happy",
+    "description": "RECORDED (deno task record; the address is the recorder's own placeholder): POST /v1/emails/verify — one address sent twice: a verdict (charged) and its repeat (not charged again). 1 verification.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://data.leadiq.com/v1/emails/verify",
+                "body": {
+                    "emails": [
+                        "user@example.com",
+                        "user@example.com"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "email": "user@example.com",
+                            "status": "Verified",
+                            "charged": true
+                        },
+                        {
+                            "email": "user@example.com",
+                            "status": "Verified",
+                            "charged": false
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
