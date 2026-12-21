@@ -10,7 +10,8 @@
       the `engine` value
 - [x] 1.3 Real fixtures recorded with a vendor key (`deno task record`,
       trimmed), plus a recorded 401 and a recorded no-results 200
-- [x] 1.4 Replay, schema-gate and gated-live tests per endpoint
+- [x] 1.4 Happy, provider-error, schema-gate and gated-live tests per
+      endpoint
 - [x] 1.5 `deno task ids:check --update`
 - [x] 1.6 `deno task check && deno task ids:check && deno task test` pass
       with no network

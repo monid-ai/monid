@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.searchapi.io/api/v1/search?q=Java%2CPython%2CRuby%2CAssembly%2CJavaScript&data_type=TIMESERIES&engine=google_trends"
+                "url": "{{request.url}}?q=Java%2CPython%2CRuby%2CAssembly%2CJavaScript&data_type=TIMESERIES&engine=google_trends"
             },
             "res": {
                 "status": 200,

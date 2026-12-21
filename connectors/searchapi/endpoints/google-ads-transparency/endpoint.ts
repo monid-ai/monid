@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { defineEndpoint } from "@shared/core";
 import { zQuery } from "./schema/inputs.ts";
 
@@ -15,12 +16,21 @@ export default defineEndpoint({
         docsUrl:
             "https://www.searchapi.io/docs/google-ads-transparency-center-api",
         categories: ["seo"],
+        notes: [
+            "Pass at least one of `advertiser_id` or `domain`; a request " +
+            "with neither is rejected before the wire.",
+        ],
     },
     endpoint: "/google/ads-transparency",
     request: { method: "GET", path: "/search" },
     input: {
-        schema: { queryParams: zQuery },
-        /** Pin the engine selector to `google_ads_transparency_center`. */
+        schema: {
+            // the selector alternatives compile to anyOf (D4)
+            queryParams: z.union([
+                zQuery.required({ advertiser_id: true }),
+                zQuery.required({ domain: true }),
+            ]),
+        },
         toRequest: ({ data }) => ({
             ...data.input,
             queryParams: {

@@ -11,17 +11,19 @@ export default defineEndpoint({
         description:
             "Search Google News and get articles with title, source, date, " +
             "snippet and link. `time_period` limits to the last hour, day, " +
-            "week, month or year, and `location` sets the edition. For one " +
-            "site's coverage put site:example.com in `q`. Use " +
-            "`searchapi#google/search` for the general web.",
+            "week, month or year, and `location` sets the edition. Use " +
+            "`searchapi#google/search` for the general web or for one " +
+            "site's pages (a site: query here returns web results).",
         docsUrl: "https://www.searchapi.io/docs/google-news",
         categories: ["news-search"],
+        notes: [
+            "`location` and `uule` cannot be used together.",
+        ],
     },
     endpoint: "/google/news",
     request: { method: "GET", path: "/search" },
     input: {
         schema: { queryParams: zQuery },
-        /** Pin the engine selector to `google_news`. */
         toRequest: ({ data }) => ({
             ...data.input,
             queryParams: { ...data.input.queryParams, engine: "google_news" },

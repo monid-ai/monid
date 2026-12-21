@@ -21,8 +21,8 @@ export const zQuery = z.object({
     hl: z.string().optional().describe(
         "Interface language code, e.g. en.",
     ),
-    page: z.number().int().min(1).optional().describe(
-        "1-based page of results.",
+    page: z.number().int().min(1).max(100).optional().describe(
+        "1-based page of results, up to 100.",
     ),
     num: z.number().int().min(1).max(100).optional().describe(
         "Products per page.",
@@ -31,19 +31,19 @@ export const zQuery = z.object({
         "Advanced filter parameter.",
     ),
     sort_by: z.enum([
-        "relevance",
-        "review_score",
         "price_low_to_high",
         "price_high_to_low",
+        "rating_high_to_low",
     ]).optional().describe(
         "Sort results by specific criteria.",
     ),
-    price_min: z.string().optional().describe(
-        "Minimum price for products.",
+    price_min: z.string().regex(/^\d+([.,]\d+)?$/).optional().describe(
+        "Minimum price in the local currency of `gl`, e.g. 2.50 or 2,50; 0 sets no minimum.",
     ),
-    price_max: z.string().optional().describe(
-        "Maximum price for products.",
-    ),
+    price_max: z.string().regex(/^(?![0.,]*$)\d+([.,]\d+)?$/).optional()
+        .describe(
+            "Maximum price in the local currency of `gl`, e.g. 100 or 99,99; more than 0.",
+        ),
     condition: z.enum(["new", "used"]).optional().describe(
         "Filter by product condition.",
     ),

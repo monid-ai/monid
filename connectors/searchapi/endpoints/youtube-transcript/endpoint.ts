@@ -17,7 +17,6 @@ export default defineEndpoint({
     request: { method: "GET", path: "/search" },
     input: {
         schema: { queryParams: zQuery },
-        /** Pin the engine selector to `youtube_transcripts`. */
         toRequest: ({ data }) => ({
             ...data.input,
             queryParams: {

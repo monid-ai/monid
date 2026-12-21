@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.searchapi.io/api/v1/search?q=PS5&gl=us&hl=en&location=California%2CUnited+States&engine=google_shopping"
+                "url": "{{request.url}}?q=PS5&gl=us&hl=en&location=California%2CUnited+States&engine=google_shopping"
             },
             "res": {
                 "status": 200,

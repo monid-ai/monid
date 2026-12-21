@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { defineEndpoint } from "@shared/core";
 import { zQuery } from "./schema/inputs.ts";
 
@@ -18,12 +19,23 @@ export default defineEndpoint({
             "answer, and `searchapi#google/news` for news only.",
         docsUrl: "https://www.searchapi.io/docs/google",
         categories: ["web-search"],
+        notes: [
+            "Pass at least one of `q` or `kgmid`; a request with neither " +
+            "is rejected before the wire.",
+            "`latitude` and `longitude` go together, and cannot be " +
+            "combined with `location` or `uule`.",
+        ],
     },
     endpoint: "/google/search",
     request: { method: "GET", path: "/search" },
     input: {
-        schema: { queryParams: zQuery },
-        /** Pin the engine selector to `google`. */
+        schema: {
+            // the selector alternatives compile to anyOf (D4)
+            queryParams: z.union([
+                zQuery.required({ q: true }),
+                zQuery.required({ kgmid: true }),
+            ]),
+        },
         toRequest: ({ data }) => ({
             ...data.input,
             queryParams: { ...data.input.queryParams, engine: "google" },

@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.searchapi.io/api/v1/search?username=cristiano&engine=instagram_profile"
+                "url": "{{request.url}}?username=cristiano&engine=instagram_profile"
             },
             "res": {
                 "status": 200,

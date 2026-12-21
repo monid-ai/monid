@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.searchapi.io/api/v1/search?q=test&engine=google"
+                "url": "{{request.url}}?q=test&engine=google"
             },
             "res": {
                 "status": 401,

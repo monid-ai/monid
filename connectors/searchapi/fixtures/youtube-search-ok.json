@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.searchapi.io/api/v1/search?q=Fortnite&engine=youtube"
+                "url": "{{request.url}}?q=Fortnite&engine=youtube"
             },
             "res": {
                 "status": 200,

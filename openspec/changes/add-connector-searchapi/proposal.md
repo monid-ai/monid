@@ -26,8 +26,10 @@ Transparency, YouTube transcripts) behind one key.
   public `endpoint`. Its `input.toRequest` adds the `engine` value, so a
   caller never sends it; the query schemas are `.strict()`, so a caller
   cannot override it either.
-- One recorded happy-path fixture per endpoint, plus a recorded 401 and a
-  recorded no-results 200 on `google/search`.
+- Fixtures are provider-level chains in `connectors/searchapi/fixtures/`
+  with `{{request.url}}` bindings: one recorded happy path per endpoint,
+  a recorded no-results 200, and one recorded 401 that every endpoint's
+  provider-error test replays against its own request.
 
 ## Billing
 

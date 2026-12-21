@@ -6,8 +6,11 @@ import { z } from "zod";
  * mirrors https://www.searchapi.io/docs/amazon-search (D25).
  */
 export const zQuery = z.object({
-    q: z.string().describe(
-        "The product search query.",
+    q: z.string().optional().describe(
+        "The product search query, required unless seller_id is set; with seller_id it searches that seller's products.",
+    ),
+    seller_id: z.string().optional().describe(
+        "An Amazon seller id (e.g. A294P4X9EWVXLJ), to list the products that seller sells.",
     ),
     rh: z.string().optional().describe(
         "Amazon's own refinement filter, e.g. a brand or rating filter from the answer's `filters`.",
@@ -47,12 +50,12 @@ export const zQuery = z.object({
         "Country for delivery calculations.",
     ),
     postal_code: z.string().optional().describe(
-        "Postal/ZIP code for the delivery address, used by postal-code marketplaces (e.g. 10001 for US, SW1A 0AA for UK, 10115 for DE). Max 20 characters.",
+        "Postal/ZIP code for the delivery address, used by postal-code marketplaces (e.g. 10001 for US, SW1A 0AA for UK, 10115 for DE).",
     ),
     delivery_city: z.string().optional().describe(
         "City for the delivery address in snake_case (e.g. riyadh, abu_dhabi, cairo), used only by city-based marketplaces (Saudi Arabia, UAE, Egypt).",
     ),
     delivery_area: z.string().optional().describe(
-        "Area/district within the city for city-based marketplaces that support it (e.g. business_bay on amazon.ae). Max 100 characters.",
+        "Area/district within the city for city-based marketplaces that support it (e.g. business_bay on amazon.ae).",
     ),
 }).strict();

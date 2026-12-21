@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.searchapi.io/api/v1/search?q=chatgpt&engine=google"
+                "url": "{{request.url}}?q=chatgpt&engine=google"
             },
             "res": {
                 "status": 200,

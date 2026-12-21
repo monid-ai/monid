@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { defineEndpoint } from "@shared/core";
 import { zQuery } from "./schema/inputs.ts";
 
@@ -14,12 +15,21 @@ export default defineEndpoint({
             "and page with `next_page_token`.",
         docsUrl: "https://www.searchapi.io/docs/google-maps-reviews",
         categories: ["maps"],
+        notes: [
+            "Pass at least one of `place_id` or `data_id`; a request with " +
+            "neither is rejected before the wire.",
+        ],
     },
     endpoint: "/google/maps/reviews",
     request: { method: "GET", path: "/search" },
     input: {
-        schema: { queryParams: zQuery },
-        /** Pin the engine selector to `google_maps_reviews`. */
+        schema: {
+            // the selector alternatives compile to anyOf (D4)
+            queryParams: z.union([
+                zQuery.required({ place_id: true }),
+                zQuery.required({ data_id: true }),
+            ]),
+        },
         toRequest: ({ data }) => ({
             ...data.input,
             queryParams: {

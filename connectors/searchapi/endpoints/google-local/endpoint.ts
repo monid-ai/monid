@@ -15,12 +15,16 @@ export default defineEndpoint({
             "need coordinates or a place's `data_id` for reviews.",
         docsUrl: "https://www.searchapi.io/docs/google-local-api",
         categories: ["maps"],
+        notes: [
+            "`location` and `uule` cannot be used together. `latitude` and " +
+            "`longitude` go together, and cannot be combined with " +
+            "`location` or `uule`.",
+        ],
     },
     endpoint: "/google/local",
     request: { method: "GET", path: "/search" },
     input: {
         schema: { queryParams: zQuery },
-        /** Pin the engine selector to `google_local`. */
         toRequest: ({ data }) => ({
             ...data.input,
             queryParams: { ...data.input.queryParams, engine: "google_local" },

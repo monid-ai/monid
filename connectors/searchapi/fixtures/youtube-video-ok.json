@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.searchapi.io/api/v1/search?video_id=RcYjXbSJBN8&engine=youtube_video"
+                "url": "{{request.url}}?video_id=RcYjXbSJBN8&engine=youtube_video"
             },
             "res": {
                 "status": 200,

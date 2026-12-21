@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.searchapi.io/api/v1/search?q=Jeff+Bezos+news&location=New+York%2CUnited+States&engine=google_news"
+                "url": "{{request.url}}?q=Jeff+Bezos+news&location=New+York%2CUnited+States&engine=google_news"
             },
             "res": {
                 "status": 200,

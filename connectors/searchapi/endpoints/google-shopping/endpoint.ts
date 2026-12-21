@@ -15,12 +15,16 @@ export default defineEndpoint({
             "`searchapi#amazon/search` for Amazon listings.",
         docsUrl: "https://www.searchapi.io/docs/google-shopping",
         categories: ["google-shopping"],
+        notes: [
+            "`location` and `uule` cannot be used together. When `shoprs` " +
+            "is set it takes priority over `sort_by`, `price_min` and " +
+            "`price_max`.",
+        ],
     },
     endpoint: "/google/shopping",
     request: { method: "GET", path: "/search" },
     input: {
         schema: { queryParams: zQuery },
-        /** Pin the engine selector to `google_shopping`. */
         toRequest: ({ data }) => ({
             ...data.input,
             queryParams: {

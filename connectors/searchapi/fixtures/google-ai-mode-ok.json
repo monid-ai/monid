@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.searchapi.io/api/v1/search?q=Fiber+example+in+programming&engine=google_ai_mode"
+                "url": "{{request.url}}?q=Fiber+example+in+programming&engine=google_ai_mode"
             },
             "res": {
                 "status": 200,

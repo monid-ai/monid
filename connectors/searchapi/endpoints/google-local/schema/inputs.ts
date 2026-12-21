@@ -36,7 +36,7 @@ export const zQuery = z.object({
     link: z.string().optional().describe(
         "Phased out. A Google redirect link now comes with a link_token: send it to the Google Resolve API to get the destination URL.",
     ),
-    zero_retention: z.string().optional().describe(
-        "True turns off logging and storage of the request and its answer on SearchApi's side.",
+    zero_retention: z.boolean().optional().describe(
+        "Enterprise only. True keeps no copy of the request or its answer on SearchApi's side.",
     ),
 }).strict();

@@ -10,16 +10,19 @@ export default defineEndpoint({
             "searches.",
         description:
             "Live Bing results for one query: organic results, ads, answer box, " +
-            "related questions and related searches. Set `location` and `mkt` " +
+            "related questions and related searches. Set `location` and `market_code` " +
             "for a local market. Use `searchapi#google/search` for Google.",
         docsUrl: "https://www.searchapi.io/docs/bing",
         categories: ["web-search"],
+        notes: [
+            "`filters` cannot be combined with `time_period`, " +
+            "`time_period_min` or `time_period_max`.",
+        ],
     },
     endpoint: "/bing/search",
     request: { method: "GET", path: "/search" },
     input: {
         schema: { queryParams: zQuery },
-        /** Pin the engine selector to `bing`. */
         toRequest: ({ data }) => ({
             ...data.input,
             queryParams: { ...data.input.queryParams, engine: "bing" },

@@ -7,7 +7,7 @@ import { z } from "zod";
  */
 export const zQuery = z.object({
     q: z.string().optional().describe(
-        "Up to five comma-separated keywords, 100 characters each; required for TIMESERIES and GEO_MAP.",
+        "Up to five comma-separated keywords, 100 characters each; required for GEO_MAP, and for TIMESERIES unless `cat` is set.",
     ),
     data_type: z.enum([
         "TIMESERIES",
@@ -32,7 +32,8 @@ export const zQuery = z.object({
     region: z.enum(["COUNTRY", "REGION", "DMA", "CITY"]).optional().describe(
         "Resolution level for geographic data (defaults to CITY when geo is specified, otherwise COUNTRY).",
     ),
-    gprop: z.string().optional().describe(
-        "Google property to search within.",
-    ),
+    gprop: z.enum(["", "images", "news", "froogle", "youtube"]).optional()
+        .describe(
+            "Google property to search within.",
+        ),
 }).strict();

@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.searchapi.io/api/v1/search?domain=tesla.com&time_period=last_30_days&engine=google_ads_transparency_center"
+                "url": "{{request.url}}?domain=tesla.com&time_period=last_30_days&engine=google_ads_transparency_center"
             },
             "res": {
                 "status": 200,

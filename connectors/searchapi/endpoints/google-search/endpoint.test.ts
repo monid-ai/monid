@@ -8,16 +8,17 @@ import {
 } from "@shared/testing";
 
 const ID = "searchapi#google/search";
-const fixtures = fromFileUrl(new URL("./fixtures/", import.meta.url));
+const fixtures = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 const query = { "q": "chatgpt" };
 
 Deno.test(`${ID} happy (recorded): 1 search, engine pinned`, async () => {
     const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixtures}google-search-ok.json`);
     const result = await runEndpoint({
         unit,
         input: { queryParams: query },
         mode: "replay",
-        fixture: await loadFixture(`${fixtures}google-search-ok.json`),
+        fixture,
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
@@ -25,8 +26,8 @@ Deno.test(`${ID} happy (recorded): 1 search, engine pinned`, async () => {
         credits: { default: 1 },
         evidence: { CALL: 1 },
     });
+    assertEquals(result.output, fixture.calls[0].res.body);
     const output = result.output as Record<string, unknown>;
-    assertEquals(output.organic_results !== undefined, true);
     assertEquals(
         (output.search_parameters as Record<string, unknown>).engine,
         "google",
@@ -72,13 +73,14 @@ Deno.test(`${ID} provider error (recorded 401): zero usage, vendor message`, asy
     );
 });
 
-Deno.test(`${ID} schema gate: the caller cannot set the engine or unknown keys`, async () => {
+Deno.test(`${ID} schema gate: the caller cannot set the engine or unknown keys, or omit every selector`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixtures}google-search-ok.json`);
     for (
         const queryParams of [
             { ...query, engine: "bing" },
             { ...query, not_a_param: "x" },
+            {},
         ]
     ) {
         await assertRejects(

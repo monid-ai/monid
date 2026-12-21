@@ -21,4 +21,7 @@ export const zQuery = z.object({
     page: z.number().int().min(1).optional().describe(
         "1-based page of results.",
     ),
+    zero_retention: z.boolean().optional().describe(
+        "Enterprise only. True keeps no copy of the request or its answer on SearchApi's side.",
+    ),
 }).strict();

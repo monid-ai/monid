@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.searchapi.io/api/v1/search?q=Restaurants+near+me&location=10003%2CNew+York%2CUnited+States&engine=bing"
+                "url": "{{request.url}}?q=Restaurants+near+me&location=10003%2CNew+York%2CUnited+States&engine=bing"
             },
             "res": {
                 "status": 200,

@@ -15,12 +15,16 @@ export default defineEndpoint({
             "narrow the region and window.",
         docsUrl: "https://www.searchapi.io/docs/google-trends",
         categories: ["seo"],
+        notes: [
+            "`q` is required for GEO_MAP, and for TIMESERIES unless `cat` " +
+            "is set to a category other than 0; RELATED_QUERIES and " +
+            "RELATED_TOPICS take it optionally.",
+        ],
     },
     endpoint: "/google/trends",
     request: { method: "GET", path: "/search" },
     input: {
         schema: { queryParams: zQuery },
-        /** Pin the engine selector to `google_trends`. */
         toRequest: ({ data }) => ({
             ...data.input,
             queryParams: { ...data.input.queryParams, engine: "google_trends" },

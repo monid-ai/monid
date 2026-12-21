@@ -48,10 +48,14 @@ export const zQuery = z.object({
     ]).optional().describe(
         "Restricts results by date.",
     ),
-    time_period_min: z.string().optional().describe(
+    time_period_min: z.string().regex(
+        /^(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])\/\d{4}$/,
+    ).optional().describe(
         "Start date for custom time range. Format: MM/DD/YYYY.",
     ),
-    time_period_max: z.string().optional().describe(
+    time_period_max: z.string().regex(
+        /^(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])\/\d{4}$/,
+    ).optional().describe(
         "End date for custom time range. Format: MM/DD/YYYY.",
     ),
     sort_by: z.enum(["most_recent"]).optional().describe(

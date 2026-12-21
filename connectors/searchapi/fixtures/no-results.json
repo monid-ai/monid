@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.searchapi.io/api/v1/search?q=%22qxzvjwkpbfmtlqhgxzrpwvykdqjzv8302957146%22&engine=google"
+                "url": "{{request.url}}?q=%22qxzvjwkpbfmtlqhgxzrpwvykdqjzv8302957146%22&engine=google"
             },
             "res": {
                 "status": 200,

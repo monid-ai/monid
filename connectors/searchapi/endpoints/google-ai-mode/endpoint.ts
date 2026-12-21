@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { defineEndpoint } from "@shared/core";
 import { zQuery } from "./schema/inputs.ts";
 
@@ -17,12 +18,24 @@ export default defineEndpoint({
             "Overview).",
         docsUrl: "https://www.searchapi.io/docs/google-ai-mode-api",
         categories: ["ai-search"],
+        notes: [
+            "Pass at least one of `q` or `url`; a request with neither is " +
+            "rejected before the wire.",
+            "`conversation_token` cannot be combined with `url`. Once a " +
+            "conversation ends the follow-up returns a 400: do not retry " +
+            "it, start a new conversation with `q` and no token.",
+        ],
     },
     endpoint: "/google/ai-mode",
     request: { method: "GET", path: "/search" },
     input: {
-        schema: { queryParams: zQuery },
-        /** Pin the engine selector to `google_ai_mode`. */
+        schema: {
+            // the selector alternatives compile to anyOf (D4)
+            queryParams: z.union([
+                zQuery.required({ q: true }),
+                zQuery.required({ url: true }),
+            ]),
+        },
         toRequest: ({ data }) => ({
             ...data.input,
             queryParams: {

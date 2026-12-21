@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.searchapi.io/api/v1/search?q=coffee+shops&engine=google_local"
+                "url": "{{request.url}}?q=coffee+shops&engine=google_local"
             },
             "res": {
                 "status": 200,

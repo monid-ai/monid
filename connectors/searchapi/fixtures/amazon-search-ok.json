@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.searchapi.io/api/v1/search?q=Macbook+Pro&engine=amazon_search"
+                "url": "{{request.url}}?q=Macbook+Pro&engine=amazon_search"
             },
             "res": {
                 "status": 200,

@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://www.searchapi.io/api/v1/search?q=Restaurants&ll=%4040.7009973%2C-73.994778%2C12z&engine=google_maps"
+                "url": "{{request.url}}?q=Restaurants&ll=%4040.7009973%2C-73.994778%2C12z&engine=google_maps"
             },
             "res": {
                 "status": 200,

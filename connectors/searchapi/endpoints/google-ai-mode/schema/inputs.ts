@@ -6,7 +6,7 @@ import { z } from "zod";
  * mirrors https://www.searchapi.io/docs/google-ai-mode-api (D25).
  */
 export const zQuery = z.object({
-    q: z.string().optional().describe(
+    q: z.string().max(8193).optional().describe(
         "The question, required unless url is set; at most 8,193 characters.",
     ),
     url: z.string().optional().describe(
