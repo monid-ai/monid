@@ -7,7 +7,8 @@ export default defineEndpoint({
     meta: {
         displayName: "Enrich Person",
         summary: "Turn a work email, or a name and a company, into the " +
-            "person's full professional profile.",
+            "person's full professional profile and LinkedIn URL. 2 " +
+            "credits, free when not found.",
         description: "Resolve the person behind a work email, or behind " +
             "a name paired with their company domain or name, and return " +
             "their full professional profile: current position and " +
@@ -21,7 +22,7 @@ export default defineEndpoint({
             "available. No match answers 404 and costs nothing. 2 " +
             "credits per resolved person.",
         docsUrl: "https://docs.reversecontact.com/endpoints/enrich-person",
-        categories: ["people-enrichment"],
+        categories: ["people-enrichment", "linkedin"],
         notes: [
             "Placeholder values (`test`, `N/A`, spreadsheet errors such as " +
             "`#N/A`, an email in a name field) and disposable email " +

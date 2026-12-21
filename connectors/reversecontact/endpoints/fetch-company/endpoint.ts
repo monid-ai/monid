@@ -6,8 +6,8 @@ import { zFetchCompanyBody } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Fetch Company Profile",
-        summary: "Read a company's profile from its LinkedIn page URL or " +
-            "Reverse Contact id.",
+        summary: "Get a company's profile from its LinkedIn page URL or " +
+            "Reverse Contact id. 1 credit, free when not found.",
         description: "Read one company's profile by LinkedIn company URL " +
             "or Reverse Contact id (`com_...`): name, tagline, " +
             "description, industry, specialities, headcount and headcount " +
@@ -20,7 +20,7 @@ export default defineEndpoint({
             "company the database does not hold answers 404 and costs " +
             "nothing. 1 credit per company returned.",
         docsUrl: "https://docs.reversecontact.com/endpoints/fetch-company",
-        categories: ["company-enrichment"],
+        categories: ["company-enrichment", "linkedin"],
         notes: [
             "An `id` that resolves to no company answers 422 " +
             "`VALIDATION_ERROR`, free.",

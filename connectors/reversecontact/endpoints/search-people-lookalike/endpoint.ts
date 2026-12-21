@@ -8,8 +8,9 @@ import { zLookalikeById, zLookalikeByUrl } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Find Lookalike People",
-        summary: "Find people similar to one seed profile; full profiles " +
-            "back.",
+        summary: "Find people similar to one seed profile: same function, " +
+            "seniority, tenure and location. 1 credit per profile " +
+            "delivered.",
         description: "Find people who look like one seed person, given " +
             "by LinkedIn profile URL or Reverse Contact id. The criteria " +
             "are read from the seed: current function and sub-function " +
@@ -23,7 +24,7 @@ export default defineEndpoint({
             "delivered.",
         docsUrl:
             "https://docs.reversecontact.com/endpoints/search-people-lookalike",
-        categories: ["people-enrichment"],
+        categories: ["people-enrichment", "linkedin"],
         notes: [
             "Filters are not accepted (422 " +
             "`LOOKALIKE_FILTERS_NOT_SUPPORTED`).",

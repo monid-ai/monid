@@ -6,8 +6,9 @@ import { zFetchPersonBody } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Fetch Person Profile",
-        summary: "Read a person's full professional profile from their " +
-            "LinkedIn URL or Reverse Contact id.",
+        summary: "Get a person's full professional profile from their LinkedIn" +
+            " URL: work history, education, skills. 1 credit, free when " +
+            "not found.",
         description: "Read one person's full professional profile by " +
             "LinkedIn profile URL or Reverse Contact id (`prs_...`). " +
             "Returns identity (name, headline, summary, photo, location), " +
@@ -20,7 +21,7 @@ export default defineEndpoint({
             "cached database: a profile it does not hold answers 404 and " +
             "costs nothing. 1 credit per profile returned.",
         docsUrl: "https://docs.reversecontact.com/endpoints/fetch-profile",
-        categories: ["people-enrichment"],
+        categories: ["people-enrichment", "linkedin"],
         notes: [
             "An `id` that resolves to no profile answers 422 " +
             "`VALIDATION_ERROR`, free.",

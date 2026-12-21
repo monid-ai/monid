@@ -5,8 +5,8 @@ import { zSearchPeopleCountBody } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Count People",
-        summary: "Count the people matching People Search filters, for " +
-            "free, before paying for pages.",
+        summary: "Free: count the people matching People Search filters, to " +
+            "size a market or tune filters before paying for pages.",
         description: "Count the people matching a set of People Search " +
             "filters without returning any profile. Takes exactly the " +
             "filters of `reversecontact#v2/search/people`, without " +

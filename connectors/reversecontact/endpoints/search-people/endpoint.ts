@@ -7,9 +7,9 @@ import { zSearchPeopleBody } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Search People",
-        summary: "Find people by title, function, seniority, employer, " +
-            "contract type, school, location, skills and more; full " +
-            "profiles back.",
+        summary: "Find people by title, function, seniority, employer, school," +
+            " skills, location and recent job changes; full profiles " +
+            "back. 1 credit per profile delivered.",
         description: "Search the Reverse Contact people database with " +
             "structured filters and get full professional profiles back, " +
             "up to 100 per page. Filter on current or past job title, " +

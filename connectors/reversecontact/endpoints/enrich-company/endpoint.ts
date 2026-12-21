@@ -7,7 +7,8 @@ export default defineEndpoint({
     meta: {
         displayName: "Enrich Company",
         summary: "Turn a website domain into the company's profile and " +
-            "firmographics.",
+            "firmographics: headcount, industry, headquarters, founding " +
+            "year, LinkedIn URL. 2 credits, free when not found.",
         description: "Resolve the company behind a website domain and " +
             "return its profile: name, description, industry, " +
             "specialities, headcount and headcount range, headquarters and " +
@@ -19,7 +20,7 @@ export default defineEndpoint({
             "(`currentCompanyId`). No match answers 404 and costs " +
             "nothing. 2 credits per resolved company.",
         docsUrl: "https://docs.reversecontact.com/endpoints/enrich-company",
-        categories: ["company-enrichment"],
+        categories: ["company-enrichment", "linkedin"],
         notes: [
             "A URL or `www.` form of the domain is normalized upstream; " +
             "disposable email domains are refused with 422, free.",

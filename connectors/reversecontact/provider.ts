@@ -56,34 +56,35 @@ export default defineProvider({
     name: "reversecontact",
     meta: {
         displayName: "Reverse Contact",
-        summary: "B2B people and company data: enrich from a work email, " +
-            "a domain or a profile URL, search people and organizations, " +
-            "and find professional or personal emails and phone numbers.",
-        description: "Reverse Contact turns sparse B2B identifiers into " +
-            "complete professional profiles. Resolve a work email, or a " +
-            "name and a company, into the person behind it: current " +
-            "position, full work history, education, skills, languages " +
-            "and location. Fetch any person or company by its LinkedIn " +
-            "URL. Enrich a company from its domain with firmographics: " +
-            "headcount, industry, specialities, headquarters, founding " +
-            "year, website. Search people by title, function, seniority, " +
-            "contract type, current or past employer, industry, " +
-            "headcount, schools, location, skills, languages, tenure and " +
-            "recent job changes, or search " +
-            "organizations by industry, size, founding year and " +
-            "headquarters, with structured filters or one plain-language " +
-            "prompt, and count either for free before paying for pages. " +
-            "Check for free whether a person or company profile is held, " +
-            "and how fresh it is, before fetching it. " +
-            "Find people similar to a seed profile. Find a person's " +
-            "professional or personal email address, or phone number. " +
-            "Reach for it for " +
-            "lead enrichment, prospect list building, account research, " +
-            "CRM hygiene and recruiting. Lookups that find nothing cost " +
-            "nothing.",
+        summary: "Find, enrich and reach B2B people and companies: 811M " +
+            "professional profiles, reverse email lookup, work and " +
+            "personal emails, phones, and free counts and checks.",
+        description: "B2B people and company data for agents, over 811M " +
+            "professional profiles and 34.6M active companies in 249 " +
+            "countries (weekly snapshot, docs.reversecontact.com/data-" +
+            "coverage). One provider for every step of a lead, account or" +
+            " candidate task. Identify: turn an email (reverse email " +
+            "lookup), or a name and a company, into a full professional " +
+            "profile with its LinkedIn URL; read any person or company " +
+            "from its LinkedIn URL; enrich a company from its website " +
+            "domain. Search: find people by title, function, seniority, " +
+            "current or past employer, school, skills, languages, " +
+            "location, tenure and recent job changes, or companies by " +
+            "industry, headcount, founding year and headquarters, with " +
+            "structured filters or one plain-language prompt; find " +
+            "lookalikes of a seed profile. Reach: find a work email, a " +
+            "personal email or a phone number, and verify an email before" +
+            " sending. Free first steps: count a search, check whether a " +
+            "profile is held and how fresh it is, and autocomplete or " +
+            "list filter values, so an agent sizes and validates a query " +
+            "before it pays. Enrichments, fetches and email or phone " +
+            "lookups that find nothing cost nothing, and searches bill " +
+            "only the results delivered. Reach for it for lead " +
+            "enrichment, prospect and account list building, inbound " +
+            "qualification, CRM hygiene and recruiting.",
         homepageUrl: "https://reversecontact.com",
         docsUrl: "https://docs.reversecontact.com",
-        categories: ["people-enrichment", "company-enrichment"],
+        categories: ["people-enrichment", "company-enrichment", "linkedin"],
         notes: [
             "Errors answer `{success: false, error: {code, message, " +
             "details?}}`. The `code` is the part to branch on: " +

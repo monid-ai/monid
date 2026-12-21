@@ -8,8 +8,9 @@ import { zSearchPeoplePromptBody } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Search People by Prompt",
-        summary: "Describe the people to find in plain language; full " +
-            "profiles back, with the filters that were applied.",
+        summary: "Describe the people to find in plain language, e.g. 'heads " +
+            "of growth at Series B fintechs in London'; full profiles " +
+            "back. 1 credit per search plus 1 per profile.",
         description: "Describe the people to find in plain language, " +
             "e.g. 'heads of growth at Series B fintechs in London', and " +
             "get full professional profiles back. The prompt is turned " +

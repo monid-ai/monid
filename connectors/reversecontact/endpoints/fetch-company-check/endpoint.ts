@@ -7,8 +7,8 @@ import { zCheckCompanyBody } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Check Company Profile",
-        summary: "Check for free whether a company's profile is " +
-            "available, and how fresh it is, before paying to fetch it.",
+        summary: "Free: check whether a company's profile is held and when it " +
+            "was last refreshed, before paying to fetch it.",
         description: "Check whether Reverse Contact holds a company's " +
             "profile, by LinkedIn company URL or Reverse Contact id " +
             "(`com_...`), without returning it. `data.exists` answers; " +
@@ -19,7 +19,7 @@ export default defineEndpoint({
             "are missing or stale. A company the database does not hold " +
             "answers 200 with `exists: false` and `lastUpdate: null`. Free.",
         docsUrl: "https://docs.reversecontact.com/endpoints/check-company",
-        categories: ["company-enrichment"],
+        categories: ["company-enrichment", "linkedin"],
         notes: [
             "Free, but refused with 402 `NO_CREDITS` while the account " +
             "holds fewer than 2 credits.",

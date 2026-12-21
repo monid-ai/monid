@@ -125,3 +125,36 @@ New connector tree and 15 lines in `connectors/ids.lock.json`. No new
 `Unit`, preset, hook, category or compiler change, and no engine bump.
 Fixtures carry the `synthetic-` prefix until they are recorded against the
 provider key.
+
+## Discover pass (2026-12-21)
+
+The copy and the catalog surface are written for how `discover` picks a
+tool: the job the agent asks for, the price it will pay, and a free step
+before a paid one.
+
+- **Company Search moves to `/v2/search/companies`.** The vendor serves it
+  there since 2026-11-23; every `/v2/search/organizations` route answers a
+  308 to its companies twin. The ids follow the path.
+- **Job-shaped presets over a shared path (D22, the contactout twins and
+  the keenable presets):** `contact/email/work` and
+  `contact/email/personal` pin `emailType`, so each shows one price;
+  `enrich/persons/by-email` (reverse email lookup) and
+  `enrich/persons/by-name` (the company required) bind one arm of the
+  enrichment body each. Same jobs, receipts and lifecycle as the docs they
+  wrap.
+- **`contact/email/verify`:** the vendor's verifier, the same asynchronous
+  contact job (1 credit per verdict, refunded when the check fails before
+  it). The finders' lifecycle and receipt pair now live once in
+  `schema/contact-job.ts`.
+- **Free filter helpers:** `search/people/auto-completion-fields`,
+  `search/people/available-fields` and
+  `search/companies/available-fields`, so an agent builds valid filters
+  before the paid search instead of failing on a 422.
+- **Copy:** every summary names the job and its price, free steps first;
+  the provider states the coverage published at
+  `https://docs.reversecontact.com/data-coverage` (811M profiles, 34.6M
+  active companies, 249 countries, snapshot of 2026-12-13) and gains the
+  `linkedin` category.
+
+Prices are unchanged: the credits in this connector are the rate card of
+the broker account.

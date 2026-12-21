@@ -60,8 +60,10 @@ import { zContactEmailBody } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Find Email",
-        summary: "Find a person's professional or personal email address " +
-            "from their LinkedIn URL, or their name and company domain.",
+        summary: "Find a person's work email, personal email or both, from " +
+            "their LinkedIn URL or their name and company domain. 3 " +
+            "credits per work email, 5 per personal one, free when none " +
+            "is found.",
         description: "Find a person's email addresses from their LinkedIn " +
             "profile URL, or from their name (`fullName`, or `firstName` " +
             "and `lastName`) with their company domain. `emailType` " +
@@ -78,7 +80,7 @@ export default defineEndpoint({
             "only when it finds both). No address found answers 404 and " +
             "costs nothing.",
         docsUrl: "https://docs.reversecontact.com/endpoints/contact-email",
-        categories: ["people-enrichment"],
+        categories: ["people-enrichment", "linkedin"],
         notes: [
             "A miss is a 404 with `code` `email-not-found` or " +
             "`person-not-found`, free.",

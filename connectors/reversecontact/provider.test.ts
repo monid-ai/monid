@@ -19,7 +19,7 @@ const COMPANY_URL = "https://www.linkedin.com/company/stripe";
 /**
  * Reverse Contact's draw per synchronous endpoint, on its happy chain, as
  * the gateway prices it (public v2, rate card
- * `https://docs.reversecontact.com/pricing`, updated 2026-10-23, read
+ * `https://docs.reversecontact.com/pricing`, classic card of the broker account, read
  * 2026-10-27): 1 per fetched profile, 2
  * per enrichment, 1 per delivered search result, plus 1 base credit on the
  * prompt searches (3 credits for 2 rows, so a fold counting rows instead
@@ -85,25 +85,72 @@ const RATE: Record<
         input: { body: { url: PERSON_URL } },
         usage: { credits: { default: 2 }, evidence: { CREDIT: 2 } },
     },
-    "reversecontact#v2/search/organizations": {
+    "reversecontact#v2/search/companies": {
         fixture: "synthetic-organizations-page",
         input: { body: { industry: ["Software Development"] } },
         usage: { credits: { default: 2 }, evidence: { CREDIT: 2 } },
     },
-    "reversecontact#v2/search/organizations/count": {
+    "reversecontact#v2/search/companies/count": {
         fixture: "synthetic-count",
         input: { body: { industry: ["Software Development"] } },
         usage: { credits: {}, evidence: {} },
     },
-    "reversecontact#v2/search/organizations/prompt": {
+    "reversecontact#v2/search/companies/prompt": {
         fixture: "synthetic-organizations-prompt-page",
         input: { body: { prompt: "SaaS companies in France" } },
         usage: { credits: { default: 3 }, evidence: { CREDIT: 3 } },
     },
+    "reversecontact#v2/enrich/persons/by-email": {
+        fixture: "synthetic-enrich-person",
+        input: { body: { email: "jane.doe@example.com" } },
+        usage: { credits: { default: 2 }, evidence: { CREDIT: 2 } },
+    },
+    "reversecontact#v2/enrich/persons/by-name": {
+        fixture: "synthetic-enrich-person",
+        input: {
+            body: {
+                firstName: "Jane",
+                lastName: "Doe",
+                companyDomain: "example.com",
+            },
+        },
+        usage: { credits: { default: 2 }, evidence: { CREDIT: 2 } },
+    },
+    "reversecontact#v2/search/people/auto-completion-fields": {
+        fixture: "synthetic-autocomplete",
+        input: { body: { field: "industry", query: "softw" } },
+        usage: { credits: {}, evidence: {} },
+    },
+    "reversecontact#v2/search/people/available-fields": {
+        fixture: "synthetic-people-fields",
+        input: {},
+        usage: { credits: {}, evidence: {} },
+    },
+    "reversecontact#v2/search/companies/available-fields": {
+        fixture: "synthetic-companies-fields",
+        input: {},
+        usage: { credits: {}, evidence: {} },
+    },
 };
+
+/** The free synchronous docs: counts, availability checks, and the filter
+ *  helpers (auto-completion and field catalogs). */
+const FREE_SYNC = (id: string) =>
+    id.endsWith("/count") || id.endsWith("/check") ||
+    id.endsWith("/available-fields") ||
+    id.endsWith("/auto-completion-fields");
+
+/** The filter catalogs are the only GET reads. */
+const GET_IDS = [
+    "reversecontact#v2/search/companies/available-fields",
+    "reversecontact#v2/search/people/available-fields",
+];
 
 const CONTACT_IDS = [
     "reversecontact#v2/contact/email",
+    "reversecontact#v2/contact/email/personal",
+    "reversecontact#v2/contact/email/verify",
+    "reversecontact#v2/contact/email/work",
     "reversecontact#v2/contact/phone",
 ];
 
@@ -119,13 +166,11 @@ const asRecord = (value: Json | undefined) =>
 
 /** The synchronous docs that bill, all on the provider's receipt pair: the
  *  counts and the availability checks are free. */
-const BILLED_SYNC = Object.keys(RATE).filter((id) =>
-    !id.endsWith("/count") && !id.endsWith("/check")
-);
+const BILLED_SYNC = Object.keys(RATE).filter((id) => !FREE_SYNC(id));
 
 Deno.test("reversecontact: the rate table and the contact finders cover exactly the compiled endpoints", async () => {
     const ids = await providerIds();
-    assertEquals(ids.length, 15);
+    assertEquals(ids.length, 23);
     assertEquals(ids, [...Object.keys(RATE), ...CONTACT_IDS].sort());
 });
 
@@ -194,7 +239,7 @@ Deno.test("reversecontact: an empty search page is a real zero, never a fallback
     for (
         const id of [
             "reversecontact#v2/search/people",
-            "reversecontact#v2/search/organizations",
+            "reversecontact#v2/search/companies",
         ]
     ) {
         const result = await runEndpoint({
@@ -334,7 +379,7 @@ Deno.test("reversecontact: estimates are the pre-run ceilings, with the vendor's
         { default: 5 },
     );
     assertEquals(
-        await estimate("reversecontact#v2/search/organizations/count", {
+        await estimate("reversecontact#v2/search/companies/count", {
             body: { industry: ["Software Development"] },
         }),
         {},
@@ -371,10 +416,54 @@ Deno.test("reversecontact: estimates are the pre-run ceilings, with the vendor's
         }),
         { default: 20 },
     );
+    // the presets price their one kind, and the verifier one verdict
+    assertEquals(
+        await estimate("reversecontact#v2/contact/email/work", {
+            body: { url: PERSON_URL },
+        }),
+        { default: 3 },
+    );
+    assertEquals(
+        await estimate("reversecontact#v2/contact/email/personal", {
+            body: { url: PERSON_URL },
+        }),
+        { default: 5 },
+    );
+    assertEquals(
+        await estimate("reversecontact#v2/contact/email/verify", {
+            body: { email: "jane.doe@example.com" },
+        }),
+        { default: 1 },
+    );
+    assertEquals(
+        await estimate(
+            "reversecontact#v2/search/people/auto-completion-fields",
+            RATE["reversecontact#v2/search/people/auto-completion-fields"]
+                .input,
+        ),
+        {},
+    );
 });
 
 Deno.test("reversecontact: inputs the gateway would refuse, or that this connector withholds, are rejected before the wire", async () => {
     const rejected: Array<[string, Record<string, Json>]> = [
+        // a preset's kind is pinned, and the name lookup needs a company
+        ["reversecontact#v2/contact/email/work", {
+            url: PERSON_URL,
+            emailType: "personal",
+        }],
+        ["reversecontact#v2/enrich/persons/by-name", {
+            firstName: "Jane",
+            lastName: "Doe",
+        }],
+        ["reversecontact#v2/enrich/persons/by-email", {
+            email: "jane.doe@example.com",
+            firstName: "Jane",
+        }],
+        ["reversecontact#v2/search/people/auto-completion-fields", {
+            field: "jobTitle",
+            query: "head",
+        }],
         // the gateway's URL patterns
         ["reversecontact#v2/fetch/persons", {
             url: "https://example.com/in/jane",
@@ -414,12 +503,12 @@ Deno.test("reversecontact: inputs the gateway would refuse, or that this connect
             currentSeniority: ["VP"],
         }],
         // counts take no pagination
-        ["reversecontact#v2/search/organizations/count", {
+        ["reversecontact#v2/search/companies/count", {
             industry: ["Software Development"],
             perPage: 10,
         }],
         // withheld: attribution label and result push
-        ["reversecontact#v2/search/organizations", {
+        ["reversecontact#v2/search/companies", {
             industry: ["Software Development"],
             issuer: "agent",
         }],
@@ -474,7 +563,11 @@ Deno.test("reversecontact: fn provenance, one inject, one fromError, one receipt
             true,
             id,
         );
-        assertEquals(doc.request.method, "POST", id);
+        assertEquals(
+            doc.request.method,
+            GET_IDS.includes(id) ? "GET" : "POST",
+            id,
+        );
         assertEquals(doc.input.toRequest, undefined, id);
         assertEquals(doc.output.fromResponse, undefined, id);
     }
@@ -487,20 +580,30 @@ Deno.test("reversecontact: fn provenance, one inject, one fromError, one receipt
             id,
         );
     }
-    const [email, phone] = CONTACT_IDS.map((id) => bundle.endpoints[id]);
-    assertEquals(
-        email.lifecycle?.start.$fn.key,
-        phone.lifecycle?.start.$fn.key,
-    );
-    assertEquals(
-        email.lifecycle?.poll?.$fn.key,
-        phone.lifecycle?.poll?.$fn.key,
-    );
-    assertEquals(email.usage.evidence.$fn.key, phone.usage.evidence.$fn.key);
-    assertEquals(
-        email.usage.consolidate?.$fn.key,
-        phone.usage.consolidate?.$fn.key,
-    );
+    const email = bundle.endpoints["reversecontact#v2/contact/email"];
+    for (const id of CONTACT_IDS) {
+        const finder = bundle.endpoints[id];
+        assertEquals(
+            finder.lifecycle?.start.$fn.key,
+            email.lifecycle?.start.$fn.key,
+            id,
+        );
+        assertEquals(
+            finder.lifecycle?.poll?.$fn.key,
+            email.lifecycle?.poll?.$fn.key,
+            id,
+        );
+        assertEquals(
+            finder.usage.evidence.$fn.key,
+            email.usage.evidence.$fn.key,
+            id,
+        );
+        assertEquals(
+            finder.usage.consolidate?.$fn.key,
+            email.usage.consolidate?.$fn.key,
+            id,
+        );
+    }
     // the finders settle on the job's receipt, not on the poll's quotas
     assertEquals(
         email.usage.evidence.$fn.key === ref.usage.evidence.$fn.key,

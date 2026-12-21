@@ -25,8 +25,9 @@ import { zContactPhoneBody } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Find Phone Number",
-        summary: "Find a person's phone number from their LinkedIn URL, or " +
-            "their name and company domain.",
+        summary: "Find a person's mobile or direct phone number from their " +
+            "LinkedIn URL, or their name and company domain. 20 credits " +
+            "when found, free when not.",
         description: "Find a person's phone numbers from their LinkedIn " +
             "profile URL, or from their name (`fullName`, or `firstName` " +
             "and `lastName`) with their company domain. The lookup runs " +
@@ -39,7 +40,7 @@ export default defineEndpoint({
             "answers 404 and costs nothing. 20 credits when a number is " +
             "found.",
         docsUrl: "https://docs.reversecontact.com/endpoints/contact-phone",
-        categories: ["people-enrichment"],
+        categories: ["people-enrichment", "linkedin"],
         notes: [
             "A miss is a 404 with `code` `phone-not-found` or " +
             "`person-not-found`, free.",
