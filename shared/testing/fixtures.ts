@@ -40,6 +40,7 @@ export const RECORDED_RES_HEADERS = [
     "x-api-cache",
     "x-credits-charged",
     "x-charged-usd",
+    "x-reused-job",
 ] as const;
 
 export const zRecordedCall = z.object({
@@ -291,13 +292,18 @@ export function replayFetch(
             // a recorded 3xx replays WITH its allowlisted headers — the
             // engine's transport is `redirect: "manual"`, so a Response
             // carrying a `location` is exactly what the live exchange was
-            new Response(JSON.stringify(call.res.body), {
-                status: call.res.status,
-                headers: {
-                    "content-type": "application/json",
-                    ...call.res.headers,
+            new Response(
+                [204, 205, 304].includes(call.res.status)
+                    ? null
+                    : JSON.stringify(call.res.body),
+                {
+                    status: call.res.status,
+                    headers: {
+                        "content-type": "application/json",
+                        ...call.res.headers,
+                    },
                 },
-            }),
+            ),
         );
     };
 }
@@ -327,6 +333,7 @@ export function recordingFetch(
             : undefined;
         const response = await realFetch(input, init);
         const text = await response.text();
+        const parsedBody = parseMaybeJson(text);
         const headers = pickRecordedHeaders(response.headers);
         sink.push({
             req: {
@@ -337,17 +344,20 @@ export function recordingFetch(
             res: {
                 status: response.status,
                 ...(headers !== undefined ? { headers } : {}),
-                body: parseMaybeJson(text) ?? text,
+                body: parsedBody !== undefined ? parsedBody : text,
             },
         });
-        return new Response(text, {
-            status: response.status,
-            headers: {
-                "content-type": response.headers.get("content-type") ??
-                    "application/json",
-                ...headers,
+        return new Response(
+            [204, 205, 304].includes(response.status) ? null : text,
+            {
+                status: response.status,
+                headers: {
+                    "content-type": response.headers.get("content-type") ??
+                        "application/json",
+                    ...headers,
+                },
             },
-        });
+        );
     };
 }
 

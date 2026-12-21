@@ -1,0 +1,33 @@
+{
+    "name": "happy",
+    "description": "Recorded 2026-12-09: the locations dictionary. Free: no credits header.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/dictionaries/locations?platform=instagram&query=Par&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "locations": [
+                        {
+                            "id": 287077,
+                            "name": "Paraguay",
+                            "title": "Paraguay",
+                            "type": "country",
+                            "country_code": "PY"
+                        },
+                        {
+                            "id": 600002269,
+                            "name": "Paracas",
+                            "title": "Paracas, Peru",
+                            "type": "city",
+                            "country_code": "PE"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
