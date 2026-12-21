@@ -1,4 +1,4 @@
-import { join } from "@std/path";
+import { dirname, fromFileUrl, join } from "@std/path";
 import { ensureDir, walk } from "@std/fs";
 import {
     type Bundle,
@@ -11,7 +11,7 @@ import {
 import type { Json } from "@shared/core";
 import { compileBundle } from "@shared/compiler";
 
-export const REPO_ROOT = new URL("../", import.meta.url).pathname;
+export const REPO_ROOT = fromFileUrl(new URL("../", import.meta.url));
 export const OUTPUT_DIR = join(REPO_ROOT, ".output");
 
 /** Versions read as DATA (scripts do not need the packages' code). */
@@ -41,8 +41,15 @@ export async function inputsKey(versions: string[]): Promise<string> {
         }
     }
     files.sort();
-    for (const file of files) {
-        parts.push(`${file}:${await sha256Hex(await Deno.readTextFile(file))}`);
+    // Bound concurrent reads while preserving the original sorted hash input.
+    const batchSize = 32;
+    for (let i = 0; i < files.length; i += batchSize) {
+        const hashes = await Promise.all(
+            files.slice(i, i + batchSize).map(async (file) =>
+                `${file}:${await sha256Hex(await Deno.readTextFile(file))}`
+            ),
+        );
+        parts.push(...hashes);
     }
     return await sha256Hex(parts.join("\n"));
 }
@@ -77,6 +84,8 @@ async function gitSha(): Promise<string> {
     return "dev";
 }
 
+const FROZEN_CATALOG_VERSION = "0.0.0-frozen";
+
 export interface CompileResult {
     bundle: Bundle;
     outputPath: string;
@@ -91,6 +100,7 @@ export interface CompileResult {
  */
 export async function compileToOutput(
     opts: { force?: boolean; frozenMeta?: boolean } = {},
+    outputDir = OUTPUT_DIR,
 ): Promise<CompileResult> {
     const [engine, compiler] = await Promise.all([
         engineVersion(),
@@ -99,7 +109,7 @@ export async function compileToOutput(
     const key = await inputsKey([engine, compiler]);
     // ALWAYS the whole repo → ONE artifact. Lookups (provider/endpoint) read
     // the compiled bundle — never re-load defs (design D28).
-    const outputPath = join(OUTPUT_DIR, "catalog.json");
+    const outputPath = join(outputDir, "catalog.json");
     const keyPath = `${outputPath}.key`;
 
     if (!opts.force) {
@@ -109,7 +119,12 @@ export async function compileToOutput(
                 const bundle = JSON.parse(
                     await Deno.readTextFile(outputPath),
                 ) as Bundle;
-                return { bundle, outputPath, cacheHit: true };
+                if (
+                    (bundle.catalogVersion === FROZEN_CATALOG_VERSION) ===
+                        (opts.frozenMeta ?? false)
+                ) {
+                    return { bundle, outputPath, cacheHit: true };
+                }
             }
         } catch { /* miss */ }
     }
@@ -123,14 +138,14 @@ export async function compileToOutput(
         compilerVersion: compiler,
         builtWithEngineVersion: engine,
         catalogVersion: opts.frozenMeta
-            ? "0.0.0-frozen"
+            ? FROZEN_CATALOG_VERSION
             : `0.0.0-git.${await gitSha()}`,
         generatedAt: opts.frozenMeta
             ? "1970-01-01T00:00:00.000Z"
             : new Date().toISOString(),
         leafCategories,
     });
-    await ensureDir(OUTPUT_DIR);
+    await ensureDir(outputDir);
     await Deno.writeTextFile(
         outputPath,
         JSON.stringify(bundle, null, 2) + "\n",
@@ -164,7 +179,7 @@ export async function findEndpointDir(
             match: [/endpoint\.ts$/],
         })
     ) {
-        const dir = entry.path.slice(0, -"/endpoint.ts".length);
+        const dir = dirname(entry.path);
         const source = await Deno.readTextFile(entry.path);
         if (source.includes(`endpoint: "/${endpoint}"`)) return dir;
         if (
@@ -173,7 +188,7 @@ export async function findEndpointDir(
         ) {
             return dir;
         }
-        if (dir.endsWith(`/${endpoint}`)) leafMatch = dir;
+        if (dir.replaceAll("\\", "/").endsWith(`/${endpoint}`)) leafMatch = dir;
     }
     return leafMatch;
 }
@@ -226,16 +241,13 @@ export async function emitPublish(
     await ensureDir(objectsDir);
     await ensureDir(manifestDir);
 
-    const writeObject = async (hash: string, value: Json) => {
-        await Deno.writeTextFile(
-            join(publishDir, objectRelKey(hash)),
-            stableStringify(value),
-        );
-    };
+    // Key by destination so each batch writes distinct files. Keep the
+    // manifest order independent of the order in which writes finish.
+    const objects = new Map<string, string>();
 
     const docs: Array<Record<string, Json>> = [];
     for (const doc of Object.values(bundle.providers)) {
-        await writeObject(doc.hash, doc as unknown as Json);
+        objects.set(doc.hash, stableStringify(doc as unknown as Json));
         docs.push({
             id: doc.name,
             kind: "provider",
@@ -245,7 +257,7 @@ export async function emitPublish(
         });
     }
     for (const doc of Object.values(bundle.endpoints)) {
-        await writeObject(doc.hash, doc as unknown as Json);
+        objects.set(doc.hash, stableStringify(doc as unknown as Json));
         docs.push({
             id: doc.id,
             kind: "endpoint",
@@ -262,9 +274,25 @@ export async function emitPublish(
     const fns: Array<Record<string, Json>> = [];
     for (const [key, entry] of Object.entries(bundle.fnTable)) {
         const value = entry as unknown as Json;
-        const objectHash = `sha256:${await sha256Hex(stableStringify(value))}`;
-        await writeObject(objectHash, value);
+        const bytes = stableStringify(value);
+        const objectHash = `sha256:${await sha256Hex(bytes)}`;
+        objects.set(objectHash, bytes);
         fns.push({ key, objectKey: objectRelKey(objectHash) });
+    }
+
+    const writes = [...objects];
+    const batchSize = 32;
+    for (let i = 0; i < writes.length; i += batchSize) {
+        // Wait for every active write before propagating an error so a retry
+        // can safely recreate the tree after this call returns.
+        const results = await Promise.allSettled(
+            writes.slice(i, i + batchSize).map(([hash, bytes]) =>
+                Deno.writeTextFile(join(publishDir, objectRelKey(hash)), bytes)
+            ),
+        );
+        for (const result of results) {
+            if (result.status === "rejected") throw result.reason;
+        }
     }
 
     const manifestKey = `publishes/${tag}/manifest.json`;

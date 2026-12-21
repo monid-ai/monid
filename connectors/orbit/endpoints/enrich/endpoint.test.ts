@@ -5,6 +5,7 @@ import {
     assertInputAccepted,
     estimateEndpoint,
     liveSkip,
+    loadEndpoint,
     loadFixture,
     runEndpoint,
     testSealedUnit,
@@ -144,4 +145,128 @@ Deno.test({
         assert(pools.length === 0 || pools.join() === "default", pools.join());
         assert("status" in (result.output as Record<string, unknown>));
     },
+});
+
+Deno.test("orbit enrich waits through queued and generating responses", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-enrich-built.json`);
+    const submit = fixture.calls[0].res.body as Record<string, unknown>;
+    const poll = fixture.calls[1].res.body as Record<string, unknown>;
+    submit.status = "queued";
+    delete submit.billing;
+    poll.status = "generating";
+    delete poll.billing;
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            pathParams: { profile_id: PROFILE },
+            body: { operation: "full" },
+        },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals((result.output as Record<string, Json>).status, "completed");
+    assertEquals(result.usage, {
+        credits: { default: 10 },
+        evidence: { CREDIT: 10 },
+    });
+});
+
+Deno.test("orbit#v3/enrich/{profile_id}: a failed build ends at once, even with its receipt still open", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-enrich-built.json`);
+    const body = fixture.calls[1].res.body as Record<string, Json>;
+    body.status = "failed";
+    body.failure = { code: "sources_unavailable", message: "No sources" };
+    // The chain holds no further read: polling on would fail the replay.
+    fixture.calls = fixture.calls.slice(0, 2);
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            pathParams: { profile_id: PROFILE },
+            body: { operation: "full" },
+        },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 500);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("orbit#v3/enrich/{profile_id}: `completed_with_errors` is not an enrichment status — polled, recorded once", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-enrich-built.json`);
+    for (const call of fixture.calls.slice(0, 2)) {
+        (call.res.body as Record<string, Json>).status =
+            "completed_with_errors";
+    }
+    const input = {
+        pathParams: { profile_id: PROFILE },
+        body: { operation: "full" },
+    };
+    const loaded = await loadEndpoint({
+        unit: await testSealedUnit(ID),
+        input,
+        mode: "replay",
+        fixture,
+    });
+    const started = await loaded.start(input);
+    assert(started.kind === "RUNNING");
+    assertEquals(
+        (started.state.data as Record<string, Json> | undefined)?.unlisted,
+        ["completed_with_errors"],
+    );
+    const held = await loaded.poll(input, started.state);
+    assert(held.kind === "RUNNING");
+    assertEquals(
+        (held.state.data as Record<string, Json> | undefined)?.unlisted,
+        ["completed_with_errors"],
+    );
+    const settled = await loaded.poll(input, held.state);
+    assert(settled.kind === "COMPLETED");
+    assertEquals(settled.usage, {
+        credits: { default: 10 },
+        evidence: { CREDIT: 10 },
+    });
+});
+
+Deno.test("orbit#v3/enrich/{profile_id}: a completed build with no receipt settles free, at once", async () => {
+    // The contract omits `EnrichSnapshot.billing` when Orbit serves the
+    // request from the stored profile, which is free: no read to wait for.
+    const fixture = await loadFixture(`${chains}synthetic-enrich-built.json`);
+    const body = fixture.calls[1].res.body as Record<string, Json>;
+    body.status = "completed";
+    delete body.billing;
+    fixture.calls = fixture.calls.slice(0, 2);
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            pathParams: { profile_id: PROFILE },
+            body: { operation: "full" },
+        },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("orbit#v3/enrich/{profile_id}: a receipt status Orbit does not list keeps the build polling", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-enrich-built.json`);
+    const body = fixture.calls[1].res.body as Record<string, Json>;
+    body.status = "completed";
+    body.billing = {
+        ...(body.billing as Record<string, Json>),
+        status: "pending",
+    };
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            pathParams: { profile_id: PROFILE },
+            body: { operation: "full" },
+        },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.usage, {
+        credits: { default: 10 },
+        evidence: { CREDIT: 10 },
+    });
 });
