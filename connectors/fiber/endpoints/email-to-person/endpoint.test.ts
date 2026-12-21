@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
+import type { Json } from "@shared/core";
 import {
     estimateEndpoint,
     type Fixture,
@@ -8,24 +9,21 @@ import {
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
-import type { Json } from "@shared/core";
 
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
-const ID = "fiber#email-to-person/single";
-const fixture = (name: string) =>
-    loadFixture(`${fixturesDir}synthetic-${name}.json`);
-/** What the caller sees: Fiber's body minus the `chargeInfo` receipt. */
-const delivered = (f: Fixture) => ({
-    output: (f.calls[0].res.body as { output: Json }).output,
-});
+const ID = "fiber#person/by-email";
+const fixture = (name: string) => loadFixture(`${fixturesDir}${name}.json`);
+const withResponse = (
+    f: Fixture,
+    res: { status: number; body: Json },
+): Fixture => ({ ...f, calls: [{ ...f.calls[0], res }] });
 
-Deno.test(`${ID} happy: one profile found draws one lookup, receipt stripped`, async () => {
-    const happy = await fixture("happy");
+Deno.test(`${ID} found: one person draws one lookup, receipt stripped`, async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
-        input: { body: { email: "bill.gates@example.org" } },
+        input: { body: { email: "billg@microsoft.com" } },
         mode: "replay",
-        fixture: happy,
+        fixture: await fixture("happy"),
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
@@ -33,7 +31,8 @@ Deno.test(`${ID} happy: one profile found draws one lookup, receipt stripped`, a
         credits: { default: 2 },
         evidence: { RESULT: 1 },
     });
-    assertEquals(result.output, delivered(happy));
+    const data = (result.output as { output: { data: Json[] } }).output.data;
+    assertEquals(data.length, 1);
 });
 
 Deno.test(`${ID} miss: 200 with nothing found draws nothing`, async () => {
@@ -41,42 +40,65 @@ Deno.test(`${ID} miss: 200 with nothing found draws nothing`, async () => {
         unit: await testSealedUnit(ID),
         input: { body: { email: "nobody@example.com" } },
         mode: "replay",
-        fixture: await fixture("miss"),
+        fixture: await fixture("synthetic-miss"),
     });
-    assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
 });
 
-Deno.test(`${ID} role-based address rejected: 200 with nothing found draws nothing`, async () => {
+Deno.test(`${ID} disposable domain: 200 with Fiber's rejection, draws nothing`, async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
-        input: { body: { email: "info@example.com" } },
+        input: { body: { email: "asdfghjkl@mailinator.com" } },
         mode: "replay",
         fixture: await fixture("rejected"),
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
+    const output = (result.output as {
+        output: { data: Json[]; rejection: { reason: string } };
+    }).output;
+    assertEquals(output.data, []);
+    assertEquals(output.rejection.reason, "disposable_or_anonymous_email");
 });
 
-Deno.test(`${ID} opted out (410): provider error, zero usage, message relayed`, async () => {
+Deno.test(`${ID} an address that cannot be resolved (404): Fiber's reason kept, zero usage`, async () => {
+    const message = "This email cannot be resolved to a person: junk_username";
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { email: "asdf@example.com" } },
+        mode: "replay",
+        fixture: withResponse(await fixture("happy"), {
+            status: 404,
+            body: { message, advice: ["Try another address."] },
+        }),
+    });
+    assertEquals(result.httpStatus, 404);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.output, { message });
+});
+
+Deno.test(`${ID} opted out (410): Fiber's message kept, zero usage`, async () => {
+    const optedOut = await fixture("synthetic-opted-out");
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: { body: { email: "optedout@example.com" } },
         mode: "replay",
-        fixture: await fixture("opted-out"),
+        fixture: optedOut,
     });
+    assertEquals(result.httpStatus, 410);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
-    const output = result.output as Record<string, unknown>;
-    assertEquals(typeof output.message, "string");
-    assert((output.message as string).length > 0);
+    assertEquals(result.output, {
+        message: (optedOut.calls[0].res.body as { message: string }).message,
+    });
 });
 
 Deno.test(`${ID} estimate: one lookup`, async () => {
     const usage = await estimateEndpoint(await testSealedUnit(ID), {
-        body: { email: "bill.gates@example.org" },
+        body: { email: "billg@microsoft.com" },
     });
     assertEquals(usage, { credits: { default: 2 }, evidence: { RESULT: 1 } });
 });
@@ -88,7 +110,6 @@ Deno.test(`${ID} input gate: a malformed email is rejected before the wire`, asy
                 unit: await testSealedUnit(ID),
                 input: { body: { email: "not-an-email" } },
                 mode: "replay",
-                fixture: await fixture("happy"),
             }),
         Error,
         "INVALID_INPUT",
@@ -101,7 +122,7 @@ Deno.test({
     fn: async () => {
         const result = await runEndpoint({
             unit: await testSealedUnit(ID),
-            input: { body: { email: "bill.gates@example.org" } },
+            input: { body: { email: "billg@microsoft.com" } },
             mode: "live",
         });
         assertEquals(

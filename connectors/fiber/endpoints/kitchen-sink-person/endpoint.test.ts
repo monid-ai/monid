@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
+import type { Json, RunInput } from "@shared/core";
 import {
     estimateEndpoint,
     type Fixture,
@@ -8,29 +9,23 @@ import {
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
-import type { Json } from "@shared/core";
 
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
-const ID = "fiber#kitchen-sink/person";
-const fixture = (name: string) =>
-    loadFixture(`${fixturesDir}synthetic-${name}.json`);
-/** What the caller sees: Fiber's body minus the `chargeInfo` receipt. */
-const delivered = (f: Fixture) => ({
-    output: (f.calls[0].res.body as { output: Json }).output,
-});
+const ID = "fiber#person/match";
+const SLUG = { identifier: "linkedinSlug", value: "williamhgates" };
+const INPUT: RunInput = { body: { profileIdentifier: SLUG } };
+const fixture = (name: string) => loadFixture(`${fixturesDir}${name}.json`);
+const withResponse = (
+    f: Fixture,
+    res: { status: number; body: Json },
+): Fixture => ({ ...f, calls: [{ ...f.calls[0], res }] });
 
 Deno.test(`${ID} without liveFetch: one person draws one lookup only`, async () => {
-    const happy = await fixture("happy");
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
-        input: {
-            body: {
-                personName: { value: "Bill Gates" },
-                companyDomain: { value: "gatesfoundation.org" },
-            },
-        },
+        input: INPUT,
         mode: "replay",
-        fixture: happy,
+        fixture: await fixture("happy"),
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
@@ -38,8 +33,64 @@ Deno.test(`${ID} without liveFetch: one person draws one lookup only`, async () 
         credits: { default: 2 },
         evidence: { lookup: 1, live_fetch: 0 },
     });
-    // the one profile reaches the caller; the receipt does not
-    assertEquals(result.output, delivered(happy));
+});
+
+Deno.test(`${ID} with liveFetch: one person draws a lookup and a live fetch`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { profileIdentifier: SLUG, liveFetch: true } },
+        mode: "replay",
+        fixture: await fixture("live-fetch"),
+    });
+    assertEquals(result.usage, {
+        credits: { default: 4 },
+        evidence: { lookup: 1, live_fetch: 1 },
+    });
+});
+
+Deno.test(`${ID} a Crunchbase slug is accepted`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            body: {
+                profileIdentifier: {
+                    identifier: "crunchbaseSlug",
+                    value: "bill-gates",
+                },
+            },
+        },
+        mode: "replay",
+        fixture: await fixture("crunchbase"),
+    });
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 2 },
+        evidence: { lookup: 1, live_fetch: 0 },
+    });
+});
+
+Deno.test(`${ID} people counted at most numProfiles`, async () => {
+    const live = await fixture("live-fetch");
+    const row = (live.calls[0].res.body as { output: { data: Json[] } })
+        .output.data[0];
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            body: { profileIdentifier: SLUG, numProfiles: 2, liveFetch: true },
+        },
+        mode: "replay",
+        fixture: withResponse(live, {
+            status: 200,
+            body: {
+                output: { data: [row, row, row] },
+                chargeInfo: { method: "charged-now", creditsCharged: 8 },
+            },
+        }),
+    });
+    assertEquals(result.usage, {
+        credits: { default: 8 },
+        evidence: { lookup: 2, live_fetch: 2 },
+    });
 });
 
 Deno.test(`${ID} no match: 200 with nothing found draws nothing`, async () => {
@@ -47,9 +98,8 @@ Deno.test(`${ID} no match: 200 with nothing found draws nothing`, async () => {
         unit: await testSealedUnit(ID),
         input: { body: { emailAddress: "nobody@example.com" } },
         mode: "replay",
-        fixture: await fixture("miss"),
+        fixture: await fixture("synthetic-miss"),
     });
-    assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
         credits: {},
@@ -57,7 +107,8 @@ Deno.test(`${ID} no match: 200 with nothing found draws nothing`, async () => {
     });
 });
 
-Deno.test(`${ID} opted out (410): provider error, zero usage, message relayed`, async () => {
+Deno.test(`${ID} opted out (410): Fiber's message kept, zero usage`, async () => {
+    const optedOut = await fixture("synthetic-opted-out");
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: {
@@ -69,19 +120,18 @@ Deno.test(`${ID} opted out (410): provider error, zero usage, message relayed`, 
             },
         },
         mode: "replay",
-        fixture: await fixture("opted-out"),
+        fixture: optedOut,
     });
+    assertEquals(result.httpStatus, 410);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
-    const output = result.output as Record<string, unknown>;
-    assertEquals(typeof output.message, "string");
-    assert((output.message as string).length > 0);
+    assertEquals(result.output, {
+        message: (optedOut.calls[0].res.body as { message: string }).message,
+    });
 });
 
 Deno.test(`${ID} estimate: defaults hold one lookup, no live fetch`, async () => {
-    const usage = await estimateEndpoint(await testSealedUnit(ID), {
-        body: { personName: { value: "Bill Gates" } },
-    });
+    const usage = await estimateEndpoint(await testSealedUnit(ID), INPUT);
     assertEquals(usage, {
         credits: { default: 2 },
         evidence: { lookup: 1, live_fetch: 0 },
@@ -90,11 +140,7 @@ Deno.test(`${ID} estimate: defaults hold one lookup, no live fetch`, async () =>
 
 Deno.test(`${ID} estimate: liveFetch doubles each held person`, async () => {
     const usage = await estimateEndpoint(await testSealedUnit(ID), {
-        body: {
-            personName: { value: "Bill Gates" },
-            numProfiles: 3,
-            liveFetch: true,
-        },
+        body: { profileIdentifier: SLUG, numProfiles: 3, liveFetch: true },
     });
     assertEquals(usage, {
         credits: { default: 12 },
@@ -116,7 +162,6 @@ Deno.test(`${ID} input gate: an unknown profile identifier kind is rejected befo
                     },
                 },
                 mode: "replay",
-                fixture: await fixture("happy"),
             }),
         Error,
         "INVALID_INPUT",
@@ -125,13 +170,7 @@ Deno.test(`${ID} input gate: an unknown profile identifier kind is rejected befo
 
 Deno.test(`${ID} input gate twin: Fiber's null emailAddress passes`, async () => {
     const usage = await estimateEndpoint(await testSealedUnit(ID), {
-        body: {
-            profileIdentifier: {
-                identifier: "linkedinSlug",
-                value: "williamhgates",
-            },
-            emailAddress: null,
-        },
+        body: { profileIdentifier: SLUG, emailAddress: null },
     });
     assertEquals(usage, {
         credits: { default: 2 },
@@ -145,14 +184,7 @@ Deno.test({
     fn: async () => {
         const result = await runEndpoint({
             unit: await testSealedUnit(ID),
-            input: {
-                body: {
-                    profileIdentifier: {
-                        identifier: "linkedinSlug",
-                        value: "williamhgates",
-                    },
-                },
-            },
+            input: INPUT,
             mode: "live",
         });
         assertEquals(

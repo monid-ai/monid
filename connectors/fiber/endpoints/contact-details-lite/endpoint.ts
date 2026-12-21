@@ -1,9 +1,11 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { z } from "zod";
 import { zLiteRevealBody } from "./schema/inputs.ts";
 
 const enrichment = zLiteRevealBody.shape.enrichmentType.unwrap();
 
-/** POST /v1/contact-details/lite — low-cost email / phone reveal. */
+/** POST /v1/contact-details/lite — low-cost email / phone reveal, served as
+ *  `fiber#person/contact-lite` (the native Monid endpoint's name). */
 export default defineEndpoint({
     meta: {
         displayName: "Reveal Contact Details (Lite)",
@@ -18,24 +20,30 @@ export default defineEndpoint({
             "carries its type (work | personal), a validationStatus " +
             "(valid | risky | unknown | invalid), a deliverability score, " +
             "and a catch-all flag. Work emails on a domain other than the " +
-            "person's current company land in unmatchedWorkEmails. Fiber's " +
-            "lowest-priced reveal: cheaper, with lower yield than its full " +
-            "waterfall. Charged only for what is found.",
+            "person's current company land in unmatchedWorkEmails. The " +
+            "lowest-priced reveal: cheaper, with lower yield than a full " +
+            "waterfall. Charged only for the kinds you ask for that are " +
+            "found.",
         docsUrl: "https://api.fiber.ai/ai-docs/liteContactReveal.md",
         categories: ["people-enrichment"],
         notes: [
             "Email is charged per email TYPE found (work and personal are " +
             "one charge each, however many addresses of that type come " +
-            "back); phone at most once per request.",
-            "Typical latency is a few seconds; with a high `patience` the " +
-            "deliverability check can take up to about two minutes.",
+            "back); phone at most once per request. Kinds you did not ask " +
+            "for, and unmatchedWorkEmails, are never charged.",
+            "patience takes MINIMUM, LOW or MEDIUM (the default), so the " +
+            "call stays synchronous: typically a few seconds, about 22 " +
+            "seconds at most in Monid's measurements.",
         ],
     },
+    endpoint: "/person/contact-lite",
     request: { method: "POST", path: "/contact-details/lite" },
     input: {
         schema: {
             // Fiber's documented enrichmentType defaults, materialized at
             // the binding (D25) because they select the billed lines.
+            // patience stops at MEDIUM so a call stays synchronous; the
+            // slower levels wait for an async variant.
             body: zLiteRevealBody.extend({
                 enrichmentType: enrichment.extend({
                     getWorkEmails: enrichment.shape.getWorkEmails.unwrap()
@@ -48,13 +56,21 @@ export default defineEndpoint({
                     "Which contact types to look for. Each type found is " +
                         "charged; types not requested are never charged.",
                 ),
-            }),
+                patience: z.enum(["MINIMUM", "LOW", "MEDIUM"]).nullish()
+                    .describe(
+                        "How long to wait for email deliverability " +
+                            "validation after a contact is found: MINIMUM, " +
+                            "LOW or MEDIUM. Higher is slower but more " +
+                            "accurate. Default MEDIUM.",
+                    ),
+            }).strict(),
         },
     },
     usage: {
-        /** Two metered lines (Fiber platform defaults):
-         *  `liteEmailReveal` 1 credit per email type delivered (0-2) and
-         *  `litePhoneReveal` 2 credits when a phone is delivered (0-1). */
+        /** Two metered lines (Fiber platform defaults, confirmed against
+         *  Fiber's usage ledger): `liteEmailReveal` 1 credit per email type
+         *  delivered (0-2) and `litePhoneReveal` 2 credits when a phone is
+         *  delivered (0-1). */
         model: {
             kind: UsageModelKind.COMPOSITE,
             components: {
@@ -85,11 +101,21 @@ export default defineEndpoint({
                 },
             };
         },
-        /** Fiber's delivered rule: no email → 0; both types requested
-         *  and both found → 2; any other hit → 1. Phone → 1 when phones
-         *  were requested and one came back. */
+        /** Only the kinds the request asked for, and only with a non-empty
+         *  value: 1 per email type found (work, personal) and 1 for a
+         *  phone. A receipt that says Fiber charged nothing counts 0. */
         evidence: ({ data, utils }) => {
             const wanted = data.input.body.enrichmentType;
+            const method = utils.json.optionalGet(
+                data.output,
+                "$.chargeInfo.method",
+            );
+            const charged = utils.json.optionalGet(
+                data.output,
+                "$.chargeInfo.creditsCharged",
+            );
+            const free = method === "free" || method === "credits-refunded" ||
+                charged === 0;
             const emails = utils.json.optionalGet(
                 data.output,
                 "$.output.profile.emails",
@@ -100,23 +126,29 @@ export default defineEndpoint({
             );
             const types = Array.isArray(emails)
                 ? emails.map((e) =>
-                    e !== null && typeof e === "object" && !Array.isArray(e)
+                    e !== null && typeof e === "object" &&
+                        !Array.isArray(e) &&
+                        typeof e.emailAddress === "string" &&
+                        e.emailAddress.trim() !== ""
                         ? e.type
                         : undefined
                 )
                 : [];
-            const both = wanted.getWorkEmails && wanted.getPersonalEmails &&
-                types.includes("work") && types.includes("personal");
-            const email = types.length === 0 ? 0 : both ? 2 : 1;
+            const work = wanted.getWorkEmails && types.includes("work");
+            const personal = wanted.getPersonalEmails &&
+                types.includes("personal");
             const phoneFound = Array.isArray(phones) &&
                 phones.some((p) =>
                     p !== null && typeof p === "object" && !Array.isArray(p) &&
-                    typeof p.phoneNumber === "string" && p.phoneNumber !== ""
+                    typeof p.phoneNumber === "string" &&
+                    p.phoneNumber.trim() !== ""
                 );
             return {
                 counts: {
-                    email,
-                    phone: wanted.getPhoneNumbers && phoneFound ? 1 : 0,
+                    email: free ? 0 : (work ? 1 : 0) + (personal ? 1 : 0),
+                    phone: !free && wanted.getPhoneNumbers && phoneFound
+                        ? 1
+                        : 0,
                 },
             };
         },

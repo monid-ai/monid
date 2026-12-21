@@ -1,75 +1,171 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
+import type { Json, RunInput } from "@shared/core";
+import { directTransport, Engine } from "@monid/connector-engine";
 import {
     estimateEndpoint,
     type Fixture,
     liveSkip,
     loadFixture,
+    replayFetch,
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
-import type { Json } from "@shared/core";
 
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
-const ID = "fiber#linkedin-live-fetch/profile/single";
-const fixture = (name: string) =>
-    loadFixture(`${fixturesDir}synthetic-${name}.json`);
-/** What the caller sees: Fiber's body minus the `chargeInfo` receipt. */
-const delivered = (f: Fixture) => ({
-    output: (f.calls[0].res.body as { output: Json }).output,
-});
+const ID = "fiber#person/live-profile";
+const INPUT: RunInput = { body: { identifier: "williamhgates" } };
+const fixture = (name: string) => loadFixture(`${fixturesDir}${name}.json`);
+const withResponse = (
+    f: Fixture,
+    res: { status: number; body: Json },
+): Fixture => ({ ...f, calls: [{ ...f.calls[0], res }] });
 
-Deno.test(`${ID} happy: one fetch draws one call, receipt and balance stripped`, async () => {
-    const happy = await fixture("happy");
+Deno.test(`${ID} found: one lookup draws 2, servedFromCache false, receipt stripped`, async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
-        input: { body: { identifier: "williamhgates" } },
+        input: INPUT,
         mode: "replay",
-        fixture: happy,
+        fixture: await fixture("happy"),
     });
     assertEquals(result.httpStatus, 200);
+    assertEquals(result.providerHttpStatus, undefined);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
         credits: { default: 2 },
-        evidence: { CALL: 1 },
+        evidence: { RESULT: 1 },
     });
-    // chargeInfo.lowCreditAlert (our account's balance) goes with it
-    assertEquals(result.output, delivered(happy));
+    const output = (result.output as {
+        output: { found: boolean; servedFromCache: boolean; profile: Json };
+    }).output;
+    assertEquals(output.found, true);
+    assertEquals(output.servedFromCache, false);
+    assert(output.profile);
 });
 
-Deno.test(`${ID} not found (404): provider error, zero usage, message relayed`, async () => {
+Deno.test(`${ID} a free receipt: servedFromCache true, nothing billed`, async () => {
+    const happy = await fixture("happy");
+    const body = happy.calls[0].res.body as Record<string, Json>;
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
-        input: { body: { identifier: "no-such-profile-xyz" } },
+        input: INPUT,
         mode: "replay",
-        fixture: await fixture("not-found"),
+        fixture: withResponse(happy, {
+            status: 200,
+            body: {
+                ...body,
+                chargeInfo: {
+                    method: "free",
+                    message: "Served from cache.",
+                },
+            },
+        }),
+    });
+    assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
+    assertEquals(
+        (result.output as { output: { servedFromCache: boolean } }).output
+            .servedFromCache,
+        true,
+    );
+});
+
+Deno.test(`${ID} not found (Fiber's 404): 200 found:false, billed 2 like Fiber bills it`, async () => {
+    const notFound = await fixture("not-found");
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { identifier: "no-such-profile-qx7z-20261219" } },
+        mode: "replay",
+        fixture: notFound,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.providerHttpStatus, 404);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 2 },
+        evidence: { RESULT: 1 },
+    });
+    // Fiber's own message, and nothing else (no advice)
+    assertEquals(result.output, {
+        output: {
+            found: false,
+            message: (notFound.calls[0].res.body as { message: string })
+                .message,
+        },
+    });
+});
+
+Deno.test(`${ID} any other 404: provider error, zero usage, a warning logged`, async () => {
+    const warnings: string[] = [];
+    const logger = {
+        debug() {},
+        info() {},
+        warn(message: string) {
+            warnings.push(message);
+        },
+        error() {},
+        child() {
+            return logger;
+        },
+    };
+    const loaded = await new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: replayFetch(
+                withResponse(await fixture("happy"), {
+                    status: 404,
+                    body: { message: "Not Found" },
+                }),
+                {},
+            ),
+        }),
+        logger,
+    }).load(await testSealedUnit(ID));
+    const result = await loaded.run(INPUT);
+    assertEquals(result.httpStatus, 404);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.output, { message: "Not Found" });
+    assert(
+        warnings.some((w) => w.includes("not Fiber's not-found answer")),
+        JSON.stringify(warnings),
+    );
+});
+
+Deno.test(`${ID} rate limited (429): provider error, zero usage, message relayed`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: INPUT,
+        mode: "replay",
+        fixture: withResponse(await fixture("happy"), {
+            status: 429,
+            body: { message: "Rate limit exceeded, retry in 1 minute" },
+        }),
     });
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
-    const output = result.output as Record<string, unknown>;
-    assertEquals(typeof output.message, "string");
-    assert((output.message as string).length > 0);
+    assertEquals(result.output, {
+        message: "Rate limit exceeded, retry in 1 minute",
+    });
 });
 
-Deno.test(`${ID} bad key (401): provider error, zero usage, message relayed`, async () => {
+Deno.test(`${ID} bad key (401): neutral, zero usage`, async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
-        input: { body: { identifier: "williamhgates" } },
+        input: INPUT,
         mode: "replay",
-        fixture: await fixture("provider-error"),
+        fixture: await fixture("synthetic-provider-error"),
     });
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
-    const output = result.output as Record<string, unknown>;
-    assertEquals(typeof output.message, "string");
-    assert((output.message as string).length > 0);
+    assertEquals(result.output, {
+        code: "provider_unavailable",
+        message: "Service temporarily unavailable. Retry later.",
+    });
 });
 
-Deno.test(`${ID} estimate: one flat fetch`, async () => {
-    const usage = await estimateEndpoint(await testSealedUnit(ID), {
-        body: { identifier: "williamhgates" },
-    });
-    assertEquals(usage, { credits: { default: 2 }, evidence: { CALL: 1 } });
+Deno.test(`${ID} estimate: one lookup`, async () => {
+    const usage = await estimateEndpoint(await testSealedUnit(ID), INPUT);
+    assertEquals(usage, { credits: { default: 2 }, evidence: { RESULT: 1 } });
 });
 
 Deno.test(`${ID} input gate: an empty identifier is rejected before the wire`, async () => {
@@ -79,7 +175,6 @@ Deno.test(`${ID} input gate: an empty identifier is rejected before the wire`, a
                 unit: await testSealedUnit(ID),
                 input: { body: { identifier: "" } },
                 mode: "replay",
-                fixture: await fixture("happy"),
             }),
         Error,
         "INVALID_INPUT",
@@ -92,7 +187,7 @@ Deno.test({
     fn: async () => {
         const result = await runEndpoint({
             unit: await testSealedUnit(ID),
-            input: { body: { identifier: "williamhgates" } },
+            input: INPUT,
             mode: "live",
         });
         assertEquals(
@@ -102,11 +197,17 @@ Deno.test({
         );
         // shape, not amounts: a known public profile
         const output = (result.output as {
-            output?: { found?: boolean; profile?: Record<string, unknown> };
+            output?: {
+                found?: boolean;
+                servedFromCache?: boolean;
+                profile?: Record<string, unknown>;
+            };
         }).output;
         assertEquals(output?.found, true, JSON.stringify(result.output));
+        assertEquals(typeof output?.servedFromCache, "boolean");
         assert(output?.profile);
         assertEquals(typeof output.profile.url, "string");
         assertEquals(typeof output.profile.name, "string");
+        assert(!("advice" in (result.output as Record<string, unknown>)));
     },
 });

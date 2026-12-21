@@ -37,8 +37,19 @@ export const zKitchenSinkPersonBody = z.object({
                 "The person's LinkedIn user ID.",
             ),
         }),
+        z.object({
+            identifier: z.literal("crunchbaseSlug").describe(
+                "Identifier kind: crunchbaseSlug.",
+            ),
+            value: z.string().min(1).describe(
+                "The person's Crunchbase slug (e.g. 'bill-gates') or " +
+                    "Crunchbase person URL (e.g. " +
+                    "'https://www.crunchbase.com/person/bill-gates').",
+            ),
+        }),
     ]).optional().describe(
-        "LinkedIn profile identifier. The most accurate input.",
+        "LinkedIn or Crunchbase profile identifier. The most accurate " +
+            "input.",
     ),
     emailAddress: z.email().nullish().describe(
         "Email address to look up. Second-best accuracy after " +

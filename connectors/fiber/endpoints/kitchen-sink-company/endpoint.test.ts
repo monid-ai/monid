@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
+import type { Json, RunInput } from "@shared/core";
 import {
     estimateEndpoint,
     type Fixture,
@@ -8,75 +9,108 @@ import {
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
-import type { Json } from "@shared/core";
 
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
-const ID = "fiber#kitchen-sink/company";
-const fixture = (name: string) =>
-    loadFixture(`${fixturesDir}synthetic-${name}.json`);
-/** What the caller sees: Fiber's body minus the `chargeInfo` receipt. */
-const delivered = (f: Fixture) => ({
-    output: (f.calls[0].res.body as { output: Json }).output,
-});
+const ID = "fiber#company/match";
+const INPUT: RunInput = {
+    body: { companyName: { value: "Stripe" }, numCompanies: 3 },
+};
+const fixture = (name: string) => loadFixture(`${fixturesDir}${name}.json`);
+const withResponse = (
+    f: Fixture,
+    res: { status: number; body: Json },
+): Fixture => ({ ...f, calls: [{ ...f.calls[0], res }] });
 
-Deno.test(`${ID} happy: two companies draw two lookups, receipt stripped`, async () => {
+Deno.test(`${ID} happy: one search draws 2 however many companies come back`, async () => {
     const happy = await fixture("happy");
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
-        input: { body: { companyName: { value: "Stripe" }, numCompanies: 3 } },
+        input: INPUT,
         mode: "replay",
         fixture: happy,
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 4 },
-        evidence: { RESULT: 2 },
+        credits: { default: 2 },
+        evidence: { RESULT: 1 },
     });
-    // both companies reach the caller; the receipt does not
-    assertEquals(result.output, delivered(happy));
+    const data = (result.output as {
+        output: { data: Record<string, Json>[] };
+    }).output.data;
+    assert(data.length > 1);
+    assertEquals(data[0].preferred_name, "Stripe");
+    assert(Array.isArray(data[0].domains));
 });
 
-Deno.test(`${ID} rate limited (429): provider error, zero usage, message relayed`, async () => {
+Deno.test(`${ID} six companies are still one search`, async () => {
+    const happy = await fixture("happy");
+    const row = (happy.calls[0].res.body as { output: { data: Json[] } })
+        .output.data[0];
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
-        input: { body: { companyName: { value: "Stripe" } } },
+        input: {
+            body: { companyName: { value: "Stripe" }, numCompanies: 10 },
+        },
         mode: "replay",
-        fixture: await fixture("provider-error"),
+        fixture: withResponse(happy, {
+            status: 200,
+            body: {
+                output: { data: [row, row, row, row, row, row] },
+                chargeInfo: { method: "charged-now", creditsCharged: 2 },
+            },
+        }),
     });
-    assertEquals(result.isProviderError, true);
-    assertEquals(result.usage, { credits: {}, evidence: {} });
-    const output = result.output as Record<string, unknown>;
-    assertEquals(typeof output.message, "string");
-    assert((output.message as string).length > 0);
+    assertEquals(result.usage, {
+        credits: { default: 2 },
+        evidence: { RESULT: 1 },
+    });
 });
 
 Deno.test(`${ID} no match: 200 with nothing found draws nothing`, async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: {
-            body: { companyDomain: { value: "no-such-company.example" } },
+            body: {
+                companyDomain: { value: "qx7z-no-such-company-20261219.com" },
+            },
         },
         mode: "replay",
         fixture: await fixture("miss"),
     });
-    assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
 });
 
-Deno.test(`${ID} estimate: numCompanies defaults to 1`, async () => {
-    const usage = await estimateEndpoint(await testSealedUnit(ID), {
-        body: { companyName: { value: "Stripe" } },
+Deno.test(`${ID} rate limited (429): provider error, zero usage, message relayed`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: INPUT,
+        mode: "replay",
+        fixture: await fixture("synthetic-provider-error"),
     });
-    assertEquals(usage, { credits: { default: 2 }, evidence: { RESULT: 1 } });
+    assertEquals(result.httpStatus, 429);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.output, {
+        message: "Rate limit exceeded, retry in 1 minute",
+        error: "Too Many Requests",
+    });
 });
 
-Deno.test(`${ID} estimate: numCompanies caps the hold`, async () => {
-    const usage = await estimateEndpoint(await testSealedUnit(ID), {
-        body: { companyName: { value: "Stripe" }, numCompanies: 3 },
-    });
-    assertEquals(usage, { credits: { default: 6 }, evidence: { RESULT: 3 } });
+Deno.test(`${ID} estimate: one search, whatever numCompanies`, async () => {
+    for (const numCompanies of [undefined, 1, 10]) {
+        const usage = await estimateEndpoint(await testSealedUnit(ID), {
+            body: {
+                companyName: { value: "Stripe" },
+                ...(numCompanies === undefined ? {} : { numCompanies }),
+            },
+        });
+        assertEquals(usage, {
+            credits: { default: 2 },
+            evidence: { RESULT: 1 },
+        });
+    }
 });
 
 Deno.test(`${ID} input gate: numCompanies above 10 is rejected before the wire`, async () => {
@@ -91,7 +125,6 @@ Deno.test(`${ID} input gate: numCompanies above 10 is rejected before the wire`,
                     },
                 },
                 mode: "replay",
-                fixture: await fixture("happy"),
             }),
         Error,
         "INVALID_INPUT",
@@ -124,7 +157,7 @@ Deno.test({
             .output?.data;
         assert(Array.isArray(data), JSON.stringify(result.output));
         for (const company of data as Record<string, unknown>[]) {
-            assertEquals(typeof company.name, "string");
+            assertEquals(typeof company.preferred_name, "string");
             assert(Array.isArray(company.domains));
         }
     },

@@ -1,0 +1,259 @@
+{
+    "name": "happy",
+    "description": "Recorded live by Monid (MON-1113, 2026-12-18 UTC) with Monid's Fiber key; PII scrubbed and arrays trimmed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.fiber.ai/v1/linkedin-live-fetch/company/single",
+                "body": {
+                    "type": "slug",
+                    "value": "microsoft"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "output": {
+                        "company": {
+                            "headline": null,
+                            "description": "Every company has a mission. What's ours? To empower every person and every organization to achieve more. We believe technology can and should be a force for good and that meaningful innovation contributes to a brighter world in the future and today. Our culture doesn’t just encourage curiosity; it embraces it. Each day we make progress together by showing up as our authentic selves. We show up with a learn-it-all mentality. We show up cheering on others, knowing their success doesn't diminish o",
+                            "employee_count": 229075,
+                            "follower_count": 29750685,
+                            "founded_year": null,
+                            "industries": [
+                                {
+                                    "id": "synth-Software Development",
+                                    "name": "Software Development"
+                                }
+                            ],
+                            "inferred_location": {
+                                "street_address": "1 Microsoft Way",
+                                "street_address_line_2": null,
+                                "neighborhood": null,
+                                "city": "Redmond",
+                                "state_name": "Washington",
+                                "state_code": "WA",
+                                "county": "King County",
+                                "postal_code": "98052",
+                                "country_code": "USA",
+                                "country_name": "United States of America",
+                                "coordinates": {
+                                    "lat": 47.641159,
+                                    "lon": -122.128015
+                                },
+                                "timezone": "America/Los_Angeles",
+                                "full_address": "1 Microsoft Way, Redmond, Washington 98052, US",
+                                "formatted_address": "1 Microsoft Way, Redmond, Washington 98052, US"
+                            },
+                            "linkedin_url": "https://www.linkedin.com/company/microsoft",
+                            "locations": [
+                                {
+                                    "address": "1 Microsoft Way, Redmond, Washington 98052, US",
+                                    "is_primary": true,
+                                    "location": {
+                                        "street_address": "1 Microsoft Way",
+                                        "street_address_line_2": null,
+                                        "neighborhood": null,
+                                        "city": "Redmond",
+                                        "state_name": "Washington",
+                                        "state_code": "WA",
+                                        "county": "King County",
+                                        "postal_code": "98052",
+                                        "country_code": "USA",
+                                        "country_name": "United States of America",
+                                        "coordinates": {
+                                            "lat": 47.641159,
+                                            "lon": -122.128015
+                                        },
+                                        "timezone": "America/Los_Angeles",
+                                        "full_address": "1 Microsoft Way, Redmond, Washington 98052, US",
+                                        "formatted_address": "1 Microsoft Way, Redmond, Washington 98052, US"
+                                    }
+                                },
+                                {
+                                    "address": "1 Denison Street, North Sydney, NSW 2060, AU",
+                                    "is_primary": false,
+                                    "location": {
+                                        "street_address": "1 Denison Street",
+                                        "street_address_line_2": null,
+                                        "neighborhood": null,
+                                        "city": "Sydney",
+                                        "state_name": "New South Wales",
+                                        "state_code": "NSW",
+                                        "county": null,
+                                        "postal_code": "2060",
+                                        "country_code": "AUS",
+                                        "country_name": "Australia",
+                                        "coordinates": {
+                                            "lat": -33.838155,
+                                            "lon": 151.208191
+                                        },
+                                        "timezone": "Australia/Sydney",
+                                        "full_address": "1 Denison Street, North Sydney, NSW 2060, AU",
+                                        "formatted_address": "1 Denison Street, North Sydney, NSW 2060, AU"
+                                    }
+                                }
+                            ],
+                            "naics_codes": null,
+                            "name": "Microsoft",
+                            "org_id": "1035",
+                            "slug": "microsoft",
+                            "specialties": [
+                                "Business Software",
+                                "Developer Tools"
+                            ],
+                            "ticker": null,
+                            "type": "Public Company",
+                            "domain": "news.microsoft.com",
+                            "website": "https://news.microsoft.com/",
+                            "est_employee_count_lower_bound": 10001,
+                            "est_employee_count_upper_bound": null,
+                            "standardized_industries": [
+                                "Software"
+                            ],
+                            "locations_stats": {
+                                "NZL": 1,
+                                "X-BENELUX": 2,
+                                "CHE": 1,
+                                "COL": 1,
+                                "X-MENA": 5,
+                                "MEX": 1,
+                                "AUT": 1,
+                                "DNK": 1,
+                                "X-CENTRAL_EUROPE": 3,
+                                "X-OCEANIA": 2,
+                                "SWE": 1,
+                                "ESP": 1,
+                                "IRL": 1,
+                                "USA": 1,
+                                "X-EFTA": 2,
+                                "X-WESTERN_EUROPE": 6,
+                                "HKG": 1,
+                                "X-SOUTH_EAST_ASIA": 5,
+                                "X-APAC": 15,
+                                "NLD": 1,
+                                "MYS": 1,
+                                "CHL": 1,
+                                "X-SOUTH_AMERICA": 4,
+                                "SAU": 1,
+                                "ISR": 1,
+                                "SVK": 1,
+                                "X-NORTHERN_AFRICA": 1,
+                                "JPN": 1,
+                                "BEL": 1,
+                                "CHN": 1,
+                                "X-SOUTH_WEST_EUROPE": 2,
+                                "X-SANCTIONED": 1,
+                                "TWN": 1,
+                                "FIN": 1,
+                                "X-OECD": 28,
+                                "THA": 1,
+                                "POL": 1,
+                                "KOR": 1,
+                                "X-AFRICA": 2,
+                                "X-CENTRAL_AMERICA": 1,
+                                "X-SOUTHERN_AFRICA": 1,
+                                "X-NORTHERN_EUROPE": 4,
+                                "X-G20": 19,
+                                "RUS": 1,
+                                "CAN": 1,
+                                "X-SOUTH_ASIA": 1,
+                                "X-NORDICS": 4,
+                                "BRA": 1,
+                                "TUR": 1,
+                                "NOR": 1,
+                                "X-EASTERN_EUROPE": 1,
+                                "X-MIDDLE_EAST": 5,
+                                "PRT": 1,
+                                "X-GCC": 2,
+                                "X-SOUTH_WEST_ASIA": 4,
+                                "IDN": 1,
+                                "PHL": 1,
+                                "X-EUROPEAN_UNION": 15,
+                                "X-PACIFIC": 2,
+                                "ARE": 1,
+                                "X-BRICS": 7,
+                                "DEU": 1,
+                                "X-ANGLOSPHERE": 7,
+                                "FRA": 1,
+                                "X-LATAM": 5,
+                                "ITA": 1,
+                                "ARG": 1,
+                                "X-EAST_ASIA": 5,
+                                "X-EUROPE": 18,
+                                "X-DACH": 3,
+                                "GBR": 1,
+                                "EGY": 1,
+                                "X-NORTHERN_ASIA": 1,
+                                "X-SOUTHERN_EUROPE": 1,
+                                "ROU": 1,
+                                "X-EMEA": 24,
+                                "X-AMERICAS": 7,
+                                "SGP": 1,
+                                "X-SOUTH_EAST_EUROPE": 1,
+                                "X-ASIA": 16,
+                                "ZAF": 1,
+                                "AUS": 1,
+                                "IND": 1,
+                                "X-NORTH_AMERICA": 2
+                            },
+                            "logo_url": "https://img.imagecdn.dev/company/7dfdeabb49376d61b82b21230a97cda4.jpeg",
+                            "historical_headcount": null,
+                            "hero_image_url": "https://media.licdn.com/dms/image/v2/D4E3DAQGWOa_gAs1qXg/image-scale_325_1920/B4EZ8ZTX5SJEAI-/0/1782835937311/microsoft_cover?e=2147483647&v=beta&t=z_r5wUburw7hBaw0p2LprNAGNhvq22Evh-q5biHXpYM",
+                            "similar_page_ids": [
+                                "1441",
+                                "1586"
+                            ],
+                            "affiliated_page_ids": [
+                                "1418841",
+                                "18201534"
+                            ],
+                            "showcase_page_ids": [
+                                "3626505",
+                                "96411081"
+                            ],
+                            "is_showcase": false,
+                            "headquarters": {
+                                "street_address": "1 Microsoft Way",
+                                "street_address_line_2": null,
+                                "neighborhood": null,
+                                "city": "Redmond",
+                                "state_name": "Washington",
+                                "state_code": "WA",
+                                "county": null,
+                                "postal_code": null,
+                                "country_code": "USA",
+                                "country_name": "United States of America",
+                                "coordinates": null,
+                                "timezone": null,
+                                "full_address": "1 Microsoft Way, Redmond, Washington 98052, US",
+                                "formatted_address": "1 Microsoft Way, Redmond, Washington 98052, US"
+                            },
+                            "button_label": null,
+                            "button_url": null,
+                            "is_auto_generated": null,
+                            "is_claimable": null,
+                            "is_verified": null,
+                            "is_messaging_enabled": null,
+                            "jobs_url": "https://www.linkedin.com/jobs/search?geoId=92000000&f_C=1035",
+                            "phone_numbers": null,
+                            "revenue_usd_lower_bound": null,
+                            "revenue_usd_upper_bound": null,
+                            "company_type": "Public Company"
+                        },
+                        "isCached404": false
+                    },
+                    "chargeInfo": {
+                        "method": "charged-now",
+                        "creditsCharged": 2
+                    },
+                    "advice": [
+                        "Company enriched with real-time LinkedIn data. Use people search with company scoping to find decision-makers.",
+                        "Use depth chart to see the full organizational structure by function and seniority level."
+                    ]
+                }
+            }
+        }
+    ]
+}

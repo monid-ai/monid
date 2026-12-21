@@ -5,23 +5,28 @@ import { defineProvider, presets } from "@shared/core";
  * live LinkedIn profile and company fetches, person / company resolution
  * from loose identifiers ("kitchen sink"), reverse email lookup, and a
  * low-cost contact reveal. Six synchronous endpoints against
- * `https://api.fiber.ai/v1`.
+ * `https://api.fiber.ai/v1`, each id named after the native Monid endpoint
+ * (`fiber#person/live-profile`, ...).
  *
  * AUTH: Fiber accepts the key as `body.apiKey`, an `x-api-key` header,
  * or `Authorization: Bearer` (the API's own precedence, in that order).
  * The header keeps the credential out of the request body the engine
  * builds, so `presets.auth.header("x-api-key")` — no `apiKey` field is
- * mirrored on any input schema.
+ * mirrored on any input schema, and every binding is `.strict()`: the
+ * engine forwards the validated body as sent, so a caller's own `apiKey`
+ * would otherwise reach Fiber and win over ours.
  *
- * BILLING: Fiber meters in its OWN credits (fractional, per item
- * delivered — "a search that returns nothing costs nothing"), and every
- * chargeable 2xx carries the authoritative draw as
- * `chargeInfo.creditsCharged` in WHOLE credits (net of any refund).
- * Per-org pricing can differ from the published card, so the pool is
- * Fiber credits and the dollar conversion stays the broker card's job
- * (firecrawl's posture). The pinned per-line amounts on each endpoint
- * are Fiber's platform defaults (`OperationPricingV2Schema` in
- * fiber-ai/common, 2026-11) and become the per-run cross-check.
+ * BILLING: Fiber meters in its OWN credits, and every chargeable 2xx
+ * carries the authoritative draw as `chargeInfo.creditsCharged` in WHOLE
+ * credits (net of any refund). Per-org pricing can differ from the
+ * published card, so the pool is Fiber credits and the dollar conversion
+ * stays the broker card's job (firecrawl's posture). The pinned per-line
+ * amounts on each endpoint are Fiber's platform defaults
+ * (`OperationPricingV2Schema` in fiber-ai/common, 2026-11), confirmed
+ * against Fiber's usage ledger in Monid's paid dev drill (2026-12-18), and
+ * become the per-run cross-check. A receipt of zero is a zero claim, which
+ * the engine prunes back to the card, so every endpoint's evidence counts
+ * zero when the receipt says Fiber charged nothing.
  */
 export default defineProvider({
     name: "fiber",
@@ -33,23 +38,23 @@ export default defineProvider({
             "GTM agents. Fetch a LinkedIn profile or company page live " +
             "(work history, education, skills, headcount, firmographics), " +
             "resolve a person or company from whatever you have (name + " +
-            "company, email, domain, LinkedIn URL, school, location), turn " +
-            "an email address into the person behind it, and reveal a " +
-            "person's work email, personal email, or phone from a " +
-            "LinkedIn URL or name + company domain. Every paid call is " +
-            "charged per item delivered — a miss costs nothing.",
+            "company, email, domain, LinkedIn URL, Crunchbase slug, school, " +
+            "location), turn an email address into the person behind it, " +
+            "and reveal a person's work email, personal email, or phone " +
+            "from a LinkedIn URL or name + company domain. Lookups that " +
+            "find nothing cost nothing, except a live profile or company " +
+            "lookup, which is charged found or not.",
         homepageUrl: "https://fiber.ai",
         docsUrl: "https://api.fiber.ai/docs",
         categories: ["people-enrichment", "company-enrichment", "linkedin"],
         notes: [
-            "Fiber answers a non-2xx with `{message}` (plus a request id " +
-            "in some errors); 429 is the per-key rate limit, and 402 / 403 " +
-            "mean the account's credit balance or a per-key credit limit " +
-            "is exhausted — all settle as provider errors with zero usage.",
+            "Errors carry Fiber's message about the call or its target " +
+            "(not found, opted out, cannot be resolved, rate limited, " +
+            "invalid input). A problem with the operator's own Fiber " +
+            "account answers `provider_unavailable`: retry later.",
             "A person or email on Fiber's opt-out list answers 410 with " +
             "no data and no charge.",
-            "Fiber returns `warnings` for request fields it ignored and " +
-            "may return `advice` with suggested follow-up calls; both " +
+            "Fiber returns `warnings` for request fields it ignored; they " +
             "pass through unchanged.",
         ],
     },
@@ -87,18 +92,53 @@ export default defineProvider({
         },
     },
     output: {
+        /** Presentation only (runs after billing): drop the top-level
+         *  `advice` (suggested follow-up calls that name Fiber's routes)
+         *  and every `custom_data` (Fiber organization data). The live
+         *  endpoints carry what `advice` told a caller as
+         *  `servedFromCache`. */
+        fromResponse: ({ data, utils }) => {
+            const { rest } = utils.json.pluck(data.output, "$.advice");
+            return utils.json.omit(rest, ["custom_data"]);
+        },
         /** Fiber's error envelope is `{message}` (Fastify's own 4xx adds
-         *  `statusCode` / `error`). Vendor non-2xx is DATA — the engine
-         *  zero-bills it. */
+         *  `statusCode` / `error`; a 402 adds `outOfCreditsAlert`). Vendor
+         *  non-2xx is DATA — the engine zero-bills it. The projection
+         *  never returns the raw body. One operator key serves every
+         *  caller, so an error about that account (the body carries
+         *  `outOfCreditsAlert`, or the message names the API key or says
+         *  the account lacks credits) becomes the neutral
+         *  `provider_unavailable`, and
+         *  Fiber's routing 404 (`Route POST:/v1/... not found`) names no
+         *  route. Every other message is about the call or its target and
+         *  passes through. */
         fromError: ({ data, utils }) => {
-            const message = utils.json.optionalGet(data.output, "$.message");
+            const said = utils.json.optionalGet(data.output, "$.message");
             const error = utils.json.optionalGet(data.output, "$.error");
+            const alert = utils.json.optionalGet(
+                data.output,
+                "$.outOfCreditsAlert",
+            );
+            const message = typeof said === "string" ? said : "";
+            const lower = message.toLowerCase();
+            const neutral = alert !== undefined ||
+                lower.includes("api key") ||
+                lower.includes("insufficient credit") ||
+                lower.includes("out of credit") ||
+                lower.includes("not enough credit") ||
+                lower.includes("top up");
+            const routing = message.startsWith("Route ") &&
+                message.includes(":") && message.endsWith(" not found");
             return {
-                message: typeof message === "string" && message !== ""
+                ...(neutral ? { code: "provider_unavailable" } : {}),
+                message: neutral
+                    ? "Service temporarily unavailable. Retry later."
+                    : routing
+                    ? "Upstream route not found"
+                    : message !== ""
                     ? message
                     : "Fiber API error",
-                ...(typeof error === "string" ? { error } : {}),
-                raw: data.output,
+                ...(!neutral && typeof error === "string" ? { error } : {}),
             };
         },
     },

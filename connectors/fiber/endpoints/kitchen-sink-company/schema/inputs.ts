@@ -26,6 +26,7 @@ export const zKitchenSinkCompanyBody = z.object({
     ),
     numCompanies: z.number().int().min(1).max(10).describe(
         "Maximum number of companies to return, best match first (1-10). " +
-            "Each company returned is charged. Fiber default 1.",
+            "One search is charged however many companies come back. " +
+            "Fiber default 1.",
     ).optional(),
 });

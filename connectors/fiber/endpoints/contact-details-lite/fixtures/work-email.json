@@ -1,6 +1,6 @@
 {
-    "name": "all-found",
-    "description": "Synthetic: shape follows Fiber's response schema (fiber-ai/backend, 2026-11); no recorded call. All three types requested and found: 2 email types (1 each) + 1 phone (2) = 4 credits.",
+    "name": "work-email",
+    "description": "Recorded live by Monid (MON-1113, 2026-12-18 UTC) with Monid's Fiber key; PII scrubbed and arrays trimmed by the recorder.",
     "calls": [
         {
             "req": {
@@ -13,8 +13,8 @@
                     },
                     "enrichmentType": {
                         "getWorkEmails": true,
-                        "getPersonalEmails": true,
-                        "getPhoneNumbers": true
+                        "getPersonalEmails": false,
+                        "getPhoneNumbers": false
                     }
                 }
             },
@@ -25,32 +25,40 @@
                         "profile": {
                             "emails": [
                                 {
-                                    "emailAddress": "bill.gates@example.org",
+                                    "emailAddress": "user@example.com",
                                     "type": "work",
                                     "validationStatus": "valid",
-                                    "deliverabilityScore": 92,
+                                    "deliverabilityScore": 99,
                                     "isCatchAll": false
                                 },
                                 {
-                                    "emailAddress": "bill.gates@example.com",
-                                    "type": "personal",
+                                    "emailAddress": "user@example.com",
+                                    "type": "work",
                                     "validationStatus": "valid",
-                                    "deliverabilityScore": 92,
+                                    "deliverabilityScore": 99,
                                     "isCatchAll": false
                                 }
                             ],
-                            "phoneNumbers": [
+                            "unmatchedWorkEmails": [
                                 {
-                                    "phoneNumber": "+12065550100",
-                                    "type": "mobile"
+                                    "emailAddress": "user@example.com",
+                                    "type": "work",
+                                    "validationStatus": "valid",
+                                    "deliverabilityScore": 99,
+                                    "isCatchAll": false
                                 }
-                            ]
+                            ],
+                            "phoneNumbers": []
                         }
                     },
                     "chargeInfo": {
                         "method": "charged-now",
-                        "creditsCharged": 4
-                    }
+                        "creditsCharged": 1
+                    },
+                    "advice": [
+                        "Found 3 emails via lite reveal at the lowest cost per contact.",
+                        "Use bounce detection to verify deliverability before sending outreach."
+                    ]
                 }
             }
         }
