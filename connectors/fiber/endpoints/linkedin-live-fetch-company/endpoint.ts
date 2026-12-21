@@ -20,7 +20,10 @@ export default defineEndpoint({
             "employee count, headquarters and office locations, founding " +
             "year, specialties, follower count, and logo. servedFromCache " +
             "is true when the answer is a saved copy rather than a live " +
-            "fetch. Set getHistoricalHeadcount for employee count over time " +
+            "fetch. isCached404 is true when LinkedIn no longer has the " +
+            "company page and Fiber returned its last saved copy, which may " +
+            "be out of date. Set getHistoricalHeadcount for employee count " +
+            "over time " +
             "and growth trends. Use fiber#company/match first when you only " +
             "have a name or domain.",
         docsUrl: "https://api.fiber.ai/ai-docs/companyLiveEnrich.md",
@@ -44,11 +47,19 @@ export default defineEndpoint({
                 (lower.startsWith("the requested profile was not found") ||
                     lower.startsWith("the requested company was not found"))
             ) {
+                const receipt = utils.json.optionalGet(
+                    res.body,
+                    "$.chargeInfo",
+                );
+                const miss = { output: { found: false, message } };
                 return {
                     kind: "COMPLETED",
                     httpStatus: 200,
                     providerHttpStatus: 404,
-                    output: { output: { found: false, message } },
+                    output: receipt !== null && typeof receipt === "object" &&
+                            !Array.isArray(receipt)
+                        ? utils.json.merge(miss, { chargeInfo: receipt })
+                        : miss,
                 };
             }
             if (res.status < 200 || res.status >= 300) {

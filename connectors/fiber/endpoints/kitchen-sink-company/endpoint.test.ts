@@ -9,6 +9,7 @@ import {
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
+import { presented, SHARED_FIXTURES } from "../../test-data.ts";
 
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const ID = "fiber#company/match";
@@ -35,12 +36,8 @@ Deno.test(`${ID} happy: one search draws 2 however many companies come back`, as
         credits: { default: 2 },
         evidence: { RESULT: 1 },
     });
-    const data = (result.output as {
-        output: { data: Record<string, Json>[] };
-    }).output.data;
-    assert(data.length > 1);
-    assertEquals(data[0].preferred_name, "Stripe");
-    assert(Array.isArray(data[0].domains));
+    // every recorded company, minus the receipt, advice and custom_data
+    assertEquals(result.output, presented(happy.calls[0].res.body));
 });
 
 Deno.test(`${ID} six companies are still one search`, async () => {
@@ -87,7 +84,9 @@ Deno.test(`${ID} rate limited (429): provider error, zero usage, message relayed
         unit: await testSealedUnit(ID),
         input: INPUT,
         mode: "replay",
-        fixture: await fixture("synthetic-provider-error"),
+        fixture: await loadFixture(
+            `${SHARED_FIXTURES}synthetic-rate-limited.json`,
+        ),
     });
     assertEquals(result.httpStatus, 429);
     assertEquals(result.isProviderError, true);

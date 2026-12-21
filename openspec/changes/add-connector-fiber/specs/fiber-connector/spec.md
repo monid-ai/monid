@@ -73,6 +73,18 @@ as HTTP 200 with `providerHttpStatus` 404 and output
   `{output: {found: false, message: "The requested profile was not found. Please check the profile's identifier!"}}`,
   and `usage` is `{credits: {default: 2}, evidence: {RESULT: 1}}`
 
+### Requirement: A live-lookup miss keeps Fiber's receipt
+When Fiber's not-found 404 carries a `chargeInfo` object, the completed
+output SHALL keep it, so the claim and the zero-receipt rule apply to
+the miss as to any answer.
+
+#### Scenario: A not-found that carries a free receipt
+- **WHEN** a live profile lookup answers 404 with Fiber's not-found
+  message and `chargeInfo: {method: "free", creditsCharged: 0}`
+- **THEN** the run completes with HTTP 200 and output
+  `{output: {found: false, message}}`, without `chargeInfo`, and `usage`
+  is `{credits: {}, evidence: {RESULT: 0}}`
+
 ### Requirement: Any other live-lookup error stays an error
 On the live-profile endpoints, every other non-2xx SHALL complete with
 Fiber's status as a provider error with zero usage. A 404 whose message

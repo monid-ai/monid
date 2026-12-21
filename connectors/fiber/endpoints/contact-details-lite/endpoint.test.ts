@@ -9,6 +9,7 @@ import {
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
+import { presented } from "../../test-data.ts";
 
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const ID = "fiber#person/contact-lite";
@@ -37,11 +38,12 @@ const email = (type: string, emailAddress: string) => ({
 });
 
 Deno.test(`${ID} default enrichmentType: work emails draw one email credit`, async () => {
+    const workEmail = await fixture("work-email");
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: { body: { input: LINKEDIN } },
         mode: "replay",
-        fixture: await fixture("work-email"),
+        fixture: workEmail,
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
@@ -49,19 +51,26 @@ Deno.test(`${ID} default enrichmentType: work emails draw one email credit`, asy
         credits: { default: 1 },
         evidence: { email: 1, phone: 0 },
     });
+    // the recorded contact data, minus the receipt and advice
+    assertEquals(result.output, presented(workEmail.calls[0].res.body));
 });
 
 Deno.test(`${ID} every kind asked and found: 2 email types + 1 phone`, async () => {
+    const allFound = await fixture("all-found");
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: ALL,
         mode: "replay",
-        fixture: await fixture("all-found"),
+        fixture: allFound,
     });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
         credits: { default: 4 },
         evidence: { email: 2, phone: 1 },
     });
+    // every recorded email and phone, minus the receipt and advice
+    assertEquals(result.output, presented(allFound.calls[0].res.body));
 });
 
 Deno.test(`${ID} a kind not asked for is never counted, even when returned`, async () => {

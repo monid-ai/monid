@@ -10,8 +10,9 @@ import { zProfileLiveFetchBody } from "./schema/inputs.ts";
  * 2026-12-18). The engine zero-bills every non-2xx, so `lifecycle.start`
  * turns exactly that answer into HTTP 200 `{output: {found: false,
  * message}}` (providerHttpStatus 404), billed as one lookup like Fiber
- * bills it. The same fn source runs on the company endpoint, so the two
- * intern to one fnTable entry.
+ * bills it. A receipt on that 404 (none seen so far) is kept, so the claim
+ * and the zero-receipt rule apply: a free one bills 0. The same fn source
+ * runs on the company endpoint, so the two intern to one fnTable entry.
  */
 export default defineEndpoint({
     meta: {
@@ -24,7 +25,10 @@ export default defineEndpoint({
             "servedFromCache } } — name, headline, current and past jobs " +
             "(titles, companies, dates), education, skills, location, " +
             "follower count, and profile picture. servedFromCache is true " +
-            "when the answer is a saved copy rather than a live fetch. Set " +
+            "when the answer is a saved copy rather than a live fetch. " +
+            "isCached404 is true when LinkedIn no longer has the profile " +
+            "and Fiber returned its last saved copy, which may be out of " +
+            "date. Set " +
             "getDetailedWorkExperience to also get each employer's domain, " +
             "size, and revenue estimate. Use this when freshness matters " +
             "(job changes, profiles not yet indexed); it does NOT return " +
@@ -51,11 +55,19 @@ export default defineEndpoint({
                 (lower.startsWith("the requested profile was not found") ||
                     lower.startsWith("the requested company was not found"))
             ) {
+                const receipt = utils.json.optionalGet(
+                    res.body,
+                    "$.chargeInfo",
+                );
+                const miss = { output: { found: false, message } };
                 return {
                     kind: "COMPLETED",
                     httpStatus: 200,
                     providerHttpStatus: 404,
-                    output: { output: { found: false, message } },
+                    output: receipt !== null && typeof receipt === "object" &&
+                            !Array.isArray(receipt)
+                        ? utils.json.merge(miss, { chargeInfo: receipt })
+                        : miss,
                 };
             }
             if (res.status < 200 || res.status >= 300) {

@@ -9,6 +9,7 @@ import {
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
+import { presented, SHARED_FIXTURES } from "../../test-data.ts";
 
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const ID = "fiber#person/by-email";
@@ -19,11 +20,12 @@ const withResponse = (
 ): Fixture => ({ ...f, calls: [{ ...f.calls[0], res }] });
 
 Deno.test(`${ID} found: one person draws one lookup, receipt stripped`, async () => {
+    const happy = await fixture("happy");
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: { body: { email: "billg@microsoft.com" } },
         mode: "replay",
-        fixture: await fixture("happy"),
+        fixture: happy,
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
@@ -31,8 +33,8 @@ Deno.test(`${ID} found: one person draws one lookup, receipt stripped`, async ()
         credits: { default: 2 },
         evidence: { RESULT: 1 },
     });
-    const data = (result.output as { output: { data: Json[] } }).output.data;
-    assertEquals(data.length, 1);
+    // the one recorded person, minus the receipt and advice
+    assertEquals(result.output, presented(happy.calls[0].res.body));
 });
 
 Deno.test(`${ID} miss: 200 with nothing found draws nothing`, async () => {
@@ -81,7 +83,9 @@ Deno.test(`${ID} an address that cannot be resolved (404): Fiber's reason kept, 
 });
 
 Deno.test(`${ID} opted out (410): Fiber's message kept, zero usage`, async () => {
-    const optedOut = await fixture("synthetic-opted-out");
+    const optedOut = await loadFixture(
+        `${SHARED_FIXTURES}synthetic-opted-out.json`,
+    );
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: { body: { email: "optedout@example.com" } },

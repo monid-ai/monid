@@ -11,6 +11,7 @@ import {
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
+import { presentedLive } from "../../test-data.ts";
 
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const ID = "fiber#person/live-profile";
@@ -22,11 +23,12 @@ const withResponse = (
 ): Fixture => ({ ...f, calls: [{ ...f.calls[0], res }] });
 
 Deno.test(`${ID} found: one lookup draws 2, servedFromCache false, receipt stripped`, async () => {
+    const happy = await fixture("happy");
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: INPUT,
         mode: "replay",
-        fixture: await fixture("happy"),
+        fixture: happy,
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.providerHttpStatus, undefined);
@@ -35,12 +37,11 @@ Deno.test(`${ID} found: one lookup draws 2, servedFromCache false, receipt strip
         credits: { default: 2 },
         evidence: { RESULT: 1 },
     });
-    const output = (result.output as {
-        output: { found: boolean; servedFromCache: boolean; profile: Json };
-    }).output;
-    assertEquals(output.found, true);
-    assertEquals(output.servedFromCache, false);
-    assert(output.profile);
+    // the whole recorded profile, minus the receipt, advice and custom_data
+    assertEquals(
+        result.output,
+        presentedLive(happy.calls[0].res.body, false),
+    );
 });
 
 Deno.test(`${ID} a free receipt: servedFromCache true, nothing billed`, async () => {
@@ -92,6 +93,37 @@ Deno.test(`${ID} not found (Fiber's 404): 200 found:false, billed 2 like Fiber b
                 .message,
         },
     });
+});
+
+Deno.test(`${ID} not found with a receipt: the receipt decides, and never reaches the caller`, async () => {
+    const notFound = await fixture("not-found");
+    const message = (notFound.calls[0].res.body as { message: string })
+        .message;
+    const cases: Array<[Json, Json]> = [
+        [
+            { method: "free", creditsCharged: 0 },
+            { credits: {}, evidence: { RESULT: 0 } },
+        ],
+        [
+            { method: "charged-now", creditsCharged: 2 },
+            { credits: { default: 2 }, evidence: { RESULT: 1 } },
+        ],
+    ];
+    for (const [chargeInfo, usage] of cases) {
+        const result = await runEndpoint({
+            unit: await testSealedUnit(ID),
+            input: { body: { identifier: "no-such-profile-qx7z-20261219" } },
+            mode: "replay",
+            fixture: withResponse(notFound, {
+                status: 404,
+                body: { message, chargeInfo },
+            }),
+        });
+        assertEquals(result.httpStatus, 200);
+        assertEquals(result.providerHttpStatus, 404);
+        assertEquals(result.usage, usage, JSON.stringify(chargeInfo));
+        assertEquals(result.output, { output: { found: false, message } });
+    }
 });
 
 Deno.test(`${ID} any other 404: provider error, zero usage, a warning logged`, async () => {

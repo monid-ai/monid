@@ -117,6 +117,29 @@ Changes to the connector as first submitted, each with its reason:
     username) answers HTTP 404 with the reason; no note tells the caller
     what Fiber bills Monid.
 
+### Review round 2 (PR #278, 2026-12-21)
+
+11. **A live-lookup miss keeps Fiber's receipt.** The not-found 404 is
+    answered without a receipt today, so it bills 2 credits; if it ever
+    carries `chargeInfo`, the completed output keeps it, so the claim
+    and the zero-receipt rule apply (a free receipt bills 0). Monid's
+    native endpoint already keeps it.
+12. **`isCached404` is explained** in both live-lookup descriptions:
+    LinkedIn no longer has the profile or company, and Fiber returned its
+    saved copy, which may be out of date.
+13. **Happy tests compare the whole caller output** with the recorded
+    body minus `chargeInfo`, `advice` and every `custom_data` (plus
+    `servedFromCache` on the live lookups), as the repo's sync-endpoint
+    test bar asks.
+14. **Repeated synthetic chains move to the provider level.** The
+    rate-limited 429 (company match, live company lookup) and the
+    opted-out 410 (reverse email lookup, person match) were the same
+    response saved twice; each is now one chain in
+    `connectors/fiber/fixtures/` whose url is `{{request.url}}`
+    (fixture strategy v2), so both endpoints replay the same file. The
+    other fixtures stay in `endpoints/<e>/fixtures/`: each serves one
+    endpoint only, so moving it would change only its path.
+
 ## Capabilities
 
 - `fiber-connector`.

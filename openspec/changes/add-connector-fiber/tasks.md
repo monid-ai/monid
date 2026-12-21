@@ -136,13 +136,14 @@ Fiber's names; only ids change.
 
 ## 6. Hand-off
 
-- [ ] 6.1 On the owner's word, after Fiber is live on Monid's hosted API
+- [x] 6.1 On the owner's word, after Fiber is live on Monid's hosted API
       (monid-services !1294 merged and the prod switch done): commit as
       KittyKim1106 (GitHub noreply address), push to
       `prayant-fiber/monid` `feat/add-fiber-connector` over SSH (the PR
       allows maintainer edits), refresh the PR description, and post
       one review comment that explains each change (English drafts
-      first).
+      first). Done 2026-12-21: cfb5256 pushed, description refreshed,
+      comment posted; CI green.
 
 ## 7. Follow-ups (not in this change)
 
@@ -156,3 +157,41 @@ Fiber's names; only ids change.
 - [ ] 7.4 Re-pin amounts if Fiber sets custom per-operation pricing on
       the Monid account (`get-org-credits` returns
       `creditsPerOperation`)
+
+## 8. Review round 2 (PR #278, 2026-12-21)
+
+The proposal's "Review round 2" items give each reason.
+
+- [x] 8.1 Live miss keeps the receipt: the shared `lifecycle.start`
+      (still byte-identical on both live endpoints) adds the 404's
+      `chargeInfo` to the completed output when it is an object. Verify:
+      a not-found 404 with `{method: "free", creditsCharged: 0}` settles
+      `{credits: {}, evidence: {RESULT: 0}}` and its output has no
+      `chargeInfo`; with `{method: "charged-now", creditsCharged: 2}` it
+      settles `{credits: {default: 2}, evidence: {RESULT: 1}}`; the
+      recorded not-found (no receipt) still settles 2; the provenance
+      test still finds one `lifecycle.start` entry.
+- [x] 8.2 Copy: both live-lookup descriptions explain `isCached404`
+      (LinkedIn no longer has it; Fiber's saved copy, may be out of
+      date).
+- [x] 8.3 Tests: a helper in `connectors/fiber/test-data.ts` (the
+      openai precedent) returns the recorded body without `chargeInfo`,
+      `advice` and every `custom_data`; every happy test in the six
+      `endpoint.test.ts` deep-equals `result.output` with it (plus
+      `servedFromCache: false` on the live lookups).
+- [x] 8.4 Fixtures: the two repeated synthetic chains become
+      `connectors/fiber/fixtures/synthetic-rate-limited.json` (429,
+      replaces `synthetic-provider-error.json` in `kitchen-sink-company`
+      and `linkedin-live-fetch-company`) and
+      `connectors/fiber/fixtures/synthetic-opted-out.json` (410, replaces
+      the copies in `email-to-person` and `kitchen-sink-person`), url
+      `{{request.url}}`, no request body (replay matches method and url
+      only); the four tests load them through one helper in
+      `connectors/fiber/test-data.ts`. Verify: the four tests pass
+      unchanged apart from the loader; the four old files are gone; every
+      other fixture stays where it is.
+- [x] 8.5 Verify: `deno task check`, `deno task test`,
+      `deno task ids:check`, `deno task compiler:compile`, lint and
+      `fmt --check` on `connectors/fiber`,
+      `openspec validate add-connector-fiber --strict`; no CJK characters
+      in the diff; no paid call.

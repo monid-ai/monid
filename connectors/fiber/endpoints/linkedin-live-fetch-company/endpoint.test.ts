@@ -9,6 +9,7 @@ import {
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
+import { presentedLive, SHARED_FIXTURES } from "../../test-data.ts";
 
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const ID = "fiber#company/live-profile";
@@ -20,11 +21,12 @@ const withResponse = (
 ): Fixture => ({ ...f, calls: [{ ...f.calls[0], res }] });
 
 Deno.test(`${ID} found: one lookup draws 2, servedFromCache false, receipt stripped`, async () => {
+    const happy = await fixture("happy");
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: INPUT,
         mode: "replay",
-        fixture: await fixture("happy"),
+        fixture: happy,
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
@@ -32,12 +34,11 @@ Deno.test(`${ID} found: one lookup draws 2, servedFromCache false, receipt strip
         credits: { default: 2 },
         evidence: { RESULT: 1 },
     });
-    const output = (result.output as {
-        output: { company: Record<string, Json>; servedFromCache: boolean };
-    }).output;
-    assertEquals(output.company.name, "Microsoft");
-    assertEquals(output.company.slug, "microsoft");
-    assertEquals(output.servedFromCache, false);
+    // the whole recorded company, minus the receipt and advice
+    assertEquals(
+        result.output,
+        presentedLive(happy.calls[0].res.body, false),
+    );
 });
 
 Deno.test(`${ID} not found (Fiber's 404): 200 found:false, billed 2 like Fiber bills it`, async () => {
@@ -66,12 +67,35 @@ Deno.test(`${ID} not found (Fiber's 404): 200 found:false, billed 2 like Fiber b
     });
 });
 
+Deno.test(`${ID} not found with a free receipt: bills nothing`, async () => {
+    const notFound = await fixture("not-found");
+    const message = (notFound.calls[0].res.body as { message: string })
+        .message;
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: INPUT,
+        mode: "replay",
+        fixture: withResponse(notFound, {
+            status: 404,
+            body: {
+                message,
+                chargeInfo: { method: "free", creditsCharged: 0 },
+            },
+        }),
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
+    assertEquals(result.output, { output: { found: false, message } });
+});
+
 Deno.test(`${ID} rate limited (429): provider error, zero usage, message relayed`, async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: INPUT,
         mode: "replay",
-        fixture: await fixture("synthetic-provider-error"),
+        fixture: await loadFixture(
+            `${SHARED_FIXTURES}synthetic-rate-limited.json`,
+        ),
     });
     assertEquals(result.httpStatus, 429);
     assertEquals(result.isProviderError, true);
