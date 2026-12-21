@@ -37,8 +37,9 @@ money today:
   `input.toRequest` or a lifecycle fn is sent as built. Undeclared
   `pathParams` need no check, since only url placeholders are substituted.
 - Engine `0.6.1` → `0.6.3` (`engine/request.ts` is a contract path; input
-  validation is neither hook ABI nor doc format, so a patch). `0.6.2` goes
-  to #347, which merges first.
+  validation is neither hook ABI nor doc format, so a patch). `0.6.2` was
+  held for #347, but this change merged first: `0.6.2` stays unused and
+  #347 takes `0.6.4`.
 
 ## Not changed
 

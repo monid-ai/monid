@@ -8,7 +8,7 @@
 - [x] 1.2 `engine/request.ts` `validateInput`: with no `body` schema, any
       caller body other than absent, `null` or `{}` fails `INVALID_INPUT`,
       and an empty one is dropped rather than sent
-- [x] 1.3 `engine/deno.json`: `0.6.1` → `0.6.3` (`0.6.2` is #347's)
+- [x] 1.3 `engine/deno.json`: `0.6.1` → `0.6.3` (`0.6.2` stays unused; #347 takes `0.6.4`)
 
 ## 2. Connectors
 
