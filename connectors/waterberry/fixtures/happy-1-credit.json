@@ -1,0 +1,26 @@
+{
+    "name": "happy-1-credit",
+    "description": "Shared 200 OK chain for Waterberry 1-credit endpoints (X-Credits-Charged: 1).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "found": true,
+                    "source": "waterberry_gateway",
+                    "canonical_url": "https://example.com/entity",
+                    "data": {
+                        "ok": true
+                    }
+                }
+            }
+        }
+    ]
+}

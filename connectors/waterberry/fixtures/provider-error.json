@@ -1,0 +1,22 @@
+{
+    "name": "provider-error",
+    "description": "Recorded 401 UNAUTHORIZED error envelope from Waterberry (zero usage).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "missing or invalid Waterberry API key",
+                        "request_id": "wb_test_error_1"
+                    }
+                }
+            }
+        }
+    ]
+}
