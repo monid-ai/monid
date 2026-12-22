@@ -236,11 +236,18 @@ inferred), id `<provider>/<slug>`, compiled to a `zResourceDoc` in the bundle's
 instance is an `OwnedResource` (`{resource, externalId, data, syncedAt?}`); op
 ctx carries it as `data.resource`.
 
+Resource lifecycle calls use the provider's `request.baseUrl` by default. A
+resource may set `request: { baseUrl: "https://..." }` to override that origin
+when its API is hosted separately. `utils.http` resolves relative paths against
+the compiled resource origin, and provider credentials are injected only for
+requests to that same origin. The base URL must not carry a path (the compiler
+refuses one): put the prefix in each `utils.http` path.
+
 The def declares WHAT the resource is (`data` — the stored-snapshot schema),
 what the PLATFORM may do unprompted (`lifecycle.verify` / `lifecycle.release` /
 `lifecycle.refresh?` — effectful fns with the lifecycle posture: `utils.http`
-against the provider origin, throw = retriable `RESOURCE_OP_FAILED`), its
-always-live reads (`views: {<kind>: {label?, read}}`), and its RATE CARD
+against the resolved resource origin, throw = retriable `RESOURCE_OP_FAILED`),
+its always-live reads (`views: {<kind>: {label?, read}}`), and its RATE CARD
 (`usage` — REQUIRED, pure data; this repo reports, the broker prices, the host
 charges):
 
@@ -300,7 +307,8 @@ everywhere (cloro sends its paid request from poll). `engine:run` prints these
 warnings and errors to stderr. Lifecycle fns also carry `ctx.data.run.runId`
 (host-stable — deterministic vendor idempotency keys), `utils.sleep(ms)`
 (bounded: 30 s/call, 120 s/phase), and response `headers` on `HttpResult`
-(saperly's 302 `location`).
+(saperly's 302 `location`). A COMPLETED stop outcome whose settlement throws is
+`UNRESOLVED` too: the vendor already did the work.
 
 Webhooks are DECLARED on docs and EXECUTED by the host ingress, scope
 POSITIONAL: a hook on the provider def is the vendor-account stream

@@ -1335,7 +1335,7 @@ async function compileResource(args: {
     }
     const id = `${providerName}/${resourceName}`;
 
-    // ---- fused provider identity (no resource-level overrides) ----------
+    // ---- fused provider identity + resolved request origin ---------------
     const inject = provider.auth?.inject;
     if (!inject) {
         throw new CompileError(
@@ -1353,19 +1353,31 @@ async function compileResource(args: {
         provider.auth?.credentials ?? zDefaultCredentials,
         `${where}: auth.credentials`,
     );
-    const baseUrl = provider.request?.baseUrl;
+    const baseUrl = def.request?.baseUrl ?? provider.request?.baseUrl;
     if (baseUrl === undefined) {
         throw new CompileError(
             CompileErrorCode.DOC_MALFORMED,
-            `${where}: provider request.baseUrl must resolve — resource ops ` +
-                `target the provider origin (declare it in ${providerFile})`,
+            `${where}: request.baseUrl must resolve — set it on the resource ` +
+                `or provider (declare the provider default in ${providerFile})`,
         );
     }
     const parsedBase = new URL(baseUrl);
     if (parsedBase.search !== "" || parsedBase.hash !== "") {
         throw new CompileError(
             CompileErrorCode.DOC_MALFORMED,
-            `${where}: baseUrl must not contain a query string or fragment`,
+            `${where}: request.baseUrl must not contain a query string or ` +
+                `fragment`,
+        );
+    }
+    // resource ops resolve `path` against the ORIGIN (utils.http), so a
+    // base path would be dropped without a word — endpoints concatenate
+    // theirs. Refuse it rather than send calls to the wrong route.
+    if (parsedBase.pathname !== "/") {
+        throw new CompileError(
+            CompileErrorCode.DOC_MALFORMED,
+            `${where}: request.baseUrl must not contain a path (got ` +
+                `${baseUrl}) — resource ops resolve paths against the ` +
+                `origin, so put the prefix in each utils.http path`,
         );
     }
     const url = new URL(baseUrl.replace(/[?#]*$/, "").replace(/\/+$/, ""))
