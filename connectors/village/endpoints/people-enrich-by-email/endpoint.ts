@@ -26,7 +26,7 @@ export default defineEndpoint({
             "cached_only is never billed. No match (404) is free.",
             "Village's own default mode, cached_first, is not offered: its " +
             "answer does not say whether it was fetched live (billed) or " +
-            "read from the cache (free).",
+            "already held by Village (free).",
             "mode realtime_only bills 2 credits even when Village already " +
             "resolved the address before (Village then charges only 1); " +
             "the answer does not say which happened.",

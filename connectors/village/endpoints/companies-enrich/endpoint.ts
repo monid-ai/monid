@@ -30,7 +30,7 @@ export default defineEndpoint({
             "is free.",
             "Village's own default mode, cached_first, is not offered: its " +
             "answer does not say whether it was fetched live (billed) or " +
-            "read from the cache (free).",
+            "already held by Village (free).",
             "mode realtime_only bills 1 credit for a domain Village has no " +
             "company for, which it reads from the company's website " +
             "instead; Village itself does not charge for that read, and " +

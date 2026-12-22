@@ -12,8 +12,9 @@ export const zEnrichMode = z.enum([
 ])
     .describe(
         "How to source the data. cached_first (Village's default): the " +
-            "cached profile if recent, otherwise a live fetch. cached_only: " +
-            "never fetch live; 404 when nothing is cached; never billed. " +
+            "profile Village holds if recent, otherwise a live fetch. " +
+            "cached_only: never fetch live; 404 when Village holds " +
+            "nothing; never billed. " +
             "realtime_only: always fetch live; billed when the fetch " +
             "returns data.",
     );
@@ -25,7 +26,7 @@ export const zEnrichMode = z.enum([
  *  the caller states it. */
 export const zPricedMode = z.enum(["realtime_only", "cached_only"]).describe(
     "realtime_only: fetch the profile live now; billed when it returns " +
-        "data. cached_only: answer only from Village's stored profiles; " +
+        "data. cached_only: answer only from the profiles Village holds; " +
         "never billed; 404 when Village holds nothing for it.",
 );
 
