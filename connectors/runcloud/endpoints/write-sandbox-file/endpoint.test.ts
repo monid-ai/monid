@@ -140,6 +140,24 @@ Deno.test(`${ID}: a chunk at an offset keeps the bytes before it (truncate false
     );
 });
 
+Deno.test(`${ID}: the status comes from the error's reason, never from the path`, async () => {
+    const cases: [string, string, number][] = [
+        ["/tmp/no such file", "is a directory", 422],
+        ["/tmp/a: permission denied", "is a directory", 422],
+        ["/tmp/permission denied", "no such file or directory", 404],
+        ["/tmp/no such file", "permission denied", 403],
+    ];
+    for (const [path, reason, status] of cases) {
+        const { engine } = capture(200, { error: `open ${path}: ${reason}` });
+        const loaded = await engine.load(await testSealedUnit(ID));
+        const result = await loaded.run({
+            pathParams: P,
+            body: { path, content: "YWJj" },
+        });
+        assertEquals(result.httpStatus, status, `${path}: ${reason}`);
+    }
+});
+
 Deno.test(`${ID}: "operation not permitted" settles as a 403, zero usage`, async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),

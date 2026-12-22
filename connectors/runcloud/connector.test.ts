@@ -474,6 +474,10 @@ Deno.test("runcloud interactions: the gate enforces the SDK's own bounds", async
         ["runcloud#open-url", { url: "https://example.com/%zz" }],
         ["runcloud#open-url", { url: "https:///path" }],
         ["runcloud#open-url", { url: "https:example.com" }],
+        ["runcloud#open-url", { url: "https://:8080/" }],
+        ["runcloud#open-url", { url: "https://@/" }],
+        ["runcloud#open-url", { url: "https://user:pw@/" }],
+        ["runcloud#open-url", { url: "https://user@:8080/" }],
         ["runcloud#open-url", { url: "https://example.com/\u0007" }],
     ];
     for (const [id, body] of rejected) {
@@ -492,12 +496,29 @@ Deno.test("runcloud interactions: the gate enforces the SDK's own bounds", async
     }
 });
 
+Deno.test("runcloud swipe: the shortest and longest durations pass the gate", async () => {
+    for (const durationMs of [50, 30_000]) {
+        await assertInputAccepted({
+            unit: await testSealedUnit("runcloud#swipe"),
+            input: {
+                pathParams: SESSION,
+                body: { from: { x: 0, y: 0 }, to: { x: 1, y: 1 }, durationMs },
+            },
+            mode: "replay",
+            resources: OWNED,
+        });
+    }
+});
+
 Deno.test("runcloud open-url: the gate still lets real links and app schemes through", async () => {
     const unit = await testSealedUnit("runcloud#open-url");
     for (
         const url of [
             "https://example.com/a%20b?q=1#top",
             "http://localhost:8081",
+            "https://user:pw@example.com:8443/a@b",
+            "http://[::1]:8081/",
+            "https://example.com?next=a@b",
             "myapp://settings",
             "exp://192.168.1.10:8081",
             "mailto:someone@example.com",
@@ -732,12 +753,17 @@ Deno.test({
                     false,
                     `${endpoint}: ${JSON.stringify(result.output)}`,
                 );
-                assertEquals(result.usage, { credits: {}, evidence: {} });
-                assert(
-                    typeof result.output === "object" &&
-                        result.output !== null,
-                    endpoint,
-                );
+                assertEquals(typeof result.usage.credits, "object", endpoint);
+                assertEquals(typeof result.usage.evidence, "object", endpoint);
+                const answer = result.output as Record<string, Json>;
+                if (endpoint === "device-logs") {
+                    assert(Array.isArray(answer.entries), endpoint);
+                } else {
+                    assertEquals(answer.ok, true, endpoint);
+                    if (endpoint !== "open-url") {
+                        assertEquals(typeof answer.action, "string", endpoint);
+                    }
+                }
             }
         } finally {
             const stopped = await runEndpoint({

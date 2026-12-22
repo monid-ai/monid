@@ -7,9 +7,12 @@ import { z } from "zod";
  *  Custom app schemes stay allowed. */
 export const zOpenUrlBody = z.object({
     url: z.string().min(1).max(4096)
+        // deno-lint-ignore no-control-regex
         .regex(/^[A-Za-z][A-Za-z0-9+.-]*:[^\s\x00-\x1f\x7f]+$/)
         .regex(/^[^%]*(%[0-9A-Fa-f]{2}[^%]*)*$/)
-        .regex(/^(?![Hh][Tt][Tt][Pp][Ss]?:(?!\/\/[^/?#\s]))/)
+        .regex(
+            /^(?![Hh][Tt][Tt][Pp][Ss]?:(?!\/\/(?:[^/?#\s]*@)?[^/?#\s@:][^/?#\s@]*(?:[/?#]|$)))/,
+        )
         .regex(
             /^(?!(?:[Aa][Bb][Oo][Uu][Tt]|[Dd][Aa][Tt][Aa]|[Ff][Ii][Ll][Ee]|[Jj][Aa][Vv][Aa][Ss][Cc][Rr][Ii][Pp][Tt]|[Vv][Bb][Ss][Cc][Rr][Ii][Pp][Tt]):)/,
         )

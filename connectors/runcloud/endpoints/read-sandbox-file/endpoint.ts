@@ -95,7 +95,10 @@ export default defineEndpoint({
                 res.status >= 200 && res.status < 300 &&
                 typeof error === "string"
             ) {
-                const text = error.toLowerCase();
+                // "<op> <path>: <reason>": match the reason only, so a path
+                // that contains "no such file" cannot pick the status
+                const text = error.slice(error.lastIndexOf(": ") + 1)
+                    .toLowerCase();
                 const status = text.includes("no such file")
                     ? 404
                     : text.includes("permission denied") ||

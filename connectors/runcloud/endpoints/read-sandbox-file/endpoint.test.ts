@@ -141,6 +141,24 @@ Deno.test(`${ID}: every read sends a length, so offset is honoured and a chunk i
     );
 });
 
+Deno.test(`${ID}: the status comes from the error's reason, never from the path`, async () => {
+    const cases: [string, string, number][] = [
+        ["/tmp/no such file", "is a directory", 422],
+        ["/tmp/a: permission denied", "is a directory", 422],
+        ["/tmp/permission denied", "no such file or directory", 404],
+        ["/tmp/no such file", "permission denied", 403],
+    ];
+    for (const [path, reason, status] of cases) {
+        const { engine } = capture(200, { error: `read ${path}: ${reason}` });
+        const loaded = await engine.load(await testSealedUnit(ID));
+        const result = await loaded.run({
+            pathParams: P,
+            body: { path },
+        });
+        assertEquals(result.httpStatus, status, `${path}: ${reason}`);
+    }
+});
+
 Deno.test(`${ID}: "not a directory" settles as a 422, not a 404`, async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
