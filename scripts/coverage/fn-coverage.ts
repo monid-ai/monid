@@ -39,8 +39,27 @@ export interface FnCoverage {
     missed: string[];
 }
 
-/** Statements and concise arrow bodies, as [start, end] in the fn source. */
-function statementsOf({ src, kind }: FnEntry): [number, number][] {
+/** The function literal that `node` is or, for a block body, returns. */
+function literal(
+    node: ts.Node | undefined,
+): ts.ArrowFunction | ts.FunctionExpression | undefined {
+    while (node && ts.isParenthesizedExpression(node)) node = node.expression;
+    if (node && ts.isBlock(node)) {
+        const last = node.statements.at(-1);
+        return last && ts.isReturnStatement(last)
+            ? literal(last.expression)
+            : undefined;
+    }
+    return node && (ts.isArrowFunction(node) || ts.isFunctionExpression(node))
+        ? node
+        : undefined;
+}
+
+/**
+ * Where the fn's body starts, and its statements and concise arrow bodies as
+ * [start, end], all as offsets in the fn source.
+ */
+function layoutOf({ src, kind, provenance }: FnEntry) {
     const file = ts.createSourceFile(
         "fn.js",
         `(${src})`,
@@ -48,23 +67,33 @@ function statementsOf({ src, kind }: FnEntry): [number, number][] {
         true,
         ts.ScriptKind.JS,
     );
-    // Linking alone runs a factory's outer body; only the inner fn counts.
-    const minDepth = kind === FnEntryKind.FACTORY ? 2 : 1;
-    const found: [number, number][] = [];
-    const visit = (node: ts.Node, depth: number) => {
+    const [root] = file.statements;
+    const outer = literal(
+        ts.isExpressionStatement(root) ? root.expression : undefined,
+    );
+    // Linking alone runs a factory's own body; only the fn it returns counts.
+    const fn = kind === FnEntryKind.FACTORY ? literal(outer?.body) : outer;
+    if (!fn) {
+        throw new Error(
+            `${provenance}: expected a function literal` +
+                (kind === FnEntryKind.FACTORY ? " that returns one" : ""),
+        );
+    }
+    // -1: the "(" added above
+    const start = (node: ts.Node) => node.getStart(file) - 1;
+    const statements: [number, number][] = [];
+    const visit = (node: ts.Node) => {
         const concise = ts.isArrowFunction(node.parent) &&
             node.parent.body === node && !ts.isBlock(node);
         const statement = ts.isStatement(node) && !ts.isBlock(node) &&
             !ts.isFunctionDeclaration(node);
-        if (depth >= minDepth && (concise || statement)) {
-            // -1: the "(" added above
-            found.push([node.getStart(file) - 1, node.end - 1]);
+        if (concise || statement) {
+            statements.push([start(node), node.end - 1]);
         }
-        const inner = ts.isFunctionLike(node) ? depth + 1 : depth;
-        node.forEachChild((child) => visit(child, inner));
+        node.forEachChild(visit);
     };
-    file.statements.forEach((node) => visit(node, 0));
-    return found;
+    visit(fn.body);
+    return { body: start(fn.body), statements };
 }
 
 /** Coverage of each entry, summed over every script record of the run. */
@@ -91,18 +120,19 @@ export function fnCoverage(
                 );
             }
         }
-        const statements = statementsOf(entry);
-        const missed = statements.filter(([start]) => {
+        const reached = (start: number) => {
             const at = start + SRC_OFFSET;
-            return !records.some((ranges) =>
+            return records.some((ranges) =>
                 (ranges.find((range) =>
                     range.startOffset <= at && at < range.endOffset
                 )?.count ?? 0) > 0
             );
-        });
+        };
+        const { body, statements } = layoutOf(entry);
+        const missed = statements.filter(([start]) => !reached(start));
         return {
             provenance: entry.provenance,
-            ran: missed.length < statements.length || statements.length === 0,
+            ran: reached(body),
             statements: statements.length,
             missed: missed.map(([start, end]) => entry.src.slice(start, end)),
         };

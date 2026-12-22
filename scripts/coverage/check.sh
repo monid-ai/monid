@@ -3,8 +3,8 @@ set -uo pipefail
 
 # Coverage of what a pull request adds or changes, as markdown on stdout.
 #
-#   bash scripts/test-ci.sh --coverage=<dir> --coverage-raw-data-only \
-#       --preload=scripts/coverage/mark-fns.ts
+#   bash scripts/test-ci.sh --coverage=<dir> --clean \
+#       --coverage-raw-data-only --preload=scripts/coverage/mark-fns.ts
 #   bash scripts/coverage/check.sh <dir> origin/main
 #
 # Fails when engine/ and shared/ lines or connector fn statements are under
@@ -26,7 +26,9 @@ trap 'git worktree remove --force "$work/base" 2>/dev/null; rm -rf "$work"' EXIT
         (cd "$work/base" && bash "$script" "$work/base.json") &&
         deno coverage "$coverage" --lcov --exclude=/connector-fns/ \
             --output="$work/lcov" &&
-        git diff --name-only --diff-filter=AM "$base" HEAD -- \
+        # The working tree, as in the bundle and in diff-cover. A renamed file
+        # counts as added.
+        git diff --name-only --no-renames --diff-filter=AM "$base" -- \
             'engine/*.ts' 'shared/*.ts' ':!shared/testing/' ':!*.test.ts' \
             >"$work/changed"
 } >&2 || exit 1

@@ -1,5 +1,6 @@
 import { assertEquals, assertThrows } from "@std/assert";
 import { type FnEntry, FnEntryKind } from "@shared/core";
+import { instantiate } from "../../engine/link.ts";
 import {
     FN_URL,
     fnCoverage,
@@ -36,6 +37,24 @@ Deno.test("markFn names a linked fn and leaves other sources alone", () => {
     assertEquals(markFn(body).startsWith(`${body}\n//# sourceURL=`), true);
     assertEquals(markFn(body).includes(FN_URL), true);
     assertEquals(markFn("return 1"), "return 1");
+});
+
+Deno.test("markFn names the source engine/link.ts evaluates", () => {
+    const bodies: string[] = [];
+    const real = globalThis.Function;
+    globalThis.Function = new Proxy(real, {
+        construct: (target, args) => {
+            bodies.push(String(args[0]));
+            return Reflect.construct(target, args);
+        },
+    });
+    try {
+        const src = "()=>1";
+        instantiate(entry(src), { $fn: { key: "x" } }, "test");
+    } finally {
+        globalThis.Function = real;
+    }
+    assertEquals(bodies.map((body) => markFn(body) !== body), [true]);
 });
 
 Deno.test("fnCoverage lists the statements no run reached", () => {
@@ -75,6 +94,33 @@ Deno.test("fnCoverage: linking a factory is not a run of its fn", () => {
         statements: 1,
         missed: [],
     });
+});
+
+Deno.test("fnCoverage: a factory's own helpers are not its fn", () => {
+    const inner = "({data})=>data[key]";
+    const helper = "()=>{const a=1;const b=2;return a+b;}";
+    const src =
+        `(name)=>{const make=${helper};const key=name+make();return ${inner};}`;
+    const linked = record(src, [src, 1], [helper, 1], [inner, 0]);
+    assertEquals(
+        fnCoverage([entry(src, FnEntryKind.FACTORY)], [linked])[0],
+        {
+            provenance: "connectors/x/endpoint.ts#usage.estimate",
+            ran: false,
+            statements: 1,
+            missed: ["data[key]"],
+        },
+    );
+});
+
+Deno.test("fnCoverage: an empty fn ran only when a test called it", () => {
+    for (const src of ["async()=>{}", "function(){}"]) {
+        const ran = (count: number) =>
+            fnCoverage([entry(src)], [record(src, [src, count])])[0].ran;
+        assertEquals(ran(1), true);
+        assertEquals(ran(0), false);
+        assertEquals(fnCoverage([entry(src)], [])[0].ran, false);
+    }
 });
 
 Deno.test("fnCoverage fails when the source offset moved", () => {
