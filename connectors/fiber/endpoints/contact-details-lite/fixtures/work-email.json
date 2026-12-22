@@ -1,0 +1,66 @@
+{
+    "name": "work-email",
+    "description": "Recorded live by Monid (MON-1113, 2026-12-18 UTC) with Monid's Fiber key; PII scrubbed and arrays trimmed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.fiber.ai/v1/contact-details/lite",
+                "body": {
+                    "input": {
+                        "mode": "linkedin",
+                        "linkedinIdentifier": "williamhgates"
+                    },
+                    "enrichmentType": {
+                        "getWorkEmails": true,
+                        "getPersonalEmails": false,
+                        "getPhoneNumbers": false
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "output": {
+                        "profile": {
+                            "emails": [
+                                {
+                                    "emailAddress": "user@example.com",
+                                    "type": "work",
+                                    "validationStatus": "valid",
+                                    "deliverabilityScore": 99,
+                                    "isCatchAll": false
+                                },
+                                {
+                                    "emailAddress": "user@example.com",
+                                    "type": "work",
+                                    "validationStatus": "valid",
+                                    "deliverabilityScore": 99,
+                                    "isCatchAll": false
+                                }
+                            ],
+                            "unmatchedWorkEmails": [
+                                {
+                                    "emailAddress": "user@example.com",
+                                    "type": "work",
+                                    "validationStatus": "valid",
+                                    "deliverabilityScore": 99,
+                                    "isCatchAll": false
+                                }
+                            ],
+                            "phoneNumbers": []
+                        }
+                    },
+                    "chargeInfo": {
+                        "method": "charged-now",
+                        "creditsCharged": 1
+                    },
+                    "advice": [
+                        "Found 3 emails via lite reveal at the lowest cost per contact.",
+                        "Use bounce detection to verify deliverability before sending outreach."
+                    ]
+                }
+            }
+        }
+    ]
+}
