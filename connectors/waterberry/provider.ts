@@ -73,8 +73,7 @@ export default defineProvider({
         }),
         start: async ({ utils }) => {
             const response = await utils.request();
-            const raw = response.headers["x-credits-charged"] ??
-                response.headers["x-waterberry-credits"];
+            const raw = response.headers["x-credits-charged"];
             const parsed = raw !== undefined && /^\d+$/.test(raw.trim())
                 ? Number(raw)
                 : undefined;

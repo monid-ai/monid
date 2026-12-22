@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const zLinkedInCompanyBody = z.strictObject({
+const zBase = z.strictObject({
     url: z.string().min(1).describe(
         "Public LinkedIn company URL (e.g. https://www.linkedin.com/company/stripe). Supply url or handle.",
     ).optional(),
@@ -11,3 +11,8 @@ export const zLinkedInCompanyBody = z.strictObject({
         "Set to 'enabled' for Zero Data Retention (skips gateway cache).",
     ).optional(),
 });
+
+export const zLinkedInCompanyBody = z.union([
+    zBase.required({ url: true }),
+    zBase.required({ handle: true }),
+]);

@@ -53,7 +53,7 @@ const CASES: Record<string, { input: RunInput; credits: number }> = {
     },
 };
 
-Deno.test("waterberry: every endpoint settles 1 credit on happy receipt and estimates 1 credit", async () => {
+Deno.test("waterberry: every endpoint settles 1 credit, estimates 1 credit, and relays full output untouched", async () => {
     const bundle = await testBundle();
     const waterberryIds = Object.keys(bundle.endpoints).filter((id) =>
         id.startsWith("waterberry#")
@@ -78,10 +78,11 @@ Deno.test("waterberry: every endpoint settles 1 credit on happy receipt and esti
             credits: { default: spec.credits },
             evidence: { CREDIT: spec.credits },
         });
+        assertEquals(res.output, fixture.calls[0].res.body);
     }
 });
 
-Deno.test("waterberry: miss (found: false) with X-Waterberry-Credits: 0 settles at zero", async () => {
+Deno.test("waterberry: miss (found: false) with X-Credits-Charged: 0 settles at zero and relays body", async () => {
     const fixture = await loadFixture(`${FIXTURES}miss-0-credit.json`);
     const unit = await testSealedUnit("waterberry#linkedin/profile");
     const res = await runEndpoint({
@@ -93,7 +94,7 @@ Deno.test("waterberry: miss (found: false) with X-Waterberry-Credits: 0 settles 
     assertEquals(res.httpStatus, 200);
     assertEquals(res.isProviderError, false);
     assertEquals(res.usage, { credits: {}, evidence: { CREDIT: 0 } });
-    assertEquals((res.output as Record<string, Json>).found, false);
+    assertEquals(res.output, fixture.calls[0].res.body);
 });
 
 Deno.test("waterberry: 401 provider error digests error envelope and settles at zero", async () => {

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const zAmazonProductBody = z.strictObject({
+const zBase = z.strictObject({
     asin: z.string().min(1).describe(
         "10-character Amazon ASIN (e.g. 'B0DS69HMN6'). Supply asin or url.",
     ).optional(),
@@ -14,3 +14,8 @@ export const zAmazonProductBody = z.strictObject({
         "Amazon product URL. Supply asin or url.",
     ).optional(),
 });
+
+export const zAmazonProductBody = z.union([
+    zBase.required({ asin: true }),
+    zBase.required({ url: true }),
+]);
