@@ -182,9 +182,9 @@ Deno.test("reddit-scraper: a body the estimate cannot bound is rejected before a
         communityNames: ["a"],
         maxCommentsPerPost: 5,
     });
-    // no source, or an empty one
+    // no source, or a blank name
     await rejects({ scrapeMode: "posts", maxPostsPerCommunity: 5 });
-    await rejects({ ...POSTS, communityNames: [] });
+    await rejects({ ...POSTS, communityNames: [""] });
     // a second source, or an unknown key, smuggled in
     await rejects({ ...POSTS, searchQueries: ["x"] });
     await rejects({ ...POSTS, usernames: ["x"], maxPostsPerUser: 1 });
@@ -203,6 +203,22 @@ Deno.test("reddit-scraper: a body the estimate cannot bound is rejected before a
         includeCommentReplies: true,
     });
     await rejects({ ...POSTS, maxPostsPerCommunity: 0 });
+});
+
+Deno.test("reddit-scraper: an empty source estimates 0, but empty communityQueries still lists the community", async () => {
+    const empty: Array<[Json, string]> = [
+        [{ ...POSTS, communityNames: [] }, "post"],
+        [
+            { scrapeMode: "comments", startUrls: [], maxCommentsPerPost: 5 },
+            "comment",
+        ],
+        [{ scrapeMode: "users", usernames: [] }, "user"],
+    ];
+    for (const [body, line] of empty) {
+        assertEquals((await estimate(body)).evidence[line], 0);
+    }
+    const listing = await estimate({ ...POSTS, communityQueries: [] });
+    assertEquals(listing.evidence.post, 5);
 });
 
 Deno.test("reddit-scraper: startUrls takes post and comment permalinks only", async () => {
@@ -395,4 +411,75 @@ Deno.test("reddit-scraper: stop that cannot see the run settle flags it for reco
         ...Array.from({ length: 10 }, () => status("ABORTING")),
     );
     assertEquals(stopped.kind, StopKind.UNRESOLVED);
+});
+
+/** Stop a parked run; `reply` answers each vendor call, or throws. */
+const stopWith = async (reply: (call: string) => Json) => {
+    const calls: string[] = [];
+    let clock = 0;
+    const engine = new Engine({
+        now: () => new Date(clock),
+        sleep: (ms) => {
+            clock += ms;
+            return Promise.resolve();
+        },
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (input) => {
+                const url = String(
+                    input instanceof Request ? input.url : input,
+                );
+                if (url.endsWith("/runs")) {
+                    return Promise.resolve(
+                        Response.json(started.res.body, { status: 201 }),
+                    );
+                }
+                const call = url.endsWith("/abort")
+                    ? "abort"
+                    : url.includes("/datasets/")
+                    ? "rows"
+                    : "status";
+                calls.push(call);
+                return Promise.resolve().then(() => Response.json(reply(call)));
+            },
+        }),
+    });
+    const loaded = await engine.load(await testSealedUnit(ID));
+    const handle = { runId: "test-run" };
+    const parked = await loaded.start({ body: POSTS }, handle);
+    assert(parked.kind === RunKind.RUNNING);
+    const stopped = await loaded.stop({ body: POSTS }, parked.state, handle);
+    return { stopped, calls };
+};
+const ABORTED = { data: { status: "ABORTED", defaultDatasetId: "DS1" } };
+
+Deno.test("reddit-scraper: stop retries a request that gets no answer, then settles the rows", async () => {
+    for (const lost of ["abort", "status", "rows"]) {
+        let dropped = false;
+        const { stopped, calls } = await stopWith((call) => {
+            if (call === lost && !dropped) {
+                dropped = true;
+                throw new TypeError("connection reset");
+            }
+            return call === "rows" ? [{ id: "a" }] : ABORTED;
+        });
+        assert(stopped.kind === RunKind.COMPLETED, lost);
+        assertEquals(stopped.usage.evidence.post, 1, lost);
+        // the abort is sent again only when it was the one that got lost
+        assertEquals(
+            calls.filter((call) => call === "abort").length,
+            lost === "abort" ? 2 : 1,
+        );
+    }
+});
+
+Deno.test("reddit-scraper: stop that gets no answer flags the run for reconciliation", async () => {
+    for (const lost of ["abort", "status", "rows"]) {
+        const { stopped, calls } = await stopWith((call) => {
+            if (call === lost) throw new TypeError("connection reset");
+            return ABORTED;
+        });
+        assertEquals(stopped.kind, StopKind.UNRESOLVED, lost);
+        assertEquals(calls.filter((call) => call === lost).length, 3);
+    }
 });

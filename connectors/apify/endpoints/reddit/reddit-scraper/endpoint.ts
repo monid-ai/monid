@@ -3,8 +3,8 @@ import { z } from "zod";
 import { zRedditPostUrl, zRedditScraperBody } from "./schema/inputs.ts";
 import { zRedditScraperOutput } from "./schema/output.ts";
 
-/** Names and search terms: at least one, none empty. */
-const zNames = z.array(z.string().min(1)).min(1);
+/** Names and search terms: none blank. An empty list estimates 0. */
+const zNames = z.array(z.string().min(1));
 const vendor = zRedditScraperBody.shape;
 
 /*
@@ -46,7 +46,7 @@ const zPostsBySearch = z.object({
 
 const zCommentsByPost = z.object({
     scrapeMode: z.literal("comments"),
-    startUrls: z.array(zRedditPostUrl).min(1).describe(
+    startUrls: z.array(zRedditPostUrl).describe(
         "Post or comment permalinks. A comment permalink returns that one " +
             "comment.",
     ),
@@ -256,57 +256,79 @@ export default defineEndpoint({
                 );
             }
             const runPath = "/v2/actor-runs/" + encodeURIComponent(runId);
-            const aborted = await utils.http({
-                method: "POST",
-                path: runPath + "/abort",
-            });
-            if (aborted.status < 200 || aborted.status >= 300) {
-                // an already-finished run refuses; the reads below decide
-                logger.warn("apify abort refused", {
-                    runId,
-                    status: aborted.status,
-                });
-            }
+            let abortSent = false;
+            let failures = 0;
             for (let attempt = 0; attempt < 10; attempt += 1) {
                 if (attempt > 0) await utils.sleep(3_000);
-                const res = await utils.http({ method: "GET", path: runPath });
-                if (res.status < 200 || res.status >= 300) continue;
-                const status = utils.json.optionalGet(
-                    res.body,
-                    "$.data.status",
-                );
-                if (
-                    status !== "SUCCEEDED" && status !== "FAILED" &&
-                    status !== "ABORTED" && status !== "TIMED-OUT"
-                ) continue;
-                const datasetId = utils.json.optionalGet(
-                    res.body,
-                    "$.data.defaultDatasetId",
-                ) ?? utils.json.optionalGet(
-                    data.lifecycle.state,
-                    "$.data.datasetId",
-                );
-                if (typeof datasetId !== "string" || datasetId === "") break;
-                const rows = await utils.http({
-                    method: "GET",
-                    path: "/v2/datasets/" + encodeURIComponent(datasetId) +
-                        "/items",
-                });
-                if (rows.status < 200 || rows.status >= 300) continue;
-                const items = Array.isArray(rows.body) ? rows.body : [];
-                // nothing to deliver: a plain stop, nothing billed
-                if (items.length === 0) return;
-                const kind = "COMPLETED";
-                const phase = "settled";
-                return {
-                    kind,
-                    httpStatus: 200,
-                    output: items,
-                    state: {
-                        externalRunId: runId,
-                        data: { phase, datasetId },
-                    },
-                };
+                try {
+                    if (!abortSent) {
+                        const aborted = await utils.http({
+                            method: "POST",
+                            path: runPath + "/abort",
+                        });
+                        abortSent = true;
+                        if (aborted.status < 200 || aborted.status >= 300) {
+                            // an already-finished run refuses; the reads
+                            // below decide
+                            logger.warn("apify abort refused", {
+                                runId,
+                                status: aborted.status,
+                            });
+                        }
+                    }
+                    const res = await utils.http({
+                        method: "GET",
+                        path: runPath,
+                    });
+                    if (res.status < 200 || res.status >= 300) continue;
+                    const status = utils.json.optionalGet(
+                        res.body,
+                        "$.data.status",
+                    );
+                    if (
+                        status !== "SUCCEEDED" && status !== "FAILED" &&
+                        status !== "ABORTED" && status !== "TIMED-OUT"
+                    ) continue;
+                    const datasetId = utils.json.optionalGet(
+                        res.body,
+                        "$.data.defaultDatasetId",
+                    ) ?? utils.json.optionalGet(
+                        data.lifecycle.state,
+                        "$.data.datasetId",
+                    );
+                    if (typeof datasetId !== "string" || datasetId === "") {
+                        break;
+                    }
+                    const rows = await utils.http({
+                        method: "GET",
+                        path: "/v2/datasets/" + encodeURIComponent(datasetId) +
+                            "/items",
+                    });
+                    if (rows.status < 200 || rows.status >= 300) continue;
+                    const items = Array.isArray(rows.body) ? rows.body : [];
+                    // nothing to deliver: a plain stop, nothing billed
+                    if (items.length === 0) return;
+                    const kind = "COMPLETED";
+                    const phase = "settled";
+                    return {
+                        kind,
+                        httpStatus: 200,
+                        output: items,
+                        state: {
+                            externalRunId: runId,
+                            data: { phase, datasetId },
+                        },
+                    };
+                } catch (error) {
+                    // no answer (network, timeout): try again, but do not
+                    // hold a cancel for ten 30 s timeouts
+                    failures += 1;
+                    logger.warn("apify stop request failed", {
+                        runId,
+                        error: String(error),
+                    });
+                    if (failures === 3) break;
+                }
             }
             const kind = "UNRESOLVED";
             return {
@@ -378,10 +400,11 @@ export default defineEndpoint({
             const body = data.input.body;
             switch (body.scrapeMode) {
                 case "posts": {
+                    // no search terms leaves the communities' own listing
                     const posts = "communityNames" in body
                         ? body.communityNames.length *
                             ("communityQueries" in body
-                                ? body.communityQueries.length
+                                ? Math.max(1, body.communityQueries.length)
                                 : 1) *
                             body.maxPostsPerCommunity
                         : "usernames" in body
