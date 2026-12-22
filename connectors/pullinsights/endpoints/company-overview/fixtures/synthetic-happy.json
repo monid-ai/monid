@@ -1,0 +1,70 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC: one running tick, then a result",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://account.pullinsights.dev/v1/jobs"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "job_id": "00000000-0000-4000-8000-000000000001",
+                    "status": "accepted"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://account.pullinsights.dev/v1/jobs/00000000-0000-4000-8000-000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "job_id": "00000000-0000-4000-8000-000000000001",
+                    "status": "running"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://account.pullinsights.dev/v1/jobs/00000000-0000-4000-8000-000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "job_id": "00000000-0000-4000-8000-000000000001",
+                    "status": "completed",
+                    "data_found": true,
+                    "result": {
+                        "schema_version": "1.0",
+                        "type": "company_overview",
+                        "data": {
+                            "company": {
+                                "company_data": {
+                                    "company_name": "Example Inc",
+                                    "company_domain": "example.com"
+                                }
+                            }
+                        },
+                        "sources": [
+                            {
+                                "provider": "x",
+                                "snapshot_id": "s"
+                            }
+                        ],
+                        "graph": {
+                            "entities": 1
+                        },
+                        "continuation_token": null,
+                        "has_more": false
+                    },
+                    "error": null
+                }
+            }
+        }
+    ]
+}
