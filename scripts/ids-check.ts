@@ -2,7 +2,7 @@ import { join } from "@std/path";
 import { compileToOutput, REPO_ROOT } from "./lib.ts";
 
 /**
- * `deno task ids:check [--update]` — the IDENTITY GUARD (design D46).
+ * `deno task ids:check [--update]` — the IDENTITY GUARD (design D45).
  *
  * Doc ids are PUBLIC API: an endpoint id ("saperly#place-calls") or
  * resource id ("saperly/phone-number") that drifts silently breaks every

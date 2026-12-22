@@ -60,13 +60,18 @@ branch, envelope shape untouched.
 
 ## D6 — Synthetic fixtures until a key exists
 
-No `FUNDABLE_API_KEY` is held; fixtures are synthesized from the v1 adaptor
-tests and the 2026-09-01 OpenAPI capture, `synthetic-` prefixed, one per
+At the initial port, no `FUNDABLE_API_KEY` was held. Fixtures were synthesized
+from the v1 adaptor tests and the 2026-09-01 OpenAPI capture, `synthetic-` prefixed, one per
 billing shape (row-billed happy/empty/error, flat lookup happy/404,
 path-param lookup happy/empty-arrays, 0.1 search on zero results, FREE
 resolver). Unverified against real traffic — the second wave's D8 lists
 what synthetics have missed before (trailing-slash 307s, envelopes).
 Replace via `deno task record` when a key arrives.
+
+On 2026-12-15, all three live fuzzy searches returned HTTP 200 with no
+matches and `meta.credits_used: 0`. The estimate reports an upper bound of 0.1 credit.
+At settlement each search counts one billable result when any matches
+are present, and zero when the response is empty.
 
 ## D7 — Compiler fix (port-discovered): `{pathParam}` survives url normalization
 

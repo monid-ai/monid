@@ -273,6 +273,138 @@ Deno.test("resources: utils.resources on an UNBOUND doc throws RESOURCES_UNDECLA
     assert(String(error).includes("RESOURCES_UNDECLARED"));
 });
 
+Deno.test("resources: request.baseUrl overrides the provider origin and defaults to it", async () => {
+    const inherited = await bundleOf();
+    const inheritedDoc = inherited.resources?.["resdemo/widget"];
+    assert(inheritedDoc);
+    assertEquals(
+        inheritedDoc.request.url,
+        "https://api.resdemo.test",
+    );
+
+    const overridden = await bundleOf((connectors) => {
+        const resource = connectors[0].resources?.[0];
+        assert(resource);
+        for (const endpoint of connectors[0].endpoints) {
+            endpoint.def.request.baseUrl = "https://api.resdemo.test";
+        }
+        delete connectors[0].provider.request;
+        resource.def.request = {
+            baseUrl: "https://resource.resdemo.test",
+        };
+    });
+    const overriddenDoc = overridden.resources?.["resdemo/widget"];
+    assert(overriddenDoc);
+    assertEquals(
+        overriddenDoc.request.url,
+        "https://resource.resdemo.test",
+    );
+    // same doc shape, same engine behavior: the override raises no floor
+    assertEquals(overriddenDoc.minEngineVersion, inheritedDoc.minEngineVersion);
+});
+
+Deno.test("resources compiler: resource and provider must resolve a base URL", async () => {
+    await assertRejects(
+        () =>
+            bundleOf((connectors) => {
+                delete connectors[0].provider.request;
+            }),
+        CompileError,
+        "request.baseUrl must resolve",
+    );
+});
+
+Deno.test("resources compiler: request.baseUrl rejects query strings and fragments", async () => {
+    for (
+        const baseUrl of [
+            "https://resource.resdemo.test?token=value",
+            "https://resource.resdemo.test#section",
+        ]
+    ) {
+        await assertRejects(
+            () =>
+                bundleOf((connectors) => {
+                    const resource = connectors[0].resources?.[0];
+                    assert(resource);
+                    resource.def.request = { baseUrl };
+                }),
+            CompileError,
+            "must not contain a query string or fragment",
+        );
+    }
+});
+
+Deno.test("resources compiler: request.baseUrl must not carry a path", async () => {
+    // utils.http resolves paths against the origin: a base path would be
+    // dropped without a word, whether the resource or the provider set it
+    for (
+        const setOrigin of [
+            (connectors: ConnectorSource[]) => {
+                connectors[0].resources![0].def.request = {
+                    baseUrl: "https://resource.resdemo.test/v2",
+                };
+            },
+            (connectors: ConnectorSource[]) => {
+                connectors[0].provider.request = {
+                    ...connectors[0].provider.request,
+                    baseUrl: "https://api.resdemo.test/v1",
+                };
+            },
+        ]
+    ) {
+        await assertRejects(
+            () => bundleOf(setOrigin),
+            CompileError,
+            "request.baseUrl must not contain a path",
+        );
+    }
+    // a trailing slash is no path
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].resources![0].def.request = {
+            baseUrl: "https://resource.resdemo.test/",
+        };
+    });
+    assertEquals(
+        bundle.resources?.["resdemo/widget"]?.request.url,
+        "https://resource.resdemo.test",
+    );
+});
+
+Deno.test("resources: auth is scoped to the resolved resource origin", async () => {
+    const bundle = await bundleOf((connectors) => {
+        const source = connectors[0].resources?.[0];
+        assert(source);
+        const resource = source.def;
+        resource.request = { baseUrl: "https://resource.resdemo.test" };
+        resource.lifecycle.verify = async ({ utils }) => {
+            await utils.http({ method: "GET", path: "/widgets" });
+            await utils.http({
+                method: "GET",
+                url: "https://api.resdemo.test/widgets",
+            });
+            return { active: true };
+        };
+    });
+    const requests: Array<{ url: string; hasAuth: boolean }> = [];
+    const loaded = await new Engine({
+        transport: {
+            execute: (request) => {
+                requests.push({
+                    url: request.url,
+                    hasAuth: request.auth !== undefined,
+                });
+                return Promise.resolve({ status: 200, body: "{}" });
+            },
+        },
+    }).loadResource(sealResourceUnit(bundle, "resdemo/widget"));
+
+    await loaded.verify(OWNED[0]);
+    assertEquals(requests, [
+        { url: "https://resource.resdemo.test/widgets", hasAuth: true },
+        { url: "https://api.resdemo.test/widgets", hasAuth: false },
+    ]);
+});
+
 Deno.test("resources: ownership gate — foreign is the uniform 404; owned proceeds; CREATES seeds", async () => {
     const bundle = await bundleOf();
     const engine = new Engine({
@@ -348,6 +480,47 @@ Deno.test("resources: gated instances ride into lifecycle fns as data.resources[
         resource: "resdemo/widget",
         externalId: "w-1",
     }]);
+});
+
+Deno.test("resources: a seed must match its provision binding", async (t) => {
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].endpoints[0].def.resources!.provisions![0].seed = (
+            { data, utils },
+        ) => ({
+            resource: utils.json.str(data.output, "$.resource"),
+            externalId: "w-2",
+            data: { color: "red" },
+        });
+    });
+    const unit = sealUnit(bundle, "resdemo#widgets");
+    for (const resource of ["resdemo/other", "other/widget"]) {
+        await t.step(resource, async () => {
+            const make = await new Engine({
+                transport: scripted([{ status: 200, body: { resource } }]),
+                resources: reader([]),
+            }).load(unit);
+            const error = await assertRejects(
+                () => make.run({ body: { color: "red" } }),
+                EngineError,
+                `seed resource "${resource}"`,
+            );
+            assertEquals(error.code, EngineErrorCode.PROVISION_CONSTRUCT);
+            assert(error.message.includes('"resdemo/widget"'));
+        });
+    }
+});
+
+Deno.test("resources: a null provision seed emits no resource effects", async () => {
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].endpoints[0].def.resources!.provisions![0].seed = () =>
+            null;
+    });
+    const make = await new Engine({
+        transport: scripted([{ status: 200, body: {} }]),
+        resources: reader([]),
+    }).load(sealUnit(bundle, "resdemo#widgets"));
+    const result = await make.run({ body: { color: "red" } });
+    assertEquals(result.resources, undefined);
 });
 
 Deno.test("resources: a seed that cannot construct is PROVISION_CONSTRUCT", async () => {
@@ -444,6 +617,79 @@ Deno.test("resources: utils.sleep is bounded — a per-call breach is FN_CONTRAC
     const loaded = await engine.load(sealUnit(bundle, "resdemo#sleepy"));
     const error = await assertRejects(() => loaded.run({}), EngineError);
     assertEquals(error.code, EngineErrorCode.FN_CONTRACT);
+});
+
+Deno.test("resources: undeclared views and meters reject inherited properties", async (t) => {
+    const unit = sealResourceUnit(await bundleOf(), "resdemo/widget");
+    const loaded = await new Engine({ transport: scripted([]) }).loadResource(
+        unit,
+    );
+    const window = {
+        startIso: "2026-01-01T00:00:00Z",
+        endIso: "2026-02-01T00:00:00Z",
+    };
+    for (
+        const name of [
+            "missing",
+            "constructor",
+            "toString",
+            "valueOf",
+            "hasOwnProperty",
+            "__proto__",
+        ]
+    ) {
+        await t.step(`view ${name}`, async () => {
+            const viewError = await assertRejects(
+                () => loaded.view(name, OWNED[0]),
+                EngineError,
+                `declares no view "${name}"`,
+            );
+            assertEquals(viewError.code, EngineErrorCode.NOT_ASYNC);
+        });
+        await t.step(`meter ${name}`, async () => {
+            const meterError = await assertRejects(
+                () => loaded.reconcileUsage(name, OWNED[0], window),
+                EngineError,
+                `declares no reconcileUsage for line "${name}"`,
+            );
+            assertEquals(meterError.code, EngineErrorCode.NOT_ASYNC);
+        });
+    }
+});
+
+Deno.test("resources: declared views and meters dispatch their linked functions", async () => {
+    const bundle = await bundleOf((connectors) => {
+        const def = connectors[0].resources![0].def;
+        def.views = {
+            details: { read: async ({ data }) => data.resource.data },
+        };
+        def.usage.lines.storage = {
+            price: {
+                unit: "RESULT",
+                every: 1,
+                consumes: { credit: "default", amount: 0.5 },
+            },
+        };
+        def.reconcileUsage = {
+            storage: {
+                everyMs: 3_600_000,
+                get: async () => ({
+                    consumes: { credit: "default", amount: 2 },
+                }),
+            },
+        };
+    });
+    const loaded = await new Engine({ transport: scripted([]) }).loadResource(
+        sealResourceUnit(bundle, "resdemo/widget"),
+    );
+    assertEquals(await loaded.view("details", OWNED[0]), { color: "red" });
+    assertEquals(
+        await loaded.reconcileUsage("storage", OWNED[0], {
+            startIso: "2026-01-01T00:00:00Z",
+            endIso: "2026-02-01T00:00:00Z",
+        }),
+        { consumes: { credit: "default", amount: 2 } },
+    );
 });
 
 Deno.test("resources: refresh patch is validated against the doc's data schema", async () => {

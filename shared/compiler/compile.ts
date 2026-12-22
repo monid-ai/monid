@@ -20,6 +20,7 @@ import {
     RESOURCE_GATE_ORDER,
     type ResourceDef,
     type ResourceDoc,
+    sha256Hex,
     stableStringify,
     ValidationError,
     zBundle,
@@ -105,6 +106,27 @@ export interface CompileOptions {
     /** The closed category vocabulary (connectors/categories.ts). */
     leafCategories: readonly LeafCategory[];
     logger?: Logger;
+}
+
+/** Detect explicit type restrictions that rule out RunInput's parameter maps.
+ *  This is conservative: unconstrained schemas and refs are left to validation,
+ *  rather than requiring a top-level type that object compositions may omit. */
+function excludesObjectType(schema: Json): boolean {
+    if (
+        schema === null || typeof schema !== "object" || Array.isArray(schema)
+    ) {
+        return schema === false;
+    }
+    if (
+        (typeof schema.type === "string" && schema.type !== "object") ||
+        (Array.isArray(schema.type) && !schema.type.includes("object"))
+    ) return true;
+    if (Array.isArray(schema.allOf) && schema.allOf.some(excludesObjectType)) {
+        return true;
+    }
+    return [schema.anyOf, schema.oneOf].some((branches) =>
+        Array.isArray(branches) && branches.every(excludesObjectType)
+    );
 }
 
 function semverMax(versions: string[]): string {
@@ -203,6 +225,17 @@ export async function compileBundle(
     const intake = connectors.map((connector) =>
         parseDoc(zProviderDef, connector.provider, "provider def")
     );
+    const providerNames = new Set<string>();
+    for (const provider of intake) {
+        if (providerNames.has(provider.name)) {
+            throw new CompileError(
+                CompileErrorCode.DOC_MALFORMED,
+                `duplicate provider name "${provider.name}" — each connector ` +
+                    `must declare a unique provider`,
+            );
+        }
+        providerNames.add(provider.name);
+    }
     // DETERMINISM: input order (filesystem enumeration) is platform-dependent,
     // and iteration order decides fnTable insertion (first occurrence wins
     // provenance) — sorting by provider/endpoint name makes the bundle a pure
@@ -724,6 +757,17 @@ export async function compileBundle(
                 ),
             };
 
+            for (const section of ["queryParams", "pathParams"] as const) {
+                const schema = inputSchemas[section];
+                if (schema && excludesObjectType(schema)) {
+                    throw new CompileError(
+                        CompileErrorCode.DOC_MALFORMED,
+                        `${where}: input.schema.${section} must allow object values ` +
+                            `— RunInput supplies a parameter map`,
+                    );
+                }
+            }
+
             // ---- usage.updateEstimateEveryMs (design D40) -----------------
             // Resolved endpoint ?? provider like every other usage leaf
             // (a provider whose every endpoint is a metered live stream
@@ -1023,14 +1067,16 @@ export async function compileBundle(
                 timeouts,
             }) as Record<string, Json>;
 
-            const hash = await docHash(docWithoutHash);
+            // Use the same canonical representation for the hash and size check.
+            const canonical = stableStringify(docWithoutHash);
+            const hash = `sha256:${await sha256Hex(canonical)}`;
             const doc = parseDoc(
                 zEndpointDoc,
                 { ...docWithoutHash, hash },
                 where,
             );
 
-            const size = stableStringify(docWithoutHash).length;
+            const size = canonical.length;
             if (size > CC.docSizeFailBytes) {
                 throw new CompileError(
                     CompileErrorCode.DOC_MALFORMED,
@@ -1136,6 +1182,7 @@ export async function compileBundle(
         minEngineVersion: semverMax([
             ...allDocs.map((doc) => doc.minEngineVersion),
             ...allResourceDocs.map((doc) => doc.minEngineVersion),
+            ...Object.values(providers).map((doc) => doc.minEngineVersion),
         ]),
         toolchain: {
             compilerVersion: opts.compilerVersion,
@@ -1252,7 +1299,7 @@ async function compileResource(args: {
     }
     const id = `${providerName}/${resourceName}`;
 
-    // ---- fused provider identity (no resource-level overrides) ----------
+    // ---- fused provider identity + resolved request origin ---------------
     const inject = provider.auth?.inject;
     if (!inject) {
         throw new CompileError(
@@ -1270,19 +1317,31 @@ async function compileResource(args: {
         provider.auth?.credentials ?? zDefaultCredentials,
         `${where}: auth.credentials`,
     );
-    const baseUrl = provider.request?.baseUrl;
+    const baseUrl = def.request?.baseUrl ?? provider.request?.baseUrl;
     if (baseUrl === undefined) {
         throw new CompileError(
             CompileErrorCode.DOC_MALFORMED,
-            `${where}: provider request.baseUrl must resolve — resource ops ` +
-                `target the provider origin (declare it in ${providerFile})`,
+            `${where}: request.baseUrl must resolve — set it on the resource ` +
+                `or provider (declare the provider default in ${providerFile})`,
         );
     }
     const parsedBase = new URL(baseUrl);
     if (parsedBase.search !== "" || parsedBase.hash !== "") {
         throw new CompileError(
             CompileErrorCode.DOC_MALFORMED,
-            `${where}: baseUrl must not contain a query string or fragment`,
+            `${where}: request.baseUrl must not contain a query string or ` +
+                `fragment`,
+        );
+    }
+    // resource ops resolve `path` against the ORIGIN (utils.http), so a
+    // base path would be dropped without a word — endpoints concatenate
+    // theirs. Refuse it rather than send calls to the wrong route.
+    if (parsedBase.pathname !== "/") {
+        throw new CompileError(
+            CompileErrorCode.DOC_MALFORMED,
+            `${where}: request.baseUrl must not contain a path (got ` +
+                `${baseUrl}) — resource ops resolve paths against the ` +
+                `origin, so put the prefix in each utils.http path`,
         );
     }
     const url = new URL(baseUrl.replace(/[?#]*$/, "").replace(/\/+$/, ""))
@@ -1451,10 +1510,12 @@ async function compileResource(args: {
         },
     }) as Record<string, Json>;
 
-    const hash = await docHash(docWithoutHash);
+    // Use the same canonical representation for the hash and size check.
+    const canonical = stableStringify(docWithoutHash);
+    const hash = `sha256:${await sha256Hex(canonical)}`;
     const doc = parseDoc(zResourceDoc, { ...docWithoutHash, hash }, where);
 
-    const size = stableStringify(docWithoutHash).length;
+    const size = canonical.length;
     if (size > CC.docSizeFailBytes) {
         throw new CompileError(
             CompileErrorCode.DOC_MALFORMED,

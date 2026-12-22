@@ -1,0 +1,34 @@
+{
+    "name": "miss",
+    "description": "Recorded live by Monid (MON-1113, 2026-12-18 UTC) with Monid's Fiber key; PII scrubbed and arrays trimmed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.fiber.ai/v1/kitchen-sink/company",
+                "body": {
+                    "companyDomain": {
+                        "value": "qx7z-no-such-company-20261219.com"
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "output": {
+                        "data": [],
+                        "message": "Could not find any company matching your parameters"
+                    },
+                    "chargeInfo": {
+                        "method": "charged-now",
+                        "creditsCharged": 0
+                    },
+                    "advice": [
+                        "No company match found. Try providing additional identifiers — combine company name with domain or LinkedIn URL.",
+                        "Use company search with filters for broader discovery (industry, headcount, location, technology)."
+                    ]
+                }
+            }
+        }
+    ]
+}

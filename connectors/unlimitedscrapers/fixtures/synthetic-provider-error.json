@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "SYNTHETIC — not recorded. The documented UnlimitedScrapers error envelope {ok: false, error: {code, message, retryable}} (https://unlimitedscrapers.com/llms.txt): HTTP 402 insufficient_credits, never charged. One shared chain: tests rebind status and code per case.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "ok": false,
+                    "error": {
+                        "code": "insufficient_credits",
+                        "message": "out of credits; buy credits at https://unlimitedscrapers.com/dashboard/billing",
+                        "retryable": false
+                    }
+                }
+            }
+        }
+    ]
+}
