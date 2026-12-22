@@ -1,0 +1,27 @@
+{
+    "name": "happy",
+    "description": "Recorded 2026-12-09: the brands dictionary. Free: no credits header.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/dictionaries/brands?query=nik&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "brands": [
+                        {
+                            "id": 956,
+                            "name": "Nike"
+                        },
+                        {
+                            "id": 957,
+                            "name": "Nikon"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

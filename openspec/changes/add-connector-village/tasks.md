@@ -4,7 +4,7 @@
 
 - [x] 1.1 Read the published OpenAPI
       (`https://docs.village.ai/api-reference/openapi.json`, 2026-12-15):
-      six operations in scope, host `https://api.village.ai`, app secret key in `secret-key`
+      17 operations in scope (the 11 people finders read 2026-12-22), host `https://api.village.ai`, app secret key in `secret-key`
 - [x] 1.2 Read the price sheet
       (`https://docs.village.ai/api-reference/price-sheet`, 2026-12-15)
       and pin each endpoint's draw as a literal in `provider.test.ts`
@@ -15,7 +15,7 @@
 
 - [x] 2.1 `connectors/village/provider.ts`: `secret-key` header auth, base URL,
       timeouts, one `default` credit pool
-- [x] 2.2 Six endpoints, each `schema/inputs.ts` a faithful mirror and
+- [x] 2.2 17 endpoints, each `schema/inputs.ts` a faithful mirror and
       every tightening at the binding
 - [x] 2.3 Synthetic fixtures built from the response schemas (fictional
       people and companies on example.com / example.org), each with a
@@ -24,7 +24,11 @@
       input gate; a provider test for the rate table, the wire (`secret-key` alone,
       `scope: "global"`, `search_deeper: true`) and fn
       interning
-- [x] 2.5 `connectors/ids.lock.json` gains the six ids
+- [x] 2.5 `connectors/ids.lock.json` gains the 17 ids
+
+- [x] 2.6 The 11 people finders share one schema and billing module
+      (`schema/finders.ts`), one set of fixtures and one table-driven
+      test (`finders.test.ts`)
 
 ## 3. Verify
 

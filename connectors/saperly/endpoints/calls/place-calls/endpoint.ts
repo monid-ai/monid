@@ -52,8 +52,11 @@ export default defineEndpoint({
         docsUrl: "https://saperly.com/docs/guides/voice",
         categories: ["agentic-phone"],
         notes: [
-            "Billing is per SECOND pro-rata; an unanswered call bills " +
-            "nothing (ring time never bills).",
+            "Estimates round call time up to whole minutes. A 61-second " +
+            "call is estimated at two minutes. When the call ends, the " +
+            "final charge uses the carrier's settled cost. If the carrier " +
+            "reports no positive charge, billing uses the rounded call time.",
+            "Unanswered calls are free. Ring time is never billed.",
             "A live call accrues cost continuously — the estimate " +
             "re-prices on a 30-second clock while the run is RUNNING.",
         ],
@@ -75,8 +78,8 @@ export default defineEndpoint({
     },
     usage: {
         /** $0.28 per 60 seconds keeps the per-minute carrier-derived rate
-         *  EXACT (vs a rounded per-second amount); billing is still by
-         *  the SECOND — the fold is ceil(seconds/60) × $0.28. */
+         *  EXACT (vs a rounded per-second amount); usage is still counted
+         *  in SECONDS — the fold is ceil(seconds/60) × $0.28. */
         model: {
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.SECOND,

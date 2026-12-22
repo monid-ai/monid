@@ -13,10 +13,11 @@ const HERE = fromFileUrl(new URL("./", import.meta.url));
 
 /**
  * Village's PUBLISHED draw per endpoint — the price sheet,
- * https://docs.village.ai/api-reference/price-sheet (checked 2026-12-15;
+ * https://docs.village.ai/api-reference/price-sheet (checked 2026-12-22;
  * 1 credit = $0.02): searches 2 credits per 10 results (ceil(results / 5)),
  * a real-time enrich 1, an email found 1, a person found from an email 1
- * plus 1 for the real-time profile.
+ * plus 1 for the real-time profile, a people finder 2 per 10 people
+ * (ceil(people / 5)), an overlap found 1.
  *
  * Village declares NO `usage.consolidate`: a synchronous response carries
  * no meter, so the DERIVED fold is the settled answer on every run and no
@@ -30,7 +31,7 @@ const RATE: Record<
     { fixture: string; input: RunInput; usage: Record<string, unknown> }
 > = {
     "village#v2/people/search": {
-        fixture: "people-search",
+        fixture: "endpoints/people-search/fixtures/synthetic-happy.json",
         input: {
             body: {
                 prompt: "engineering leaders at Northwind Analytics",
@@ -41,12 +42,12 @@ const RATE: Record<
         usage: { credits: { default: 1 }, evidence: { RESULT: 3 } },
     },
     "village#v2/companies/search": {
-        fixture: "companies-search",
+        fixture: "endpoints/companies-search/fixtures/synthetic-happy.json",
         input: { body: { prompt: "analytics companies in Europe", limit: 2 } },
         usage: { credits: { default: 1 }, evidence: { RESULT: 2 } },
     },
     "village#v2/people/enrich": {
-        fixture: "people-enrich",
+        fixture: "endpoints/people-enrich/fixtures/synthetic-happy.json",
         input: {
             body: {
                 linkedin_url: "https://www.linkedin.com/in/alex-sample-example",
@@ -56,12 +57,12 @@ const RATE: Record<
         usage: { credits: { default: 1 }, evidence: { RESULT: 1 } },
     },
     "village#v2/companies/enrich": {
-        fixture: "companies-enrich",
+        fixture: "endpoints/companies-enrich/fixtures/synthetic-happy.json",
         input: { body: { domain: "example.com", mode: "realtime_only" } },
         usage: { credits: { default: 1 }, evidence: { RESULT: 1 } },
     },
     "village#v2/people/enrich/emails": {
-        fixture: "people-enrich-emails",
+        fixture: "endpoints/people-enrich-emails/fixtures/synthetic-happy.json",
         input: {
             body: {
                 linkedin_url: "https://www.linkedin.com/in/alex-sample-example",
@@ -69,8 +70,21 @@ const RATE: Record<
         },
         usage: { credits: { default: 1 }, evidence: { RESULT: 1 } },
     },
+    "village#v2/people/overlap": {
+        fixture: "fixtures/synthetic-overlap.json",
+        input: {
+            body: {
+                person_a_linkedin_url:
+                    "https://www.linkedin.com/in/alex-sample-example",
+                person_b_linkedin_url:
+                    "https://www.linkedin.com/in/robin-placeholder-example",
+            },
+        },
+        usage: { credits: { default: 1 }, evidence: { RESULT: 1 } },
+    },
     "village#v2/people/enrich/by-email": {
-        fixture: "people-enrich-by-email",
+        fixture:
+            "endpoints/people-enrich-by-email/fixtures/synthetic-happy.json",
         input: {
             body: { email: "alex.sample@example.com", mode: "realtime_only" },
         },
@@ -81,6 +95,29 @@ const RATE: Record<
     },
 };
 
+/** The ten finders share one answer page: 3 people, ceil(3 / 5) = 1. */
+const COMPANY = { company_domain: "example.com", limit: 3 };
+const PERSON = "https://www.linkedin.com/in/alex-sample-example";
+const FINDER_BODIES: Record<string, Record<string, Json>> = {
+    employees: COMPANY,
+    "decision-makers": COMPANY,
+    "hiring-managers": { ...COMPANY, department: "Sales" },
+    recruiters: COMPANY,
+    founders: COMPANY,
+    "former-employees": COMPANY,
+    students: { school: "MIT", limit: 3 },
+    alumni: { school: "MIT", limit: 3 },
+    colleagues: { linkedin_url: PERSON, limit: 3 },
+    find: { filters: { companyDomain: ["example.com"] }, limit: 3 },
+};
+for (const [path, body] of Object.entries(FINDER_BODIES)) {
+    RATE[`village#v2/people/${path}`] = {
+        fixture: "fixtures/synthetic-finder-page.json",
+        input: { body },
+        usage: { credits: { default: 1 }, evidence: { RESULT: 3 } },
+    };
+}
+
 const villageIds = async (): Promise<string[]> => {
     const bundle = await testBundle();
     return Object.keys(bundle.endpoints)
@@ -90,15 +127,15 @@ const villageIds = async (): Promise<string[]> => {
 
 Deno.test("village: the literal rate table covers exactly the compiled endpoints", async () => {
     const ids = await villageIds();
-    assertEquals(ids.length, 6);
+    assertEquals(ids.length, 17);
     assertEquals(ids, Object.keys(RATE).sort());
 });
 
 Deno.test("village: every endpoint's happy run folds to its published draw", async () => {
-    for (const [id, { fixture: dir, input, usage }] of Object.entries(RATE)) {
+    for (const [id, { fixture: file, input, usage }] of Object.entries(RATE)) {
         const unit = await testSealedUnit(id);
         const fixture = await loadFixture(
-            `${HERE}endpoints/${dir}/fixtures/synthetic-happy.json`,
+            `${HERE}${file}`,
         );
         const result = await runEndpoint({
             unit,

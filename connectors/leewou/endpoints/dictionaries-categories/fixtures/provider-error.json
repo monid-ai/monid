@@ -1,0 +1,23 @@
+{
+    "name": "provider-error",
+    "description": "Recorded 2026-12-09 with a key that does not exist: 401 invalid_api_key.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/dictionaries/categories?query=fitness"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "type": "authentication_error",
+                        "code": "invalid_api_key",
+                        "message": "This is not a valid Leewou API key. Copy it again from where you saved it, or create a new one.",
+                        "request_id": "req_be48d97cbe9c977108e4"
+                    }
+                }
+            }
+        }
+    ]
+}

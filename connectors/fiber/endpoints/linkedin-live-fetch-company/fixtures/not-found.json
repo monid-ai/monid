@@ -1,0 +1,26 @@
+{
+    "name": "not-found",
+    "description": "Recorded live by Monid (MON-1113, 2026-12-18 UTC) with Monid's Fiber key; PII scrubbed and arrays trimmed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.fiber.ai/v1/linkedin-live-fetch/company/single",
+                "body": {
+                    "type": "slug",
+                    "value": "no-such-company-qx7z-20261219"
+                }
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "message": "The requested company was not found. Please check the company's identifier",
+                    "advice": [
+                        "No result found for this companyLiveEnrich request. Verify your identifier is correctly formatted.",
+                        "Explore all API capabilities at https://docs.fiber.ai"
+                    ]
+                }
+            }
+        }
+    ]
+}

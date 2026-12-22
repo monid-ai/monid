@@ -1,7 +1,7 @@
 import { defineProvider, presets } from "@shared/core";
 
 /**
- * Village (village.ai) — people and company data. Six synchronous JSON
+ * Village (village.ai) — people and company data. Synchronous JSON
  * endpoints on ONE wire surface, `https://api.village.ai/v2/<path>`, every
  * one a POST with a JSON body, authenticated by a Village app's secret key
  * sent ALONE in the `secret-key` header (no person, no Bearer token).
@@ -18,7 +18,9 @@ import { defineProvider, presets } from "@shared/core";
  *   - company search results drop `warmth_score` / `warmth_label` (the key
  *     owner's warmth to that company) in `output.fromResponse`;
  *   - the email lookup always sends `search_deeper: true`, which is how
- *     Village skips the private-contact tier.
+ *     Village skips the private-contact tier;
+ *   - the people finders (`/v2/people/employees`, `/alumni`, `/find`, ...)
+ *     and the overlap check take no scope: they read global data only.
  *
  * BILLING. Village bills in credits from its published price sheet
  * (https://docs.village.ai/api-reference/price-sheet, 1 credit = $0.02,
@@ -27,7 +29,8 @@ import { defineProvider, presets } from "@shared/core";
  * no `usage.consolidate`: the derived fold IS the bill, and
  * `provider.test.ts` pins every endpoint's draw as a literal. Each
  * endpoint owns its `evidence`, because what bills differs per endpoint
- * (results in `data[]`, a non-null `email`, a real-time fetch the caller asked for by `mode`).
+ * (results in `data[]`, a non-null `email`, `overlapped: true`, a real-time
+ * fetch the caller asked for by `mode`).
  *
  * Village's "cached is free" rule cannot be read off a response (nothing
  * in it says whether the profile was fetched live), so the enrich
@@ -47,10 +50,14 @@ export default defineProvider({
     meta: {
         displayName: "Village",
         summary:
-            "Search and enrich people and companies: profiles, firmographics, emails.",
+            "Find, search and enrich people and companies: profiles, firmographics, emails.",
         description: "Village (village.ai) — people and company data for " +
             "agents: plain-language or structured search over everyone " +
-            "Village knows, profile enrichment from a LinkedIn URL, company " +
+            "Village knows, fast finders for one question (a company's " +
+            "employees, decision makers, hiring managers, recruiters, " +
+            "founders and former employees, a school's students and " +
+            "alumni, a person's colleagues, whether two people " +
+            "overlapped), profile enrichment from a LinkedIn URL, company " +
             "enrichment from a domain or URL, work email lookup, and " +
             "reverse email-to-person lookup. " +
             "Every endpoint here answers from Village's global data; " +
@@ -62,7 +69,9 @@ export default defineProvider({
         notes: [
             "A miss is an error status, not an empty 200: enrichment, " +
             "and reverse email lookup answer 404 when nothing is " +
-            "found, and nothing is charged.",
+            "found, and nothing is charged. A finder answers 404 when " +
+            "Village does not hold the company, school or person, and an " +
+            "empty 200 when nobody matches; both are free.",
             "Errors are nested: {error: {type, title, status, detail, " +
             "trace_id, meta?}, metadata: {request_id, timestamp}}. The one " +
             "flat body is a 402 from the credit meter: {error: " +

@@ -13,10 +13,13 @@ It SHALL NOT declare a lifecycle, a `usage.consolidate`, or an
 #### Scenario: The compiled catalog
 
 - **WHEN** the bundle compiles
-- **THEN** exactly 6 `village#...` docs exist: `village#v2/people/search`,
+- **THEN** exactly 17 `village#...` docs exist: `village#v2/people/search`,
   `village#v2/companies/search`, `village#v2/people/enrich`,
-  `village#v2/companies/enrich`, `village#v2/people/enrich/emails` and
-  `village#v2/people/enrich/by-email`
+  `village#v2/companies/enrich`, `village#v2/people/enrich/emails`,
+  `village#v2/people/enrich/by-email`, and under `village#v2/people/`:
+  `employees`, `decision-makers`, `hiring-managers`, `recruiters`,
+  `founders`, `former-employees`, `students`, `alumni`, `colleagues`,
+  `find` and `overlap`
 - **AND** each is a POST to `https://api.village.ai/<path>` with the same
   `auth.inject` fn key and no `usage.consolidate`
 
@@ -55,12 +58,25 @@ owner's own network or contacts.
 ### Requirement: Billing follows the published price sheet
 
 Each endpoint SHALL settle on the raw response as the price sheet of
-2026-12-15 states, with misses free.
+2026-12-22 states, with misses free.
 
 #### Scenario: Search results
 
 - **WHEN** a search answers 200 with N items in `data`
 - **THEN** usage is `ceil(N / 5)` credits (`RESULT: N`), and 0 when N is 0
+
+#### Scenario: People finders
+
+- **WHEN** a finder answers 200 with N people in `data`
+- **THEN** usage is `ceil(N / 5)` credits (`RESULT: N`), and 0 when N is 0
+- **AND** an input without `limit`, or with both or neither of the two
+  company (or school) identifiers, fails as `INVALID_INPUT`
+
+#### Scenario: Overlap
+
+- **WHEN** the overlap check answers 200
+- **THEN** it bills 1 credit when `data.overlapped` is true and 0 when it
+  is false
 
 #### Scenario: Priced modes
 

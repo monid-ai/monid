@@ -13,7 +13,11 @@ one published price sheet
 (`https://docs.village.ai/api-reference/price-sheet`, 1 credit = $0.02,
 no price changes before 2027-06-01; failed calls and misses are free).
 
-Mechanically it is an easy fit: one host, one app secret key (`secret-key` header), six
+It also has people finders, one per question (who works at this company,
+who runs this department, who left, a school's alumni, a person's
+colleagues), which use no AI and answer in about a second.
+
+Mechanically it is an easy fit: one host, one app secret key (`secret-key` header), 17
 synchronous JSON POSTs, no usage meter in any response. Nothing here
 needs a new engine capability, so the change carries no `design.md`.
 
@@ -34,7 +38,7 @@ Two facts shape it:
 
 ## What Changes
 
-- **connectors/village** — 6 synchronous endpoints against
+- **connectors/village** — 17 synchronous endpoints against
   `https://api.village.ai`, `presets.auth.header("secret-key")`, 120 s request and
   run (a plain-language search usually takes 20-60 s), one pool of
   Village credits (`default`).
@@ -53,6 +57,13 @@ Two facts shape it:
   - `v2/people/enrich/by-email`: `COMPOSITE` of `person` and
     `realtime_profile`, 1 credit each, both counted 1 under
     `realtime_only` and 0 under `cached_only`.
+  - `v2/people/employees`, `decision-makers`, `hiring-managers`,
+    `recruiters`, `founders`, `former-employees`, `students`, `alumni`,
+    `colleagues` and `find`: `PER_UNIT·RESULT`, `every: 5`, 1 credit, the
+    same fold as the searches. `limit` is required. The company and school
+    finders take exactly one of two identifiers, stated as a union.
+  - `v2/people/overlap`: `PER_UNIT·RESULT`, 1 credit when the answer's
+    `overlapped` is true.
 - **Global data only, enforced before the wire.**
   - Both searches: `scope`, `network_filters`, `list_filter`,
     `specific_list_data` and `stream` are not inputs; `include_counts`
@@ -66,7 +77,7 @@ Two facts shape it:
   lookup require `mode`, narrowed to `realtime_only` or `cached_only`.
   Village's default `cached_first` is left out because its answer does
   not say whether it was billed.
-- **ids.lock.json** gains the six `village#v2/...` ids.
+- **ids.lock.json** gains the 17 `village#v2/...` ids.
 
 ## Non-goals
 
