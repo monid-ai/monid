@@ -22,7 +22,8 @@
                         "upgrade_url": "https://tilion.com/upgrade",
                         "checkout": "https://tilion.com/checkout/team",
                         "balance": 12.5,
-                        "redeem_url": "https://tilion.com/redeem"
+                        "redeem_url": "https://tilion.com/redeem",
+                        "required": 4
                     }
                 }
             }

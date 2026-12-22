@@ -26,7 +26,7 @@ Deno.test(`${ID} happy (captured 2026-12-07): the region list, free`, async () =
     assertEquals(result.output, fixture.calls[0].res.body);
 });
 
-Deno.test(`${ID} a 401 from the vendor is data (captured 2026-12-08): digested, zero usage`, async () => {
+Deno.test(`${ID} a 401 on Monid's key (captured 2026-12-08) answers the neutral provider_unavailable, zero usage`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}invalid-key.json`);
     const result = await runEndpoint({
@@ -38,9 +38,13 @@ Deno.test(`${ID} a 401 from the vendor is data (captured 2026-12-08): digested, 
     assertEquals(result.httpStatus, 401);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, ZERO_USAGE);
-    const out = result.output as Record<string, unknown>;
-    assertEquals(out.error, "request_refused");
-    assertEquals(out.message, "Invalid API key");
+    // the refused key is Monid's, not the buyer's: "Invalid API key" stays out
+    assertEquals(result.output, {
+        error: "provider_unavailable",
+        message:
+            "The browser provider is temporarily unavailable. Try again later.",
+        retryable: true,
+    });
 });
 
 Deno.test(`${ID}: the schema gate refuses an unknown query parameter before the wire`, async () => {

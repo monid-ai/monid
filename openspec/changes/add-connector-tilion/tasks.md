@@ -83,3 +83,15 @@
 - [x] 7.8 Tests for each of the above; 16 mutations all caught
 - [ ] 7.9 On Monid's key: check that screenshot, live view and download
       bytes appear in `egress_bytes_by_tier`
+
+## 8. Second maintainer review (2026-12-22)
+
+- [x] 8.1 `release` also reads before the `DELETE`, so a 404 right after it
+      no longer settles at $0 (D8)
+- [x] 8.2 `account_suspended`, the plain-string key refusals and
+      `rate_limited` no longer reach the buyer (D6)
+- [x] 8.3 One download price everywhere: $0.10/GB whichever exit
+- [x] 8.4 `browser-time` keeps the fraction of the window ends
+- [x] 8.5 Tests for the six surviving mutations and the new behavior; 33
+      mutations all caught
+- [ ] 8.6 Ask Tilion for the wording of the key spend-limit 402

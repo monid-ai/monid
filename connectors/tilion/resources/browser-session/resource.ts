@@ -55,13 +55,15 @@ import { defineResource, Unit } from "@shared/core";
  * in that record; if they do not, Tilion bills Monid for bytes this card
  * never charges. To confirm on Monid's key before launch.
  *
- * RELEASE SETTLES. `release` deletes the session, then reads its terminal
- * record once and returns the three lifetime readings as `settledUsage`.
- * It cannot read first: browser time of a live session runs to "now", and
- * a closed-term fn has no clock. When that read finds no complete record
- * (404, or cleanup still writing it), release returns no reading and the
- * host's post-teardown meter settles late. Monid's drill once saw the
- * status route answer 404 right after a DELETE, so that case is real.
+ * RELEASE SETTLES. `release` reads the record, deletes the session, then
+ * reads the record again, and returns the three lifetime readings as
+ * `settledUsage`: from the closed record when it is complete, else from the
+ * read before the DELETE. The first read is what saves the bill when the
+ * record is gone right after the DELETE (Monid's drill once saw that 404;
+ * every later meter read would then throw and the session settle at $0).
+ * A live record carries `egress_bytes_by_tier` too, and in the drill it
+ * equalled the terminal one. Browser time of a live record runs to the
+ * answer's own `Date` header, since a closed-term fn has no clock.
  *
  * 410. Tilion answers 410 in three shapes: a terminal session record or
  * `{error: "browser_crashed"}` (an object `detail`: the browser is gone)
@@ -188,16 +190,15 @@ export default defineResource({
                 const createdAt = num("$.created_at") ??
                     data.resource.data.created_at;
                 const closedAt = num("$.closed_at");
-                // epoch seconds from an ISO-8601 UTC string (days-from-civil;
-                // `Date` is not a closed-term global). Whole seconds: the
-                // window ends are whole seconds anyway.
+                // epoch seconds, fraction kept, from an ISO-8601 UTC string
+                // (days-from-civil; `Date` is not a closed-term global)
                 const isoToEpoch = (iso: string): number => {
                     const y = Number(iso.slice(0, 4));
                     const mo = Number(iso.slice(5, 7));
                     const d = Number(iso.slice(8, 10));
                     const hh = Number(iso.slice(11, 13));
                     const mm = Number(iso.slice(14, 16));
-                    const ss = Number(iso.slice(17, 19));
+                    const ss = Number(iso.slice(17, -1));
                     const yy = mo <= 2 ? y - 1 : y;
                     const era = Math.floor((yy >= 0 ? yy : yy - 399) / 400);
                     const yoe = yy - era * 400;
@@ -446,74 +447,87 @@ export default defineResource({
          * 410 included, THROWS so the teardown retries: a browser left
          * running bills by the second.
          *
-         * Then ONE read of the terminal record. When it is complete
-         * (`closed_at` and `egress_bytes_by_tier`), its lifetime readings
-         * are the session's final bill, returned as `settledUsage` with
-         * the same arithmetic as the three meters (period 1 holds the
-         * whole session). Anything else (404, cleanup still writing,
-         * a live state) returns no reading: the teardown is done either
-         * way, and the host's post-teardown meter settles late.
+         * The record is read on both sides of the DELETE and the better
+         * reading is the session's final bill, returned as `settledUsage`
+         * with the same arithmetic as the three meters (period 1 holds the
+         * whole session): the closed record when it is complete
+         * (`closed_at` and `egress_bytes_by_tier`), else the read before
+         * the DELETE, which misses only the seconds in between. With
+         * neither, release returns no reading and the host's post-teardown
+         * meter settles late. A failed read never fails the teardown.
          */
         release: async ({ data, utils }) => {
             const $ = utils.json;
-            const res = await utils.http({
-                method: "DELETE",
-                path: "/v1/session/" + data.resource.externalId,
-            });
-            const detail = $.optionalGet(res.body, "$.detail");
-            const gone = res.status === 404 ||
-                (res.status === 410 && detail !== null &&
-                    typeof detail === "object" && !Array.isArray(detail));
-            if (!(res.status >= 200 && res.status < 300) && !gone) {
-                throw new Error(
-                    "tilion session release failed with HTTP " + res.status,
-                );
-            }
-            // the reading is a bonus: a failed read never fails the
-            // teardown that already happened
-            let record: Awaited<ReturnType<typeof utils.http>>;
-            try {
-                record = await utils.http({
-                    method: "GET",
-                    path: "/v1/session/" + data.resource.externalId +
-                        "/status",
-                });
-            } catch {
-                return { released: true };
-            }
-            if (record.status !== 200) return { released: true };
+            const path = "/v1/session/" + data.resource.externalId;
             const num = (value: unknown): number | undefined =>
                 typeof value === "number" && Number.isFinite(value) &&
                     value >= 0
                     ? value
                     : undefined;
-            const createdAt = num($.optionalGet(record.body, "$.created_at"));
-            const closedAt = num($.optionalGet(record.body, "$.closed_at"));
-            const byTier = $.optionalGet(record.body, "$.egress_bytes_by_tier");
-            if (
-                createdAt === undefined || closedAt === undefined ||
-                byTier === null || typeof byTier !== "object" ||
-                Array.isArray(byTier)
-            ) {
-                return { released: true };
-            }
-            const tiers: Record<string, number> = {};
-            for (const tier of ["isp", "residential", "mobile", "datacenter"]) {
-                const value = $.optionalGet(byTier, "$." + tier);
-                if (value === undefined || value === null) {
-                    tiers[tier] = 0;
-                    continue;
+            // epoch seconds from an HTTP Date header, always in the form
+            // "Tue, 22 Dec 2026 01:04:03 GMT" (RFC 9110)
+            const httpDateToEpoch = (
+                date: string | undefined,
+            ): number | undefined => {
+                const [, day, month, year, time] = (date ?? "").split(" ");
+                if (time === undefined) return undefined;
+                const at = "JanFebMarAprMayJunJulAugSepOctNovDec"
+                    .indexOf(month);
+                if (at < 0) return undefined;
+                const mo = at / 3 + 1;
+                const yy = Number(year) - (mo <= 2 ? 1 : 0);
+                const doy = Math.floor(
+                    (153 * (mo > 2 ? mo - 3 : mo + 9) + 2) / 5,
+                ) + Number(day) - 1;
+                const days = yy * 365 + Math.floor(yy / 4) -
+                    Math.floor(yy / 100) + Math.floor(yy / 400) + doy - 719468;
+                const [hh, mm, ss] = time.split(":").map(Number);
+                return num(days * 86400 + hh * 3600 + mm * 60 + ss);
+            };
+            type Read = Awaited<ReturnType<typeof utils.http>>;
+            const readRecord = async (): Promise<Read | undefined> => {
+                try {
+                    const read = await utils.http({
+                        method: "GET",
+                        path: path + "/status",
+                    });
+                    return read.status === 200 ? read : undefined;
+                } catch {
+                    return undefined;
                 }
-                const bytes = num(value);
-                // the meters throw on an unreadable figure: no reading here
-                if (bytes === undefined) return { released: true };
-                tiers[tier] = bytes;
-            }
-            const seconds = closedAt > createdAt ? closedAt - createdAt : 0;
-            const premium = tiers.isp + tiers.residential + tiers.mobile;
-            return {
-                released: true,
-                settledUsage: {
+            };
+            const closedAt = (read: Read | undefined): number | undefined =>
+                read && num($.optionalGet(read.body, "$.closed_at"));
+            // the three lines of one record, or undefined when it cannot
+            // price all three
+            const settle = (
+                read: Read | undefined,
+                end: number | undefined,
+            ) => {
+                if (read === undefined || end === undefined) return undefined;
+                const createdAt = num($.optionalGet(read.body, "$.created_at"));
+                const byTier = $.optionalGet(
+                    read.body,
+                    "$.egress_bytes_by_tier",
+                );
+                if (
+                    createdAt === undefined || byTier === null ||
+                    typeof byTier !== "object" || Array.isArray(byTier)
+                ) {
+                    return undefined;
+                }
+                const tiers: Record<string, number> = {};
+                for (
+                    const tier of ["isp", "residential", "mobile", "datacenter"]
+                ) {
+                    const bytes = num($.optionalGet(byTier, "$." + tier) ?? 0);
+                    // the meters throw on an unreadable figure: no reading
+                    if (bytes === undefined) return undefined;
+                    tiers[tier] = bytes;
+                }
+                const seconds = end > createdAt ? end - createdAt : 0;
+                const premium = tiers.isp + tiers.residential + tiers.mobile;
+                return {
                     "browser-time": {
                         credit: "default",
                         amount: seconds * 15 / 3600,
@@ -526,8 +540,29 @@ export default defineResource({
                         credit: "default",
                         amount: tiers.datacenter / 1_073_741_824 * 50,
                     },
-                },
+                };
             };
+
+            const before = await readRecord();
+            const res = await utils.http({ method: "DELETE", path });
+            const detail = $.optionalGet(res.body, "$.detail");
+            const gone = res.status === 404 ||
+                (res.status === 410 && detail !== null &&
+                    typeof detail === "object" && !Array.isArray(detail));
+            if (!(res.status >= 200 && res.status < 300) && !gone) {
+                throw new Error(
+                    "tilion session release failed with HTTP " + res.status,
+                );
+            }
+            const after = await readRecord();
+            const settledUsage = settle(after, closedAt(after)) ??
+                settle(
+                    before,
+                    closedAt(before) ?? httpDateToEpoch(before?.headers.date),
+                );
+            return settledUsage === undefined
+                ? { released: true }
+                : { released: true, settledUsage };
         },
         /**
          * refresh: re-read the record and return the FULL data patch;

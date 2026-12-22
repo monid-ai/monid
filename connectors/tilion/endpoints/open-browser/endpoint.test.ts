@@ -201,6 +201,86 @@ Deno.test(`${ID} a 429 concurrency_limit is the shared account's cap: busy capac
     });
 });
 
+/** The 402 fixture's create call, answered with another status and body. */
+const refusedWith = async (status: number, body: Json) => {
+    const fixture = structuredClone(
+        await loadFixture(
+            `${fixturesDir}synthetic-402-insufficient-credits.json`,
+        ),
+    );
+    fixture.calls[0].res = { status, body };
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { region: "us" } },
+        mode: "replay",
+        fixture,
+        resources: OWNED,
+    });
+    assertEquals(result.httpStatus, status);
+    assertEquals(result.usage, ZERO_USAGE);
+    return result.output;
+};
+
+Deno.test(`${ID} a suspended account and every refusal of Monid's key answer the same neutral body`, async () => {
+    const cases: [number, Json][] = [
+        [403, {
+            error: "account_suspended",
+            message: "The account was suspended; contact support.",
+        }],
+        [401, "Missing API key (Authorization: Bearer ph_...)"],
+        [401, "Invalid API key"],
+        [
+            429,
+            "invalid API key; too many failed attempts from this address, retry later",
+        ],
+        [403, "this API key lacks the 'sessions:write' scope"],
+        // Tilion documents a plain string here but not its wording
+        [402, "API key spend limit reached"],
+        [402, "Spending limit reached"],
+        [402, "This key has used its credit limit"],
+    ];
+    for (const [status, detail] of cases) {
+        assertEquals(
+            await refusedWith(status, { detail }),
+            {
+                error: "provider_unavailable",
+                message:
+                    "The browser provider is temporarily unavailable. Try again later.",
+                retryable: true,
+            },
+            JSON.stringify(detail),
+        );
+    }
+    // the buyer's own bad request keeps its message, whatever its URL says
+    const detail = "unsafe url: http://10.0.0.1/credit-limit?api_key=1";
+    assertEquals(await refusedWith(400, { detail }), {
+        error: "request_refused",
+        message: detail,
+        raw: { detail },
+    });
+});
+
+Deno.test(`${ID} a 429 rate_limited is Monid's shared key: wait and retry, no limit or scope`, async () => {
+    assertEquals(
+        await refusedWith(429, {
+            detail: {
+                error: "rate_limited",
+                message: "Rate limit of 120 requests per minute reached",
+                limit: 120,
+                window_seconds: 60,
+                scope: "api_key",
+                retry_after_seconds: 12,
+            },
+        }),
+        {
+            error: "rate_limited",
+            message: "Too many browser requests right now. Wait and retry.",
+            retryable: true,
+            retry_after_seconds: 12,
+        },
+    );
+});
+
 Deno.test(`${ID} plan and wallet fields are dropped from any error body; the caller's own facts (max_ttl) stay`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(

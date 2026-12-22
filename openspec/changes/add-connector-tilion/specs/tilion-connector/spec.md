@@ -8,7 +8,7 @@ The tilion provider SHALL declare name `tilion`, `request.baseUrl`
 request / 60 s run, the category `browser-automation`, and a provider-level
 `output.fromError` and `output.fromResponse`. The provider SHALL NOT declare a
 credit pool or a lifecycle. No answer SHALL pass on a fact about Monid's own
-Tilion account: its wallet, plan, quota or owner.
+Tilion account: its wallet, plan, quota, key or owner.
 
 #### Scenario: Vendor non-2xx is zero-billed data
 - **WHEN** any endpoint receives a non-2xx response from Tilion
@@ -30,9 +30,14 @@ Tilion account: its wallet, plan, quota or owner.
   `upgrade_url` at any depth
 - **THEN** none of those keys is present in the output or under `raw`
 
-#### Scenario: An account 402 is a neutral answer
+#### Scenario: The cap on the caller's own input stays
+- **WHEN** Tilion answers 422 `ttl_exceeds_plan` with `max_ttl`
+- **THEN** the output keeps the slug, the message and `max_ttl` under `raw`
+
+#### Scenario: An account refusal is a neutral answer
 - **WHEN** Tilion answers 402 `insufficient_credits`, `quota_exceeded` or
-  `premium_egress_exhausted`
+  `premium_egress_exhausted`, 403 `account_suspended`, or a plain-string
+  `detail` that names the API key or its spend limit
 - **THEN** the output is `{error: "provider_unavailable", message,
   retryable: true}` with no `raw`
 
@@ -41,6 +46,11 @@ Tilion account: its wallet, plan, quota or owner.
 - **THEN** the output is `{error: "concurrency_limit", message,
   retryable: true}`, the message says to wait and retry, and there is no
   `raw`
+
+#### Scenario: The shared key's throttle reads as busy capacity
+- **WHEN** Tilion answers 429 `rate_limited`
+- **THEN** the output is `{error: "rate_limited", message, retryable: true,
+  retry_after_seconds}` with no `limit`, `scope` or `raw`
 
 #### Scenario: Success bodies drop the owner
 - **WHEN** a 2xx body carries a top-level `owner`
@@ -77,10 +87,8 @@ keyed on that id.
 `tilion#session/{session_id}` SHALL make no upstream call, answer 202 and emit
 one `releases` effect. The resource's `release` op SHALL send
 `DELETE /session/{id}` and treat 2xx, 404 and a 410 with an object `detail`
-as released, then SHALL read `GET /session/{id}/status` once and return the
-terminal record's three readings as `settledUsage` when the record carries
-`closed_at` and `egress_bytes_by_tier`. The resource SHALL resolve its paths
-against `https://back.tilion.dev`.
+as released. The resource SHALL resolve its paths against
+`https://back.tilion.dev`.
 
 #### Scenario: Local acknowledgement
 - **WHEN** Close Browser runs on an owned session
@@ -92,21 +100,32 @@ against `https://back.tilion.dev`.
   `browser_crashed`
 - **THEN** it reports the session released
 
-#### Scenario: Release settles from the terminal record
-- **WHEN** the `DELETE` succeeds and the status record that follows carries
-  `closed_at` and `egress_bytes_by_tier`
-- **THEN** `release` returns `settledUsage` for `browser-time`,
-  `egress-premium` and `egress-datacenter`, computed as the meters compute
-  them
-
-#### Scenario: Release without a complete record
-- **WHEN** the status read after the `DELETE` answers 404, or the record's
-  `egress_bytes_by_tier` is still null
-- **THEN** `release` reports the session released with no `settledUsage`
-
 #### Scenario: An unreachable worker is not a released session
 - **WHEN** the `DELETE` answers 410 with a plain-string `detail`
 - **THEN** `release` throws
+
+### Requirement: Release settles the session
+The `release` op SHALL read `GET /session/{id}/status` before and after the
+`DELETE` and return `settledUsage` for the three lines, computed as the
+meters compute them. It SHALL use the later record when that record carries
+`closed_at` and `egress_bytes_by_tier`, else the earlier one, with browser
+time up to its `closed_at` or the answer's `Date` header. A failed read SHALL
+NOT fail the release.
+
+#### Scenario: Release settles from the closed record
+- **WHEN** the `DELETE` succeeds and the status record that follows carries
+  `closed_at` and `egress_bytes_by_tier`
+- **THEN** `release` returns that record's readings as `settledUsage`
+
+#### Scenario: The record is gone after the DELETE
+- **WHEN** the status read after the `DELETE` answers 404, or its record has
+  no `closed_at` or a null `egress_bytes_by_tier`, and the read before the
+  `DELETE` carried `egress_bytes_by_tier`
+- **THEN** `release` returns the earlier record's readings as `settledUsage`
+
+#### Scenario: Neither read is usable
+- **WHEN** neither status read gives a record that prices all three lines
+- **THEN** `release` reports the session released with no `settledUsage`
 
 ### Requirement: Resource state follows the vendor's session state
 The resource's `verify` and `refresh` ops SHALL read

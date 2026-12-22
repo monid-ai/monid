@@ -4,8 +4,8 @@ import { zDownloadsGetPathParams } from "./schema/inputs.ts";
 /**
  * Downloads: Get - `GET /v1/session/{session_id}/downloads/{name}`: stream
  * one finished file (up to 1 GB). Free per call; the bytes bill as egress
- * at the session's exit tier (datacenter rate whichever exit the session
- * uses).
+ * at the datacenter rate, whichever exit the session uses
+ * (docs.tilion.dev/sessions/files).
  *
  * TRANSPORT NOTE: this route streams the raw file. Monid's engine
  * sniff-decodes a response as JSON when it parses and as a faithful raw
@@ -21,13 +21,13 @@ export default defineEndpoint({
             "Stream one finished file from the session browser's download folder.",
         description: "Download one finished file from the session's browser " +
             "by name (from Downloads: List), up to 1 GB. A still-writing " +
-            ".crdownload file answers 409 in_progress. The bytes bill as " +
-            "egress at the session's exit tier. Textual files come back as " +
-            "text; binary files are not byte-exact (see the notes).",
+            ".crdownload file answers 409 in_progress. The bytes bill at " +
+            "$0.10/GB, whichever exit the session uses. Textual files come " +
+            "back as text; binary files are not byte-exact (see the notes).",
         docsUrl: "https://docs.tilion.dev/sessions/files",
         categories: ["browser-automation"],
         notes: [
-            "Reading the file bills its bytes as egress.",
+            "Reading the file bills its bytes at $0.10/GB.",
             "409 in_progress for a .crdownload; 404 not_found; 400 bad_path " +
             "for a path escaping the folder.",
             "Binary files are not byte-exact through the JSON transport; " +

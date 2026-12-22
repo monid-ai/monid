@@ -73,12 +73,22 @@ removes `owner`, `plan`, `tier`, `wallet`, `balance`, `credits`, `required`,
 digesting the body or passing it on under `raw`. `limit` stays: in a 413
 `too_large` it is the caller's own size cap.
 
-Three answers are about Monid's account as a whole and are replaced:
+Some answers are about Monid's account or key as a whole and are replaced:
 
 - The account 402s (`insufficient_credits`, `quota_exceeded`,
-  `premium_egress_exhausted`) answer `{error: "provider_unavailable",
-  message, retryable: true}` with no `raw`. Relayed, they would tell an agent
-  to top up a wallet that is not its user's.
+  `premium_egress_exhausted`) and the 403 `account_suspended` answer
+  `{error: "provider_unavailable", message, retryable: true}` with no `raw`.
+  Relayed, they would tell an agent to top up a wallet that is not its
+  user's.
+- The refusals of Monid's key answer the same: 401 ("Invalid API key"), a
+  missing scope (403), the failed-key throttle (429) and the key's spend
+  limit (402). Tilion sends them as a plain string with no slug, and
+  `fromError` does not receive the HTTP status, so they are matched on
+  "api key", "spend limit", "spending limit" and "credit limit". Tilion does
+  not document the spend-limit wording (task 8.6). The phrases carry a space
+  so that a URL quoted in a 400 does not match.
+- The 429 `rate_limited` is the per-key throttle, shared by every workspace.
+  It answers "wait and retry" with `retry_after_seconds` and no `raw`.
 - The 429 `concurrency_limit` counts every session of the key, so every
   workspace's. It answers "busy, wait a minute and retry" with no `raw`, and
   List Browsers says the same instead of pointing at the caller's own
@@ -97,17 +107,24 @@ A non-2xx status read, a record without `egress_bytes_by_tier`, or null
 figures in the seconds after a close make the meter throw, so the host settles
 on a later read. Returning 0 would silently give the session away.
 
-## D8 - Release settles from the terminal record, and a 410 is gone only with a record
+## D8 - Release reads on both sides of the DELETE, and a 410 is gone only with a record
 
-`release` runs the `DELETE`, then reads `GET /session/{id}/status` once. When
-the record is complete (`closed_at` and `egress_bytes_by_tier`), it returns
-the three lifetime readings as `settledUsage`, with the meters' arithmetic.
-It cannot read before the `DELETE`: browser time of a live session runs to
-"now", and a closed-term fn has no clock (the V1 adaptor reads first, with
-`Date`). When the read finds no complete record, release returns no reading
-and the host's post-teardown meter settles late. That case is real: Monid's
-drill once saw the status route answer 404 right after a `DELETE`. Tilion
-keeps an ended record one hour and the docs offer no longer retention.
+`release` reads `GET /session/{id}/status`, runs the `DELETE`, then reads the
+status again. It returns the three lifetime readings as `settledUsage`, with
+the meters' arithmetic: from the closed record when it is complete
+(`closed_at` and `egress_bytes_by_tier`), else from the first read. The first
+read is needed because Monid's drill once saw the status route answer 404
+right after a `DELETE`. The meters read the same route, so every later read
+would throw and a session with 30 minutes and 1 GiB of residential traffic
+would settle at $0 while Tilion bills $5.015. The V1 adaptor reads before the
+`DELETE` for the same reason.
+
+A live record carries `egress_bytes_by_tier`, and in the drill it equalled
+the terminal one. Its browser time runs to "now", which is the `Date` header
+of the same answer, because a closed-term fn has no clock. The fallback
+misses only what the session used between the first read and the `DELETE`. A
+failed read never fails the teardown. When neither read gives a full record,
+release returns no reading and the host's post-teardown meter settles late.
 
 Tilion answers 410 in three shapes (docs.tilion.dev/account/errors): a
 terminal record and `browser_crashed` carry an object `detail` and mean the

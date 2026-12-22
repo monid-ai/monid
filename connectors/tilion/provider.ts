@@ -42,12 +42,15 @@ import { defineProvider, presets, UsageModelKind } from "@shared/core";
  * digested as `session_ended`.
  *
  * MONID'S ACCOUNT STAYS PRIVATE. Every call runs on Monid's key, so a
- * wallet, plan or quota fact in a Tilion body is about Monid, not the
- * buyer. `fromError` drops those fields, answers the three account 402s
- * (insufficient_credits, quota_exceeded, premium_egress_exhausted) with a
- * neutral `provider_unavailable` (an agent would otherwise tell its user
- * to top up the wrong wallet), and words the account-wide 429
- * `concurrency_limit` as busy capacity. `fromResponse` drops `owner` from
+ * wallet, plan, quota or key fact in a Tilion body is about Monid, not the
+ * buyer. `fromError` drops those fields and answers the account refusals
+ * with a neutral `provider_unavailable` (an agent would otherwise tell its
+ * user to top up the wrong wallet or fix the wrong key): the slugs
+ * insufficient_credits, quota_exceeded, premium_egress_exhausted and
+ * account_suspended, and the plain-string refusals of Monid's key (401,
+ * missing scope, spend limit). The two 429s on Monid's shared key,
+ * `concurrency_limit` and `rate_limited`, read as busy capacity.
+ * `fromResponse` drops `owner` from
  * success bodies and rewrites Read Page's `premium_required`, which
  * describes Monid's plan. Same rules as the V1 Tilion adaptor.
  */
@@ -121,8 +124,8 @@ export default defineProvider({
          * top-level `{error}` bodies become one `{error, message,
          * retryable?, raw}`. Runs only on provider errors, after zero-usage
          * forcing; the raw body rides under `raw` (digest, never hide),
-         * except for the account 402s and the account-wide 429, whose
-         * bodies hold only Monid's account facts.
+         * except for the account refusals and the two shared-key 429s,
+         * whose bodies hold only Monid's account facts.
          */
         fromError: ({ data, utils }) => {
             const $ = utils.json;
@@ -154,9 +157,23 @@ export default defineProvider({
             const named = $.optionalGet(data.output, "$.detail.error") ??
                 $.optionalGet(data.output, "$.error");
             const slug = typeof named === "string" ? named : undefined;
+            // Refusals of Monid's key come as a plain string with no slug,
+            // and this hook does not see the status: "Invalid API key",
+            // "this API key lacks the '...' scope", and the key's spend
+            // limit, whose wording Tilion does not document. Phrases with a
+            // space never match a URL quoted in a 400.
+            const text = $.optionalGet(data.output, "$.detail");
+            const lower = typeof text === "string" ? text.toLowerCase() : "";
+            const refusesOurKey = [
+                "api key",
+                "spend limit",
+                "spending limit",
+                "credit limit",
+            ].some((phrase) => lower.includes(phrase));
             if (
                 slug === "insufficient_credits" || slug === "quota_exceeded" ||
-                slug === "premium_egress_exhausted"
+                slug === "premium_egress_exhausted" ||
+                slug === "account_suspended" || refusesOurKey
             ) {
                 return {
                     error: "provider_unavailable",
@@ -175,6 +192,22 @@ export default defineProvider({
                         "minute and retry, and close sessions you no " +
                         "longer need.",
                     retryable: true,
+                };
+            }
+            if (slug === "rate_limited") {
+                // the throttle is per key, and every workspace shares ours
+                const wait = $.optionalGet(
+                    data.output,
+                    "$.detail.retry_after_seconds",
+                );
+                return {
+                    error: "rate_limited",
+                    message: "Too many browser requests right now. Wait " +
+                        "and retry.",
+                    retryable: true,
+                    ...(typeof wait === "number"
+                        ? { retry_after_seconds: wait }
+                        : {}),
                 };
             }
             const out = scrub(data.output) as typeof data.output;

@@ -32,14 +32,14 @@ traffic over its lifetime, not a price per call.
   counted per second), `egress-premium` (2500 credits per GiB for
   residential, ISP and mobile exits) and `egress-datacenter` (50 credits per
   GiB). The dollar conversion stays on the broker card. `release` returns the
-  terminal record's readings as `settledUsage`.
+  session's final readings as `settledUsage`.
 - **Residential always.** Open Browser sends `residential: true` and does not
   offer `residential` as an input: Monid's account ignores `false`.
 - **One error digest, and Monid's account stays private.** Tilion answers
   non-2xx in three shapes; the provider's `output.fromError` turns all of them
   into `{error, message, retryable?, raw}`, drops the host account's plan,
-  wallet and upgrade fields, answers the account 402s with a neutral
-  `provider_unavailable` and the account-wide 429 as busy capacity.
+  wallet and upgrade fields, answers refusals of Monid's account or key with
+  a neutral `provider_unavailable` and the shared-key 429s as busy capacity.
   `output.fromResponse` drops `owner` from success bodies.
 - Fixtures captured from production runs, plus a credential-gated live test
   per endpoint.
