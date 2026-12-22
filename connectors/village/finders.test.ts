@@ -139,6 +139,7 @@ const FINDERS: Record<string, { good: Body[]; bad: Body[]; live: Body }> = {
         bad: [{ limit: 3 }, { linkedin_url: PERSON }],
         live: {
             linkedin_url: "https://www.linkedin.com/in/satyanadella",
+            company_linkedin_url: "https://www.linkedin.com/company/microsoft",
             limit: 1,
         },
     },

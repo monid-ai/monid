@@ -16,8 +16,8 @@ import {
 export const zFindColleaguesBody = z.object({
     linkedin_url: zFinderPersonUrl,
     company_linkedin_url: z.string().min(1).max(1000).describe(
-        "Which current company, when the person has more than one: " +
-            "its LinkedIn URL.",
+        "Which current company, by LinkedIn URL. Without it, the current " +
+            "role that started last, which can be a board seat.",
     ).optional(),
     title: zTitle.optional(),
     department: zDepartment.optional(),
