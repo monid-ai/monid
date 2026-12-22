@@ -7,7 +7,8 @@ import { zCheckCompanyBody } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Check Company Profile",
-        summary: "Free: check whether a company's profile is held and when it " +
+        summary:
+            "Free: check whether a company's profile is held and when it " +
             "was last refreshed, before paying to fetch it.",
         description: "Check whether Reverse Contact holds a company's " +
             "profile, by LinkedIn company URL or Reverse Contact id " +

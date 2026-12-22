@@ -3,7 +3,7 @@ import { DEFAULT_PER_PAGE } from "../../schema/common.ts";
 import { zSearchOrganizationsBody } from "./schema/inputs.ts";
 
 /** POST /v2/search/companies: structured Company Search, full
- *  company profiles, 1 credit per delivered organization. */
+ *  company profiles, 1 credit per delivered company. */
 export default defineEndpoint({
     meta: {
         displayName: "Search Companies",
@@ -24,8 +24,7 @@ export default defineEndpoint({
             "`reversecontact#v2/search/people` to find who works there. " +
             "1 credit per company delivered; an empty page costs " +
             "nothing.",
-        docsUrl:
-            "https://docs.reversecontact.com/endpoints/search-companies",
+        docsUrl: "https://docs.reversecontact.com/endpoints/search-companies",
         categories: ["company-enrichment"],
         notes: [
             "At least one filter is required, and `maxDataAgeDate` cannot " +

@@ -1,7 +1,7 @@
 import { defineEndpoint, UsageModelKind } from "@shared/core";
 import { zSearchOrganizationsCountBody } from "./schema/inputs.ts";
 
-/** POST /v2/search/companies/count: the size of an Organization
+/** POST /v2/search/companies/count: the size of a Company
  *  Search, free. */
 export default defineEndpoint({
     meta: {

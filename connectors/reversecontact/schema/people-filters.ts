@@ -3,7 +3,7 @@ import { zLocation, zRange, zValues } from "./common.ts";
 
 /**
  * The People filters, shared by `search/people` and `search/people/count`
- * (the gateway's `PeopleFilterFields`, public v2, 2026-10-27). Filters are
+ * (the gateway's `PeopleFilterFields`, public v2, 2026-12-22). Filters are
  * AND-combined and only narrow the result set.
  *
  * Multi-value fields are LISTS here. The gateway also takes a bare string,
@@ -113,6 +113,9 @@ export const peopleFilterFields = {
     followersCount: zRange(1_000_000_000, "followers").describe(
         "Follower count range. Used alone, it needs both bounds.",
     ).optional(),
+    connectionsCount: zRange(1_000_000_000, "connections").describe(
+        "Connection count range. One bound is enough.",
+    ).optional(),
 
     currentPositionTitle: zValues("Current job titles.").optional(),
     excludeCurrentPositionTitle: zValues(
@@ -158,9 +161,9 @@ export const peopleFilterFields = {
             "people with no contract type on record are kept. Needs " +
             "another, positive filter.",
     ).optional(),
-    changedJobsWithinDays: z.literal([30, 60, 90, 120]).describe(
-        "Current position started within the last N days: 30, 60, 90 or " +
-            "120.",
+    changedJobsWithinDays: z.literal([30, 60, 90, 120, 180, 365, 730]).describe(
+        "Current position started within the last N days: 30, 60, 90, " +
+            "120, 180, 365 or 730.",
     ).optional(),
     totalExperienceMonths: zRange(1_200, "months").describe(
         "Total professional experience, in months.",
@@ -190,7 +193,7 @@ export const peopleFilterFields = {
     ).optional(),
     currentCompanyId: zValues(
         "Reverse Contact ids (`com_...`) of the current employer, as " +
-            "returned by an organization search or a company enrichment.",
+            "returned by a company search or a company enrichment.",
     ).optional(),
     excludeCurrentCompanyId: zValues(
         "Reverse Contact company ids (`com_...`) to exclude as current " +
@@ -250,6 +253,14 @@ export const peopleFilterFields = {
         "Schools attended, e.g. 'HEC Paris'. Every word of a value " +
             "must appear in the name of one same school, whole " +
             "words, case and accents ignored.",
+    ).optional(),
+    schoolId: zValues(
+        "Reverse Contact school ids (`sch_...`), as carried by the " +
+            "education entries of a profile.",
+    ).optional(),
+    schoolLinkedinId: zValues(
+        "Numeric LinkedIn school ids. Some education entries carry none, " +
+            "so `schoolId` reaches more people.",
     ).optional(),
     skills: zValues(
         "Skill names. Whole-value match: 'Java' does not match 'JavaScript'.",

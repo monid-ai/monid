@@ -6,7 +6,8 @@ import { zFetchPersonBody } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Fetch Person Profile",
-        summary: "Get a person's full professional profile from their LinkedIn" +
+        summary:
+            "Get a person's full professional profile from their LinkedIn" +
             " URL: work history, education, skills. 1 credit, free when " +
             "not found.",
         description: "Read one person's full professional profile by " +

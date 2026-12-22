@@ -116,11 +116,7 @@ export const contactJobLifecycle = {
                 code === "person-not-found" || code === "data-not-found";
             return {
                 kind: "COMPLETED",
-                httpStatus: miss
-                    ? 404
-                    : code === "invalid-request"
-                    ? 400
-                    : 502,
+                httpStatus: miss ? 404 : code === "invalid-request" ? 400 : 502,
                 providerHttpStatus: res.status,
                 output: res.body,
             };

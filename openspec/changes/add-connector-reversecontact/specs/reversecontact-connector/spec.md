@@ -8,7 +8,7 @@ The reversecontact provider SHALL declare name `reversecontact`,
 `presets.auth.bearer()`, and the single credit pool `default` ("Reverse
 Contact credits"). It SHALL declare a provider-level `output.fromError` and
 SHALL NOT declare a lifecycle, because a provider-level `start` would
-replace the declarative execution of the thirteen synchronous endpoints.
+replace the declarative execution of the eighteen synchronous endpoints.
 
 #### Scenario: Vendor non-2xx is zero-billed data
 - **WHEN** any endpoint receives a 402
@@ -24,8 +24,8 @@ units at amount 1, and the provider SHALL declare `usage.evidence` reading
 `quotas.creditsConsumed` as that count and `usage.consolidate` claiming the
 same figure when it is positive. On a billed endpoint the evidence SHALL
 read the receipt with `utils.json.num`, so a billed success without one
-fails `FN_CONTRACT`. Free endpoints (the two counts and the two
-availability checks) SHALL declare a `FREE` model, and their evidence
+fails `FN_CONTRACT`. Free endpoints (the two counts, the two
+availability checks and the three filter helpers) SHALL declare a `FREE` model, and their evidence
 counts nothing without reading the receipt.
 
 #### Scenario: A prompt search bills its base credit
@@ -61,8 +61,9 @@ success output, and `output.fromError` SHALL remove it from `raw`.
 - **THEN** no `quotas` key is present in the output or in `output.raw`
 
 ### Requirement: The finders run to a finished job
-`reversecontact#v2/contact/email` and `reversecontact#v2/contact/phone`
-SHALL each carry a lifecycle whose `start` submits the body and keeps
+`reversecontact#v2/contact/email`, its `/work` and `/personal` presets,
+`reversecontact#v2/contact/email/verify` and
+`reversecontact#v2/contact/phone` SHALL each carry a lifecycle whose `start` submits the body and keeps
 `data.webhookId` as `externalRunId`, and whose `poll` long-polls
 `GET /v2/webhooks/{webhookId}?wait=20` until `data.status` is `succeeded`
 or `errored`. A read that fails SHALL hold the run open and read again
@@ -73,8 +74,9 @@ submit SHALL carry `Idempotency-Key: {runId}:submit`, the same on every
 start of one run, so a resend is the same request upstream. A submit lost
 in transit SHALL fail the start as a retriable `EXECUTION_FAILED`, and so
 SHALL a 409 `IDEMPOTENCY_KEY_IN_USE`. A 2xx acknowledgement without a
-`webhookId` SHALL be a non-retriable infrastructure failure. Both finders
-SHALL carry a 30-minute `runMs`. The two lifecycles SHALL be byte-identical.
+`webhookId` SHALL be a non-retriable infrastructure failure. All five
+SHALL carry a 30-minute `runMs`. Their lifecycles SHALL intern to one
+fnTable entry.
 
 #### Scenario: The job's receipt is the bill
 - **WHEN** an email job succeeds and its final poll reports
@@ -121,6 +123,17 @@ SHALL carry a 30-minute `runMs`. The two lifecycles SHALL be byte-identical.
 - **WHEN** a job ends `errored` with `email-not-found`
 - **THEN** the run settles 404, zero usage, with `code` `email-not-found`
   and a message saying nothing was billed
+
+#### Scenario: A preset pins its kind of email
+- **WHEN** `reversecontact#v2/contact/email/personal` runs with a profile
+  URL only
+- **THEN** the submit to `/v2/contact/email` carries `emailType: personal`,
+  and a body naming another kind fails `INVALID_INPUT`
+
+#### Scenario: An invalid verdict is billed
+- **WHEN** an email verification succeeds with `status: invalid`
+- **THEN** the run settles 200 at 1 credit; a check that ends `errored`
+  with `fetch-data-error` settles 502 at zero usage
 
 #### Scenario: Phone finding is off
 - **WHEN** the phone submit answers 410 `{error: "endpoint_unavailable",

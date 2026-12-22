@@ -26,6 +26,12 @@ export default defineEndpoint({
             "https://docs.reversecontact.com/endpoints/search-people-auto-completion-fields",
         categories: ["people-enrichment"],
         notes: [
+            "Where a value goes in `reversecontact#v2/search/people`: " +
+            "`industry` in `currentCompanyIndustry` or " +
+            "`companyIndustry`; `countryCode`, `area`, `region` and " +
+            "`city` inside `location`; every other field in the filter " +
+            "of the same name. Every filter takes a list, except " +
+            "`currentCompanyName`, a string.",
             "A query shorter than the field's minimum answers 422, free.",
         ],
     },

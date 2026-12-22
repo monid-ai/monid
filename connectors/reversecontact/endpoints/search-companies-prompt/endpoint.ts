@@ -4,7 +4,7 @@ import { zSearchOrganizationsPromptBody } from "./schema/inputs.ts";
 
 /** POST /v2/search/companies/prompt: a plain-language prompt read into
  *  Company Search filters, then the search. 1 base credit per search
- *  that runs plus 1 per delivered organization. */
+ *  that runs plus 1 per delivered company. */
 export default defineEndpoint({
     meta: {
         displayName: "Search Companies by Prompt",

@@ -7,13 +7,14 @@ import { defineProvider, presets } from "@shared/core";
  * `https://api.reversecontact.com/openapi.json`; docs:
  * `https://docs.reversecontact.com`.
  *
- * Fifteen endpoints. Thirteen are one synchronous exchange (fetch,
- * availability check, enrich, search, count). The two contact finders are
- * asynchronous upstream: the submit answers a job acknowledgement and the
- * result is read from
+ * Twenty-three endpoints. Eighteen are one synchronous exchange (fetch,
+ * availability check, enrich, search, count, filter helpers). The five
+ * contact endpoints (email and its work and personal presets, email
+ * verification, phone) are asynchronous upstream: the submit answers a job
+ * acknowledgement and the result is read from
  * `GET /v2/webhooks/{webhookId}`, which each of them polls in its own
  * lifecycle (none on the provider, which would replace the declarative path
- * of the synchronous eleven).
+ * of the synchronous eighteen).
  *
  * THE RECEIPT SETTLES EVERY RUN. Every v2 success envelope reports what the
  * call drew, in Reverse Contact credits:
@@ -24,11 +25,11 @@ import { defineProvider, presets } from "@shared/core";
  *
  * `quotas.creditsConsumed` is computed by the same function the gateway
  * bills with: 1 per delivered search result, 2 per enrichment, 1 per fetch,
- * the prompt searches' base credit, 0 on an empty page, 0 for the counts
- * and the availability checks. The published rate card is
- * `https://docs.reversecontact.com/pricing` (updated 2026-10-23,
- * read 2026-10-27). So every billed doc
- * here is a leaf `PER_UNIT` in `CREDIT` units at amount 1, the provider's
+ * the prompt searches' base credit, 0 on an empty page, 0 for the counts,
+ * the availability checks and the filter helpers. The rate card is the
+ * Classic one, the broker account's:
+ * `https://docs.reversecontact.com/pricing/classic` (read 2026-12-22). So
+ * every billed doc here is a leaf `PER_UNIT` in `CREDIT` units at amount 1, the provider's
  * `usage.evidence` reads the receipt as the count and `usage.consolidate`
  * claims the same figure. The receipt has to be the evidence and not only
  * the claim: the engine prunes a zero claim and falls back to the derived

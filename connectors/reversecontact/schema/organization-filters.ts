@@ -2,9 +2,9 @@ import { z } from "zod";
 import { zLocation, zRange, zValues } from "./common.ts";
 
 /**
- * The Organization filters, shared by `search/organizations` and
- * `search/organizations/count` (the gateway's `OrganizationFilterFields`,
- * public v2, 2026-10-21). AND-combined; at least one filter, and
+ * The Company filters, shared by `search/companies` and
+ * `search/companies/count` (the gateway's `OrganizationFilterFields`,
+ * public v2, 2026-12-22). AND-combined; at least one filter, and
  * `maxDataAgeDate` cannot be the only one.
  */
 export const organizationFilterFields = {
@@ -34,7 +34,7 @@ export const organizationFilterFields = {
     ).optional(),
     location: zLocation("Where the headquarters are.").optional(),
     maxDataAgeDate: z.iso.datetime().describe(
-        "Only organizations refreshed at or after this ISO 8601 date-time. " +
+        "Only companies refreshed at or after this ISO 8601 date-time. " +
             "Cannot be the only filter.",
     ).optional(),
 };

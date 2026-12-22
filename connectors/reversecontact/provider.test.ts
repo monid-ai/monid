@@ -146,6 +146,12 @@ const GET_IDS = [
     "reversecontact#v2/search/people/available-fields",
 ];
 
+/** The email presets alone rewrite the request: they pin `emailType`. */
+const PRESET_IDS = [
+    "reversecontact#v2/contact/email/personal",
+    "reversecontact#v2/contact/email/work",
+];
+
 const CONTACT_IDS = [
     "reversecontact#v2/contact/email",
     "reversecontact#v2/contact/email/personal",
@@ -254,12 +260,16 @@ Deno.test("reversecontact: an empty search page is a real zero, never a fallback
     }
 });
 
-Deno.test("reversecontact: the contract-type and school filters pass the schema gate, on the search and its free count", async () => {
+Deno.test("reversecontact: the contract-type, school, connections and area filters pass the schema gate, on the search and its free count", async () => {
     const body = {
         currentFunction: ["Design"],
         currentContractType: ["freelance", "self-employed"],
         excludeContractType: ["internship"],
         schoolName: ["HEC Paris", "ESSEC"],
+        schoolLinkedinId: ["1792"],
+        connectionsCount: { min: 500 },
+        changedJobsWithinDays: 365,
+        location: { area: ["MC:DACH"], city: ["Berlin"] },
     };
     for (
         const [id, fixture] of [
@@ -416,6 +426,12 @@ Deno.test("reversecontact: estimates are the pre-run ceilings, with the vendor's
         }),
         { default: 20 },
     );
+    assertEquals(
+        await estimate("reversecontact#v2/search/people/lookalike", {
+            body: { url: PERSON_URL },
+        }),
+        { default: 25 },
+    );
     // the presets price their one kind, and the verifier one verdict
     assertEquals(
         await estimate("reversecontact#v2/contact/email/work", {
@@ -484,6 +500,8 @@ Deno.test("reversecontact: inputs the gateway would refuse, or that this connect
         // closed taxonomies and vocabularies
         ["reversecontact#v2/search/people", { currentSeniority: ["Boss"] }],
         ["reversecontact#v2/search/people", { changedJobsWithinDays: 45 }],
+        // an acronym is not a zone id
+        ["reversecontact#v2/search/people", { location: { area: ["DACH"] } }],
         ["reversecontact#v2/search/people", {
             currentContractType: ["cdi"],
         }],
@@ -568,7 +586,11 @@ Deno.test("reversecontact: fn provenance, one inject, one fromError, one receipt
             GET_IDS.includes(id) ? "GET" : "POST",
             id,
         );
-        assertEquals(doc.input.toRequest, undefined, id);
+        assertEquals(
+            doc.input.toRequest !== undefined,
+            PRESET_IDS.includes(id),
+            id,
+        );
         assertEquals(doc.output.fromResponse, undefined, id);
     }
     for (const id of BILLED_SYNC) {

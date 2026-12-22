@@ -1,6 +1,6 @@
 {
     "name": "synthetic-people-fields",
-    "description": "The free People Search filter catalog: `data.fields` and a receipt of 0. Synthetic, shaped on the public v2 contract (OpenAPI document of 2026-12-21); values are placeholders.",
+    "description": "The free People Search filter catalog: `data.fields` and a receipt of 0. The entries are copied from the vendor's live public catalog (2026-12-22), a few of them; the envelope around them is synthetic.",
     "calls": [
         {
             "req": {
@@ -16,12 +16,42 @@
                         "entity": "person",
                         "fields": [
                             {
+                                "name": "firstName",
+                                "type": "string",
+                                "required": false,
+                                "description": "Filter by first name"
+                            },
+                            {
                                 "name": "currentSeniority",
-                                "type": "array",
-                                "description": "Seniority of the current position",
+                                "type": "string | string[]",
+                                "required": false,
+                                "description": "currentSeniority from the position taxonomy",
                                 "allowedValues": [
+                                    "CXO",
                                     "VP",
-                                    "Director"
+                                    "Director",
+                                    "Head",
+                                    "Manager",
+                                    "Partner",
+                                    "Owner / Founder",
+                                    "Individual Contributor",
+                                    "Intern",
+                                    "Other"
+                                ]
+                            },
+                            {
+                                "name": "changedJobsWithinDays",
+                                "type": "number",
+                                "required": false,
+                                "description": "Current position started within the last N days",
+                                "allowedValues": [
+                                    30,
+                                    60,
+                                    90,
+                                    120,
+                                    180,
+                                    365,
+                                    730
                                 ]
                             }
                         ]

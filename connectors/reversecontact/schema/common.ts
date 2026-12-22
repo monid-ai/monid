@@ -79,7 +79,7 @@ export const zValues = (describe: string) =>
         `${describe} A list of 1 to 20 values; a record matches any of them.`,
     );
 
-/** A location filter, shared by the people and organization filters. */
+/** A location filter, shared by the people and company filters. */
 export const zLocation = (describe: string) =>
     z.object({
         country: zValues(
@@ -88,6 +88,13 @@ export const zLocation = (describe: string) =>
         countryCode: z.array(z.string().length(2)).min(1).max(20).describe(
             "ISO 3166-1 alpha-2 country codes, e.g. 'FR' or 'US'.",
         ).optional(),
+        area: z.array(z.string().regex(/^(MR|GR|GSR|MC|IG):[A-Z]+$/)).min(1)
+            .max(20).describe(
+                "Zone ids covering several countries, e.g. 'MR:EMEA', " +
+                    "'MC:DACH' or 'IG:EU'. Full ids only, never 'DACH' " +
+                    "alone. Zones add up with each other and with " +
+                    "`countryCode`. A list of 1 to 20 values.",
+            ).optional(),
         region: zValues("Regions or states, e.g. 'California'.").optional(),
         city: zValues("Cities, e.g. 'Paris'.").optional(),
     }).strict().describe(describe);

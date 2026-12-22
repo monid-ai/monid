@@ -18,6 +18,13 @@ export default defineEndpoint({
         docsUrl:
             "https://docs.reversecontact.com/endpoints/search-people-available-fields",
         categories: ["people-enrichment"],
+        notes: [
+            "The answer is large (about 110 KB: every industry, " +
+            "sub-function and country code is listed). To complete one " +
+            "value, the auto-completion is far smaller.",
+            "Where the catalog says `string | string[]`, send a list: " +
+            "this connector takes lists only.",
+        ],
     },
     request: { method: "GET", path: "/v2/search/people/available-fields" },
     usage: { model: { kind: UsageModelKind.FREE } },

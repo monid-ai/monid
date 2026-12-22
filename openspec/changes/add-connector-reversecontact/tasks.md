@@ -25,7 +25,7 @@
 - [x] 2.2 Shared fragments in `schema/`: URL and id patterns, pagination,
       People and Organization filters, the finders' body
 
-## 3. Endpoints (15)
+## 3. Endpoints (15, then 23 in section 10)
 
 - [x] 3.1 Fetch person and company, their availability checks, enrich
       person and company
@@ -54,7 +54,7 @@
 - [x] 5.2 `deno task test`: full suite green
 - [x] 5.3 `deno task version:check`: no contract-surface change
 - [x] 5.4 `deno task catalog endpoints --provider reversecontact` lists all
-      15
+      23
 
 ## 6. Vendor contract revision (2026-10-27)
 
@@ -101,3 +101,17 @@
 - [x] 9.2 A submit lost in transit is a retriable `EXECUTION_FAILED` again,
       and a 409 `IDEMPOTENCY_KEY_IN_USE` is thrown retriable
 - [x] 9.3 Regression tests for 9.1 and 9.2, failing on the 8.3 lifecycle
+
+## 10. Discover pass (2026-12-21)
+
+- [x] 10.1 Company Search on `/v2/search/companies`, ids included
+- [x] 10.2 Presets: work and personal email, enrich by email and by name
+- [x] 10.3 Email verifier on the shared contact job
+      (`schema/contact-job.ts`)
+- [x] 10.4 Free filter helpers: People auto-completion, People and Company
+      filter catalogs
+- [x] 10.5 Search filters aligned on the catalogs the helpers return
+- [x] 10.6 Replay tests: the presets' pinned `emailType` on the wire, a
+      billed `invalid` verdict, a failed check refunded, the new filters
+- [x] 10.7 The lookalike estimate reads the vendor's page size of 25 when
+      `perPage` is absent, instead of failing `FN_CONTRACT`

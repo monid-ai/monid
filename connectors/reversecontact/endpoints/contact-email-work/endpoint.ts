@@ -1,5 +1,5 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
-import { zContactEmailPresetBody } from "../../schema/contact.ts";
+import { zContactFinderBody } from "../../schema/contact.ts";
 import {
     contactJobLifecycle,
     contactJobReceipt,
@@ -40,7 +40,18 @@ export default defineEndpoint({
     /** PUBLIC identity (design D22): shares upstream `/v2/contact/email`. */
     endpoint: "/v2/contact/email/work",
     request: { method: "POST", path: "/v2/contact/email" },
-    input: { schema: { body: zContactEmailPresetBody("professional") } },
+    input: {
+        schema: { body: zContactFinderBody },
+        // Pinned on the wire, not as a schema default: the engine does not
+        // materialize a default inside the arms of a union.
+        toRequest: ({ data }) => ({
+            ...data.input,
+            body: {
+                ...(data.input.body as Record<string, string>),
+                emailType: "professional",
+            },
+        }),
+    },
     timeouts: contactJobTimeouts,
     lifecycle: contactJobLifecycle,
     usage: {

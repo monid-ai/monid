@@ -60,7 +60,9 @@ export default defineEndpoint({
                 "them: 1 per profile delivered",
         },
         estimate: ({ data }) => ({
-            counts: { CREDIT: data.input.body.perPage },
+            // 25 is the vendor's page size: the engine does not materialize
+            // the schema default inside the arms of a union.
+            counts: { CREDIT: data.input.body.perPage ?? 25 },
         }),
     },
 });

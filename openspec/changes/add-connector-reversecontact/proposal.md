@@ -18,19 +18,20 @@ nothing is inferred from the payload.
 
 ## What Changes
 
-- **connectors/reversecontact**: 15 endpoints against
+- **connectors/reversecontact**: 23 endpoints against
   `https://api.reversecontact.com`, bearer auth (`rc_...` keys), one credit
   pool, a provider-level `output.fromError`, and no provider lifecycle.
-  - 13 synchronous: fetch a person or a company by profile URL or id, check
+  - 18 synchronous: fetch a person or a company by profile URL or id, check
     for free whether either is held and how fresh it is, enrich
     a person (email, or name and company) and a company (domain), People and
-    Organization Search, their free counts, their prompt variants, and
-    People lookalikes.
-  - 2 asynchronous: the email and phone finders. The submit acknowledges a
+    Company Search, their free counts, their prompt variants, People
+    lookalikes, and the free filter helpers (see the discover pass).
+  - 5 asynchronous: the email finder and its work and personal presets,
+    the email verifier, and the phone finder. The submit acknowledges a
     job; each endpoint carries a lifecycle that long-polls
     `GET /v2/webhooks/{webhookId}?wait=20` (free upstream: the read answers
     as soon as the job ends, or after 20 s with the job still running)
-    until the job ends. The two lifecycles are byte-identical and intern to
+    until the job ends. The five lifecycles are identical and intern to
     one fnTable entry. The email finder takes `emailType` (`professional`,
     the default, `personal` or `any`).
 - **The receipt is the evidence.** Every billed endpoint is a leaf
@@ -121,7 +122,7 @@ nothing is inferred from the payload.
 
 ## Impact
 
-New connector tree and 15 lines in `connectors/ids.lock.json`. No new
+New connector tree and 23 lines in `connectors/ids.lock.json`. No new
 `Unit`, preset, hook, category or compiler change, and no engine bump.
 Fixtures carry the `synthetic-` prefix until they are recorded against the
 provider key.
@@ -137,7 +138,8 @@ before a paid one.
   308 to its companies twin. The ids follow the path.
 - **Job-shaped presets over a shared path (D22, the contactout twins and
   the keenable presets):** `contact/email/work` and
-  `contact/email/personal` pin `emailType`, so each shows one price;
+  `contact/email/personal` pin `emailType` in `input.toRequest`, so each
+  shows one price;
   `enrich/persons/by-email` (reverse email lookup) and
   `enrich/persons/by-name` (the company required) bind one arm of the
   enrichment body each. Same jobs, receipts and lifecycle as the docs they
@@ -155,6 +157,11 @@ before a paid one.
   `https://docs.reversecontact.com/data-coverage` (811M profiles, 34.6M
   active companies, 249 countries, snapshot of 2026-12-13) and gains the
   `linkedin` category.
+
+- **Filters follow the vendor's current contract**, so what the helpers
+  list is what the searches take: `location.area` on both searches,
+  `connectionsCount`, `schoolId` and `schoolLinkedinId` on People Search,
+  and `changedJobsWithinDays` up to 730.
 
 Prices are unchanged: the credits in this connector are the rate card of
 the broker account.
