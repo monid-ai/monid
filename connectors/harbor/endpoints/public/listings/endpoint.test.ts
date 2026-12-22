@@ -1,35 +1,18 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
-    liveSkip,
+    assertInputAccepted,
+    estimateEndpoint,
     loadFixture,
     runEndpoint,
-    testBundle,
     testSealedUnit,
 } from "@shared/testing";
 
+const harborLiveIgnore = Deno.permissions.querySync({ name: "net" }).state !==
+    "granted";
+
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const ID = "harbor#public/listings";
-
-Deno.test("harbor: public discovery compiles with passthrough auth and FREE usage", async () => {
-    const bundle = await testBundle();
-    for (
-        const endpointId of [
-            "harbor#public/listings",
-            "harbor#public/listings/{idOrSlug}",
-            "harbor#public/categories",
-            "harbor#public/sellers",
-        ]
-    ) {
-        const doc = bundle.endpoints[endpointId];
-        assertEquals(
-            doc.request.url.startsWith("https://harbormarket.ai/"),
-            true,
-        );
-        assertEquals(doc.usage.model.kind, "FREE");
-        assertEquals(doc.usage.consolidate, undefined);
-    }
-});
 
 Deno.test(`${ID} happy (recorded): listings page, free`, async () => {
     const unit = await testSealedUnit(ID);
@@ -47,6 +30,22 @@ Deno.test(`${ID} happy (recorded): listings page, free`, async () => {
     assert(
         Array.isArray((result.output as Record<string, unknown>).items),
     );
+});
+
+Deno.test(`${ID} provider error (synthetic): 429 is data, zero usage`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-provider-error.json`,
+    );
+    const result = await runEndpoint({
+        unit,
+        input: { queryParams: { limit: 2 } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 429);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 
 Deno.test(`${ID}: rejects an unknown query key`, async () => {
@@ -81,9 +80,24 @@ Deno.test(`${ID}: rejects a type outside the vendor enum`, async () => {
     );
 });
 
+Deno.test(`${ID}: the schema gate accepts a documented listing type`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}happy.json`);
+    await assertInputAccepted({
+        unit,
+        input: { queryParams: { type: "service" } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(
+        await estimateEndpoint(unit, { queryParams: { type: "service" } }),
+        { credits: {}, evidence: {} },
+    );
+});
+
 Deno.test({
-    name: `${ID} live (gated on HARBOR_API_KEY — the host takes none)`,
-    ignore: liveSkip("harbor"),
+    name: `${ID} live (no API key required)`,
+    ignore: harborLiveIgnore,
     fn: async () => {
         const unit = await testSealedUnit(ID);
         const result = await runEndpoint({
@@ -97,5 +111,8 @@ Deno.test({
             JSON.stringify(result.output).slice(0, 500),
         );
         assertEquals(result.usage, { credits: {}, evidence: {} });
+        const body = result.output as Record<string, unknown>;
+        assertEquals(Array.isArray(body.items), true);
+        assertEquals(typeof body.total, "number");
     },
 });

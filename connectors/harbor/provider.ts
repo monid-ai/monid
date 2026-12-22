@@ -1,4 +1,5 @@
 import { defineProvider, UsageModelKind } from "@shared/core";
+import { zHarborCredentials } from "./schema/auth.ts";
 
 /**
  * Harbor (harbormarket.ai) — read-only public discovery for the Harbor
@@ -30,9 +31,11 @@ export default defineProvider({
     auth: {
         /** Public discovery — no secret may be sent. The compiler still
          *  requires a resolved inject; this one returns the request
-         *  untouched (opoint /suggest precedent). Replay supplies a test
-         *  apiKey; live callers may set any `HARBOR_API_KEY` value. */
+         *  untouched (opoint /suggest precedent). `credentials` is an
+         *  empty object so the doc does not inherit `{ apiKey }` and
+         *  unauthenticated runs validate with `{}` (no MISSING_CREDENTIAL). */
         inject: ({ data }) => data.request,
+        credentials: zHarborCredentials,
     },
     request: { baseUrl: "https://harbormarket.ai/api/v1" },
     timeouts: { requestMs: 30_000, runMs: 35_000 },
