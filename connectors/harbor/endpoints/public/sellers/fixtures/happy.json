@@ -1,0 +1,46 @@
+{
+    "name": "happy",
+    "description": "recorded chain for harbor#public/sellers, scenario 'happy' (per-endpoint recording; real traffic, headers dropped)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://harbormarket.ai/api/v1/public/sellers?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "items": [
+                        {
+                            "handle": "14d31524-5adb-5e6b-a228-883f6f8d5f53",
+                            "displayName": "kajashumi.visuals",
+                            "skills": [],
+                            "categories": [],
+                            "hourlyRate": {
+                                "amountCents": 100,
+                                "currency": "eur"
+                            },
+                            "listingCount": 0,
+                            "url": "https://harbormarket.ai/seller/14d31524-5adb-5e6b-a228-883f6f8d5f53"
+                        },
+                        {
+                            "handle": "149144e9-794a-5d98-bb49-23ef45500c1e",
+                            "displayName": "Suhas Thayyil Prasad",
+                            "skills": [],
+                            "categories": [],
+                            "hourlyRate": {
+                                "amountCents": 25,
+                                "currency": "eur"
+                            },
+                            "listingCount": 0,
+                            "url": "https://harbormarket.ai/seller/149144e9-794a-5d98-bb49-23ef45500c1e"
+                        }
+                    ],
+                    "total": 9,
+                    "limit": 2,
+                    "offset": 0
+                }
+            }
+        }
+    ]
+}
