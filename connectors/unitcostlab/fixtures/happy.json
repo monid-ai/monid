@@ -1,0 +1,120 @@
+{
+    "name": "happy",
+    "description": "Recorded HTTP 200 response for unitcostlab#v1/cn-us-landed-cost (deterministic 10-digit HTSUS 9503.00.00.73, Section 301 9903.05.31, CBP FY2027 MPF floor, volumetric weight penalty, CPSC PGA flags).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "hts_code": "9503.00.0073",
+                    "origin_country": "CN",
+                    "destination_country": "US",
+                    "unit_fob_usd": 2.4,
+                    "quantity": 500,
+                    "shipping_mode": "express_air",
+                    "unit_weight_kg": 0.08,
+                    "carton_cm": {
+                        "length": 50,
+                        "width": 40,
+                        "height": 30
+                    },
+                    "units_per_carton": 100,
+                    "target_audience": "adult_collectible_14plus",
+                    "include_cpsc_recalls": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "meta": {
+                        "schema_version": "1.0",
+                        "tariff_schedule_version": "2026HTSRev24",
+                        "effective_as_of": "2026-12-19",
+                        "execution_mode": "deterministic_hts",
+                        "cache_hit": true,
+                        "latency_ms": 1204
+                    },
+                    "classification": {
+                        "hts_code": "9503.00.00.73",
+                        "description_short": "3 to 12 years of age",
+                        "confidence": 1,
+                        "alternatives": []
+                    },
+                    "duty_stack": {
+                        "mfn_rate_pct": 0,
+                        "mfn_raw": "Free",
+                        "section_301_list_pct": 0,
+                        "section_301_list_heading": null,
+                        "section_301_forced_labor_pct": 12.5,
+                        "section_301_forced_labor_heading": "9903.05.31",
+                        "section_232_pct": 0,
+                        "section_232_heading": null,
+                        "ieepa_status": "TERMINATED_2026_02_20",
+                        "effective_total_duty_pct": 12.5,
+                        "specific_duty_note": null
+                    },
+                    "customs_clearance": {
+                        "de_minimis_eligible": false,
+                        "de_minimis_reason": "US_SECTION_321_SUSPENDED",
+                        "entry_type": "FORMAL_ENTRY",
+                        "entry_type_triggers": [
+                            "SECTION_301_APPLIES",
+                            "PGA_CPSC_FLAGGED"
+                        ],
+                        "mpf_rate_pct": 0.3464,
+                        "mpf_usd": 34.58,
+                        "mpf_min_floor_triggered": true,
+                        "mpf_max_cap_triggered": false,
+                        "mpf_effective_pct": 2.88,
+                        "hmf_usd": 0
+                    },
+                    "logistics": {
+                        "shipping_mode": "express_air",
+                        "actual_weight_kg": 40,
+                        "volumetric_weight_kg": 60,
+                        "chargeable_weight_kg": 60,
+                        "volumetric_divisor": 5000,
+                        "is_volumetric_penalized": true,
+                        "freight_usd": 533.75,
+                        "freight_source": "estimated_benchmark",
+                        "packaging_optimization_hint": "Reducing carton height from 30cm to 20cm lowers benchmark chargeable weight from 60kg to 40kg (est. benchmark freight $533.75 -> $363.75, saving $170.00 / 31.85%)."
+                    },
+                    "landed_cost_summary": {
+                        "customs_value_fob_usd": 1200,
+                        "total_duty_usd": 150,
+                        "customs_fees_usd": 34.58,
+                        "freight_usd": 533.75,
+                        "total_landed_cost_usd": 1918.33,
+                        "landed_cost_per_unit_usd": 3.84,
+                        "landed_multiplier_vs_fob": 1.6,
+                        "duty_and_fee_pct_of_fob": 15.38
+                    },
+                    "compliance_red_flags": {
+                        "risk_level": "HIGH",
+                        "pga_agencies": [
+                            "CPSC"
+                        ],
+                        "flags": [
+                            {
+                                "code": "CPSC_TOYS_CPSIA",
+                                "agency": "CPSC",
+                                "severity": "HIGH",
+                                "summary": "Chapter 9503 toys trigger CBP CPSC PGA filing; children's products (<=12 yrs) require CPC, CPSIA lead/phthalate & ASTM F963 third-party lab testing."
+                            },
+                            {
+                                "code": "CPSC_PLUSH_AGE_DETERMINATION",
+                                "agency": "CPSC",
+                                "severity": "HIGH",
+                                "summary": "Plush/stuffed figures marked 14+ still face CPSC 16 CFR Part 1200 4-factor substantive review; budget CPSIA + ASTM F963 lab testing ($500-$1,200/SKU) for US retail."
+                            }
+                        ],
+                        "cpsc_recent_recalls_count": null,
+                        "top_recall_hazards": []
+                    },
+                    "disclaimer": "Deterministic estimate based on published USITC HTSUS and CBP FY2027 fee schedules; excludes individual AD/CVD orders and does not constitute a binding CBP ruling."
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,20 @@
+{
+    "name": "synthetic-recipe-success",
+    "description": "Synthetic HTTP 200 envelope used to verify passthrough and usage for every recipe. No real source data.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "meta": {
+                        "synthetic": true
+                    }
+                }
+            }
+        }
+    ]
+}
