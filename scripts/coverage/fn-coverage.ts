@@ -39,27 +39,53 @@ export interface FnCoverage {
     missed: string[];
 }
 
-/** The function literal that `node` is or, for a block body, returns. */
-function literal(
-    node: ts.Node | undefined,
-): ts.ArrowFunction | ts.FunctionExpression | undefined {
-    while (node && ts.isParenthesizedExpression(node)) node = node.expression;
-    if (node && ts.isBlock(node)) {
-        const last = node.statements.at(-1);
-        return last && ts.isReturnStatement(last)
-            ? literal(last.expression)
-            : undefined;
-    }
-    return node && (ts.isArrowFunction(node) || ts.isFunctionExpression(node))
-        ? node
-        : undefined;
+type FnNode = ts.ArrowFunction | ts.FunctionExpression | ts.FunctionDeclaration;
+
+const isFn = (node: ts.Node): node is FnNode =>
+    ts.isArrowFunction(node) || ts.isFunctionExpression(node) ||
+    ts.isFunctionDeclaration(node);
+
+/** The functions a factory can return: the ones a test can call. */
+function returnedFns({ body }: FnNode): FnNode[] {
+    if (!body) return [];
+    const own: ts.Node[] = []; // everything outside nested functions
+    const collect = (node: ts.Node) => {
+        own.push(node);
+        if (!ts.isFunctionLike(node)) node.forEachChild(collect);
+    };
+    collect(body);
+    const resolve = (node: ts.Node | undefined): FnNode[] => {
+        if (!node) return [];
+        if (isFn(node)) return [node];
+        if (ts.isParenthesizedExpression(node)) return resolve(node.expression);
+        if (ts.isConditionalExpression(node)) {
+            return [...resolve(node.whenTrue), ...resolve(node.whenFalse)];
+        }
+        if (!ts.isIdentifier(node)) return [];
+        const local = own.find((other) =>
+            (ts.isVariableDeclaration(other) ||
+                ts.isFunctionDeclaration(other)) &&
+            other.name?.getText() === node.text
+        );
+        return resolve(
+            local && ts.isVariableDeclaration(local)
+                ? local.initializer
+                : local,
+        );
+    };
+    const returned = ts.isBlock(body)
+        ? own.filter(ts.isReturnStatement).map((node) => node.expression)
+        : [body];
+    const fns = new Set(returned.flatMap(resolve));
+    // Returned another way, such as from a call: count every inner function.
+    return fns.size > 0 ? [...fns] : own.filter(isFn);
 }
 
 /**
- * Where the fn's body starts, and its statements and concise arrow bodies as
- * [start, end], all as offsets in the fn source.
+ * Where each measured function body starts, and its statements and concise
+ * arrow bodies as [start, end], all as offsets in the fn source.
  */
-function layoutOf({ src, kind, provenance }: FnEntry) {
+function layoutOf({ src, kind }: FnEntry) {
     const file = ts.createSourceFile(
         "fn.js",
         `(${src})`,
@@ -68,17 +94,15 @@ function layoutOf({ src, kind, provenance }: FnEntry) {
         ts.ScriptKind.JS,
     );
     const [root] = file.statements;
-    const outer = literal(
-        ts.isExpressionStatement(root) ? root.expression : undefined,
-    );
-    // Linking alone runs a factory's own body; only the fn it returns counts.
-    const fn = kind === FnEntryKind.FACTORY ? literal(outer?.body) : outer;
-    if (!fn) {
-        throw new Error(
-            `${provenance}: expected a function literal` +
-                (kind === FnEntryKind.FACTORY ? " that returns one" : ""),
-        );
-    }
+    const outer = ts.isExpressionStatement(root) &&
+            ts.isParenthesizedExpression(root.expression) &&
+            isFn(root.expression.expression)
+        ? [root.expression.expression]
+        : [];
+    // Linking alone runs a factory's own body; only what it returns counts.
+    const fns = kind === FnEntryKind.FACTORY
+        ? outer.flatMap(returnedFns)
+        : outer;
     // -1: the "(" added above
     const start = (node: ts.Node) => node.getStart(file) - 1;
     const statements: [number, number][] = [];
@@ -92,8 +116,9 @@ function layoutOf({ src, kind, provenance }: FnEntry) {
         }
         node.forEachChild(visit);
     };
-    visit(fn.body);
-    return { body: start(fn.body), statements };
+    const bodies = fns.flatMap((fn) => fn.body ?? []);
+    bodies.forEach(visit);
+    return { bodies: bodies.map(start), statements };
 }
 
 /** Coverage of each entry, summed over every script record of the run. */
@@ -128,11 +153,11 @@ export function fnCoverage(
                 )?.count ?? 0) > 0
             );
         };
-        const { body, statements } = layoutOf(entry);
+        const { bodies, statements } = layoutOf(entry);
         const missed = statements.filter(([start]) => !reached(start));
         return {
             provenance: entry.provenance,
-            ran: reached(body),
+            ran: bodies.some(reached),
             statements: statements.length,
             missed: missed.map(([start, end]) => entry.src.slice(start, end)),
         };

@@ -1,6 +1,6 @@
 import { assertEquals, assertThrows } from "@std/assert";
 import { type FnEntry, FnEntryKind } from "@shared/core";
-import { instantiate } from "../../engine/link.ts";
+import { instantiate } from "@monid/connector-engine";
 import {
     FN_URL,
     fnCoverage,
@@ -96,12 +96,27 @@ Deno.test("fnCoverage: linking a factory is not a run of its fn", () => {
     });
 });
 
-Deno.test("fnCoverage: a factory's own helpers are not its fn", () => {
-    const inner = "({data})=>data[key]";
+Deno.test("fnCoverage: only the fn a factory returns counts", () => {
+    const hook = "({data})=>data[key]";
     const helper = "()=>{const a=1;const b=2;return a+b;}";
-    const src =
-        `(name)=>{const make=${helper};const key=name+make();return ${inner};}`;
-    const linked = record(src, [src, 1], [helper, 1], [inner, 0]);
+    const setup = `const make=${helper};const key=name+make();`;
+    for (
+        const src of [
+            `(name)=>{${setup}return ${hook};}`,
+            `(name)=>{${setup}const hook=${hook};return hook;}`,
+            `(name)=>{${setup}if(key){return (${hook});}return make;}`,
+            `(name)=>{${setup}return key?${hook}:null;}`,
+        ]
+    ) {
+        const result = (count: number) =>
+            fnCoverage([entry(src, FnEntryKind.FACTORY)], [
+                record(src, [src, 1], [helper, 0], [hook, count]),
+            ])[0];
+        assertEquals(result(0).ran, false, src);
+        assertEquals(result(1).ran, true, src);
+    }
+    const src = `(name)=>{${setup}const hook=${hook};return hook;}`;
+    const linked = record(src, [src, 1], [helper, 1], [hook, 0]);
     assertEquals(
         fnCoverage([entry(src, FnEntryKind.FACTORY)], [linked])[0],
         {
@@ -110,6 +125,16 @@ Deno.test("fnCoverage: a factory's own helpers are not its fn", () => {
             statements: 1,
             missed: ["data[key]"],
         },
+    );
+});
+
+Deno.test("fnCoverage: a factory that returns a call still gets a result", () => {
+    const hook = "({data})=>data.a";
+    const src = `(wrap)=>wrap(${hook})`;
+    const linked = record(src, [src, 1], [hook, 0]);
+    assertEquals(
+        fnCoverage([entry(src, FnEntryKind.FACTORY)], [linked])[0].missed,
+        ["data.a"],
     );
 });
 
