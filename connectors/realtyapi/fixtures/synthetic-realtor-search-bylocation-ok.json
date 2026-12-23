@@ -1,0 +1,44 @@
+{
+    "name": "synthetic-realtor-search-bylocation-ok",
+    "description": "SYNTHETIC happy chain for realtyapi#realtor/search/bylocation: HTTP 200 with the endpoint's result, 1 RESULT. Shapes from RealtyAPI's handler code (2026-12-11); values synthetic, trimmed to the fields the evidence reads plus a few for context. Replace via `deno task record` with REALTYAPI_API_KEY.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?location=Austin%2C+TX&resultCount=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "Success",
+                    "source": "realtor.com",
+                    "total": 4120,
+                    "nextPage": true,
+                    "resultCount": 1,
+                    "searchResults": [
+                        {
+                            "property_id": "8955838462",
+                            "listing_id": "2972634156",
+                            "status": "for_sale",
+                            "list_price": 425000,
+                            "list_date": "2026-11-30T18:04:11Z",
+                            "location": {
+                                "address": {
+                                    "line": "9504 Quail Village Ln",
+                                    "city": "Austin",
+                                    "state_code": "TX",
+                                    "postal_code": "78758"
+                                }
+                            },
+                            "description": {
+                                "beds": 3,
+                                "baths": 2,
+                                "sqft": 1480
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

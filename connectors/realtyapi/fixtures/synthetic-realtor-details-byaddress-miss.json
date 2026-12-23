@@ -1,0 +1,20 @@
+{
+    "name": "synthetic-realtor-details-byaddress-miss",
+    "description": "SYNTHETIC miss chain for realtyapi#realtor/details/byaddress: an address Realtor.com does not know: `404: address not found on realtor.com`. RealtyAPI answers HTTP 200 and charges its credit; the evidence records 0. Shapes from RealtyAPI's handler code (2026-12-11); values synthetic, trimmed to the fields the evidence reads plus a few for context. Replace via `deno task record` with REALTYAPI_API_KEY.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?address=9504+Quail+Village+Ln%2C+Austin%2C+TX+78758"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "404: address not found on realtor.com",
+                    "source": "realtor.com",
+                    "detail": {}
+                }
+            }
+        }
+    ]
+}

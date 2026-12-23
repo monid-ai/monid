@@ -1,0 +1,27 @@
+{
+    "name": "synthetic-redfin-detailsbyid-miss",
+    "description": "SYNTHETIC miss chain for realtyapi#redfin/detailsbyid: unknown ids: status `success` with an empty details.aboveTheFold. RealtyAPI answers HTTP 200 and charges its credit; the evidence records 0. Shapes from RealtyAPI's handler code (2026-12-11); values synthetic, trimmed to the fields the evidence reads plus a few for context. Replace via `deno task record` with REALTYAPI_API_KEY.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?property_id=20739181&listing_id=192575318"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "success",
+                    "message": "Property details by Property ID and Listing ID fetched successfully",
+                    "details": {
+                        "aboveTheFold": {},
+                        "belowTheFold": {
+                            "publicRecordsInfo": null,
+                            "propertyHistoryInfo": null,
+                            "schoolsInfo": null
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
