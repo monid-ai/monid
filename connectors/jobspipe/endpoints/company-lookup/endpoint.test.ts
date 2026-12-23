@@ -1,7 +1,8 @@
 import { assertEquals, assertRejects } from "@std/assert";
-import type { Json } from "@shared/core";
 import { fromFileUrl } from "@std/path";
+import type { RunInput } from "@shared/core";
 import {
+    assertInputAccepted,
     estimateEndpoint,
     liveSkip,
     loadFixture,
@@ -9,38 +10,97 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 
+const ID = "jobspipe#companies/{key}";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+const INPUT: RunInput = {
+    pathParams: {
+        key: "example.com",
+    },
+};
 
-Deno.test("jobspipe#v1/companies/{key} happy: one flat credit, no meter in the body, record untouched", async () => {
-    const unit = await testSealedUnit("jobspipe#v1/companies/{key}");
-    const fixture = await loadFixture(`${fixturesDir}happy.json`);
+Deno.test(`${ID} happy (synthetic): a company found: the 3-credit receipt settles`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
     const result = await runEndpoint({
         unit,
-        input: { pathParams: { key: "stripe.com" } },
+        input: INPUT,
         mode: "replay",
         fixture,
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    // flat PER_CALL: the engine appends the CALL 1; no consolidate claim
-    // (nothing at $.metadata.credits_charged) ⇒ the fold is the bill
     assertEquals(result.usage, {
-        credits: { default: 1 },
-        evidence: { CALL: 1 },
+        credits: {
+            default: 3,
+        },
+        evidence: {
+            RESULT: 1,
+        },
     });
-    // the whole record, untouched: no meter in this body, nothing plucked
-    assertEquals(result.output, fixture.calls[0].res.body);
-    const output = result.output as Record<string, Json>;
-    assertEquals(output.domain, "stripe.com");
-    assertEquals(output.employee_count, 16983);
+    assertEquals(result.output, {
+        key: "1234567890123456789",
+        name: "Example Corp",
+        domain: "example.com",
+        url: "https://example.com",
+        employee_count: 120,
+        linkedin_url: "https://www.linkedin.com/company/example-corp",
+        description: "Example Corp makes example software.",
+        founded: "2010",
+    });
 });
 
-Deno.test("jobspipe#v1/companies/{key} miss: 404 is data, zero usage, digested", async () => {
-    const unit = await testSealedUnit("jobspipe#v1/companies/{key}");
-    const fixture = await loadFixture(`${fixturesDir}miss.json`);
+Deno.test(`${ID} no receipt: 3 credits (synthetic)`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    fixture.calls[0].res = {
+        status: 200,
+        body: {
+            key: "1234567890123456789",
+            name: "Example Corp",
+            domain: "example.com",
+            url: "https://example.com",
+            employee_count: 120,
+            linkedin_url: "https://www.linkedin.com/company/example-corp",
+            description: "Example Corp makes example software.",
+            founded: "2010",
+        },
+    };
     const result = await runEndpoint({
         unit,
-        input: { pathParams: { key: "no-such-company-zzzz.example" } },
+        input: INPUT,
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: {
+            default: 3,
+        },
+        evidence: {
+            RESULT: 1,
+        },
+    });
+});
+
+Deno.test(`${ID} provider error (synthetic 404): relayed as sent, zero usage`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    fixture.calls[0].res = {
+        status: 404,
+        body: {
+            error: "company not found",
+            candidates: [
+                {
+                    name: "Example Corporation",
+                    domain: "example.org",
+                },
+            ],
+        },
+    };
+    const result = await runEndpoint({
+        unit,
+        input: INPUT,
         mode: "replay",
         fixture,
     });
@@ -48,61 +108,90 @@ Deno.test("jobspipe#v1/companies/{key} miss: 404 is data, zero usage, digested",
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals(result.output, {
-        message: "company_not_found",
-        raw: { error: "company_not_found" },
+        error: "company not found",
+        candidates: [
+            {
+                name: "Example Corporation",
+                domain: "example.org",
+            },
+        ],
     });
 });
 
-Deno.test("jobspipe#v1/companies/{key}: the key is required, 1–253 chars, nothing else accepted; estimate is the flat call", async () => {
-    const unit = await testSealedUnit("jobspipe#v1/companies/{key}");
-    const fixture = await loadFixture(`${fixturesDir}happy.json`);
-    const rejected: Record<string, string>[] = [
-        {},
-        { key: "" },
-        { key: "a".repeat(254) },
-        { key: "stripe.com", bogus: "1" },
-    ];
-    for (const pathParams of rejected) {
+Deno.test(`${ID}: the schema gate — 1 to 253 characters`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    for (
+        const input of <RunInput[]> [
+            {
+                pathParams: {
+                    key: "",
+                },
+            },
+            {
+                pathParams: {
+                    key: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                },
+            },
+            {
+                pathParams: {
+                    key: ".",
+                },
+            },
+        ]
+    ) {
         await assertRejects(
-            () =>
-                runEndpoint({
-                    unit,
-                    input: { pathParams },
-                    mode: "replay",
-                    fixture,
-                }),
+            () => runEndpoint({ unit, input, mode: "replay", fixture }),
             Error,
             "INVALID_INPUT",
-            JSON.stringify(pathParams),
+            JSON.stringify(input),
         );
     }
+    await assertInputAccepted({
+        unit,
+        input: {
+            pathParams: {
+                key: "Example Corp",
+            },
+        },
+        mode: "replay",
+        fixture,
+    });
+});
+
+Deno.test(`${ID} estimate: one company`, async () => {
+    const unit = await testSealedUnit(ID);
     assertEquals(
-        await estimateEndpoint(unit, { pathParams: { key: "stripe.com" } }),
-        { credits: { default: 1 }, evidence: { CALL: 1 } },
+        await estimateEndpoint(unit, {
+            pathParams: {
+                key: "example.com",
+            },
+        }),
+        {
+            credits: {
+                default: 3,
+            },
+            evidence: {
+                RESULT: 1,
+            },
+        },
     );
 });
 
 Deno.test({
-    name: "jobspipe#v1/companies/{key} live (gated on JOBSPIPE_API_KEY)",
+    name: `${ID} live (gated on JOBSPIPE_API_KEY)`,
     ignore: liveSkip("jobspipe"),
     fn: async () => {
-        const unit = await testSealedUnit("jobspipe#v1/companies/{key}");
-        const result = await runEndpoint({
-            unit,
-            input: { pathParams: { key: "stripe.com" } },
-            mode: "live",
-        });
-        assertEquals(
-            result.isProviderError,
-            false,
-            JSON.stringify(result.output),
-        );
-        // shape, not amounts: the flat call settled on the default pool
-        assertEquals(Object.keys(result.usage.credits), ["default"]);
-        assertEquals(Object.keys(result.usage.evidence), ["CALL"]);
-        assertEquals(
-            (result.output as Record<string, Json>).domain,
-            "stripe.com",
-        );
+        const unit = await testSealedUnit(ID);
+        const result = await runEndpoint({ unit, input: INPUT, mode: "live" });
+        // example.com may resolve to no company: then a 404 at zero usage
+        if (result.isProviderError) {
+            assertEquals(result.usage, { credits: {}, evidence: {} });
+        } else {
+            assertEquals(
+                Object.prototype.toString.call(result.output),
+                "[object Object]",
+            );
+        }
     },
 });

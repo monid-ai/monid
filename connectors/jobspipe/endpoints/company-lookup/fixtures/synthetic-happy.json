@@ -1,0 +1,26 @@
+{
+    "name": "jobspipe#companies/{key} company (synthetic)",
+    "description": "Synthetic /v1/companies/{key} answer shaped after the published response; a top-level credits_charged of 3.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobspipe.dev/v1/companies/example.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "key": "1234567890123456789",
+                    "name": "Example Corp",
+                    "domain": "example.com",
+                    "url": "https://example.com",
+                    "employee_count": 120,
+                    "linkedin_url": "https://www.linkedin.com/company/example-corp",
+                    "description": "Example Corp makes example software.",
+                    "founded": "2010",
+                    "credits_charged": 3
+                }
+            }
+        }
+    ]
+}

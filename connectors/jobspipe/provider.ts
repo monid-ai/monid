@@ -1,139 +1,275 @@
+import { z } from "zod";
 import { defineProvider, presets } from "@shared/core";
 
 /**
- * JobsPipe (jobspipe.dev) — live job postings from 30+ job boards, public
- * employment services and company career sites, normalized into one
- * schema, plus the companies behind them. Four synchronous endpoints
- * against `https://api.jobspipe.dev`, bearer auth (`jp_live_…` keys issued
- * from the dashboard), billed in JobsPipe credits (one pool: a plan's
- * monthly allowance, top-ups and the Free grant are one balance).
+ * JobsPipe (jobspipe.dev) — job postings from 60+ job boards, applicant
+ * tracking systems and public employment services, normalized into one
+ * schema, plus the companies behind them, labour-market insights, US WARN
+ * layoff notices, contact lookups and job-application helpers. 38
+ * synchronous endpoints against `https://api.jobspipe.dev/v1`, bearer auth,
+ * billed in JobsPipe credits (one pool).
  *
- * The rate card (docs.jobspipe.dev, 2026-10-07): the two job searches cost
- * ONE CREDIT PER POSTING RETURNED — a posting the account already paid for
- * this calendar month (UTC) is free on every later page that carries it —
- * the company lookup is ONE FLAT CREDIT PER CALL, and the stack scan is one
- * credit when it detected something and free when it did not (the API's
- * flat-route rule: a call that delivered nothing hands its credit back).
- * A search that matches nothing costs nothing; every non-2xx (401, 402
- * monthly quota, 404 no match, 429 per-second limit, 5xx) is error-as-data
- * at zero usage.
+ * THE RATE CARD (JobsPipe's API reference, docs.jobspipe.dev, read
+ * 2026-12-21, and the credits JobsPipe charged Monid's production calls
+ * the same day), per endpoint in credits: the job search 1 per job, the
+ * company searches 3 per company, layoffs 1 per notice, the apply queue 1
+ * per queued job, drafted answers 2 each, work emails 25 per email found,
+ * phones 199 per phone found, verified addresses 3 per new verdict, people
+ * 45 per person; and flat prices per call: agentic search 20, aggregate 5,
+ * stack scan 5, the company pages, lookups, stacks, technologies and
+ * insights 3, the application form 1. Seven endpoints are free. Every
+ * paid model is PER_UNIT · RESULT, a flat price included (a call counted
+ * 1 or 0): PER_CALL always bills a successful call, and JobsPipe charges
+ * nothing for a job, company or notice already returned to the account
+ * this calendar month (UTC), a cached answer, an empty answer or an error.
  *
- * Only the searches carry a meter: `metadata.credits_charged` is the
- * vendor's own statement of what the call cost AFTER the already-paid
- * discount, so the provider consolidate lifts it out as the claim (design
- * D27 — the claim wins). The fold is built to agree with it: the generic
- * evidence counts the postings in `data[]` MINUS `metadata.jobs_already_paid`
- * (the vendor's own count of the free rows on the page), so a page of
- * already-paid postings folds to 0 — which matters because a zero claim is
- * pruned at settle and the fold would otherwise bill rows the vendor gave
- * away. The flat docs have no meter, so their claim is empty and the
- * derived fold settles. The search's `include_technologies` surcharge is
- * a second component with its own evidence (see jobs-search), and the
- * scan owns a 0/1 counter on `detected`.
+ * SETTLEMENT: the credits JobsPipe says it charged win (design D27). The
+ * receipt is the first whole number of 0 or more among
+ * `metadata.credits_charged` (the search family), a top-level
+ * `credits_charged` (contacts, benchmark) and the `X-Credits-Charged`
+ * header (apply's form, queue and answers), which `lifecycle.start` keeps
+ * in state. `consolidate` claims it; each endpoint's `evidence` counts the
+ * receipt in its own unit (credits ÷ the unit's price) so the fold agrees,
+ * and, when no receipt came, applies the endpoint's documented rule. A
+ * receipt of 0 (everything already paid this month) is pruned by the
+ * engine and the fold counts 0, so the call is free.
+ *
+ * WHAT A CALLER NEVER SEES (`lifecycle.start`, `consolidate`): what
+ * JobsPipe says about Monid's account. 401, 402, 403, and a 503 from the
+ * contact lookups, answer 503 `provider_unavailable` with the vendor
+ * status kept; every 429 answers a neutral body with the wait in seconds;
+ * the receipt, the account's balance and allowance, and which rows the
+ * account had already paid for are taken out of the answer.
  */
 export default defineProvider({
     name: "jobspipe",
     meta: {
         displayName: "JobsPipe",
-        summary: "Live job postings from 30+ sources in one schema, with " +
-            "company enrichment and tech-stack scans.",
-        description: "JobsPipe — who is hiring, right now, from live job " +
-            "postings collected across LinkedIn, Indeed, Y Combinator, " +
-            "Workday, Greenhouse, Lever, Ashby and 30+ other boards, " +
-            "public employment services and company career sites, " +
-            "deduplicated and normalized into one schema: title, " +
-            "company (with domain, headcount and revenue), location " +
-            "down to metro, remote/hybrid/onsite, seniority, employment " +
-            "type, posted salary annualized to USD, skills and ESCO " +
-            "concepts, ISCO occupation and ISIC industry codes, visa " +
-            "stance, benefits, applicant counts, ghost-job score and " +
-            "lifecycle status. Search it with structured filters or a " +
-            "plain-language request, look up the enriched record of one " +
-            "company, or scan a domain for the technologies it serves. " +
-            "Built for sales signals (who is hiring for what), labour " +
-            "market research and recruiting agents.",
+        summary: "Job postings from 60+ job boards and ATSs in one schema, " +
+            "with companies, insights, layoffs and contacts.",
+        description: "Job postings from 60+ job boards, applicant tracking " +
+            "systems and public employment services, deduplicated and " +
+            "normalized into one schema with salaries, seniority, " +
+            "occupation, skills and technologies. Search jobs by filters or " +
+            "in plain words, see which companies are hiring and how that " +
+            "changes, look up companies and their tech stacks, read " +
+            "labour-market insights and US layoff notices, find work " +
+            "emails, phones and people, and draft job applications. A job " +
+            "is charged once a calendar month, however often it comes back. " +
+            "Skills from ESCO, seniority from O*NET, places from GeoNames, " +
+            "CC BY 4.0.",
         homepageUrl: "https://jobspipe.dev",
         docsUrl: "https://docs.jobspipe.dev",
-        categories: ["jobs", "company-enrichment"],
+        categories: [
+            "jobs",
+            "company-enrichment",
+            "compensation",
+            "people-enrichment",
+        ],
         notes: [
-            "A non-2xx answers `{error, message?}`: 401 bad key, 402 the " +
-            "monthly credit quota (the body adds credits_used / " +
-            "credits_included and an upgrade_url), 429 the per-second " +
-            "rate limit (Retry-After: 1, plus RateLimit-* headers), 404 " +
-            "no company matched — all settle as provider errors with " +
-            "zero usage.",
-            "Search pages are capped by the plan: 25 postings on Free, " +
-            "100 below 300,000 credits a month, 500 from 300,000. A " +
-            "`limit` above the cap is clamped, not refused.",
-            "Every POST accepts an optional Idempotency-Key header: a " +
-            "repeat with the same key within 24 h returns the original " +
-            "response (Idempotent-Replayed: true) without billing " +
-            "again.",
+            "A non-2xx answer is JobsPipe's `{error, message?}` body, at " +
+            'zero usage. A 429 answers `{error: "rate_limited", message, ' +
+            "retry_after_seconds}`, or `lookups_busy` when other contact " +
+            "lookups hold the provider's credits; a 503 " +
+            "`provider_unavailable` means the provider cannot serve the " +
+            "call right now.",
         ],
     },
     auth: { inject: presets.auth.bearer() },
-    request: { baseUrl: "https://api.jobspipe.dev" },
-    // sync provider: a filter search answers in well under 10 s; the
-    // agentic search overrides to its own 5–15 s envelope
-    timeouts: { requestMs: 30_000, runMs: 30_000 },
-    usage: {
-        /** ONE pool: JobsPipe credits (design D26). The published rate is
-         *  $1.05–$1.96 per 1,000 by package size, so the conversion stays
-         *  the broker card's job and the pool is the vendor's own credit. */
-        credits: { default: { label: "JobsPipe credits" } },
-        /** The vendor's OWN claim (design D27): the search responses
-         *  carry `metadata.credits_charged`, the cost after the
-         *  already-paid-this-month discount. Plucked out of the payload
-         *  (consolidation, not hiding — `jobs_already_paid` and the
-         *  balance fields stay as receipts); OMITTED when absent (the
-         *  flat docs, a search answered to an unmetered caller) so the
-         *  derived fold settles. */
-        consolidate: ({ data, utils }) => {
-            const { value, rest } = utils.json.pluck(
-                data.output,
-                "$.metadata.credits_charged",
-            );
+    request: { baseUrl: "https://api.jobspipe.dev/v1" },
+    // the slowest calls (20+ contact lookups, an agentic search, a
+    // rendered stack scan) take tens of seconds; 90 s keeps them inside
+    // a synchronous run
+    timeouts: { requestMs: 90_000, runMs: 90_000 },
+    lifecycle: {
+        /** The `X-Credits-Charged` receipt of a 2xx, for `consolidate` and
+         *  `evidence` (the cloro shape). */
+        state: z.strictObject({
+            creditsCharged: z.number().int().nonnegative().optional(),
+        }),
+        /** The default relay, with what JobsPipe says about Monid's
+         *  account rewritten (the tako shape). A 401, 402 or 403 (key,
+         *  plan, credits), or a 503 from `/enrich/*` (contact lookups
+         *  paused on the account), answers 503 with a neutral body and
+         *  the vendor status kept: passed through, a 401 would read as the
+         *  caller's own key and a 402 carries checkout links. Every 429
+         *  answers a neutral body, as the vendor's names the account's
+         *  concurrency and quota: the wait is the body's
+         *  `retry_after_seconds`, else Retry-After in seconds, else 2. A
+         *  2xx contact lookup whose items JobsPipe refused on the account
+         *  is logged here; `fromResponse` answers those items as plain
+         *  errors. */
+        start: async ({ data, utils, logger }) => {
+            const res = await utils.request();
+            const body = res.body;
+            const path = data.request.url
+                .replace(/^https?:\/\/[^/]+\/v1/, "")
+                .replace(/\?.*$/, "");
+            if (
+                res.status === 401 || res.status === 402 ||
+                res.status === 403 ||
+                (res.status === 503 && path.startsWith("/enrich/"))
+            ) {
+                logger.error(
+                    "JobsPipe refused Monid's account (401/403 key, 402 " +
+                        "credits, 503 contact lookups): answered as " +
+                        "provider_unavailable, zero usage",
+                    { apiPath: path, providerHttpStatus: res.status },
+                );
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: 503,
+                    providerHttpStatus: res.status,
+                    output: {
+                        error: "provider_unavailable",
+                        message: "The provider is temporarily unavailable. " +
+                            "Please try again later.",
+                    },
+                };
+            }
+            const isObject = body !== null && typeof body === "object" &&
+                !Array.isArray(body);
+            if (res.status === 429) {
+                const header = res.headers["retry-after"];
+                const fromBody = isObject
+                    ? body.retry_after_seconds
+                    : undefined;
+                const wait = isObject && "retry_after_seconds" in body
+                    ? typeof fromBody === "number" &&
+                            Number.isFinite(fromBody) && fromBody > 0
+                        ? Math.ceil(fromBody)
+                        : 2
+                    : header !== undefined &&
+                            /^\d+(\.\d+)?$/.test(header.trim()) &&
+                            Number(header) > 0
+                    ? Math.ceil(Number(header))
+                    : 2;
+                if (isObject && body.error === "credits_in_use") {
+                    logger.warn(
+                        "JobsPipe credits_in_use: other lookups hold the " +
+                            "credits left on Monid's account",
+                        { apiPath: path },
+                    );
+                    return {
+                        kind: "COMPLETED",
+                        httpStatus: 429,
+                        output: {
+                            error: "lookups_busy",
+                            message: "Contact lookups are busy right now. " +
+                                "Nothing was charged. Try again in " +
+                                `${wait} seconds.`,
+                            retry_after_seconds: wait,
+                        } as typeof body,
+                    };
+                }
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: 429,
+                    output: {
+                        error: "rate_limited",
+                        message: "The provider is busy with other requests " +
+                            "right now. Nothing was charged. Try again in " +
+                            `${wait} seconds.`,
+                        retry_after_seconds: wait,
+                    } as typeof body,
+                };
+            }
+            const results = isObject ? body.results : undefined;
+            if (
+                (path === "/enrich/email" || path === "/enrich/phone") &&
+                Array.isArray(results)
+            ) {
+                const refused = results.filter((item) =>
+                    item !== null && typeof item === "object" &&
+                    !Array.isArray(item) &&
+                    (item.status === "insufficient_credits" ||
+                        (item.status === "error" &&
+                            item.message !== undefined))
+                ).length;
+                if (refused > 0) {
+                    logger.error(
+                        "JobsPipe refused Monid's account on items of a " +
+                            "contact lookup (insufficient_credits, or " +
+                            "lookups paused): answered as error items, not " +
+                            "charged",
+                        { apiPath: path, refusedItems: refused },
+                    );
+                }
+            }
+            const raw = res.headers["x-credits-charged"];
+            const creditsCharged = res.status >= 200 && res.status < 300 &&
+                    isObject && raw !== undefined &&
+                    /^\d+$/.test(raw.trim())
+                ? Number(raw.trim())
+                : undefined;
             return {
-                credits: {
-                    ...(typeof value === "number" ? { default: value } : {}),
-                },
-                output: rest,
-            };
-        },
-        /** The generic QUANTITIES default (design D27): a PER_UNIT doc
-         *  counts the BILLABLE postings in `data[]` — "one credit is one job
-         *  returned", minus the rows the vendor reports as already paid for
-         *  this month (`metadata.jobs_already_paid`), so the fold agrees
-         *  with the claim and a fully-paid page folds to 0. The flat docs
-         *  have nothing to count. A 200 with no matches carries an empty
-         *  array — 0 rows, 0 credits. */
-        evidence: ({ data, utils }) => {
-            if (data.usage.model.kind !== "PER_UNIT") return { counts: {} };
-            const rows = utils.json.optionalLen(data.output, "$.data") ?? 0;
-            const paid = utils.json.optionalNum(
-                data.output,
-                "$.metadata.jobs_already_paid",
-            ) ?? 0;
-            return {
-                counts: { [data.usage.model.unit]: Math.max(0, rows - paid) },
+                kind: "COMPLETED",
+                httpStatus: res.status,
+                output: body,
+                ...(creditsCharged !== undefined
+                    ? { state: { data: { creditsCharged } } }
+                    : {}),
             };
         },
     },
-    output: {
-        /** JobsPipe's error envelope `{error, message?, …}` →
-         *  `{message, detail?, raw}` (design D12). `error` is the
-         *  human-readable line ("Monthly request quota exceeded", "Invalid
-         *  search filters: …"); `message`, when present, is the longer
-         *  detail. Not a stable code — match on the HTTP status. */
-        fromError: ({ data, utils }) => {
-            const error = utils.json.optionalStr(data.output, "$.error");
-            const detail = utils.json.optionalStr(data.output, "$.message");
+    usage: {
+        /** ONE pool: JobsPipe credits. The broker card prices a credit;
+         *  each endpoint's `consumes.amount` is the credits of one unit. */
+        credits: { default: { label: "JobsPipe credits" } },
+        /** The vendor's own claim (design D27): the first whole receipt of
+         *  0 or more (a malformed one is no receipt). A FREE doc never
+         *  claims. The output loses the receipts and the account fields
+         *  of `metadata` on every endpoint, so an endpoint that owns its
+         *  `fromResponse` need not repeat them. */
+        consolidate: ({ data, utils }) => {
+            const body = data.output;
+            if (
+                body === null || typeof body !== "object" ||
+                Array.isArray(body)
+            ) return { credits: {} };
+            const receipt = [
+                utils.json.optionalGet(body, "$.metadata.credits_charged"),
+                utils.json.optionalGet(body, "$.credits_charged"),
+                utils.json.optionalGet(
+                    data.lifecycle?.state ?? null,
+                    "$.data.creditsCharged",
+                ),
+            ].find((v) =>
+                typeof v === "number" && Number.isInteger(v) && v >= 0
+            );
+            const rest = Object.fromEntries(
+                Object.entries(body).filter(([key]) =>
+                    key !== "credits_charged"
+                ),
+            );
+            const metadata = rest.metadata;
             return {
-                message: error !== undefined && error !== ""
-                    ? error
-                    : "JobsPipe API error",
-                ...(detail !== undefined && detail !== "" ? { detail } : {}),
-                raw: data.output,
+                credits: {
+                    ...(typeof receipt === "number" &&
+                            data.usage.model.kind !== "FREE"
+                        ? { default: receipt }
+                        : {}),
+                },
+                output: metadata !== null && typeof metadata === "object" &&
+                        !Array.isArray(metadata)
+                    ? {
+                        ...rest,
+                        metadata: Object.fromEntries(
+                            Object.entries(metadata).filter(([key]) =>
+                                ![
+                                    "credits_charged",
+                                    "credits_remaining",
+                                    "credits_allowance",
+                                    "jobs_already_paid",
+                                    "technologies_credits_charged",
+                                    "technologies_already_paid",
+                                    "companies_already_paid",
+                                    "notices_already_paid",
+                                ].includes(key)
+                            ),
+                        ),
+                    }
+                    : rest,
             };
         },
     },

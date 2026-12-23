@@ -2,131 +2,162 @@
 
 ## ADDED Requirements
 
-### Requirement: JobsPipe provider definition with the vendor's credits_charged meter
+### Requirement: JobsPipe provider definition
 The jobspipe provider SHALL declare name `jobspipe`, `request.baseUrl`
-`https://api.jobspipe.dev`, auth `presets.auth.bearer()` with the default
-`{apiKey}` credential shape (env `JOBSPIPE_CREDENTIALS_API_KEY`, alias
-`JOBSPIPE_API_KEY`), timeouts 30 s request / 30 s run (the agentic search and the scan override
-to 45 s: the vendor documents the agentic search at up to about 30 s and the
-scan answers 504 past its own budget), one credit pool
-`default` ("JobsPipe credits"), categories `jobs` and `company-enrichment`,
-a provider-level `usage.consolidate` that plucks `$.metadata.credits_charged`
-out of the output and claims it on `default` when it is a number (omitting
-the claim otherwise), a provider-level `usage.evidence` that counts
-`$.data` minus `$.metadata.jobs_already_paid` on PER_UNIT docs and nothing
-on flat docs (the search and the scan override it), and a provider-level
-`output.fromError` that normalizes `{error, message?}` into
-`{message, detail?, raw}`. The provider SHALL NOT declare a lifecycle or an
-`input.toRequest`.
+`https://api.jobspipe.dev/v1`, auth `presets.auth.bearer()` with the
+default `{apiKey}` credential shape (env `JOBSPIPE_API_KEY`), timeouts
+90 s request / 90 s run, ONE credit pool `default` ("JobsPipe credits"),
+categories `jobs`, `company-enrichment`, `compensation` and
+`people-enrichment`, a provider-level `lifecycle.start` (with a
+`creditsCharged` state) and a provider-level `usage.consolidate`, and no
+`output.fromError`.
 
-#### Scenario: Claim agrees with the fold
-- **WHEN** `POST /v1/jobs/search` with `limit: 3` returns 3 postings and
-  `metadata.credits_charged: 3`
-- **THEN** usage is `{credits: {default: 3}, evidence: {postings: 3,
-  technologies: 0}}` with no `mismatch`, and `credits_charged` is absent from the output while
-  `jobs_already_paid`, `next_cursor` and `credits_remaining` remain
-
-#### Scenario: Already-paid postings are folded out, so the fold agrees with the claim
-- **WHEN** the same search returns 3 postings with `credits_charged: 1` and
-  `jobs_already_paid: 2`
-- **THEN** usage is `{credits: {default: 1}, evidence: {postings: 1,
-  technologies: 0}}` with no `mismatch`
-
-#### Scenario: A fully-paid page settles at zero despite the pruned claim
-- **WHEN** the same search returns 3 postings with `credits_charged: 0` and
-  `jobs_already_paid: 3`
-- **THEN** usage is `{credits: {}, evidence: {postings: 0, technologies: 0}}`
-  (a zero claim is pruned at settle; the fold must not bill the free rows)
-
-#### Scenario: The technologies opt-in is a second billable line
-- **WHEN** a search with `include_technologies: true` returns 2 postings
-  that each name a technology, `credits_charged: 4`,
-  `technologies_credits_charged: 2` and `technologies_already_paid: 0`
-- **THEN** usage is `{credits: {default: 4}, evidence: {postings: 2,
-  technologies: 2}}` with no `mismatch`
-
-#### Scenario: Empty page bills nothing
-- **WHEN** a search returns `data: []` and `credits_charged: 0`
-- **THEN** usage is `{credits: {}, evidence: {postings: 0, technologies: 0}}`
-
-#### Scenario: The flat lookup has no meter and settles on the fold
-- **WHEN** `GET /v1/companies/{key}` answers 200
-- **THEN** usage is `{credits: {default: 1}, evidence: {CALL: 1}}` and the
-  output is the vendor body untouched
-
-#### Scenario: A productive scan costs one credit
-- **WHEN** `POST /v1/stack/scan` answers 200 with two entries in `detected`
-- **THEN** usage is `{credits: {default: 1}, evidence: {CREDIT: 1}}`
-
-#### Scenario: An empty scan is free
-- **WHEN** `POST /v1/stack/scan` answers 200 with `http_status: 0` and
-  `detected: []`
-- **THEN** usage is `{credits: {}, evidence: {CREDIT: 0}}`
-
-#### Scenario: Vendor non-2xx is zero-billed data
-- **WHEN** any endpoint receives a 402 `{error, message, credits_used, …}`,
-  a 404 `{error}`, a 400 `{error}` or a 503 `{error}`
-- **THEN** `isProviderError` is true, usage is `{credits: {}, evidence: {}}`,
-  and the output is `{message: <error>, detail?: <message>, raw: <body>}`
-
-### Requirement: Inputs mirror the published OpenAPI without translation
-Every `schema/inputs.ts` SHALL mirror its published request schema
-(docs.jobspipe.dev `JobSearchRequest`, `AgenticSearchRequest`,
-`StackScanRequest`, the `key` path parameter) with optionality only — no
-`.default()`, no invented fields — and no endpoint SHALL declare
-`input.toRequest`. Where the vendor rejects unknown keys (every JobsPipe
-body; the agentic request's top level) the mirror SHALL be `.strict()`;
-where the vendor ignores them (`filters` inside the agentic request) the
-mirror SHALL be an open record. `blur_company_data`, marked DEPRECATED and
-ignored by the vendor, SHALL NOT be exposed.
-
-#### Scenario: The published surface, nothing more
-- **WHEN** the compiled `jobspipe#v1/jobs/search` body schema is inspected
-- **THEN** it carries `cursor` and `order_by` and does not carry
-  `blur_company_data`
-
-#### Scenario: Unknown filters are refused before the wire
-- **WHEN** `jobspipe#v1/jobs/search` runs with `{query: "x", limit: 3}`
-- **THEN** the run fails INVALID_INPUT before any wire call
-
-#### Scenario: Unknown keys inside agentic filters pass through
-- **WHEN** `jobspipe#v1/jobs/agentic-search` runs with
-  `filters: {job_country_code_or: ["DE"], bogus: 1}`
-- **THEN** the input validates and the request is sent
-
-### Requirement: Primary limiting knobs are required at the binding
-`jobspipe#v1/jobs/search` and `jobspipe#v1/jobs/agentic-search` SHALL
-require `limit` at the endpoint def even though the vendor publishes a
-default (25 and 10 respectively), because the caller-stated limit is the
-whole basis of the estimate. The agentic `limit` keeps the vendor's 1–25
-bounds; the search `limit` keeps the vendor's floor of 1.
-
-#### Scenario: Unbounded search is refused
-- **WHEN** either search runs without `limit`, or with `limit: 0`
-- **THEN** the run fails INVALID_INPUT before any wire call
-
-#### Scenario: The estimate is the limit
-- **WHEN** `jobspipe#v1/jobs/search` is estimated with `limit: 25`
-- **THEN** the estimate is `{credits: {default: 25}, evidence: {postings: 25,
-  technologies: 0}}`; with `include_technologies: true` it is
-  `{credits: {default: 50}, evidence: {postings: 25, technologies: 25}}`
-
-### Requirement: Four endpoints, one card
-`jobspipe#v1/jobs/search` (POST) SHALL price a COMPOSITE of two PER_UNIT ·
-RESULT components at 1 credit each — `postings` (rows minus
-`jobs_already_paid`) and `technologies` (rows naming at least one technology
-minus `technologies_already_paid`, the `include_technologies` surcharge);
-`jobspipe#v1/jobs/agentic-search` (POST) SHALL price PER_UNIT · RESULT at
-1 credit; `jobspipe#v1/companies/{key}`
-(GET, path param `key`) SHALL price PER_CALL at 1 credit;
-`jobspipe#v1/stack/scan` (POST) SHALL price PER_UNIT · CREDIT at 1 credit
-with its own evidence of 1 when `detected` is non-empty and 0 otherwise,
-and an estimate of 1. Every doc SHALL drain the `default` pool, carry the
-provider's bearer inject and consolidate fns (interned to one fnTable
-entry each), and declare `output.fromError`.
-
-#### Scenario: Identities
+#### Scenario: Identities and shared fns
 - **WHEN** the bundle is compiled
-- **THEN** the jobspipe ids are exactly `jobspipe#v1/companies/{key}`,
-  `jobspipe#v1/jobs/agentic-search`, `jobspipe#v1/jobs/search` and
-  `jobspipe#v1/stack/scan`
+- **THEN** it carries exactly the 38 jobspipe ids of production's catalog
+  paths without `/v1` (from `jobspipe#apply/answers` to
+  `jobspipe#technologies/{slug}`), every doc shares one bearer inject, one
+  `lifecycle.start` and one `consolidate`, and no doc declares `fromError`
+
+### Requirement: Production's rate card in JobsPipe credits
+Every paid endpoint SHALL be `PER_UNIT · RESULT` on `default` with
+`consumes.amount` equal to the credits of one unit on production's card,
+a flat price counting as a unit of 1 or 0 a call, and plan, export
+estimate, company summary, suggest, resolve, liveness and coverage SHALL
+be FREE.
+
+#### Scenario: The card
+- **WHEN** the bundle is compiled
+- **THEN** the amounts are 1 per job (search), 3 per company (hiring
+  companies, company search), 1 per notice (layoffs), 1 per queued job, 2
+  per drafted answer, 25 per work email found, 199 per phone found, 3 per
+  new verdict, 45 per person, and flat: agentic search 20, aggregate and
+  stack scan 5, apply form 1, and 3 on the company page, changes, lookup,
+  a company's technologies, the technologies list, one technology, the 10
+  insights GETs and the salary benchmark
+
+#### Scenario: A flat price bills nothing for an already-paid answer
+- **WHEN** `jobspipe#jobs/companies/{key}` (the company page) answers 200
+  with `credits_charged: 0`, the page already returned this month
+- **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
+
+### Requirement: Settlement on the credits JobsPipe charged
+The receipt SHALL be the first whole number of 0 or more among
+`metadata.credits_charged`, a top-level `credits_charged` and a 2xx's
+`X-Credits-Charged` header (kept in lifecycle state). `consolidate` SHALL
+claim it on `default` unless the doc is FREE, and each endpoint's
+`evidence` SHALL count it in the endpoint's unit (credits ÷ the unit's
+credits).
+
+#### Scenario: Search units are the credits charged
+- **WHEN** `jobspipe#jobs/search` with `include_technologies: true`
+  returns 3 jobs and `metadata.credits_charged: 4`
+- **THEN** usage is `{credits: {default: 4}, evidence: {RESULT: 4}}`
+
+#### Scenario: Everything already paid this month is free
+- **WHEN** the same search returns 3 jobs with `credits_charged: 0`
+- **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
+
+#### Scenario: The header receipt settles the apply endpoints
+- **WHEN** `jobspipe#apply/form` answers 200 with `X-Credits-Charged: 0`
+- **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
+
+#### Scenario: A FREE doc never claims
+- **WHEN** `jobspipe#jobs/plan` answers 200 with `credits_charged: 5`
+- **THEN** usage is `{credits: {}, evidence: {}}`
+
+### Requirement: Without a receipt the card rule bills
+Without a receipt, or with a malformed one, the endpoint's documented card
+rule SHALL bill, and the 18 endpoints whose answers carry a receipt SHALL
+log a WARN `receipt_missing`.
+
+#### Scenario: A malformed receipt falls back to the card
+- **WHEN** `jobspipe#enrich/people` returns 2 people with
+  `credits_charged` of `"0"`, `-1`, `1.5` or `null`
+- **THEN** usage is `{credits: {default: 90}, evidence: {RESULT: 2}}` and a
+  WARN naming `receipt_missing` is logged
+
+#### Scenario: No header on the apply form
+- **WHEN** `jobspipe#apply/form` answers 200 with fields and no
+  `X-Credits-Charged`
+- **THEN** usage is `{credits: {default: 1}, evidence: {RESULT: 1}}`
+
+#### Scenario: A stack scan that detected something costs 5
+- **WHEN** `jobspipe#stack/scan` answers 200 with a non-empty `detected`
+- **THEN** usage is `{credits: {default: 5}, evidence: {RESULT: 1}}`; with
+  `detected: []` it is `{credits: {}, evidence: {RESULT: 0}}`
+
+### Requirement: Refusals on Monid's account are neutral
+The provider's `lifecycle.start` SHALL answer a 401, 402 or 403, and a 503
+from `/enrich/*`, as 503 `{error: "provider_unavailable", message}` with
+the vendor status as `providerHttpStatus`, zero usage and one ERROR log
+line. Every 429 SHALL answer `{error: "rate_limited", message,
+retry_after_seconds}` (`lookups_busy` for `credits_in_use`), the wait
+being the body's `retry_after_seconds`, else a numeric `Retry-After`, else
+2, in whole seconds.
+
+#### Scenario: A 402 carries no checkout link
+- **WHEN** `jobspipe#jobs/search` receives 402 with a top-up URL
+- **THEN** the run answers 503 `provider_unavailable`, `providerHttpStatus`
+  402, usage `{credits: {}, evidence: {}}`
+
+#### Scenario: A 503 outside the contact lookups is relayed
+- **WHEN** `jobspipe#jobs/search` receives 503 `{error:
+  "service_unavailable"}`
+- **THEN** the output is that body, at zero usage
+
+#### Scenario: The wait comes from the body first
+- **WHEN** a 429 carries `retry_after_seconds: 7.2` and `Retry-After: 30`
+- **THEN** the output's `retry_after_seconds` is 8
+
+### Requirement: Account data never reaches the caller
+Every endpoint's output SHALL lose the top-level `credits_charged` and, in
+`metadata`, `credits_charged`, `credits_remaining`, `credits_allowance`,
+`jobs_already_paid`, `technologies_credits_charged`,
+`technologies_already_paid`, `companies_already_paid` and
+`notices_already_paid`.
+
+#### Scenario: The search metadata keeps only the page
+- **WHEN** a search answers `metadata` with `total_results`, `next_cursor`
+  and every account field
+- **THEN** the output's `metadata` is `{total_results, next_cursor}`
+
+### Requirement: Contact lookups and the export estimate lose their account fields
+The work email and phone items SHALL lose `credits`, answer `cached` as
+`enriched` and an item refused on the account as a plain `error`; verify
+items SHALL lose `credits` and `cached`; people SHALL lose `cached`; the
+export estimate SHALL lose `balance`, `stops_at_balance`,
+`new_jobs_credits` and `new_jobs_credits_exact`.
+
+#### Scenario: A refused work email item
+- **WHEN** `jobspipe#enrich/email` answers an item `insufficient_credits`
+- **THEN** the item answers `status: "error"` without a message or
+  `credits`, and one ERROR naming the refused items is logged
+
+### Requirement: The page limit sent is the one the hold reads
+The paged endpoints SHALL send a limit on the wire: search, hiring
+companies and company search fill a missing `limit` with 25 and send one
+above 100 as 100; layoffs fills 25; people sends a missing `limit` as 10;
+the apply queue sends a missing `search.limit` or `limit` as 25. Each
+estimate SHALL read the same number.
+
+#### Scenario: People without a limit
+- **WHEN** `jobspipe#enrich/people` runs with `{q: "data engineers"}`
+- **THEN** the wire body carries `limit: 10` and the estimate is
+  `{credits: {default: 450}, evidence: {RESULT: 10}}`
+
+#### Scenario: Search above the cap
+- **WHEN** `jobspipe#jobs/search` runs with `limit: 500`
+- **THEN** the wire body carries `limit: 100`
+
+### Requirement: Inputs mirror the vendor's OpenAPI with production's differences
+Every `schema/inputs.ts` SHALL mirror the vendor's request schema of
+2026-12-20 with optionality only, and the bindings SHALL apply
+production's differences: no `blur_company_data`, `crm_status_or`,
+`crm_status_not` or `signal_id`; work emails only; verify 1 to 25
+addresses; phone at most 50 items; person fields not blank; the company
+page key pattern; typed strict `filters`.
+
+#### Scenario: A personal email lookup is refused before the wire
+- **WHEN** `jobspipe#enrich/email` runs with an item of `type: "personal"`
+- **THEN** the run fails INVALID_INPUT before any wire call

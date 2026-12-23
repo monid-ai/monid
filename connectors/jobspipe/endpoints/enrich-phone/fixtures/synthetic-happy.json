@@ -1,0 +1,46 @@
+{
+    "name": "jobspipe#enrich/phone contact lookup (synthetic)",
+    "description": "Synthetic /v1/enrich/phone answer shaped after the published response: one contact found, one the account revealed before (status cached, free). A top-level credits_charged of 199; each item carries its own credits, which come out of the answer.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/enrich/phone",
+                "body": {
+                    "items": [
+                        {
+                            "linkedin_url": "https://www.linkedin.com/in/jane-doe-example"
+                        },
+                        {
+                            "full_name": "John Roe",
+                            "domain": "example.com"
+                        }
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "index": 0,
+                            "status": "enriched",
+                            "phone": "+15550100",
+                            "line_live": true,
+                            "credits": 199
+                        },
+                        {
+                            "index": 1,
+                            "status": "cached",
+                            "phone": "+15550101",
+                            "line_live": true,
+                            "credits": 0
+                        }
+                    ],
+                    "found": 2,
+                    "credits_charged": 199
+                }
+            }
+        }
+    ]
+}

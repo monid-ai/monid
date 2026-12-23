@@ -1,27 +1,27 @@
 import { z } from "zod";
+import { zJobFilters } from "../../../schema/common.ts";
 
 /**
- * JobsPipe `POST /v1/jobs/agentic-search` request body — the faithful
- * mirror of the published OpenAPI `AgenticSearchRequest`
- * (docs.jobspipe.dev, 2026-10-07): optionality only, no `.default()`
- * (D25 — `limit` is tightened at the binding). `.strict()` mirrors the
- * vendor's `additionalProperties: false` on the top level; `filters` is
- * an open record because the vendor ignores unknown keys inside it.
+ * JobsPipe `POST /v1/jobs/agentic-search` request body (the vendor's
+ * OpenAPI of 2026-12-20). `filters` is typed with the /jobs/search filters:
+ * JobsPipe ignores unknown keys inside it, and typing it checks every
+ * range and keeps the CRM filters out.
  */
 export const zJobsPipeAgenticSearchBody = z.strictObject({
     query: z.string().min(2).max(500).describe(
         'What the caller is looking for, in plain language, e.g. "senior ' +
             'backend engineer in Berlin, visa sponsorship, hybrid ok".',
     ),
-    filters: z.record(z.string(), z.unknown()).describe(
-        "Hard filters applied to every planned search, in the filter " +
-            "names of /v1/jobs/search (job_country_code_or, city_or, " +
-            "region_or, remote, posted_at_max_age_days, language_or, ...). " +
-            "Unknown keys are ignored. Paging and ordering keys are not " +
-            "accepted.",
-    ).optional(),
-    limit: z.number().int().min(1).max(25).describe(
-        "Postings to return, at most 25 and never more than the plan's " +
-            "page size.",
-    ).optional(),
+    filters: zJobFilters.optional().describe(
+        "Hard filters applied to every planned search, in the filter names " +
+            "of /jobs/search (job_country_code_or, city_or, region_or, " +
+            "remote, posted_at_max_age_days, posted_at_gte, posted_at_lte, " +
+            "language_or, ...). Paging and ordering keys are not accepted. " +
+            "The date filters take a date (YYYY-MM-DD) or an ISO 8601 " +
+            "datetime.",
+    ),
+    limit: z.number().int().min(1).max(25).optional().describe(
+        "Postings to return, 1 to 25. Default 10. The price does not " +
+            "depend on it.",
+    ),
 });

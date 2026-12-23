@@ -1,46 +1,80 @@
-import { defineEndpoint, UsageModelKind } from "@shared/core";
-import { zJobsPipeCompanyLookupPathParams } from "./schema/inputs.ts";
+import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { zJobsPipeCompanyLookupPath } from "./schema/inputs.ts";
 
-/**
- * `GET /v1/companies/{key}` — the enriched record of one company, one flat
- * credit per call. The quantities fns are compiler-synthesized (flat
- * model — nothing to count); no meter in the body, so the provider's
- * consolidate claims nothing and the derived flat 1 settles.
- */
+/** `GET /v1/companies/{key}` — a company resolved from a domain, careers
+ *  URL, email or name. 3 credits for every company found, also when the
+ *  same company was looked up minutes earlier; a miss is a 404. */
 export default defineEndpoint({
     meta: {
         displayName: "Look Up Company",
-        summary: "The enriched record of one company, by domain, URL, email " +
-            "or name.",
-        description: "Returns the enriched record for a single company: " +
-            "name, domain, website, logo, headcount (exact or the lower " +
-            "bound of its size band), headquarters location, description, " +
-            "LinkedIn page, founding year and the intelligence block " +
-            "(revenue estimate, identifiers, industry). The key may be a " +
-            "domain (stripe.com), a careers URL, an email address or a " +
-            "company name; a domain is matched on its registrable form, " +
-            "so a careers subdomain resolves to its root company. " +
-            "Companies appear here once they have been resolved from a " +
-            "job posting, so an employer that has never posted a job is a " +
-            "404. Pair it with jobspipe#v1/jobs/search (company_domain on " +
-            "each posting) to go from a hiring signal to the account " +
-            "record, or with jobspipe#v1/stack/scan for what the company's " +
-            "own site runs. One credit per call.",
+        summary: "Look up a company by domain, careers URL, email or name: " +
+            "profile, size, socials.",
+        description:
+            "Resolve a company from whatever identifies it. Returns its " +
+            "key, name, domain, website, logo, description, industry, " +
+            "employee count, founding year, location, LinkedIn URL and " +
+            "hiring intelligence; an unknown company answers 404 with " +
+            "candidates and a did-you-mean when there are close matches. " +
+            "Supports a domain, a careers page URL, an email address or a " +
+            "name. Suited for enriching an account list, resolving a " +
+            "company key for the company page, and lead research. To type " +
+            "a name and pick from candidates for free, use " +
+            "jobspipe#companies/suggest.",
         docsUrl: "https://docs.jobspipe.dev/api-reference/companies",
         categories: ["company-enrichment"],
         notes: [
-            "A name match that is not confident enough to return is a " +
-            "404, the same as no match — zero usage either way.",
+            "3 credits for every company found, also when the same " +
+            "company was looked up minutes earlier. A company that is not " +
+            "found (404) costs nothing.",
         ],
     },
-    request: { method: "GET", path: "/v1/companies/{key}" },
-    input: { schema: { pathParams: zJobsPipeCompanyLookupPathParams } },
+    request: { method: "GET", path: "/companies/{key}" },
+    input: {
+        schema: { pathParams: zJobsPipeCompanyLookupPath },
+    },
     usage: {
         model: {
-            kind: UsageModelKind.PER_CALL,
-            consumes: { credit: "default", amount: 1 },
-            label: "lookup",
-            description: "one credit per call",
+            kind: UsageModelKind.PER_UNIT,
+            unit: Unit.RESULT,
+            consumes: { credit: "default", amount: 3 },
+            label: "company found",
+            description: "3 credits for every company found",
+        },
+        /** One company. */
+        estimate: () => ({ counts: { RESULT: 1 } }),
+        /** The receipt ÷ 3 credits is the units. Without one, every answer
+         *  (logged as `receipt_missing`); a body that is not an object bills
+         *  nothing. */
+        evidence: ({ data, utils, logger }) => {
+            const body = data.output;
+            if (
+                body === null || typeof body !== "object" ||
+                Array.isArray(body)
+            ) {
+                logger.warn(
+                    "JobsPipe answered a 2xx whose body is not an object: " +
+                        "billed nothing (receipt_missing)",
+                );
+                return { counts: { RESULT: 0 } };
+            }
+            const receipt = [
+                utils.json.optionalGet(body, "$.metadata.credits_charged"),
+                utils.json.optionalGet(body, "$.credits_charged"),
+                utils.json.optionalGet(
+                    data.lifecycle?.state ?? null,
+                    "$.data.creditsCharged",
+                ),
+            ].find((v) =>
+                typeof v === "number" && Number.isInteger(v) && v >= 0
+            );
+            if (typeof receipt === "number") {
+                return { counts: { RESULT: receipt / 3 } };
+            }
+            logger.warn(
+                "JobsPipe answered without a credits receipt: billed by " +
+                    "the documented rule (receipt_missing)",
+            );
+            return { counts: { RESULT: 1 } };
         },
     },
 });

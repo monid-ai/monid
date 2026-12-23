@@ -1,0 +1,42 @@
+{
+    "name": "jobspipe#enrich/verify verdicts (synthetic)",
+    "description": "Synthetic /v1/enrich/verify answer shaped after the published response: a valid and a catch_all verdict, 3 credits each; credits_charged 6. Each item's credits and cached come out of the answer.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/enrich/verify",
+                "body": {
+                    "emails": [
+                        "jane.doe@example.com",
+                        "info@example.com"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "index": 0,
+                            "email": "jane.doe@example.com",
+                            "status": "valid",
+                            "credits": 3,
+                            "cached": false
+                        },
+                        {
+                            "index": 1,
+                            "email": "info@example.com",
+                            "status": "catch_all",
+                            "credits": 3,
+                            "cached": false
+                        }
+                    ],
+                    "checked": 2,
+                    "verdicts": 2,
+                    "credits_charged": 6
+                }
+            }
+        }
+    ]
+}

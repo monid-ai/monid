@@ -1,7 +1,8 @@
 import { assertEquals, assertRejects } from "@std/assert";
-import type { Json } from "@shared/core";
 import { fromFileUrl } from "@std/path";
+import type { RunInput } from "@shared/core";
 import {
+    assertInputAccepted,
     estimateEndpoint,
     liveSkip,
     loadFixture,
@@ -9,119 +10,279 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 
+const ID = "jobspipe#jobs/agentic-search";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+const INPUT: RunInput = {
+    body: {
+        query: "senior backend engineer in Berlin, hybrid ok",
+        limit: 2,
+    },
+};
 
-Deno.test("jobspipe#v1/jobs/agentic-search happy: billed like search — one credit per posting, the vendor's claim consolidated away", async () => {
-    const unit = await testSealedUnit("jobspipe#v1/jobs/agentic-search");
-    const fixture = await loadFixture(`${fixturesDir}happy.json`);
+Deno.test(`${ID} happy (synthetic): postings returned: the 20-credit receipt settles`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
     const result = await runEndpoint({
         unit,
-        input: {
-            body: {
-                query:
-                    "senior backend engineer in Berlin, visa sponsorship, hybrid ok",
-                limit: 2,
-            },
-        },
+        input: INPUT,
         mode: "replay",
         fixture,
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 2 },
-        evidence: { RESULT: 2 },
+        credits: {
+            default: 20,
+        },
+        evidence: {
+            RESULT: 1,
+        },
     });
-    const output = result.output as Record<string, Json>;
-    const metadata = output.metadata as Record<string, Json>;
-    assertEquals("credits_charged" in metadata, false);
-    // the plan rides through as transparency
-    assertEquals((metadata.agentic as Record<string, Json>).rounds, 1);
-    // the vendor says truncated_results 0 on this surface even with rows
-    // in data[] — evidence counts the rows, never the metadata
-    assertEquals(metadata.truncated_results, 0);
-    assertEquals((output.data as unknown[]).length, 2);
+    assertEquals(result.output, {
+        metadata: {
+            next_cursor: null,
+            agentic: {
+                intent: "backend engineer, Berlin",
+                rounds: 1,
+                candidates: 9,
+                dropped: 7,
+                passed: 2,
+            },
+        },
+        data: [
+            {
+                id: "jp-0001",
+                job_title: "Data Engineer",
+                url: "https://jobs.example.com/postings/1",
+                date_posted: "2026-12-20",
+                company: "Example Corp",
+                company_domain: "example.com",
+                location: "Austin, TX, United States",
+                remote: false,
+                status: "active",
+            },
+            {
+                id: "jp-0002",
+                job_title: "Backend Engineer",
+                url: "https://jobs.example.com/postings/2",
+                date_posted: "2026-12-20",
+                company: "Example Corp",
+                company_domain: "example.com",
+                location: "Austin, TX, United States",
+                remote: false,
+                status: "active",
+            },
+        ],
+    });
 });
 
-Deno.test("jobspipe#v1/jobs/agentic-search provider error (synthetic): 503 switched-off is data, zero usage", async () => {
-    const unit = await testSealedUnit("jobspipe#v1/jobs/agentic-search");
-    const fixture = await loadFixture(
-        `${fixturesDir}synthetic-provider-error.json`,
-    );
+Deno.test(`${ID} no posting passed: free (synthetic)`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    fixture.calls[0].res = {
+        status: 200,
+        body: {
+            metadata: {
+                credits_charged: 0,
+            },
+            data: [],
+        },
+    };
     const result = await runEndpoint({
         unit,
-        input: {
-            body: { query: "senior backend engineer in Berlin", limit: 5 },
-        },
+        input: INPUT,
         mode: "replay",
         fixture,
     });
-    assertEquals(result.httpStatus, 503);
-    assertEquals(result.isProviderError, true);
-    assertEquals(result.usage, { credits: {}, evidence: {} });
-    assertEquals(result.output, {
-        message: "Agentic search is switched off",
-        raw: { error: "Agentic search is switched off" },
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: {},
+        evidence: {
+            RESULT: 0,
+        },
     });
 });
 
-Deno.test("jobspipe#v1/jobs/agentic-search: query + limit gate the wire; limit is the estimate", async () => {
-    const unit = await testSealedUnit("jobspipe#v1/jobs/agentic-search");
-    const fixture = await loadFixture(`${fixturesDir}happy.json`);
-    const rejected: Json[] = [
-        // limit REQUIRED at the binding (vendor default 10 — D25)
-        { query: "senior backend engineer in Berlin" },
-        // vendor bounds: query 2–500 chars, limit 1–25
-        { query: "x", limit: 2 },
-        { query: "senior backend engineer in Berlin", limit: 26 },
-        { query: "senior backend engineer in Berlin", limit: 0 },
-        // the vendor rejects unknown top-level keys (additionalProperties
-        // false) — so does the mirror
-        { query: "senior backend engineer in Berlin", limit: 2, cursor: "x" },
-    ];
-    for (const body of rejected) {
+Deno.test(`${ID} no receipt: 20 credits when data holds a posting (synthetic)`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    fixture.calls[0].res = {
+        status: 200,
+        body: {
+            metadata: {
+                next_cursor: null,
+            },
+            data: [
+                {
+                    id: "jp-0001",
+                    job_title: "Data Engineer",
+                    url: "https://jobs.example.com/postings/1",
+                    date_posted: "2026-12-20",
+                    company: "Example Corp",
+                    company_domain: "example.com",
+                    location: "Austin, TX, United States",
+                    remote: false,
+                    status: "active",
+                },
+                {
+                    id: "jp-0002",
+                    job_title: "Backend Engineer",
+                    url: "https://jobs.example.com/postings/2",
+                    date_posted: "2026-12-20",
+                    company: "Example Corp",
+                    company_domain: "example.com",
+                    location: "Austin, TX, United States",
+                    remote: false,
+                    status: "active",
+                },
+            ],
+        },
+    };
+    const result = await runEndpoint({
+        unit,
+        input: INPUT,
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: {
+            default: 20,
+        },
+        evidence: {
+            RESULT: 1,
+        },
+    });
+});
+
+Deno.test(`${ID} provider error (synthetic 400): relayed as sent, zero usage`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    fixture.calls[0].res = {
+        status: 400,
+        body: {
+            error: "query must be at least 2 characters",
+        },
+    };
+    const result = await runEndpoint({
+        unit,
+        input: INPUT,
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 400);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.output, {
+        error: "query must be at least 2 characters",
+    });
+});
+
+Deno.test(`${ID}: the schema gate — query 2 to 500 characters, filters typed, limit 1 to 25`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    for (
+        const input of <RunInput[]> [
+            {
+                body: {
+                    query: "x",
+                },
+            },
+            {
+                body: {
+                    query: "data engineer",
+                    limit: 26,
+                },
+            },
+            {
+                body: {
+                    query: "data engineer",
+                    filters: {
+                        limit: 5,
+                    },
+                },
+            },
+            {
+                body: {
+                    query: "data engineer",
+                    filters: {
+                        crm_status_or: [
+                            "open",
+                        ],
+                    },
+                },
+            },
+        ]
+    ) {
         await assertRejects(
-            () =>
-                runEndpoint({ unit, input: { body }, mode: "replay", fixture }),
+            () => runEndpoint({ unit, input, mode: "replay", fixture }),
             Error,
             "INVALID_INPUT",
-            JSON.stringify(body),
+            JSON.stringify(input),
         );
     }
-    // unknown keys INSIDE filters are the vendor's to ignore — accepted
-    const ok = await runEndpoint({
+    await assertInputAccepted({
         unit,
         input: {
             body: {
-                query:
-                    "senior backend engineer in Berlin, visa sponsorship, hybrid ok",
-                filters: { job_country_code_or: ["DE"], bogus: 1 },
-                limit: 2,
+                query: "data engineer",
             },
         },
         mode: "replay",
         fixture,
     });
-    assertEquals(ok.isProviderError, false);
+    await assertInputAccepted({
+        unit,
+        input: {
+            body: {
+                query: "data engineer",
+                limit: 25,
+                filters: {
+                    job_country_code_or: [
+                        "DE",
+                    ],
+                    remote: false,
+                },
+            },
+        },
+        mode: "replay",
+        fixture,
+    });
+});
+
+Deno.test(`${ID} estimate: one call with postings, whatever the limit`, async () => {
+    const unit = await testSealedUnit(ID);
     assertEquals(
         await estimateEndpoint(unit, {
-            body: { query: "data engineer in Austin", limit: 25 },
+            body: {
+                query: "data engineer",
+                limit: 25,
+            },
         }),
-        { credits: { default: 25 }, evidence: { RESULT: 25 } },
+        {
+            credits: {
+                default: 20,
+            },
+            evidence: {
+                RESULT: 1,
+            },
+        },
     );
 });
 
 Deno.test({
-    name: "jobspipe#v1/jobs/agentic-search live (gated on JOBSPIPE_API_KEY)",
+    name: `${ID} live (gated on JOBSPIPE_API_KEY)`,
     ignore: liveSkip("jobspipe"),
     fn: async () => {
-        const unit = await testSealedUnit("jobspipe#v1/jobs/agentic-search");
+        const unit = await testSealedUnit(ID);
         const result = await runEndpoint({
             unit,
             input: {
                 body: {
-                    query: "senior software engineer in the United States",
-                    limit: 2,
+                    query: "data engineer in Berlin",
+                    limit: 1,
                 },
             },
             mode: "live",
@@ -129,9 +290,19 @@ Deno.test({
         assertEquals(
             result.isProviderError,
             false,
-            JSON.stringify(result.output),
+            JSON.stringify(result.output).slice(0, 500),
         );
-        assertEquals(Object.keys(result.usage.evidence), ["RESULT"]);
-        assertEquals(typeof result.usage.credits.default, "number");
+        assertEquals(
+            Object.prototype.toString.call(result.output),
+            "[object Object]",
+        );
+        assertEquals(
+            "data" in (result.output as Record<string, unknown>),
+            true,
+        );
+        assertEquals(
+            "metadata" in (result.output as Record<string, unknown>),
+            true,
+        );
     },
 });

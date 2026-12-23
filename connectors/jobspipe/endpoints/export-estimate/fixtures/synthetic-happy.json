@@ -1,0 +1,30 @@
+{
+    "name": "jobspipe#jobs/export/estimate estimate (synthetic)",
+    "description": "Synthetic /v1/jobs/export/estimate answer shaped after the published response. balance, stops_at_balance, new_jobs_credits and new_jobs_credits_exact describe the account and come out of the answer.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/jobs/export/estimate",
+                "body": {
+                    "job_title_or": [
+                        "data engineer"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "rows": 120,
+                    "approximate": false,
+                    "source": "count",
+                    "max_rows": 10000,
+                    "balance": 99000,
+                    "stops_at_balance": false,
+                    "new_jobs_credits": 80,
+                    "new_jobs_credits_exact": true
+                }
+            }
+        }
+    ]
+}

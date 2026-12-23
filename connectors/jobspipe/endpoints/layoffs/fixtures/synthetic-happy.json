@@ -1,0 +1,36 @@
+{
+    "name": "jobspipe#layoffs layoffs page (synthetic)",
+    "description": "Synthetic /v1/layoffs page shaped after the published response. The request URL carries limit=25, the filled default; metadata.credits_charged is 1.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobspipe.dev/v1/layoffs?state=CA&limit=25"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "metadata": {
+                        "next_offset": null,
+                        "credits_charged": 1,
+                        "notices_already_paid": 0,
+                        "credits_remaining": 99000
+                    },
+                    "data": [
+                        {
+                            "company": "Example Corp",
+                            "company_key": "1234567890123456789",
+                            "company_domain": "example.com",
+                            "state": "CA",
+                            "city": "San Jose",
+                            "notice_date": "2026-12-01",
+                            "effective_date": "2027-01-31",
+                            "employees": 120,
+                            "kind": "layoff"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

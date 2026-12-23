@@ -1,0 +1,34 @@
+{
+    "name": "jobspipe#technologies technologies page (synthetic)",
+    "description": "Synthetic /v1/technologies page shaped after the published response. JobsPipe sends no receipt here.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobspipe.dev/v1/technologies?category=databases&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "slug": "postgresql",
+                            "name": "PostgreSQL",
+                            "category": "databases",
+                            "companies": 900,
+                            "jobs": 5000
+                        },
+                        {
+                            "slug": "kubernetes",
+                            "name": "Kubernetes",
+                            "category": "devops",
+                            "companies": 700,
+                            "jobs": 4000
+                        }
+                    ],
+                    "page": 0
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,27 @@
+{
+    "name": "jobspipe#insights/technology/ai-exposure insight (synthetic)",
+    "description": "Synthetic /v1/insights/technology/ai-exposure answer shaped after the published response. JobsPipe sends no receipt here.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobspipe.dev/v1/insights/technology/ai-exposure?by=occupation"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "by": "occupation",
+                    "rows": [
+                        {
+                            "code": "2512",
+                            "ai_share": 0.18,
+                            "median_ai_usd": 160000,
+                            "median_other_usd": 140000,
+                            "premium_pct": 14.3
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

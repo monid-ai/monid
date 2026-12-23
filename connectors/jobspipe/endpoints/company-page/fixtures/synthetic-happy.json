@@ -1,0 +1,35 @@
+{
+    "name": "jobspipe#jobs/companies/{key} company page (synthetic)",
+    "description": "Synthetic /v1/jobs/companies/{key} answer shaped after the published response, trimmed to three sections; a top-level credits_charged of 3.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobspipe.dev/v1/jobs/companies/1234567890123456789"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "found": true,
+                    "key": "1234567890123456789",
+                    "header": {
+                        "name": "Example Corp",
+                        "domain": "example.com",
+                        "open_jobs": 12
+                    },
+                    "trends": {
+                        "postings_30d": 12,
+                        "market_change_pct": 8.5
+                    },
+                    "offices": [
+                        {
+                            "city": "Austin",
+                            "country": "US"
+                        }
+                    ],
+                    "credits_charged": 3
+                }
+            }
+        }
+    ]
+}

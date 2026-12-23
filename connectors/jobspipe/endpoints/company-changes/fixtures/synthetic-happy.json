@@ -1,0 +1,31 @@
+{
+    "name": "jobspipe#jobs/companies/{key}/changes company changes (synthetic)",
+    "description": "Synthetic /v1/jobs/companies/{key}/changes answer shaped after the published response; a top-level credits_charged of 3.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobspipe.dev/v1/jobs/companies/1234567890123456789/changes?since=2026-12-01"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "key": "1234567890123456789",
+                    "since": "2026-12-01",
+                    "opened": [
+                        {
+                            "title": "Data Engineer",
+                            "count": 2
+                        }
+                    ],
+                    "closed": [],
+                    "new_technologies": [
+                        "postgresql"
+                    ],
+                    "summary": "2 roles opened since 2026-12-01.",
+                    "credits_charged": 3
+                }
+            }
+        }
+    ]
+}
