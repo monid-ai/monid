@@ -190,8 +190,14 @@ export default defineEndpoint({
             }
             const runPath = "/v2/actor-runs/" + encodeURIComponent(runId);
             let abortSent = false;
+            // lost requests and 429/5xx answers; three end the wait, so a
+            // cancel is not held for ten 30 s requests
             let failures = 0;
-            for (let attempt = 0; attempt < 10; attempt += 1) {
+            for (
+                let attempt = 0;
+                attempt < 10 && failures < 3;
+                attempt += 1
+            ) {
                 if (attempt > 0) await utils.sleep(3_000);
                 try {
                     if (!abortSent) {
@@ -200,12 +206,13 @@ export default defineEndpoint({
                             path: runPath + "/abort",
                         });
                         if (aborted.status === 429 || aborted.status >= 500) {
-                            // the run is still charging: send it again
-                            throw new Error("abort HTTP " + aborted.status);
+                            // the run may still be charging: send it again
+                            failures += 1;
+                        } else {
+                            abortSent = true;
                         }
-                        abortSent = true;
                         if (aborted.status < 200 || aborted.status >= 300) {
-                            // an already-finished run refuses; the reads
+                            // a finished run refuses the abort; the reads
                             // below decide
                             logger.warn("apify abort refused", {
                                 runId,
@@ -217,9 +224,10 @@ export default defineEndpoint({
                         method: "GET",
                         path: runPath,
                     });
-                    if (res.status < 200 || res.status >= 300) {
+                    if (res.status === 429 || res.status >= 500) {
                         throw new Error("run HTTP " + res.status);
                     }
+                    if (res.status < 200 || res.status >= 300) break;
                     const status = utils.json.optionalGet(
                         res.body,
                         "$.data.status",
@@ -245,9 +253,10 @@ export default defineEndpoint({
                         path: "/v2/datasets/" + encodeURIComponent(datasetId) +
                             "/items",
                     });
-                    if (rows.status < 200 || rows.status >= 300) {
+                    if (rows.status === 429 || rows.status >= 500) {
                         throw new Error("dataset HTTP " + rows.status);
                     }
+                    if (rows.status < 200 || rows.status >= 300) break;
                     const items = Array.isArray(rows.body) ? rows.body : [];
                     // cut short with nothing to deliver: nothing billed
                     if (items.length === 0 && status !== "SUCCEEDED") return;
@@ -263,14 +272,11 @@ export default defineEndpoint({
                         },
                     };
                 } catch (error) {
-                    // no answer or an error: try again, but do not hold a
-                    // cancel for ten 30 s requests
                     failures += 1;
                     logger.warn("apify stop request failed", {
                         runId,
                         error: String(error),
                     });
-                    if (failures === 3) break;
                 }
             }
             const kind = "UNRESOLVED";
