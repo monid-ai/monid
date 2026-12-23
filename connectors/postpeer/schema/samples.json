@@ -1,0 +1,184 @@
+{
+    "list_platforms": {},
+    "get_oauth_url": {
+        "platform": "twitter"
+    },
+    "list_integrations": {},
+    "disconnect_integration": {
+        "integrationId": "synthetic"
+    },
+    "create_post": {
+        "content": "synthetic",
+        "platforms": [
+            {
+                "platform": "twitter",
+                "accountId": "synthetic"
+            }
+        ],
+        "saveAsDraft": true
+    },
+    "list_posts": {},
+    "sync_external_posts": {
+        "accountId": "synthetic"
+    },
+    "edit_post": {
+        "postId": "synthetic",
+        "content": "synthetic",
+        "platforms": [
+            {
+                "platform": "twitter",
+                "accountId": "synthetic"
+            }
+        ]
+    },
+    "edit_published_post": {
+        "postId": "synthetic",
+        "platform": "twitter",
+        "content": "synthetic"
+    },
+    "get_post": {
+        "postId": "synthetic"
+    },
+    "delete_post": {
+        "postId": "synthetic"
+    },
+    "retry_post": {
+        "postId": "synthetic"
+    },
+    "list_scheduled_posts": {},
+    "cancel_scheduled_post": {
+        "postId": "synthetic"
+    },
+    "reschedule_post": {
+        "postId": "synthetic",
+        "scheduledFor": "synthetic"
+    },
+    "edit_scheduled_post": {
+        "postId": "synthetic",
+        "content": "synthetic",
+        "platforms": [
+            {
+                "platform": "twitter",
+                "accountId": "synthetic"
+            }
+        ]
+    },
+    "get_analytics": {},
+    "get_instagram_demographics": {
+        "accountId": "synthetic"
+    },
+    "get_follower_count": {
+        "platform": "facebook",
+        "accountId": "synthetic"
+    },
+    "create_profile": {
+        "name": "synthetic"
+    },
+    "list_profiles": {},
+    "get_profile": {
+        "profileId": "synthetic"
+    },
+    "update_profile": {
+        "profileId": "synthetic"
+    },
+    "delete_profile": {
+        "profileId": "synthetic"
+    },
+    "list_apps": {},
+    "get_app": {
+        "appId": "synthetic"
+    },
+    "delete_app": {
+        "appId": "synthetic"
+    },
+    "test_notification": {
+        "channel": "webhook"
+    },
+    "create_notification": {
+        "channel": "webhook",
+        "eventTypes": [
+            "synthetic"
+        ],
+        "webhook": {
+            "url": "https://example.com/hooks"
+        }
+    },
+    "list_notifications": {},
+    "get_notification": {
+        "notificationId": "synthetic"
+    },
+    "update_notification": {
+        "notificationId": "synthetic"
+    },
+    "delete_notification": {
+        "notificationId": "synthetic"
+    },
+    "create_media_upload": {
+        "filename": "synthetic",
+        "mimeType": "synthetic"
+    },
+    "delete_media": {
+        "url": "synthetic"
+    },
+    "get_pinterest_boards": {},
+    "get_tiktok_creator_info": {},
+    "get_usage": {},
+    "list_comments": {
+        "platform": "facebook",
+        "accountId": "synthetic",
+        "postId": "synthetic"
+    },
+    "create_comment": {
+        "platform": "facebook",
+        "accountId": "synthetic",
+        "text": "synthetic",
+        "postId": "synthetic"
+    },
+    "delete_comment": {
+        "platform": "facebook",
+        "accountId": "synthetic",
+        "commentId": "synthetic"
+    },
+    "hide_comment": {
+        "platform": "instagram",
+        "accountId": "synthetic",
+        "commentId": "synthetic",
+        "hidden": true
+    },
+    "list_reviews": {
+        "platform": "googlebusiness",
+        "accountId": "synthetic"
+    },
+    "reply_to_review": {
+        "platform": "googlebusiness",
+        "accountId": "synthetic",
+        "reviewId": "synthetic",
+        "text": "synthetic"
+    },
+    "delete_review_reply": {
+        "platform": "googlebusiness",
+        "accountId": "synthetic",
+        "reviewId": "synthetic"
+    },
+    "get_google_business_performance": {
+        "accountId": "synthetic"
+    },
+    "get_google_business_search_keywords": {
+        "accountId": "synthetic"
+    },
+    "list_conversations": {
+        "platform": "instagram",
+        "accountId": "synthetic"
+    },
+    "get_conversation_messages": {
+        "platform": "instagram",
+        "accountId": "synthetic",
+        "conversationId": "synthetic"
+    },
+    "send_message": {
+        "platform": "instagram",
+        "accountId": "synthetic",
+        "recipientId": "synthetic",
+        "text": "synthetic"
+    }
+}
