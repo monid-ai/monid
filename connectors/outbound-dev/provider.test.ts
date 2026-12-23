@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertMatch, assertRejects } from "@std/assert";
 import type { Json, RunInput } from "@shared/core";
-import { testBundle, testSealedUnit } from "@shared/testing";
+import { HOST_LOGGERS, testBundle, testSealedUnit } from "@shared/testing";
 import type { Logger } from "@shared/logging";
 import { directTransport, Engine } from "@monid/connector-engine";
 
@@ -90,19 +90,6 @@ const fake = (responses: Answer[], timed = false, logger?: Logger) => {
         ...(logger ? { logger } : {}),
     });
     return { engine, seen, slept, allowed };
-};
-
-/** A host logger that throws at warn and error. */
-const THROWING_LOGGER: Logger = {
-    debug() {},
-    info() {},
-    warn() {
-        throw new Error("logger broke");
-    },
-    error() {
-        throw new Error("logger broke");
-    },
-    child: () => THROWING_LOGGER,
 };
 
 /** Run one endpoint to its end and return every request the engine sent. */
@@ -851,8 +838,8 @@ Deno.test("outbound-dev#people/enrich/batch: a stop call lost in transit keeps t
         chargedUsd: "0.020000",
     });
     // The cancel is lost, then taken; the first read is lost, the next ends.
-    // Each loss is logged: a host logger that throws there changes nothing.
-    for (const logger of [undefined, THROWING_LOGGER]) {
+    // Each loss is logged: a host logger that fails there changes nothing.
+    for (const { logger } of HOST_LOGGERS) {
         const drained = fake(
             [
                 { status: 202, body: job("running") },

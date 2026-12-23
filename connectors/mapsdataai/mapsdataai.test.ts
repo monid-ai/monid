@@ -6,6 +6,7 @@ import { directTransport, Engine } from "@monid/connector-engine";
 import {
     assertInputAccepted,
     estimateEndpoint,
+    HOST_LOGGERS,
     liveSkip,
     loadEndpoint,
     loadFixture,
@@ -60,18 +61,21 @@ type Answer = { status: number; body: unknown } | "lost";
  *  logged. Only
  *  the waits move its clock (and 1 ms a look, as the engine asks to be past
  *  the deadline, not at it), so a run that never ends meets its budget.
- *  With `logThrows`, every log line is recorded and then throws, as a
- *  broken host logger would. */
-const fake = (responses: Answer[], logThrows = false) => {
+ *  Every log line is recorded, then handed to `host` when there is one. */
+const fake = (responses: Answer[], host?: Logger) => {
     const seen: string[] = [];
     const sent: { headers: Headers; body: unknown }[] = [];
     const slept: number[] = [];
     const allowed: number[] = [];
     let clock = Date.parse("2026-10-09T18:00:00Z");
     const logged: { level: string; fields: unknown }[] = [];
-    const log = (level: string) => (_: string, fields?: unknown) => {
+    const log = (level: "debug" | "info" | "warn" | "error") =>
+    (
+        message: string,
+        fields?: Record<string, unknown>,
+    ) => {
         logged.push({ level, fields });
-        if (logThrows) throw new Error("logger broke");
+        return host?.[level](message, fields);
     };
     const logger: Logger = {
         debug: log("debug"),
@@ -429,11 +433,11 @@ Deno.test("mapsdataai#jobs: a stopped scrape settles the emails it delivered and
 });
 
 /** Start a scrape, stop it, and say what the stop answered and did. */
-const stopAfter = async (answers: Answer[], logThrows = false) => {
+const stopAfter = async (answers: Answer[], host?: Logger) => {
     const { engine, seen, slept, allowed, logged } = fake([
         ACCEPTED,
         ...answers,
-    ], logThrows);
+    ], host);
     const loaded = await engine.load(await testSealedUnit(JOBS));
     const started = await loaded.start(SCRAPE);
     assert(started.kind === "RUNNING");
@@ -609,9 +613,9 @@ Deno.test("mapsdataai#jobs: the submit counts emails unless told otherwise, unde
 
 Deno.test("mapsdataai#jobs: a stop reads on through lost calls and a link not signed yet", async () => {
     const done = await ended({});
-    // each lost read is logged: a host logger that throws there changes
+    // each lost read is logged: a host logger that fails there changes
     // neither the reads nor what settles
-    for (const logThrows of [false, true]) {
+    for (const { logger } of HOST_LOGGERS) {
         const { stopped, seen, slept, allowed } = await stopAfter([
             "lost", // the cancel: the next round sends it again
             "lost",
@@ -621,7 +625,7 @@ Deno.test("mapsdataai#jobs: a stop reads on through lost calls and a link not si
             "lost",
             await ended({ download_urls: null }),
             done,
-        ], logThrows);
+        ], logger);
         assert(stopped.kind === "COMPLETED");
         assertEquals(stopped.usage.credits, TWO_EMAILS);
         assertEquals(seen, [

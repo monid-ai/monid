@@ -4,7 +4,6 @@ import {
     type FnEntry,
     formatZodError,
     getPath,
-    type HookLogger,
     type HttpResult,
     type Json,
     JsonPathError,
@@ -410,13 +409,37 @@ export function makeLifecycleUtils(opts: {
     return Object.freeze(utils);
 }
 
-/** Adapt the host Logger into the fn-facing HookLogger (ctx.logger). */
-export function toHookLogger(logger: Logger): HookLogger {
+/** The four line methods of the host Logger, without `child`: what the
+ *  engine logs with, and what it hands hooks as their HookLogger. */
+export type LineLogger = Omit<Logger, "child">;
+
+/**
+ * The host Logger as the engine and the hooks it links (`ctx.logger`;
+ * auth.inject's stays silent, see auth.ts) write to it: a line it fails to
+ * write is dropped, so logging never changes an outcome: not a settlement
+ * (a usage mismatch warn), not a teardown's verdict, not a hook's result,
+ * not the error a run throws. One wrap where the logger enters the engine,
+ * so no call site needs its own guard.
+ */
+export function bestEffortLogger(logger: Logger): LineLogger {
+    const line =
+        (level: keyof LineLogger) =>
+        (message: string, fields?: Record<string, unknown>): void => {
+            try {
+                // `void` also accepts an async method. Its rejection is
+                // dropped like a throw (unhandled, it would end the
+                // process), and nothing waits for the line to be written
+                const written: unknown = logger[level](message, fields);
+                Promise.resolve(written).catch(() => {});
+            } catch {
+                // dropped, see above
+            }
+        };
     return {
-        debug: (message, fields) => logger.debug(message, fields),
-        info: (message, fields) => logger.info(message, fields),
-        warn: (message, fields) => logger.warn(message, fields),
-        error: (message, fields) => logger.error(message, fields),
+        debug: line("debug"),
+        info: line("info"),
+        warn: line("warn"),
+        error: line("error"),
     };
 }
 

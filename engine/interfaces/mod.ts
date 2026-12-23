@@ -137,6 +137,11 @@ export interface EngineCtx {
      *  stable name for the calling workspace (hosted: an opaque tenant
      *  hash; local default "local"). Never carries meaning. */
     scopeKey?: string;
+    /** Where the engine and the hooks' `ctx.logger` write (auth.inject's
+     *  excepted: always silent); default silent. Best-effort: a line it
+     *  fails to write (a method that throws, or an async one that
+     *  rejects) is dropped, and nothing waits for an async one, so
+     *  logging never changes an outcome. */
     logger?: Logger;
 }
 
@@ -202,7 +207,9 @@ export interface RunnableEndpoint {
      *  it), the job is already running: poll stops it once and returns
      *  the COMPLETED result if that teardown settles; otherwise it throws
      *  OWNERSHIP_LOST (non-retriable) with `details: {stop, state, run}`
-     *  to reconcile with. Never the pre-start 404. */
+     *  to reconcile with. Never the pre-start 404. That tick lasts as long
+     *  as the stop fn does (its sleeps included), so a host bounds it as
+     *  it bounds stop(). */
     poll(
         runInput: RunInput,
         state: RunState,

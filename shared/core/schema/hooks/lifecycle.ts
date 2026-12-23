@@ -330,7 +330,8 @@ export const zLifecyclePollFn = fnCarrier<LifecyclePollFn>(
  *     stop; nothing billed, nothing owed.
  * Failures still never mask the stop: a THROW from the fn is swallowed
  * and reported as UNRESOLVED when the doc bills metered work (someone
- * must go look), STOPPED_UNSETTLED otherwise.
+ * must go look), STOPPED_UNSETTLED otherwise. A COMPLETED or UNRESOLVED
+ * outcome that is invalid or does not settle is UNRESOLVED on every doc.
  */
 export const StopKind = {
     UNRESOLVED: "UNRESOLVED",

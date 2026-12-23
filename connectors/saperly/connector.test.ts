@@ -1,10 +1,10 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import { type Json, type OwnedResource, RunKind, StopKind } from "@shared/core";
-import type { Logger } from "@shared/logging";
 import { Engine, fnUtils } from "@monid/connector-engine";
 import {
     estimateEndpoint,
+    HOST_LOGGERS,
     liveSkip,
     loadEndpoint,
     loadFixture,
@@ -49,19 +49,6 @@ const NOOP_LOGGER = {
     info() {},
     warn() {},
     error() {},
-};
-
-/** A host logger that throws at warn and error. */
-const THROWING_LOGGER: Logger = {
-    debug() {},
-    info() {},
-    warn() {
-        throw new Error("logger broke");
-    },
-    error() {
-        throw new Error("logger broke");
-    },
-    child: () => THROWING_LOGGER,
 };
 
 // ---------------------------------------------------------------------------
@@ -280,26 +267,55 @@ Deno.test("saperly place-calls: STOP settles the metered work (design D34)", asy
     assertEquals(stopped.usage.evidence, { SECOND: 53 });
 });
 
-Deno.test("saperly place-calls: a host logger that throws does not change what STOP settles", async () => {
-    // the carrier's claim (0.25) and our fold (0.28) disagree, so the
-    // settle warns: a logger that throws there must not unsettle the stop
-    for (const logger of [undefined, THROWING_LOGGER]) {
-        const loaded = await loadEndpoint({
-            unit: await testSealedUnit("saperly#place-calls"),
-            input: CALL_INPUT,
-            mode: "replay",
-            fixture: await fixture("synthetic-call-stop-settled"),
-            resources: OWNED,
-            ...(logger ? { logger } : {}),
-        });
-        const run = { runId: "test-run-1" };
-        const started = await loaded.start(CALL_INPUT, run);
-        assert(started.kind === RunKind.RUNNING);
-        const stopped = await loaded.stop(CALL_INPUT, started.state, run);
-        assert(stopped.kind === RunKind.COMPLETED, "stop settles");
-        assertEquals(stopped.usage.credits, { default: 0.25 });
-        assertEquals(stopped.usage.mismatch?.derived, { default: 0.28 });
+Deno.test("saperly place-calls: a host logger that fails does not change what a teardown settles", async () => {
+    // the hook logs the hangup before it reads the charge, and the settle
+    // warns that the carrier's claim (0.25) and our fold (0.28) disagree: a
+    // logger that fails at either must not unsettle the call, whether the
+    // host stops it or a poll finds the number gone
+    for (const { name, logger } of HOST_LOGGERS) {
+        for (const via of ["stop", "ownership lost"]) {
+            const label = `${via}, ${name}`;
+            const owned = [...OWNED];
+            const loaded = await loadEndpoint({
+                unit: await testSealedUnit("saperly#place-calls"),
+                input: CALL_INPUT,
+                mode: "replay",
+                fixture: await fixture("synthetic-call-stop-settled"),
+                resources: owned,
+                ...(logger ? { logger } : {}),
+            });
+            const run = { runId: "test-run-1" };
+            const started = await loaded.start(CALL_INPUT, run);
+            assert(started.kind === RunKind.RUNNING, label);
+            if (via === "ownership lost") owned.length = 0;
+            const ended = via === "stop"
+                ? await loaded.stop(CALL_INPUT, started.state, run)
+                : await loaded.poll(CALL_INPUT, started.state, run);
+            assert(ended.kind === RunKind.COMPLETED, label);
+            assertEquals(ended.usage.credits, { default: 0.25 }, label);
+            assertEquals(ended.usage.mismatch?.derived, { default: 0.28 });
+        }
     }
+});
+
+Deno.test("saperly place-calls: a number's row that turns malformed mid-call still hangs up and settles", async () => {
+    // e.g. a host that stamps syncedAt with an offset the row's schema
+    // refuses: no hook may be handed the row, but the call must still end
+    const owned = [...OWNED];
+    const loaded = await loadEndpoint({
+        unit: await testSealedUnit("saperly#place-calls"),
+        input: CALL_INPUT,
+        mode: "replay",
+        fixture: await fixture("synthetic-call-stop-settled"),
+        resources: owned,
+    });
+    const run = { runId: "test-run-1" };
+    const started = await loaded.start(CALL_INPUT, run);
+    assert(started.kind === RunKind.RUNNING);
+    owned[0] = { ...owned[0], syncedAt: "2026-09-16T00:00:00+00:00" };
+    const stopped = await loaded.stop(CALL_INPUT, started.state, run);
+    assert(stopped.kind === RunKind.COMPLETED, "stop hangs up and settles");
+    assertEquals(stopped.usage.credits, { default: 0.25 });
 });
 
 Deno.test("saperly place-calls: STOP that cannot observe settlement is UNRESOLVED", async () => {
