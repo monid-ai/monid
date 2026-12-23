@@ -199,6 +199,10 @@ export default defineEndpoint({
                             method: "POST",
                             path: runPath + "/abort",
                         });
+                        if (aborted.status === 429 || aborted.status >= 500) {
+                            // the run is still charging: send it again
+                            throw new Error("abort HTTP " + aborted.status);
+                        }
                         abortSent = true;
                         if (aborted.status < 200 || aborted.status >= 300) {
                             // an already-finished run refuses; the reads
@@ -213,7 +217,9 @@ export default defineEndpoint({
                         method: "GET",
                         path: runPath,
                     });
-                    if (res.status < 200 || res.status >= 300) continue;
+                    if (res.status < 200 || res.status >= 300) {
+                        throw new Error("run HTTP " + res.status);
+                    }
                     const status = utils.json.optionalGet(
                         res.body,
                         "$.data.status",
@@ -239,7 +245,9 @@ export default defineEndpoint({
                         path: "/v2/datasets/" + encodeURIComponent(datasetId) +
                             "/items",
                     });
-                    if (rows.status < 200 || rows.status >= 300) continue;
+                    if (rows.status < 200 || rows.status >= 300) {
+                        throw new Error("dataset HTTP " + rows.status);
+                    }
                     const items = Array.isArray(rows.body) ? rows.body : [];
                     // cut short with nothing to deliver: nothing billed
                     if (items.length === 0 && status !== "SUCCEEDED") return;
@@ -255,8 +263,8 @@ export default defineEndpoint({
                         },
                     };
                 } catch (error) {
-                    // no answer (network, timeout): try again, but do not
-                    // hold a cancel for ten 30 s timeouts
+                    // no answer or an error: try again, but do not hold a
+                    // cancel for ten 30 s requests
                     failures += 1;
                     logger.warn("apify stop request failed", {
                         runId,

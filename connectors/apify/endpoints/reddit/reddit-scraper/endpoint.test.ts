@@ -401,8 +401,9 @@ Deno.test("reddit-scraper: stop that cannot see the run settle flags it for reco
     assertEquals(stopped.kind, StopKind.UNRESOLVED);
 });
 
-/** Stop a parked run; `reply` answers each vendor call, or throws. */
-const stopWith = async (reply: (call: string) => Json) => {
+/** Stop a parked run; `reply` answers each vendor call (a body is a 200),
+ *  or throws. */
+const stopWith = async (reply: (call: string) => Json | Response) => {
     const calls: string[] = [];
     let clock = 0;
     const engine = new Engine({
@@ -428,7 +429,12 @@ const stopWith = async (reply: (call: string) => Json) => {
                     ? "rows"
                     : "status";
                 calls.push(call);
-                return Promise.resolve().then(() => Response.json(reply(call)));
+                return Promise.resolve().then(() => {
+                    const answer = reply(call);
+                    return answer instanceof Response
+                        ? answer
+                        : Response.json(answer);
+                });
             },
         }),
     });
@@ -439,35 +445,45 @@ const stopWith = async (reply: (call: string) => Json) => {
     const stopped = await loaded.stop({ body: POSTS }, parked.state, handle);
     return { stopped, calls };
 };
+/** Two ways a request gets nothing useful back. */
+const LOST: Array<() => Response> = [
+    () => {
+        throw new TypeError("connection reset");
+    },
+    () => Response.json({}, { status: 503 }),
+];
 const ABORTED = { data: { status: "ABORTED", defaultDatasetId: "DS1" } };
 
-Deno.test("reddit-scraper: stop retries a request that gets no answer, then settles the rows", async () => {
-    for (const lost of ["abort", "status", "rows"]) {
-        let dropped = false;
-        const { stopped, calls } = await stopWith((call) => {
-            if (call === lost && !dropped) {
-                dropped = true;
-                throw new TypeError("connection reset");
-            }
-            return call === "rows" ? [{ id: "a" }] : ABORTED;
-        });
-        assert(stopped.kind === RunKind.COMPLETED, lost);
-        assertEquals(stopped.usage.evidence.post, 1, lost);
-        // the abort is sent again only when it was the one that got lost
-        assertEquals(
-            calls.filter((call) => call === "abort").length,
-            lost === "abort" ? 2 : 1,
-        );
+Deno.test("reddit-scraper: stop retries a request that is lost or errors, then settles the rows", async () => {
+    for (const lose of LOST) {
+        for (const lost of ["abort", "status", "rows"]) {
+            let dropped = false;
+            const { stopped, calls } = await stopWith((call) => {
+                if (call === lost && !dropped) {
+                    dropped = true;
+                    return lose();
+                }
+                return call === "rows" ? [{ id: "a" }] : ABORTED;
+            });
+            assert(stopped.kind === RunKind.COMPLETED, lost);
+            assertEquals(stopped.usage.evidence.post, 1, lost);
+            // the abort is sent again only when it was the one that failed
+            assertEquals(
+                calls.filter((call) => call === "abort").length,
+                lost === "abort" ? 2 : 1,
+            );
+        }
     }
 });
 
-Deno.test("reddit-scraper: stop that gets no answer flags the run for reconciliation", async () => {
-    for (const lost of ["abort", "status", "rows"]) {
-        const { stopped, calls } = await stopWith((call) => {
-            if (call === lost) throw new TypeError("connection reset");
-            return ABORTED;
-        });
-        assertEquals(stopped.kind, StopKind.UNRESOLVED, lost);
-        assertEquals(calls.filter((call) => call === lost).length, 3);
+Deno.test("reddit-scraper: stop gives up after three lost or failed requests and flags the run", async () => {
+    for (const lose of LOST) {
+        for (const lost of ["abort", "status", "rows"]) {
+            const { stopped, calls } = await stopWith((call) =>
+                call === lost ? lose() : ABORTED
+            );
+            assertEquals(stopped.kind, StopKind.UNRESOLVED, lost);
+            assertEquals(calls.filter((call) => call === lost).length, 3);
+        }
     }
 });
