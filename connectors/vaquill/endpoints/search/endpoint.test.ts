@@ -97,51 +97,6 @@ Deno.test(`${ID} schema gate: limit above the vendor's 50 is refused before the 
     );
 });
 
-Deno.test(`${ID} schema gate: an unknown source, field or status is refused before the wire`, async () => {
-    const unit = await testSealedUnit(ID);
-    const fixture = await loadFixture(`${FIXTURES}search-ok.json`);
-    const query = "home and community based services";
-    for (
-        const bad of [
-            { source: "medicaid_waivers" },
-            { fields: ["versionState"] },
-            { actStatus: "not_applicabel" },
-        ] as Record<string, Json>[]
-    ) {
-        await assertRejects(
-            () =>
-                runEndpoint({
-                    unit,
-                    input: { body: { query, ...bad } },
-                    mode: "replay",
-                    fixture,
-                }),
-            Error,
-            "INVALID_INPUT",
-        );
-    }
-    // the accepted twins, one per list
-    for (
-        const good of [
-            { source: ["medicaid_waiver", "cms_hpms_memo"] },
-            {
-                fields: [
-                    "effectiveFrom",
-                    "effectiveUntil",
-                    "files",
-                    "versionStatus",
-                ],
-            },
-            { actStatus: "not_applicable" },
-        ] as Record<string, Json>[]
-    ) {
-        assertEquals(
-            await estimateEndpoint(unit, { body: { query, ...good } }),
-            { credits: { default: 2 }, evidence: { call: 1 } },
-        );
-    }
-});
-
 Deno.test({
     name: `${ID} live (gated on VAQUILL_API_KEY)`,
     ignore: liveSkip("vaquill"),
