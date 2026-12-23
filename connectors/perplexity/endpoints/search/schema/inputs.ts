@@ -96,8 +96,7 @@ export const zPerplexitySearchBody = z.strictObject({
     ).optional(),
 });
 
-/** No query parameters: declared so a stray one is INVALID_INPUT. The
- *  engine validates only the input locations a doc declares and forwards
- *  the rest (the channel3 `zNoQuery` precedent,
- *  connectors/channel3/schema/common.ts:314-317). */
+/** No query parameters. Engine 0.6.3 and later refuse a query parameter
+ *  that the endpoint does not declare; the empty strict schema makes an
+ *  older engine refuse it too. */
 export const zPerplexitySearchQuery = z.strictObject({});
