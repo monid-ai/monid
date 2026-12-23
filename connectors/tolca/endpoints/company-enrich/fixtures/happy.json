@@ -1,0 +1,99 @@
+{
+    "name": "happy",
+    "description": "recorded chain for tolca#v1/company-enrich, scenario 'happy' (profile read from stripe.com: allow), recorded 2026-12-02 against the partner route",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://tolca.tonbot.ca/partner/v1/company-enrich",
+                "body": {
+                    "domain": "stripe.com",
+                    "lang": "en"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "company": {
+                        "name": "Stripe",
+                        "website": "https://stripe.com/",
+                        "description": "Stripe is a financial services platform enabling businesses of all types to accept payments, create flexible billing models, and manage money movement.",
+                        "industry": "Financial services / payments",
+                        "business_model": "both",
+                        "services": [
+                            "Payments",
+                            "Terminal"
+                        ],
+                        "service_area": [],
+                        "address": null,
+                        "founded": null,
+                        "size_hint": "200 M+ active subscriptions managed on Stripe Billing",
+                        "languages": [
+                            "fr",
+                            "en"
+                        ],
+                        "phones": [
+                            {
+                                "value": "555-555-0100",
+                                "source": "https://stripe.com/fr-ca"
+                            }
+                        ],
+                        "emails": [
+                            {
+                                "value": "user@example.com",
+                                "source": "https://stripe.com/fr-ca/enterprise"
+                            }
+                        ],
+                        "socials": {
+                            "x": "https://twitter.com/stripe",
+                            "youtube": "https://youtube.com/@stripe",
+                            "linkedin": "https://www.linkedin.com/company/stripe/",
+                            "facebook": "https://www.facebook.com/StripeHQ",
+                            "instagram": "https://www.instagram.com/stripehq/"
+                        }
+                    },
+                    "official": {
+                        "verdict": "ok",
+                        "reasons": [
+                            "Found in at least one official registry, no restricted-party match."
+                        ],
+                        "sanctions": "clear",
+                        "action": "allow",
+                        "risk_score": 15,
+                        "sanctions_matches": [],
+                        "legal_entities": [
+                            {
+                                "lei": "549300CLHGIPTCYHQ143",
+                                "legal_name": "STRIPE, LLC",
+                                "status": "ACTIVE",
+                                "country": "US"
+                            },
+                            {
+                                "lei": "894500EDC64T52PGFL08",
+                                "legal_name": "STRIPE",
+                                "status": "ACTIVE",
+                                "country": "BE"
+                            }
+                        ],
+                        "registries": [],
+                        "contractor_licences": [],
+                        "checked_at": "2026-12-02T02:56:04.013Z",
+                        "note": "Same screening as /v1/verify-business, by name. A match is not a confirmed identity."
+                    },
+                    "sources": [
+                        {
+                            "url": "https://stripe.com/fr-ca",
+                            "fetched_at": "2026-12-02T02:55:56.914Z"
+                        },
+                        {
+                            "url": "https://stripe.com/fr-ca/contact/sales",
+                            "fetched_at": "2026-12-02T02:55:59.818Z"
+                        }
+                    ],
+                    "took_ms": 9568,
+                    "notice": "Business data only, read from the company's own website and official registries. Every phone and email carries the page it was found on. Missing = null, never guessed. No website found = HTTP 404 = no charge."
+                }
+            }
+        }
+    ]
+}
