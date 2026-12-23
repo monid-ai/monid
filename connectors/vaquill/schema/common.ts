@@ -7,7 +7,7 @@ import { z } from "zod";
  * endpoint folder.
  *
  * Every value here is the published one from
- * https://api.vaquill.ai/external/openapi.json (read 2026-12-13); Vaquill
+ * https://api.vaquill.ai/external/openapi.json (read 2026-12-23); Vaquill
  * answers anything outside them with a 422, which bills nothing.
  */
 
@@ -230,6 +230,7 @@ export const zActStatus = z.enum([
     "in_force",
     "inactive",
     "non_precedential",
+    "not_applicable",
     "not_funded",
     "not_yet_effective",
     "omitted",
