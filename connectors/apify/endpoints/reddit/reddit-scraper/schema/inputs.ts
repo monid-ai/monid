@@ -93,15 +93,3 @@ export const zRedditScraperBody = z.object({
             "matching communities or users, so a high value may not be reached.",
     ).optional(),
 });
-
-/** A Reddit post or comment permalink. A `pattern`, because a cross-field or
- *  `.refine` rule does not survive compilation. Community, user and search
- *  URLs are refused: nothing in such a URL says which limit bounds it. */
-export const zRedditPostUrl = z.object({
-    url: z.string().regex(
-        /^https?:\/\/(?:[a-z]+\.)?reddit\.com\/(?:(?:r|u|user)\/[A-Za-z0-9_-]+\/)?comments\/[A-Za-z0-9]+(?:[/?#]\S*)?$/,
-    ).describe(
-        "Post or comment permalink, e.g. " +
-            "https://www.reddit.com/r/python/comments/1abc23/title/",
-    ),
-}).strict();

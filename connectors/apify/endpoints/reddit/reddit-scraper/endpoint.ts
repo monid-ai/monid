@@ -1,11 +1,23 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { z } from "zod";
-import { zRedditPostUrl, zRedditScraperBody } from "./schema/inputs.ts";
+import { zRedditScraperBody } from "./schema/inputs.ts";
 import { zRedditScraperOutput } from "./schema/output.ts";
 
 /** Names and search terms: none blank. An empty list estimates 0. */
 const zNames = z.array(z.string().min(1));
 const vendor = zRedditScraperBody.shape;
+
+/** A Reddit post or comment permalink. A `pattern`, because a cross-field or
+ *  `.refine` rule does not survive compilation. Community, user and search
+ *  URLs are refused: nothing in such a URL says which limit bounds it. */
+const zRedditPostUrl = z.object({
+    url: z.string().regex(
+        /^https?:\/\/(?:[a-z]+\.)?reddit\.com\/(?:(?:r|u|user)\/[A-Za-z0-9_-]+\/)?comments\/[A-Za-z0-9]+(?:[/?#]\S*)?$/,
+    ).describe(
+        "Post or comment permalink, e.g. " +
+            "https://www.reddit.com/r/python/comments/1abc23/title/",
+    ),
+}).strict();
 
 /*
  * ONE SOURCE PER RUN. Each arm is one mode + one source, and requires every
@@ -14,72 +26,79 @@ const vendor = zRedditScraperBody.shape;
  * on a second source the hold never priced. An item reachable from two
  * sources is also delivered, and charged, twice by the actor.
  */
-const zPostsByCommunity = z.object({
+const zPostsByCommunity = zRedditScraperBody.pick({
+    maxPostsPerCommunity: true,
+    communitySort: true,
+    communityTimeFilter: true,
+    includeNsfw: true,
+}).required({ maxPostsPerCommunity: true }).extend({
     scrapeMode: z.literal("posts"),
     communityNames: zNames.describe(vendor.communityNames.description!),
-    maxPostsPerCommunity: vendor.maxPostsPerCommunity.unwrap(),
-    communitySort: vendor.communitySort,
-    communityTimeFilter: vendor.communityTimeFilter,
-    includeNsfw: vendor.includeNsfw,
 }).strict();
 
 const zPostsByCommunitySearch = zPostsByCommunity.extend({
     communityQueries: zNames.describe(vendor.communityQueries.description!),
 }).strict();
 
-const zPostsByUser = z.object({
+const zPostsByUser = zRedditScraperBody.pick({
+    maxPostsPerUser: true,
+    userSort: true,
+    userTimeFilter: true,
+    includeNsfw: true,
+}).required({ maxPostsPerUser: true }).extend({
     scrapeMode: z.literal("posts"),
     usernames: zNames.describe(vendor.usernames.description!),
-    maxPostsPerUser: vendor.maxPostsPerUser.unwrap(),
-    userSort: vendor.userSort,
-    userTimeFilter: vendor.userTimeFilter,
-    includeNsfw: vendor.includeNsfw,
 }).strict();
 
-const zPostsBySearch = z.object({
+const zPostsBySearch = zRedditScraperBody.pick({
+    maxSearchResultsPerQuery: true,
+    searchSort: true,
+    searchTimeFilter: true,
+}).required({ maxSearchResultsPerQuery: true }).extend({
     scrapeMode: z.literal("posts"),
     searchQueries: zNames.describe(vendor.searchQueries.description!),
-    maxSearchResultsPerQuery: vendor.maxSearchResultsPerQuery.unwrap(),
-    searchSort: vendor.searchSort,
-    searchTimeFilter: vendor.searchTimeFilter,
 }).strict();
 
-const zCommentsByPost = z.object({
+const zCommentsByPost = zRedditScraperBody.pick({
+    maxCommentsPerPost: true,
+    commentSort: true,
+    maxCommentDepth: true,
+    includeNsfw: true,
+}).required({ maxCommentsPerPost: true }).extend({
     scrapeMode: z.literal("comments"),
     startUrls: z.array(zRedditPostUrl).describe(
         "Post or comment permalinks. A comment permalink returns that one " +
             "comment.",
     ),
-    maxCommentsPerPost: vendor.maxCommentsPerPost.unwrap(),
-    commentSort: vendor.commentSort,
-    maxCommentDepth: vendor.maxCommentDepth,
-    includeNsfw: vendor.includeNsfw,
 }).strict();
 
-const zCommentsByCommunity = z.object({
+const zCommentsByCommunity = zRedditScraperBody.pick({
+    maxPostsPerCommunity: true,
+    maxCommentsPerPost: true,
+    communitySort: true,
+    communityTimeFilter: true,
+    commentSort: true,
+    maxCommentDepth: true,
+    includeNsfw: true,
+}).required({ maxPostsPerCommunity: true, maxCommentsPerPost: true }).extend({
     scrapeMode: z.literal("comments"),
     communityNames: zNames.describe(vendor.communityNames.description!),
-    maxPostsPerCommunity: vendor.maxPostsPerCommunity.unwrap(),
-    maxCommentsPerPost: vendor.maxCommentsPerPost.unwrap(),
-    communitySort: vendor.communitySort,
-    communityTimeFilter: vendor.communityTimeFilter,
-    commentSort: vendor.commentSort,
-    maxCommentDepth: vendor.maxCommentDepth,
-    includeNsfw: vendor.includeNsfw,
 }).strict();
 
-const zCommunitiesByName = z.object({
+const zCommunitiesByName = zRedditScraperBody.pick({
+    includeCommunityRules: true,
+    includeNsfw: true,
+}).extend({
     scrapeMode: z.literal("communities"),
     communityNames: zNames.describe(vendor.communityNames.description!),
-    includeCommunityRules: vendor.includeCommunityRules,
-    includeNsfw: vendor.includeNsfw,
 }).strict();
 
-const zCommunitiesBySearch = z.object({
+const zCommunitiesBySearch = zRedditScraperBody.pick({
+    maxSearchResultsPerQuery: true,
+    includeCommunityRules: true,
+}).required({ maxSearchResultsPerQuery: true }).extend({
     scrapeMode: z.literal("communities"),
     searchQueries: zNames.describe(vendor.searchQueries.description!),
-    maxSearchResultsPerQuery: vendor.maxSearchResultsPerQuery.unwrap(),
-    includeCommunityRules: vendor.includeCommunityRules,
 }).strict();
 
 const zUsersByName = z.object({
@@ -87,20 +106,21 @@ const zUsersByName = z.object({
     usernames: zNames.describe(vendor.usernames.description!),
 }).strict();
 
-const zUsersBySearch = z.object({
+const zUsersBySearch = zRedditScraperBody.pick({
+    maxSearchResultsPerQuery: true,
+    searchSort: true,
+}).required({ maxSearchResultsPerQuery: true }).extend({
     scrapeMode: z.literal("users"),
     searchQueries: zNames.describe(vendor.searchQueries.description!),
-    maxSearchResultsPerQuery: vendor.maxSearchResultsPerQuery.unwrap(),
-    searchSort: vendor.searchSort,
 }).strict();
 
 /**
  * apify/reddit-scraper — Apify's own Reddit scraper.
  *
- * `start` is inherited from the provider. `poll` and `stop` are overridden
- * for one reason: Apify charges per item AS THE RUN PRODUCES IT, so a run
- * that times out, fails or is cancelled has already been paid for. Both hooks
- * deliver whatever was scraped and settle it by row, instead of zero-billing.
+ * `start` and `poll` are inherited: a run that fails is an error, unbilled.
+ * `stop` is overridden because Apify charges per item AS THE RUN PRODUCES
+ * IT: a run that is cancelled or out of time returns, and bills, the items
+ * scraped by then.
  */
 export default defineEndpoint({
     meta: {
@@ -122,9 +142,10 @@ export default defineEndpoint({
             "For a community or a user, pass communityNames or usernames.",
             "A name, link or search that yields nothing returns one row with " +
             "a reasonCode, billed at the lower no-result rate.",
-            "A run that stops early (600-second limit, cancellation or a " +
-            "scraper failure) returns and bills the items scraped by then, " +
-            "so a short list can mean the run did not finish.",
+            "A run that is cancelled, or still going after 600 seconds, " +
+            "returns and bills the items scraped by then, so a short list " +
+            "can mean the run did not finish. With no items it is not " +
+            "billed. A run that fails is not billed.",
             "A name or link listed twice is scraped, and billed, twice.",
         ],
     },
@@ -157,94 +178,6 @@ export default defineEndpoint({
     },
     output: { schema: zRedditScraperOutput },
     lifecycle: {
-        poll: async ({ data, utils, logger }) => {
-            const runId = data.lifecycle.state.externalRunId;
-            if (runId === undefined) {
-                throw Object.assign(
-                    new Error("apify poll without externalRunId in state"),
-                    { retriable: false },
-                );
-            }
-            const res = await utils.http({
-                method: "GET",
-                path: "/v2/actor-runs/" + encodeURIComponent(runId),
-            });
-            if (res.status === 429 || res.status >= 500) {
-                // the LOOKUP failed, not the run, which is still charging us
-                return { kind: "RUNNING", pollAfterMs: 10_000 };
-            }
-            if (res.status < 200 || res.status >= 300) {
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: res.status,
-                    output: res.body,
-                };
-            }
-            // keyed on status, not exitCode: an aborted or timed-out run may
-            // carry no exit code and would otherwise look alive forever
-            const status = utils.json.optionalGet(res.body, "$.data.status");
-            if (
-                status !== "SUCCEEDED" && status !== "FAILED" &&
-                status !== "ABORTED" && status !== "TIMED-OUT"
-            ) {
-                return { kind: "RUNNING" };
-            }
-            const datasetId = utils.json.optionalGet(
-                res.body,
-                "$.data.defaultDatasetId",
-            ) ?? utils.json.optionalGet(
-                data.lifecycle.state,
-                "$.data.datasetId",
-            );
-            if (typeof datasetId !== "string" || datasetId === "") {
-                throw new Error("Apify run has no default dataset id");
-            }
-            const rows = await utils.http({
-                method: "GET",
-                path: "/v2/datasets/" + encodeURIComponent(datasetId) +
-                    "/items",
-            });
-            if (rows.status === 429 || rows.status >= 500) {
-                // paid-for rows exist: retry the read on the next tick
-                return { kind: "RUNNING", pollAfterMs: 10_000 };
-            }
-            if (rows.status < 200 || rows.status >= 300) {
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: rows.status,
-                    output: rows.body,
-                };
-            }
-            const items = Array.isArray(rows.body) ? rows.body : [];
-            if (status !== "SUCCEEDED" && items.length === 0) {
-                const message = utils.json.optionalGet(
-                    res.body,
-                    "$.data.statusMessage",
-                );
-                logger.warn("apify actor run ended with no items", {
-                    runId,
-                    status,
-                });
-                return {
-                    kind: "COMPLETED",
-                    // OURS synthesized / THEIRS was a 200 (design D12)
-                    httpStatus: 500,
-                    providerHttpStatus: 200,
-                    output: {
-                        message: typeof message === "string" && message !== ""
-                            ? message
-                            : "Actor run ended " + status,
-                    },
-                };
-            }
-            const phase = "settled";
-            return {
-                kind: "COMPLETED",
-                httpStatus: 200,
-                output: items,
-                state: { externalRunId: runId, data: { phase, datasetId } },
-            };
-        },
         /** Runs on our time limit AND on a caller's cancel: abort, wait for
          *  the run to stop charging, then settle what it scraped. */
         stop: async ({ data, utils, logger }) => {
@@ -289,6 +222,8 @@ export default defineEndpoint({
                         status !== "SUCCEEDED" && status !== "FAILED" &&
                         status !== "ABORTED" && status !== "TIMED-OUT"
                     ) continue;
+                    // a failed run is not billed, stopped or not
+                    if (status === "FAILED") return;
                     const datasetId = utils.json.optionalGet(
                         res.body,
                         "$.data.defaultDatasetId",
@@ -306,8 +241,8 @@ export default defineEndpoint({
                     });
                     if (rows.status < 200 || rows.status >= 300) continue;
                     const items = Array.isArray(rows.body) ? rows.body : [];
-                    // nothing to deliver: a plain stop, nothing billed
-                    if (items.length === 0) return;
+                    // cut short with nothing to deliver: nothing billed
+                    if (items.length === 0 && status !== "SUCCEEDED") return;
                     const kind = "COMPLETED";
                     const phase = "settled";
                     return {

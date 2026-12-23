@@ -31,16 +31,17 @@ const started = {
         body: { data: { id: "RUN1", defaultDatasetId: "DS1" } },
     },
 };
-const status = (value: string, code = 200) => ({
+const status = (value: string, extra: Record<string, Json> = {}) => ({
     req: { method: "GET", url: RUN },
     res: {
-        status: code,
-        body: { data: { status: value, defaultDatasetId: "DS1" } },
+        status: 200,
+        body: { data: { status: value, defaultDatasetId: "DS1", ...extra } },
     },
 });
-const rows = (body: Json, code = 200) => ({
+const SUCCEEDED = status("SUCCEEDED", { exitCode: 0 });
+const rows = (body: Json) => ({
     req: { method: "GET", url: ITEMS },
-    res: { status: code, body },
+    res: { status: 200, body },
 });
 const abort = (code = 200) => ({
     req: { method: "POST", url: `${RUN}/abort` },
@@ -252,7 +253,7 @@ Deno.test("reddit-scraper: a finished run bills found and no-result rows separat
     const result = await run(
         POSTS,
         status("RUNNING"),
-        status("SUCCEEDED"),
+        SUCCEEDED,
         rows([{ id: "a" }, { id: "b" }, { url: "u", reasonCode: "not-found" }]),
     );
     assertEquals(result.httpStatus, 200);
@@ -293,7 +294,7 @@ Deno.test("reddit-scraper: each mode settles on its own line", async () => {
     for (const [body, line] of cases) {
         const result = await run(
             body,
-            status("SUCCEEDED"),
+            SUCCEEDED,
             rows([{ id: "a" }]),
         );
         assertEquals(result.usage.evidence, {
@@ -304,42 +305,14 @@ Deno.test("reddit-scraper: each mode settles on its own line", async () => {
     }
 });
 
-Deno.test("reddit-scraper: a run that ends early still delivers and bills its rows", async () => {
-    for (const ended of ["FAILED", "TIMED-OUT", "ABORTED"]) {
-        const result = await run(
-            POSTS,
-            status(ended),
-            rows([{ id: "a" }, { id: "b" }]),
-        );
-        assertEquals(result.httpStatus, 200, ended);
-        assert(Array.isArray(result.output));
-        assertEquals(result.usage.evidence.post, 2, ended);
-        assertAlmostEquals(result.usage.credits.default, 0.007, 1e-12);
-    }
-});
-
-Deno.test("reddit-scraper: a run that ends early with nothing is an uncharged error", async () => {
-    const result = await run(POSTS, status("FAILED"), rows([]));
+Deno.test("reddit-scraper: a failed run is an uncharged error, whatever it scraped", async () => {
+    const result = await run(POSTS, status("FAILED", { exitCode: 1 }));
     assertEquals(result.httpStatus, 500);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 
-Deno.test("reddit-scraper: a failed status or dataset read never abandons a run that charges", async () => {
-    const result = await run(
-        POSTS,
-        status("RUNNING", 503),
-        status("RUNNING", 429),
-        status("SUCCEEDED"),
-        rows({}, 502),
-        status("SUCCEEDED"),
-        rows([{ id: "a" }]),
-    );
-    assertEquals(result.httpStatus, 200);
-    assertEquals(result.usage.evidence.post, 1);
-});
-
-Deno.test("reddit-scraper: stop (time limit or cancel) waits for the abort, then settles the rows", async () => {
+Deno.test("reddit-scraper: a cancel waits for the abort, then settles the rows", async () => {
     const stopped = await stop(
         abort(),
         status("ABORTING"),
@@ -393,16 +366,31 @@ Deno.test("reddit-scraper: a run past its 600 s budget is aborted, delivered in 
 Deno.test("reddit-scraper: stop racing a finished run settles its rows", async () => {
     const stopped = await stop(
         abort(400),
-        status("SUCCEEDED"),
+        SUCCEEDED,
         rows([{ id: "a" }]),
     );
     assert(stopped.kind === RunKind.COMPLETED);
     assert(Array.isArray(stopped.output));
 });
 
-Deno.test("reddit-scraper: stop with nothing scraped bills nothing", async () => {
-    const stopped = await stop(abort(), status("ABORTED"), rows([]));
-    assertEquals(stopped.kind, StopKind.STOPPED_UNSETTLED);
+Deno.test("reddit-scraper: stop bills nothing for a run cut short with no items, or one that failed", async () => {
+    for (
+        const calls of [
+            [abort(), status("ABORTED"), rows([])],
+            [abort(400), status("FAILED")],
+        ]
+    ) {
+        const stopped = await stop(...calls);
+        assertEquals(stopped.kind, StopKind.STOPPED_UNSETTLED);
+    }
+});
+
+Deno.test("reddit-scraper: stop racing a finished run with no items bills the run fee, as the poll does", async () => {
+    const stopped = await stop(abort(400), SUCCEEDED, rows([]));
+    assert(stopped.kind === RunKind.COMPLETED);
+    const polled = await run(POSTS, SUCCEEDED, rows([]));
+    assertAlmostEquals(stopped.usage.credits.default, 0.002, 1e-12);
+    assertEquals(stopped.usage, polled.usage);
 });
 
 Deno.test("reddit-scraper: stop that cannot see the run settle flags it for reconciliation", async () => {

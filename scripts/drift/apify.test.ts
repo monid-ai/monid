@@ -377,28 +377,6 @@ Deno.test("checkPricing: scheduled totals use all events from the same pricing c
 });
 
 Deno.test("checkPricing: a doc registered in START_PER_GB pins the start event Ã— run memory", () => {
-    const startDoc = (id: string) =>
-        ({
-            id,
-            usage: {
-                model: {
-                    kind: "PER_CALL",
-                    consumes: { credit: "default", amount: 0.002 },
-                },
-            },
-        }) as unknown as EndpointDoc;
-    const composite = (id: string) => {
-        const doc = startDoc(id);
-        return {
-            ...doc,
-            usage: {
-                model: {
-                    kind: "COMPOSITE",
-                    components: { actor_start: doc.usage.model },
-                },
-            },
-        } as unknown as EndpointDoc;
-    };
     const body = {
         data: {
             defaultRunOptions: { memoryMbytes: 2048 },
@@ -413,8 +391,26 @@ Deno.test("checkPricing: a doc registered in START_PER_GB pins the start event Ã
         },
     };
     const rates = (id: string) =>
-        checkPricing(composite(id), body, NOW, [], () => {}).findings
-            .map((finding) => finding.check);
+        checkPricing(
+            {
+                id,
+                usage: {
+                    model: {
+                        kind: "COMPOSITE",
+                        components: {
+                            actor_start: {
+                                kind: "PER_CALL",
+                                consumes: { credit: "default", amount: 0.002 },
+                            },
+                        },
+                    },
+                },
+            } as unknown as EndpointDoc,
+            body,
+            NOW,
+            [],
+            () => {},
+        ).findings.map((finding) => finding.check);
     assertEquals(rates("apify#apify/reddit-scraper"), []);
     // everyone else still pins the published unit price
     assertEquals(rates("apify#test/actor"), ["rate"]);
