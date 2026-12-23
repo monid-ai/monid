@@ -407,24 +407,10 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "navigation and actions, and captcha solving.",
     },
     {
-        id: "macro-data",
-        displayName: "Macro & Economic Data",
+        id: "macro",
+        displayName: "Macro & Rates",
         description:
-            "Tools to pull economic indicators, including GDP, inflation, " +
-            "employment, interest rates, demographics, and more.",
-    },
-    {
-        id: "weather",
-        displayName: "Weather",
-        description:
-            "Tools to pull weather data, including current conditions, " +
-            "forecasts, history, and more.",
-    },
-    {
-        id: "sports",
-        displayName: "Sports",
-        description:
-            "Tools to pull sports data, including scores, schedules, " +
-            "standings, player and team statistics, and more.",
+            "Tools to pull macroeconomic data, including treasury yields, " +
+            "inflation, labor market series, and more.",
     },
 ]);

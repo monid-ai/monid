@@ -1,0 +1,49 @@
+{
+    "name": "recorded-contents-url",
+    "description": "mode url: a download link instead of the rows (the presigned link replaced). Receipt $0.00101. Real recording from the drill of 2026-12-14, trimmed: lists cut, long strings shortened, card descriptions and images dropped; request_id replaced. Every kept key is verbatim.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "contents": [
+                        {
+                            "content_format": "csv",
+                            "cost": 0.00101,
+                            "data": null,
+                            "url": "https://s3.us-east-2.amazonaws.com/tako-data-export-production/contents/export.csv",
+                            "expires_at": "2026-12-15T00:04:46.102598+00:00",
+                            "total_rows": 9243,
+                            "truncated": true,
+                            "export_pricing": {
+                                "baseline_usd": 0.001,
+                                "row_cpm_usd": 0.01,
+                                "premium_row_cpm_usd": {},
+                                "free_rows": 0,
+                                "max_rows_ceiling": 100000,
+                                "variable_cost_max_usd": null
+                            },
+                            "premium": false,
+                            "premium_rows": {},
+                            "source_url": "https://tako.com/card/VBpes92S3GXoj93cVYyG/",
+                            "offset": 0,
+                            "delivery": "url"
+                        }
+                    ],
+                    "request_id": "00000000-0000-0000-0000-000000000000",
+                    "usage": {
+                        "total_cost_usd": 0.00101,
+                        "data": {
+                            "cost_usd": 0.00101,
+                            "datasets": 1
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const zDataSourceSettings = z.object({
-    count: z.number().int().min(1).max(20).describe(
+    count: z.number().int().min(1).max(20).nullable().describe(
         "Maximum number of data cards to return, 1 to 20. Defaults to 5. " +
             "Fast and instant return at most 4 cards, and deep at most 8, " +
             "whatever count you send.",
@@ -16,25 +16,28 @@ export const zDataSourceSettings = z.object({
                 "'json_records', 'csv', or 'card_json'. Defaults to " +
                 "'json_compact'.",
         ).optional(),
-    max_rows: z.number().int().min(1).describe(
+    max_rows: z.number().int().min(1).nullable().describe(
         "Maximum rows to inline per card when include_contents is true.",
     ).optional(),
     node_ids: z.array(z.string()).max(20).describe(
-        "Graph node ids to pin into the search. Pinned nodes rank first.",
+        "Up to 20 ids to pin into the search: graph node ids, or company " +
+            "and person ids (co_..., pe_...) from a card's nodes. Pinned " +
+            "nodes rank first.",
     ).optional(),
     strict: z.boolean().describe(
         "When true, return only cards that match at least one node in " +
             "node_ids, which must then be non-empty.",
     ).optional(),
     variable_cost: z.boolean().optional(),
-    max_variable_cost_usd: z.number().min(0).max(1_000_000).describe(
-        "The most this response pays for data priced per unit, such as " +
-            "website traffic and SEO data, in USD.",
-    ).optional(),
+    max_variable_cost_usd: z.number().min(0).max(1_000_000).nullable()
+        .describe(
+            "The most this response pays for data priced per unit, such as " +
+                "website traffic and SEO data, in USD.",
+        ).optional(),
 }).strict();
 
 export const zWebSourceSettings = z.object({
-    count: z.number().int().min(1).max(20).describe(
+    count: z.number().int().min(1).max(20).nullable().describe(
         "Maximum number of web results to return, 1 to 20. Defaults to 5.",
     ).optional(),
     include_contents: z.boolean().describe(
@@ -42,7 +45,7 @@ export const zWebSourceSettings = z.object({
             "charge and best effort: a page whose text isn't available has " +
             "content.data null.",
     ).optional(),
-    category: z.enum(["news", "sports", "finance"]).describe(
+    category: z.enum(["news", "sports", "finance"]).nullable().describe(
         "Restrict web results to a category. 'news' filters to news " +
             "sources. 'sports' and 'finance' are accepted but have no effect " +
             "yet.",
@@ -55,10 +58,11 @@ export const zWebSourceSettings = z.object({
         "Drop results from these domains. Send a bare host with a " +
             "top-level domain: 'cnn.com', not 'cnn'.",
     ).optional(),
-    snippet_max_chars: z.number().int().min(1).max(20_000).describe(
-        "Character cap on the text excerpt returned per web result. " +
-            "Defaults to 4000.",
-    ).optional(),
+    snippet_max_chars: z.number().int().min(1).max(20_000).nullable()
+        .describe(
+            "Character cap on the text excerpt returned per web result. " +
+                "Defaults to 4000.",
+        ).optional(),
     highlights: z.boolean().describe(
         "Return query-relevant highlight passages as each web result's " +
             "snippet, instead of the page's opening text. A page with no " +
@@ -70,11 +74,11 @@ export const zWebSourceSettings = z.object({
             "Character cap on the full page text when include_contents is " +
                 "true. Defaults to 30000.",
         ).optional(),
-    published_after: z.iso.date().describe(
+    published_after: z.iso.date().nullable().describe(
         "Keep only web results published on or after this date " +
-            "(YYYY-MM-DD).",
+            "(YYYY-MM-DD). Results with no known publication date are kept.",
     ).optional(),
-    published_before: z.iso.date().describe(
+    published_before: z.iso.date().nullable().describe(
         "Keep only web results published on or before this date " +
             "(YYYY-MM-DD). Results with no known publication date are kept.",
     ).optional(),
@@ -89,7 +93,7 @@ export const WEB_SOURCE_DESCRIPTION =
 
 export const SOURCES_DESCRIPTION =
     "Per-source settings. The search includes a source only if its key " +
-    "is present.";
+    "is present. Omit it to search both. An empty object is rejected.";
 
 export const zSources = z.object({
     data: zDataSourceSettings.describe(DATA_SOURCE_DESCRIPTION).optional(),
@@ -106,20 +110,21 @@ export const zGeoLocation = z.object({
 }).strict();
 
 export const zFlatResultsSettings = z.object({
-    max_results: z.number().int().min(1).max(40).describe(
+    max_results: z.number().int().min(1).max(40).nullable().describe(
         "The number of results you want in results, 1 to 40.",
     ).optional(),
-    snippet_max_chars: z.number().int().min(1).max(20_000).describe(
-        "Character cap on every snippet in results.",
-    ).optional(),
+    snippet_max_chars: z.number().int().min(1).max(20_000).nullable()
+        .describe(
+            "Character cap on every snippet in results.",
+        ).optional(),
 }).strict();
 
 export const zOutputSettings = z.object({
-    image_dark_mode: z.boolean().describe(
+    image_dark_mode: z.boolean().nullable().describe(
         "Whether to render card preview images in dark mode. Defaults to " +
             "true.",
     ).optional(),
-    flat_results: zFlatResultsSettings.describe(
+    flat_results: zFlatResultsSettings.nullable().describe(
         "Return cards and web results as one list, results, of one shape. " +
             "Send an object to turn the mode on; an empty object uses the " +
             "defaults.",
@@ -137,9 +142,9 @@ export const zSearchBody = z.object({
             "instead of $0.007.",
     ).optional(),
     sources: zSources.describe(SOURCES_DESCRIPTION).optional(),
-    location: zGeoLocation.describe(
+    location: zGeoLocation.nullable().describe(
         "Coordinates of the end user, for queries with an implicit " +
-            "location such as weather.",
+            "location such as weather. A location in the query wins.",
     ).optional(),
     country_code: z.string().describe(
         "ISO 3166-1 alpha-2 country code for localization. Defaults to " +
@@ -149,14 +154,14 @@ export const zSearchBody = z.object({
         "BCP-47 locale tag for language and formatting. Defaults to " +
             "'en-US'.",
     ).optional(),
-    timezone: z.string().describe(
+    timezone: z.string().nullable().describe(
         "IANA timezone that card preview images render in, such as " +
-            "'America/New_York'.",
+            "'America/New_York'. Defaults to the zone at location.",
     ).optional(),
-    output_settings: zOutputSettings.describe(
+    output_settings: zOutputSettings.nullable().describe(
         "Settings that control the response shape.",
     ).optional(),
-    include_related: z.number().int().min(1).max(20).describe(
+    include_related: z.number().int().min(1).max(20).nullable().describe(
         "Return up to this many follow-up query suggestions in related. " +
             "Omit it to disable them.",
     ).optional(),

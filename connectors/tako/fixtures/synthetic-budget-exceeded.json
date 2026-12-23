@@ -1,0 +1,25 @@
+{
+    "name": "synthetic-budget-exceeded",
+    "description": "Synthetic 429 BUDGET_EXCEEDED from any Tako endpoint: a spend budget on Monid's key is used up. Shaped from Tako's documented budget error; not recorded.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 429,
+                "headers": {
+                    "retry-after": "3600"
+                },
+                "body": {
+                    "error_type": "BUDGET_EXCEEDED",
+                    "error_message": "This API key has used its monthly budget.",
+                    "budget_scope": "api_key",
+                    "budget_cents": 5000,
+                    "period": "month"
+                }
+            }
+        }
+    ]
+}

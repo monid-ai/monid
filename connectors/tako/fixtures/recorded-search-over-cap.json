@@ -1,0 +1,44 @@
+{
+    "name": "recorded-search-over-cap",
+    "description": "The same query at max_variable_cost_usd 0: the traffic card comes back as an over_cap placeholder. Receipt $0.007. Real recording from the drill of 2026-12-14, trimmed: lists cut, long strings shortened, card descriptions and images dropped; request_id replaced. Every kept key is verbatim.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "cards": [
+                        {
+                            "card_id": "JgyxBafwfpcWTeNZRcSw",
+                            "card_type": "card",
+                            "title": "stripe.com Traffic Summary",
+                            "webpage_url": "https://tako.com/card/JgyxBafwfpcWTeNZRcSw/",
+                            "sources": [
+                                {
+                                    "source_name": "Semrush",
+                                    "source_index": "data"
+                                }
+                            ],
+                            "placeholder": {
+                                "withheld_source": "Semrush",
+                                "reason": "over_cap"
+                            },
+                            "content": null
+                        }
+                    ],
+                    "web_results": [],
+                    "request_id": "00000000-0000-0000-0000-000000000000",
+                    "usage": {
+                        "total_cost_usd": 0.007,
+                        "compute": {
+                            "cost_usd": 0.007
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

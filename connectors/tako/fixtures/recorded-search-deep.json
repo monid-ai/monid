@@ -1,0 +1,65 @@
+{
+    "name": "recorded-search-deep",
+    "description": "Effort deep, nothing above the base price. Receipt $0.012. Real recording from the drill of 2026-12-14, trimmed: lists cut, long strings shortened, card descriptions and images dropped; request_id replaced. Every kept key is verbatim.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "cards": [
+                        {
+                            "card_id": "I0D8I276dHpnwm1gKRbk",
+                            "card_type": "chart",
+                            "title": "United States CPI Housing (Not Seasonally Adjusted)",
+                            "webpage_url": "https://tako.com/card/I0D8I276dHpnwm1gKRbk/",
+                            "sources": [
+                                {
+                                    "source_name": "Federal Reserve Bank of St. Louis",
+                                    "source_index": "data"
+                                }
+                            ],
+                            "content": {
+                                "cost": 0.001,
+                                "delivery": "quote",
+                                "truncated": false,
+                                "premium": false,
+                                "export_pricing": {
+                                    "baseline_usd": 0.001,
+                                    "row_cpm_usd": 0.01,
+                                    "premium_row_cpm_usd": {},
+                                    "free_rows": 0,
+                                    "max_rows_ceiling": 100000
+                                }
+                            }
+                        }
+                    ],
+                    "web_results": [
+                        {
+                            "title": "",
+                            "url": "https://actuallycleandata.com/analysis-data/consumer-price-changes-2015-2025/category_changes.csv",
+                            "snippet": "series_id,item_code,category,base_period,december_2015,december_2025,change_pct,",
+                            "source_name": "actuallycleandata.com",
+                            "content": {
+                                "cost": 0.001,
+                                "truncated": false,
+                                "premium": false,
+                                "delivery": "quote"
+                            }
+                        }
+                    ],
+                    "request_id": "00000000-0000-0000-0000-000000000000",
+                    "usage": {
+                        "total_cost_usd": 0.012,
+                        "compute": {
+                            "cost_usd": 0.012
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
