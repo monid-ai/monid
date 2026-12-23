@@ -1,0 +1,24 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: a second tab opened at example.org (201).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/tabs",
+                "body": {
+                    "url": "https://example.org/"
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "tab_id": "ECF6AC58F29C6F89E7D3A686C9E0BB9B",
+                    "index": 1,
+                    "url": "https://example.org/",
+                    "title": "Example Domain"
+                }
+            }
+        }
+    ]
+}

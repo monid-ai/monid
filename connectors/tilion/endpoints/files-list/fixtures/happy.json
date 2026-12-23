@@ -1,0 +1,29 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: the upload folder with one file (bench.txt, 1200 bytes).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/files"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "dir": "/tmp/tilion-uploads",
+                    "files": [
+                        {
+                            "name": "bench.txt",
+                            "size": 1200,
+                            "modified": 1796626799.099,
+                            "in_progress": false,
+                            "path": "/tmp/tilion-uploads/bench.txt"
+                        }
+                    ],
+                    "truncated": false
+                }
+            }
+        }
+    ]
+}

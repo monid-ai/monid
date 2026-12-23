@@ -1,0 +1,26 @@
+{
+    "name": "synthetic-ttl-exceeds-plan",
+    "description": "SYNTHETIC, not recorded: the documented 422 ttl_exceeds_plan answer (REST reference, Sessions, 2026-10-19) for a ttl above the plan cap; nothing is created.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session",
+                "body": {
+                    "ttl": 50000,
+                    "residential": true
+                }
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "detail": {
+                        "error": "ttl_exceeds_plan",
+                        "max_ttl": 1800,
+                        "message": "ttl is above your plan's maximum of 1800 seconds"
+                    }
+                }
+            }
+        }
+    ]
+}

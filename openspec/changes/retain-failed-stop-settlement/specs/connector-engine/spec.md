@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Failed stop settlement needs reconciliation
-A failed settlement of a COMPLETED stop outcome SHALL return UNRESOLVED with the previous state, regardless of estimate cadence. A successful settlement SHALL remain COMPLETED.
+A failed settlement of a COMPLETED stop outcome SHALL return UNRESOLVED with the previous state, its timing counting the stop, regardless of estimate cadence. A successful settlement SHALL remain COMPLETED.
 
 #### Scenario: Failure is contained
 - **WHEN** output validation fails while settling completed stop

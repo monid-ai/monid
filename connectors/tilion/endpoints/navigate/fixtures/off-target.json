@@ -1,0 +1,108 @@
+{
+    "name": "off-target",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: httpbin's cookie-set deep link collapsed to /cookies: status redirected_off_target, error collapsed_to_entry, still a 200 (the page is usable).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/navigate",
+                "body": {
+                    "url": "https://httpbin.org/cookies/set?bench=1"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "final_url": "https://httpbin.org/cookies",
+                    "title": "",
+                    "status": "redirected_off_target",
+                    "http_status": 200,
+                    "error": "collapsed_to_entry",
+                    "failure_type": null,
+                    "cause": null,
+                    "self_healed": false,
+                    "recovery": null,
+                    "detected": null,
+                    "held": null,
+                    "request_trace": {
+                        "schema_version": 1,
+                        "trace_id": "1dcb71a644d194be4c624304",
+                        "request_id": "a30d926f5ab614c4d49816bd",
+                        "admission": "admitted",
+                        "terminal": true,
+                        "incomplete_attempts": 0,
+                        "outcome": "ok",
+                        "reason": null,
+                        "verification": {
+                            "status": "passed",
+                            "reason": null,
+                            "content_positive": true,
+                            "page": "download_or_non_html",
+                            "page_family": "transport"
+                        },
+                        "first_classification": {
+                            "condition": "healthy",
+                            "mechanism": "healthy",
+                            "presence": [],
+                            "active_vendor": null,
+                            "unknowns": [
+                                "network_event_log_unavailable"
+                            ]
+                        },
+                        "final_classification": {
+                            "condition": "healthy",
+                            "mechanism": "healthy",
+                            "presence": [],
+                            "active_vendor": null,
+                            "unknowns": [
+                                "network_event_log_unavailable"
+                            ]
+                        },
+                        "current_classification": {
+                            "condition": "healthy",
+                            "mechanism": "healthy",
+                            "presence": [],
+                            "active_vendor": null,
+                            "unknowns": [
+                                "network_event_log_unavailable"
+                            ]
+                        },
+                        "current_classification_scope": "last_observation",
+                        "final_snapshot": {
+                            "http_status": 200,
+                            "text_chars": 40,
+                            "selector_found": null
+                        },
+                        "attempts_omitted": 0,
+                        "attempts": []
+                    },
+                    "verification": {
+                        "status": "passed",
+                        "reason": null,
+                        "content_positive": true,
+                        "page": "download_or_non_html",
+                        "page_family": "transport"
+                    },
+                    "current_detected": null,
+                    "answer_applied": false,
+                    "application_acceptance": null,
+                    "document": {
+                        "scope": "current_top_document",
+                        "http_status": 200,
+                        "outcome": "response_delivered",
+                        "serving_provider": null,
+                        "protocol_provider": null,
+                        "evidence": [],
+                        "enforcement_product": null,
+                        "enforcement_rule": null
+                    },
+                    "dependencies": [],
+                    "stack": [],
+                    "requested_url": "https://httpbin.org/cookies/set?bench=1",
+                    "redirected": true
+                }
+            }
+        }
+    ]
+}

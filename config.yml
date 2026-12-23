@@ -65,7 +65,7 @@ schema:
     # family with their own ctx (no request, ResourceOpUtils), and endpoint
     # docs WITHOUT bindings must not inherit the resource floor.
     resources_since: "0.5.0" # engine release of the resource family; resource docs' floor + resource fn entries' `api`
-    # 0.6.5: media transports (add-media-transports) — a doc may declare a
+    # 0.6.6: media transports (add-media-transports) — a doc may declare a
     # request wire ENCODING (multipart/binary, with caller-URL file sources)
     # and output.media paths (base64 lifted out of a JSON response). Both are
     # strictObject fields an older engine REJECTS, so a doc carrying either
@@ -76,7 +76,7 @@ schema:
     # utils.artifacts); a fn BODY is not compile-detectable, so no fn-api stamp
     # moves and an older engine fails such a call at run time — a TypeError
     # ("not a function") that the lifecycle wrapper maps to EXECUTION_FAILED.
-    media_since: "0.6.5" # engine release of the media transports; docs declaring request.body/output.media floor here
+    media_since: "0.6.6" # engine release of the media transports; docs declaring request.body/output.media floor here
     state_max_bytes: 65536 # hard engine cap on serialized lifecycle state (ids + billing signals, never payloads)
     # The two media caps (v1 monid-services parity). `media_max_bytes` is the
     # URL-relay bound — one fetched file, checked on content-length AND on the
