@@ -19,9 +19,8 @@ reaches Perplexity today only through a reseller
     `max_results` (1 to 20), `max_tokens_per_page` (1 to 1,000,000),
     `country`, `latitude` (-90 to 90), `longitude` (-180 to 180),
     `search_language_filter`, `search_domain_filter`,
-    `search_recency_filter`, the four `MM/DD/YYYY` date filters,
-    `snapshot_as_of` (RFC 3339 with an upper-case `T` and a time zone)
-    and `display_server_time`. The body is strict, and an empty strict
+    `search_recency_filter`, the four `MM/DD/YYYY` date filters and
+    `display_server_time`. The body is strict, and an empty strict
     `queryParams` refuses a stray query parameter (the channel3
     `zNoQuery` precedent).
 - **Billing**: one credit pool `default` ("US dollars"). COMPOSITE model
@@ -48,6 +47,11 @@ reaches Perplexity today only through a reseller
 - `search_type: "people"`: left out of this change. It bills at the
   standard Search API rate and allows up to 50 results, so it can follow
   in its own change.
+- `snapshot_as_of`: every usage tier gets 50 Time Machine searches in
+  total
+  (https://docs.perplexity.ai/docs/admin/rate-limits-usage-tiers#time-machine-limits,
+  read 2026-12-23), and one key serves every caller. It can follow when
+  the key has a larger allowance.
 - `max_tokens`: the Search API reference does not document it (read
   2026-12-21; `max_tokens_per_page` is documented and mirrored).
 - Perplexity's other APIs (Agent, Embeddings, Context, Monitor), each its

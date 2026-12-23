@@ -24,26 +24,20 @@ export default defineEndpoint({
             "or up to 5 in one request. Request up to 20 results. The " +
             "default limit is 10. Cap snippet size with " +
             "`max_tokens_per_page`. Restrict to or exclude domains, filter " +
-            "by language, recency, or publication and update dates, bias " +
-            "results by country or coordinates (`latitude` and " +
-            "`longitude`), or search the web as of a past time " +
-            '(`snapshot_as_of`). Set `search_type: "fast"` for ' +
-            "lower-latency results in the same format.",
+            "by language, recency, or publication and update dates, or " +
+            "bias results by country or coordinates (`latitude` and " +
+            '`longitude`). Set `search_type: "fast"` for lower-latency ' +
+            "results in the same format.",
         docsUrl: "https://docs.perplexity.ai/api-reference/search-post",
         categories: ["web-search"],
         notes: [
             '$0.005 per search with `search_type: "web"` (default), ' +
             '$0.001 with "fast".',
-            "Monid charges zero for a successful search with no results. " +
-            "Perplexity still bills the broker.",
+            "A search that returns no results is free.",
             "A `query` array of up to 5 queries is one search, billed " +
             "once.",
             "Send `latitude` and `longitude` together when biasing " +
             "results by coordinates.",
-            "`snapshot_as_of` cannot be combined with " +
-            "`search_recency_filter`, the publication date filters, or the " +
-            "last-updated filters. It can return fewer results than " +
-            "`max_results`, or none.",
             "Do not use `search_recency_filter` with " +
             "`search_after_date_filter` or `search_before_date_filter`.",
         ],

@@ -206,6 +206,8 @@ Deno.test(`${ID} schema gate: near-valid inputs fail, their near-twins pass`, as
         { query: "x", search_after_date_filter: "2026-03-01" },
         { query: "x", search_domain_filter: Array(201).fill("a.com") },
         { query: "x", max_tokens: 64 },
+        // valid for the vendor, not exposed (see schema/inputs.ts)
+        { query: "x", snapshot_as_of: "2026-11-01T00:00:00Z" },
         { query: "x", max_tokens_per_page: 0 },
         { query: "x", max_tokens_per_page: 1_000_001 },
         { query: "x", max_tokens_per_page: 1.5 },
@@ -240,7 +242,6 @@ Deno.test(`${ID} schema gate: near-valid inputs fail, their near-twins pass`, as
         { query: "x", last_updated_before_filter: "03/01/2026" },
         { query: "x", search_domain_filter: Array(200).fill("-a.com") },
         { query: "x", display_server_time: true },
-        { query: "x", snapshot_as_of: "2026-11-01T00:00:00Z" },
     ];
     for (const body of passing) {
         const usage = await estimateEndpoint(unit, { body });
@@ -252,7 +253,7 @@ Deno.test(`${ID} schema gate: near-valid inputs fail, their near-twins pass`, as
     }
 });
 
-Deno.test(`${ID} schema gate: date, code and snapshot formats, with near-twins`, async () => {
+Deno.test(`${ID} schema gate: date and code formats, with near-twins`, async () => {
     const unit = await testSealedUnit(ID);
     const rejected: Json[] = [
         { query: "x", search_after_date_filter: "99/99/2026" },
@@ -263,10 +264,6 @@ Deno.test(`${ID} schema gate: date, code and snapshot formats, with near-twins`,
         { query: "x", country: "U1" },
         { query: "x", search_language_filter: ["12"] },
         { query: "x", search_language_filter: ["en", "e1"] },
-        { query: "x", snapshot_as_of: "last week" },
-        { query: "x", snapshot_as_of: "2026-11-01" },
-        { query: "x", snapshot_as_of: "2026-11-01T00:00:00" },
-        { query: "x", snapshot_as_of: "2026-02-30T00:00:00Z" },
     ];
     for (const body of rejected) {
         await assertRejects(
@@ -282,8 +279,6 @@ Deno.test(`${ID} schema gate: date, code and snapshot formats, with near-twins`,
         { query: "x", last_updated_after_filter: "10/09/2026" },
         { query: "x", country: "us" },
         { query: "x", search_language_filter: ["EN", "fr"] },
-        { query: "x", snapshot_as_of: "2026-11-01T00:00:00-07:00" },
-        { query: "x", snapshot_as_of: "2026-11-01T00:00:00.5+05:30" },
     ];
     for (const body of passing) {
         assertEquals(

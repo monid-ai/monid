@@ -52,13 +52,15 @@ required (a 1 to 8192 character string, or an array of 1 to 5 such
 strings) and every other documented field optional (including
 `max_tokens_per_page` 1 to 1,000,000, `latitude` -90 to 90, and
 `longitude` -180 to 180), except that `search_type` SHALL accept only
-`web` and `fast` and `max_results` SHALL be 1 to 20. The body SHALL be
-strict: an unknown key fails INVALID_INPUT before any request.
+`web` and `fast`, `max_results` SHALL be 1 to 20, and `snapshot_as_of`
+SHALL NOT be exposed (every caller of the key would share its 50
+searches in total). The body SHALL be strict: an unknown key fails
+INVALID_INPUT before any request.
 
 #### Scenario: Unsupported or undocumented input is rejected
 - **WHEN** the body sets `search_type: "people"`, `max_results: 21`,
-  `max_tokens`, `max_tokens_per_page: 0`, `latitude: 91`, or
-  `longitude: 181`
+  `max_tokens`, `snapshot_as_of`, `max_tokens_per_page: 0`,
+  `latitude: 91`, or `longitude: 181`
 - **THEN** the run fails INVALID_INPUT
 
 ### Requirement: No query parameters
@@ -70,20 +72,18 @@ parameter fails INVALID_INPUT before any request.
 - **THEN** the run fails INVALID_INPUT and no request is sent
 
 ### Requirement: Input formats
-`snapshot_as_of` SHALL be an RFC 3339 date-time with an upper-case `T`
-and either `Z` or a numeric offset. `country` and each `search_language_filter` entry SHALL be two
-letters. The date filters SHALL use a four-digit year. The month (1 to
-12) and day (1 to 31) SHALL each have one or two digits.
+`country` and each `search_language_filter` entry SHALL be two letters.
+The date filters SHALL use a four-digit year. The month (1 to 12) and
+day (1 to 31) SHALL each have one or two digits.
 
 #### Scenario: A malformed format is rejected
-- **WHEN** the body sets `snapshot_as_of: "2026-11-01"`, `country: "12"`,
-  or `search_after_date_filter: "13/01/2026"`
+- **WHEN** the body sets `country: "12"` or
+  `search_after_date_filter: "13/01/2026"`
 - **THEN** the run fails INVALID_INPUT and no request is sent
 
 ### Requirement: Cross-field rules in notes
 The endpoint notes SHALL state each documented cross-field rule:
-`snapshot_as_of` is not combined with `search_recency_filter`, the
-publication date filters or the last-updated filters, and
+`latitude` and `longitude` are sent together, and
 `search_recency_filter` is not combined with `search_after_date_filter`
 or `search_before_date_filter`.
 

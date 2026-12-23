@@ -26,6 +26,13 @@ const zQueryText = z.string().min(1).max(8192);
  * standard Search API rate and allows up to 50 results, so it can follow
  * in its own change. `max_results` carries the vendor's bound for `web`
  * and `fast` (1 to 20; up to 50 is `people` only).
+ *
+ * `snapshot_as_of` is intentionally NOT EXPOSED. Every usage tier gets 50
+ * Time Machine searches in total, not per period
+ * (https://docs.perplexity.ai/docs/admin/rate-limits-usage-tiers#time-machine-limits,
+ * 2026-12-23), and on a broker one key serves every caller: once the 50
+ * are used, each further request answers 429. It can be added when the
+ * key has a larger allowance.
  */
 export const zPerplexitySearchBody = z.strictObject({
     query: z.union([zQueryText, z.array(zQueryText).min(1).max(5)])
@@ -65,27 +72,24 @@ export const zPerplexitySearchBody = z.strictObject({
     display_server_time: z.boolean().describe(
         "When true, the response includes `server_time`.",
     ).optional(),
-    snapshot_as_of: z.iso.datetime({ offset: true }).describe(
-        "Search the web as of this time. Use an RFC 3339 date-time with " +
-            "an upper-case `T` and a time zone (`Z` or a numeric offset), " +
-            "e.g. '2026-11-01T00:00:00Z' or '2026-11-01T00:00:00-07:00'. " +
-            "Not in the future and not more than 365 days ago.",
-    ).optional(),
     search_domain_filter: z.array(z.string().max(253)).max(200).describe(
-        "Domains or URLs to restrict results to (max 200). Prefix an " +
-            "entry with '-' to exclude it instead, e.g. ['-pinterest.com'].",
+        "Domains or URLs to restrict results to (max 200), without the " +
+            "protocol or `www`, e.g. ['nature.com', " +
+            "'nature.com/articles']. Prefix an entry with '-' to exclude " +
+            "it instead, e.g. ['-pinterest.com'].",
     ).optional(),
     search_recency_filter: z.enum(["hour", "day", "week", "month", "year"])
         .describe("Only return results published within this window.")
         .optional(),
     search_after_date_filter: zDate.describe(
-        "Only return results published after this date. " + DATE_FORMAT,
+        "Only return results published on or after this date. " + DATE_FORMAT,
     ).optional(),
     search_before_date_filter: zDate.describe(
         "Only return results published before this date. " + DATE_FORMAT,
     ).optional(),
     last_updated_after_filter: zDate.describe(
-        "Only return results last updated after this date. " + DATE_FORMAT,
+        "Only return results last updated on or after this date. " +
+            DATE_FORMAT,
     ).optional(),
     last_updated_before_filter: zDate.describe(
         "Only return results last updated before this date. " + DATE_FORMAT,

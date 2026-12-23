@@ -6,9 +6,9 @@
       timeouts, one `default` US dollar pool, no consolidate
 - [x] 1.2 `endpoints/search/schema/inputs.ts`: strict Search API body
       mirror (including `max_tokens_per_page`, `latitude` and `longitude`;
-      `people` and undocumented `max_tokens` left out), date-time
-      `snapshot_as_of`, two-letter codes, bounded date pattern, empty
-      strict `queryParams`
+      `people`, `snapshot_as_of` and undocumented `max_tokens` left
+      out), two-letter codes, bounded date pattern, empty strict
+      `queryParams`
 - [x] 1.3 `endpoints/search/endpoint.ts`: `POST /search`, `web-search`;
       COMPOSITE `web` / `fast` keyed by `search_type`, empty results
       bill 0

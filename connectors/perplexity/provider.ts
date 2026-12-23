@@ -23,10 +23,9 @@ export default defineProvider({
         description: "The Perplexity Search API returns ranked web results " +
             "as JSON. Each result contains a title, URL, and text snippet. " +
             "It can also include publication and update dates. Filter by " +
-            "domain, language, publication or update date and recency, " +
-            "bias results by country, or search the web as of a past " +
-            "time. No model and no generated answer: the results are the " +
-            "output.",
+            "domain, language, publication or update date and recency, or " +
+            "bias results by country. No model and no generated answer: " +
+            "the results are the output.",
         homepageUrl: "https://www.perplexity.ai",
         docsUrl: "https://docs.perplexity.ai",
         categories: ["web-search"],
