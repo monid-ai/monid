@@ -95,6 +95,29 @@ Deno.test("saperly provision: happy saga — seed, quote claim, stripped output"
     assertEquals(connection.instructions, "Be helpful.");
 });
 
+Deno.test("saperly provision: omitted numberType inside phoneNumber defaults to local", async () => {
+    const baseFixture = structuredClone(
+        await fixture("synthetic-provision-happy"),
+    );
+    (baseFixture.calls[2].req.body as Record<string, Json>).areaCode = "415";
+    const result = await runEndpoint({
+        unit: await testSealedUnit("saperly#provision-numbers"),
+        input: {
+            body: {
+                phoneNumber: { areaCode: "415" },
+                connection: {
+                    name: "Test persona",
+                    instructions: "Be helpful.",
+                },
+            },
+        },
+        mode: "replay",
+        fixture: baseFixture,
+    });
+    assertEquals(result.httpStatus, 201);
+    assertEquals(result.isProviderError, false);
+});
+
 Deno.test("saperly provision: ONE PriceChanged retry re-consents at the actual price", async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit("saperly#provision-numbers"),
