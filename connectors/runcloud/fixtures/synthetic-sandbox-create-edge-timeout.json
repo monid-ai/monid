@@ -1,0 +1,16 @@
+{
+    "name": "synthetic-sandbox-create-edge-timeout",
+    "description": "Synthetic, shape from the run.cloud API edge: the create answers 524 after about 125 s while run.cloud may still admit the sandbox.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes"
+            },
+            "res": {
+                "status": 524,
+                "body": "error code: 524"
+            }
+        }
+    ]
+}

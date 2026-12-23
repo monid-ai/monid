@@ -1,0 +1,25 @@
+{
+    "name": "sandbox-read-file",
+    "description": "Live recording: fs read of the file written in write-file.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_2c0d14b0f75a75ca0608/fs",
+                "body": {
+                    "path": "/tmp/monid/hello.txt",
+                    "op": "read"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "content": "aGVsbG8gZnJvbSBtb25pZAo=",
+                    "eof": true,
+                    "next_offset": 17,
+                    "size": 17
+                }
+            }
+        }
+    ]
+}

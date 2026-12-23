@@ -1,0 +1,25 @@
+{
+    "name": "sandbox-write-file-offset",
+    "description": "Live recording, 2026-12-01: after writing AAAA to the file, a write of BBBB at offset 4 sends truncate false, so the file holds AAAABBBB (next_offset 8).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_352745d4b89a3dcad6c9/fs",
+                "body": {
+                    "path": "/tmp/monid/f.txt",
+                    "content": "QkJCQg==",
+                    "offset": 4,
+                    "op": "write",
+                    "truncate": false
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "next_offset": 8
+                }
+            }
+        }
+    ]
+}

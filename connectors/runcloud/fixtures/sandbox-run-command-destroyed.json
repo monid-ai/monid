@@ -1,0 +1,24 @@
+{
+    "name": "sandbox-run-command-destroyed",
+    "description": "Live recording: exec on a sandbox that is being destroyed answers 409.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_2c0d14b0f75a75ca0608/exec",
+                "body": {
+                    "cmd": [
+                        "true"
+                    ],
+                    "timeout_seconds": 60
+                }
+            },
+            "res": {
+                "status": 409,
+                "body": {
+                    "error": "sandbox is destroying, not running"
+                }
+            }
+        }
+    ]
+}

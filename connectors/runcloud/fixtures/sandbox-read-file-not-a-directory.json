@@ -1,0 +1,23 @@
+{
+    "name": "sandbox-read-file-not-a-directory",
+    "description": "Live recording, 2026-12-01: a read under a path whose parent is a file. run.cloud answers 200 with an {error} body that says not a directory.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_352745d4b89a3dcad6c9/fs",
+                "body": {
+                    "path": "/tmp/monid/f.txt/x",
+                    "length": 524288,
+                    "op": "read"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "error": "open /tmp/monid/f.txt/x: not a directory"
+                }
+            }
+        }
+    ]
+}

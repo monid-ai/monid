@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-sandbox-write-permission-denied",
+    "description": "Synthetic, error text shape from run.cloud fs errors: a 200 {error} body for a permission error.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1/fs",
+                "body": {
+                    "path": "/etc/locked",
+                    "content": "YWJj",
+                    "op": "write"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "error": "open /etc/locked: permission denied"
+                }
+            }
+        }
+    ]
+}

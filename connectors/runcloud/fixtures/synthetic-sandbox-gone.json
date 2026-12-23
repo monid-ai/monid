@@ -1,0 +1,42 @@
+{
+    "name": "synthetic-sandbox-gone",
+    "description": "Synthetic: a sandbox run.cloud no longer knows. verify reads 404 (inactive), release reads 404 (released), the cpu reconciler reads 404 from /cost (throws).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1/cost"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Not found"
+                }
+            }
+        }
+    ]
+}

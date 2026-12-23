@@ -1,0 +1,23 @@
+{
+    "name": "sandbox-write-file",
+    "description": "Live recording: fs write of 17 bytes, acknowledged with next_offset 17.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_2c0d14b0f75a75ca0608/fs",
+                "body": {
+                    "path": "/tmp/monid/hello.txt",
+                    "content": "aGVsbG8gZnJvbSBtb25pZAo=",
+                    "op": "write"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "next_offset": 17
+                }
+            }
+        }
+    ]
+}

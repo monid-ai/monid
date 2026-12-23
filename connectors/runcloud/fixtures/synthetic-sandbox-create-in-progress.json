@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-sandbox-create-in-progress",
+    "description": "Synthetic, body from run.cloud sandbox create admission: a retry under the same Idempotency-Key while the first create is still in flight answers 409 sandbox_create_in_progress.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes"
+            },
+            "res": {
+                "status": 409,
+                "body": {
+                    "error": "an idempotent create with this key is still in progress",
+                    "code": "sandbox_create_in_progress",
+                    "retryable": true,
+                    "providerStage": "account-admission"
+                }
+            }
+        }
+    ]
+}

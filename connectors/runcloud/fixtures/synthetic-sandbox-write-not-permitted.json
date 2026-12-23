@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-sandbox-write-not-permitted",
+    "description": "Synthetic, error text shape from run.cloud fs errors: a 200 {error} body for a write the kernel refuses.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/run-cloud/sandboxes/sbx_1/fs",
+                "body": {
+                    "path": "/sys/x",
+                    "content": "YWJj",
+                    "op": "write"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "error": "open /sys/x: operation not permitted"
+                }
+            }
+        }
+    ]
+}
