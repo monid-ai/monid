@@ -76,7 +76,27 @@ Deno.test(`${ID} schema gate: bad input is refused before the wire`, async () =>
         Error,
         "INVALID_INPUT",
     );
-    // the accepted twin
+    // a moment the calendar or the clock lacks is refused, and its
+    // accepted twin goes through
+    for (
+        const [bad, good] of [
+            ["2026-02-30T00:00:00Z", "2026-02-28T00:00:00Z"],
+            ["2026-02-29T00:00:00Z", "2028-02-29T00:00:00Z"],
+            ["2026-12-01T25:00:00Z", "2026-12-01T23:59:59Z"],
+            ["2026-12-01T00:60:00Z", "2026-12-01T00:59:00Z"],
+            ["2026-12-01T00:00:00+99:99", "2026-12-01T00:00:00+05:30"],
+            ["2026-12-01", "2026-12-01T00:00"],
+        ]
+    ) {
+        await assertRejects(
+            () => estimateEndpoint(unit, { "queryParams": { "since": bad } }),
+            Error,
+            "INVALID_INPUT",
+            bad,
+        );
+        await estimateEndpoint(unit, { "queryParams": { "since": good } });
+    }
+    // a stamp with no time zone is accepted: Vaquill reads it as UTC
     await estimateEndpoint(unit, {
         "queryParams": { "since": "2026-12-01T00:00:00" },
     });
