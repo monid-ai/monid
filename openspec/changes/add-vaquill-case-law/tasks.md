@@ -9,5 +9,5 @@
       schemas and descriptions
 - [x] Bill nothing when the receipt is 0 or absent, on the fixed-price
       reads too (prod: zero units bill $0)
-- [ ] A 401 recording for `case-statutes`: none was recorded, so its
-      endpoint test has no provider-error case yet
+- [x] A 401 recording for `case-statutes` (2026-12-22, a deliberately
+      invalid key, so nothing was charged) and its provider-error test

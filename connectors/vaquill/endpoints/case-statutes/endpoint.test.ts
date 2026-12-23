@@ -36,6 +36,20 @@ Deno.test(`${ID} happy`, async () => {
     assertEquals(result.output, expected);
 });
 
+Deno.test(`${ID} provider error: a 401 bills nothing`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: INPUT,
+        mode: "replay",
+        fixture: await loadFixture(
+            `${FIXTURES}cl-case-statutes-unauthorized.json`,
+        ),
+    });
+    assertEquals(result.httpStatus, 401);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
 Deno.test(`${ID} schema gate: bad input is refused before the wire`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${FIXTURES}cl-case-statutes-ok.json`);
