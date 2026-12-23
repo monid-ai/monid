@@ -40,8 +40,13 @@ export default defineEndpoint({
         },
         estimate: () => ({ counts: { RESULT: 1 } }),
         evidence: ({ data, utils }) => {
+            const receipt = utils.json.optionalGet(
+                data.output,
+                "$.creditsConsumed",
+            );
+            const paid = typeof receipt === "number" && receipt > 0;
             const found = utils.json.optionalNum(data.output, "$.count") ?? 0;
-            return { counts: { RESULT: found > 0 ? 1 : 0 } };
+            return { counts: { RESULT: paid && found > 0 ? 1 : 0 } };
         },
     },
 });

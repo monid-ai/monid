@@ -108,6 +108,11 @@ export default defineEndpoint({
          *  charged for the body line. A citation is counted only when it is
          *  not listed in `notFound`, which echoes the ids as sent. */
         evidence: ({ data, utils }) => {
+            const receipt = utils.json.optionalGet(
+                data.output,
+                "$.creditsConsumed",
+            );
+            const paid = typeof receipt === "number" && receipt > 0;
             const found = utils.json.optionalGet(data.output, "$.sections");
             const rows = Array.isArray(found) ? found : [];
             const bodies = rows.filter((row) =>
@@ -124,9 +129,9 @@ export default defineEndpoint({
             ).length;
             return {
                 counts: {
-                    section: rows.length,
-                    ...(bodies > 0 ? { body: bodies } : {}),
-                    ...(cited > 0 ? { lookup: cited } : {}),
+                    section: paid ? rows.length : 0,
+                    ...(paid && bodies > 0 ? { body: bodies } : {}),
+                    ...(paid && cited > 0 ? { lookup: cited } : {}),
                 },
             };
         },

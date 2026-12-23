@@ -118,6 +118,11 @@ export default defineEndpoint({
          *  rows whose text ACTUALLY arrived: a hit whose text cannot be
          *  resolved returns `body: null` and is not charged. */
         evidence: ({ data, utils }) => {
+            const receipt = utils.json.optionalGet(
+                data.output,
+                "$.creditsConsumed",
+            );
+            const paid = typeof receipt === "number" && receipt > 0;
             const results = utils.json.optionalGet(data.output, "$.results");
             const rows = Array.isArray(results) ? results : [];
             const degraded = utils.json.optionalGet(
@@ -131,8 +136,8 @@ export default defineEndpoint({
             ).length;
             return {
                 counts: {
-                    call: rows.length > 0 && !degraded ? 1 : 0,
-                    ...(bodies > 0 ? { body: bodies } : {}),
+                    call: paid && rows.length > 0 && !degraded ? 1 : 0,
+                    ...(paid && bodies > 0 ? { body: bodies } : {}),
                 },
             };
         },

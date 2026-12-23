@@ -55,10 +55,11 @@ response. Nothing here needs a new engine capability.
   poll, a body outside the held editions); one it refunds with
   `creditsConsumed: 0` is free (an empty count, browse level, cited-by,
   definitions, cross-state or related answer, and a body with no text on the
-  date asked). Endpoints whose answer can come back empty count the answer,
-  1 or 0, rather than a flat call: that count is what settles when a
-  response carries no receipt at all, and what the `mismatch` log compares
-  the receipt against.
+  date asked). A response that reports 0, or no receipt at all, bills
+  nothing: every endpoint counts nothing unless the receipt is above 0, as
+  prod bills zero units at $0. Behind that gate, endpoints whose answer can
+  come back empty count the answer, 1 or 0, rather than a flat call: that
+  count is what the `mismatch` log compares the receipt against.
 - **The two batch endpoints bill on different bases, and both were measured
   rather than assumed.** `#sections` bills per section RETURNED (one good id
   and one junk id billed one section, not two). Vaquill bills `#resolve` per
@@ -73,7 +74,8 @@ response. Nothing here needs a new engine capability.
   arrived.
 - **A citation in place of an `actId`** (on the seven `section/{act_id}`
   reads and in `#sections`) costs 1 credit on top for Vaquill's lookup,
-  kept even when the rest of the call is free; `#sections` does not bill
+  kept even when the rest of the call is free, as long as Vaquill charged
+  it; `#sections` does not bill
   the lookup for a citation it returns in `notFound`. `#section/{act_id}`
   takes `include=body`, 1 credit on top.
 - **Prices follow Vaquill's card of 2026-12-22**, after its 2026-12-17 price

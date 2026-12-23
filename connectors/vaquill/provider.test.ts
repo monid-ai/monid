@@ -152,7 +152,7 @@ const RATE: Record<string, Row> = {
         },
         usage: {
             credits: { default: 4 },
-            evidence: { CALL: 1 },
+            evidence: { RESULT: 1 },
             mismatch: { derived: { default: 2 } },
         },
     },
@@ -166,7 +166,7 @@ const RATE: Record<string, Row> = {
         input: { pathParams: { case_id: CASE } },
         usage: {
             credits: { default: 2 },
-            evidence: { CALL: 1 },
+            evidence: { RESULT: 1 },
             mismatch: { derived: { default: 1 } },
         },
     },
@@ -182,22 +182,22 @@ const RATE: Record<string, Row> = {
     "vaquill#us/cases/list": {
         fixture: "cl-cases-list-ok",
         input: { queryParams: { courtId: ["US_FED_SCOTUS"], limit: 2 } },
-        usage: { credits: { default: 1 }, evidence: { CALL: 1 } },
+        usage: { credits: { default: 1 }, evidence: { RESULT: 1 } },
     },
     "vaquill#us/cases/changes": {
         fixture: "cl-cases-changes-ok",
         input: { queryParams: { since: "2026-12-01T00:00:00Z", limit: 2 } },
-        usage: { credits: { default: 1 }, evidence: { CALL: 1 } },
+        usage: { credits: { default: 1 }, evidence: { RESULT: 1 } },
     },
     "vaquill#us/cases/{case_id}/citations": {
         fixture: "cl-case-citations-ok",
         input: { pathParams: { case_id: CASE }, queryParams: { limit: 2 } },
-        usage: { credits: { default: 1 }, evidence: { CALL: 1 } },
+        usage: { credits: { default: 1 }, evidence: { RESULT: 1 } },
     },
     "vaquill#us/cases/{case_id}/parentheticals": {
         fixture: "cl-case-parentheticals-ok",
         input: { pathParams: { case_id: CASE }, queryParams: { limit: 2 } },
-        usage: { credits: { default: 1 }, evidence: { CALL: 1 } },
+        usage: { credits: { default: 1 }, evidence: { RESULT: 1 } },
     },
     "vaquill#us/cases/{case_id}/statutes": {
         fixture: "cl-case-statutes-ok",
@@ -239,7 +239,7 @@ const RATE: Record<string, Row> = {
             pathParams: { opinion_id: OPINION },
             queryParams: { limit: 2 },
         },
-        usage: { credits: { default: 1 }, evidence: { CALL: 1 } },
+        usage: { credits: { default: 1 }, evidence: { RESULT: 1 } },
     },
     "vaquill#us/courts": {
         fixture: "cl-courts-ok",
@@ -259,7 +259,7 @@ const RATE: Record<string, Row> = {
         input: { queryParams: { name: "Sotomayor", limit: 2 } },
         usage: {
             credits: { default: 2 },
-            evidence: { CALL: 1 },
+            evidence: { RESULT: 1 },
             mismatch: { derived: { default: 1 } },
         },
     },
@@ -275,33 +275,33 @@ const RATE: Record<string, Row> = {
     "vaquill#us/judges/{judge_id}/disclosures": {
         fixture: "cl-judge-disclosures-ok",
         input: { pathParams: { judge_id: JUDGE }, queryParams: { limit: 2 } },
-        usage: { credits: { default: 1 }, evidence: { CALL: 1 } },
+        usage: { credits: { default: 1 }, evidence: { RESULT: 1 } },
     },
     "vaquill#us/dockets/list": {
         fixture: "cl-dockets-list-ok",
         input: { queryParams: { courtId: "US_FED_CA9", limit: 2 } },
-        usage: { credits: { default: 2 }, evidence: { CALL: 1 } },
+        usage: { credits: { default: 2 }, evidence: { RESULT: 1 } },
     },
     "vaquill#us/dockets/{docket_id}": {
         fixture: "cl-docket-ok",
         input: { pathParams: { docket_id: "USDKT_A88870EFFDBBD5C3E802" } },
         usage: {
             credits: { default: 2 },
-            evidence: { CALL: 1 },
+            evidence: { RESULT: 1 },
             mismatch: { derived: { default: 1 } },
         },
     },
     "vaquill#us/oral-arguments/list": {
         fixture: "cl-oral-arguments-list-ok",
         input: { queryParams: { courtId: "US_FED_SCOTUS", limit: 2 } },
-        usage: { credits: { default: 1 }, evidence: { CALL: 1 } },
+        usage: { credits: { default: 1 }, evidence: { RESULT: 1 } },
     },
     "vaquill#us/oral-arguments/{argument_id}": {
         fixture: "cl-oral-argument-ok",
         input: { pathParams: { argument_id: "USARG_5AFE93558DBD3D47A512" } },
         usage: {
             credits: { default: 2 },
-            evidence: { CALL: 1 },
+            evidence: { RESULT: 1 },
             mismatch: { derived: { default: 1 } },
         },
     },
@@ -780,22 +780,30 @@ Deno.test("vaquill: a batch bills the rows that came back, not the ids sent", as
     }
 });
 
-Deno.test("vaquill: an unmetered response falls back to the derived fold", async () => {
-    const id = "vaquill#us/statutes/section/{act_id}/body";
-    const unit = await testSealedUnit(id);
-    const fixture = await loadFixture(`${FIXTURES}body-ok.json`);
-    delete (fixture.calls[0].res.body as Record<string, Json>).creditsConsumed;
-    const result = await runEndpoint({
-        unit,
-        input: RATE[id].input,
-        mode: "replay",
-        fixture,
-    });
-    // no claim at all: the card's 2 for the text served is the bill
-    assertEquals(result.usage, {
-        credits: { default: 2 },
-        evidence: { call: 1 },
-    });
+Deno.test("vaquill: an answer with a 0 or missing receipt bills nothing, on every endpoint", async () => {
+    // Each recorded answer, with Vaquill's receipt set to 0 and then
+    // removed: the hosted connector bills zero units at $0, so no count of
+    // our own may stand in for a charge Vaquill did not report.
+    for (const [id, { fixture, input }] of Object.entries(RATE)) {
+        for (const receipt of [0, undefined]) {
+            const loaded = await loadFixture(`${FIXTURES}${fixture}.json`);
+            const body = loaded.calls[0].res.body as Record<string, Json>;
+            if (receipt === undefined) delete body.creditsConsumed;
+            else body.creditsConsumed = receipt;
+            const result = await runEndpoint({
+                unit: await testSealedUnit(id),
+                input,
+                mode: "replay",
+                fixture: loaded,
+            });
+            assertEquals(result.isProviderError, false, id);
+            assertEquals(
+                result.usage.credits,
+                {},
+                `${id} receipt ${receipt}`,
+            );
+        }
+    }
 });
 
 Deno.test("vaquill: every hook that tells a citation from an actId agrees with ACT_ID_SHAPE", async () => {
@@ -865,19 +873,32 @@ Deno.test("vaquill: usage fn provenance: one auth, one provider consolidate, own
         assertEquals(doc.input.toRequest, undefined, id);
         assertEquals(doc.output.fromResponse, undefined, id);
     }
-    // the metered docs own their evidence; the flat and free ones are
-    // compiler-synthesized
+    // every charged doc owns its evidence, which reads Vaquill's receipt;
+    // only the free ones are compiler-synthesized
     const own = ids.filter((id) =>
         bundle.fnTable[bundle.endpoints[id].usage.evidence.$fn.key]
             .provenance !== "core#usage.synthesizedEmpty"
     );
     assertEquals(own.sort(), [
         "vaquill#us/cases/batch",
+        "vaquill#us/cases/changes",
+        "vaquill#us/cases/list",
         "vaquill#us/cases/resolve",
+        "vaquill#us/cases/search",
+        "vaquill#us/cases/{case_id}",
+        "vaquill#us/cases/{case_id}/citations",
+        "vaquill#us/cases/{case_id}/parentheticals",
         "vaquill#us/cases/{case_id}/statutes",
+        "vaquill#us/dockets/list",
+        "vaquill#us/dockets/{docket_id}",
+        "vaquill#us/judges",
         "vaquill#us/judges/{judge_id}",
+        "vaquill#us/judges/{judge_id}/disclosures",
         "vaquill#us/opinions/batch",
         "vaquill#us/opinions/{opinion_id}",
+        "vaquill#us/opinions/{opinion_id}/citations",
+        "vaquill#us/oral-arguments/list",
+        "vaquill#us/oral-arguments/{argument_id}",
         "vaquill#us/statutes/count",
         "vaquill#us/statutes/divisions",
         "vaquill#us/statutes/resolve",

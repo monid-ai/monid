@@ -82,6 +82,11 @@ export default defineEndpoint({
             return { counts: { call: 1, ...(cited ? { lookup: 1 } : {}) } };
         },
         evidence: ({ data, utils }) => {
+            const receipt = utils.json.optionalGet(
+                data.output,
+                "$.creditsConsumed",
+            );
+            const paid = typeof receipt === "number" && receipt > 0;
             const cited = !/^[A-Za-z0-9][A-Za-z0-9.-]*_[A-Za-z0-9._-]+$/
                 .test(data.input.pathParams?.act_id ?? "");
             const before = utils.json.optionalLen(data.output, "$.previous");
@@ -89,8 +94,8 @@ export default defineEndpoint({
             const answered = (before ?? 0) + (after ?? 0) > 0;
             return {
                 counts: {
-                    call: answered ? 1 : 0,
-                    ...(cited ? { lookup: 1 } : {}),
+                    call: paid && answered ? 1 : 0,
+                    ...(paid && cited ? { lookup: 1 } : {}),
                 },
             };
         },

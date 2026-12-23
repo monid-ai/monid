@@ -263,11 +263,12 @@ Deno.test(`${ID} empty page Vaquill did not charge for: the caller pays nothing`
 
 Deno.test(`${ID} includeBody: a row whose text could not be resolved bills no body`, async () => {
     const unit = await testSealedUnit(ID);
-    // the recorded two-body page, with the second row's text unresolved
+    // the recorded two-body page, with the second row's text unresolved,
+    // and the receipt Vaquill would report for it: the search and one body
     const fixture = await loadFixture(`${FIXTURES}search-bodies-ok.json`);
     const body = fixture.calls[0].res.body as Record<string, Json>;
     (body.results as Record<string, Json>[])[1].body = null;
-    delete body.creditsConsumed;
+    body.creditsConsumed = 4;
     const result = await runEndpoint({
         unit,
         input: {

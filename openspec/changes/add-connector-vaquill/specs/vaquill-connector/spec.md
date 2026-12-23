@@ -26,10 +26,13 @@ search and rerank.
   rides out as the derived fold, and `creditsConsumed` is absent from the
   output
 
-#### Scenario: Absent meter falls back to the fold
+#### Scenario: A missing or zero receipt bills nothing
 
-- **WHEN** a response carries no `creditsConsumed` field at all
-- **THEN** the claim is omitted and the doc's own model settles the run
+- **WHEN** a 2xx response carries no `creditsConsumed` field at all, or
+  reports 0
+- **THEN** the claim is empty and the derived fold settles at `{}`, because
+  every endpoint's evidence counts nothing unless the receipt is a number
+  above 0 (zero units bill $0, as monid-services prod settles)
 
 #### Scenario: Vendor non-2xx is zero-billed data
 
@@ -91,12 +94,14 @@ declare `input.toRequest`.
 ### Requirement: Vaquill's receipt settles every call but the resolver
 
 Every billable endpoint except `#resolve` SHALL settle at Vaquill's
-`creditsConsumed` receipt, an empty answer included. An endpoint whose
-answer can come back empty SHALL count the answer, 1 or 0, rather than a
-flat call, so the derived fold (what settles when the receipt is missing,
-and what the `mismatch` log compares it against) follows Vaquill's refund
-rule: `#count`, `#divisions`, `#search`, and the `body`, `related`,
-`cited-by`, `definitions` and `cross-state` section reads.
+`creditsConsumed` receipt, an empty answer included. Every billable
+endpoint's evidence SHALL count nothing unless that receipt is a number
+above 0, so a call Vaquill did not charge bills nothing. Behind that gate,
+an endpoint whose answer can come back empty SHALL count the answer, 1 or
+0, rather than a flat call, so the derived fold (what the `mismatch` log
+compares the receipt against) follows Vaquill's refund rule: `#count`,
+`#divisions`, `#search`, and the `body`, `related`, `cited-by`,
+`definitions` and `cross-state` section reads.
 
 #### Scenario: A refunded miss bills nothing
 
@@ -130,9 +135,9 @@ rule: `#count`, `#divisions`, `#search`, and the `body`, `related`,
 
 The seven `section/{act_id}` reads and `#sections` SHALL add a 1-credit
 `lookup` line for each distinct id that is not shaped like an `actId`
-(`ACT_ID_SHAPE`), kept even when the rest of the call is free.
-`#sections` SHALL NOT count the lookup for a citation Vaquill returns in
-`notFound`.
+(`ACT_ID_SHAPE`), kept even when the rest of the call is free as long as
+Vaquill's receipt is above 0. `#sections` SHALL NOT count the lookup for a
+citation Vaquill returns in `notFound`.
 
 #### Scenario: A section read by citation
 
@@ -141,7 +146,8 @@ The seven `section/{act_id}` reads and `#sections` SHALL add a 1-credit
 
 #### Scenario: The lookup outlives an empty answer
 
-- **WHEN** `#cross-state` runs with a citation and finds no equivalent
+- **WHEN** `#cross-state` runs with a citation, finds no equivalent, and
+  Vaquill reports `creditsConsumed: 1` for the lookup
 - **THEN** evidence is `{call: 0, lookup: 1}` and the derived fold is 1
 
 ### Requirement: The batch endpoints bill on their own measured bases

@@ -5,7 +5,7 @@ import { zSectionChangesQueryParams } from "./schema/inputs.ts";
 /**
  * `GET /us/statutes/section/{act_id}/changes`: the observed history.
  *
- * Flat 1 credit, also for an empty history (live 2026-09-17: `changes: []`
+ * 1 credit, also for an empty history (live 2026-09-17: `changes: []`
  * reported its full price). An empty list means no captured change, not
  * that the section was never amended, and it is an answer.
  *
@@ -53,9 +53,12 @@ export default defineEndpoint({
             kind: UsageModelKind.COMPOSITE,
             components: {
                 call: {
-                    kind: UsageModelKind.PER_CALL,
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.RESULT,
                     consumes: { credit: "default", amount: 1 },
                     label: "change history",
+                    description: "1 when Vaquill charged the call, 0 when " +
+                        "it refunded it",
                 },
                 lookup: {
                     kind: UsageModelKind.PER_UNIT,
@@ -71,12 +74,22 @@ export default defineEndpoint({
         estimate: ({ data }) => {
             const cited = !/^[A-Za-z0-9][A-Za-z0-9.-]*_[A-Za-z0-9._-]+$/
                 .test(data.input.pathParams?.act_id ?? "");
-            return { counts: { ...(cited ? { lookup: 1 } : {}) } };
+            return { counts: { call: 1, ...(cited ? { lookup: 1 } : {}) } };
         },
-        evidence: ({ data }) => {
+        evidence: ({ data, utils }) => {
+            const receipt = utils.json.optionalGet(
+                data.output,
+                "$.creditsConsumed",
+            );
+            const paid = typeof receipt === "number" && receipt > 0;
             const cited = !/^[A-Za-z0-9][A-Za-z0-9.-]*_[A-Za-z0-9._-]+$/
                 .test(data.input.pathParams?.act_id ?? "");
-            return { counts: { ...(cited ? { lookup: 1 } : {}) } };
+            return {
+                counts: {
+                    call: paid ? 1 : 0,
+                    ...(paid && cited ? { lookup: 1 } : {}),
+                },
+            };
         },
     },
 });

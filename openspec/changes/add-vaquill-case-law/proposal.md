@@ -32,7 +32,8 @@ The same API, key and credit pool also serve US case law.
 - `vaquill#us/oral-arguments/{argument_id}`
 
 - Vaquill's `creditsConsumed` receipt is the bill, an empty page included,
-  as monid-services prod does (!1169, !1379).
+  as monid-services prod does (!1169, !1379). A receipt of 0, or none,
+  bills nothing on every endpoint, the fixed-price reads included.
 - Case resolve bills the distinct citations that matched a case, 1 credit
   each, and nothing when Vaquill's receipt is 0. It takes `citations` or
   `text`; a text is held at the citation shapes found in it.

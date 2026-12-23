@@ -48,15 +48,17 @@ export default defineEndpoint({
                 "with none (`bodyUnavailable: true`) is free",
         },
         estimate: () => ({ counts: { RESULT: 1 } }),
-        evidence: ({ data, utils }) => ({
-            counts: {
-                RESULT: utils.json.optionalGet(
-                        data.output,
-                        "$.bodyUnavailable",
-                    ) === true
-                    ? 0
-                    : 1,
-            },
-        }),
+        evidence: ({ data, utils }) => {
+            const receipt = utils.json.optionalGet(
+                data.output,
+                "$.creditsConsumed",
+            );
+            const paid = typeof receipt === "number" && receipt > 0;
+            const unavailable = utils.json.optionalGet(
+                data.output,
+                "$.bodyUnavailable",
+            ) === true;
+            return { counts: { RESULT: paid && !unavailable ? 1 : 0 } };
+        },
     },
 });

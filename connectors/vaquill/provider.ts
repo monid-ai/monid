@@ -13,12 +13,16 @@ import { defineProvider, presets } from "@shared/core";
  * `creditsConsumed` through the provider-level `consolidate` below, empty
  * answers included. An empty search or list page that Vaquill charges is
  * charged. What Vaquill refunds reports 0, a 0 claims nothing, and the
- * derived fold settles instead; each endpoint's evidence counts 0 in
- * exactly those cases (an empty count or browse level, a section nothing
- * cites, a filtered search that matches nothing, an opinion with no text,
- * and the rest), so the fold agrees. The two resolvers bill only the
- * citations that match (their own `consolidate`): a citation that matches
- * nothing is Vaquill's charge and the broker's cost.
+ * derived fold settles instead. Every endpoint's evidence reads the same
+ * receipt and counts nothing unless it is above 0, so a refund, or a
+ * response with no receipt at all, bills nothing (zero units bill $0, as
+ * the hosted connector settles). Behind that gate each evidence still
+ * counts 0 in the cases Vaquill refunds (an empty count or browse level, a
+ * section nothing cites, a filtered search that matches nothing, an
+ * opinion with no text, and the rest), so the fold agrees with a charged
+ * receipt. The two resolvers bill only the citations that match (their
+ * own `consolidate`): a citation that matches nothing is Vaquill's charge
+ * and the broker's cost.
  *
  * RATE CARD: the pinned `consumes.amount`s across this connector are the
  * published per-endpoint credit prices from
@@ -84,9 +88,10 @@ export default defineProvider({
          *  the envelope alone.
          *
          *  The entry is OMITTED when the field is absent, never `?? 0`, so
-         *  an unmetered response falls back to the derived fold. A present
-         *  0 is a real answer here and prunes to an empty claim: it is what
-         *  the free endpoints report, and what a refunded miss reports. */
+         *  an unmetered response falls back to the derived fold, which
+         *  counts nothing without a receipt above 0. A present 0 is a real
+         *  answer here and prunes to an empty claim: it is what the free
+         *  endpoints report, and what a refunded miss reports. */
         consolidate: ({ data, utils }) => {
             const top = utils.json.pluck(data.output, "$.creditsConsumed");
             const meta = utils.json.pluck(top.rest, "$.meta.creditsConsumed");

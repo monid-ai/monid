@@ -44,9 +44,12 @@ export default defineEndpoint({
             kind: UsageModelKind.COMPOSITE,
             components: {
                 judge: {
-                    kind: UsageModelKind.PER_CALL,
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.RESULT,
                     consumes: { credit: "default", amount: 1 },
                     label: "judge",
+                    description: "1 when Vaquill charged the call, 0 when " +
+                        "it refunded it",
                 },
                 stats: {
                     kind: UsageModelKind.PER_UNIT,
@@ -59,17 +62,28 @@ export default defineEndpoint({
             },
         },
         estimate: ({ data }) => ({
-            counts: data.input.queryParams?.include === "stats"
-                ? { stats: 1 }
-                : {},
+            counts: {
+                judge: 1,
+                ...(data.input.queryParams?.include === "stats"
+                    ? { stats: 1 }
+                    : {}),
+            },
         }),
         evidence: ({ data, utils }) => {
+            const receipt = utils.json.optionalGet(
+                data.output,
+                "$.creditsConsumed",
+            );
+            const paid = typeof receipt === "number" && receipt > 0;
             const stats = utils.json.optionalGet(data.output, "$.judge.stats");
             return {
-                counts: data.input.queryParams?.include === "stats" &&
-                        stats !== undefined && stats !== null
-                    ? { stats: 1 }
-                    : {},
+                counts: {
+                    judge: paid ? 1 : 0,
+                    ...(paid && data.input.queryParams?.include === "stats" &&
+                            stats !== undefined && stats !== null
+                        ? { stats: 1 }
+                        : {}),
+                },
             };
         },
     },

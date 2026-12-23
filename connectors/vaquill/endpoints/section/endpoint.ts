@@ -5,7 +5,7 @@ import { zActIdPathParams } from "../../schema/common.ts";
 /**
  * `GET /us/statutes/section/{act_id}`: one section's metadata.
  *
- * Flat 1 credit, or 2 in all with `include=body` (live 2026-12-22); a 404
+ * 1 credit, or 2 in all with `include=body` (live 2026-12-22); a 404
  * is not charged. A citation in place of the actId adds the 1-credit lookup
  * on its own line (`ACT_ID_SHAPE` in ../../schema/common.ts).
  */
@@ -62,9 +62,12 @@ export default defineEndpoint({
             kind: UsageModelKind.COMPOSITE,
             components: {
                 call: {
-                    kind: UsageModelKind.PER_CALL,
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.RESULT,
                     consumes: { credit: "default", amount: 1 },
                     label: "section",
+                    description: "1 when Vaquill charged the call, 0 when " +
+                        "it refunded it",
                 },
                 body: {
                     kind: UsageModelKind.PER_UNIT,
@@ -92,19 +95,26 @@ export default defineEndpoint({
             const body = data.input.queryParams?.include === "body";
             return {
                 counts: {
+                    call: 1,
                     ...(body ? { body: 1 } : {}),
                     ...(cited ? { lookup: 1 } : {}),
                 },
             };
         },
-        evidence: ({ data }) => {
+        evidence: ({ data, utils }) => {
+            const receipt = utils.json.optionalGet(
+                data.output,
+                "$.creditsConsumed",
+            );
+            const paid = typeof receipt === "number" && receipt > 0;
             const cited = !/^[A-Za-z0-9][A-Za-z0-9.-]*_[A-Za-z0-9._-]+$/
                 .test(data.input.pathParams?.act_id ?? "");
             const body = data.input.queryParams?.include === "body";
             return {
                 counts: {
-                    ...(body ? { body: 1 } : {}),
-                    ...(cited ? { lookup: 1 } : {}),
+                    call: paid ? 1 : 0,
+                    ...(paid && body ? { body: 1 } : {}),
+                    ...(paid && cited ? { lookup: 1 } : {}),
                 },
             };
         },

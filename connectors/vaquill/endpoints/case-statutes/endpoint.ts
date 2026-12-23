@@ -54,15 +54,17 @@ export default defineEndpoint({
                 "page included; an unfinished check is free",
         },
         estimate: () => ({ counts: { RESULT: 1 } }),
-        evidence: ({ data, utils }) => ({
-            counts: {
-                RESULT: utils.json.optionalGet(
-                        data.output,
-                        "$.coverage.complete",
-                    ) === false
-                    ? 0
-                    : 1,
-            },
-        }),
+        evidence: ({ data, utils }) => {
+            const receipt = utils.json.optionalGet(
+                data.output,
+                "$.creditsConsumed",
+            );
+            const paid = typeof receipt === "number" && receipt > 0;
+            const unfinished = utils.json.optionalGet(
+                data.output,
+                "$.coverage.complete",
+            ) === false;
+            return { counts: { RESULT: paid && !unfinished ? 1 : 0 } };
+        },
     },
 });

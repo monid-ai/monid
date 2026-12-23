@@ -145,11 +145,12 @@ Deno.test(`${ID} a citation id bills its lookup when it resolves, and not when i
         evidence: { section: 2, lookup: 2 },
     });
     // the recorded answer, as if those two had been sent: one section back,
-    // the second echoed in notFound
+    // the second echoed in notFound, and the receipt Vaquill would report
+    // for it: the section and its one resolved lookup
     const fixture = await loadFixture(`${FIXTURES}sections-partial-ok.json`);
     const body = fixture.calls[0].res.body as Record<string, Json>;
     body.notFound = ["99 ZZC 9999"];
-    delete body.creditsConsumed;
+    body.creditsConsumed = 2;
     const result = await runEndpoint({
         unit,
         input: { body: { actIds } },

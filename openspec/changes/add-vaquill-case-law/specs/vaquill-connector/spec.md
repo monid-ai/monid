@@ -14,6 +14,13 @@ resolve.
 - **WHEN** a case-law list or search returns no rows and Vaquill charged it
 - **THEN** the receipt is the bill
 
+#### Scenario: Nothing charged on a fixed-price read
+
+- **WHEN** a fixed-price case-law read (a case, a list or search page, a
+  docket, a judge) answers with `creditsConsumed: 0`, or with none
+- **THEN** the caller is charged nothing: its single line counts 1 only
+  when the receipt is above 0
+
 #### Scenario: Refunded answer
 
 - **WHEN** a case's statutes come back unfinished (`coverage.complete:

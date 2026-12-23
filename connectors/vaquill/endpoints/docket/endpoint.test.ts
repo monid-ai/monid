@@ -24,7 +24,7 @@ Deno.test(`${ID} happy`, async () => {
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
         "credits": { "default": 2 },
-        "evidence": { "CALL": 1 },
+        "evidence": { "RESULT": 1 },
         "mismatch": { "derived": { "default": 1 } },
     });
     // the whole recorded answer comes back, minus the vendor's receipt

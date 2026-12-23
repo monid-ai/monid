@@ -47,10 +47,14 @@ export default defineEndpoint({
         },
         /** One per row served. The ids Vaquill does not charge sit in
          *  their own lists beside `results`, never in it. */
-        evidence: ({ data, utils }) => ({
-            counts: {
-                RESULT: utils.json.optionalLen(data.output, "$.results") ?? 0,
-            },
-        }),
+        evidence: ({ data, utils }) => {
+            const receipt = utils.json.optionalGet(
+                data.output,
+                "$.creditsConsumed",
+            );
+            const paid = typeof receipt === "number" && receipt > 0;
+            const rows = utils.json.optionalLen(data.output, "$.results");
+            return { counts: { RESULT: paid ? rows ?? 0 : 0 } };
+        },
     },
 });

@@ -26,7 +26,7 @@ Deno.test(`${ID} happy`, async () => {
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
         "credits": { "default": 4 },
-        "evidence": { "CALL": 1 },
+        "evidence": { "RESULT": 1 },
         "mismatch": { "derived": { "default": 2 } },
     });
     // the whole recorded answer comes back, minus the vendor's receipt
@@ -91,7 +91,7 @@ Deno.test(`${ID} empty: Vaquill charged it, so its receipt is the bill`, async (
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
         "credits": { "default": 4 },
-        "evidence": { "CALL": 1 },
+        "evidence": { "RESULT": 1 },
         "mismatch": { "derived": { "default": 2 } },
     });
 });

@@ -56,7 +56,7 @@
 - [x] 3.5 `divisions`: mirror + answered count
 - [x] 3.6 `coverage`: optional `state` and `include`, FREE
 - [x] 3.7 `section`: call + `include=body` line + lookup;
-      `section-changes`: flat call + lookup; `section-body`,
+      `section-changes`: charged call + lookup; `section-body`,
       `section-related`: answered call + lookup
 - [x] 3.8 `section-cited-by`, `section-definitions`, `section-cross-state`:
       answered call + lookup
@@ -72,7 +72,8 @@
       and a live test gated on `VAQUILL_API_KEY`
 - [x] 4.4 Provider-level `provider.test.ts`: the literal rate table against
       every compiled endpoint, the refunded and charged empty answers, the
-      add-ons, the resolver count, the absent-meter fallback, the
+      add-ons, the resolver count, a 0 or missing receipt billing nothing on
+      every endpoint, the
       `ACT_ID_SHAPE` copies, fn provenance, and the US-only url guard
 - [x] 4.5 `deno task test:live` green against a real key (60 passed)
 
@@ -85,9 +86,10 @@
 
 ## 6. Notes for review
 
-- [x] 6.1 The endpoints whose answer can come back empty count the answer
-      rather than a flat call, so the fold that settles a receipt-less
-      response follows Vaquill's refund rule. The receipt is the bill
+- [x] 6.1 Every evidence counts nothing unless the receipt is above 0, and
+      the endpoints whose answer can come back empty count the answer
+      rather than a flat call, so the derived fold follows Vaquill's refund
+      rule. The receipt is the bill
       everywhere but `resolve`; `provider.test.ts` pins the refunds
       (REFUNDED) and the charged empty answers (CHARGED_EMPTY), and the
       provenance test names the resolvers as the only endpoints that carry
@@ -110,6 +112,10 @@
       `search-filtered-empty-ok`, `body-no-text-ok`, `related-empty-ok`,
       `section-citation-ok`, `section-with-body-ok`,
       `cross-state-citation-empty-ok`
-- [ ] 7.4 Not portable here: prod's workspace-only gating and per-workspace
+- [x] 7.4 Bill nothing when the receipt is 0 or absent, on every endpoint
+      (prod: zero units bill $0): every evidence reads the receipt, and the
+      flat lines of `section`, `section-changes` and the case-law
+      endpoints become receipt-gated units
+- [ ] 7.5 Not portable here: prod's workspace-only gating and per-workspace
       rate limits, and the `bodyUnits` output stamp prod's tiered selector
       reads
