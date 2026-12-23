@@ -14,17 +14,27 @@ const INPUT = {
     queryParams: { "chain": "base", "limit": 20, "news_hours": 24 },
 };
 const PRICE = 0.01;
+// token mode: the seller example response is mode "token"
+const TOKEN_INPUT = {
+    queryParams: {
+        address: "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
+        chain: "base",
+        limit: 20,
+        news_hours: 24,
+    },
+};
 
 // synthetic-happy.json: no paid recording exists, so by the repo's rule it
 // is `synthetic-`; its 200 body is the seller's own bazaar output example,
 // copied verbatim from the live 402 PAYMENT-REQUIRED challenge.
 Deno.test(`${ID} happy (synthetic: seller-declared 402 example): flat ${PRICE}`, async () => {
     const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixtures}synthetic-happy.json`);
     const result = await runEndpoint({
         unit,
-        input: INPUT,
+        input: TOKEN_INPUT,
         mode: "replay",
-        fixture: await loadFixture(`${fixtures}synthetic-happy.json`),
+        fixture,
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
@@ -32,9 +42,9 @@ Deno.test(`${ID} happy (synthetic: seller-declared 402 example): flat ${PRICE}`,
         credits: { default: PRICE },
         evidence: { CALL: 1 },
     });
-    const output = result.output as Record<string, any>;
-    assertEquals(typeof output.mode, "string");
-    assert(Array.isArray(output.theses));
+    // whole-output comparison against the fixture body: checks every
+    // field and the fixture's result count
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
 Deno.test(`${ID} 402 (recorded): zero-billed, named as x402`, async () => {
@@ -86,8 +96,9 @@ Deno.test(`${ID} schema gate: bad input never reaches the wire`, async () => {
     });
 });
 
-/** Opt-in live gate: this provider has no credential (x402). Without a
- *  payer the live call only ever receives the free 402 challenge. */
+/** Opt-in live gate: this provider has no credential (x402), so the
+ *  credential-based liveSkip cannot gate it (design D1). Without a payer
+ *  the live call only ever receives the free 402 challenge. */
 Deno.test({
     name: `${ID} live (opt-in TRENCHERAI_LIVE=1; unpaid 402 only)`,
     ignore: Deno.env.get("TRENCHERAI_LIVE") !== "1",

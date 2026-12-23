@@ -1,11 +1,11 @@
 {
     "name": "synthetic-happy",
-    "description": "synthetic-happy: no paid recording exists, so by the repo's rule it is synthetic-. The 200 body is the seller's own extensions.bazaar.info.output.example, copied verbatim from the live 402 challenge recorded on 2026-12-23; the request is the recorded one.",
+    "description": "synthetic-happy: no paid recording exists, so by the repo's rule it is synthetic-. The 200 body is the seller's own extensions.bazaar.info.output.example, copied verbatim from the live 402 challenge recorded on 2026-12-23; the request is the recorded one. The request uses the seller example input (hours=1, limit=20), matching window_hours 1 in the response; the recorded 402 request (defaults hours=24, limit=25) is unchanged.",
     "calls": [
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.aitrencher.xyz/api/smart-money/activity?hours=24&limit=25"
+                "url": "https://api.aitrencher.xyz/api/smart-money/activity?hours=1&limit=20"
             },
             "res": {
                 "status": 200,

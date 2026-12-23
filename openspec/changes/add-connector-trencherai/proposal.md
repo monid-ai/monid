@@ -41,8 +41,9 @@ computed by fixed rules from on-chain and market data.
   recorded with `deno task record`) and `synthetic-happy.json` (the
   seller's own bazaar output example from that 402).
 - **connectors/ids.lock.json**: the 11 ids above.
-- **openspec/changes/add-connector-trencherai**: this proposal. No
-  `design.md`: no schema, engine or compiler change.
+- **openspec/changes/add-connector-trencherai**: this proposal. Its
+  `design.md` records two connector decisions (D1 live-test gate, D2 chain
+  default); no schema, engine or compiler change.
 
 ## Capabilities
 

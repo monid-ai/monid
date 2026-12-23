@@ -5,7 +5,7 @@ import { z } from "zod";
  *  Optionality only; vendor defaults are applied at the binding. */
 export const zTrencheraiDomainIntelQueryParams = z.strictObject({
     domain: z.string().regex(
-        /^(?=.{1,253}$)([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/,
+        /^(?=.{1,253}$)([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+(?:[a-zA-Z]{2,63}|xn--[a-zA-Z0-9-]{2,59})$/,
     ).describe(
         "Public domain name, without scheme or path. IP addresses and localhost are not accepted. Example: aitrencher.xyz.",
     ),

@@ -20,11 +20,12 @@ const PRICE = 0.01;
 // copied verbatim from the live 402 PAYMENT-REQUIRED challenge.
 Deno.test(`${ID} happy (synthetic: seller-declared 402 example): flat ${PRICE}`, async () => {
     const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixtures}synthetic-happy.json`);
     const result = await runEndpoint({
         unit,
         input: INPUT,
         mode: "replay",
-        fixture: await loadFixture(`${fixtures}synthetic-happy.json`),
+        fixture,
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
@@ -32,9 +33,9 @@ Deno.test(`${ID} happy (synthetic: seller-declared 402 example): flat ${PRICE}`,
         credits: { default: PRICE },
         evidence: { CALL: 1 },
     });
-    const output = result.output as Record<string, any>;
-    assertEquals(typeof output.score, "number");
-    assertEquals(typeof output.recommendation, "string");
+    // whole-output comparison against the fixture body: checks every
+    // field and the fixture's result count
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
 Deno.test(`${ID} 402 (recorded): zero-billed, named as x402`, async () => {
@@ -85,8 +86,9 @@ Deno.test(`${ID} schema gate: bad input never reaches the wire`, async () => {
     });
 });
 
-/** Opt-in live gate: this provider has no credential (x402). Without a
- *  payer the live call only ever receives the free 402 challenge. */
+/** Opt-in live gate: this provider has no credential (x402), so the
+ *  credential-based liveSkip cannot gate it (design D1). Without a payer
+ *  the live call only ever receives the free 402 challenge. */
 Deno.test({
     name: `${ID} live (opt-in TRENCHERAI_LIVE=1; unpaid 402 only)`,
     ignore: Deno.env.get("TRENCHERAI_LIVE") !== "1",
