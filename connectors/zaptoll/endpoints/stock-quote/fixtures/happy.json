@@ -1,0 +1,66 @@
+{
+    "name": "happy",
+    "description": "raw recording (zaptoll#stock-quote, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://zaptoll.com/v1/stocks/quote?tickers=AAPL%2CMSFT"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "3"
+                },
+                "body": {
+                    "quotes": [
+                        {
+                            "symbol": "AAPL",
+                            "name": "Apple Inc.",
+                            "price": 341.245,
+                            "change": -0.295,
+                            "change_pct": -0.09,
+                            "open": null,
+                            "day_high": 342.96,
+                            "day_low": 340.38,
+                            "previous_close": 341.54,
+                            "volume": 5288453,
+                            "currency": "USD",
+                            "exchange": "NasdaqGS",
+                            "market_time": "2026-12-23T16:34:09.000Z",
+                            "delayed": true,
+                            "source": "yahoo_finance"
+                        },
+                        {
+                            "symbol": "MSFT",
+                            "name": "Microsoft Corporation",
+                            "price": 457.23,
+                            "change": -1.68,
+                            "change_pct": -0.37,
+                            "open": null,
+                            "day_high": 460.32,
+                            "day_low": 454.6,
+                            "previous_close": 458.91,
+                            "volume": 3476902,
+                            "currency": "USD",
+                            "exchange": "NasdaqGS",
+                            "market_time": "2026-12-23T16:34:07.000Z",
+                            "delayed": true,
+                            "source": "yahoo_finance"
+                        }
+                    ],
+                    "warnings": [],
+                    "delayed": true,
+                    "note": "Prices are delayed up to 15 minutes and cached for up to 30 seconds. For information only, not investment advice.",
+                    "as_of": "2026-12-23T16:34:09.729Z",
+                    "charged": true,
+                    "credits_charged": 3,
+                    "balance_credits": 4904,
+                    "balance_usd": "4.904",
+                    "latency_ms": 585,
+                    "request_id": "req_iz9PUBJ_qUOR-LLD"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,59 @@
+{
+    "name": "happy",
+    "description": "raw recording (zaptoll#weather-forecast, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://zaptoll.com/v1/weather/forecast?address=233+S+Wacker+Dr%2C+Chicago%2C+IL+60606&periods=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "3"
+                },
+                "body": {
+                    "query": "233 S Wacker Dr, Chicago, IL 60606",
+                    "matched_address": "233 S WACKER DR, CHICAGO, IL, 60606",
+                    "location": {
+                        "lat": 41.87892,
+                        "lon": -87.636602
+                    },
+                    "near": "Chicago, IL",
+                    "time_zone": "America/Chicago",
+                    "periods": [
+                        {
+                            "name": "Today",
+                            "start": "2026-12-23T06:00:00-06:00",
+                            "temperature": 58,
+                            "temperature_unit": "F",
+                            "precipitation_chance_pct": 91,
+                            "wind": "20 mph SSE",
+                            "short_forecast": "Rain Showers",
+                            "detailed_forecast": "Rain showers before 3pm, then showers and thunderstorms. Cloudy. High near 58, with temperatures falling to around 55 in the afternoon. South southeast wind around 20 mph, with gusts as high as 35 mph. Chance of precipitation is 90%. New rainfall amounts between a quarter and half of an inch possible."
+                        },
+                        {
+                            "name": "Tonight",
+                            "start": "2026-12-23T18:00:00-06:00",
+                            "temperature": 25,
+                            "temperature_unit": "F",
+                            "precipitation_chance_pct": 69,
+                            "wind": "20 to 25 mph SW",
+                            "short_forecast": "Scattered Snow Showers",
+                            "detailed_forecast": "A chance of rain showers before 11pm, then scattered snow showers. Cloudy, with a low around 25. Southwest wind 20 to 25 mph, with gusts as high as 40 mph. Chance of precipitation is 70%. Little or no snow accumulation expected."
+                        }
+                    ],
+                    "active_alerts": [],
+                    "source": "US National Weather Service (api.weather.gov)",
+                    "as_of": "2026-12-23T16:35:18.935Z",
+                    "charged": true,
+                    "credits_charged": 3,
+                    "balance_credits": 4818,
+                    "balance_usd": "4.818",
+                    "latency_ms": 1144,
+                    "request_id": "req_PTwKrH0xU4lzLIL6"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,40 @@
+{
+    "name": "happy",
+    "description": "raw recording (zaptoll#flood-zone, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://zaptoll.com/v1/property/flood-zone?address=233+S+Wacker+Dr%2C+Chicago%2C+IL+60606"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "10"
+                },
+                "body": {
+                    "query": "233 S Wacker Dr, Chicago, IL 60606",
+                    "matched_address": "233 S WACKER DR, CHICAGO, IL, 60606",
+                    "location": {
+                        "lat": 41.87892,
+                        "lon": -87.636602
+                    },
+                    "zone": "X",
+                    "zone_subtype": "AREA OF MINIMAL FLOOD HAZARD",
+                    "special_flood_hazard_area": false,
+                    "base_flood_elevation_ft": null,
+                    "firm_panel": "17031C",
+                    "meaning": "Outside the 1% annual chance floodplain. Shaded X is a moderate (0.2%) hazard; unshaded X is minimal. Flood insurance is optional.",
+                    "source": "FEMA National Flood Hazard Layer",
+                    "as_of": "2026-12-23T16:34:50.561Z",
+                    "charged": true,
+                    "credits_charged": 10,
+                    "balance_credits": 4841,
+                    "balance_usd": "4.841",
+                    "latency_ms": 3875,
+                    "request_id": "req_-AArtZpKkeNVIlEg"
+                }
+            }
+        }
+    ]
+}

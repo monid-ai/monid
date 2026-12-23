@@ -1,0 +1,40 @@
+{
+    "name": "coords",
+    "description": "raw recording (zaptoll#flood-zone, scenario coords) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://zaptoll.com/v1/property/flood-zone?lat=29.9511&lon=-90.0715"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "10"
+                },
+                "body": {
+                    "query": "29.9511,-90.0715",
+                    "matched_address": null,
+                    "location": {
+                        "lat": 29.9511,
+                        "lon": -90.0715
+                    },
+                    "zone": "X",
+                    "zone_subtype": "0.2 PCT ANNUAL CHANCE FLOOD HAZARD",
+                    "special_flood_hazard_area": false,
+                    "base_flood_elevation_ft": null,
+                    "firm_panel": "22071C",
+                    "meaning": "Outside the 1% annual chance floodplain. Shaded X is a moderate (0.2%) hazard; unshaded X is minimal. Flood insurance is optional. This point is in the 0.2% annual chance (500-year) area.",
+                    "source": "FEMA National Flood Hazard Layer",
+                    "as_of": "2026-12-23T16:35:00.194Z",
+                    "charged": true,
+                    "credits_charged": 10,
+                    "balance_credits": 4831,
+                    "balance_usd": "4.831",
+                    "latency_ms": 1584,
+                    "request_id": "req_e8D6aWocM3ePyZaE"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,23 @@
+{
+    "name": "auth-error",
+    "description": "raw recording (zaptoll#crypto-quote, scenario auth-error) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://zaptoll.com/v1/crypto/quote?symbols=BTC"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "type": "authentication_error",
+                        "code": "unauthorized",
+                        "message": "Invalid API key.",
+                        "request_id": "req_Wu-e9jP7uViKhUbZ"
+                    }
+                }
+            }
+        }
+    ]
+}

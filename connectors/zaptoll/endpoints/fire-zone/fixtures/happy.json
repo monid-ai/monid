@@ -1,0 +1,52 @@
+{
+    "name": "happy",
+    "description": "raw recording (zaptoll#fire-zone, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://zaptoll.com/v1/property/fire-zone?address=233+S+Wacker+Dr%2C+Chicago%2C+IL+60606"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "10"
+                },
+                "body": {
+                    "query": "233 S Wacker Dr, Chicago, IL 60606",
+                    "matched_address": "233 S WACKER DR, CHICAGO, IL, 60606",
+                    "location": {
+                        "lat": 41.87892,
+                        "lon": -87.636602
+                    },
+                    "state": "IL",
+                    "summary": "FEMA wildfire risk for the census tract: No Rating (score 0 of 100).",
+                    "california_fire_hazard_zone": null,
+                    "wildfire_risk": {
+                        "rating": "No Rating",
+                        "score": 0,
+                        "census_tract": "17031839100",
+                        "county": "Cook",
+                        "version": "December 2025",
+                        "source": "FEMA National Risk Index (census tract)"
+                    },
+                    "notes": [
+                        "NRI scores are national percentiles for the census tract (0 to 100, higher means riskier than that share of US tracts), not a parcel-level rating.",
+                        "CAL FIRE zones cover California only."
+                    ],
+                    "sources": [
+                        "FEMA National Risk Index (census tract)"
+                    ],
+                    "warnings": [],
+                    "as_of": "2026-12-23T16:35:09.698Z",
+                    "charged": true,
+                    "credits_charged": 10,
+                    "balance_credits": 4821,
+                    "balance_usd": "4.821",
+                    "latency_ms": 868,
+                    "request_id": "req_XxaaNO8DBPxNzGP1"
+                }
+            }
+        }
+    ]
+}

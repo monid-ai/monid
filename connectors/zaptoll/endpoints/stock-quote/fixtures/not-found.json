@@ -1,0 +1,28 @@
+{
+    "name": "not-found",
+    "description": "raw recording (zaptoll#stock-quote, scenario not-found) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://zaptoll.com/v1/stocks/quote?tickers=ZZZZQQ"
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "charged": false,
+                    "reason": "upstream_error",
+                    "error": {
+                        "type": "upstream_error",
+                        "code": "upstream_error",
+                        "message": "Upstream query1.finance.yahoo.com returned HTTP 404.",
+                        "request_id": "req_NP4lvj1VeZAP-2RT",
+                        "credits_charged": 0,
+                        "balance_credits": 4798,
+                        "reason": "upstream_error"
+                    }
+                }
+            }
+        }
+    ]
+}
