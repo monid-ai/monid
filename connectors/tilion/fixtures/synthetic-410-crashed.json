@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-410-crashed",
+    "description": "SYNTHETIC, from docs.tilion.dev/account/errors: a 410 browser_crashed (object detail) means the browser is gone. Read once by verify.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/status"
+            },
+            "res": {
+                "status": 410,
+                "body": {
+                    "detail": {
+                        "error": "browser_crashed",
+                        "retryable": false,
+                        "message": "the browser crashed; open a new session"
+                    }
+                }
+            }
+        }
+    ]
+}
