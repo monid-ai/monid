@@ -1,0 +1,45 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/reach/screen.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/reach/screen",
+                "body": {
+                    "anchors": [
+                        "32.4709,-99.7099"
+                    ],
+                    "max_minutes": 30,
+                    "origins": [
+                        "32.4487,-99.7331",
+                        "31.9686,-99.9018"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "mode": "driving",
+                    "max_minutes": 30,
+                    "anchors": [
+                        {
+                            "input": "32.4709,-99.7099",
+                            "lat": 32.4709,
+                            "lon": -99.7099
+                        }
+                    ],
+                    "matches": [
+                        {
+                            "origin": "32.4487,-99.7331",
+                            "nearest_anchor_index": 0,
+                            "minutes": 5.4,
+                            "distance_m": 3820
+                        }
+                    ],
+                    "excluded_count": 1
+                }
+            }
+        }
+    ]
+}

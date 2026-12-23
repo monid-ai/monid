@@ -1,0 +1,236 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/marine/portfolio.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/marine/portfolio",
+                "body": {
+                    "as_of": "2026-11-28",
+                    "calls": [
+                        {
+                            "arrive": "2026-12-03",
+                            "depart": "2026-12-05",
+                            "unlocode": "DJJIB",
+                            "vessel_id": "hull-002"
+                        }
+                    ],
+                    "currency": "USD",
+                    "vessels": [
+                        {
+                            "imo": 9321483,
+                            "name": "EXAMPLE STAR",
+                            "position": {
+                                "lat": 13.2,
+                                "lng": 42.9
+                            },
+                            "tiv": 45000000,
+                            "vessel_id": "hull-001"
+                        },
+                        {
+                            "tiv": 30000000,
+                            "vessel_id": "hull-002"
+                        }
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "as_of": "2026-11-28",
+                    "currency": "USD",
+                    "vessel_count": 2,
+                    "tiv_total": 75000000.0,
+                    "portfolio_vessels_in_listed_areas": {
+                        "count": 1,
+                        "tiv": 45000000.0,
+                        "positions": {
+                            "in_listed_area": 1,
+                            "outside_listed_areas": 0,
+                            "position_not_supplied": 1
+                        },
+                        "vessels": [
+                            {
+                                "vessel_id": "hull-001",
+                                "imo": 9321483,
+                                "name": "EXAMPLE STAR",
+                                "tiv": 45000000.0,
+                                "state": "in_listed_area",
+                                "observed_on": "2026-11-28",
+                                "areas": [
+                                    {
+                                        "area_id": "country:eri",
+                                        "name": "Eritrea",
+                                        "circular": "JWLA-034",
+                                        "review_status": "machine_double_digitised",
+                                        "source_url": "https://lmalloyds.com/wp-content/uploads/2025/06/JWLA-034-Saudi-Arabia.pdf",
+                                        "scope": "all_waters"
+                                    },
+                                    {
+                                        "area_id": "waters:gulf_indian_ocean_red_sea",
+                                        "name": "Persian/Arabian Gulf, Gulf of Oman, Indian Ocean, Gulf of Aden and Southern Red Sea",
+                                        "circular": "JWLA-034",
+                                        "review_status": "machine_double_digitised",
+                                        "source_url": "https://lmalloyds.com/wp-content/uploads/2025/06/JWLA-034-Saudi-Arabia.pdf",
+                                        "scope": "all_waters"
+                                    }
+                                ]
+                            }
+                        ],
+                        "rule": "Only positions the caller supplies are used (no AIS). A vessel without one is counted as position_not_supplied, never as outside."
+                    },
+                    "scheduled_exposure": {
+                        "count": 1,
+                        "calls": [
+                            {
+                                "vessel_id": "hull-002",
+                                "unlocode": "DJJIB",
+                                "port_name": "Djibouti",
+                                "arrive": "2026-12-03",
+                                "depart": "2026-12-05",
+                                "tiv": 30000000.0,
+                                "state": "in_listed_area",
+                                "areas": [
+                                    {
+                                        "area": {
+                                            "area_id": "country:dji",
+                                            "name": "Djibouti",
+                                            "circular": "JWLA-033",
+                                            "review_status": "machine_double_digitised",
+                                            "source_url": "https://lmalloyds.com/wp-content/uploads/2026/03/JWLA-033_Iran.pdf",
+                                            "scope": "all_waters"
+                                        },
+                                        "days": 3
+                                    },
+                                    {
+                                        "area": {
+                                            "area_id": "waters:gulf_indian_ocean_red_sea",
+                                            "name": "Persian/Arabian Gulf, Gulf of Oman, Indian Ocean, Gulf of Aden and Southern Red Sea",
+                                            "circular": "JWLA-034",
+                                            "review_status": "machine_double_digitised",
+                                            "source_url": "https://lmalloyds.com/wp-content/uploads/2025/06/JWLA-034-Saudi-Arabia.pdf",
+                                            "scope": "all_waters"
+                                        },
+                                        "days": 3
+                                    }
+                                ]
+                            }
+                        ],
+                        "unknown_ports": [],
+                        "port_zone_tolerance_nm": 3.0
+                    },
+                    "aggregate_tiv_by_zone": [
+                        {
+                            "area": {
+                                "area_id": "waters:gulf_indian_ocean_red_sea",
+                                "name": "Persian/Arabian Gulf, Gulf of Oman, Indian Ocean, Gulf of Aden and Southern Red Sea",
+                                "circular": "JWLA-034",
+                                "review_status": "machine_double_digitised",
+                                "source_url": "https://lmalloyds.com/wp-content/uploads/2025/06/JWLA-034-Saudi-Arabia.pdf",
+                                "scope": "all_waters"
+                            },
+                            "tiv": 75000000.0,
+                            "vessel_count": 2,
+                            "tiv_by_position": 45000000.0,
+                            "vessels_by_position": 1,
+                            "tiv_by_schedule": 30000000.0,
+                            "vessels_by_schedule": 1
+                        },
+                        {
+                            "area": {
+                                "area_id": "country:eri",
+                                "name": "Eritrea",
+                                "circular": "JWLA-034",
+                                "review_status": "machine_double_digitised",
+                                "source_url": "https://lmalloyds.com/wp-content/uploads/2025/06/JWLA-034-Saudi-Arabia.pdf",
+                                "scope": "all_waters"
+                            },
+                            "tiv": 45000000.0,
+                            "vessel_count": 1,
+                            "tiv_by_position": 45000000.0,
+                            "vessels_by_position": 1,
+                            "tiv_by_schedule": 0.0,
+                            "vessels_by_schedule": 0
+                        }
+                    ],
+                    "port_accumulation": {
+                        "port_days_total": 3,
+                        "top": [
+                            {
+                                "unlocode": "DJJIB",
+                                "port_name": "Djibouti",
+                                "day": "2026-12-03",
+                                "vessel_count": 1,
+                                "tiv": 30000000.0,
+                                "vessel_ids": [
+                                    "hull-002"
+                                ],
+                                "areas": [
+                                    {
+                                        "area_id": "country:dji",
+                                        "name": "Djibouti",
+                                        "circular": "JWLA-033",
+                                        "review_status": "machine_double_digitised",
+                                        "source_url": "https://lmalloyds.com/wp-content/uploads/2026/03/JWLA-033_Iran.pdf",
+                                        "scope": "all_waters"
+                                    },
+                                    {
+                                        "area_id": "waters:gulf_indian_ocean_red_sea",
+                                        "name": "Persian/Arabian Gulf, Gulf of Oman, Indian Ocean, Gulf of Aden and Southern Red Sea",
+                                        "circular": "JWLA-034",
+                                        "review_status": "machine_double_digitised",
+                                        "source_url": "https://lmalloyds.com/wp-content/uploads/2025/06/JWLA-034-Saudi-Arabia.pdf",
+                                        "scope": "all_waters"
+                                    }
+                                ]
+                            },
+                            {
+                                "unlocode": "DJJIB",
+                                "port_name": "Djibouti",
+                                "day": "2026-12-04",
+                                "vessel_count": 1,
+                                "tiv": 30000000.0,
+                                "vessel_ids": [
+                                    "hull-002"
+                                ],
+                                "areas": [
+                                    {
+                                        "area_id": "country:dji",
+                                        "name": "Djibouti",
+                                        "circular": "JWLA-033",
+                                        "review_status": "machine_double_digitised",
+                                        "source_url": "https://lmalloyds.com/wp-content/uploads/2026/03/JWLA-033_Iran.pdf",
+                                        "scope": "all_waters"
+                                    },
+                                    {
+                                        "area_id": "waters:gulf_indian_ocean_red_sea",
+                                        "name": "Persian/Arabian Gulf, Gulf of Oman, Indian Ocean, Gulf of Aden and Southern Red Sea",
+                                        "circular": "JWLA-034",
+                                        "review_status": "machine_double_digitised",
+                                        "source_url": "https://lmalloyds.com/wp-content/uploads/2025/06/JWLA-034-Saudi-Arabia.pdf",
+                                        "scope": "all_waters"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "listed_areas": {
+                        "source_id": "JWC_LISTED_AREAS_POSTGIS",
+                        "current_areas": 34,
+                        "circulars": [
+                            "JWLA-004",
+                            "JWLA-011"
+                        ]
+                    },
+                    "port_sources": [
+                        {
+                            "source_id": "MARINE_PORTS_POSTGIS",
+                            "edition": "WPI 2026-09-29 + UN/LOCODE 2026-11-01"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,71 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/reach/nearest.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/reach/nearest",
+                "body": {
+                    "origin": "37.5302,-77.4110",
+                    "set": "substation",
+                    "n": 3,
+                    "filters": {
+                        "min_kv": 230
+                    },
+                    "mode": "straightline"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "op": "nearest",
+                    "origin": {
+                        "query": "37.5302,-77.4110",
+                        "lat": 37.5302,
+                        "lng": -77.411,
+                        "formatted_address": null,
+                        "accuracy_type": null,
+                        "accuracy": null,
+                        "error": null
+                    },
+                    "candidates": [
+                        {
+                            "name": "MANCHESTER",
+                            "lat": 37.49546269000007,
+                            "lng": -77.43218906399994,
+                            "attributes": {
+                                "max_voltage_kv": 230.0
+                            },
+                            "distance_miles": 2.6634637296172636,
+                            "distance_km": 4.286429372477166,
+                            "duration_seconds": null,
+                            "duration_minutes": null
+                        },
+                        {
+                            "name": "Charles City Road Substation",
+                            "lat": 37.51560255,
+                            "lng": -77.36597342265317,
+                            "attributes": {
+                                "max_voltage_kv": 230.0
+                            },
+                            "distance_miles": 2.6702665571173716,
+                            "distance_km": 4.2973774620975,
+                            "duration_seconds": null,
+                            "duration_minutes": null
+                        }
+                    ],
+                    "applied_filters": {
+                        "min_kv": 230.0
+                    },
+                    "paid_driving_calcs": 0,
+                    "billed_results": 0,
+                    "notes": [
+                        "coverage: United States"
+                    ],
+                    "count": null
+                }
+            }
+        }
+    ]
+}

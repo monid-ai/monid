@@ -1,0 +1,28 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/permits/{permit_id}.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.isotach.ai/v1/permits/%7Bpermit_id%7D"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "permit_id": "pmt_12_87c42748a0c600d6",
+                    "permit_number": "2026057389",
+                    "authority": {
+                        "authority_id": "fl:county:12086",
+                        "name": "Miami-Dade County"
+                    },
+                    "program": "electrical",
+                    "category": "addition",
+                    "use_class": "unknown",
+                    "raw_type": "ELEC",
+                    "description": "NEW ADDITION"
+                }
+            }
+        }
+    ]
+}

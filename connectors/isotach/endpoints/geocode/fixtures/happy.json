@@ -1,0 +1,22 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/geocode.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.isotach.ai/v1/geocode?address=21000+Atlantic+Blvd%2C+Dulles%2C+VA+20166"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "lat": 39.035307,
+                    "lon": -77.430133,
+                    "precision": "rooftop",
+                    "confidence": 1.0,
+                    "matched_address": "21000 Atlantic Blvd, Dulles, VA 20166"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,74 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/imagery/search.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/imagery/search",
+                "body": {
+                    "lat": 39.0155,
+                    "lon": -77.459,
+                    "radius_m": 250,
+                    "start": "2005-01-01T00:00:00Z",
+                    "end": "2026-12-31T00:00:00Z",
+                    "limit": 12
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "bbox": [
+                        -77.4618904,
+                        39.0132542
+                    ],
+                    "count": 12,
+                    "scenes": [
+                        {
+                            "scene_id": "scn_8c3c8d6688257c85",
+                            "collection_id": "optical_10m",
+                            "tier": "medium_optical",
+                            "captured_on": "2026-12-15T16:02:28.064000Z",
+                            "capture_end": null,
+                            "date_precision": "instant",
+                            "published_at": "2026-12-15T20:10:48.225000Z",
+                            "gsd_m": 10.0,
+                            "cloud_cover_pct": 99.99,
+                            "native_crs": "EPSG:32617",
+                            "bbox": [
+                                -77.941305,
+                                38.706573
+                            ],
+                            "available_styles": [
+                                "true_color",
+                                "true_color_enhanced"
+                            ],
+                            "crop_url": "/v1/imagery/scenes/scn_8c3c8d6688257c85/crop?bbox=-77.4618904%2C39.0132542%2C-77.4561096%2C39.0177458&width=512&height=512&format=png&style=true_color"
+                        },
+                        {
+                            "scene_id": "scn_b1b8c072b394c6f1",
+                            "collection_id": "optical_30m",
+                            "tier": "coarse_optical",
+                            "captured_on": "2026-12-13T15:46:40.432832Z",
+                            "capture_end": null,
+                            "date_precision": "instant",
+                            "published_at": "2026-12-15T09:21:57.846085Z",
+                            "gsd_m": 30.0,
+                            "cloud_cover_pct": 50.75,
+                            "native_crs": "EPSG:32618",
+                            "bbox": [
+                                -78.30655033481233,
+                                37.798284966829
+                            ],
+                            "available_styles": [
+                                "true_color",
+                                "true_color_enhanced"
+                            ],
+                            "crop_url": "/v1/imagery/scenes/scn_b1b8c072b394c6f1/crop?bbox=-77.4618904%2C39.0132542%2C-77.4561096%2C39.0177458&width=512&height=512&format=png&style=true_color"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,24 @@
+{
+    "name": "quota-exceeded-post",
+    "description": "429 quota_exceeded platform allowance refusal; mapped to billing_required with zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 429,
+                "headers": {
+                    "retry-after": "60"
+                },
+                "body": {
+                    "detail": {
+                        "error": "quota_exceeded",
+                        "message": "Monthly request allowance exhausted."
+                    }
+                }
+            }
+        }
+    ]
+}

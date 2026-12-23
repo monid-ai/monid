@@ -1,0 +1,30 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/requests/{request_id}.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.isotach.ai/v1/requests/req_01JEXAMPLE000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "request_id": "req_01JEXAMPLE000000000001",
+                    "status": "answered",
+                    "question": "Is this site in a county that bans new data centers?",
+                    "location": {
+                        "lat": 39.035307,
+                        "lon": -77.430133,
+                        "matched_address": "21000 Atlantic Blvd, Dulles, VA 20166"
+                    },
+                    "value": false,
+                    "unit": null,
+                    "answered_by": [
+                        "loudoun_county_zoning"
+                    ]
+                }
+            }
+        }
+    ]
+}

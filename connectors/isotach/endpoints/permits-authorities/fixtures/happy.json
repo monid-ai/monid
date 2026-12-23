@@ -1,0 +1,100 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/permits/authorities.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.isotach.ai/v1/permits/authorities?lat=39.0437&lng=-77.4875"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "authorities": [
+                        {
+                            "authority_id": "va:county:51107",
+                            "name": "Loudoun County",
+                            "kind": "county",
+                            "programs": [
+                                "building",
+                                "electrical"
+                            ],
+                            "delegated_by": null,
+                            "contact_url": "https://www.loudoun.gov/landmarc",
+                            "coverage_state": "complete",
+                            "geoid": "51107"
+                        },
+                        {
+                            "authority_id": "va:town:5134240",
+                            "name": "Town of Hamilton",
+                            "kind": "town",
+                            "programs": [
+                                "planning"
+                            ],
+                            "delegated_by": null,
+                            "contact_url": null,
+                            "coverage_state": "not_collected",
+                            "geoid": "5134240"
+                        }
+                    ],
+                    "county_fips": [
+                        "51107"
+                    ],
+                    "coverage": {
+                        "state": "partial",
+                        "note": "3 of 9 authorities here are collected; not collected: Town of Hamilton, Town of Hillsboro, Town of Lovettsville, Town of Middleburg, Town of Purcellville and 1 more. Counts here cover the collected authorities only.",
+                        "cells": [
+                            {
+                                "county_fips": "51107",
+                                "authority_id": "va:county:51107",
+                                "name": "Loudoun County",
+                                "state": "complete",
+                                "programs": [
+                                    "building",
+                                    "electrical"
+                                ],
+                                "feed_ids": [
+                                    "va-loudoun-landmarc-issued",
+                                    "va-loudoun-landmarc-submitted"
+                                ],
+                                "permits": 253546,
+                                "date_from": "1900-01-01",
+                                "newest_record_at": "2026-12-15",
+                                "as_of": "2026-12-15",
+                                "published_at": "2026-12-15T22:51:07.287437Z",
+                                "note": "This feed lists open permits only; permits no longer listed keep their last status (see last_seen_at and delisted_on). This feed lists issued permits only; statuses after issuance (finaled, expired, revoked) are not published, so its permits stay issued. Building permits back to January 2015 from the county's issued-permit reports (status as of each report). Loudoun County adopted zoning map amendments and district actions. Loudoun County Health Department permitted domestic, irrigation, heat pu",
+                                "place_geoid": null,
+                                "program": null,
+                                "effective_from": null,
+                                "effective_to": null
+                            },
+                            {
+                                "county_fips": "51107",
+                                "authority_id": "va:state:51000",
+                                "name": "Virginia Department of Energy, Division of Geology and Mineral Resources",
+                                "state": "complete",
+                                "programs": [
+                                    "grading_row"
+                                ],
+                                "feed_ids": [
+                                    "va-energy-mineral-mining-permits"
+                                ],
+                                "permits": 6,
+                                "date_from": "1968-02-27",
+                                "newest_record_at": "2002-07-25",
+                                "as_of": "2026-12-15",
+                                "published_at": "2026-12-15T22:51:07.287437Z",
+                                "note": "This feed lists issued permits only; statuses after issuance (finaled, expired, revoked) are not published, so its permits stay issued. Virginia Energy Mineral Mining Permits (ArcGIS) (454 live records). Town zoning permits (Leesburg, Purcellville, Middleburg, Hamilton, Hillsboro, Lovettsville, Round Hill) are not collected; county building, trade and health permits inside the towns are.",
+                                "place_geoid": null,
+                                "program": null,
+                                "effective_from": null,
+                                "effective_to": null
+                            }
+                        ]
+                    },
+                    "as_of": "2026-12-15T22:51:07.287437Z"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,72 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/data-centers/stats.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/data-centers/stats",
+                "body": {
+                    "filters": {
+                        "status": [
+                            "operational"
+                        ]
+                    },
+                    "where": {
+                        "state": "TX"
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "group_by": "status",
+                    "groups": [
+                        {
+                            "key": "operational",
+                            "name": null,
+                            "facilities": 168,
+                            "capacity_mw_total": null,
+                            "capacity_mw_reported": null,
+                            "capacity_by_kind": null
+                        }
+                    ],
+                    "total_groups": 1,
+                    "truncated": false,
+                    "total_facilities": 168,
+                    "capacity_mw_total": 4489.25,
+                    "capacity_mw_reported": 66,
+                    "capacity_by_kind": {
+                        "critical_it_mw": {
+                            "facilities": 30,
+                            "mw_total": 337.7
+                        },
+                        "utility_mw": {
+                            "facilities": 22,
+                            "mw_total": 1556.55
+                        },
+                        "estimated_it_mw": {
+                            "facilities": 5,
+                            "mw_total": 1391.0
+                        },
+                        "generator_mw": {
+                            "facilities": 2,
+                            "mw_total": 96.0
+                        },
+                        "planned_mw": {
+                            "facilities": 7,
+                            "mw_total": 1108.0
+                        }
+                    },
+                    "coverage": {
+                        "state": "complete",
+                        "counties": 254,
+                        "counties_loaded": 254,
+                        "note": "254 of 254 counties in this area are loaded; every county here is loaded.",
+                        "as_of": "2026-12-08"
+                    }
+                }
+            }
+        }
+    ]
+}

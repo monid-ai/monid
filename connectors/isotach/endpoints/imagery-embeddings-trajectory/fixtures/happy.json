@@ -1,0 +1,54 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/imagery/embeddings/trajectory.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/imagery/embeddings/trajectory",
+                "body": {
+                    "lat": 30.342222,
+                    "lon": -97.677992,
+                    "radius_m": 150,
+                    "start_year": 2017,
+                    "end_year": 2025
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "model": "isotach-surface-embeddings-v1",
+                    "collection_id": "surface_embeddings_10m",
+                    "bbox": [
+                        -97.6795533,
+                        30.3408745
+                    ],
+                    "dimensions": 64,
+                    "gsd_m": 10.0,
+                    "max_yoy_cosine_distance": 0.02918,
+                    "peak_change_year": 2024,
+                    "total_change_cosine_distance": 0.03862,
+                    "years": [
+                        {
+                            "year": 2017,
+                            "valid_pixel_pct": 100.0,
+                            "cosine_distance_prev": null,
+                            "l2_distance_prev": null,
+                            "cosine_distance_baseline": 0.0,
+                            "change_signal": "baseline"
+                        },
+                        {
+                            "year": 2018,
+                            "valid_pixel_pct": 100.0,
+                            "cosine_distance_prev": 0.01616,
+                            "l2_distance_prev": 0.17975,
+                            "cosine_distance_baseline": 0.01616,
+                            "change_signal": "stable"
+                        }
+                    ],
+                    "notes": "Annual 64-dimensional multi-modal surface embeddings (10 m). Year-over-year cosine distance >= 0.12 indicates major physical surface change."
+                }
+            }
+        }
+    ]
+}

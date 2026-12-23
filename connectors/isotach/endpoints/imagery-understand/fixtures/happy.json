@@ -1,0 +1,35 @@
+{
+    "name": "happy",
+    "description": "Trimmed recorded response for isotach#v1/imagery/understand.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.isotach.ai/v1/imagery/understand",
+                "body": {
+                    "lat": 40.0885,
+                    "lon": -82.7712,
+                    "radius_m": 220,
+                    "native_gsd": true,
+                    "question": "What is the roof material and condition, and is construction complete?",
+                    "correlate": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "understand_id": "und_01JEXAMPLE000000000001",
+                    "scene_id": "naip_oh_2023_example",
+                    "answer": "Large flat white membrane industrial roof in good condition; site grading and building shell appear complete.",
+                    "confidence": "high",
+                    "findings": [
+                        {
+                            "category": "roof",
+                            "summary": "White TPO/membrane roof, no visible ponding or structural damage"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
