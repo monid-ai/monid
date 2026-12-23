@@ -6,22 +6,25 @@
 
 The vaquill provider SHALL declare name `vaquill`, `request.baseUrl`
 `https://api.vaquill.ai/api/v1`, auth `presets.auth.bearer()`, timeouts 60 s
-request / 65 s run, credit pool `default` ("Vaquill credits"), and a
-provider-level `usage.consolidate` that plucks the top-level
-`creditsConsumed` receipt out of the output and claims it. The provider
-SHALL NOT declare a lifecycle, an `input.toRequest`, an
-`output.fromResponse` or an `output.fromError`.
+request / 60 s run, credit pool `default` ("Vaquill credits"), and a
+provider-level `usage.consolidate` that plucks the `creditsConsumed`
+receipt out of the output (at the top level, or under `meta` where the
+top level has none) and claims it. The provider SHALL NOT declare a
+lifecycle, an `input.toRequest`, an `output.fromResponse` or an
+`output.fromError`.
 
-The 60 s budget is deliberate: retrieval runs a hybrid dense plus sparse
-search and a cross-encoder rerank, and an `includeBody` page pulls up to 50
-full statute texts alongside it.
+`#search` and `#sections` SHALL raise their own timeouts to 90 s: an
+`includeBody` page pulls up to 50 full statute texts beside a hybrid
+search and rerank.
 
-#### Scenario: Claim wins and agrees
+#### Scenario: The receipt is the bill
 
 - **WHEN** `POST /us/statutes/search` returns a page reporting
-  `creditsConsumed: 4`
-- **THEN** usage is `{credits: {default: 4}, evidence: {call: 1}}` with no
-  `mismatch`, and `creditsConsumed` is absent from the output
+  `creditsConsumed: 4` (recorded before Vaquill's 2026-12-17 price cut)
+- **THEN** usage is `{credits: {default: 4}, evidence: {call: 1},
+  mismatch: {derived: {default: 2}}}`: the receipt settles, today's card
+  rides out as the derived fold, and `creditsConsumed` is absent from the
+  output
 
 #### Scenario: Absent meter falls back to the fold
 
@@ -51,12 +54,12 @@ Folder names are organisational only.
 ### Requirement: Inputs mirror the published OpenAPI without translation
 
 Every `schema/inputs.ts` SHALL mirror its published request schema with
-optionality only: no `.default()`, no invented fields, no `.strict()`. The
-vendor's documented defaults (`limit` 10, `offset` 0, `includeBody` false,
-`excerptChars` 500, `matchType` "any", `excludeRepealed` false on search,
-`includeBody` false on the batch lookup) SHALL be materialized at the
-BINDING in `endpoint.ts`, where the estimate can read them. No endpoint
-SHALL declare `input.toRequest`.
+optionality only: no `.default()` and no invented fields, as strict
+objects so an option Vaquill does not offer is refused before the wire.
+The vendor's documented defaults that an estimate reads (`limit` 10 and
+`includeBody` false on search, `includeBody` false on the batch lookup)
+SHALL be materialized at the BINDING in `endpoint.ts`. No endpoint SHALL
+declare `input.toRequest`.
 
 #### Scenario: The validated input is the wire request
 
@@ -68,7 +71,7 @@ SHALL declare `input.toRequest`.
 - **WHEN** `vaquill#us/statutes/count` runs with
   `corpusType: "CASE_LAW"`
 - **THEN** the run fails INVALID_INPUT before any wire call, because
-  `CASE_LAW` is not one of the 21 corpora Vaquill publishes
+  `CASE_LAW` is not one of the 39 corpora Vaquill publishes
 - **AND** `corpusType: "CFR"` is accepted
 
 #### Scenario: Date filters are real calendar dates
@@ -85,103 +88,86 @@ SHALL declare `input.toRequest`.
 - **THEN** each is accepted, because that union is the vendor's own shape,
   and an array travels as a repeated query key where the endpoint is a GET
 
-### Requirement: An empty answer is refunded, and must settle at zero
+### Requirement: Vaquill's receipt settles every call but the resolver
 
-Vaquill returns HTTP 200 with `creditsConsumed: 0` when a lookup finds
-nothing. `vaquill#us/statutes/count`, `vaquill#us/statutes/divisions`,
-`vaquill#us/statutes/section/{act_id}/cited-by`,
-`vaquill#us/statutes/section/{act_id}/definitions` and
-`vaquill#us/statutes/section/{act_id}/cross-state` SHALL therefore declare a
-PER_UNIT model at the list price whose quantity is an ANSWERED lookup,
-counted 1 or 0, rather than a flat PER_CALL.
+Every billable endpoint except `#resolve` SHALL settle at Vaquill's
+`creditsConsumed` receipt, an empty answer included. An endpoint whose
+answer can come back empty SHALL count the answer, 1 or 0, rather than a
+flat call, so the derived fold (what settles when the receipt is missing,
+and what the `mismatch` log compares it against) follows Vaquill's refund
+rule: `#count`, `#divisions`, `#search`, and the `body`, `related`,
+`cited-by`, `definitions` and `cross-state` section reads.
 
-A flat model cannot express the refund: a zero claim prunes to an empty
-claim, an empty claim falls back to the derived fold, and a flat fold would
-bill the list price for a call the vendor did not charge for. The threshold
-is a COUNTING rule owned by the fns, never a model shape (design D19).
-
-#### Scenario: A miss bills nothing
+#### Scenario: A refunded miss bills nothing
 
 - **WHEN** `#cross-state` returns an empty `neighbors`, `#definitions` an
-  empty `terms`, `#cited-by` an empty `citers`, `#count` a `count` of 0, or
-  `#divisions` an empty `divisions`, each with `creditsConsumed: 0`
-- **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
+  empty `terms`, `#cited-by` an empty `citers`, `#related` no neighbours,
+  `#count` a `count` of 0, `#divisions` an empty `divisions`, `#body` no
+  text on the date asked, or a filtered `#search` no rows, each with
+  `creditsConsumed: 0`
+- **THEN** the credits are `{}` and the evidence counts 0
+
+#### Scenario: An empty answer Vaquill charged for is billed
+
+- **WHEN** `#search` returns `results: []` with `creditsConsumed: 4`,
+  `#body` answers `available: false` with `creditsConsumed: 6`, or
+  `#changes` returns an empty page with `creditsConsumed: 1`
+- **THEN** the receipt is the bill
 
 #### Scenario: The price does not scale with the answer
 
 - **WHEN** `#cross-state` returns five equivalent provisions and
   `#definitions` returns forty-eight terms
-- **THEN** each settles at one answered lookup, 6 and 4 credits, matching
-  the vendor's claim
+- **THEN** each derives one answered call, 2 credits
 
 #### Scenario: The estimate quotes the list price
 
-- **WHEN** any of the five is estimated
-- **THEN** the promise is one answered lookup, because a pre-run hook cannot
-  know whether the corpus holds an answer; a miss settles below it, never
-  above
+- **WHEN** any endpoint is estimated
+- **THEN** the promise counts an answered call, because a pre-run hook
+  cannot know whether the corpus holds an answer
 
-### Requirement: An empty answer the vendor charges for is absorbed
+### Requirement: A citation in place of an actId adds the lookup
 
-Vaquill charges four answers that the caller SHALL NOT pay for: a
-`#search` page that matches nothing (4 credits), a `#section/{act_id}/body`
-outside the held editions, answered `available: false` (6 credits), an
-empty `#section/{act_id}/changes` page (1 credit), and a `#resolve`
-citation that does not resolve (2 credits each). Each of those endpoints
-SHALL declare a metered model whose quantity is the answer delivered, and
-SHALL override `usage.consolidate` to decline the vendor's claim in that
-case, so the derived fold settles at what the caller owes. The difference
-is the broker's cost.
+The seven `section/{act_id}` reads and `#sections` SHALL add a 1-credit
+`lookup` line for each distinct id that is not shaped like an `actId`
+(`ACT_ID_SHAPE`), kept even when the rest of the call is free.
+`#sections` SHALL NOT count the lookup for a citation Vaquill returns in
+`notFound`.
 
-#### Scenario: An empty search page bills nothing
+#### Scenario: A section read by citation
 
-- **WHEN** `#search` returns `results: []` with `creditsConsumed: 4`
-- **THEN** usage is `{credits: {}, evidence: {call: 0}}`, with no
-  `mismatch`, because the claim was declined rather than disputed
+- **WHEN** `#section/{act_id}` runs with `act_id: "42 USC 1983"`
+- **THEN** evidence is `{call: 1, lookup: 1}` and the derived fold is 2
 
-#### Scenario: A text outside the held editions bills nothing
+#### Scenario: The lookup outlives an empty answer
 
-- **WHEN** `#section/{act_id}/body` answers `available: false` with
-  `creditsConsumed: 6`
-- **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
-
-#### Scenario: A poll that finds nothing bills nothing
-
-- **WHEN** `#changes` returns an empty `changes` page with
-  `creditsConsumed: 1`
-- **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`; `#related`
-  stays flat, because its page is never empty for a known section
-
-#### Scenario: The estimate quotes the list price
-
-- **WHEN** `#search`, `#section/{act_id}/body` or `#changes` is estimated
-- **THEN** the promise counts one answered page or text, because a pre-run
-  hook cannot know whether the answer will be empty; an empty answer
-  settles below it, never above
+- **WHEN** `#cross-state` runs with a citation and finds no equivalent
+- **THEN** evidence is `{call: 0, lookup: 1}` and the derived fold is 1
 
 ### Requirement: The batch endpoints bill on their own measured bases
 
 `vaquill#us/statutes/sections` SHALL count sections RETURNED, and
-`vaquill#us/statutes/resolve` SHALL count citations RESOLVED.
+`vaquill#us/statutes/resolve` SHALL count citations RESOLVED, 1 credit
+each, declining Vaquill's claim (which covers misses too) and counting 0
+when Vaquill's receipt is 0 or absent.
 
 #### Scenario: A batch lookup refunds the ids it could not resolve
 
 - **WHEN** `#sections` is given one resolvable and one nonexistent `actId`
-- **THEN** evidence is `{section: 1}` and the bill is 2, matching the
-  vendor, and the unresolved id is reported in `notFound`
+- **THEN** evidence is `{section: 1}`, the derived fold is 1, and the
+  unresolved id is reported in `notFound`
 
 #### Scenario: A batch resolve does not bill the miss
 
 - **WHEN** `#resolve` is given one resolvable and one nonsense citation,
-  which the vendor bills 4 with `resolvedCount: 1`
-- **THEN** evidence is `{RESULT: 1}` and the bill is 2: the vendor's claim
-  is declined because it covers the miss, and the fold bills the hit
+  which Vaquill bills for both with `resolvedCount: 1`
+- **THEN** usage is `{credits: {default: 1}, evidence: {RESULT: 1}}`, with
+  no `mismatch`, because the claim was declined rather than disputed
 
-#### Scenario: A batch resolve with no miss adopts the vendor's claim
+#### Scenario: A resolve Vaquill did not charge for bills nothing
 
-- **WHEN** every citation in a `#resolve` batch resolves
-- **THEN** the vendor's `creditsConsumed` is the bill, 2 per citation, and
-  agrees with the fold
+- **WHEN** a `#resolve` answer carries `creditsConsumed: 0`, or none
+- **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
 
 #### Scenario: An empty batch is refused before the wire
 
@@ -192,55 +178,51 @@ is the broker's cost.
 #### Scenario: The resolve cap is the RAW list, not the unique count
 
 - **WHEN** `#resolve` runs with 60 copies of one citation
-- **THEN** it is accepted, because the vendor collapses duplicates BEFORE
-  applying its 50-unique cap, and that request bills 2 rather than being
-  refused
-- **AND** the mirror bounds the array at 500, the vendor's raw ceiling, so a
-  client-side cap of 50 would refuse a request the vendor accepts
+- **THEN** it is accepted and estimated at one citation, because the
+  vendor collapses duplicates BEFORE applying its 50-distinct cap
+- **AND** the mirror bounds the array at 500, the vendor's raw ceiling; the
+  50-distinct cap is left to Vaquill's 422, since a cross-field count does
+  not survive the compile to JSON Schema
 
 ### Requirement: Search prices the ranked page and its inline bodies apart
 
 `vaquill#us/statutes/search` SHALL declare a COMPOSITE of a metered `call`
-component at 4 credits per page that holds at least one hit and a metered
-`body` component at 6 credits per hit that returns full text under
-`includeBody`.
+component at 2 credits per page that holds at least one hit and a metered
+`body` component at 2 credits per hit that returns full text under
+`includeBody`. `#section/{act_id}` SHALL likewise add a 1-credit `body`
+line under `include=body`.
 
-#### Scenario: A plain page bills the search line only
+#### Scenario: A plain page derives the search line only
 
-- **WHEN** `#search` runs without `includeBody`
-- **THEN** usage is `{credits: {default: 4}, evidence: {call: 1}}`
+- **WHEN** `#search` runs without `includeBody` and returns rows
+- **THEN** evidence is `{call: 1}` and the derived fold is 2
 
-#### Scenario: Inline bodies bill at the ordinary body price
+#### Scenario: Inline bodies derive at the body price
 
 - **WHEN** `#search` runs with `includeBody` and two hits return text
-- **THEN** usage is `{credits: {default: 16}, evidence: {body: 2, call: 1}}`,
-  which is 4 + 2 x 6 and agrees with the vendor's claim
+- **THEN** evidence is `{body: 2, call: 1}` and the derived fold is 6
 
 #### Scenario: The estimate promises against the caller's own ceiling
 
 - **WHEN** `#search` is estimated with `limit: 10` and `includeBody`
-- **THEN** the promise is 64 credits, and a page that returns fewer bodies
-  settles below it, because a hit whose text cannot be resolved comes back
-  `body: null` and is refunded
+- **THEN** the promise is 22 credits, and a page that returns fewer bodies
+  derives below it
 
 #### Scenario: Paging depth is bounded
 
 - **WHEN** `#search` runs with `limit` above 50
 - **THEN** the run fails INVALID_INPUT, and `limit: 50` is accepted
 
-### Requirement: Coverage is free and takes no input
+### Requirement: Coverage is free
 
-`vaquill#us/statutes/coverage` SHALL declare the FREE model and no input
-schema.
+`vaquill#us/statutes/coverage` SHALL declare the FREE model, and take only
+an optional `state` and `include` list.
 
-#### Scenario: The one response with no meter
+#### Scenario: The meter one level down is stripped too
 
-- **WHEN** `#coverage` returns its matrix
-- **THEN** the body carries no TOP-LEVEL `creditsConsumed`, so the claim is
-  omitted and usage is `{credits: {}, evidence: {}}`
-- **AND** the `meta.creditsConsumed: 0` this endpoint reports one level down
-  survives the exact `pluck` untouched, as documented response data saying
-  the call was free
+- **WHEN** `#coverage` returns its matrix with `meta.creditsConsumed: 0`
+- **THEN** usage is `{credits: {}, evidence: {}}` and the receipt is absent
+  from `meta`
 
 ### Requirement: Every endpoint stays on the documented base url
 
@@ -250,4 +232,4 @@ Every compiled url SHALL begin
 #### Scenario: The compiled bundle does not drift off the surface
 
 - **WHEN** the compiled bundle is inspected
-- **THEN** all thirteen vaquill urls satisfy that prefix
+- **THEN** all thirteen vaquill statute urls satisfy that prefix

@@ -30,7 +30,8 @@ response. Nothing here needs a new engine capability.
 
 - **connectors/vaquill**: 13 sync endpoints against
   `https://api.vaquill.ai/api/v1`, bearer auth, all inheriting the
-  provider's credit pool and its vendor-meter `usage.consolidate`.
+  provider's credit pool and its vendor-meter `usage.consolidate`, except
+  `#resolve`, which bills its own count (below).
   - 4 POST: `/us/statutes/search`, `/us/statutes/sections`,
     `/us/statutes/resolve`, `/us/statutes/count`.
   - 9 GET: `/us/statutes/coverage`, `/us/statutes/divisions`, and the seven
@@ -40,47 +41,50 @@ response. Nothing here needs a new engine capability.
   included, so what an agent calls is what Vaquill documents. Folder names
   are organisational only.
 - **Faithful mirrors, no wire layer.** Each `schema/inputs.ts` mirrors its
-  published OpenAPI schema with optionality only, including the 21-value
-  `corpusType` vocabulary, the 79 publisher `source` slugs and the 140
-  response `fields`. No endpoint declares `input.toRequest` and none
-  declares `output.fromResponse`: the validated input IS the wire request,
-  and the vendor's body IS the output.
-- **Five endpoints are metered rather than flat, and that is a billing
-  decision, not a modelling flourish.** Vaquill REFUNDS a lookup that comes
-  back empty. Measured live: a cross-state comparison finding no equivalents
-  returns HTTP 200 with `creditsConsumed: 0`, and so do an empty count, an
-  empty browse level, a section nothing cites, and a chapter that defines
-  nothing. A flat `PER_CALL` cannot express that. A zero claim prunes to an
-  empty claim, an empty claim falls back to the derived fold, and the fold
-  would bill the list price for a call the vendor did not charge for. So
-  those five count an "answered lookup", 1 or 0, which is a COUNTING rule
-  owned by the fns (design D19).
-- **Four answers the vendor charges for are free to the caller, and the
-  broker absorbs them.** Measured live 2026-09-18: a search that matches
-  nothing bills 4, a section text `asOf` a date outside the held editions
-  answers `available: false` and bills 6, an empty change page bills 1, and
-  a citation that does not resolve bills 2. The caller pays nothing for any
-  of them. `#search`'s `call` line, `#section/{act_id}/body` and
-  `#section/{act_id}/changes` are therefore metered like the refunded five
-  (an answer delivered, 1 or 0), and each of the four endpoints overrides
-  `usage.consolidate` to DECLINE the vendor's claim in that case: the claim
-  would win at settle, so declining it is the only way the derived fold
-  (which counts 0) can be the bill. No `mismatch` rides out, because a
-  declined claim is not a disputed one. The vendor's charge is not
-  recorded anywhere in the run; it is the broker's cost.
+  published OpenAPI schema with optionality only, including the 39-value
+  `corpusType` vocabulary, the 214 publisher `source` slugs and the 176
+  response `fields`, as strict objects so an option Vaquill does not offer
+  is refused rather than forwarded. No endpoint declares `input.toRequest`
+  and none declares `output.fromResponse`: the validated input IS the wire
+  request, and the vendor's body IS the output, less the
+  `creditsConsumed` receipt (top level, and under `meta` on `#coverage`).
+- **Vaquill's receipt is the bill.** Every billable response carries
+  `creditsConsumed`, and the provider consolidate claims it, so the caller
+  pays what Vaquill took, as monid-services prod does. An empty answer
+  Vaquill charges for is billed (an empty search page, an empty change
+  poll, a body outside the held editions); one it refunds with
+  `creditsConsumed: 0` is free (an empty count, browse level, cited-by,
+  definitions, cross-state or related answer, and a body with no text on the
+  date asked). Endpoints whose answer can come back empty count the answer,
+  1 or 0, rather than a flat call: that count is what settles when a
+  response carries no receipt at all, and what the `mismatch` log compares
+  the receipt against.
 - **The two batch endpoints bill on different bases, and both were measured
   rather than assumed.** `#sections` bills per section RETURNED (one good id
-  and one junk id billed 2, not 4). The vendor bills `#resolve` per citation
-  SUBMITTED, miss included (one resolvable and one nonsense citation billed
-  4 with `resolvedCount: 1`), because the work is the lookup and not the
-  hit.
-- **`#search` is a composite**: a flat 4 for the ranked search plus the
-  ordinary 6-credit body line for each hit that returns text under
-  `includeBody`. Its estimate promises against `limit`, which is the only
-  body count a pre-run hook can read; the settle counts rows whose text
-  actually arrived.
-- Real recorded fixtures, 32 provider-level chains, including the five
-  refund recordings and a real 401 per request shape.
+  and one junk id billed one section, not two). Vaquill bills `#resolve` per
+  citation SUBMITTED, miss included (one resolvable and one nonsense
+  citation billed both with `resolvedCount: 1`); the endpoint declines that
+  claim and bills `resolvedCount`, 1 credit each, and nothing when Vaquill's
+  receipt is 0 or absent, as prod does.
+- **`#search` is a composite**: 2 for the ranked search plus a 2-credit
+  body line for each hit that returns text under `includeBody`. Its
+  estimate promises against `limit`, which is the only body count a
+  pre-run hook can read; the settle counts rows whose text actually
+  arrived.
+- **A citation in place of an `actId`** (on the seven `section/{act_id}`
+  reads and in `#sections`) costs 1 credit on top for Vaquill's lookup,
+  kept even when the rest of the call is free; `#sections` does not bill
+  the lookup for a citation it returns in `notFound`. `#section/{act_id}`
+  takes `include=body`, 1 credit on top.
+- **Prices follow Vaquill's card of 2026-12-22**, after its 2026-12-17 price
+  cut (prod: monid-services !1379): search 2 + 2 per body, section 1 (+1
+  body), sections 1 per section + 1 per body, body 2, resolve 1 per
+  resolved citation, related 2, cited-by 2, definitions 2, cross-state 2,
+  changes 1, count 1, divisions 1, coverage free, a citation lookup 1.
+  Fixtures recorded before the cut keep their old receipts; the tests pin
+  today's card through the derived fold (`mismatch.derived`).
+- Real recorded fixtures, 43 chains, including the refund recordings, the
+  charged empty answers and a real 401 per request shape.
 
 ## Capabilities
 
@@ -102,6 +106,11 @@ response. Nothing here needs a new engine capability.
 - **Three deprecated discovery endpoints are not ported** (`/states`,
   `/laws`, `/codes`). Vaquill hides them from its own OpenAPI document and
   supersedes them with `/coverage` and `/divisions`, both of which are here.
+- **Workspace gating and per-workspace rate limits are not ported.** Prod
+  limits the resolver to a shared 600 citations a minute and 3000 a day,
+  and the free `#coverage` to 60 calls a minute, and offers the resolver and
+  the free endpoints to workspaces only. This framework has no such
+  concept; Vaquill's own limits still apply.
 - No dollar conversion in the doc. The pool is Vaquill credits, published at
   $0.01 each; the conversion stays the broker card's job.
 

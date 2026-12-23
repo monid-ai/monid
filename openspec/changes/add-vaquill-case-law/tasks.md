@@ -4,3 +4,8 @@
 - [x] Rate table in provider.test.ts
 - [x] ids.lock.json
 - [x] `deno task check` and `deno task test`
+- [x] Align with prod (2026-12-22): receipt billing, the 2026-12-22 card,
+      `case-statutes`, resolve `text`, judge `include=stats`, prod input
+      schemas and descriptions
+- [ ] A 401 recording for `case-statutes`: none was recorded, so its
+      endpoint test has no provider-error case yet
