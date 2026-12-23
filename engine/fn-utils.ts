@@ -4,7 +4,6 @@ import {
     type FnEntry,
     formatZodError,
     getPath,
-    type HookLogger,
     type HttpResult,
     type Json,
     JsonPathError,
@@ -14,6 +13,7 @@ import {
     type LifecycleSleepFn,
     type LifecycleUtils,
     type MoneyUtil,
+    type OwnedResource,
     PATH_PATTERN,
     type ResourceOpUtils,
     type RunInput,
@@ -409,13 +409,37 @@ export function makeLifecycleUtils(opts: {
     return Object.freeze(utils);
 }
 
-/** Adapt the host Logger into the fn-facing HookLogger (ctx.logger). */
-export function toHookLogger(logger: Logger): HookLogger {
+/** The four line methods of the host Logger, without `child`: what the
+ *  engine logs with, and what it hands hooks as their HookLogger. */
+export type LineLogger = Omit<Logger, "child">;
+
+/**
+ * The host Logger as the engine and the hooks it links (`ctx.logger`;
+ * auth.inject's stays silent, see auth.ts) write to it: a line it fails to
+ * write is dropped, so logging never changes an outcome: not a settlement
+ * (a usage mismatch warn), not a teardown's verdict, not a hook's result,
+ * not the error a run throws. One wrap where the logger enters the engine,
+ * so no call site needs its own guard.
+ */
+export function bestEffortLogger(logger: Logger): LineLogger {
+    const line =
+        (level: keyof LineLogger) =>
+        (message: string, fields?: Record<string, unknown>): void => {
+            try {
+                // `void` also accepts an async method. Its rejection is
+                // dropped like a throw (unhandled, it would end the
+                // process), and nothing waits for the line to be written
+                const written: unknown = logger[level](message, fields);
+                Promise.resolve(written).catch(() => {});
+            } catch {
+                // dropped, see above
+            }
+        };
     return {
-        debug: (message, fields) => logger.debug(message, fields),
-        info: (message, fields) => logger.info(message, fields),
-        warn: (message, fields) => logger.warn(message, fields),
-        error: (message, fields) => logger.error(message, fields),
+        debug: line("debug"),
+        info: line("info"),
+        warn: line("warn"),
+        error: line("error"),
     };
 }
 
@@ -463,7 +487,12 @@ export function makeBoundedSleep(
 
 /** The REAL ownership window: validates the fn's query shape
  *  (FN_CONTRACT — the fn wrote it), delegates to the host reader
- *  (failures → RESOURCE_OP_FAILED, retriable). */
+ *  (failures → RESOURCE_OP_FAILED, retriable), and returns only the rows
+ *  the query names: that resource, and with an `externalId` that exact
+ *  instance. A reader that answers more (every row it has) can then
+ *  neither pass an ownership check (`rows.length > 0`) nor hand a hook
+ *  another instance as `rows[0]`; the engine's own gate reads the same
+ *  window. */
 export function makeResourcesWindow(
     label: string,
     reader: ResourceReader,
@@ -479,8 +508,10 @@ export function makeResourcesWindow(
                     }`,
                 );
             }
+            const { resource, externalId } = parsed.data;
+            let rows: OwnedResource[];
             try {
-                return await reader.owned(parsed.data);
+                rows = await reader.owned(parsed.data);
             } catch (error) {
                 // NORMALIZE host-reader failures to the retriable code —
                 // a foreign EngineError code from a reader (e.g. a host
@@ -496,6 +527,10 @@ export function makeResourcesWindow(
                     { cause: error },
                 );
             }
+            return rows.filter((row) =>
+                row.resource === resource &&
+                (externalId === undefined || row.externalId === externalId)
+            );
         },
     };
 }
@@ -517,7 +552,7 @@ export function undeclaredResources(label: string): LifecycleResources {
 /**
  * `ctx.utils` for RESOURCE fns (lifecycle verify/release/refresh, the
  * reconcileUsage meters, view reads): the pure ABI + `http` (raw calls
- * against the RESOURCE doc's provider origin, same-origin credential
+ * against the RESOURCE doc's resolved origin, same-origin credential
  * rule identical to endpoints) + bounded `sleep`. No view dispatch
  * (design D42): a meter performs its own reads.
  */

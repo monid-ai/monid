@@ -25,6 +25,7 @@ import {
     type RunnableResource,
 } from "@monid/connector-engine";
 import { compileBundle } from "@shared/compiler";
+import type { Logger } from "@shared/logging";
 import {
     type Fixture,
     type RecordedCall,
@@ -113,6 +114,8 @@ export interface RunEndpointOptions {
     resources?: OwnedResource[];
     /** The opaque scope token `ensure` fns see (default "test-scope"). */
     scopeKey?: string;
+    /** The host logger (default: the engine's silent one). */
+    logger?: Logger;
 }
 
 function testTransport(opts: {
@@ -193,6 +196,7 @@ export async function loadEndpoint(
         ...(opts.mode === "replay" ? { sleep: () => Promise.resolve() } : {}),
         resources: fixtureReader(opts.resources ?? []),
         scopeKey: opts.scopeKey ?? "test-scope",
+        ...(opts.logger ? { logger: opts.logger } : {}),
     });
     return await engine.load(opts.unit);
 }
@@ -243,19 +247,21 @@ export async function loadResource(
  * bill it renders.
  *
  * No fixture and no mode: `usage.estimate` is a PURE hook over the validated
- * input, so there is nothing to replay. The transport rejects every call,
- * which turns an estimate that reaches for IO into a test failure rather than
- * a silent network hit (the same guard `deno task engine:estimate` uses).
+ * input, so there is nothing to replay. The transport and the resource reader
+ * reject every call, which turns an estimate that reaches for IO into a test
+ * failure rather than a silent network hit. A resource-bound doc needs a
+ * reader just to load (D32); the estimate itself never reads it.
+ * `deno task engine:estimate` prints this function's result.
  */
 export async function estimateEndpoint(
     unit: SealedUnit,
     input: RunInput,
 ): Promise<Usage> {
+    const noIo = () =>
+        Promise.reject(new Error("estimate is pure — no IO allowed"));
     const loaded = await new Engine({
-        transport: {
-            execute: () =>
-                Promise.reject(new Error("estimate is pure — no IO allowed")),
-        },
+        transport: { execute: noIo },
+        resources: { owned: noIo },
     }).load(unit);
     return loaded.estimate(input);
 }

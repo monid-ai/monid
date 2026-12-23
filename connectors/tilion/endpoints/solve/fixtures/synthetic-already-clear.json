@@ -1,0 +1,29 @@
+{
+    "name": "synthetic-already-clear",
+    "description": "SYNTHETIC, not recorded: the documented already_clear answer (REST reference, Solve) for example.com with no challenge: solved false, already_clear true, bills nothing. A real solve was not run (it spends solver credit).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/solve",
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "url": "https://example.com/"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "solved": false,
+                    "kind": "cloudflare",
+                    "reason": "nothing_to_solve: no challenge found on the page",
+                    "elapsed_ms": 170,
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "timeout_s": 45.0,
+                    "timeout_clamped": false,
+                    "already_clear": true
+                }
+            }
+        }
+    ]
+}
