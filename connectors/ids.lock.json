@@ -833,6 +833,7 @@
         "vaquill#us/cases/{case_id}",
         "vaquill#us/cases/{case_id}/citations",
         "vaquill#us/cases/{case_id}/parentheticals",
+        "vaquill#us/cases/{case_id}/statutes",
         "vaquill#us/courts",
         "vaquill#us/courts/{court_id}",
         "vaquill#us/dockets/list",

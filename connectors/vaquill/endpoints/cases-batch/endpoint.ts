@@ -1,14 +1,29 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zInput } from "./schema/inputs.ts";
 
+/**
+ * `POST /us/cases/batch`: up to 50 cases in one call.
+ *
+ * 1 credit per case returned (`results`); an id that matches no case is
+ * listed in `notFound` and not charged.
+ */
 export default defineEndpoint({
     meta: {
         displayName: "Get US Cases (Batch)",
-        summary: "Up to 50 court decisions in one call.",
+        summary: "Get the records of up to 50 US court cases in one call.",
         description:
-            "The same record as one case lookup, for up to 50 case ids. Ids that match nothing are listed in `notFound` and not charged.",
-        docsUrl: "https://www.vaquill.ai/docs/api-guide/quickstart",
+            "The same record as a single case lookup, for up to 50 case " +
+            "ids, in the order sent: court, dates, parties, reporter " +
+            "citations, judges and the ids of its opinions. Ids that match " +
+            "nothing come back in notFound. Opinion text is a separate " +
+            "call.",
+        docsUrl:
+            "https://www.vaquill.ai/docs/api-reference/us-case-law/get-several-us-court-decisions",
         categories: ["legal-research"],
+        notes: [
+            "1 credit per case returned. Ids in notFound are free; the hold " +
+            "covers every distinct id sent.",
+        ],
     },
     request: { method: "POST", path: "/us/cases/batch" },
     input: { schema: { body: zInput } },
@@ -16,7 +31,8 @@ export default defineEndpoint({
         model: {
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.RESULT,
-            consumes: { credit: "default", amount: 2 },
+            consumes: { credit: "default", amount: 1 },
+            label: "cases returned",
         },
         /** Distinct ids: the vendor collapses duplicates before pricing. */
         estimate: ({ data }) => {
@@ -29,6 +45,8 @@ export default defineEndpoint({
                 },
             };
         },
+        /** One per row served. The ids Vaquill does not charge sit in
+         *  their own lists beside `results`, never in it. */
         evidence: ({ data, utils }) => ({
             counts: {
                 RESULT: utils.json.optionalLen(data.output, "$.results") ?? 0,

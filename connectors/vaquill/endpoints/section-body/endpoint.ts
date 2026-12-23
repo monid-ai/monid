@@ -5,36 +5,44 @@ import { zSectionBodyQueryParams } from "./schema/inputs.ts";
 /**
  * `GET /us/statutes/section/{act_id}/body`: the section's full text.
  *
- * 6 credits whatever the length, and the same 6 whether or not `asOf`
- * sends it through the point-in-time reconstruction. This is the same line
- * that `includeBody` adds per row on search and on the batch lookup.
+ * 2 credits whatever the length or `format`. This is the same price that
+ * `includeBody` adds per row on search, and that a section with its text
+ * costs on the bulk lookup.
  *
- * TEXT-OR-FREE billing, which is why this is metered rather than flat. An
- * `asOf` date outside the held editions answers 200 with `available: false`
- * and every text field null, and the vendor still charges the 6 (verified
- * live 2026-09-18). The caller pays nothing for that answer; the broker
- * absorbs it. A flat `PER_CALL` folds to 6 regardless, so the billable
- * quantity is "text delivered", counted 1 or 0, and the endpoint's own
- * `consolidate` declines the vendor's claim when no text was served.
+ * TEXT-OR-FREE billing, which is why the line is metered rather than flat.
+ * Vaquill refunds a call that returns no text (live 2026-12-13: an `asOf`
+ * before the held editions answered `available: false` and reported 0), so
+ * its 0 receipt claims nothing and the derived fold settles, counting 0. A
+ * section that did not exist yet on the `asOf` date is a charged answer
+ * (`asOf.existed: false`), and its receipt is the claim that wins.
+ *
+ * A citation in place of the actId adds the 1-credit lookup on its own
+ * line, kept even when the rest of the call is free (`ACT_ID_SHAPE` in
+ * ../../schema/common.ts tells the two apart; the hooks repeat it).
  */
 export default defineEndpoint({
     meta: {
-        displayName: "Get US Statute Full Text",
-        summary: "Full text of one statute section, optionally as of a date.",
-        description: "The operative text of a section, as published. " +
-            "`format` picks the representation (plain text, the " +
-            "publisher's HTML, the section without surrounding notes, or " +
-            "the enacted text alone) and `structured` adds a parsed " +
-            "subsection tree so a pincite can be addressed directly. " +
-            "`asOf` reconstructs the text as it stood on a past date, " +
-            "which is what you want when reading a contract or a filing " +
-            "against the law in force at the time rather than today's. " +
-            "The response carries the source URL and publisher credit " +
-            "alongside the text.",
+        displayName: "Get Section Text",
+        summary: "Get the full official text of one US law section by actId, " +
+            "optionally as of a past date.",
+        description:
+            "Fetch the publisher's text of a statute, regulation, rule, or " +
+            "guidance section. Returns html and plain text, sourceUrl (the " +
+            "official government page to cite), and, where the section can " +
+            "be split, the operative content apart from the sourceCredit " +
+            "line and the notes apparatus (amendment, revision, and " +
+            "effective-date notes). Supports structured output (markdown " +
+            "plus a subsections tree with pinpoint citations) and asOf " +
+            "point-in-time retrieval with a provenance block naming the " +
+            "edition or observed change the answer rests on. Suited for " +
+            "quoting law verbatim, feeding operative text to a model, and " +
+            "reading a section as it stood on a past date.",
         docsUrl:
             "https://www.vaquill.ai/docs/api-reference/us-statutes/get-statute-full-text",
         categories: ["legal-research"],
         notes: [
+            "Usually free when no text is returned. If asOf.existed is " +
+            "false, the call is charged.",
             "Read `asOf.engine` before trusting `asOf.isBounded`, because " +
             "the flag means a different thing under each engine. Under " +
             "`stored_edition` the answer comes from published editions " +
@@ -45,6 +53,8 @@ export default defineEndpoint({
             "observed after your date, so `isBounded: true` means only " +
             "that no affecting change was observed, which is weaker than " +
             "there having been none.",
+            "Passing a citation instead of an actId adds 1 credit, kept " +
+            "even when the rest of the call is free.",
         ],
     },
     request: { method: "GET", path: "/us/statutes/section/{act_id}/body" },
@@ -56,43 +66,48 @@ export default defineEndpoint({
     },
     usage: {
         model: {
-            kind: UsageModelKind.PER_UNIT,
-            unit: Unit.RESULT,
-            consumes: { credit: "default", amount: 6 },
-            label: "section text",
-            description: "one per call that serves the text; an `asOf` date " +
-                "outside the held editions (`available: false`) is free",
-        },
-        /** A pre-run promise cannot know whether an edition covers the
-         *  date, so it quotes the list price. A miss settles BELOW this,
-         *  never above. */
-        estimate: () => ({ counts: { RESULT: 1 } }),
-        evidence: ({ data, utils }) => {
-            const available = utils.json.optionalGet(
-                data.output,
-                "$.available",
-            );
-            return { counts: { RESULT: available === false ? 0 : 1 } };
-        },
-        /** The provider-wide receipt strip, with one difference: when the
-         *  vendor served no text (`available: false`) its 6-credit claim is
-         *  NOT adopted, so the derived fold settles at nothing. */
-        consolidate: ({ data, utils }) => {
-            const { value, rest } = utils.json.pluck(
-                data.output,
-                "$.creditsConsumed",
-            );
-            const available = utils.json.optionalGet(
-                data.output,
-                "$.available",
-            );
-            return {
-                credits: {
-                    ...(typeof value === "number" && available !== false
-                        ? { default: value }
-                        : {}),
+            kind: UsageModelKind.COMPOSITE,
+            components: {
+                call: {
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.RESULT,
+                    consumes: { credit: "default", amount: 2 },
+                    label: "section text",
+                    description:
+                        "one per call that serves the text; a call that " +
+                        "returns none (`available: false`) is refunded",
                 },
-                output: rest,
+                lookup: {
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.RESULT,
+                    consumes: { credit: "default", amount: 1 },
+                    label: "citation lookup",
+                    description: "1 when act_id is a citation rather than " +
+                        "an actId; kept even when the rest of the call is " +
+                        "free",
+                },
+            },
+        },
+        /** A pre-run promise cannot know whether the answer comes back
+         *  empty, so it quotes the list price. A refunded miss settles
+         *  BELOW this, never above. */
+        estimate: ({ data }) => {
+            const cited = !/^[A-Za-z0-9][A-Za-z0-9.-]*_[A-Za-z0-9._-]+$/
+                .test(data.input.pathParams?.act_id ?? "");
+            return { counts: { call: 1, ...(cited ? { lookup: 1 } : {}) } };
+        },
+        evidence: ({ data, utils }) => {
+            const cited = !/^[A-Za-z0-9][A-Za-z0-9.-]*_[A-Za-z0-9._-]+$/
+                .test(data.input.pathParams?.act_id ?? "");
+            const answered = utils.json.optionalGet(
+                data.output,
+                "$.available",
+            ) !== false;
+            return {
+                counts: {
+                    call: answered ? 1 : 0,
+                    ...(cited ? { lookup: 1 } : {}),
+                },
             };
         },
     },

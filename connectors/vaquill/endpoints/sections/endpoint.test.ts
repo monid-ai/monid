@@ -24,9 +24,12 @@ Deno.test(`${ID} happy: an id that resolves to nothing is refunded, so two asked
 
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
+    // the receipt (2, before Vaquill's 2026-12-17 price cut) is the bill;
+    // today's card derives 1 for the one section returned
     assertEquals(result.usage, {
         credits: { default: 2 },
         evidence: { section: 1 },
+        mismatch: { derived: { default: 1 } },
     });
     // the vendor's receipt is consolidated away, never handed on
     assertEquals(
@@ -75,7 +78,7 @@ Deno.test(`${ID} schema gate: an empty actIds is refused: there is nothing to lo
         await estimateEndpoint(unit, {
             body: { actIds: ["USC_T42_C21_S1983"] },
         }),
-        { credits: { default: 2 }, evidence: { section: 1 } },
+        { credits: { default: 1 }, evidence: { section: 1 } },
     );
 });
 
@@ -107,7 +110,8 @@ Deno.test({
 
 Deno.test(`${ID} estimate counts DISTINCT actIds, because the vendor collapses duplicates before pricing`, async () => {
     const unit = await testSealedUnit(ID);
-    // verified live: three copies of one actId return count 1 and bill 2
+    // verified live 2026-09-17: three copies of one actId return count 1
+    // and bill one section
     assertEquals(
         await estimateEndpoint(unit, {
             body: {
@@ -118,7 +122,7 @@ Deno.test(`${ID} estimate counts DISTINCT actIds, because the vendor collapses d
                 ],
             },
         }),
-        { credits: { default: 2 }, evidence: { section: 1 } },
+        { credits: { default: 1 }, evidence: { section: 1 } },
     );
     // the body line rides the same distinct count
     assertEquals(
@@ -128,6 +132,32 @@ Deno.test(`${ID} estimate counts DISTINCT actIds, because the vendor collapses d
                 includeBody: true,
             },
         }),
-        { credits: { default: 8 }, evidence: { section: 1, body: 1 } },
+        { credits: { default: 2 }, evidence: { section: 1, body: 1 } },
     );
+});
+
+Deno.test(`${ID} a citation id bills its lookup when it resolves, and not when it comes back in notFound`, async () => {
+    const unit = await testSealedUnit(ID);
+    const actIds = ["42 USC 1983", "99 ZZC 9999"];
+    // the hold quotes both lookups
+    assertEquals(await estimateEndpoint(unit, { body: { actIds } }), {
+        credits: { default: 4 },
+        evidence: { section: 2, lookup: 2 },
+    });
+    // the recorded answer, as if those two had been sent: one section back,
+    // the second echoed in notFound
+    const fixture = await loadFixture(`${FIXTURES}sections-partial-ok.json`);
+    const body = fixture.calls[0].res.body as Record<string, Json>;
+    body.notFound = ["99 ZZC 9999"];
+    delete body.creditsConsumed;
+    const result = await runEndpoint({
+        unit,
+        input: { body: { actIds } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.usage, {
+        credits: { default: 2 },
+        evidence: { section: 1, lookup: 1 },
+    });
 });

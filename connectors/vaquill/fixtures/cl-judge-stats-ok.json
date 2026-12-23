@@ -1,0 +1,269 @@
+{
+    "name": "cl-judge-stats-ok",
+    "description": "Get Judge with include=stats: recorded live 2026-12-13, at 2 credits for the lookup and 2 for the statistics (1 and 2 since Vaquill's 2026-12-17 price cut).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/judges/USJDG_3BAB374AFEC35377BAA5?include=stats"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "judge": {
+                        "judgeId": "USJDG_3BAB374AFEC35377BAA5",
+                        "name": "Sonia Sotomayor",
+                        "nameFirst": "Sonia",
+                        "nameMiddle": null,
+                        "nameLast": "Sotomayor",
+                        "nameSuffix": null,
+                        "dateOfBirth": "1954-01-01",
+                        "dateOfBirthPrecision": "year",
+                        "dateOfDeath": null,
+                        "dateOfDeathPrecision": null,
+                        "birthCity": "Bronx",
+                        "birthState": "NY",
+                        "birthCountry": "United States",
+                        "deathCity": null,
+                        "deathState": null,
+                        "deathCountry": null,
+                        "fjcBiographicalId": 2243,
+                        "gender": "female",
+                        "aliasOfJudgeId": null,
+                        "positions": [
+                            {
+                                "courtId": null,
+                                "positionType": null,
+                                "jobTitle": "Assistant district attorney",
+                                "organizationName": null,
+                                "appointedByJudgeId": null,
+                                "howSelected": null,
+                                "dateNominated": null,
+                                "dateConfirmed": null,
+                                "dateStart": "1979-01-01",
+                                "dateStartPrecision": "year",
+                                "dateEnd": "1984-01-01",
+                                "dateEndPrecision": "year",
+                                "endReason": null
+                            },
+                            {
+                                "courtId": null,
+                                "positionType": null,
+                                "jobTitle": "Private practice",
+                                "organizationName": "New York City",
+                                "appointedByJudgeId": null,
+                                "howSelected": null,
+                                "dateNominated": null,
+                                "dateConfirmed": null,
+                                "dateStart": "1984-01-01",
+                                "dateStartPrecision": "year",
+                                "dateEnd": "1992-01-01",
+                                "dateEndPrecision": "year",
+                                "endReason": null
+                            },
+                            {
+                                "courtId": "US_FED_NYSD",
+                                "positionType": "judge",
+                                "jobTitle": null,
+                                "organizationName": null,
+                                "appointedByJudgeId": "USJDG_681007FDF31AE0F73215",
+                                "howSelected": "appointed_by_president",
+                                "dateNominated": "1991-11-27",
+                                "dateConfirmed": "1992-08-11",
+                                "dateStart": "1992-08-12",
+                                "dateStartPrecision": "day",
+                                "dateEnd": "1998-10-13",
+                                "dateEndPrecision": "day",
+                                "endReason": "other_position"
+                            },
+                            {
+                                "courtId": "US_FED_CA2",
+                                "positionType": "judge",
+                                "jobTitle": null,
+                                "organizationName": null,
+                                "appointedByJudgeId": "USJDG_5E5F8F42FCDBFB054C2E",
+                                "howSelected": "appointed_by_president",
+                                "dateNominated": "1997-06-25",
+                                "dateConfirmed": "1998-10-02",
+                                "dateStart": "1998-10-07",
+                                "dateStartPrecision": "day",
+                                "dateEnd": "2009-08-07",
+                                "dateEndPrecision": "day",
+                                "endReason": "other_position"
+                            },
+                            {
+                                "courtId": "US_FED_SCOTUS",
+                                "positionType": "judge",
+                                "jobTitle": null,
+                                "organizationName": null,
+                                "appointedByJudgeId": "USJDG_621A268DA2C4ABFC80A2",
+                                "howSelected": "appointed_by_president",
+                                "dateNominated": "2009-06-01",
+                                "dateConfirmed": "2009-08-06",
+                                "dateStart": "2009-08-06",
+                                "dateStartPrecision": "day",
+                                "dateEnd": null,
+                                "dateEndPrecision": null,
+                                "endReason": null
+                            }
+                        ],
+                        "education": [
+                            {
+                                "schoolName": "Princeton University",
+                                "degreeLevel": "bachelors",
+                                "degreeDetail": "B.A.",
+                                "degreeYear": 1976
+                            },
+                            {
+                                "schoolName": "Yale University",
+                                "degreeLevel": "juris_doctor",
+                                "degreeDetail": "J.D.",
+                                "degreeYear": 1979
+                            }
+                        ],
+                        "politicalAffiliations": [
+                            {
+                                "party": "republican",
+                                "basis": "appointer",
+                                "dateStart": "1991-11-27",
+                                "dateEnd": "1997-06-25"
+                            },
+                            {
+                                "party": "democratic",
+                                "basis": "appointer",
+                                "dateStart": "1997-06-25",
+                                "dateEnd": "2009-06-01"
+                            },
+                            {
+                                "party": "democratic",
+                                "basis": "appointer",
+                                "dateStart": "2009-06-01",
+                                "dateEnd": null
+                            }
+                        ],
+                        "stats": {
+                            "cases": 424,
+                            "casesIsLowerBound": false,
+                            "byYear": [
+                                {
+                                    "year": 1993,
+                                    "cases": 19
+                                },
+                                {
+                                    "year": 1994,
+                                    "cases": 14
+                                },
+                                {
+                                    "year": 1995,
+                                    "cases": 26
+                                },
+                                {
+                                    "year": 1996,
+                                    "cases": 10
+                                },
+                                {
+                                    "year": 1997,
+                                    "cases": 29
+                                },
+                                {
+                                    "year": 1998,
+                                    "cases": 29
+                                },
+                                {
+                                    "year": 1999,
+                                    "cases": 2
+                                },
+                                {
+                                    "year": 2007,
+                                    "cases": 21
+                                },
+                                {
+                                    "year": 2008,
+                                    "cases": 57
+                                },
+                                {
+                                    "year": 2009,
+                                    "cases": 21
+                                },
+                                {
+                                    "year": 2010,
+                                    "cases": 1
+                                },
+                                {
+                                    "year": 2016,
+                                    "cases": 3
+                                },
+                                {
+                                    "year": 2017,
+                                    "cases": 17
+                                },
+                                {
+                                    "year": 2018,
+                                    "cases": 20
+                                },
+                                {
+                                    "year": 2019,
+                                    "cases": 22
+                                },
+                                {
+                                    "year": 2020,
+                                    "cases": 24
+                                },
+                                {
+                                    "year": 2021,
+                                    "cases": 23
+                                },
+                                {
+                                    "year": 2022,
+                                    "cases": 20
+                                },
+                                {
+                                    "year": 2023,
+                                    "cases": 13
+                                },
+                                {
+                                    "year": 2024,
+                                    "cases": 17
+                                },
+                                {
+                                    "year": 2025,
+                                    "cases": 23
+                                },
+                                {
+                                    "year": 2026,
+                                    "cases": 13
+                                }
+                            ],
+                            "byCourt": [
+                                {
+                                    "courtId": "US_FED_SCOTUS",
+                                    "cases": 196
+                                },
+                                {
+                                    "courtId": "US_FED_NYSD",
+                                    "cases": 129
+                                },
+                                {
+                                    "courtId": "US_FED_CA2",
+                                    "cases": 99
+                                }
+                            ],
+                            "byRole": {
+                                "authored": 325,
+                                "panel": 99
+                            },
+                            "byOutcome": [
+                                {
+                                    "outcome": null,
+                                    "cases": 424
+                                }
+                            ]
+                        }
+                    },
+                    "creditsConsumed": 4,
+                    "processingTimeMs": 1308.9
+                }
+            }
+        }
+    ]
+}

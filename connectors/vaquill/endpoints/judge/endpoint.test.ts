@@ -24,7 +24,8 @@ Deno.test(`${ID} happy`, async () => {
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
         "credits": { "default": 2 },
-        "evidence": { "CALL": 1 },
+        "evidence": { "judge": 1 },
+        "mismatch": { "derived": { "default": 1 } },
     });
     // the whole recorded answer comes back, minus the vendor's receipt
     const recorded = (await loadFixture(`${FIXTURES}cl-judge-ok.json`))
@@ -66,7 +67,7 @@ Deno.test(`${ID} schema gate: bad input is refused before the wire`, async () =>
         () =>
             estimateEndpoint(unit, {
                 "pathParams": { "judge_id": "USJDG_3BAB374AFEC35377BAA5" },
-                "queryParams": { "include": "stats" },
+                "queryParams": { "include": "disclosures" },
             }),
         Error,
         "INVALID_INPUT",
@@ -74,7 +75,39 @@ Deno.test(`${ID} schema gate: bad input is refused before the wire`, async () =>
     // the accepted twin
     await estimateEndpoint(unit, {
         "pathParams": { "judge_id": "USJDG_3BAB374AFEC35377BAA5" },
+        "queryParams": { "include": "stats" },
     });
+});
+
+Deno.test(`${ID} include=stats: 2 credits on top, and none when the counts time out`, async () => {
+    const unit = await testSealedUnit(ID);
+    const input = { ...INPUT, "queryParams": { "include": "stats" } };
+    assertEquals((await estimateEndpoint(unit, input)).credits, {
+        "default": 3,
+    });
+    const answered = await runEndpoint({
+        unit,
+        input,
+        mode: "replay",
+        fixture: await loadFixture(`${FIXTURES}cl-judge-stats-ok.json`),
+    });
+    assertEquals(answered.usage, {
+        "credits": { "default": 4 },
+        "evidence": { "judge": 1, "stats": 1 },
+        "mismatch": { "derived": { "default": 3 } },
+    });
+    // the same answer with the counts timed out: the stats line drops
+    const fixture = await loadFixture(`${FIXTURES}cl-judge-stats-ok.json`);
+    const body = fixture.calls[0].res.body as Record<string, Json>;
+    (body.judge as Record<string, Json>).stats = null;
+    const timedOut = await runEndpoint({
+        unit,
+        input,
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(timedOut.usage.evidence, { "judge": 1 });
+    assertEquals(timedOut.usage.mismatch?.derived, { "default": 1 });
 });
 
 Deno.test({

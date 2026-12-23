@@ -6,11 +6,19 @@ import {
     zOffset,
 } from "../../../schema/case-law.ts";
 
-export const zInput = z.strictObject({
-    name: z.string().min(2).max(100).optional().describe("Match on the name."),
-    courtId: zCourtId.optional().describe("One court."),
-    active: z.boolean().optional().describe("Sitting judges only."),
-    limit: zLimit.optional().describe("Rows per page, up to 100."),
-    offset: zOffset.optional().describe("Rows to skip, up to 10000."),
-    cursor: zCursor.optional().describe("The previous page's `nextCursor`."),
-});
+/** Mirror of the judges query string (OpenAPI read 2026-12-13). */
+export const zInput = z.object({
+    name: z.string().min(2).max(100).optional().describe(
+        "Words of the judge's name, e.g. 'Sotomayor'.",
+    ),
+    courtId: zCourtId.optional().describe(
+        "Keep only judges who have held a position on this court.",
+    ),
+    active: z.boolean().optional().describe(
+        "true for judges with a position that has no end date, false for " +
+            "the others.",
+    ),
+    limit: zLimit,
+    offset: zOffset,
+    cursor: zCursor,
+}).strict();

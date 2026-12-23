@@ -1,50 +1,41 @@
-import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
-import { zInput } from "./schema/inputs.ts";
 import { z } from "zod";
+import { defineEndpoint, UsageModelKind } from "@shared/core";
 import { zJudgeId } from "../../schema/case-law.ts";
+import { zInput } from "./schema/inputs.ts";
 
-const zPath = z.object({ judge_id: zJudgeId });
-
+/**
+ * `GET /us/judges/{judge_id}/disclosures`: the disclosure reports held for
+ * one judge.
+ *
+ * Flat 1 credit a page, an empty page included; a 404 is not charged.
+ */
 export default defineEndpoint({
     meta: {
         displayName: "Judge Financial Disclosures",
-        summary: "The disclosure reports held for a judge.",
+        summary: "List the financial disclosure reports filed by one US judge.",
         description:
-            "Financial disclosure reports for one judge, newest year first.",
-        docsUrl: "https://www.vaquill.ai/docs/api-guide/quickstart",
+            "Which disclosure reports are held for a judge, newest year " +
+            "first: report year, type and page count. Headers only: the " +
+            "reports' files and their line items (investments, gifts, " +
+            "positions) are not available.",
+        docsUrl:
+            "https://www.vaquill.ai/docs/api-reference/us-courts-and-judges/list-a-judges-financial-disclosures",
         categories: ["legal-research"],
+        notes: [
+            "An empty page is an answer and costs the same.",
+        ],
     },
     request: { method: "GET", path: "/us/judges/{judge_id}/disclosures" },
-    input: { schema: { queryParams: zInput, pathParams: zPath } },
+    input: {
+        schema: {
+            pathParams: z.object({ judge_id: zJudgeId }).strict(),
+            queryParams: zInput,
+        },
+    },
     usage: {
         model: {
-            kind: UsageModelKind.PER_UNIT,
-            unit: Unit.RESULT,
+            kind: UsageModelKind.PER_CALL,
             consumes: { credit: "default", amount: 1 },
-        },
-        estimate: () => ({ counts: { RESULT: 1 } }),
-        evidence: ({ data, utils }) => ({
-            counts: {
-                RESULT:
-                    (utils.json.optionalLen(data.output, "$.results") ?? 0) > 0
-                        ? 1
-                        : 0,
-            },
-        }),
-        consolidate: ({ data, utils }) => {
-            const { value, rest } = utils.json.pluck(
-                data.output,
-                "$.creditsConsumed",
-            );
-            const rows = utils.json.optionalLen(data.output, "$.results") ?? 0;
-            return {
-                credits: {
-                    ...(typeof value === "number" && rows > 0
-                        ? { default: value }
-                        : {}),
-                },
-                output: rest,
-            };
         },
     },
 });

@@ -32,6 +32,7 @@ Deno.test(`${ID} happy`, async () => {
     assertEquals(result.usage, {
         "credits": { "default": 2 },
         "evidence": { "RESULT": 1 },
+        "mismatch": { "derived": { "default": 1 } },
     });
     // the whole recorded answer comes back, minus the vendor's receipt
     const recorded = (await loadFixture(`${FIXTURES}cl-cases-batch-ok.json`))

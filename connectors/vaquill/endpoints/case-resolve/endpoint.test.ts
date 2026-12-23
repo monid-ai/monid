@@ -22,8 +22,10 @@ Deno.test(`${ID} happy`, async () => {
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
+    // one of the two citations matched: Vaquill's receipt (4, before its
+    // 2026-12-17 price cut) is declined and the match count is the bill
     assertEquals(result.usage, {
-        "credits": { "default": 2 },
+        "credits": { "default": 1 },
         "evidence": { "RESULT": 1 },
     });
     // the whole recorded answer comes back, minus the vendor's receipt
@@ -73,8 +75,22 @@ Deno.test(`${ID} schema gate: bad input is refused before the wire`, async () =>
         Error,
         "INVALID_INPUT",
     );
-    // the accepted twin
+    // citations OR text, never both and never neither
+    for (
+        const body of [
+            { "citations": ["410 U.S. 113"], "text": "410 U.S. 113" },
+            {},
+        ] as Json[]
+    ) {
+        await assertRejects(
+            () => estimateEndpoint(unit, { body }),
+            Error,
+            "INVALID_INPUT",
+        );
+    }
+    // the accepted twins
     await estimateEndpoint(unit, { "body": { "citations": ["410 U.S. 113"] } });
+    await estimateEndpoint(unit, { "body": { "text": "410 U.S. 113" } });
 });
 
 Deno.test({
@@ -110,7 +126,50 @@ Deno.test("vaquill#us/cases/resolve: a repeated citation beside a miss bills onc
         fixture,
     });
     assertEquals(result.usage, {
-        credits: { default: 2 },
+        credits: { default: 1 },
         evidence: { RESULT: 1 },
+    });
+});
+
+Deno.test("vaquill#us/cases/resolve: matched = Vaquill's distinct citations less its distinct misses", async () => {
+    // 12 citations sent, 9 distinct to Vaquill, 2 of them not_found
+    const fixture = await loadFixture(
+        `${FIXTURES}cl-case-resolve-mixed-ok.json`,
+    );
+    const input = { body: fixture.calls[0].req.body as Json };
+    const unit = await testSealedUnit(ID);
+    const result = await runEndpoint({ unit, input, mode: "replay", fixture });
+    assertEquals(result.usage, {
+        credits: { default: 7 },
+        evidence: { RESULT: 7 },
+    });
+    // the hold counts the distinct strings sent, before Vaquill folds them
+    assertEquals((await estimateEndpoint(unit, input)).credits, {
+        default: 11,
+    });
+});
+
+Deno.test("vaquill#us/cases/resolve: text bills the citations Vaquill found in it and matched", async () => {
+    const unit = await testSealedUnit(ID);
+    const input = {
+        body: {
+            text: "See 323 U. S. 134, 140; Gray v. Powell, 314 U. S. 402; " +
+                "322 U. S. 111; Michigan v. EPA, 576 U. S. 743, 750; " +
+                "522 U. S. 359, 374; 517 U. S. 735; 545 U. S. 967.",
+        },
+    };
+    const result = await runEndpoint({
+        unit,
+        input,
+        mode: "replay",
+        fixture: await loadFixture(`${FIXTURES}cl-case-resolve-text-ok.json`),
+    });
+    assertEquals(result.usage, {
+        credits: { default: 7 },
+        evidence: { RESULT: 7 },
+    });
+    // the hold counts the citation shapes in the text
+    assertEquals((await estimateEndpoint(unit, input)).credits, {
+        default: 7,
     });
 });

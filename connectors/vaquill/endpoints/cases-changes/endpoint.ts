@@ -1,46 +1,35 @@
-import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { defineEndpoint, UsageModelKind } from "@shared/core";
 import { zInput } from "./schema/inputs.ts";
 
+/**
+ * `GET /us/cases/changes`: the change feed for keeping a copy in sync.
+ *
+ * Flat 1 credit a page, an empty page included.
+ */
 export default defineEndpoint({
     meta: {
         displayName: "US Case Changes",
-        summary: "Cases added or changed since a moment.",
+        summary: "List the US court cases added, changed or removed since a " +
+            "moment.",
         description:
-            "Cases added or updated since a timestamp, oldest change first, for keeping a copy in sync.",
-        docsUrl: "https://www.vaquill.ai/docs/api-guide/quickstart",
+            "A change feed for keeping a copy in sync, oldest change first. " +
+            "Each row carries the caseId, changeType (upsert, or removed " +
+            "when the case was taken down and the copy should be deleted), " +
+            "whether it was added or updated, and when. Page with " +
+            "nextCursor and the same since; start the next sync from asOf.",
+        docsUrl:
+            "https://www.vaquill.ai/docs/api-reference/us-case-law/cases-added-or-changed-since-a-moment",
         categories: ["legal-research"],
+        notes: [
+            "An empty page is an answer and costs the same.",
+        ],
     },
     request: { method: "GET", path: "/us/cases/changes" },
     input: { schema: { queryParams: zInput } },
     usage: {
         model: {
-            kind: UsageModelKind.PER_UNIT,
-            unit: Unit.RESULT,
+            kind: UsageModelKind.PER_CALL,
             consumes: { credit: "default", amount: 1 },
-        },
-        estimate: () => ({ counts: { RESULT: 1 } }),
-        evidence: ({ data, utils }) => ({
-            counts: {
-                RESULT:
-                    (utils.json.optionalLen(data.output, "$.results") ?? 0) > 0
-                        ? 1
-                        : 0,
-            },
-        }),
-        consolidate: ({ data, utils }) => {
-            const { value, rest } = utils.json.pluck(
-                data.output,
-                "$.creditsConsumed",
-            );
-            const rows = utils.json.optionalLen(data.output, "$.results") ?? 0;
-            return {
-                credits: {
-                    ...(typeof value === "number" && rows > 0
-                        ? { default: value }
-                        : {}),
-                },
-                output: rest,
-            };
         },
     },
 });

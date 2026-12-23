@@ -24,7 +24,7 @@ Deno.test(`${ID} happy`, async () => {
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
         "credits": { "default": 2 },
-        "evidence": { "RESULT": 1 },
+        "evidence": { "CALL": 1 },
     });
     // the whole recorded answer comes back, minus the vendor's receipt
     const recorded = (await loadFixture(`${FIXTURES}cl-dockets-list-ok.json`))
@@ -78,7 +78,7 @@ Deno.test(`${ID} schema gate: bad input is refused before the wire`, async () =>
     await estimateEndpoint(unit, { "queryParams": { "limit": 100 } });
 });
 
-Deno.test(`${ID} empty: free to the caller`, async () => {
+Deno.test(`${ID} empty: Vaquill charged it, so its receipt is the bill`, async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: {
@@ -91,7 +91,10 @@ Deno.test(`${ID} empty: free to the caller`, async () => {
         fixture: await loadFixture(`${FIXTURES}cl-dockets-list-empty-ok.json`),
     });
     assertEquals(result.isProviderError, false);
-    assertEquals(result.usage.credits, {});
+    assertEquals(result.usage, {
+        "credits": { "default": 2 },
+        "evidence": { "CALL": 1 },
+    });
 });
 
 Deno.test({

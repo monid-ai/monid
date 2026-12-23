@@ -1,50 +1,44 @@
-import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
-import { zInput } from "./schema/inputs.ts";
 import { z } from "zod";
+import { defineEndpoint, UsageModelKind } from "@shared/core";
 import { zOpinionId } from "../../schema/case-law.ts";
+import { zInput } from "./schema/inputs.ts";
 
-const zPath = z.object({ opinion_id: zOpinionId });
-
+/**
+ * `GET /us/opinions/{opinion_id}/citations`: the citation graph around one
+ * opinion.
+ *
+ * Flat 1 credit a page, an empty page included; a 404 is not charged.
+ */
 export default defineEndpoint({
     meta: {
         displayName: "Opinion Citations",
-        summary: "What an opinion cites, or what cites it.",
+        summary:
+            "List the opinions that cite one US court opinion, or the ones " +
+            "it cites.",
         description:
-            "Citation edges of one opinion, in either direction, with treatment labels.",
-        docsUrl: "https://www.vaquill.ai/docs/api-guide/quickstart",
+            "The citation graph around one opinion, such as a dissent, " +
+            "rather than the whole case. Each row carries the other case " +
+            "and opinion, mentionCount, and the strongest treatment found " +
+            "with its category and confidence, or null when none is held. " +
+            "Opinions of the same case are left out.",
+        docsUrl:
+            "https://www.vaquill.ai/docs/api-reference/us-case-law/opinion-citations-in-either-direction",
         categories: ["legal-research"],
+        notes: [
+            "An empty page is an answer and costs the same.",
+        ],
     },
     request: { method: "GET", path: "/us/opinions/{opinion_id}/citations" },
-    input: { schema: { queryParams: zInput, pathParams: zPath } },
+    input: {
+        schema: {
+            pathParams: z.object({ opinion_id: zOpinionId }).strict(),
+            queryParams: zInput,
+        },
+    },
     usage: {
         model: {
-            kind: UsageModelKind.PER_UNIT,
-            unit: Unit.RESULT,
+            kind: UsageModelKind.PER_CALL,
             consumes: { credit: "default", amount: 1 },
-        },
-        estimate: () => ({ counts: { RESULT: 1 } }),
-        evidence: ({ data, utils }) => ({
-            counts: {
-                RESULT:
-                    (utils.json.optionalLen(data.output, "$.results") ?? 0) > 0
-                        ? 1
-                        : 0,
-            },
-        }),
-        consolidate: ({ data, utils }) => {
-            const { value, rest } = utils.json.pluck(
-                data.output,
-                "$.creditsConsumed",
-            );
-            const rows = utils.json.optionalLen(data.output, "$.results") ?? 0;
-            return {
-                credits: {
-                    ...(typeof value === "number" && rows > 0
-                        ? { default: value }
-                        : {}),
-                },
-                output: rest,
-            };
         },
     },
 });

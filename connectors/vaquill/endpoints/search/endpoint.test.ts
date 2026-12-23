@@ -38,9 +38,12 @@ Deno.test(`${ID} happy: a plain page bills the flat search line only`, async () 
 
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
+    // the receipt (4, before Vaquill's 2026-12-17 price cut) is the bill;
+    // today's card derives 2
     assertEquals(result.usage, {
         credits: { default: 4 },
         evidence: { call: 1 },
+        mismatch: { derived: { default: 2 } },
     });
     // the vendor's receipt is consolidated away, never handed on
     assertEquals(
@@ -83,13 +86,14 @@ Deno.test(`${ID} schema gate: limit above the vendor's 50 is refused before the 
         "INVALID_INPUT",
     );
     // the accepted twin, proving the gate is not simply rejecting
-    // everything: 50 is accepted, so the gate is not simply rejecting every limit. Checked through the PURE estimate, so
-    // no fixture and no wire call is involved.
+    // everything: 50 is accepted, so the gate is not simply rejecting
+    // every limit. Checked through the PURE estimate, so no fixture and no
+    // wire call is involved.
     assertEquals(
         await estimateEndpoint(unit, {
             body: { query: "insider trading", limit: 50 },
         }),
-        { credits: { default: 4 }, evidence: { call: 1 } },
+        { credits: { default: 2 }, evidence: { call: 1 } },
     );
 });
 
@@ -137,7 +141,7 @@ Deno.test(`${ID} includeBody: the flat search plus one body line per row that re
     // the PROMISE, before the wire: `limit` is the only body count a
     // pre-run estimate can read, so it quotes the ceiling
     assertEquals(await estimateEndpoint(unit, input), {
-        credits: { default: 16 },
+        credits: { default: 6 },
         evidence: { body: 2, call: 1 },
     });
 
@@ -147,11 +151,13 @@ Deno.test(`${ID} includeBody: the flat search plus one body line per row that re
         mode: "replay",
         fixture: await loadFixture(`${FIXTURES}search-bodies-ok.json`),
     });
-    // and the BILL: both rows returned text, so 4 + 2 x 6, agreeing with
-    // the vendor's own claim, so no `mismatch` key
+    // and the BILL: the receipt, 4 + 2 x 6 on the card before Vaquill's
+    // 2026-12-17 price cut. Both rows returned text, so today's card
+    // derives 2 + 2 x 2
     assertEquals(result.usage, {
         credits: { default: 16 },
         evidence: { body: 2, call: 1 },
+        mismatch: { derived: { default: 6 } },
     });
     const rows = (result.output as Record<string, Json>)
         .results as Record<string, Json>[];
@@ -176,12 +182,13 @@ Deno.test(`${ID} a thin page estimates high and settles low`, async () => {
     };
     // the promise: `limit` is the only body count a pre-run hook can read
     assertEquals(await estimateEndpoint(unit, input), {
-        credits: { default: 64 },
+        credits: { default: 22 },
         evidence: { body: 10, call: 1 },
     });
     // the bill: this scope holds 9 sections, not 10, so the settle counts 9
-    // bodies and comes in under the promise. 4 + 9 x 6 = 58, which is what
-    // the vendor claimed, so no `mismatch` rides out.
+    // bodies and comes in under the promise. The receipt is 4 + 9 x 6 = 58
+    // on the card before Vaquill's 2026-12-17 price cut; today's card
+    // derives 2 + 9 x 2 = 20.
     const result = await runEndpoint({
         unit,
         input,
@@ -191,6 +198,7 @@ Deno.test(`${ID} a thin page estimates high and settles low`, async () => {
     assertEquals(result.usage, {
         credits: { default: 58 },
         evidence: { body: 9, call: 1 },
+        mismatch: { derived: { default: 20 } },
     });
     assertEquals(
         ((result.output as Record<string, Json>).results as unknown[]).length,
@@ -198,7 +206,7 @@ Deno.test(`${ID} a thin page estimates high and settles low`, async () => {
     );
 });
 
-Deno.test(`${ID} empty page: the vendor charges the search, the caller pays nothing`, async () => {
+Deno.test(`${ID} empty page: Vaquill charged the search, so its receipt is the bill`, async () => {
     const unit = await testSealedUnit(ID);
     const input = {
         body: {
@@ -211,7 +219,7 @@ Deno.test(`${ID} empty page: the vendor charges the search, the caller pays noth
     // the promise is the list price: a pre-run hook cannot know the page
     // will be empty
     assertEquals(await estimateEndpoint(unit, input), {
-        credits: { default: 4 },
+        credits: { default: 2 },
         evidence: { call: 1 },
     });
     const result = await runEndpoint({
@@ -222,10 +230,59 @@ Deno.test(`${ID} empty page: the vendor charges the search, the caller pays noth
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    // `creditsConsumed: 4` in the fixture is declined; the fold counts 0
-    // answered pages and no body rows
-    assertEquals(result.usage, { credits: {}, evidence: { call: 0 } });
+    // `creditsConsumed: 4` in the fixture is the bill; the fold counts 0
+    // answered pages and rides out as the mismatch
+    assertEquals(result.usage, {
+        credits: { default: 4 },
+        evidence: { call: 0 },
+        mismatch: { derived: {} },
+    });
     const output = result.output as Record<string, Json>;
     assertEquals((output.results as unknown[]).length, 0);
     assertEquals("creditsConsumed" in output, false);
+});
+
+Deno.test(`${ID} empty page Vaquill did not charge for: the caller pays nothing`, async () => {
+    const unit = await testSealedUnit(ID);
+    const result = await runEndpoint({
+        unit,
+        input: {
+            body: {
+                query: "habeas corpus",
+                corpusType: "USC",
+                titleNumber: 99,
+                limit: 1,
+            },
+        },
+        mode: "replay",
+        fixture: await loadFixture(`${FIXTURES}search-filtered-empty-ok.json`),
+    });
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, { credits: {}, evidence: { call: 0 } });
+});
+
+Deno.test(`${ID} includeBody: a row whose text could not be resolved bills no body`, async () => {
+    const unit = await testSealedUnit(ID);
+    // the recorded two-body page, with the second row's text unresolved
+    const fixture = await loadFixture(`${FIXTURES}search-bodies-ok.json`);
+    const body = fixture.calls[0].res.body as Record<string, Json>;
+    (body.results as Record<string, Json>[])[1].body = null;
+    delete body.creditsConsumed;
+    const result = await runEndpoint({
+        unit,
+        input: {
+            body: {
+                query: "insider trading penalties",
+                limit: 2,
+                includeBody: true,
+                fields: ["actId", "citation", "title", "body"],
+            },
+        },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.usage, {
+        credits: { default: 4 },
+        evidence: { body: 1, call: 1 },
+    });
 });

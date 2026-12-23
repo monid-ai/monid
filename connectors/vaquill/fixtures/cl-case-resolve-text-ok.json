@@ -1,0 +1,122 @@
+{
+    "name": "cl-case-resolve-text-ok",
+    "description": "Resolve Case Citations from a document: recorded live 2026-12-13 for a 200,000-character text holding 7 distinct citations, at 2 credits each (1 since Vaquill's 2026-12-17 price cut). The text sent is left out: replay matches the method and URL only. Trimmed with the recorder's trim pass.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "index": 0,
+                            "status": "resolved",
+                            "case": {
+                                "caseId": "USCASE_FDFD4F4FEDAB7CA93302",
+                                "caseName": "Skidmore v. Swift & Co.",
+                                "caseNameShort": "Skidmore",
+                                "caseNameFull": "SKIDMORE Et Al. v. SWIFT & CO.",
+                                "docketNumber": "12",
+                                "court": {
+                                    "courtId": "US_FED_SCOTUS",
+                                    "name": "Supreme Court of the United States",
+                                    "shortName": "Supreme Court",
+                                    "level": "supreme",
+                                    "stateCode": null
+                                },
+                                "decisionDate": "1944-12-04",
+                                "decisionDatePrecision": "day",
+                                "publicationStatus": "published",
+                                "citations": [
+                                    "323 U.S. 134",
+                                    "65 S. Ct. 161"
+                                ],
+                                "sourceUrl": null,
+                                "citedByCount": 6311,
+                                "outcome": null,
+                                "addedAt": "2026-11-21T11:39:36.746892Z",
+                                "updatedAt": "2026-12-10T06:11:58.876304Z",
+                                "firstSeenAt": null,
+                                "sourcePublishedDate": null,
+                                "citeable": "unknown",
+                                "leadOpinionId": "USOP_5255BFE17F8ADA9FA1B0",
+                                "status": null
+                            },
+                            "candidates": [],
+                            "candidatesTotal": null,
+                            "candidatesTruncated": false,
+                            "reason": null,
+                            "otherCitations": [],
+                            "matched": "323\nU. S. 134",
+                            "start": 96005,
+                            "end": 96018,
+                            "form": "full",
+                            "citation": "323 U.S. 134",
+                            "pinpoint": "140",
+                            "antecedentIndex": null,
+                            "caseStatus": null
+                        },
+                        {
+                            "index": 1,
+                            "status": "resolved",
+                            "case": {
+                                "caseId": "USCASE_01E7B9B06434C2E6D0A7",
+                                "caseName": "Gray v. Powell",
+                                "caseNameShort": "Gray",
+                                "caseNameFull": "GRAY, DIRECTOR OF THE BITUMINOUS COAL DIVISION OF THE DEPARTMENT OF THE INTERIOR, Et Al. v. POWELL Et Al., RECEIVERS",
+                                "docketNumber": "18",
+                                "court": {
+                                    "courtId": "US_FED_SCOTUS",
+                                    "name": "Supreme Court of the United States",
+                                    "shortName": "Supreme Court",
+                                    "level": "supreme",
+                                    "stateCode": null
+                                },
+                                "decisionDate": "1941-12-15",
+                                "decisionDatePrecision": "day",
+                                "publicationStatus": "published",
+                                "citations": [
+                                    "314 U.S. 402",
+                                    "62 S. Ct. 326"
+                                ],
+                                "sourceUrl": null,
+                                "citedByCount": 323,
+                                "outcome": null,
+                                "addedAt": "2026-11-21T11:39:36.746892Z",
+                                "updatedAt": "2026-12-01T04:45:31.020801Z",
+                                "firstSeenAt": null,
+                                "sourcePublishedDate": null,
+                                "citeable": "unknown",
+                                "leadOpinionId": "USOP_031B7E69DB25447D60B1",
+                                "status": null
+                            },
+                            "candidates": [],
+                            "candidatesTotal": null,
+                            "candidatesTruncated": false,
+                            "reason": null,
+                            "otherCitations": [],
+                            "matched": "314 U. S. 402",
+                            "start": 96306,
+                            "end": 96319,
+                            "form": "full",
+                            "citation": "314 U.S. 402",
+                            "pinpoint": null,
+                            "antecedentIndex": null,
+                            "caseStatus": null
+                        }
+                    ],
+                    "count": 14,
+                    "resolved": 6,
+                    "distinctCitations": 7,
+                    "statusCases": 0,
+                    "unresolvedShortForms": 2,
+                    "creditsConsumed": 14,
+                    "processingTimeMs": 2869
+                }
+            }
+        }
+    ]
+}

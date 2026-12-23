@@ -1,46 +1,46 @@
-import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { defineEndpoint, UsageModelKind } from "@shared/core";
 import { zInput } from "./schema/inputs.ts";
 
+/**
+ * `POST /us/cases/search`: full-text search over US court opinions.
+ *
+ * Flat 2 credits a page, an empty page included: Vaquill charges the search
+ * whatever it finds, and its receipt is the bill.
+ */
 export default defineEndpoint({
     meta: {
         displayName: "Search US Case Law",
-        summary: "Full-text search over US court opinions.",
+        summary: "Search the full text of US court opinions by word, phrase, " +
+            "court, judge or date.",
         description:
-            "Search the text of US court opinions, best match first, filtered by court, state, decision date, publication status, judge, case name or docket number. Each hit carries the case, its lead opinion id and passages with character offsets into the opinion text.",
-        docsUrl: "https://www.vaquill.ai/docs/api-guide/quickstart",
+            "Full-text search over US federal and state court opinions, one " +
+            "result per case. Returns the case (name, court, date, reporter " +
+            "citations, citedByCount), leadOpinionId and the matching " +
+            "passages with their character offsets. Supports exact phrases " +
+            "and filters for court, state, judge, date, case name, docket " +
+            "number, publication status and citation count. poolTruncated: " +
+            "true means more matches exist than can be paged to. Sorting by " +
+            "cited_by can run out of time on a common query and return a " +
+            "free 422. Drop sort or narrow the query. A null status on a " +
+            "case does not mean it is good law.",
+        docsUrl:
+            "https://www.vaquill.ai/docs/api-reference/us-case-law/search-us-court-opinions",
         categories: ["legal-research"],
+        notes: [
+            "An empty page is an answer and costs the same.",
+            "Already know the citation? The case resolver costs half a " +
+            "search per citation and confirms the case exists. To read a " +
+            "result's opinion, pass its leadOpinionId (or its opinionId " +
+            "when that is null) to the opinion text endpoint. Statutes and " +
+            "regulations are in the statutes search.",
+        ],
     },
     request: { method: "POST", path: "/us/cases/search" },
     input: { schema: { body: zInput } },
     usage: {
         model: {
-            kind: UsageModelKind.PER_UNIT,
-            unit: Unit.RESULT,
-            consumes: { credit: "default", amount: 4 },
-        },
-        estimate: () => ({ counts: { RESULT: 1 } }),
-        evidence: ({ data, utils }) => ({
-            counts: {
-                RESULT:
-                    (utils.json.optionalLen(data.output, "$.results") ?? 0) > 0
-                        ? 1
-                        : 0,
-            },
-        }),
-        consolidate: ({ data, utils }) => {
-            const { value, rest } = utils.json.pluck(
-                data.output,
-                "$.creditsConsumed",
-            );
-            const rows = utils.json.optionalLen(data.output, "$.results") ?? 0;
-            return {
-                credits: {
-                    ...(typeof value === "number" && rows > 0
-                        ? { default: value }
-                        : {}),
-                },
-                output: rest,
-            };
+            kind: UsageModelKind.PER_CALL,
+            consumes: { credit: "default", amount: 2 },
         },
     },
 });

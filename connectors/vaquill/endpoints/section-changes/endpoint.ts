@@ -3,38 +3,42 @@ import { zActIdPathParams } from "../../schema/common.ts";
 import { zSectionChangesQueryParams } from "./schema/inputs.ts";
 
 /**
- * `GET /us/statutes/section/{act_id}/changes`: what has moved, and when.
+ * `GET /us/statutes/section/{act_id}/changes`: the observed history.
  *
- * 1 credit a page, which is what makes it usable as a poll: `sinceId`
- * turns it into a forward cursor a nightly job can walk.
+ * Flat 1 credit, also for an empty history (live 2026-09-17: `changes: []`
+ * reported its full price). An empty list means no captured change, not
+ * that the section was never amended, and it is an answer.
  *
- * AN EMPTY PAGE IS FREE TO THE CALLER. The vendor charges the 1 whether or
- * not anything was observed (verified live 2026-09-18: an empty `changes`
- * answered 200 with `creditsConsumed: 1`); the broker absorbs it. A flat
- * `PER_CALL` folds to 1 regardless, so the billable quantity is "a page
- * with at least one observed change", counted 1 or 0, and the endpoint's
- * own `consolidate` declines the vendor's claim on an empty page.
+ * A citation in place of the actId adds the 1-credit lookup on its own
+ * line, kept even when the rest of the call is free (`ACT_ID_SHAPE` in
+ * ../../schema/common.ts tells the two apart; the hooks repeat it).
  */
 export default defineEndpoint({
     meta: {
         displayName: "Get Section Change History",
-        summary: "What changed on a section, and when we observed it.",
-        description: "The observed change history of one section: each " +
-            "entry saying whether text was added, amended or removed, when " +
-            "we saw it, and the window our observation covers. Cheap " +
-            "enough to poll: pass the last `id` you processed as " +
-            "`sinceId` and you get only what is new, which is the forward " +
-            "cursor for keeping a local copy in step. Walk the other way " +
-            "with `beforeId` to read a section's history backwards. Note " +
-            "that these are dates we OBSERVED the change, which is not the " +
-            "same as the date the legislature made it.",
+        summary:
+            "List the observed additions, amendments, and removals of one " +
+            "US law section.",
+        description:
+            "Every change a corpus refresh has observed to one section: " +
+            "when it was added, each time its text was replaced, and " +
+            "whether it has since been removed. Returns the section as it " +
+            "stands today (null once removed), changes with id, changeKind, " +
+            "detectedAt, citation and hasDiff, plus hasMore, cursor, " +
+            "observedFrom, and a coverage statement. Supports cursor paging " +
+            "in both directions and a changeKind filter. Suited for " +
+            "checking whether a provision changed since it was last " +
+            "reviewed. detectedAt is when the change was seen, not its " +
+            "effective date, and an empty list means no captured change, " +
+            "not never amended.",
         docsUrl:
             "https://www.vaquill.ai/docs/api-reference/us-statutes/get-this-sections-change-history",
         categories: ["legal-research"],
         notes: [
-            "An empty `changes` list means no change observed within the " +
-            "window the response reports as `observedFrom`, not that " +
-            "the section has never been amended.",
+            "An empty history is an answer and is charged. It means no " +
+            "change was captured, not that the section never changed.",
+            "Passing a citation instead of an actId adds 1 credit, kept " +
+            "even when the rest of the call is free.",
         ],
     },
     request: { method: "GET", path: "/us/statutes/section/{act_id}/changes" },
@@ -46,40 +50,33 @@ export default defineEndpoint({
     },
     usage: {
         model: {
-            kind: UsageModelKind.PER_UNIT,
-            unit: Unit.RESULT,
-            consumes: { credit: "default", amount: 1 },
-            label: "change page",
-            description: "one per page that reports at least one observed " +
-                "change; a page with nothing observed is free",
-        },
-        /** A pre-run promise cannot know whether anything was observed, so
-         *  it quotes the list price. An empty page settles BELOW this,
-         *  never above. */
-        estimate: () => ({ counts: { RESULT: 1 } }),
-        evidence: ({ data, utils }) => {
-            const found = utils.json.optionalLen(data.output, "$.changes") ??
-                0;
-            return { counts: { RESULT: found > 0 ? 1 : 0 } };
-        },
-        /** The provider-wide receipt strip, with one difference: on an empty
-         *  page the vendor's 1-credit claim is NOT adopted, so the derived
-         *  fold settles at nothing. */
-        consolidate: ({ data, utils }) => {
-            const { value, rest } = utils.json.pluck(
-                data.output,
-                "$.creditsConsumed",
-            );
-            const found = utils.json.optionalLen(data.output, "$.changes") ??
-                0;
-            return {
-                credits: {
-                    ...(typeof value === "number" && found > 0
-                        ? { default: value }
-                        : {}),
+            kind: UsageModelKind.COMPOSITE,
+            components: {
+                call: {
+                    kind: UsageModelKind.PER_CALL,
+                    consumes: { credit: "default", amount: 1 },
+                    label: "change history",
                 },
-                output: rest,
-            };
+                lookup: {
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.RESULT,
+                    consumes: { credit: "default", amount: 1 },
+                    label: "citation lookup",
+                    description: "1 when act_id is a citation rather than " +
+                        "an actId; kept even when the rest of the call is " +
+                        "free",
+                },
+            },
+        },
+        estimate: ({ data }) => {
+            const cited = !/^[A-Za-z0-9][A-Za-z0-9.-]*_[A-Za-z0-9._-]+$/
+                .test(data.input.pathParams?.act_id ?? "");
+            return { counts: { ...(cited ? { lookup: 1 } : {}) } };
+        },
+        evidence: ({ data }) => {
+            const cited = !/^[A-Za-z0-9][A-Za-z0-9.-]*_[A-Za-z0-9._-]+$/
+                .test(data.input.pathParams?.act_id ?? "");
+            return { counts: { ...(cited ? { lookup: 1 } : {}) } };
         },
     },
 });

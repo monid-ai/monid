@@ -1,26 +1,29 @@
 import { z } from "zod";
-import { zLimit, zOffset, zUsState } from "../../../schema/case-law.ts";
+import { zJurisdictionState } from "../../../schema/common.ts";
+import {
+    zCourtInclude,
+    zCourtLevel,
+    zCourtSystem,
+    zLimit,
+    zOffset,
+} from "../../../schema/case-law.ts";
 
-export const zInput = z.strictObject({
-    state: zUsState.optional().describe("Two-letter code."),
-    level: z.enum([
-        "supreme",
-        "appellate",
-        "trial",
-        "bankruptcy",
-        "bankruptcy_appellate",
-        "special",
-        "attorney_general",
-        "agency",
-        "other",
-    ]).optional().describe("Court level."),
-    system: z.enum(["federal", "state", "territorial", "tribal", "military"])
-        .optional().describe("Court system."),
-    isActive: z.boolean().optional().describe("Active courts only."),
-    q: z.string().min(2).max(100).optional().describe("Match on the name."),
-    include: z.enum(["coverage", "coverage.years"]).optional().describe(
-        "Add coverage figures.",
+/** Mirror of the courts query string (OpenAPI read 2026-12-13). */
+export const zInput = z.object({
+    q: z.string().min(2).max(100).optional().describe(
+        "Words of the court's name or abbreviation, e.g. 'ninth' or " +
+            "'5th Cir.'.",
     ),
-    limit: zLimit.optional().describe("Rows per page, up to 100."),
-    offset: zOffset.optional().describe("Rows to skip, up to 10000."),
-});
+    state: zJurisdictionState.optional().describe(
+        "Lowercase two-letter state or territory code, e.g. 'ca': only " +
+            "that state's courts.",
+    ),
+    system: zCourtSystem.optional().describe("Keep only this court system."),
+    level: zCourtLevel.optional().describe("Keep only this court level."),
+    isActive: z.boolean().optional().describe(
+        "true for courts that still sit, false for courts that ended.",
+    ),
+    include: zCourtInclude,
+    limit: zLimit,
+    offset: zOffset,
+}).strict();
