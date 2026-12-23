@@ -181,6 +181,43 @@
             "https://www.linkedin.com/in/satyanadella"
         ]
     },
+    "fabrikit/farmatodo-scraper": {
+        "keywords": [
+            "acetaminofen"
+        ],
+        "maxItems": 2
+    },
+    "fabrikit/flashscore-scraper": {
+        "sports": [
+            "football"
+        ],
+        "days": [
+            "today"
+        ],
+        "maxItems": 2
+    },
+    "fabrikit/kickstarter-scraper": {
+        "query": "board game",
+        "maxItems": 2
+    },
+    "fabrikit/mercadolibre-autos-scraper": {
+        "country": "CL",
+        "make": "Toyota",
+        "maxItems": 2
+    },
+    "fabrikit/mercadolibre-inmuebles-scraper": {
+        "country": "AR",
+        "operation": "sale",
+        "propertyType": "apartment",
+        "location": "Capital Federal",
+        "maxItems": 2
+    },
+    "fabrikit/portal-inmobiliario-scraper": {
+        "operation": "arriendo",
+        "propertyType": "departamento",
+        "location": "Providencia",
+        "maxItems": 2
+    },
     "harvestapi/linkedin-company-employees": {
         "companies": [
             "https://www.linkedin.com/company/microsoft"
