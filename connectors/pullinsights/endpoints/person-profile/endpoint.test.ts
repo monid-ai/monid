@@ -3,6 +3,13 @@ import { fromFileUrl } from "@std/path";
 import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
 
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+// answers every endpoint treats alike live once, at provider level
+const sharedDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
+const shared = [
+    "synthetic-no-data",
+    "synthetic-job-failed",
+    "synthetic-submit-rejected",
+];
 const run = async (scenario: string) =>
     runEndpoint({
         unit: await testSealedUnit("pullinsights#person/profile"),
@@ -12,7 +19,13 @@ const run = async (scenario: string) =>
             },
         },
         mode: "replay",
-        fixture: await loadFixture(`${fixturesDir}${scenario}.json`),
+        fixture: await loadFixture(
+            `${
+                shared.includes(scenario)
+                    ? sharedDir
+                    : fixturesDir
+            }${scenario}.json`,
+        ),
     });
 
 Deno.test("pullinsights#person/profile happy: flat price, internal fields removed", async () => {

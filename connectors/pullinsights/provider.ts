@@ -90,8 +90,24 @@ export default defineProvider({
             if (res.status === 429) {
                 return { kind: "RUNNING", pollAfterMs: 30_000 };
             }
-            if (res.status < 200 || res.status >= 300) {
+            // 5xx: retry, the job may still finish and be charged
+            if (res.status >= 500) {
                 throw new Error("Pull Insights is temporarily unavailable");
+            }
+            // any other refusal will not change by asking again
+            if (res.status < 200 || res.status >= 300) {
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: res.status,
+                    providerHttpStatus: res.status,
+                    output: {
+                        error: {
+                            code: "request_failed",
+                            message:
+                                "The request could not be completed. Try again later.",
+                        },
+                    },
+                };
             }
             const status = utils.json.optionalGet(res.body, "$.status");
             if (status === "accepted" || status === "running") {
@@ -193,16 +209,26 @@ export default defineProvider({
         stop: async ({ data, utils }) => {
             const jobId = data.lifecycle.state.externalRunId;
             if (jobId === undefined) return;
-            const res = await utils.http({
-                method: "POST",
-                path: "/v1/jobs/" + encodeURIComponent(jobId) + "/cancel",
-                body: {},
+            // no answer and a refusal both leave the job for the host to
+            // reconcile
+            const unresolved = (reason: string) => ({
+                kind: "UNRESOLVED" as const,
+                reason,
+                state: { externalRunId: jobId },
             });
-            if (res.status < 200 || res.status >= 300) {
-                return {
-                    kind: "UNRESOLVED",
-                    reason: "cancel returned " + String(res.status),
-                };
+            try {
+                const res = await utils.http({
+                    method: "POST",
+                    path: "/v1/jobs/" + encodeURIComponent(jobId) + "/cancel",
+                    body: {},
+                });
+                if (res.status < 200 || res.status >= 300) {
+                    return unresolved(
+                        "cancel returned " + String(res.status),
+                    );
+                }
+            } catch {
+                return unresolved("cancel request did not complete");
             }
         },
     },

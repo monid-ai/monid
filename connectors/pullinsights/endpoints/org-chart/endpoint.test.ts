@@ -8,12 +8,25 @@ import {
 } from "@shared/testing";
 
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+// answers every endpoint treats alike live once, at provider level
+const sharedDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
+const shared = [
+    "synthetic-no-data",
+    "synthetic-job-failed",
+    "synthetic-submit-rejected",
+];
 const run = async (scenario: string) =>
     runEndpoint({
         unit: await testSealedUnit("pullinsights#company/org-chart"),
         input: { body: { "domain": "example.com" } },
         mode: "replay",
-        fixture: await loadFixture(`${fixturesDir}${scenario}.json`),
+        fixture: await loadFixture(
+            `${
+                shared.includes(scenario)
+                    ? sharedDir
+                    : fixturesDir
+            }${scenario}.json`,
+        ),
     });
 
 Deno.test("pullinsights#company/org-chart happy: flat price, internal fields removed", async () => {
@@ -70,8 +83,9 @@ Deno.test("pullinsights#company/org-chart partial refund: billed what the vendor
 
 for (
     const [scenario, kind] of [
-        ["synthetic-cancelled", undefined],
+        ["synthetic-cancelled", "STOPPED_UNSETTLED"],
         ["synthetic-cancel-refused", "UNRESOLVED"],
+        ["synthetic-cancel-unreachable", "UNRESOLVED"],
     ] as const
 ) {
     Deno.test(`pullinsights#company/org-chart ${scenario}: stop`, async () => {
@@ -85,7 +99,20 @@ for (
         const started = await loaded.start(input);
         assert(started.kind === "RUNNING");
         const stopped = await loaded.stop(input, started.state);
-        const text = JSON.stringify(stopped) ?? "";
-        assertEquals(text.includes("UNRESOLVED"), kind === "UNRESOLVED", text);
+        assertEquals(stopped.kind, kind);
+        if (stopped.kind === "UNRESOLVED") {
+            // whoever reconciles needs the vendor job id
+            assertEquals(
+                stopped.state.externalRunId,
+                "00000000-0000-4000-8000-000000000001",
+            );
+        }
     });
 }
+
+Deno.test("pullinsights#company/org-chart poll refused: ends, bills nothing", async () => {
+    const result = await run("synthetic-poll-refused");
+    assertEquals(result.httpStatus, 404);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assert(!JSON.stringify(result.output).includes("INTERNAL NOTE"));
+});

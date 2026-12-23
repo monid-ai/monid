@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-cancel-unreachable",
+    "description": "SYNTHETIC: the cancel request never gets an answer",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://account.pullinsights.dev/v1/jobs"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "job_id": "00000000-0000-4000-8000-000000000001",
+                    "status": "accepted"
+                }
+            }
+        }
+    ]
+}
