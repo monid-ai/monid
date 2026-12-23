@@ -18,7 +18,7 @@ import { defineProvider, presets } from "@shared/core";
  * response with no receipt at all, bills nothing (zero units bill $0, as
  * the hosted connector settles). Behind that gate each evidence still
  * counts 0 in the cases Vaquill refunds (an empty count or browse level, a
- * section nothing cites, a filtered search that matches nothing, an
+ * section nothing cites, a filtered statute search that matches nothing, an
  * opinion with no text, and the rest), so the fold agrees with a charged
  * receipt. The two resolvers bill only the citations that match (their
  * own `consolidate`): a citation that matches nothing is Vaquill's charge
@@ -61,8 +61,8 @@ export default defineProvider({
             "Read it rather than multiplying a list price.",
             "What Vaquill refunds is free: an unmatched cross-state " +
             "comparison, an empty count or browse level, a section nothing " +
-            "cites, a chapter that defines nothing, a filtered search that " +
-            "matches nothing, an opinion with no text. The two citation " +
+            "cites, a chapter that defines nothing, a filtered statute search " +
+            "that matches nothing, an opinion with no text. The two citation " +
             "resolvers bill only the citations that match.",
             "Section identifiers (`actId`) are stable and hierarchical, so " +
             "a hit from search feeds straight into every section endpoint " +
