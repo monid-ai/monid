@@ -1,0 +1,40 @@
+{
+    "name": "resource-release",
+    "description": "Synthetic data from a local Text Use test server (fake WhatsApp gateway); ids replaced with example values. release: disconnect, then a repeat answers 404 (already gone), both conclude.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.text-use.com/v0/partner/disconnect",
+                "body": {
+                    "link_id": "tu_link_EXAMPLElinkREPLYsend000000000002"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "disconnected": true
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.text-use.com/v0/partner/disconnect",
+                "body": {
+                    "link_id": "tu_link_EXAMPLElinkREPLYsend000000000002"
+                }
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "code": "not_found",
+                        "message": "unknown, expired or removed link_id; ask the user to connect again with /v0/partner/connect",
+                        "request_id": "req_example5"
+                    }
+                }
+            }
+        }
+    ]
+}

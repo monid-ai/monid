@@ -1,0 +1,27 @@
+{
+    "name": "send-read-only",
+    "description": "Synthetic data from a local Text Use test server (fake WhatsApp gateway); ids replaced with example values. A read-only link cannot send: 403 forbidden is data, zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "link_id": "tu_link_EXAMPLElinkREADonly0000000000001",
+                    "chat_id": "chat_example1",
+                    "text": "should not send"
+                }
+            },
+            "res": {
+                "status": 403,
+                "body": {
+                    "error": {
+                        "code": "forbidden",
+                        "message": "this key lacks the \"send\" scope",
+                        "request_id": "req_example2"
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,35 @@
+{
+    "name": "resource-refresh",
+    "description": "Synthetic data from a local Text Use test server (fake WhatsApp gateway); ids replaced with example values. refresh: current capabilities.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.text-use.com/v0/partner/link",
+                "body": {
+                    "link_id": "tu_link_EXAMPLElinkREPLYother00000000003"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "link_ref": "key_example3",
+                    "platform": "whatsapp",
+                    "scopes": [
+                        "read",
+                        "send"
+                    ],
+                    "can_send": true,
+                    "connections": [
+                        {
+                            "id": "conn_example1",
+                            "platform": "whatsapp",
+                            "status": "connected"
+                        }
+                    ],
+                    "expires_at": "2027-01-05T12:46:49.504Z"
+                }
+            }
+        }
+    ]
+}

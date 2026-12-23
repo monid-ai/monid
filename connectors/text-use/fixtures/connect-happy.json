@@ -1,0 +1,28 @@
+{
+    "name": "connect-happy",
+    "description": "Synthetic data from a local Text Use test server (fake WhatsApp gateway); ids replaced with example values. POST /v0/partner/connect: a connect link for the person to open.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "agent_name": "Research Assistant"
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "status": "pending",
+                    "connect_url": "https://app.text-use.com/c/SQZ2-MSXP",
+                    "user_code": "SQZ2-MSXP",
+                    "connect_id": "tu_dc_example1",
+                    "expires_at": "2026-12-06T13:01:47.842Z",
+                    "expires_in": 900,
+                    "interval": 3,
+                    "next": "Show connect_url to the user and ask them to open it and approve. Then call /v0/partner/connect/status with connect_id every few seconds until it returns link_id."
+                }
+            }
+        }
+    ]
+}
