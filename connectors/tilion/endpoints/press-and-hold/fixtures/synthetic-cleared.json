@@ -1,0 +1,40 @@
+{
+    "name": "synthetic-cleared",
+    "description": "SYNTHETIC, not recorded: the documented agent-task envelope (REST reference, POST /v1/agent) for solve_press_and_hold that cleared a challenge: ok true, data.cleared true. Free (solves are unlimited on Tilion's standard pricing). Not run live (needs a real press-and-hold wall).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/agent",
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "task": "solve_press_and_hold",
+                    "params": {}
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "task": "solve_press_and_hold",
+                    "ok": true,
+                    "data": {
+                        "detected": true,
+                        "cleared": true,
+                        "title": "Verifying"
+                    },
+                    "steps": [
+                        "detected press-and-hold",
+                        "held 3200ms",
+                        "cleared"
+                    ],
+                    "error": null,
+                    "meta": {},
+                    "job_id": null,
+                    "status": null,
+                    "approval_id": null
+                }
+            }
+        }
+    ]
+}
