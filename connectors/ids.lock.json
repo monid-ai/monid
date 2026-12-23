@@ -782,6 +782,16 @@
         "suzanne#v1/generations/text-to-3d",
         "suzanne#v1/models/{job_id}/download",
         "suzanne#v1/uploads",
+        "ticketdesk#add-notes",
+        "ticketdesk#create-tickets",
+        "ticketdesk#get-tickets",
+        "ticketdesk#list-inboxes",
+        "ticketdesk#list-tickets",
+        "ticketdesk#provision-inboxes",
+        "ticketdesk#release-inboxes",
+        "ticketdesk#send-replies",
+        "ticketdesk#set-ticket-states",
+        "ticketdesk#ticket-activities",
         "tinyfish#fetch",
         "tinyfish#search",
         "unlimitedscrapers#tiktok/comment-replies",
@@ -815,6 +825,7 @@
     ],
     "resources": [
         "heygen/voice",
-        "saperly/phone-number"
+        "saperly/phone-number",
+        "ticketdesk/inbox"
     ]
 }

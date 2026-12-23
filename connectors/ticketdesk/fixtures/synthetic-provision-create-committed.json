@@ -1,0 +1,90 @@
+{
+    "name": "synthetic-provision-create-committed",
+    "description": "The inbox create THROWS (call 1, injected by the test) but had committed: the newest-inboxes read finds the inbox with the new agent_id, so the run continues as created.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/agents"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "agent_id": 11,
+                    "account_id": 99,
+                    "name": "Acme Support AI",
+                    "provider": "default",
+                    "api_key": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/inboxes"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "inbox_id": 7,
+                    "account_id": 99,
+                    "name": "Acme Support",
+                    "email": "acme-support@e.ticketdesk.ai",
+                    "prefix": "ACME",
+                    "agent_id": 11,
+                    "created_at": "2026-12-20T00:00:00.000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/inboxes?limit=20"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "total": 2,
+                    "limit": 20,
+                    "offset": 0,
+                    "returned": 2,
+                    "result": [
+                        {
+                            "inbox_id": 7,
+                            "account_id": 99,
+                            "name": "Acme Support",
+                            "email": "acme-support@e.ticketdesk.ai",
+                            "prefix": "ACME",
+                            "agent_id": 11,
+                            "created_at": "2026-12-20T00:00:00.000Z"
+                        },
+                        {
+                            "inbox_id": 6,
+                            "account_id": 99,
+                            "name": "Acme Support",
+                            "email": "other@e.ticketdesk.ai",
+                            "prefix": "ACME",
+                            "agent_id": 5,
+                            "created_at": "2026-12-20T00:00:00.000Z"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "PUT",
+                "url": "{{request.origin}}/v1/automations/11"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "automation_id": 3,
+                    "agent_id": 11,
+                    "type": "ai_response",
+                    "is_enabled": true
+                }
+            }
+        }
+    ]
+}

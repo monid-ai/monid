@@ -1,0 +1,56 @@
+{
+    "name": "synthetic-provision-cleanup-retried",
+    "description": "The inbox create fails and the first agent delete answers 500: the delete is retried and succeeds.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/agents"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "agent_id": 11,
+                    "account_id": 99,
+                    "name": "Acme Support AI",
+                    "provider": "default",
+                    "api_key": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/inboxes"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "message": "This email has already taken, enter a new email address"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/agents/11"
+            },
+            "res": {
+                "status": 500,
+                "body": "Internal Server Error"
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/agents/11"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "Agent deleted"
+                }
+            }
+        }
+    ]
+}

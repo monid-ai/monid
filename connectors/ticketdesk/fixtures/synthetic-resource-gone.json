@@ -1,0 +1,26 @@
+{
+    "name": "synthetic-resource-gone",
+    "description": "The inbox was deleted upstream: verify is inactive, refresh is inactive.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/inboxes/7"
+            },
+            "res": {
+                "status": 404,
+                "body": "No Inbox found"
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/inboxes/7"
+            },
+            "res": {
+                "status": 404,
+                "body": "No Inbox found"
+            }
+        }
+    ]
+}

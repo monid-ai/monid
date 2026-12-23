@@ -1,0 +1,16 @@
+{
+    "name": "synthetic-missing-ticket",
+    "description": "A ticket id that does not exist on the account: upstream 404.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/tickets/43"
+            },
+            "res": {
+                "status": 404,
+                "body": "No ticket found"
+            }
+        }
+    ]
+}

@@ -1,0 +1,79 @@
+{
+    "name": "synthetic-set-ticket-state",
+    "description": "Anchor read of ticket 42, then close it as completed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/tickets/42"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ticket_id": 42,
+                    "account_id": 99,
+                    "subject": "Cannot log in",
+                    "description": "The login page says my password is wrong.",
+                    "state": "open",
+                    "priority": "high",
+                    "source": "email",
+                    "tags": [
+                        "login"
+                    ],
+                    "requester": {
+                        "requester_id": 5,
+                        "name": "Jane Doe",
+                        "email": "jane@example.com"
+                    },
+                    "participants": [],
+                    "attachments": [],
+                    "inbox": {
+                        "inbox_id": 7,
+                        "name": "Acme Support",
+                        "email": "acme-support@e.ticketdesk.ai",
+                        "prefix": "ACME",
+                        "agent_id": 11
+                    },
+                    "created_at": "2026-12-19T10:00:00.000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "PATCH",
+                "url": "{{request.origin}}/v1/tickets/42/state"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ticket_id": 42,
+                    "account_id": 99,
+                    "subject": "Cannot log in",
+                    "description": "The login page says my password is wrong.",
+                    "state": "closed",
+                    "priority": "high",
+                    "source": "email",
+                    "tags": [
+                        "login"
+                    ],
+                    "requester": {
+                        "requester_id": 5,
+                        "name": "Jane Doe",
+                        "email": "jane@example.com"
+                    },
+                    "participants": [],
+                    "attachments": [],
+                    "inbox": {
+                        "inbox_id": 7,
+                        "name": "Acme Support",
+                        "email": "acme-support@e.ticketdesk.ai",
+                        "prefix": "ACME",
+                        "agent_id": 11
+                    },
+                    "created_at": "2026-12-19T10:00:00.000Z",
+                    "state_reason": "completed"
+                }
+            }
+        }
+    ]
+}
