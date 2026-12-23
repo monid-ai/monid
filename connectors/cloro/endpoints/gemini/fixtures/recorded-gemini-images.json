@@ -1,0 +1,60 @@
+{
+    "name": "recorded-gemini-images",
+    "description": "Real recording, 2026-12-13, with the thumbnails and the link parameters removed: 157 characters and no sources, but 4 images.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.cloro.dev/v1/monitor/gemini",
+                "body": {
+                    "prompt": "Show me photos of a Shiba Inu. Write only one sentence.",
+                    "country": "US"
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "6"
+                },
+                "body": {
+                    "success": true,
+                    "result": {
+                        "text": "Shiba Inus are compact, agile Japanese spitz dogs with alert pointed ears, curled tails, and plush double coats in shades like red, sesame, or black and tan.",
+                        "sources": [],
+                        "citationPills": [],
+                        "images": [
+                            {
+                                "url": "https://media.istockphoto.com/id/824846640/photo/red-shiba-inu-dog-on-isolated-white-background.jpg",
+                                "link": "https://www.istockphoto.com/photos/shiba-inu-smile",
+                                "title": "4,700+ Shiba Inu Smile Stock Photos and Royalty-Free Pictures - iStock",
+                                "source": "iStock",
+                                "caption": "Smiling red Shiba Inu"
+                            },
+                            {
+                                "url": "https://www.akc.org/wp-content/uploads/2017/11/Shiba-Inu-standing-in-profile-outdoors.jpg",
+                                "link": "https://www.akc.org/dog-breeds/shiba-inu/",
+                                "title": "Shiba Inu Dog Breed Information",
+                                "source": "American Kennel Club",
+                                "caption": "Shiba Inu standing outdoors"
+                            },
+                            {
+                                "url": "https://media.istockphoto.com/id/1083609904/photo/young-red-shiba-inu-puppy-dog-sitting-outdoor-in-road-through-corn-field.jpg",
+                                "link": "https://www.istockphoto.com/photo/young-red-shiba-inu-puppy-dog-sitting-outdoor-in-road-through-corn-field-gm1083609904-290699506",
+                                "title": "Young Red Shiba Inu Puppy Dog Sitting Outdoor In Road Through Corn ...",
+                                "source": "iStock",
+                                "caption": "Young Shiba Inu sitting outside"
+                            },
+                            {
+                                "url": "https://www.rover.com/blog/wp-content/uploads/shiba-inu-puppy-960x540.jpg",
+                                "link": "https://www.rover.com/blog/shiba-inu-puppies/",
+                                "title": "Shiba Inu Puppies: Adoption & Care Guidelines",
+                                "source": "Rover.com",
+                                "caption": "Shiba Inu puppy"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

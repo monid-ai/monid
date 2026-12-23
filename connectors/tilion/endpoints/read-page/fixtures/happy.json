@@ -1,0 +1,42 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: example.com as markdown, status ok (markdown trimmed to the fixture diet's 500 chars).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/extract",
+                "body": {
+                    "url": "https://example.com",
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "formats": [
+                        "markdown"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "job_id": null,
+                    "data": null,
+                    "extract_tokens": null,
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "final_url": "https://example.com/",
+                    "status": "ok",
+                    "blocked_reason": null,
+                    "self_healed": false,
+                    "premium_required": null,
+                    "title": "Example Domain",
+                    "markdown": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\n\nهذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُرجى تجنب الاعتماد عليها لأغراض الاختبار والمراقبة.\n\n该域名仅用于文档示例，无需获得许可。这并非一项服务，请勿将其用于测试和监控目的。\n\nL’usage de ce domaine est réservé à des exemples de documentation, sans autorisation préalable. Il ne s’agit pas d’un service ; son utilisation à des fins de test ou d",
+                    "markdown_len": 959,
+                    "tokens_estimate": 239,
+                    "text": null,
+                    "html": null,
+                    "links": null,
+                    "metadata": null,
+                    "truncated": false
+                }
+            }
+        }
+    ]
+}

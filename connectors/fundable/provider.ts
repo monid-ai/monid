@@ -11,8 +11,8 @@ import { defineProvider, presets } from "@shared/core";
  *   - `usage.consolidate`: Fundable's NATIVE meter is ONE credit system —
  *     every response reports its own draw in `meta.credits_used`, priced
  *     by the published rate card (1 per row or lookup, 0.1 per fuzzy
- *     search, free utility resolvers). The claim is plucked out of the
- *     payload in one motion (design D27); the three account-level fields
+ *     search with matches, free utility resolvers). The claim is plucked
+ *     out of the payload in one motion (design D27); the three account-level fields
  *     that ride `meta` on non-API-tier keys (`credit_source`,
  *     `*_remaining`) are stripped beside it — billing facts never reach
  *     the user-facing output. v1 lineage: providerFormatOutput
@@ -56,7 +56,7 @@ export default defineProvider({
         /** THE credit system (design D26): ONE pool — Fundable's own
          *  credit meter, exactly as the vendor's published rate card
          *  prices it (rows and lookups 1, the fuzzy search resolvers 0.1
-         *  per call, person emails 5, the utility resolvers free).
+         *  per call with matches, person emails 5, utility resolvers free).
          *  The earlier separate `search` pool was a mistake carried from
          *  a v1 broker-pricing constant (USD_PER_SEARCH) — searches are
          *  simply CHEAPER in the same credit system, not a different

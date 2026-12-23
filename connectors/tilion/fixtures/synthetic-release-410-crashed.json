@@ -1,0 +1,38 @@
+{
+    "name": "synthetic-release-410-crashed",
+    "description": "SYNTHETIC, from docs.tilion.dev/account/errors: the DELETE answers 410 browser_crashed (the browser is gone), and the status route answers the same 410 because the crashed session's record is not written yet. Release concludes with no settled reading.",
+    "calls": [
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019"
+            },
+            "res": {
+                "status": 410,
+                "body": {
+                    "detail": {
+                        "error": "browser_crashed",
+                        "retryable": false,
+                        "message": "the browser crashed; open a new session"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/status"
+            },
+            "res": {
+                "status": 410,
+                "body": {
+                    "detail": {
+                        "error": "browser_crashed",
+                        "retryable": false,
+                        "message": "the browser crashed; open a new session"
+                    }
+                }
+            }
+        }
+    ]
+}

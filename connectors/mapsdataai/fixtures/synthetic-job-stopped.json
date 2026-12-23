@@ -1,0 +1,193 @@
+{
+    "name": "synthetic-job-stopped",
+    "description": "A cancelled scrape still delivers: submit, the cancel, one cancelling read, then cancelled with 2 emails and their CSV link. Settles like a finished job.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "id": "JOB1",
+                    "status": "queued",
+                    "progress": 0,
+                    "query": "Plumber",
+                    "list_name": "Plumber",
+                    "country": "us",
+                    "states": [],
+                    "cities": [
+                        {
+                            "city": "Austin",
+                            "state": "Texas"
+                        }
+                    ],
+                    "total_limit": 50,
+                    "limit_basis": "emails",
+                    "lead_count": 0,
+                    "email_count": 0,
+                    "stop_reason": null,
+                    "error_message": null,
+                    "export_error": null,
+                    "created_at": "2026-10-09T18:00:00+00:00",
+                    "started_at": null,
+                    "completed_at": null,
+                    "downloads": {
+                        "csv": false,
+                        "xlsx": false,
+                        "csv_all": false,
+                        "xlsx_all": false,
+                        "filtered_csv": false,
+                        "filtered_xlsx": false
+                    },
+                    "download_urls": null,
+                    "download_urls_expire_at": null,
+                    "warnings": []
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}/JOB1/cancel"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "JOB1",
+                    "status": "cancelling",
+                    "progress": 54,
+                    "query": "Plumber",
+                    "list_name": "Plumber",
+                    "country": "us",
+                    "states": [],
+                    "cities": [
+                        {
+                            "city": "Austin",
+                            "state": "Texas"
+                        }
+                    ],
+                    "total_limit": 50,
+                    "limit_basis": "emails",
+                    "lead_count": 5,
+                    "email_count": 0,
+                    "stop_reason": null,
+                    "error_message": null,
+                    "export_error": null,
+                    "created_at": "2026-10-09T18:00:00+00:00",
+                    "started_at": "2026-10-09T18:00:05+00:00",
+                    "completed_at": null,
+                    "downloads": {
+                        "csv": false,
+                        "xlsx": false,
+                        "csv_all": false,
+                        "xlsx_all": false,
+                        "filtered_csv": false,
+                        "filtered_xlsx": false
+                    },
+                    "download_urls": null,
+                    "download_urls_expire_at": null,
+                    "warnings": []
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/JOB1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "JOB1",
+                    "status": "cancelling",
+                    "progress": 54,
+                    "query": "Plumber",
+                    "list_name": "Plumber",
+                    "country": "us",
+                    "states": [],
+                    "cities": [
+                        {
+                            "city": "Austin",
+                            "state": "Texas"
+                        }
+                    ],
+                    "total_limit": 50,
+                    "limit_basis": "emails",
+                    "lead_count": 5,
+                    "email_count": 0,
+                    "stop_reason": null,
+                    "error_message": null,
+                    "export_error": null,
+                    "created_at": "2026-10-09T18:00:00+00:00",
+                    "started_at": "2026-10-09T18:00:05+00:00",
+                    "completed_at": null,
+                    "downloads": {
+                        "csv": false,
+                        "xlsx": false,
+                        "csv_all": false,
+                        "xlsx_all": false,
+                        "filtered_csv": false,
+                        "filtered_xlsx": false
+                    },
+                    "download_urls": null,
+                    "download_urls_expire_at": null,
+                    "warnings": []
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/JOB1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "JOB1",
+                    "status": "cancelled",
+                    "progress": 100,
+                    "query": "Plumber",
+                    "list_name": "Plumber",
+                    "country": "us",
+                    "states": [],
+                    "cities": [
+                        {
+                            "city": "Austin",
+                            "state": "Texas"
+                        }
+                    ],
+                    "total_limit": 50,
+                    "limit_basis": "emails",
+                    "lead_count": 12,
+                    "email_count": 2,
+                    "stop_reason": "user_cancel",
+                    "error_message": null,
+                    "export_error": null,
+                    "created_at": "2026-10-09T18:00:00+00:00",
+                    "started_at": "2026-10-09T18:00:05+00:00",
+                    "completed_at": "2026-10-09T18:06:40+00:00",
+                    "downloads": {
+                        "csv": true,
+                        "xlsx": true,
+                        "csv_all": true,
+                        "xlsx_all": true,
+                        "filtered_csv": false,
+                        "filtered_xlsx": false
+                    },
+                    "download_urls": {
+                        "csv": "https://files.example.com/org_test/JOB1/Plumber.csv?signature=REDACTED",
+                        "xlsx": "https://files.example.com/org_test/JOB1/Plumber.xlsx?signature=REDACTED",
+                        "csv_all": "https://files.example.com/org_test/JOB1/Plumber-all.csv?signature=REDACTED",
+                        "xlsx_all": "https://files.example.com/org_test/JOB1/Plumber-all.xlsx?signature=REDACTED",
+                        "filtered_csv": null,
+                        "filtered_xlsx": null
+                    },
+                    "download_urls_expire_at": "2026-10-10T18:07:00+00:00",
+                    "warnings": []
+                }
+            }
+        }
+    ]
+}
