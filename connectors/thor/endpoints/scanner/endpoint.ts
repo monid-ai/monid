@@ -13,10 +13,11 @@ export default defineEndpoint({
             "his hit rates against the consensus closing line, back-to-" +
             "backs, home or away, and the opponent's rank against his " +
             "position. It does not know tonight's line: compare these " +
-            "numbers with the line your own odds feed shows. For why a " +
+            "numbers with the line your own odds feed shows. A full slate " +
+            "is hundreds of rows: pass limit for the top ones. For why a " +
             "player's recent props went over or under, use " +
             "thor#nba/players/{id}/autopsy.",
-        docsUrl: "https://thor-api.nbabethor.com/docs",
+        docsUrl: "https://thor-api.com/docs",
         categories: ["sports-data"],
     },
     endpoint: "/nba/scanner",

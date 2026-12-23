@@ -21,7 +21,7 @@ export default defineEndpoint({
             "minutes, not by the player: in points props, blowout games " +
             "went over 28% of the time and extra-minutes games 67%. For a " +
             "whole night instead of one player, use thor#nba/autopsy.",
-        docsUrl: "https://thor-api.nbabethor.com/docs",
+        docsUrl: "https://thor-api.com/docs",
         categories: ["sports-data"],
     },
     endpoint: "/nba/players/{id}/autopsy",

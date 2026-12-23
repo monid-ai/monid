@@ -7,13 +7,17 @@
 - [x] 1.2 schema/common.ts: market enum, player (id or name), ISO date
 - [x] 1.3 categories.ts: `sports-data` leaf
 
-## 2. Endpoints (5)
+## 2. Endpoints (9)
 
 - [x] 2.1 nba/players: GET, q / team_id / limit / cursor
 - [x] 2.2 nba/players/{id}/hit-rates: GET, market / window
 - [x] 2.3 nba/players/{id}/autopsy: GET, market / last
 - [x] 2.4 nba/autopsy: GET, date / market / reason / limit
-- [x] 2.5 nba/scanner: GET, date / market
+- [x] 2.5 nba/scanner: GET, date / market / limit
+- [x] 2.6 nba/minutes: GET, date / team_id / player_id
+- [x] 2.7 nfl/players: GET, q / team_id / limit / cursor
+- [x] 2.8 nfl/players/{id}/hit-rates: GET, market / window
+- [x] 2.9 nfl/players/{id}/autopsy: GET, market / last
 
 ## 3. Fixtures + tests
 

@@ -18,7 +18,7 @@ export default defineEndpoint({
             "returned. To see which of those games were decided by minutes " +
             "(blowouts, foul trouble, early exits) rather than by the " +
             "player, use thor#nba/players/{id}/autopsy.",
-        docsUrl: "https://thor-api.nbabethor.com/docs",
+        docsUrl: "https://thor-api.com/docs",
         categories: ["sports-data"],
     },
     endpoint: "/nba/players/{id}/hit-rates",

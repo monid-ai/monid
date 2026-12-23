@@ -14,7 +14,7 @@ export default defineEndpoint({
             "overtime) first, plus a count of overs and unders by reason. " +
             "The latest graded night when no date is given. For one " +
             "player's history, use thor#nba/players/{id}/autopsy.",
-        docsUrl: "https://thor-api.nbabethor.com/docs",
+        docsUrl: "https://thor-api.com/docs",
         categories: ["sports-data"],
     },
     endpoint: "/nba/autopsy",

@@ -13,7 +13,7 @@ export default defineEndpoint({
             "use this to disambiguate or to page through a roster. Returns " +
             "no stats: use thor#nba/players/{id}/hit-rates or " +
             "thor#nba/players/{id}/autopsy for those.",
-        docsUrl: "https://thor-api.nbabethor.com/docs",
+        docsUrl: "https://thor-api.com/docs",
         categories: ["sports-data"],
     },
     endpoint: "/nba/players",

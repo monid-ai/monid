@@ -15,7 +15,7 @@ Deno.test("thor: provider wire form, free at launch — no vendor meter", async 
     const bundle = await testBundle();
     assertEquals(
         bundle.endpoints["thor#nba/players/{id}/autopsy"].request.url,
-        "https://thor-api.nbabethor.com/v1/nba/players/{id}/autopsy",
+        "https://thor-api.com/v1/nba/players/{id}/autopsy",
     );
     for (
         const id of [
@@ -24,6 +24,10 @@ Deno.test("thor: provider wire form, free at launch — no vendor meter", async 
             "thor#nba/players/{id}/autopsy",
             "thor#nba/autopsy",
             "thor#nba/scanner",
+            "thor#nba/minutes",
+            "thor#nfl/players",
+            "thor#nfl/players/{id}/hit-rates",
+            "thor#nfl/players/{id}/autopsy",
         ]
     ) {
         assertEquals(bundle.endpoints[id].usage.consolidate, undefined, id);

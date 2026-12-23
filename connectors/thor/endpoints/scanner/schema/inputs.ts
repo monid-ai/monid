@@ -7,4 +7,8 @@ export const zThorScannerQueryParams = z.object({
         "The slate date, YYYY-MM-DD; tonight when omitted.",
     ),
     market: zThorMarket,
+    limit: z.number().int().min(1).max(500).optional().describe(
+        "Only the N players with the highest last-10 average, without those " +
+            "listed out; everyone when omitted.",
+    ),
 });
