@@ -391,6 +391,36 @@ Why tag-triggered, why a GitHub Release:
 | `deno task test` / `test:live`                                                                                 | replay tests (zero network) / live tests, auto-skipped without `<NAME>_CREDENTIALS_<FIELD>`                                                                       |
 | `deno task check` / `lint` / `version:check`                                                                   | hygiene + contract guard                                                                                                                                          |
 
+## Coverage of a pull request
+
+The `check` job reports the coverage of what a pull request adds or changes, on
+the run's summary page. It is report only for now: a miss shows as a failed step
+and does not fail the job.
+
+| Changed                    | Rule                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------- |
+| connector functions        | each one runs in a test, and tests reach 80% of the statements of all of them together |
+| `engine/`, `shared/`       | tests run 80% of the changed lines (`diff-cover`)                                      |
+| `engine/`, `shared/` files | a test loads each changed file, unless it only holds types                             |
+| `scripts/`                 | reported, no minimum                                                                   |
+
+Connector functions need their own check. Tests run the compiled bundle, where
+the engine evaluates a function from its source text, so Deno's report shows
+their lines in `endpoint.ts` as never run. `scripts/coverage/mark-fns.ts` names
+each function while tests run, and `scripts/coverage/check.ts` reads the result.
+A function counts as changed when its content hash is not in the base commit's
+bundle, so formatting and comments do not count. Test files and
+`shared/testing/` are exempt from the `engine/` and `shared/` rules.
+
+To run it locally (needs `pipx`), commit your change or `git add` its new files,
+then:
+
+```bash
+bash scripts/test-ci.sh --coverage=/tmp/coverage --clean \
+    --coverage-raw-data-only --preload=scripts/coverage/mark-fns.ts
+bash scripts/coverage/check.sh /tmp/coverage origin/main
+```
+
 ## Authoring guide
 
 - **Credentials**: omit `auth.credentials` for the standard `{apiKey}` shape

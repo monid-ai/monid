@@ -172,7 +172,10 @@ connectors/<name>/
    with `git add connectors/ids.lock.json`.
 5. `deno task check && deno task ids:check && deno task test` must pass with no
    network.
-6. Open a pull request.
+6. Open a pull request. CI reports the test coverage of what you changed: every
+   new or changed connector function must run in a replay test, and the tests
+   must reach at least 80% of the statements of all of them together. See
+   [Coverage of a pull request](./DEVELOPMENT.md#coverage-of-a-pull-request).
 7. Email [support@monid.ai](mailto:support@monid.ai) with the PR link, a link to
    your API docs, and your company name. We review every connector by hand and
    will follow up from there.
