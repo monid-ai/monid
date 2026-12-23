@@ -1,6 +1,6 @@
 {
     "name": "cl-case-resolve-text-ok",
-    "description": "Resolve Case Citations from a document: recorded live 2026-12-13 for a 200,000-character text holding 7 distinct citations, at 2 credits each (1 since Vaquill's 2026-12-17 price cut). The text sent is left out: replay matches the method and URL only. Trimmed with the recorder's trim pass.",
+    "description": "Resolve Case Citations from a document: recorded live 2026-12-13 for a 200,000-character text holding 7 distinct citations, at 2 credits each (1 since Vaquill's 2026-12-17 price cut). The text sent is left out: replay matches the method and URL only. Trimmed with the recorder's trim pass: the full answer held 14 rows (6 resolved, 8 ambiguous, none not_found), so all 7 distinct citations matched and the 2 rows kept replay the same bill.",
     "calls": [
         {
             "req": {

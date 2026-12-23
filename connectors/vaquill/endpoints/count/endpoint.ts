@@ -24,7 +24,12 @@ export default defineEndpoint({
         docsUrl:
             "https://www.vaquill.ai/docs/api-reference/us-statutes/count-the-sections-in-a-scope",
         categories: ["legal-research"],
-        notes: ["Free when the scope matches no sections."],
+        notes: [
+            "Free when the scope matches no sections.",
+            "Send query and matchType 'boolean' together, or neither. Scope " +
+            "filters pair as on search: titleNumber needs corpusType USC or " +
+            "CFR, and chapter and part need titleNumber or code.",
+        ],
     },
     request: { method: "POST", path: "/us/statutes/count" },
     input: { schema: { body: zStatuteCountBody } },

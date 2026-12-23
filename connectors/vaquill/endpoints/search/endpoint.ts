@@ -59,6 +59,11 @@ export default defineEndpoint({
             "a search per citation and confirms the exact section. To read " +
             "one result in full, pass its actId to the section text " +
             "endpoint.",
+            "offset goes up to 70 with matchType 'any' (the default) and up " +
+            "to 10,000 with 'all', 'phrase' or 'boolean'. titleNumber needs " +
+            "corpusType USC or CFR, and chapter and part need titleNumber or " +
+            "code. Vaquill refuses other combinations with a 422, which is " +
+            "not charged.",
         ],
     },
     request: { method: "POST", path: "/us/statutes/search" },

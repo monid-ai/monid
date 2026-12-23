@@ -23,6 +23,7 @@ export default defineEndpoint({
         categories: ["legal-research"],
         notes: [
             "An empty page is an answer and costs the same.",
+            "dateFrom later than dateTo is a 422 and is not charged.",
         ],
     },
     request: { method: "GET", path: "/us/oral-arguments/list" },

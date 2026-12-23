@@ -10,12 +10,12 @@ export const zStatuteSectionsBody = z.object({
             "as '42 USC 1983' also works and adds 1 credit, refunded when " +
             "it does not resolve.",
     ),
-    includeBody: z.boolean().optional().describe(
+    includeBody: z.boolean().describe(
         "Return each section's full text inline on body. Adds 1 credit " +
             "for every returned section that carries text, the same 2 in " +
             "all as the body endpoint. Text past 4,000,000 characters in " +
             "one call is not returned and not charged.",
-    ),
+    ).optional(),
     layout: z.enum(["reflowed", "source"]).optional().describe(
         "Line breaks of the inline full text: 'reflowed' (default) joins " +
             "wrapped lines, 'source' keeps the publisher's.",

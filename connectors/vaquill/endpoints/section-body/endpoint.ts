@@ -55,6 +55,7 @@ export default defineEndpoint({
             "there having been none.",
             "Passing a citation instead of an actId adds 1 credit, kept " +
             "even when the rest of the call is free.",
+            "structured and pinpoint cannot be combined with asOf.",
         ],
     },
     request: { method: "GET", path: "/us/statutes/section/{act_id}/body" },

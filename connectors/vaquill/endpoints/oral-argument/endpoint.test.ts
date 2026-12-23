@@ -97,6 +97,12 @@ Deno.test({
             JSON.stringify(result.output),
         );
         const out = result.output as Record<string, Json>;
-        assert(typeof out.oralArgument === "object");
+        // a record, not null or a list, carrying its own id
+        const record = out.oralArgument;
+        assert(
+            record !== null && typeof record === "object" &&
+                !Array.isArray(record),
+        );
+        assertEquals(typeof record.oralArgumentId, "string");
     },
 });

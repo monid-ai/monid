@@ -29,7 +29,12 @@ export default defineEndpoint({
         docsUrl:
             "https://www.vaquill.ai/docs/api-reference/us-statutes/browse-the-statutory-hierarchy",
         categories: ["legal-research"],
-        notes: ["Free for a level that returns no rows."],
+        notes: [
+            "Free for a level that returns no rows.",
+            "STATE, REGULATION, STATE_RULES and STATE_CONSTITUTION need " +
+            "state. A state title needs code, and a CFR subjectGroup needs " +
+            "titleNumber and part.",
+        ],
     },
     request: { method: "GET", path: "/us/statutes/divisions" },
     input: { schema: { queryParams: zDivisionsQueryParams } },

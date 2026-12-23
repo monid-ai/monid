@@ -23,6 +23,8 @@ export default defineEndpoint({
         categories: ["legal-research"],
         notes: [
             "An empty page is an answer and costs the same.",
+            "A window whose start is after its end (dateFrom after dateTo, or " +
+            "terminatedFrom after terminatedTo) is a 422 and is not charged.",
         ],
     },
     request: { method: "GET", path: "/us/dockets/list" },

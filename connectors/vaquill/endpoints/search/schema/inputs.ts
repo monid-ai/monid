@@ -486,9 +486,9 @@ export const zStatuteSearchBody = z.object({
         "Return only these result fields, e.g. ['title','excerpt']. actId " +
             "and citation are always included. Omit for the full object.",
     ),
-    limit: z.number().int().min(1).max(50).optional().describe(
+    limit: z.number().int().min(1).max(50).describe(
         "Results per page (1-50, default 10).",
-    ),
+    ).optional(),
     offset: z.number().int().min(0).max(10000).optional().describe(
         "Results to skip: 0-70 with matchType 'any', 0-10000 with 'all', " +
             "'phrase' or 'boolean' (upstream answers 422 otherwise). Take " +
@@ -507,11 +507,11 @@ export const zStatuteSearchBody = z.object({
         "Name the subsection each result matched, in pinpoints keyed by " +
             "actId. Same price.",
     ),
-    includeBody: z.boolean().optional().describe(
+    includeBody: z.boolean().describe(
         "Return each result's full text inline on body. Adds the ordinary " +
             "full-text price for every result that returns text, so it " +
             "multiplies with limit: keep limit small.",
-    ),
+    ).optional(),
     layout: z.enum(["reflowed", "source"]).optional().describe(
         "Line breaks of the inline full text: 'reflowed' (default) joins " +
             "wrapped lines, 'source' keeps the publisher's.",
