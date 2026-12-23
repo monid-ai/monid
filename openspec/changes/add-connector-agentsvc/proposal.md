@@ -25,6 +25,9 @@ flat-priced, so no engine capability is needed.
   `https://agentsvc.io/api/v1/services/<slug>`) as PER_CALL. The vendor
   states that failed calls are not charged; non-2xx responses settle at
   zero in the engine.
+- A 2xx body's receipt (`payment.charged_usd`) settles the run through a
+  provider-level `usage.consolidate`; the pinned prices serve estimates,
+  the fallback and the cross-check.
 - The provider unwraps the `{success, data}` envelope to `data`.
 - Two new leaf categories: `email-verification` and `domain-data`.
   Sanctions screening uses `government-data`.

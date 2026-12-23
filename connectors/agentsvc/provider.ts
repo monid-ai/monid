@@ -15,11 +15,11 @@ import { defineProvider, presets, UsageModelKind } from "@shared/core";
  * (https://agentsvc.io/api/v1/services/<slug>, `price_usdc`), so the pool is
  * US dollars (the keenable / exa posture) and each endpoint pins its own
  * flat price. The vendor states that failed calls are never charged, and the
- * engine settles every non-2xx response at zero. The vendor's 2xx body has
- * no usage receipt to read, so there is no `usage.consolidate` and the
- * derived fold is the settled answer.
+ * engine settles every non-2xx response at zero. A 2xx body carries the
+ * vendor's receipt, `payment.charged_usd`: it settles the run, and the
+ * pinned prices serve estimates, the fallback and the cross-check.
  *
- * Output: a 2xx body is `{success, data, ...}`; the caller gets the inner
+ * Output: a 2xx body is `{success, data, payment, ...}`; the caller gets the inner
  * `data`. A body without a `data` key passes through unchanged.
  */
 export default defineProvider({
@@ -63,6 +63,26 @@ export default defineProvider({
             kind: UsageModelKind.PER_CALL,
             label: "call",
             consumes: { credit: "default", amount: 0.0015 },
+        },
+        /** The vendor's receipt in one motion: pluck `payment`, read
+         *  `.charged_usd` off it. Entry OMITTED when absent (falls back to
+         *  the derived fold); a present claim WINS and a differing pinned
+         *  price is reported as `usage.mismatch`. The plucked object also
+         *  holds the token's remaining balance, which is not the caller's. */
+        consolidate: ({ data, utils }) => {
+            const { value, rest } = utils.json.pluck(
+                data.output,
+                "$.payment",
+            );
+            const charged = value === undefined
+                ? undefined
+                : utils.json.optionalNum(value, "$.charged_usd");
+            return {
+                credits: {
+                    ...(charged !== undefined ? { default: charged } : {}),
+                },
+                output: rest,
+            };
         },
     },
     output: {

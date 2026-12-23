@@ -37,6 +37,48 @@ Deno.test("agentsvc#web-scrape happy (recorded): $0.0015 per call, the envelope 
     assert(Object.keys(output).length > 0, "unwrapped data is not empty");
 });
 
+Deno.test("agentsvc#web-scrape: a receipt that differs from the pinned price wins, the fold rides as mismatch", async () => {
+    const unit = await testSealedUnit("agentsvc#web-scrape");
+    const fixture = await loadFixture(
+        fromFileUrl(new URL("./fixtures/web-scrape-ok.json", import.meta.url)),
+    );
+    const body = fixture.calls[0].res.body as Record<string, Json>;
+    body.payment = {
+        ...(body.payment as Record<string, Json>),
+        charged_usd: 0.002,
+    };
+    const result = await runEndpoint({
+        unit,
+        input: { body: EXAMPLE },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.usage, {
+        credits: { default: 0.002 },
+        evidence: { CALL: 1 },
+        mismatch: { derived: { default: 0.0015 } },
+    });
+});
+
+Deno.test("agentsvc#web-scrape: a 200 without a receipt falls back to the pinned price", async () => {
+    const unit = await testSealedUnit("agentsvc#web-scrape");
+    const fixture = await loadFixture(
+        fromFileUrl(new URL("./fixtures/web-scrape-ok.json", import.meta.url)),
+    );
+    const body = fixture.calls[0].res.body as Record<string, Json>;
+    delete body.payment;
+    const result = await runEndpoint({
+        unit,
+        input: { body: EXAMPLE },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.usage, {
+        credits: { default: 0.0015 },
+        evidence: { CALL: 1 },
+    });
+});
+
 Deno.test("agentsvc#web-scrape: invalid input is rejected before the wire call", async () => {
     const unit = await testSealedUnit("agentsvc#web-scrape");
     const fixture = await loadFixture(
