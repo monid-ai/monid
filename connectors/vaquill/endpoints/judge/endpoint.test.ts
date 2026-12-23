@@ -125,7 +125,6 @@ Deno.test({
             JSON.stringify(result.output),
         );
         const out = result.output as Record<string, Json>;
-        // a record, not null or a list, carrying its own id
         const record = out.judge;
         assert(
             record !== null && typeof record === "object" &&
