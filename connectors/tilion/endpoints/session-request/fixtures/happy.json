@@ -1,0 +1,37 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: a GET to httpbin's /headers through the session (the body is the origin's JSON as a string; headers trimmed).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/request",
+                "body": {
+                    "url": "https://httpbin.org/headers",
+                    "method": "GET",
+                    "timeoutMs": 20000
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": 200,
+                    "headers": {
+                        "access-control-allow-credentials": "true",
+                        "access-control-allow-origin": "*",
+                        "access-control-expose-headers": "Retry-After, RateLimit, RateLimit-Policy, WWW-Authenticate",
+                        "content-length": "657",
+                        "content-type": "application/json",
+                        "date": "Mon, 07 Dec 2026 06:59:39 GMT",
+                        "x-content-type-options": "nosniff"
+                    },
+                    "body": "{\n  \"headers\": {\n    \"Accept\": \"*/*\",\n    \"Accept-Encoding\": \"gzip, deflate, br, zstd\",\n    \"Accept-Language\": \"en-US,en;q=0.9\",\n    \"Cookie\": \"bench=1\",\n    \"Host\": \"httpbin.org\",\n    \"Priority\": \"u=1, i\",\n    \"Referer\": \"https://httpbin.org/cookies\",\n    \"Sec-Ch-Ua\": \"\\\"Not:A-Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"156\\\", \\\"Google Chrome\\\";v=\\\"156\\\"\",\n    \"Sec-Ch-Ua-Mobile\": \"?0\",\n    \"Sec-Ch-Ua-Platform\": \"\\\"Windows\\\"\",\n    \"Sec-Fetch-Dest\": \"empty\",\n    \"Sec-Fetch-Mode\": \"cors\",\n    \"Sec-Fetch-Sit",
+                    "bodyEncoding": "text",
+                    "finalUrl": "https://httpbin.org/headers",
+                    "fromCache": false,
+                    "timingMs": 10
+                }
+            }
+        }
+    ]
+}

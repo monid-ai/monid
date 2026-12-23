@@ -105,6 +105,25 @@ Deno.test("selectPricing: an all-past history selects its last entry, upcoming e
     assertEquals(upcoming, []);
 });
 
+Deno.test("selectPricing: order by instant across offsets and unordered history", () => {
+    const legacy = { pricingModel: "legacy" };
+    const active = { startedAt: "2026-09-09T01:00:00+01:00" };
+    const earlier = { startedAt: "2026-09-08T23:59:59Z" };
+    const future = { startedAt: "2026-09-08T20:00:01-04:00" };
+    for (
+        const infos of [
+            [future, active, earlier, legacy],
+            [legacy, earlier, active, future],
+        ]
+    ) {
+        assertEquals(selectPricing(infos, NOW), {
+            effective: active,
+            upcoming: [future],
+        });
+    }
+    assertEquals(selectPricing([future, legacy], NOW).effective, legacy);
+});
+
 // ---------------------------------------------------------------------------
 // checkPricing (D29): scheduled-pin reconciliation + the coverage check
 // ---------------------------------------------------------------------------
@@ -237,4 +256,121 @@ Deno.test("checkPricing: an event in the suite's EXCLUDED map → no finding", (
     );
     assertEquals(findings, []);
     assertEquals(repins, []);
+});
+
+// ---------------------------------------------------------------------------
+// johnvc fleet (add-apify-johnvc-actors D1/D2): `setup`/`startup` are flat
+// one-time fees, and two published events can normalize onto ONE id
+// ---------------------------------------------------------------------------
+
+/** A composite doc with arbitrary components; checkPricing reads only
+ *  id + usage.model. */
+const docWith = (
+    components: Record<
+        string,
+        { kind: "PER_CALL" | "PER_UNIT"; amount: number }
+    >,
+): EndpointDoc =>
+    ({
+        id: "apify#test/actor",
+        usage: {
+            model: {
+                kind: "COMPOSITE",
+                components: Object.fromEntries(
+                    Object.entries(components).map(([id, { kind, amount }]) => [
+                        id,
+                        kind === "PER_CALL"
+                            ? { kind, consumes: { credit: "default", amount } }
+                            : {
+                                kind,
+                                unit: "RESULT",
+                                every: 1,
+                                consumes: { credit: "default", amount },
+                            },
+                    ]),
+                ),
+            },
+        },
+    }) as unknown as EndpointDoc;
+
+Deno.test("checkPricing (D1): a `setup` fee with NO start-shaped event is a flat line — no shape finding", () => {
+    const { findings } = check(
+        docWith({
+            setup: { kind: "PER_CALL", amount: 0.01 },
+            default_dataset_item: { kind: "PER_UNIT", amount: 0.0069 },
+        }),
+        { setup: gold(0.01) },
+    );
+    assertEquals(findings, []);
+});
+
+Deno.test("checkPricing (D1): `startup` is flat too, and a metered pin on it is a shape finding", () => {
+    const { findings } = check(
+        docWith({
+            startup: { kind: "PER_UNIT", amount: 0.00001 },
+            default_dataset_item: { kind: "PER_UNIT", amount: 0.0069 },
+        }),
+        { startup: gold(0.00001) },
+    );
+    assertEquals(findings.map((finding) => finding.check), ["shape"]);
+});
+
+Deno.test("checkPricing (D2): two events normalizing onto one id join by their SUM", () => {
+    // naver-search-api: `apify-actor-start` ($0.00001) + custom `actor_start`
+    // ($0.00005) both fire once per run → the line pins 0.00006
+    const { findings } = check(
+        docWith({
+            actor_start: { kind: "PER_CALL", amount: 0.00006 },
+            default_dataset_item: { kind: "PER_UNIT", amount: 0.0069 },
+        }),
+        { "apify-actor-start": gold(0.00001), actor_start: gold(0.00005) },
+    );
+    assertEquals(findings, []);
+});
+
+Deno.test("checkPricing (D2): pinning only the FIRST of two joined events is a rate finding naming both", () => {
+    const { findings, repins } = check(
+        docWith({
+            actor_start: { kind: "PER_CALL", amount: 0.00001 },
+            default_dataset_item: { kind: "PER_UNIT", amount: 0.0069 },
+        }),
+        { "apify-actor-start": gold(0.00001), actor_start: gold(0.00005) },
+    );
+    assertEquals(findings.map((finding) => finding.check), ["rate"]);
+    assert(findings[0].message.includes("apify-actor-start + actor_start"));
+    assertEquals(repins.map((repin) => repin.live), [0.00006]);
+});
+
+Deno.test("checkPricing: scheduled totals use all events from the same pricing card", () => {
+    const history = [
+        { startedAt: "2026-06-01", a: 0.01, b: 0.02 },
+        { startedAt: "2026-10-01", a: 0.03, b: 0.04 },
+    ].map(({ startedAt, a, b }) => ({
+        startedAt,
+        pricingModel: "PAY_PER_EVENT",
+        pricingPerEvent: {
+            actorChargeEvents: {
+                "apify-actor-start": gold(a),
+                actor_start: gold(b),
+            },
+        },
+    }));
+    for (const amount of [0.07, 0.05]) {
+        const repins: Repin[] = [];
+        const { findings } = checkPricing(
+            docWith({ actor_start: { kind: "PER_CALL", amount } }),
+            actorBody(history),
+            NOW,
+            repins,
+            () => {},
+        );
+        assertEquals(
+            findings.map((f) => f.check),
+            amount === 0.07 ? [] : ["rate"],
+        );
+        assertEquals(
+            repins[0]?.effectiveAt,
+            amount === 0.07 ? "2026-10-01" : undefined,
+        );
+    }
 });

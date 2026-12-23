@@ -62,6 +62,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Person data: profiles, contact discovery, and enrichment.",
     },
     {
+        id: "influencers",
+        displayName: "Influencers",
+        description: "Influencer and creator data: discovery, audience " +
+            "analytics, contacts, and brand collaborations.",
+    },
+    {
         id: "linkedin",
         displayName: "LinkedIn",
         description: "LinkedIn data: profiles, jobs, posts, and companies.",
@@ -254,6 +260,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Work with voice, including text-to-speech, transcription, dialogue, and more.",
     },
     {
+        id: "decision-models",
+        displayName: "Decision Models",
+        description:
+            "Tools to make structured AI judgments, including classification, rubric scoring, yes/no verification, and more.",
+    },
+    {
         // The first RESOURCE-backed leaves (add-resource-lifecycle-saperly):
         // real phone numbers owned by the workspace, with AI personas
         // answering and placing calls.
@@ -342,6 +354,57 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description:
             "Tools to pull data from app stores, including Apple App Store " +
             "and Google Play listings, rankings, reviews, and more.",
+    },
+    {
+        id: "image-search",
+        displayName: "Image Search",
+        description:
+            "Tools to search the web for images, including from text or image " +
+            "input, and more.",
+    },
+    {
+        id: "video-search",
+        displayName: "Video Search",
+        description:
+            "Tools to search the web for videos, including from a text query, " +
+            "and more.",
+    },
+    {
+        id: "equities",
+        displayName: "Stocks & Funds",
+        description:
+            "Tools to pull public market data, including quotes, fundamentals, " +
+            "earnings, screeners, and more.",
+    },
+    {
+        id: "academic-search",
+        displayName: "Academic Search",
+        description:
+            "Tools to search scholarly sources, including papers, authors, " +
+            "citations, and more.",
+    },
+    {
+        id: "events",
+        displayName: "Events",
+        description:
+            "Tools to pull event listings, including concerts, conferences, " +
+            "dates, venues, and more.",
+    },
+    {
+        id: "government-data",
+        displayName: "Government Data",
+        description:
+            "Tools to pull public government records, including financial " +
+            "disclosures, filings, registries, and more.",
+    },
+    {
+        // Cloud browsers an agent opens and drives: sessions, page actions,
+        // captcha solving (tilion).
+        id: "browser-automation",
+        displayName: "Browser Automation",
+        description:
+            "Cloud browsers an agent opens and drives: sessions, page " +
+            "navigation and actions, and captcha solving.",
     },
     {
         id: "sports-data",

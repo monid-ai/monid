@@ -1,0 +1,44 @@
+{
+    "name": "synthetic-voice-resource-ops",
+    "description": "The voice resource's two operations against a live clone: the verify read finds it ACTIVE, the release DELETE answers 200. Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v3/models/audio/voices/c10e0000000000000000000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "voice_id": "c10e0000000000000000000000000001",
+                        "mode": "instant",
+                        "name": "run-0001",
+                        "language": "en",
+                        "gender": null,
+                        "status": "ACTIVE",
+                        "created_at": 1796000000,
+                        "failure_reason": null,
+                        "preview_audio_url": "https://files.example.com/synthetic/preview-c10e.wav",
+                        "tags": null,
+                        "locale": null
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v3/models/audio/voices/c10e0000000000000000000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "status": "ok"
+                    }
+                }
+            }
+        }
+    ]
+}

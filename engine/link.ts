@@ -35,6 +35,8 @@ import {
     type ResourceDoc,
     type ResourceOpUtils,
     type RunInput,
+    RunKind,
+    StopKind,
     type ToRequestData,
     UsageConsolidateContract,
     type UsageConsolidateFn,
@@ -128,6 +130,48 @@ export interface LinkedFns {
     >;
 }
 
+/** Every function kind's `.constructor` is a global-scope eval; the lint cannot
+ *  exclude computed keys (`x["con"+"structor"]`), so make it inert. Idempotent.
+ *  Process-wide and permanent: after the first `instantiate`, `.constructor`
+ *  is undefined on every function in this realm, host code included. A host
+ *  that needs it must run fns in a separate realm instead.
+ *  Fails closed: if the host locked a `constructor` that is still live (e.g.
+ *  froze `Function.prototype`), this throws LINK_INTEGRITY rather than run a
+ *  fn that could reach it. */
+function sealFunctionConstructors(label: string): void {
+    for (
+        const [name, fn] of [
+            ["Function", function () {}],
+            ["AsyncFunction", async () => {}],
+            ["GeneratorFunction", function* () {}],
+            ["AsyncGeneratorFunction", async function* () {}],
+        ] as const
+    ) {
+        const proto = Object.getPrototypeOf(fn);
+        const own = Object.getOwnPropertyDescriptor(proto, "constructor");
+        // inert already: sealed by an earlier call
+        if (
+            own?.writable === false && own.configurable === false &&
+            own.value === undefined
+        ) continue;
+        try {
+            Object.defineProperty(proto, "constructor", {
+                value: undefined,
+                writable: false,
+                configurable: false,
+            });
+        } catch (error) {
+            throw new EngineError(
+                EngineErrorCode.LINK_INTEGRITY,
+                `${label}: the host locked ${name}.prototype.constructor, so a ` +
+                    `fn could reach it; make it inert before locking it, or ` +
+                    `run fns in a separate realm`,
+                { cause: error },
+            );
+        }
+    }
+}
+
 /** Instantiate a verified entry in an empty scope; factories get their args applied. */
 export function instantiate(
     entry: FnEntry,
@@ -135,6 +179,7 @@ export function instantiate(
     label: string,
 ): unknown {
     let value: unknown;
+    sealFunctionConstructors(label);
     try {
         value = new Function(`"use strict"; return (${entry.src});`)();
     } catch (error) {
@@ -308,7 +353,10 @@ function wrapLifecycle<D>(
 
 /** Like wrapLifecycle, but the return may be VOID (best-effort posture) or
  *  a stop outcome (design D34) — validated when present; the engine
- *  additionally swallows every failure this lets through. */
+ *  additionally swallows every failure this lets through. A COMPLETED or
+ *  UNRESOLVED answer that breaks the contract is returned as UNRESOLVED,
+ *  not thrown: the hook said there is work to settle or to look at, and a
+ *  throw reads as nothing owed on a doc that does not bill mid-run. */
 function wrapLifecycleStop(
     raw: unknown,
     label: string,
@@ -337,11 +385,19 @@ function wrapLifecycleStop(
         if (result === undefined || result === null) return undefined;
         const outcome = zLifecycleStopOutcome.safeParse(result);
         if (!outcome.success) {
+            const broken = `lifecycle.stop broke its contract: ${
+                formatZodError(outcome.error)
+            }`;
+            const kind = (result as { kind?: unknown }).kind;
+            if (kind === RunKind.COMPLETED || kind === StopKind.UNRESOLVED) {
+                return {
+                    kind: StopKind.UNRESOLVED,
+                    reason: `${broken} (it answered ${kind})`,
+                };
+            }
             throw new EngineError(
                 EngineErrorCode.FN_CONTRACT,
-                `${label}: lifecycle.stop broke its contract: ${
-                    formatZodError(outcome.error)
-                }`,
+                `${label}: ${broken}`,
             );
         }
         return outcome.data;

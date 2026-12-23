@@ -9,7 +9,7 @@ import { zBatchEnrichBody } from "./schema/inputs.ts";
  * status route: the submit hands back one child `request_id` per normalized
  * profile, and each child reads back through
  * `GET /v3/enrich/requests/{request_id}`. The lifecycle does what Orbit asks
- * a caller to do — reads the children that are still open, concurrently, and
+ * a caller to do — reads the children that are still open, one at a time, and
  * once none are, reads every child once more so the output carries a
  * complete, current set of child snapshots under the parent envelope.
  *
@@ -22,11 +22,15 @@ import { zBatchEnrichBody } from "./schema/inputs.ts";
  * evidence and consolidate only to add them up. A child already at depth
  * settles the zero Orbit charged for it, whichever status code its submit
  * answered with. A child is open until its status is terminal AND its
- * receipt is settled.
+ * receipt, when it carries one, reads `settled`; a child with no receipt was
+ * served from the stored profile (the contract omits `EnrichSnapshot.billing`
+ * then) and is free. A child's status is `EnrichSnapshot.status` (running,
+ * completed, failed): any other status, or none, keeps the child open and is
+ * logged once per child and status.
  *
  * Bounded by construction: 20 profiles is the vendor's own cap, child reads
- * are free, and Orbit's status bucket (25/s, burst 150) covers twenty
- * concurrent reads.
+ * are free, and Orbit's status bucket (25/s, burst 150) covers twenty reads
+ * a tick.
  */
 export default defineEndpoint({
     meta: {
@@ -72,9 +76,14 @@ export default defineEndpoint({
                 "Every child `request_id`, in the order Orbit returned them.",
             ),
             pending: z.array(z.string()).describe(
-                "The children still running.",
+                "The children still open: not terminal, or a receipt not " +
+                    "yet settled.",
             ),
             parentRequestId: z.string().describe("The batch's own id."),
+            unlisted: z.array(z.string()).optional().describe(
+                "Child statuses outside Orbit's contract already logged, " +
+                    "each as JSON `[request_id, status]`.",
+            ),
         }),
         start: async ({ data, utils, logger }) => {
             const res = await utils.request({
@@ -100,18 +109,45 @@ export default defineEndpoint({
             }
             const children = [];
             const pending = [];
+            const warned = [];
             for (const row of rows) {
                 const id = utils.json.optionalGet(row, "$.request_id");
                 if (typeof id !== "string" || id === "") continue;
                 children.push(id);
+                const status = utils.json.optionalGet(row, "$.status");
                 if (
-                    utils.json.optionalGet(row, "$.status") === "running" ||
-                    utils.json.optionalGet(row, "$.billing.status") === "open"
+                    status !== "running" && status !== "completed" &&
+                    status !== "failed"
+                ) {
+                    // Outside the contract, or no status: the child stays
+                    // open, logged once per child and status.
+                    const unlisted = status === undefined
+                        ? null
+                        : String(status);
+                    logger.warn(
+                        "orbit batch child status outside its contract — still polling",
+                        { requestId: id, status: unlisted },
+                    );
+                    warned.push(JSON.stringify([id, unlisted]));
+                }
+                // No receipt: served from the stored profile, free.
+                const billing = utils.json.optionalGet(row, "$.billing");
+                const unsettled = billing !== undefined && billing !== null &&
+                    utils.json.optionalGet(row, "$.billing.status") !==
+                        "settled";
+                if (
+                    (status !== "completed" && status !== "failed") ||
+                    unsettled
                 ) pending.push(id);
             }
             const state = {
                 externalRunId: parent,
-                data: { children, pending, parentRequestId: parent },
+                data: {
+                    children,
+                    pending,
+                    parentRequestId: parent,
+                    ...(warned.length > 0 ? { unlisted: warned } : {}),
+                },
             };
             if (pending.length === 0) {
                 logger.info("orbit batch enrich settled on submit", {
@@ -134,14 +170,29 @@ export default defineEndpoint({
                     { retriable: false },
                 );
             }
-            const read = (id: string) =>
-                utils.http({
-                    method: "GET",
-                    path: "/v3/enrich/requests/" + encodeURIComponent(id),
-                }).then((res) => ({ id, res }));
+            // One child at a time, in state order: concurrent reads egress in
+            // whatever order their auth step finishes, and a recorded fixture
+            // replays in ONE order. At most 20 children, and the reads are free.
+            const readAll = async (ids: string[]) => {
+                const reads = [];
+                for (const id of ids) {
+                    const res = await utils.http({
+                        method: "GET",
+                        path: "/v3/enrich/requests/" + encodeURIComponent(id),
+                    });
+                    reads.push({ id, res });
+                }
+                return reads;
+            };
             const pending = [];
+            const warned = [...(previous.unlisted ?? [])];
+            // Four minutes in, these are full builds, and those run for tens
+            // of minutes: thirty seconds a tick, on either pass.
+            const slowMs = data.lifecycle.state.timing.attempts > 24
+                ? 30_000
+                : 0;
             let backoffMs = 0;
-            const reads = await Promise.all(previous.pending.map(read));
+            const reads = await readAll(previous.pending);
             for (const { id, res } of reads) {
                 if (
                     res.status === 408 || res.status === 429 ||
@@ -165,10 +216,30 @@ export default defineEndpoint({
                     ? utils.json.optionalGet(res.body, "$.status")
                     : "failed";
                 if (
-                    status === "running" || status === undefined ||
-                    (ok &&
-                        utils.json.optionalGet(res.body, "$.billing.status") ===
-                            "open")
+                    status !== "running" && status !== "completed" &&
+                    status !== "failed"
+                ) {
+                    const unlisted = status === undefined
+                        ? null
+                        : String(status);
+                    const key = JSON.stringify([id, unlisted]);
+                    if (!warned.includes(key)) {
+                        logger.warn(
+                            "orbit batch child status outside its contract — still polling",
+                            { requestId: id, status: unlisted },
+                        );
+                        warned.push(key);
+                    }
+                }
+                const billing = ok
+                    ? utils.json.optionalGet(res.body, "$.billing")
+                    : undefined;
+                const unsettled = billing !== undefined && billing !== null &&
+                    utils.json.optionalGet(res.body, "$.billing.status") !==
+                        "settled";
+                if (
+                    (status !== "completed" && status !== "failed") ||
+                    unsettled
                 ) {
                     pending.push(id);
                 }
@@ -180,15 +251,16 @@ export default defineEndpoint({
                         pollAfterMs: backoffMs,
                     });
                 }
-                // Four minutes in, these are full builds, and those run for
-                // tens of minutes: thirty seconds a tick.
-                const slowMs = data.lifecycle.state.timing.attempts > 24
-                    ? 30_000
-                    : 0;
                 const waitMs = backoffMs > slowMs ? backoffMs : slowMs;
                 return {
                     kind: "RUNNING",
-                    state: { data: { ...previous, pending } },
+                    state: {
+                        data: {
+                            ...previous,
+                            pending,
+                            ...(warned.length > 0 ? { unlisted: warned } : {}),
+                        },
+                    },
                     ...(waitMs > 0 ? { pollAfterMs: waitMs } : {}),
                 };
             }
@@ -199,7 +271,7 @@ export default defineEndpoint({
             const reopened = [];
             let errored = false;
             let finalBackoffMs = 0;
-            const finalReads = await Promise.all(previous.children.map(read));
+            const finalReads = await readAll(previous.children);
             for (const { id, res } of finalReads) {
                 if (
                     res.status === 408 || res.status === 429 ||
@@ -227,22 +299,57 @@ export default defineEndpoint({
                     });
                     continue;
                 }
+                const status = utils.json.optionalGet(res.body, "$.status");
                 if (
-                    utils.json.optionalGet(res.body, "$.status") !== "completed"
+                    status !== "running" && status !== "completed" &&
+                    status !== "failed"
                 ) {
-                    errored = true;
+                    const unlisted = status === undefined
+                        ? null
+                        : String(status);
+                    const key = JSON.stringify([id, unlisted]);
+                    if (!warned.includes(key)) {
+                        logger.warn(
+                            "orbit batch child status outside its contract — still polling",
+                            { requestId: id, status: unlisted },
+                        );
+                        warned.push(key);
+                    }
                 }
+                const billing = utils.json.optionalGet(res.body, "$.billing");
+                const unsettled = billing !== undefined && billing !== null &&
+                    utils.json.optionalGet(res.body, "$.billing.status") !==
+                        "settled";
+                if (
+                    (status !== "completed" && status !== "failed") ||
+                    unsettled
+                ) {
+                    reopened.push(id);
+                    continue;
+                }
+                if (status === "failed") errored = true;
                 results.push(res.body);
             }
             if (reopened.length > 0) {
-                logger.warn("orbit batch final read transient", {
+                // Same cadence as the first pass: the longer of a transient
+                // lookup's backoff and the long-build floor.
+                const waitMs = finalBackoffMs > slowMs
+                    ? finalBackoffMs
+                    : slowMs;
+                logger.warn("orbit batch final read still pending", {
                     reopened: reopened.length,
-                    pollAfterMs: finalBackoffMs,
+                    pollAfterMs: waitMs,
                 });
                 return {
                     kind: "RUNNING",
-                    state: { data: { ...previous, pending: reopened } },
-                    pollAfterMs: finalBackoffMs,
+                    state: {
+                        data: {
+                            ...previous,
+                            pending: reopened,
+                            ...(warned.length > 0 ? { unlisted: warned } : {}),
+                        },
+                    },
+                    ...(waitMs > 0 ? { pollAfterMs: waitMs } : {}),
                 };
             }
             logger.info("orbit batch enrich settled", {
@@ -256,7 +363,13 @@ export default defineEndpoint({
                     status: errored ? "completed_with_errors" : "completed",
                     results,
                 },
-                state: { data: { ...previous, pending: [] } },
+                state: {
+                    data: {
+                        ...previous,
+                        pending: [],
+                        ...(warned.length > 0 ? { unlisted: warned } : {}),
+                    },
+                },
             };
         },
     },
