@@ -35,6 +35,8 @@ import {
     type ResourceDoc,
     type ResourceOpUtils,
     type RunInput,
+    RunKind,
+    StopKind,
     type ToRequestData,
     UsageConsolidateContract,
     type UsageConsolidateFn,
@@ -351,7 +353,10 @@ function wrapLifecycle<D>(
 
 /** Like wrapLifecycle, but the return may be VOID (best-effort posture) or
  *  a stop outcome (design D34) — validated when present; the engine
- *  additionally swallows every failure this lets through. */
+ *  additionally swallows every failure this lets through. A COMPLETED or
+ *  UNRESOLVED answer that breaks the contract is returned as UNRESOLVED,
+ *  not thrown: the hook said there is work to settle or to look at, and a
+ *  throw reads as nothing owed on a doc that does not bill mid-run. */
 function wrapLifecycleStop(
     raw: unknown,
     label: string,
@@ -380,11 +385,19 @@ function wrapLifecycleStop(
         if (result === undefined || result === null) return undefined;
         const outcome = zLifecycleStopOutcome.safeParse(result);
         if (!outcome.success) {
+            const broken = `lifecycle.stop broke its contract: ${
+                formatZodError(outcome.error)
+            }`;
+            const kind = (result as { kind?: unknown }).kind;
+            if (kind === RunKind.COMPLETED || kind === StopKind.UNRESOLVED) {
+                return {
+                    kind: StopKind.UNRESOLVED,
+                    reason: `${broken} (it answered ${kind})`,
+                };
+            }
             throw new EngineError(
                 EngineErrorCode.FN_CONTRACT,
-                `${label}: lifecycle.stop broke its contract: ${
-                    formatZodError(outcome.error)
-                }`,
+                `${label}: ${broken}`,
             );
         }
         return outcome.data;
