@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-recipe-unavailable",
+    "description": "Synthetic HTTP 503 envelope used to verify passthrough and usage for every recipe. No real source data.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 503,
+                "body": {
+                    "error": "SOURCE_UNAVAILABLE",
+                    "message": "A required source is unavailable."
+                }
+            }
+        }
+    ]
+}
