@@ -1,0 +1,65 @@
+{
+    "name": "resource-ops",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: the live status record (verify alive, or the meter's window-end read) then the idempotent DELETE. verify+release consume status then DELETE; the live-meter test consumes the status read alone. NOTE: the live DELETE answers 204 (no body); a 204 null-body status cannot be represented in a replay fixture, so this chain uses 200 {\"ok\": true} - the release op treats any 2xx (and 404/410) the same.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "state": "ready",
+                    "mode": "ephemeral",
+                    "verification": null,
+                    "region": "us",
+                    "exit": "worker",
+                    "exit_tier": "datacenter",
+                    "exit_state": null,
+                    "exit_error": null,
+                    "exit_session": null,
+                    "owner": "REDACTED",
+                    "created_at": 1796626755.4034765,
+                    "last_active": 1796626755.413898,
+                    "idle_timeout": 300.0,
+                    "ttl": 3600.0,
+                    "expires_at": 1796627055.413898,
+                    "connect_url": null,
+                    "connect_expires_in": null,
+                    "playwright_url": null,
+                    "persona": null,
+                    "device": {
+                        "platform": "Win32",
+                        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046B3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+                        "screen": "1536x864",
+                        "class": "windows-low"
+                    },
+                    "site_check": null,
+                    "full_browser": false,
+                    "geo_applied": null,
+                    "geo_unsupported": null,
+                    "replay_url": null,
+                    "fast_input": false,
+                    "ignored_fields": null,
+                    "profile": null,
+                    "end_user_ref": null,
+                    "protected": false
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true
+                }
+            }
+        }
+    ]
+}

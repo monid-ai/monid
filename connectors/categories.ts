@@ -411,4 +411,13 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to look up domains, including registration, DNS, email " +
             "security records, and more.",
     },
+    {
+        // Cloud browsers an agent opens and drives: sessions, page actions,
+        // captcha solving (tilion).
+        id: "browser-automation",
+        displayName: "Browser Automation",
+        description:
+            "Cloud browsers an agent opens and drives: sessions, page " +
+            "navigation and actions, and captcha solving.",
+    },
 ]);

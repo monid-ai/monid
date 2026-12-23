@@ -1,0 +1,123 @@
+{
+    "name": "all-found",
+    "description": "Recorded live by Monid (MON-1113, 2026-12-18 UTC) with Monid's Fiber key; PII scrubbed and arrays trimmed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.fiber.ai/v1/contact-details/lite",
+                "body": {
+                    "input": {
+                        "mode": "linkedin",
+                        "linkedinIdentifier": "williamhgates"
+                    },
+                    "enrichmentType": {
+                        "getWorkEmails": true,
+                        "getPersonalEmails": true,
+                        "getPhoneNumbers": true
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "output": {
+                        "profile": {
+                            "emails": [
+                                {
+                                    "emailAddress": "user@example.com",
+                                    "type": "personal",
+                                    "validationStatus": "valid",
+                                    "deliverabilityScore": 99,
+                                    "isCatchAll": false
+                                },
+                                {
+                                    "emailAddress": "user@example.com",
+                                    "type": "personal",
+                                    "validationStatus": "valid",
+                                    "deliverabilityScore": 97,
+                                    "isCatchAll": false
+                                },
+                                {
+                                    "emailAddress": "user@example.com",
+                                    "type": "work",
+                                    "validationStatus": "valid",
+                                    "deliverabilityScore": 99,
+                                    "isCatchAll": false
+                                },
+                                {
+                                    "emailAddress": "user@example.com",
+                                    "type": "personal",
+                                    "validationStatus": "valid",
+                                    "deliverabilityScore": 97,
+                                    "isCatchAll": false
+                                },
+                                {
+                                    "emailAddress": "user@example.com",
+                                    "type": "work",
+                                    "validationStatus": "valid",
+                                    "deliverabilityScore": 99,
+                                    "isCatchAll": false
+                                },
+                                {
+                                    "emailAddress": "user@example.com",
+                                    "type": "personal",
+                                    "validationStatus": "valid",
+                                    "deliverabilityScore": 97,
+                                    "isCatchAll": false
+                                },
+                                {
+                                    "emailAddress": "user@example.com",
+                                    "type": "work",
+                                    "validationStatus": "valid",
+                                    "deliverabilityScore": 99,
+                                    "isCatchAll": false
+                                },
+                                {
+                                    "emailAddress": "user@example.com",
+                                    "type": "personal",
+                                    "validationStatus": "valid",
+                                    "deliverabilityScore": 97,
+                                    "isCatchAll": false
+                                }
+                            ],
+                            "unmatchedWorkEmails": [
+                                {
+                                    "emailAddress": "user@example.com",
+                                    "type": "work",
+                                    "validationStatus": "valid",
+                                    "deliverabilityScore": 99,
+                                    "isCatchAll": false
+                                }
+                            ],
+                            "phoneNumbers": [
+                                {
+                                    "phoneNumber": "+15550000000",
+                                    "type": "unknown"
+                                },
+                                {
+                                    "phoneNumber": "+15550000000",
+                                    "type": "unknown"
+                                },
+                                {
+                                    "phoneNumber": "+15550000000",
+                                    "type": "unknown"
+                                }
+                            ]
+                        }
+                    },
+                    "chargeInfo": {
+                        "method": "charged-now",
+                        "creditsCharged": 4
+                    },
+                    "advice": [
+                        "Found 8 emails and 3 phone numbers via lite reveal at the lowest cost per contact.",
+                        "Use bounce detection to verify deliverability before sending outreach.",
+                        "For bulk contact lookups, use batch contact details.",
+                        "1 work email did not match the person's company domain and is in unmatchedWorkEmails."
+                    ]
+                }
+            }
+        }
+    ]
+}

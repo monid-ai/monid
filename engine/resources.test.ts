@@ -1,4 +1,11 @@
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import {
+    assert,
+    assertEquals,
+    assertMatch,
+    assertRejects,
+    assertStrictEquals,
+    assertStringIncludes,
+} from "@std/assert";
 import { z } from "zod";
 import type { ConnectorSource, Json, OwnedResource } from "@shared/core";
 import {
@@ -11,6 +18,8 @@ import {
     zBundle,
 } from "@shared/core";
 import { compileBundle, CompileError } from "@shared/compiler";
+import type { Logger } from "@shared/logging";
+import { HOST_LOGGERS } from "@shared/testing";
 import {
     directTransport,
     Engine,
@@ -18,6 +27,7 @@ import {
     EngineError,
     EngineErrorCode,
     type ResourceReader,
+    type RunCompleted,
     type Transport,
 } from "./mod.ts";
 
@@ -271,6 +281,138 @@ Deno.test("resources: utils.resources on an UNBOUND doc throws RESOURCES_UNDECLA
     const error = await assertRejects(() => loaded.run({}), EngineError);
     // capability follows declaration — surfaced as the fn's own fault
     assert(String(error).includes("RESOURCES_UNDECLARED"));
+});
+
+Deno.test("resources: request.baseUrl overrides the provider origin and defaults to it", async () => {
+    const inherited = await bundleOf();
+    const inheritedDoc = inherited.resources?.["resdemo/widget"];
+    assert(inheritedDoc);
+    assertEquals(
+        inheritedDoc.request.url,
+        "https://api.resdemo.test",
+    );
+
+    const overridden = await bundleOf((connectors) => {
+        const resource = connectors[0].resources?.[0];
+        assert(resource);
+        for (const endpoint of connectors[0].endpoints) {
+            endpoint.def.request.baseUrl = "https://api.resdemo.test";
+        }
+        delete connectors[0].provider.request;
+        resource.def.request = {
+            baseUrl: "https://resource.resdemo.test",
+        };
+    });
+    const overriddenDoc = overridden.resources?.["resdemo/widget"];
+    assert(overriddenDoc);
+    assertEquals(
+        overriddenDoc.request.url,
+        "https://resource.resdemo.test",
+    );
+    // same doc shape, same engine behavior: the override raises no floor
+    assertEquals(overriddenDoc.minEngineVersion, inheritedDoc.minEngineVersion);
+});
+
+Deno.test("resources compiler: resource and provider must resolve a base URL", async () => {
+    await assertRejects(
+        () =>
+            bundleOf((connectors) => {
+                delete connectors[0].provider.request;
+            }),
+        CompileError,
+        "request.baseUrl must resolve",
+    );
+});
+
+Deno.test("resources compiler: request.baseUrl rejects query strings and fragments", async () => {
+    for (
+        const baseUrl of [
+            "https://resource.resdemo.test?token=value",
+            "https://resource.resdemo.test#section",
+        ]
+    ) {
+        await assertRejects(
+            () =>
+                bundleOf((connectors) => {
+                    const resource = connectors[0].resources?.[0];
+                    assert(resource);
+                    resource.def.request = { baseUrl };
+                }),
+            CompileError,
+            "must not contain a query string or fragment",
+        );
+    }
+});
+
+Deno.test("resources compiler: request.baseUrl must not carry a path", async () => {
+    // utils.http resolves paths against the origin: a base path would be
+    // dropped without a word, whether the resource or the provider set it
+    for (
+        const setOrigin of [
+            (connectors: ConnectorSource[]) => {
+                connectors[0].resources![0].def.request = {
+                    baseUrl: "https://resource.resdemo.test/v2",
+                };
+            },
+            (connectors: ConnectorSource[]) => {
+                connectors[0].provider.request = {
+                    ...connectors[0].provider.request,
+                    baseUrl: "https://api.resdemo.test/v1",
+                };
+            },
+        ]
+    ) {
+        await assertRejects(
+            () => bundleOf(setOrigin),
+            CompileError,
+            "request.baseUrl must not contain a path",
+        );
+    }
+    // a trailing slash is no path
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].resources![0].def.request = {
+            baseUrl: "https://resource.resdemo.test/",
+        };
+    });
+    assertEquals(
+        bundle.resources?.["resdemo/widget"]?.request.url,
+        "https://resource.resdemo.test",
+    );
+});
+
+Deno.test("resources: auth is scoped to the resolved resource origin", async () => {
+    const bundle = await bundleOf((connectors) => {
+        const source = connectors[0].resources?.[0];
+        assert(source);
+        const resource = source.def;
+        resource.request = { baseUrl: "https://resource.resdemo.test" };
+        resource.lifecycle.verify = async ({ utils }) => {
+            await utils.http({ method: "GET", path: "/widgets" });
+            await utils.http({
+                method: "GET",
+                url: "https://api.resdemo.test/widgets",
+            });
+            return { active: true };
+        };
+    });
+    const requests: Array<{ url: string; hasAuth: boolean }> = [];
+    const loaded = await new Engine({
+        transport: {
+            execute: (request) => {
+                requests.push({
+                    url: request.url,
+                    hasAuth: request.auth !== undefined,
+                });
+                return Promise.resolve({ status: 200, body: "{}" });
+            },
+        },
+    }).loadResource(sealResourceUnit(bundle, "resdemo/widget"));
+
+    await loaded.verify(OWNED[0]);
+    assertEquals(requests, [
+        { url: "https://resource.resdemo.test/widgets", hasAuth: true },
+        { url: "https://api.resdemo.test/widgets", hasAuth: false },
+    ]);
 });
 
 Deno.test("resources: ownership gate — foreign is the uniform 404; owned proceeds; CREATES seeds", async () => {
@@ -787,4 +929,736 @@ Deno.test("trust boundary: a resource doc whose id names a FOREIGN provider fail
             issue.message.includes('id names provider "othr"')
         ),
     );
+});
+
+Deno.test("resources: keyed gate requires matching resource and external identity", async () => {
+    const bundle = await bundleOf();
+    for (
+        const rows of [
+            OWNED,
+            [{ ...OWNED[0], resource: "other/widget", externalId: "foreign" }],
+        ]
+    ) {
+        let calls = 0;
+        const loaded = await new Engine({
+            resources: { owned: () => Promise.resolve(rows) },
+            transport: {
+                execute: () => {
+                    calls++;
+                    return Promise.resolve({ status: 200, body: "{}" });
+                },
+            },
+        }).load(sealUnit(bundle, "resdemo#widgets/use"));
+        const result = await loaded.run({ body: { id: "foreign" } });
+        assertEquals(result.httpStatus, 404);
+        assertEquals(result.usage.credits, {});
+        assertEquals(calls, 0);
+    }
+});
+
+Deno.test("resources: among broader reader rows, the gate binds the matching one", async () => {
+    // the start fn returns the row it was handed, so binding any other
+    // row than the exact match shows up in the output
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].endpoints[1].def.lifecycle = {
+            // deno-lint-ignore require-await
+            start: async ({ data }) => ({
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: data.resources?.id ?? null,
+            }),
+        };
+    });
+    const loaded = await new Engine({
+        resources: {
+            owned: () =>
+                Promise.resolve([
+                    { ...OWNED[0], resource: "other/widget" },
+                    { ...OWNED[0], externalId: "w-2" },
+                    OWNED[0],
+                ]),
+        },
+        transport: scripted([]),
+    }).load(sealUnit(bundle, "resdemo#widgets/use"));
+    const result = await loaded.run({ body: { id: "w-1" } });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.output, OWNED[0]);
+});
+
+Deno.test("resources: stop's lenient gather skips a row that does not match", async () => {
+    // teardown proceeds without the resource rather than with a foreign one
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].endpoints[1].def.lifecycle = {
+            // deno-lint-ignore require-await
+            start: async () => ({
+                kind: "RUNNING",
+                state: { externalRunId: "r-1" },
+            }),
+            // deno-lint-ignore require-await
+            poll: async ({ data }) => ({
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: data.resources?.id ?? null,
+            }),
+            // deno-lint-ignore require-await
+            stop: async ({ data }) => ({
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: data.resources?.id ?? null,
+            }),
+        };
+    });
+    const other = { ...OWNED[0], externalId: "w-2" };
+    let rows: OwnedResource[] | "fails" = OWNED;
+    const loaded = await new Engine({
+        resources: {
+            owned: () =>
+                rows === "fails"
+                    ? Promise.reject(new Error("reader down"))
+                    : Promise.resolve(rows),
+        },
+        transport: scripted([]),
+    }).load(sealUnit(bundle, "resdemo#widgets/use"));
+    const input = { body: { id: "w-1" } };
+    const started = await loaded.start(input);
+    assert(started.kind === "RUNNING");
+    rows = [other, ...OWNED];
+    const polled = await loaded.poll(input, started.state);
+    assert(polled.kind === "COMPLETED");
+    assertEquals(polled.output, OWNED[0]);
+    // the matching row reaches the hook; a mismatched or malformed one, or
+    // a read that fails, leaves it without; the settle mark stays the same
+    for (
+        const [answer, bound] of [
+            [[other, ...OWNED], OWNED[0]],
+            [[other], null],
+            [MALFORMED, null],
+            ["fails", null],
+        ] as const
+    ) {
+        rows = answer === "fails" ? answer : [...answer];
+        const stopped = await loaded.stop(input, started.state);
+        assert(stopped.kind === "COMPLETED");
+        assertEquals(stopped.output, bound);
+        assertEquals(stopped.resources?.reconciles, [{
+            resource: "resdemo/widget",
+            externalId: "w-1",
+        }]);
+    }
+});
+
+Deno.test("resources: a hook's owned() answers only the rows its query names", async () => {
+    // a reader that ignores the query and answers every row it has, the
+    // named instance last: a hook still gets only what it asked for
+    const bundle = await bundleOf((connectors) => {
+        connectors[0].endpoints[1].def.lifecycle = {
+            start: async ({ utils }) => ({
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: {
+                    named: await utils.resources.owned({
+                        resource: "resdemo/widget",
+                        externalId: "w-1",
+                    }),
+                    unowned: await utils.resources.owned({
+                        resource: "resdemo/widget",
+                        externalId: "w-9",
+                    }),
+                    listed: await utils.resources.owned({
+                        resource: "resdemo/widget",
+                    }),
+                },
+            }),
+        };
+    });
+    const other = { ...OWNED[0], externalId: "w-2" };
+    const foreign = { ...OWNED[0], resource: "other/widget" };
+    const loaded = await new Engine({
+        resources: {
+            owned: () => Promise.resolve([foreign, other, OWNED[0]]),
+        },
+        transport: scripted([]),
+    }).load(sealUnit(bundle, "resdemo#widgets/use"));
+    const result = await loaded.run({ body: { id: "w-1" } });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.output, {
+        named: [OWNED[0]],
+        unowned: [],
+        listed: [other, OWNED[0]],
+    });
+});
+
+/** resdemo's use endpoint as an async job: start submits, poll keeps it
+ *  running, and stop (when present) hangs up, then ends in one of these.
+ *  `unresolved` gives the runId it was handed as its reason. Three answers
+ *  are invalid: a state over the size cap (`badState`), an empty reason
+ *  (`badUnresolved`), an empty vendor id (`badCompleted`). Two modes bill
+ *  by the second: `failsMetered` throws on a doc that bills mid-run, and
+ *  `settleFails` settles but its evidence cannot be read. */
+type StopMode =
+    | "settles"
+    | "unresolved"
+    | "fails"
+    | "none"
+    | "void"
+    | "badState"
+    | "badUnresolved"
+    | "badCompleted"
+    | "failsMetered"
+    | "settleFails";
+
+/** The verdict each stop mode ends in. */
+const VERDICT: Record<StopMode, string> = {
+    settles: "COMPLETED",
+    unresolved: "UNRESOLVED",
+    fails: "STOPPED_UNSETTLED",
+    none: "STOPPED_UNSETTLED",
+    void: "STOPPED_UNSETTLED",
+    badState: "UNRESOLVED",
+    badUnresolved: "UNRESOLVED",
+    badCompleted: "UNRESOLVED",
+    failsMetered: "UNRESOLVED",
+    settleFails: "UNRESOLVED",
+};
+const STOP_MODES = Object.keys(VERDICT) as StopMode[];
+
+const asyncUse = (stop: StopMode) =>
+(
+    connectors: ConnectorSource[],
+) => {
+    if (stop === "failsMetered" || stop === "settleFails") {
+        connectors[0].endpoints[1].def.usage = {
+            model: {
+                kind: "PER_UNIT",
+                unit: "SECOND",
+                every: 1,
+                consumes: { credit: "default", amount: 0.1 },
+            },
+            credits: { default: { label: "demo credits" } },
+            estimate: () => ({ counts: { SECOND: 1 } }),
+            evidence: () => {
+                throw new Error("no readable duration");
+            },
+            ...(stop === "failsMetered"
+                ? { updateEstimateEveryMs: 30_000 }
+                : {}),
+        };
+    }
+    connectors[0].endpoints[1].def.lifecycle = {
+        // deno-lint-ignore require-await
+        start: async () => ({
+            kind: "RUNNING",
+            state: { externalRunId: "r-1" },
+            pollAfterMs: 1,
+        }),
+        // deno-lint-ignore require-await
+        poll: async () => ({ kind: "RUNNING", pollAfterMs: 1 }),
+        ...(stop === "settles" || stop === "settleFails"
+            ? {
+                stop: async ({ utils }) => {
+                    await utils.http({
+                        method: "POST",
+                        path: "/widgets/hangup",
+                    });
+                    return {
+                        kind: "COMPLETED",
+                        httpStatus: 200,
+                        output: { stopped: true },
+                    };
+                },
+            }
+            : stop === "unresolved"
+            ? {
+                stop: async ({ data, utils }) => {
+                    await utils.http({
+                        method: "POST",
+                        path: "/widgets/hangup",
+                    });
+                    return { kind: "UNRESOLVED", reason: data.run.runId };
+                },
+            }
+            : stop === "badState"
+            ? {
+                stop: async ({ utils }) => {
+                    await utils.http({
+                        method: "POST",
+                        path: "/widgets/hangup",
+                    });
+                    return {
+                        kind: "UNRESOLVED",
+                        state: { data: "x".repeat(100_000) },
+                    };
+                },
+            }
+            : stop === "badUnresolved"
+            ? {
+                stop: async ({ utils }) => {
+                    await utils.http({
+                        method: "POST",
+                        path: "/widgets/hangup",
+                    });
+                    return { kind: "UNRESOLVED", reason: "" };
+                },
+            }
+            : stop === "badCompleted"
+            ? {
+                stop: async ({ utils }) => {
+                    await utils.http({
+                        method: "POST",
+                        path: "/widgets/hangup",
+                    });
+                    return {
+                        kind: "COMPLETED",
+                        httpStatus: 200,
+                        output: { stopped: true },
+                        state: { externalRunId: "" },
+                    };
+                },
+            }
+            : stop === "void"
+            ? {
+                stop: async ({ utils }) => {
+                    await utils.http({
+                        method: "POST",
+                        path: "/widgets/hangup",
+                    });
+                },
+            }
+            : stop === "fails" || stop === "failsMetered"
+            ? {
+                stop: async ({ utils }) => {
+                    await utils.http({
+                        method: "POST",
+                        path: "/widgets/hangup",
+                    });
+                    throw new Error("hangup failed");
+                },
+            }
+            : {}),
+    };
+};
+
+/** One answer of the reader: rows, or a read that fails. */
+type Read = OwnedResource[] | "fails";
+
+/** w-1's row as a host could store it, and as no hook may be handed it:
+ *  the row's schema takes a UTC time with a Z only. */
+const MALFORMED: OwnedResource[] = [{
+    ...OWNED[0],
+    syncedAt: "2026-01-01T00:00:00+00:00",
+}];
+
+/** An engine over the async use endpoint whose reader gives `reads` in
+ *  turn (the last one repeats); `sent` records every request. Its nap is
+ *  instant but honors an aborted signal. With `late`, the clock passes
+ *  runMs once the first read (start's gate) has answered. */
+async function asyncEngine(
+    reads: Read[],
+    stop: StopMode,
+    opts: { logger?: Logger; late?: boolean } = {},
+) {
+    let calls = 0;
+    let late = false;
+    const sent: string[] = [];
+    const loaded = await new Engine({
+        resources: {
+            owned: () => {
+                const read = reads[Math.min(calls++, reads.length - 1)];
+                // a run that never sees ownership lost would poll this
+                // fixed clock forever: past 20 reads, the clock moves past
+                // runMs so it ends in TIMEOUT and the test fails, not hangs
+                if (opts.late || calls > 20) late = true;
+                return read === "fails"
+                    ? Promise.reject(new Error("reader down"))
+                    : Promise.resolve(read);
+            },
+        },
+        transport: {
+            execute: (req) => {
+                sent.push(`${req.method} ${req.url}`);
+                return Promise.resolve({ status: 200, body: "{}" });
+            },
+        },
+        sleep: (_ms, signal) =>
+            signal?.aborted ? Promise.reject(signal.reason) : Promise.resolve(),
+        now: () =>
+            new Date(late ? "2030-01-01T00:00:00Z" : "2026-01-01T00:00:00Z"),
+        ...(opts.logger ? { logger: opts.logger } : {}),
+    }).load(
+        sealUnit(await bundleOf(asyncUse(stop)), "resdemo#widgets/use"),
+    );
+    return { loaded, sent };
+}
+
+/** An engine whose reader owns w-1 for its first answer, then answers
+ *  `later`. */
+function losingOwnership(
+    later: OwnedResource[],
+    stop: StopMode,
+    logger?: Logger,
+) {
+    return asyncEngine([OWNED, later], stop, { logger });
+}
+
+const USE = { body: { id: "w-1" } };
+const HANGUP = ["POST https://api.resdemo.test/widgets/hangup"];
+
+Deno.test("resources: ownership lost after start stops the job and settles", async () => {
+    // released mid-run, or a reader that now returns another row only
+    for (const later of [[], [{ ...OWNED[0], externalId: "w-2" }]]) {
+        const viaRun = await losingOwnership(later, "settles");
+        const result = await viaRun.loaded.run(USE);
+        assertEquals(result.httpStatus, 200);
+        assertEquals(result.output, { stopped: true });
+        assertEquals(viaRun.sent, HANGUP);
+        // a host that polls directly gets the same teardown
+        const viaPoll = await losingOwnership(later, "settles");
+        const started = await viaPoll.loaded.start(USE);
+        assert(started.kind === "RUNNING");
+        const polled = await viaPoll.loaded.poll(USE, started.state);
+        assertEquals(polled.kind, "COMPLETED");
+        assertEquals(polled.kind === "COMPLETED" && polled.output, {
+            stopped: true,
+        });
+        assertEquals(viaPoll.sent, HANGUP);
+    }
+    // not owned before start: the uniform 404, nothing sent, no stop
+    const before = await losingOwnership([], "settles");
+    const miss = await before.loaded.run({ body: { id: "w-2" } });
+    assertEquals(miss.httpStatus, 404);
+    assertEquals(before.sent, []);
+});
+
+Deno.test("resources: a teardown that does not settle throws OWNERSHIP_LOST with the handles, once", async () => {
+    for (const { logger } of HOST_LOGGERS) {
+        // UNRESOLVED: the hangup ran but never settled
+        const viaRun = await losingOwnership([], "unresolved", logger);
+        const error = await assertRejects(
+            () => viaRun.loaded.run(USE),
+            EngineError,
+        );
+        assertEquals(error.code, EngineErrorCode.OWNERSHIP_LOST);
+        assertEquals(error.details?.state.externalRunId, "r-1");
+        // the error names the runId the stop hook was handed
+        const stopped = error.details?.stop;
+        assert(stopped?.kind === "UNRESOLVED");
+        assertEquals(stopped.reason, error.details?.run.runId);
+        // stopped once: no second teardown from run()'s cleanup
+        assertEquals(viaRun.sent, HANGUP);
+        // the hangup itself failed: stop()'s warn is best-effort too,
+        // so the verdict still reaches the error and nothing stops twice
+        const failing = await losingOwnership([], "fails", logger);
+        const failed = await assertRejects(
+            () => failing.loaded.run(USE),
+            EngineError,
+        );
+        assertEquals(failed.code, EngineErrorCode.OWNERSHIP_LOST);
+        assertEquals(failed.details?.stop.kind, "STOPPED_UNSETTLED");
+        assertEquals(failed.details?.state.externalRunId, "r-1");
+        assertEquals(failing.sent, HANGUP);
+    }
+    // a host that polls directly, with no run handle, gets the same
+    // error; it names the runId the teardown handed the stop hook
+    const lines: unknown[][] = [];
+    const record =
+        (level: string) => (_: string, fields?: Record<string, unknown>) => {
+            lines.push([level, fields?.externalRunId, fields?.runId]);
+        };
+    const recording: Logger = {
+        debug() {},
+        info() {},
+        warn: record("warn"),
+        error: record("error"),
+        child: () => recording,
+    };
+    const viaPoll = await losingOwnership([], "unresolved", recording);
+    const started = await viaPoll.loaded.start(USE);
+    assert(started.kind === "RUNNING");
+    const polled = await assertRejects(
+        () => viaPoll.loaded.poll(USE, started.state),
+        EngineError,
+    );
+    assertEquals(polled.code, EngineErrorCode.OWNERSHIP_LOST);
+    assertEquals(polled.retriable, false);
+    // the threaded state as the host passed it, this tick not counted
+    assertEquals(polled.details?.state, started.state);
+    const minted = polled.details?.stop;
+    assert(minted?.kind === "UNRESOLVED" && minted.reason);
+    // a fresh UUID, never a shared placeholder (vendor idempotency keys
+    // derive from it)
+    assertMatch(
+        minted.reason,
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+    );
+    assertEquals(polled.details?.run.runId, minted.reason);
+    assertStringIncludes(polled.message, `runId: ${minted.reason}`);
+    // and an error-level line names both handles
+    assertEquals(lines, [["error", "r-1", minted.reason]]);
+    // no stop hook: nothing settled, the handles still ride out, and a
+    // warn names them
+    lines.length = 0;
+    const noStop = await losingOwnership([], "none", recording);
+    const unsettled = await assertRejects(
+        () => noStop.loaded.run(USE),
+        EngineError,
+    );
+    assertEquals(unsettled.code, EngineErrorCode.OWNERSHIP_LOST);
+    assertEquals(unsettled.details?.stop.kind, "STOPPED_UNSETTLED");
+    assertEquals(unsettled.details?.state.externalRunId, "r-1");
+    assertEquals(lines, [["warn", "r-1", unsettled.details?.run.runId]]);
+    assertEquals(noStop.sent, []);
+});
+
+Deno.test("resources: another run's OWNERSHIP_LOST as the abort reason still stops this job", async () => {
+    // run A loses ownership: its teardown runs, then OWNERSHIP_LOST
+    const a = await losingOwnership([], "unresolved");
+    const lost = await assertRejects(() => a.loaded.run(USE), EngineError);
+    assertEquals(lost.code, EngineErrorCode.OWNERSHIP_LOST);
+    assertEquals(a.sent, HANGUP);
+    // run B still owns w-1; its caller aborts B's nap with A's error
+    const b = await losingOwnership(OWNED, "unresolved");
+    const abort = new AbortController();
+    abort.abort(lost);
+    const thrown = await assertRejects(() =>
+        b.loaded.run(USE, { signal: abort.signal })
+    );
+    assertStrictEquals(thrown, lost);
+    // B never ran a teardown of its own, so its cleanup stops its job
+    assertEquals(b.sent, HANGUP);
+});
+
+Deno.test("resources: every give-up path stops the job once, whatever stop's resource read and the logger do", async () => {
+    const reads: Array<[string, Read]> = [
+        ["owned", OWNED],
+        ["gone", []],
+        ["fails", "fails"],
+        ["malformed", MALFORMED],
+    ];
+    const paths = ["lost", "pollFails", "timeout", "abort"] as const;
+    for (const path of paths) {
+        for (const [readName, stopRead] of reads) {
+            for (const stop of STOP_MODES) {
+                for (const { name, logger } of HOST_LOGGERS) {
+                    const label = `${path}, stop's read ${readName}, ` +
+                        `stop ${stop}, ${name}`;
+                    // start's gate owns w-1; then the path's own reads,
+                    // and the last one is stop's lenient read
+                    const plan: Read[] = path === "lost"
+                        ? [OWNED, [], stopRead]
+                        : path === "pollFails"
+                        ? [OWNED, "fails", stopRead]
+                        : [OWNED, stopRead];
+                    const { loaded, sent } = await asyncEngine(plan, stop, {
+                        logger,
+                        late: path === "timeout",
+                    });
+                    const abort = new AbortController();
+                    const reason = new Error("caller aborted");
+                    if (path === "abort") abort.abort(reason);
+                    const outcome = await loaded.run(USE, {
+                        signal: abort.signal,
+                    }).then((result) => result, (error: unknown) => error);
+                    // the job is stopped exactly once, even when stop's
+                    // resource read fails (none without a stop hook)
+                    assertEquals(sent, stop === "none" ? [] : HANGUP, label);
+                    // and the caller gets the path's own outcome, never
+                    // the logger's error
+                    const settles = stop === "settles" &&
+                        (path === "lost" || path === "timeout");
+                    if (settles) {
+                        assert(!(outcome instanceof Error), label);
+                        assertEquals(
+                            (outcome as RunCompleted).output,
+                            { stopped: true },
+                            label,
+                        );
+                    } else if (path === "abort") {
+                        assertStrictEquals(outcome, reason, label);
+                    } else {
+                        assert(outcome instanceof EngineError, label);
+                        assertEquals(
+                            outcome.code,
+                            path === "lost"
+                                ? EngineErrorCode.OWNERSHIP_LOST
+                                : path === "timeout"
+                                ? EngineErrorCode.TIMEOUT
+                                : EngineErrorCode.RESOURCE_OP_FAILED,
+                            label,
+                        );
+                        if (path !== "pollFails") {
+                            assertEquals(
+                                outcome.details?.state.externalRunId,
+                                "r-1",
+                                label,
+                            );
+                            assertEquals(
+                                outcome.details?.stop.kind,
+                                VERDICT[stop],
+                                label,
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+});
+
+Deno.test("resources: a failed resource read at stop is logged apart from a failed stop hook", async () => {
+    const cases = [
+        ["settles", "fails"],
+        ["settles", MALFORMED],
+        ["fails", "fails"],
+    ] as const;
+    for (const [stop, stopRead] of cases) {
+        const warned: string[] = [];
+        const recording: Logger = {
+            debug() {},
+            info() {},
+            warn(message: string) {
+                warned.push(message);
+            },
+            error() {},
+            child: () => recording,
+        };
+        // ownership lost on the poll, then stop's own read fails
+        const { loaded, sent } = await asyncEngine(
+            [OWNED, [], stopRead],
+            stop,
+            { logger: recording },
+        );
+        await loaded.run(USE).catch(() => undefined);
+        assertEquals(sent, HANGUP);
+        const read = warned.filter((message) =>
+            message.startsWith("the resource read for lifecycle.stop failed")
+        );
+        const hook = warned.filter((message) =>
+            message.startsWith("lifecycle.stop failed")
+        );
+        assertEquals(
+            [read.length, hook.length],
+            [1, stop === "fails" ? 1 : 0],
+            stop,
+        );
+    }
+});
+
+Deno.test("resources: a host logger that fails changes no hook's result", async () => {
+    const bundle = await bundleOf((connectors) => {
+        // deno-lint-ignore require-await
+        connectors[0].resources![0].def.lifecycle.verify = async (
+            { logger },
+        ) => {
+            logger.warn("checked", {});
+            return { active: true };
+        };
+        connectors[0].endpoints[1].def.lifecycle = {
+            start: async ({ logger }) => {
+                // awaited: a hook never waits for an async host logger
+                await logger.debug("asked", { id: "w-1" });
+                logger.info("answering", { id: "w-1" });
+                logger.warn("still answering", { id: "w-1" });
+                logger.error("answering anyway", { id: "w-1" });
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: 200,
+                    output: { done: true },
+                };
+            },
+        };
+    });
+    for (const { logger } of HOST_LOGGERS) {
+        const loaded = await new Engine({
+            resources: reader(OWNED),
+            transport: scripted([]),
+            ...(logger ? { logger } : {}),
+        }).load(sealUnit(bundle, "resdemo#widgets/use"));
+        const result = await loaded.run(USE);
+        assertEquals(result.httpStatus, 200);
+        assertEquals(result.output, { done: true });
+        // a resource doc's hooks log through the same seam
+        const widget = await new Engine({
+            transport: scripted([]),
+            ...(logger ? { logger } : {}),
+        }).loadResource(sealResourceUnit(bundle, "resdemo/widget"));
+        assertEquals(await widget.verify(OWNED[0]), { active: true });
+    }
+});
+
+Deno.test("resources: an ownership-loss teardown counts in the poll tick that found it", async () => {
+    // the poll's ownership read takes 750 ms and misses, stop's own read
+    // 100 ms, the hangup 50 ms: one tick of 900 ms, one attempt. A direct
+    // stop() has no poll before it, so its tick is the last 150 ms. The
+    // same however the teardown ends: settled, UNRESOLVED by the hook, by
+    // an answer that is invalid, by a hook that throws (in it, or because the
+    // hangup's answer is lost), or by a settlement that fails.
+    const endings: Array<[StopMode, hangupLost: boolean]> = [
+        ["settles", false],
+        ["unresolved", false],
+        ["badState", false],
+        ["badUnresolved", false],
+        ["badCompleted", false],
+        ["failsMetered", false],
+        ["failsMetered", true],
+        ["settleFails", false],
+    ];
+    for (const [stop, hangupLost] of endings) {
+        for (const via of ["poll", "stop"] as const) {
+            const label = `${stop} via ${via}, hangup ` +
+                (hangupLost ? "lost" : "answered");
+            let clock = Date.parse("2026-01-01T00:00:00Z");
+            const readMs = via === "poll" ? [0, 750, 100] : [0, 100];
+            let reads = 0;
+            let hangups = 0;
+            const loaded = await new Engine({
+                resources: {
+                    owned: () => {
+                        clock += readMs[reads++];
+                        return Promise.resolve(reads === 1 ? OWNED : []);
+                    },
+                },
+                transport: {
+                    execute: () => {
+                        hangups++;
+                        clock += 50;
+                        return hangupLost
+                            ? Promise.reject(new TypeError("connection lost"))
+                            : Promise.resolve({ status: 200, body: "{}" });
+                    },
+                },
+                now: () => new Date(clock),
+            }).load(
+                sealUnit(await bundleOf(asyncUse(stop)), "resdemo#widgets/use"),
+            );
+            const started = await loaded.start(USE);
+            assert(started.kind === "RUNNING");
+            const before = started.state.timing;
+            const outcome = via === "stop"
+                ? await loaded.stop(USE, started.state)
+                : await loaded.poll(USE, started.state).catch((error) => {
+                    assertEquals(error.code, EngineErrorCode.OWNERSHIP_LOST);
+                    return (error as EngineError).details!.stop;
+                });
+            assertEquals(outcome.kind, VERDICT[stop], label);
+            assert(
+                outcome.kind === "COMPLETED" || outcome.kind === "UNRESOLVED",
+            );
+            const after = outcome.kind === "COMPLETED"
+                ? outcome.timing
+                : outcome.state.timing;
+            assertEquals(
+                [after.attempts, after.pollMsTotal],
+                [
+                    before.attempts + 1,
+                    before.pollMsTotal + (via === "poll" ? 900 : 150),
+                ],
+                label,
+            );
+            // the vendor handle stays on the state to reconcile with
+            if (outcome.kind === "UNRESOLVED") {
+                assertEquals(outcome.state.externalRunId, "r-1", label);
+            }
+            assertEquals(hangups, 1, label);
+        }
+    }
 });

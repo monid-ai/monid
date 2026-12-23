@@ -1,0 +1,81 @@
+{
+    "name": "synthetic-release-read-first",
+    "description": "SYNTHETIC. The live record before the DELETE (1 GiB residential, 30 minutes in by the Date header the tests add, since fixture files do not record that header; live records carry egress_bytes_by_tier, Monid's drill 2026-12-10), the DELETE, then the closed record 2 s later with 1 MiB more. Release settles from the closed record. The tests swap the last read for a 404 and other answers.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "state": "ready",
+                    "mode": "ephemeral",
+                    "region": "us",
+                    "exit_tier": "residential",
+                    "created_at": 1796626755.4034765,
+                    "last_active": 1796626755.413898,
+                    "idle_timeout": 300.0,
+                    "ttl": 3600.0,
+                    "expires_at": 1796627055.413898,
+                    "egress_bytes_by_tier": {
+                        "datacenter": 0,
+                        "isp": 0,
+                        "residential": 1073741824,
+                        "mobile": 0,
+                        "byo": 0
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019"
+            },
+            "res": {
+                "status": 204,
+                "body": null
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "state": "closed",
+                    "mode": "ephemeral",
+                    "region": "us",
+                    "reason": "closed",
+                    "origin": "customer",
+                    "cause": null,
+                    "created_at": 1796626755.4034765,
+                    "last_active": 1796628556.8,
+                    "idle_timeout": 300.0,
+                    "ttl": 3600.0,
+                    "closed_at": 1796628556.9,
+                    "cleanup": "done",
+                    "cleaned_at": 1796628557.1,
+                    "cleanup_finished_at": 1796628557.1,
+                    "retained_until": 1796632156.9,
+                    "profile_save": null,
+                    "egress_bytes": 1074790400,
+                    "egress_bytes_by_tier": {
+                        "datacenter": 0,
+                        "isp": 0,
+                        "residential": 1074790400,
+                        "mobile": 0,
+                        "byo": 0
+                    },
+                    "exit_tier": "residential"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,28 @@
+{
+    "name": "synthetic-429-concurrency-limit",
+    "description": "SYNTHETIC, from docs.tilion.dev/account/errors: the account's live session cap (429 concurrency_limit with limit, tier and upgrade_url). The cap is Monid's whole account, shared by every workspace.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session",
+                "body": {
+                    "region": "us",
+                    "residential": true
+                }
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "detail": {
+                        "error": "concurrency_limit",
+                        "message": "Concurrency limit reached (25 live sessions).",
+                        "limit": 25,
+                        "tier": "team",
+                        "upgrade_url": "https://tilion.com/upgrade"
+                    }
+                }
+            }
+        }
+    ]
+}
