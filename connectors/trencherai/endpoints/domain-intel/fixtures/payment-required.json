@@ -1,0 +1,191 @@
+{
+    "name": "payment-required",
+    "description": "payment-required: 402 x402 v2 challenge for /api/domain-intel, recorded live 2026-12-23 with deno task record (no credential: x402). accepts[0] exact / eip155:8453 / 2000 USDC units. What directTransport returns when no payer is wired: data, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.aitrencher.xyz/api/domain-intel?domain=aitrencher.xyz&checks=dns%2Cssl%2Chttp"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "x402Version": 2,
+                    "error": "Payment Required",
+                    "resource": {
+                        "url": "https://api.aitrencher.xyz/api/domain-intel",
+                        "description": "Search and inspect domain intelligence in one call: DNS records (A, AAAA, MX, TXT, NS), TLS/SSL certificate validity and expiry, and HTTPS security headers.",
+                        "mimeType": "application/json"
+                    },
+                    "accepts": [
+                        {
+                            "scheme": "exact",
+                            "network": "eip155:8453",
+                            "amount": "2000",
+                            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                            "payTo": "0xd3c3b0b35a9252f438ac3c86ca0ce18caa02ccab",
+                            "maxTimeoutSeconds": 60,
+                            "extra": {
+                                "name": "USD Coin",
+                                "version": "2"
+                            }
+                        }
+                    ],
+                    "extensions": {
+                        "bazaar": {
+                            "info": {
+                                "input": {
+                                    "type": "http",
+                                    "method": "GET",
+                                    "queryParams": {
+                                        "domain": "aitrencher.xyz",
+                                        "checks": "dns,ssl,http"
+                                    }
+                                },
+                                "output": {
+                                    "type": "json",
+                                    "example": {
+                                        "domain": "aitrencher.xyz",
+                                        "checks": [
+                                            "dns",
+                                            "ssl"
+                                        ],
+                                        "dns": {
+                                            "a": [
+                                                "89.167.8.19"
+                                            ],
+                                            "aaaa": [],
+                                            "mx": [],
+                                            "txt": [],
+                                            "ns": [
+                                                "ns1.example.com"
+                                            ]
+                                        },
+                                        "ssl": {
+                                            "ok": true,
+                                            "authorized": true,
+                                            "protocol": "TLSv1.3",
+                                            "subject": "aitrencher.xyz",
+                                            "issuer": "Let's Encrypt",
+                                            "validFrom": "Nov 10 00:00:00 2026 GMT",
+                                            "validTo": "Feb 08 23:59:59 2027 GMT",
+                                            "daysRemaining": 48
+                                        },
+                                        "http": {
+                                            "ok": true,
+                                            "status": 200,
+                                            "finalUrl": "https://aitrencher.xyz/",
+                                            "redirectCount": 0,
+                                            "headers": {
+                                                "server": "nginx",
+                                                "contentType": "text/html; charset=utf-8",
+                                                "strictTransportSecurity": "max-age=31536000"
+                                            }
+                                        },
+                                        "checkedAt": "2026-12-22T19:00:00.000Z"
+                                    }
+                                }
+                            },
+                            "schema": {
+                                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                                "type": "object",
+                                "properties": {
+                                    "input": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "http"
+                                            },
+                                            "method": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "GET"
+                                                ]
+                                            },
+                                            "queryParams": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "domain": {
+                                                        "type": "string",
+                                                        "description": "Public domain name (e.g. aitrencher.xyz). No IP addresses or localhost."
+                                                    },
+                                                    "checks": {
+                                                        "type": "string",
+                                                        "description": "Comma-separated list of checks to run: dns, ssl, http (default: dns,ssl,http)"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "domain"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "method"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "output": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "json"
+                                            },
+                                            "example": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "domain": {
+                                                        "type": "string",
+                                                        "description": "Inspected public domain name"
+                                                    },
+                                                    "checks": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        },
+                                                        "description": "Executed checks (dns, ssl, http)"
+                                                    },
+                                                    "dns": {
+                                                        "type": "object",
+                                                        "description": "DNS A, AAAA, MX, TXT, and NS records (when dns check requested)"
+                                                    },
+                                                    "ssl": {
+                                                        "type": "object",
+                                                        "description": "TLS/SSL certificate validity, issuer, protocol, and daysRemaining"
+                                                    },
+                                                    "http": {
+                                                        "type": "object",
+                                                        "description": "HTTPS status, finalUrl, redirectCount, and security headers"
+                                                    },
+                                                    "checkedAt": {
+                                                        "type": "string",
+                                                        "description": "ISO-8601 check timestamp"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "domain",
+                                                    "checks"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "example"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "input",
+                                    "output"
+                                ]
+                            },
+                            "routeTemplate": "/api/domain-intel"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

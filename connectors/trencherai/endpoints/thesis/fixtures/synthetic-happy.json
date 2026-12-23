@@ -1,0 +1,32 @@
+{
+    "name": "synthetic-happy",
+    "description": "synthetic-happy: no paid recording exists, so by the repo's rule it is synthetic-. The 200 body is the seller's own extensions.bazaar.info.output.example, copied verbatim from the live 402 challenge recorded on 2026-12-23; the request is the recorded one.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.aitrencher.xyz/api/thesis?chain=base&limit=20&news_hours=24"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "mode": "token",
+                    "address": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
+                    "chain": "base",
+                    "symbol": "DEGEN",
+                    "name": "Degen",
+                    "thesesCount": 1,
+                    "theses": [],
+                    "breakingNewsMatches": [],
+                    "ogCheck": {
+                        "totalMatches": 1,
+                        "og": null,
+                        "copycatsCount": 0,
+                        "copycats": []
+                    },
+                    "generatedAt": "2026-12-21T12:30:00.000Z"
+                }
+            }
+        }
+    ]
+}

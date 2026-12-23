@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-happy",
+    "description": "synthetic-happy: no paid recording exists, so by the repo's rule it is synthetic-. The 200 body is the seller's own extensions.bazaar.info.output.example, copied verbatim from the live 402 challenge recorded on 2026-12-23; the request is the recorded one.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.aitrencher.xyz/api/score-token?address=0x4ed4e862860bed51a9570b96d89af5e1b0efefed"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "found": true,
+                    "symbol": "DEGEN",
+                    "score": 82,
+                    "recommendation": "BUY",
+                    "has_smart_money": true,
+                    "launchpad": "Clanker"
+                }
+            }
+        }
+    ]
+}

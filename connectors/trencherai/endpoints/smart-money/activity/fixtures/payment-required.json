@@ -1,0 +1,150 @@
+{
+    "name": "payment-required",
+    "description": "payment-required: 402 x402 v2 challenge for /api/smart-money/activity, recorded live 2026-12-23 with deno task record (no credential: x402). accepts[0] exact / eip155:8453 / 30000 USDC units. What directTransport returns when no payer is wired: data, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.aitrencher.xyz/api/smart-money/activity?hours=24&limit=25"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "x402Version": 2,
+                    "error": "Payment Required",
+                    "resource": {
+                        "url": "https://api.aitrencher.xyz/api/smart-money/activity",
+                        "description": "Search real-time smart money wallet activity and early buyer token accumulation signals on Base chain with scores and timestamps.",
+                        "mimeType": "application/json"
+                    },
+                    "accepts": [
+                        {
+                            "scheme": "exact",
+                            "network": "eip155:8453",
+                            "amount": "30000",
+                            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                            "payTo": "0xd3c3b0b35a9252f438ac3c86ca0ce18caa02ccab",
+                            "maxTimeoutSeconds": 60,
+                            "extra": {
+                                "name": "USD Coin",
+                                "version": "2"
+                            }
+                        }
+                    ],
+                    "extensions": {
+                        "bazaar": {
+                            "info": {
+                                "input": {
+                                    "type": "http",
+                                    "method": "GET",
+                                    "queryParams": {
+                                        "hours": 1,
+                                        "limit": 20
+                                    }
+                                },
+                                "output": {
+                                    "type": "json",
+                                    "example": {
+                                        "activity": [
+                                            {
+                                                "symbol": "DEGEN",
+                                                "address": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
+                                                "score": 88,
+                                                "launchpad": "Clanker",
+                                                "detected_at": "2026-12-21T12:30:00.000Z",
+                                                "signal": "ACCUMULATION"
+                                            }
+                                        ],
+                                        "count": 1,
+                                        "window_hours": 1
+                                    }
+                                }
+                            },
+                            "schema": {
+                                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                                "type": "object",
+                                "properties": {
+                                    "input": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "http"
+                                            },
+                                            "method": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "GET"
+                                                ]
+                                            },
+                                            "queryParams": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "hours": {
+                                                        "type": "integer",
+                                                        "description": "Lookback window in hours (default 1, max 24)"
+                                                    },
+                                                    "limit": {
+                                                        "type": "integer",
+                                                        "description": "Max results (default 20, max 100)"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "method"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "output": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "json"
+                                            },
+                                            "example": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "activity": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object"
+                                                        },
+                                                        "description": "Recent smart money token accumulation signals"
+                                                    },
+                                                    "count": {
+                                                        "type": "integer",
+                                                        "description": "Number of activity entries returned"
+                                                    },
+                                                    "window_hours": {
+                                                        "type": "integer",
+                                                        "description": "Lookback window in hours"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "activity",
+                                                    "count"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "example"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "input",
+                                    "output"
+                                ]
+                            },
+                            "routeTemplate": "/api/smart-money/activity"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

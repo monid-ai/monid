@@ -1,0 +1,55 @@
+{
+    "name": "synthetic-happy",
+    "description": "synthetic-happy: no paid recording exists, so by the repo's rule it is synthetic-. The 200 body is the seller's own extensions.bazaar.info.output.example, copied verbatim from the live 402 challenge recorded on 2026-12-23; the request is the recorded one.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.aitrencher.xyz/api/domain-intel?domain=aitrencher.xyz&checks=dns%2Cssl%2Chttp"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": "aitrencher.xyz",
+                    "checks": [
+                        "dns",
+                        "ssl"
+                    ],
+                    "dns": {
+                        "a": [
+                            "89.167.8.19"
+                        ],
+                        "aaaa": [],
+                        "mx": [],
+                        "txt": [],
+                        "ns": [
+                            "ns1.example.com"
+                        ]
+                    },
+                    "ssl": {
+                        "ok": true,
+                        "authorized": true,
+                        "protocol": "TLSv1.3",
+                        "subject": "aitrencher.xyz",
+                        "issuer": "Let's Encrypt",
+                        "validFrom": "Nov 10 00:00:00 2026 GMT",
+                        "validTo": "Feb 08 23:59:59 2027 GMT",
+                        "daysRemaining": 48
+                    },
+                    "http": {
+                        "ok": true,
+                        "status": 200,
+                        "finalUrl": "https://aitrencher.xyz/",
+                        "redirectCount": 0,
+                        "headers": {
+                            "server": "nginx",
+                            "contentType": "text/html; charset=utf-8",
+                            "strictTransportSecurity": "max-age=31536000"
+                        }
+                    },
+                    "checkedAt": "2026-12-22T19:00:00.000Z"
+                }
+            }
+        }
+    ]
+}
