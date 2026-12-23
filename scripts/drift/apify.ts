@@ -56,6 +56,11 @@ const GB_EVENT = /(^|[-_])gb$/;
  *  model, each with its reviewed reason. Anything published, unmodeled
  *  and not listed here is a `coverage` finding. */
 const EXCLUDED: Record<string, Record<string, string>> = {
+    "apify#plutonus/douyin-scraper": {
+        "mp4-download-5mb": "MP4 selection requires media_max_items. " +
+            "The strict binding rejects it and toRequest only forwards " +
+            "keywords and max_results with fixed metadata options.",
+    },
     "apify#johnvc/google-lens-api": {
         "product_match_returned": "Google discontinued the Lens Products " +
             "view in October 2026 (the actor's own event text, 1.1.1): the " +
