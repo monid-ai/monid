@@ -40,14 +40,14 @@ export default defineEndpoint({
         schema: {
             body: z.strictObject({
                 keywords,
-                max_results: max_results.unwrap().describe(
+                max_results: max_results.describe(
                     "Maximum results per keyword, including overlaps.",
                 ),
-            }),
+            }).required({ max_results: true }),
         },
         toRequest: ({ data, utils }) => ({
             body: {
-                ...utils.json.pick(data.input.body ?? {}, [
+                ...utils.json.pick(data.input.body!, [
                     "$.keywords",
                     "$.max_results",
                 ]),
