@@ -473,6 +473,8 @@
         "hunterio#multi-domain-search",
         "hunterio#multi-domain-search/reveal",
         "hunterio#people/find",
+        "json2video#v2/movies",
+        "json2video#v2/reels",
         "keenable#v1/fetch",
         "keenable#v1/fetch-answer",
         "keenable#v1/search",

@@ -1,0 +1,90 @@
+{
+    "name": "synthetic-movie-done",
+    "description": "A render: the submit names the project, one poll finds it running, the next finds it done after 12.34 seconds of output, with one rendering charge of 13 credits. Shapes follow json2video.com/docs/v2/reference/api-endpoints (read 2026-12-23). Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "project": "JkGxEoPRF9EgRb32",
+                    "timestamp": "2026-12-23T10:00:00.000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v2/movies?project=JkGxEoPRF9EgRb32&format=simple"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "movie": {
+                        "success": true,
+                        "status": "running",
+                        "message": "",
+                        "project": "JkGxEoPRF9EgRb32",
+                        "url": null,
+                        "thumbnail": null,
+                        "created_at": "2026-12-23T10:00:00.000Z",
+                        "ended_at": null,
+                        "duration": 0,
+                        "size": 0,
+                        "width": 1920,
+                        "height": 1080,
+                        "rendering_time": null,
+                        "client-data": {},
+                        "consumed_credits": []
+                    },
+                    "remaining_quota": {
+                        "time": 5000
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v2/movies?project=JkGxEoPRF9EgRb32&format=simple"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "movie": {
+                        "success": true,
+                        "status": "done",
+                        "message": "",
+                        "project": "JkGxEoPRF9EgRb32",
+                        "url": "https://assets.json2video.com/clients/synthetic/renders/2026-12-23-00002.mp4",
+                        "thumbnail": "https://assets.json2video.com/clients/synthetic/renders/2026-12-23-00002.jpg",
+                        "created_at": "2026-12-23T10:00:00.000Z",
+                        "ended_at": "2026-12-23T10:00:40.000Z",
+                        "duration": 12.34,
+                        "size": 1843200,
+                        "width": 1920,
+                        "height": 1080,
+                        "rendering_time": 40,
+                        "client-data": {},
+                        "consumed_credits": [
+                            {
+                                "credits": 13,
+                                "description": "Video rendering of 13 seconds",
+                                "action": "video-rendering"
+                            }
+                        ]
+                    },
+                    "remaining_quota": {
+                        "time": 5000
+                    }
+                }
+            }
+        }
+    ]
+}
