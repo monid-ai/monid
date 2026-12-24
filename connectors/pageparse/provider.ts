@@ -11,7 +11,7 @@ import { defineProvider, presets } from "@shared/core";
  * `GET /v1/usage` is the account's own meter, not a buyer action, so it
  * is not exposed either.
  *
- * Billing: the published price is in dollars ($0.001 per page), so the
+ * Billing: the published price is in dollars ($0.0001 per page), so the
  * pool is US dollars (exa / keenable posture). Every 2xx body carries
  * `billed_pages` (the vendor's page count) and `cost_usd` (its dollar
  * receipt). `usage.consolidate` lifts `cost_usd` out of the output and
@@ -22,12 +22,12 @@ export default defineProvider({
     meta: {
         displayName: "PageParse",
         summary:
-            "Turn a PDF or image link into clean Markdown, tables included. $0.001 per page.",
+            "Turn a PDF or image link into clean Markdown, tables included. $0.0001 per page.",
         description: "Document parsing for agents: send a public link to " +
             "a PDF or image (scans, screenshots, invoices, receipts, " +
             "papers, forms) and get the whole document back as Markdown " +
             "with headings, paragraphs and tables. Digital PDFs are read " +
-            "directly; scanned pages and images go through OCR. $0.001 " +
+            "directly; scanned pages and images go through OCR. $0.0001 " +
             "per page, billed on the pages actually parsed, up to 100 " +
             "pages and 25 MB per request. detail: full adds per-page " +
             "text lines with bounding boxes, table cells and layout " +

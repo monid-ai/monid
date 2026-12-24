@@ -4,7 +4,7 @@ import { zPageParseParseUrlBody } from "./schema/inputs.ts";
 /**
  * POST /v1/parse/url — read a PDF or image from a link as Markdown.
  *
- * Usage is a leaf PER_UNIT PAGE model ($0.001 per page). The
+ * Usage is a leaf PER_UNIT PAGE model ($0.0001 per page). The
  * page count is not knowable before the download, so the estimate is
  * the one-page floor every successful parse bills; settle trues it up
  * from `billed_pages` (the vendor's own page count) and the `cost_usd`
@@ -30,7 +30,7 @@ export default defineEndpoint({
         docsUrl: "https://api.pageparse.dev/docs",
         categories: ["web-extraction"],
         notes: [
-            "$0.001 per page parsed, same price for markdown and full. " +
+            "$0.0001 per page parsed, same price for markdown and full. " +
             "Errors are free.",
         ],
     },
@@ -41,7 +41,7 @@ export default defineEndpoint({
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.PAGE,
             label: "pages",
-            consumes: { credit: "default", amount: 0.001 },
+            consumes: { credit: "default", amount: 0.0001 },
         },
         /** Floor: a successful parse bills at least one page. */
         estimate: () => ({ counts: { "PAGE": 1 } }),

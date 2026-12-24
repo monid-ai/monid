@@ -20,10 +20,10 @@ Deno.test("pageparse#v1/parse/url happy (synthetic): cost_usd claim agrees with 
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    // 2 billed pages x $0.001 = 0.002 = the vendor's cost_usd claim, so
+    // 2 billed pages x $0.0001 = 0.0002 = the vendor's cost_usd claim, so
     // no mismatch key settles (zUsage is strict)
     assertEquals(result.usage, {
-        credits: { default: 0.002 },
+        credits: { default: 0.0002 },
         evidence: { PAGE: 2 },
     });
     const output = result.output as Record<string, unknown>;
