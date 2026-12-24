@@ -205,20 +205,33 @@ const poll: (
     if (exitCode === undefined) {
         // still running — state ABSENT: the previous fn-state carries
         // forward wholesale (D21; there is no field-level merge). A 2xx
-        // status read clears any transient-failure retry counter.
+        // status read clears any transient-failure retry counter, and a
+        // dataset id supplied by the run record is persisted when the
+        // stored state does not yet carry one.
         const prev = data.lifecycle.state.data;
-        if (prev?.phase === "running" && prev.statusFailures !== undefined) {
-            const datasetId = prev.datasetId;
+        const storedDatasetId = prev?.phase === "running"
+            ? prev.datasetId
+            : undefined;
+        const pollDatasetId = utils.json.optionalGet(
+            res.body,
+            "$.data.defaultDatasetId",
+        );
+        const datasetId = typeof storedDatasetId === "string" &&
+                storedDatasetId !== ""
+            ? storedDatasetId
+            : typeof pollDatasetId === "string" && pollDatasetId !== ""
+            ? pollDatasetId
+            : undefined;
+        const clearsFailures = prev?.phase === "running" &&
+            prev.statusFailures !== undefined;
+        if (datasetId !== undefined || clearsFailures) {
             return {
                 kind: "RUNNING",
                 state: {
                     externalRunId: runId,
                     data: {
                         phase: "running",
-                        ...(typeof datasetId === "string" &&
-                                datasetId !== ""
-                            ? { datasetId }
-                            : {}),
+                        ...(datasetId !== undefined ? { datasetId } : {}),
                     },
                 },
             };

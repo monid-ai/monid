@@ -301,6 +301,80 @@ Deno.test("apify: repeated transient status failures exhaust bounded recovery wi
     );
 });
 
+Deno.test("apify: dataset id learned from a 2xx running poll survives exhausted transient recovery", async () => {
+    for (
+        const id of [
+            "apify#apidojo/tweet-scraper",
+            "apify#harvestapi/linkedin-profile-search",
+        ]
+    ) {
+        let statusPolls = 0;
+        const transport = directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (input, init) => {
+                const method = (init as RequestInit | undefined)?.method ??
+                    "GET";
+                const url = String(input);
+                if (method === "POST" && url.endsWith("/runs")) {
+                    // start omits defaultDatasetId
+                    return Promise.resolve(
+                        new Response(
+                            JSON.stringify({ data: { id: "RUN1" } }),
+                            { status: 201 },
+                        ),
+                    );
+                }
+                if (
+                    method === "GET" && url.endsWith("/v2/actor-runs/RUN1")
+                ) {
+                    statusPolls++;
+                    if (statusPolls === 1) {
+                        // a 2xx running poll supplies the dataset id
+                        return Promise.resolve(
+                            new Response(
+                                JSON.stringify({
+                                    data: {
+                                        id: "RUN1",
+                                        status: "RUNNING",
+                                        defaultDatasetId: "DS-LEARNED",
+                                    },
+                                }),
+                                { status: 200 },
+                            ),
+                        );
+                    }
+                    return Promise.resolve(
+                        new Response(
+                            JSON.stringify({
+                                error: {
+                                    type: "gateway-error",
+                                    message: "Bad Gateway",
+                                },
+                            }),
+                            { status: 502 },
+                        ),
+                    );
+                }
+                return Promise.reject(
+                    new Error(`unexpected ${method} ${url}`),
+                );
+            },
+        });
+        const engine = new Engine({
+            transport,
+            sleep: () => Promise.resolve(),
+        });
+        const loaded = await engine.load(await testSealedUnit(id));
+        const result = await loaded.run(inputFor(id));
+        assertEquals(result.isProviderError, true, id);
+        assertEquals(result.httpStatus, 502, id);
+        const output = result.output as Record<string, unknown>;
+        assertEquals(output.externalRunId, "RUN1", id);
+        assertEquals(output.datasetId, "DS-LEARNED", id);
+        assertEquals(result.timing.attempts, 5, id);
+    }
+});
+
 Deno.test("apify: non-retryable status error settles at once with its error and run id", async () => {
     const fixture = await loadFixture(`${HERE}fixtures/poll-rejected.json`);
     const id = "apify#apidojo/tweet-scraper";

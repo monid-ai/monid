@@ -158,25 +158,35 @@ export default defineEndpoint({
             );
             if (exitCode === undefined) {
                 // absent state — the previous fn-state carries forward (D21);
-                // a 2xx status read clears any transient-failure counter
-                if (
-                    utils.json.optionalNum(
-                        data.lifecycle.state,
-                        "$.data.statusFailures",
-                    ) !== undefined
-                ) {
-                    const datasetId = utils.json.optionalGet(
-                        data.lifecycle.state,
-                        "$.data.datasetId",
-                    );
+                // a 2xx status read clears any transient-failure counter and
+                // persists a dataset id learned from the run record when the
+                // stored state does not yet carry one.
+                const storedDatasetId = utils.json.optionalGet(
+                    data.lifecycle.state,
+                    "$.data.datasetId",
+                );
+                const pollDatasetId = utils.json.optionalGet(
+                    res.body,
+                    "$.data.defaultDatasetId",
+                );
+                const datasetId = typeof storedDatasetId === "string" &&
+                        storedDatasetId !== ""
+                    ? storedDatasetId
+                    : typeof pollDatasetId === "string" && pollDatasetId !== ""
+                    ? pollDatasetId
+                    : undefined;
+                const clearsFailures = utils.json.optionalNum(
+                    data.lifecycle.state,
+                    "$.data.statusFailures",
+                ) !== undefined;
+                if (datasetId !== undefined || clearsFailures) {
                     return {
                         kind: "RUNNING",
                         state: {
                             externalRunId: runId,
                             data: {
                                 phase: "running",
-                                ...(typeof datasetId === "string" &&
-                                        datasetId !== ""
+                                ...(datasetId !== undefined
                                     ? { datasetId }
                                     : {}),
                             },
