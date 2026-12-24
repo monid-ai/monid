@@ -1,0 +1,29 @@
+{
+    "name": "too-many-names",
+    "description": "Recorded 2026-12-24: rules.target 4 at min_score 9.0 (at most 3) answers 400.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "description": "A booking app for dog walkers in small towns.",
+                    "rules": {
+                        "target": 4,
+                        "min_score": 9
+                    }
+                }
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "code": "invalid_request",
+                        "message": "body: Value error, rules.target: at most 3 names at min_score 9.0",
+                        "docs": "https://namingfox.com/docs#invalid_request"
+                    }
+                }
+            }
+        }
+    ]
+}
