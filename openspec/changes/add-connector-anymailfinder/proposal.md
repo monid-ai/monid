@@ -35,11 +35,17 @@ the platform's account.
   listed and a free 30-day repeat (`credits_charged: 0`) count 0. A found
   answer without a usable receipt (missing, not a number, negative) still
   counts 1: a missing receipt is unknown, not free.
-- **The receipt is not the claim.** `credits_charged` is Anymail Finder's
-  receipt to the platform's account. The provider's `usage.consolidate`
-  removes it from the output and claims nothing, so each endpoint's
-  evidence is the bill (keenable's posture). A claim would bill what the
-  vendor charged, and the vendor's docs still charge a `risky` verdict 0.2
+- **A billed answer settles its receipt.** `credits_charged` is Anymail
+  Finder's receipt to the platform's account. The provider's
+  `usage.consolidate` removes it from the output and claims it only on an
+  answer that counts 1, as a number above 0 (mrscraper's posture):
+  `verify-email` overrides it to claim `valid` and `invalid`, the others
+  share the provider's rule. The run then settles what the vendor charged,
+  and a receipt off the endpoint's credits (a price change on the
+  vendor's side) settles as charged, with the card's count kept as
+  `usage.mismatch.derived` and a warning logged. A miss, a `risky`
+  answer, a 30-day repeat and a missing receipt claim nothing, so the
+  evidence settles: the vendor's docs still charge a `risky` verdict 0.2
   credits, while the hosted integration makes it free to the caller (the
   vendor's price list for resellers); the vendor says its API change
   follows.
@@ -91,8 +97,11 @@ the platform's account.
 - Host settings, not part of the connector: a per-workspace daily limit
   on `verify-email` (a risky verdict is free to the caller while the
   vendor's docs still charge it), the dollar price of a credit (the broker
-  card's job), the receipt recorded as the platform's cost, and the
-  balance probe on `GET /account`. A connector cannot declare any of them.
+  card's job), and the balance probe on `GET /account`. A connector cannot
+  declare any of them. A billed answer's receipt is the run's settled
+  `usage.credits`, where the host can record it as the platform's cost; a
+  receipt on an answer that bills nothing (a risky verdict's 0.2) is not
+  in the result.
 
 ## Impact
 

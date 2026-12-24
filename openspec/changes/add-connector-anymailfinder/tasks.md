@@ -4,7 +4,8 @@
 
 - [x] 1.1 `provider.ts`: raw `Authorization` header auth,
       `https://api.anymailfinder.com/v5.1`, one credits pool, provider
-      `consolidate` that removes `$.credits_charged` and claims nothing,
+      `consolidate` that removes `$.credits_charged` and claims it on a
+      billed answer above 0 (`verify-email` overrides it for `invalid`),
       provider `lifecycle.start` (401/402 → 503 `provider_unavailable`,
       ERROR log), provider-level `fromError` (`message`, `error`), 90 s
       request and run timeouts
@@ -23,9 +24,10 @@
       def, strict schema, synthetic fixtures, tests, lock entry
 - [x] 2.2 Every endpoint's evidence bills found results only, and nothing
       on a receipt of 0; verify bills `valid` and `invalid`, not `risky`;
-      the receipt is never the claim
+      only a billed answer's receipt is the claim
 - [x] 2.3 Display names, summaries, descriptions, notes and field
       descriptions as the hosted integration states them
 - [x] 2.4 Provider tests: every billing row per endpoint (found, miss with
-      any receipt, repeat, missing receipt), 401 and 402 neutral with an
-      ERROR log, other errors passed through, the request sent
+      any receipt, repeat, missing receipt, a receipt off the card settled
+      with a mismatch), 401 and 402 neutral with an ERROR log, other errors
+      passed through, the request sent

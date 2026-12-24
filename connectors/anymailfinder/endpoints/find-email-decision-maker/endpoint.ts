@@ -68,7 +68,9 @@ export default defineEndpoint({
         estimate: () => ({ counts: { RESULT: 1 } }),
         /** Found = `email_status` is `valid`, unless the receipt is an
          *  explicit 0 (a 30-day repeat). A missing receipt still counts:
-         *  it is unknown, not free. */
+         *  it is unknown, not free. The bill when the provider's
+         *  `consolidate` does not claim the receipt; the cross-check
+         *  (`usage.mismatch`) when it does. */
         evidence: ({ data, utils }) => {
             const status = utils.json.optionalGet(
                 data.output,

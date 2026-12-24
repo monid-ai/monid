@@ -19,10 +19,12 @@ import { defineProvider, presets } from "@shared/core";
  * Anymail Finder's free 30-day repeat. A found answer without a usable
  * receipt still bills: a missing receipt is unknown, not free.
  *
- * `credits_charged` is Anymail Finder's receipt to the account, so
- * `consolidate` removes it from the output and makes NO claim (keenable's
- * posture): each endpoint's evidence (1 or 0) is the bill, whatever the
- * receipt says.
+ * `credits_charged` is Anymail Finder's receipt to the account.
+ * `consolidate` removes it from the output and claims it only on an answer
+ * that bills, as a number above 0 (mrscraper's posture): the run settles
+ * what Anymail Finder charged, and a receipt off the card shows as
+ * `usage.mismatch`. A miss, a risky verdict, a 30-day repeat and a missing
+ * receipt claim nothing, so the endpoint's evidence (1 or 0) is the bill.
  *
  * A 401 (the account's key) or 402 (the account's credits) is about the
  * account, not the caller: `lifecycle.start` answers both 503
@@ -103,13 +105,33 @@ export default defineProvider({
         /** ONE pool: Anymail Finder credits - finds, verifications and
          *  reverse lookups draw on the same balance. */
         credits: { default: { label: "Anymail Finder credits" } },
-        /** `credits_charged` is the receipt to the account: removed from
-         *  the output, and NOT claimed - the evidence fold is the bill
-         *  (a risky verify the vendor charges is free to the caller). */
-        consolidate: ({ data, utils }) => ({
-            credits: {},
-            output: utils.json.pluck(data.output, "$.credits_charged").rest,
-        }),
+        /** `credits_charged` leaves every output. It is the claim only on
+         *  an answer that bills and only as a number above 0: a verified
+         *  address (`email_status` `valid`), a company answer with
+         *  `valid_emails` (judged by that list alone, though it carries
+         *  `email_status` too), a person behind an address
+         *  (`person_status` `found`). Any other answer claims nothing, so
+         *  the evidence fold settles. `verify-email` overrides this with
+         *  its own billed verdicts, `valid` and `invalid`. */
+        consolidate: ({ data, utils }) => {
+            const { value, rest } = utils.json.pluck(
+                data.output,
+                "$.credits_charged",
+            );
+            const validEmails = utils.json.optionalGet(rest, "$.valid_emails");
+            const billed = Array.isArray(validEmails)
+                ? validEmails.length > 0
+                : utils.json.optionalGet(rest, "$.email_status") === "valid" ||
+                    utils.json.optionalGet(rest, "$.person_status") === "found";
+            return {
+                credits: {
+                    ...(billed && typeof value === "number" && value > 0
+                        ? { default: value }
+                        : {}),
+                },
+                output: rest,
+            };
+        },
     },
     output: {
         /** Anymail Finder's error envelope `{error, message}` (and the

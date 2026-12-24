@@ -17,8 +17,9 @@ const HERE = fromFileUrl(new URL("./", import.meta.url));
  * docs and pricing page, 2026-12-16; measured on a live account the same
  * day): 1 credit per verified person found, 2 per decision maker, 1 per
  * company list carrying verified addresses, 0.2 per valid or invalid
- * verdict, 2 per person found behind an address. `notBilled` is each
- * endpoint's answer that bills nothing: a miss, or verify's risky verdict.
+ * verdict, 2 per person found behind an address. `notBilled` lists each
+ * endpoint's answers that bill nothing: a miss, a risky person find, or
+ * verify's risky verdict.
  * Written as LITERALS on purpose (clay D7a). A new endpoint must state its
  * row here.
  */
@@ -26,36 +27,39 @@ const RATE: Record<
     string,
     {
         input: RunInput;
-        usage: Record<string, unknown>;
-        notBilled: string;
+        usage: {
+            credits: Record<string, number>;
+            evidence: Record<string, number>;
+        };
+        notBilled: string[];
     }
 > = {
     "anymailfinder#find-email/person": {
         input: { body: { domain: "example.com", full_name: "Jane Doe" } },
         usage: { credits: { default: 1 }, evidence: { RESULT: 1 } },
-        notBilled: "synthetic-miss",
+        notBilled: ["synthetic-miss", "synthetic-risky"],
     },
     "anymailfinder#find-email/decision-maker": {
         input: {
             body: { domain: "example.com", decision_maker_category: ["ceo"] },
         },
         usage: { credits: { default: 2 }, evidence: { RESULT: 1 } },
-        notBilled: "synthetic-miss",
+        notBilled: ["synthetic-miss"],
     },
     "anymailfinder#find-email/company": {
         input: { body: { domain: "example.com" } },
         usage: { credits: { default: 1 }, evidence: { RESULT: 1 } },
-        notBilled: "synthetic-miss",
+        notBilled: ["synthetic-miss"],
     },
     "anymailfinder#verify-email": {
         input: { body: { email: "jane.doe@example.com" } },
         usage: { credits: { default: 0.2 }, evidence: { RESULT: 1 } },
-        notBilled: "synthetic-risky",
+        notBilled: ["synthetic-risky"],
     },
     "anymailfinder#reverse-email-lookup": {
         input: { body: { email: "jane.doe@example.com" } },
         usage: { credits: { default: 2 }, evidence: { RESULT: 1 } },
-        notBilled: "synthetic-miss",
+        notBilled: ["synthetic-miss"],
     },
 };
 
@@ -111,15 +115,19 @@ Deno.test("anymailfinder: the literal rate table covers exactly the compiled end
 Deno.test("anymailfinder: every endpoint's happy run settles its published draw, receipt removed", async () => {
     for (const [id, { input, usage }] of Object.entries(RATE)) {
         const fixture = await happyFixture(id);
+        const { logger, logged } = recordingLogger();
         const result = await runEndpoint({
             unit: await testSealedUnit(id),
             input,
             mode: "replay",
             fixture,
+            logger,
         });
         assertEquals(result.httpStatus, 200, id);
         assertEquals(result.isProviderError, false, id);
+        // the receipt is claimed and equals the card: no mismatch, no warning
         assertEquals(result.usage, usage, id);
+        assertEquals(logged.filter(({ level }) => level === "warn"), [], id);
         // the receipt is Anymail Finder's to the account: gone, and every
         // other field kept
         const {
@@ -127,6 +135,41 @@ Deno.test("anymailfinder: every endpoint's happy run settles its published draw,
             ...rest
         } = fixture.calls[0].res.body as Record<string, Json>;
         assertEquals(result.output, rest, id);
+    }
+});
+
+Deno.test("anymailfinder: a billed answer settles its receipt; one off the card keeps the card as the cross-check and warns", async () => {
+    const billed = [
+        ...Object.keys(RATE).map((id) => [id, "synthetic-happy"]),
+        ["anymailfinder#verify-email", "synthetic-invalid"],
+    ];
+    for (const [id, name] of billed) {
+        const { logger, logged } = recordingLogger();
+        const result = await runEndpoint({
+            unit: await testSealedUnit(id),
+            input: RATE[id].input,
+            mode: "replay",
+            fixture: await edited(id, name, (body) => {
+                body.credits_charged = 3;
+            }),
+            logger,
+        });
+        const card = RATE[id].usage.credits;
+        assertEquals(result.usage, {
+            credits: { default: 3 },
+            evidence: { RESULT: 1 },
+            mismatch: { derived: card },
+        }, `${id} ${name}`);
+        assertEquals(logged.filter(({ level }) => level === "warn"), [{
+            level: "warn",
+            message: "usage mismatch",
+            fields: { endpoint: id, reported: { default: 3 }, derived: card },
+        }], `${id} ${name}`);
+        assertEquals(
+            "credits_charged" in (result.output as Record<string, Json>),
+            false,
+            `${id} ${name}`,
+        );
     }
 });
 
@@ -149,32 +192,53 @@ Deno.test("anymailfinder: a 30-day repeat (credits_charged 0) settles free on ev
     }
 });
 
-Deno.test("anymailfinder: an answer that found nothing (or a risky verdict) bills nothing, whatever its receipt says", async () => {
+Deno.test("anymailfinder: an answer that found nothing (or a risky one) bills nothing, whatever its receipt says", async () => {
     for (const [id, { input, notBilled }] of Object.entries(RATE)) {
         // as recorded, and with a receipt Anymail Finder did charge (verify
-        // risky: its docs still charge 0.2) - the receipt is never the claim
-        for (const charged of [undefined, 0.2, 1, 2]) {
-            const result = await runEndpoint({
-                unit: await testSealedUnit(id),
-                input,
-                mode: "replay",
-                fixture: await edited(id, notBilled, (body) => {
-                    if (charged !== undefined) body.credits_charged = charged;
-                }),
-            });
-            assertEquals(result.httpStatus, 200, `${id} ${charged}`);
-            assertEquals(
-                result.usage,
-                { credits: {}, evidence: { RESULT: 0 } },
-                `${id} ${charged}`,
-            );
-            assertEquals(
-                "credits_charged" in (result.output as Record<string, Json>),
-                false,
-                `${id} ${charged}`,
-            );
+        // risky: its docs still charge 0.2) - only a billed answer's receipt
+        // is the claim
+        for (const name of notBilled) {
+            for (const charged of [undefined, 0.2, 1, 2]) {
+                const label = `${id} ${name} ${charged}`;
+                const result = await runEndpoint({
+                    unit: await testSealedUnit(id),
+                    input,
+                    mode: "replay",
+                    fixture: await edited(id, name, (body) => {
+                        if (charged !== undefined) {
+                            body.credits_charged = charged;
+                        }
+                    }),
+                });
+                assertEquals(result.httpStatus, 200, label);
+                assertEquals(
+                    result.usage,
+                    { credits: {}, evidence: { RESULT: 0 } },
+                    label,
+                );
+                assertEquals(
+                    "credits_charged" in
+                        (result.output as Record<string, Json>),
+                    false,
+                    label,
+                );
+            }
         }
     }
+});
+
+Deno.test("anymailfinder: a company answer is judged by its valid_emails alone", async () => {
+    const id = "anymailfinder#find-email/company";
+    // `email_status` says valid, the verified list is empty: no claim
+    const result = await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: RATE[id].input,
+        mode: "replay",
+        fixture: await edited(id, "synthetic-happy", (body) => {
+            body.valid_emails = [];
+        }),
+    });
+    assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
 });
 
 Deno.test("anymailfinder: a found answer without a usable receipt still bills the card", async () => {
@@ -314,7 +378,7 @@ Deno.test("anymailfinder: each run posts the caller's body to the vendor path wi
     }
 });
 
-Deno.test("anymailfinder: fn provenance - one inject, start, consolidate and fromError shared by every endpoint", async () => {
+Deno.test("anymailfinder: fn provenance - one inject, start and fromError shared by every endpoint, one consolidate by all but verify", async () => {
     const bundle = await testBundle();
     const all = await ids();
     const ref = bundle.endpoints["anymailfinder#verify-email"];
@@ -333,11 +397,6 @@ Deno.test("anymailfinder: fn provenance - one inject, start, consolidate and fro
             id,
         );
         assertEquals(
-            doc.usage.consolidate?.$fn.key,
-            ref.usage.consolidate?.$fn.key,
-            id,
-        );
-        assertEquals(
             doc.request.url.startsWith("https://api.anymailfinder.com/v5.1/"),
             true,
             id,
@@ -347,6 +406,19 @@ Deno.test("anymailfinder: fn provenance - one inject, start, consolidate and fro
         assertEquals(doc.output.fromResponse, undefined, id);
         assertEquals(doc.timeouts, { requestMs: 90_000, runMs: 90_000 }, id);
     }
+    // verify claims its own billed verdicts (`valid`, `invalid`); every
+    // other endpoint runs the provider's consolidate
+    const provider = bundle.endpoints["anymailfinder#find-email/person"].usage
+        .consolidate?.$fn.key;
+    for (const id of all.filter((id) => id !== "anymailfinder#verify-email")) {
+        assertEquals(
+            bundle.endpoints[id].usage.consolidate?.$fn.key,
+            provider,
+            id,
+        );
+    }
+    assertEquals(typeof ref.usage.consolidate?.$fn.key, "string");
+    assertEquals(ref.usage.consolidate?.$fn.key === provider, false);
     // the two finds that bill on `email_status` share one evidence fn
     assertEquals(
         bundle.endpoints["anymailfinder#find-email/person"].usage.evidence

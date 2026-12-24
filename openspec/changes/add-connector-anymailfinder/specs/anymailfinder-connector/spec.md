@@ -67,10 +67,19 @@ A run SHALL count 1 result only when the vendor found something and
   missing, not a number, or negative
 - **THEN** the run counts 1 result at the endpoint's credits
 
-### Requirement: The receipt is neither the claim nor output
-The provider's `usage.consolidate` SHALL remove `$.credits_charged` from
-the output and SHALL claim nothing, so each endpoint's evidence is the
-bill.
+### Requirement: A billed answer settles its receipt
+`usage.consolidate` SHALL remove `$.credits_charged` from every output.
+On an answer that counts 1, a `credits_charged` above 0 SHALL be the
+claim, so the run settles what the vendor charged and a receipt off the
+endpoint's credits carries the card's count as `usage.mismatch.derived`.
+Every other answer SHALL claim nothing, so the evidence settles.
+
+#### Scenario: A receipt off the card on a found result
+- **WHEN** a `find-email/person` run returns 200 with `email_status`
+  `valid` and `credits_charged: 3`
+- **THEN** usage is `{credits: {default: 3}, evidence: {RESULT: 1},
+  mismatch: {derived: {default: 1}}}`, one `usage mismatch` warning is
+  logged, and the output has no `credits_charged`
 
 #### Scenario: A receipt above zero on a free answer
 - **WHEN** an answer that counts 0 carries `credits_charged: 1`
