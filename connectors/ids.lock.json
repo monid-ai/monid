@@ -674,6 +674,7 @@
         "search1api#search",
         "search1api#sitemap",
         "search1api#trending",
+        "serpapi#search",
         "surf#dex/token/price",
         "surf#exchange/candles",
         "surf#exchange/coverage",
