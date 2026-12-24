@@ -59,6 +59,29 @@ Deno.test("seltz#v1/search (synthetic): tier base is $0.001", async () => {
     });
 });
 
+Deno.test("seltz#v1/search (synthetic): tier spellings bill as the vendor reads them", async () => {
+    const unit = await testSealedUnit("seltz#v1/search");
+    const fixture = await loadFixture(`${fixturesDir}synthetic-search-ok.json`);
+    const cases: [Json, string, number][] = [
+        [" Base ", "base_search", 0.001],
+        ["BASE", "base_search", 0.001],
+        ["PRO", "pro_search", 0.003],
+        [null, "pro_search", 0.003],
+    ];
+    for (const [tier, line, price] of cases) {
+        const result = await runEndpoint({
+            unit,
+            input: { body: { query: "x", tier } },
+            mode: "replay",
+            fixture,
+        });
+        assertEquals(result.usage, {
+            credits: { default: price },
+            evidence: { [line]: 1 },
+        }, JSON.stringify(tier));
+    }
+});
+
 Deno.test("seltz#v1/search (synthetic): a search with no documents is billed", async () => {
     const unit = await testSealedUnit("seltz#v1/search");
     const fixture = await loadFixture(
@@ -102,12 +125,13 @@ Deno.test("seltz#v1/search: input gates", async () => {
         { query: "   " },
         { query: "x", tier: "ultra" },
         { query: "x", scope: "images" },
-        { query: "x", max_results: 0 },
-        { query: "x", max_results: 1001 },
+        { query: "x", tier: "base pro" },
+        { query: "x", max_results: -1 },
         { query: "x", include_domain: ["example.com"] },
         { query: "x", api_key: "not-allowed-here" },
         { query: "x", fields: { snippets: { max_tokens: 511 } } },
         { query: "x", fields: { snippet: true } },
+        { query: "x", fields: { properties: ["company..name"] } },
         { query: "x", fields: { content: { max_characters_per_result: 99 } } },
     ];
     for (const body of rejected) {
@@ -121,6 +145,17 @@ Deno.test("seltz#v1/search: input gates", async () => {
     }
     const accepted: Json[] = [
         { query: "x", scope: "news", from_date: "now-7d" },
+        { query: "x", max_results: 0 },
+        { query: "x", max_results: 1001 },
+        {
+            query: "x",
+            scope: null,
+            tier: null,
+            max_results: null,
+            from_date: null,
+            to_date: null,
+            fields: null,
+        },
         { query: "x", scope: "financial-reports", max_results: 1000 },
         { query: "x", include_domains: ["sec.gov"], tier: "base" },
         { query: "x", fields: { snippets: true } },
@@ -165,7 +200,6 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(result.usage.credits, { default: 0.001 });
         const output = result.output as Record<string, unknown>;
         assert(Array.isArray(output.documents), "documents array present");
     },

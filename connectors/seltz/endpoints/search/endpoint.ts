@@ -8,7 +8,9 @@ import { zSeltzSearchBody } from "./schema/inputs.ts";
  * (https://docs.seltz.ai/pricing). The two rates are two lines of one
  * COMPOSITE and the resolved tier decides which one counts 1. The response
  * does not name the tier, so both fns read it from the validated input,
- * where the binding has already applied the vendor default.
+ * where the binding has already applied the vendor default. They normalize
+ * it as the vendor does (case and surrounding whitespace are ignored), and an
+ * explicit null is the vendor default, pro.
  */
 export default defineEndpoint({
     meta: {
@@ -52,8 +54,6 @@ export default defineEndpoint({
                 query: zSeltzSearchBody.shape.query.min(1).regex(/\S/),
                 // Vendor default, stated here because it selects the price.
                 tier: zSeltzSearchBody.shape.tier.unwrap().default("pro"),
-                max_results: zSeltzSearchBody.shape.max_results.unwrap()
-                    .min(1).max(1000).optional(),
             }),
         },
     },
@@ -78,12 +78,12 @@ export default defineEndpoint({
             },
         },
         estimate: ({ data }) => ({
-            counts: data.input.body.tier === "base"
+            counts: data.input.body.tier?.trim().toLowerCase() === "base"
                 ? { "base_search": 1 }
                 : { "pro_search": 1 },
         }),
         evidence: ({ data }) => ({
-            counts: data.input.body.tier === "base"
+            counts: data.input.body.tier?.trim().toLowerCase() === "base"
                 ? { "base_search": 1 }
                 : { "pro_search": 1 },
         }),

@@ -36,13 +36,7 @@ export default defineEndpoint({
     request: { method: "POST", path: "/v1/fetch" },
     input: {
         schema: {
-            body: zSeltzFetchBody.extend({
-                urls: zSeltzFetchBody.shape.urls.min(1).max(20),
-                max_age_seconds: zSeltzFetchBody.shape.max_age_seconds
-                    .unwrap().min(0).optional(),
-                timeout_ms: zSeltzFetchBody.shape.timeout_ms.unwrap()
-                    .min(1000).max(75000).optional(),
-            }),
+            body: zSeltzFetchBody,
         },
     },
     // The vendor allows 75 s per URL and fetches the batch concurrently.

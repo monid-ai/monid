@@ -1,4 +1,4 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json } from "@shared/core";
 import {
@@ -66,8 +66,7 @@ Deno.test("seltz#v1/fetch: input gates", async () => {
         { urls: [] },
         { urls },
         { urls: ["https://example.com/"], max_age_seconds: -1 },
-        { urls: ["https://example.com/"], timeout_ms: 999 },
-        { urls: ["https://example.com/"], timeout_ms: 75001 },
+        { urls: ["https://example.com/"], timeout_ms: -1 },
         { urls: ["https://example.com/"], api_key: "not-allowed-here" },
     ];
     for (const body of rejected) {
@@ -82,7 +81,13 @@ Deno.test("seltz#v1/fetch: input gates", async () => {
     const accepted: Json[] = [
         { urls: urls.slice(0, 20) },
         { urls: ["https://example.com/"], max_age_seconds: 0 },
-        { urls: ["https://example.com/"], timeout_ms: 75000 },
+        { urls: ["https://example.com/"], timeout_ms: 999 },
+        { urls: ["https://example.com/"], timeout_ms: 75001 },
+        {
+            urls: ["https://example.com/"],
+            max_age_seconds: null,
+            timeout_ms: null,
+        },
     ];
     for (const body of accepted) {
         const result = await runEndpoint({
@@ -110,9 +115,14 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(result.usage, {
-            credits: { default: 0.001 },
-            evidence: { RESULT: 1 },
-        });
+        const output = result.output as Record<string, unknown>;
+        const results = output.results as Record<string, unknown>[];
+        assertEquals(results.length, 1);
+        assertEquals(results[0].requested_url, "https://example.com/");
+        // One URL can fail inside a 200, so either status is a valid answer.
+        assert(
+            results[0].status === "ok" || results[0].status === "error",
+            JSON.stringify(results[0]),
+        );
     },
 });

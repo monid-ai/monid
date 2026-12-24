@@ -14,7 +14,8 @@ The seltz provider SHALL inject its key as the `x-api-key` header on
 ### Requirement: Search bills per search by tier
 `seltz#v1/search` SHALL default `tier` to `pro` and SHALL consume 0.003 US
 dollars per `pro` search and 0.001 per `base` search, whatever the number of
-documents returned.
+documents returned. The tier SHALL be read as the vendor reads it: case and
+surrounding whitespace are ignored, and null means the default.
 
 #### Scenario: Default tier
 - **WHEN** a search without `tier` returns 200
