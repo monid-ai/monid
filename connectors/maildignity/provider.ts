@@ -14,14 +14,15 @@ export default defineProvider({
     name: "maildignity",
     meta: {
         displayName: "MailDignity",
-        summary: "Email tone auditor and quality gate for outreach and communication.",
+        summary:
+            "Email tone auditor and quality gate for outreach and communication.",
         description: "MailDignity analyzes outgoing email drafts to catch " +
             "pushy, presumptuous, manipulative, or artificial language before " +
             "messages reach recipients. Provides actionable rewrites while " +
             "preserving the sender's core intent.",
         homepageUrl: "https://maildignity.com",
         docsUrl: "https://maildignity.com/docs",
-        categories: ["agents"],
+        categories: ["decision-models"],
     },
     auth: { inject: presets.auth.bearer() },
     request: { baseUrl: "https://maildignity.com/api/public/v1" },
