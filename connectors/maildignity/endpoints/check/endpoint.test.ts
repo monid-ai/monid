@@ -60,6 +60,30 @@ Deno.test(`${ID} happy review with issues (synthetic): one credit, verdict REVIE
     assertEquals(result.output, fixture.calls[0].res.body);
 });
 
+Deno.test(`${ID} fast (recorded): one credit, verdict and flagged rules only`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${chains}recorded-check-fast.json`);
+    const result = await runEndpoint({
+        unit,
+        input: {
+            body: {
+                email_text:
+                    "Hi Dana,\n\nLoved what you are doing with your brand! We help SaaS teams book more demos.\n\nHere is my Calendly, grab 15 min this Thursday.",
+                mode: "fast",
+            },
+        },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 1 },
+        evidence: { CALL: 1 },
+    });
+    assertEquals(result.output, fixture.calls[0].res.body);
+});
+
 Deno.test(`${ID} provider error (synthetic 401): zero usage`, async () => {
     const unit = await testSealedUnit(ID);
     const result = await runEndpoint({
