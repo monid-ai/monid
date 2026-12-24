@@ -1,0 +1,95 @@
+{
+    "name": "poll-transient",
+    "description": "Transient Actor status GET failures (three HTTP 502 gateway errors) followed by the same run's terminal SUCCEEDED poll and dataset items. The poll keeps the original externalRunId and returns RUNNING through bounded recovery, never resubmitting the paid start POST; settles 200 with the two dataset items.",
+    "calls": [
+        {
+            "req": { "method": "POST", "url": "{{request.url}}" },
+            "res": {
+                "status": 201,
+                "body": {
+                    "data": {
+                        "id": "RUN1",
+                        "status": "RUNNING",
+                        "defaultDatasetId": "DS1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v2/actor-runs/RUN1"
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "error": {
+                        "type": "gateway-error",
+                        "message": "Bad Gateway"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v2/actor-runs/RUN1"
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "error": {
+                        "type": "gateway-error",
+                        "message": "Bad Gateway"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v2/actor-runs/RUN1"
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "error": {
+                        "type": "gateway-error",
+                        "message": "Bad Gateway"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v2/actor-runs/RUN1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "RUN1",
+                        "status": "SUCCEEDED",
+                        "exitCode": 0,
+                        "defaultDatasetId": "DS1",
+                        "usageTotalUsd": 0.01
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v2/datasets/DS1/items"
+            },
+            "res": {
+                "status": 200,
+                "body": [
+                    { "id": "item-1", "title": "First result" },
+                    { "id": "item-2", "title": "Second result" }
+                ]
+            }
+        }
+    ]
+}

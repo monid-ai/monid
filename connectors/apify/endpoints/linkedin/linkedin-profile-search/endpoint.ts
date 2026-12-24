@@ -97,6 +97,54 @@ export default defineEndpoint({
                 method: "GET",
                 path: "/v2/actor-runs/" + encodeURIComponent(runId),
             });
+            if (
+                res.status === 408 || res.status === 429 ||
+                res.status >= 500
+            ) {
+                // Status lookup failed while the Actor run may still be
+                // executing: bounded retry as RUNNING under the same run id,
+                // never resubmitting the paid start request.
+                const MAX_STATUS_FAILURES = 3;
+                const failures = (utils.json.optionalNum(
+                    data.lifecycle.state,
+                    "$.data.statusFailures",
+                ) ?? 0) + 1;
+                if (failures <= MAX_STATUS_FAILURES) {
+                    logger.warn("apify actor status lookup transient", {
+                        runId,
+                        status: res.status,
+                        failures,
+                    });
+                    const datasetId = utils.json.optionalGet(
+                        data.lifecycle.state,
+                        "$.data.datasetId",
+                    );
+                    return {
+                        kind: "RUNNING",
+                        state: {
+                            externalRunId: runId,
+                            data: {
+                                phase: "running",
+                                ...(typeof datasetId === "string" &&
+                                        datasetId !== ""
+                                    ? { datasetId }
+                                    : {}),
+                                statusFailures: failures,
+                            },
+                        },
+                    };
+                }
+                logger.warn("apify actor status lookup recovery exhausted", {
+                    runId,
+                    status: res.status,
+                    failures,
+                });
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: res.status,
+                    output: res.body,
+                };
+            }
             if (res.status < 200 || res.status >= 300) {
                 return {
                     kind: "COMPLETED",
@@ -109,7 +157,42 @@ export default defineEndpoint({
                 "$.data.exitCode",
             );
             if (exitCode === undefined) {
-                // absent state — the previous fn-state carries forward (D21)
+                // absent state — the previous fn-state carries forward (D21);
+                // a 2xx status read clears any transient-failure counter and
+                // persists a dataset id learned from the run record when the
+                // stored state does not yet carry one.
+                const storedDatasetId = utils.json.optionalGet(
+                    data.lifecycle.state,
+                    "$.data.datasetId",
+                );
+                const pollDatasetId = utils.json.optionalGet(
+                    res.body,
+                    "$.data.defaultDatasetId",
+                );
+                const datasetId = typeof storedDatasetId === "string" &&
+                        storedDatasetId !== ""
+                    ? storedDatasetId
+                    : typeof pollDatasetId === "string" && pollDatasetId !== ""
+                    ? pollDatasetId
+                    : undefined;
+                const clearsFailures = utils.json.optionalNum(
+                    data.lifecycle.state,
+                    "$.data.statusFailures",
+                ) !== undefined;
+                if (datasetId !== undefined || clearsFailures) {
+                    return {
+                        kind: "RUNNING",
+                        state: {
+                            externalRunId: runId,
+                            data: {
+                                phase: "running",
+                                ...(datasetId !== undefined
+                                    ? { datasetId }
+                                    : {}),
+                            },
+                        },
+                    };
+                }
                 return { kind: "RUNNING" };
             }
             const status = utils.json.optionalGet(res.body, "$.data.status");

@@ -1,0 +1,79 @@
+{
+    "name": "poll-transient-exhausted",
+    "description": "Four consecutive HTTP 502 Actor status GET failures exhaust the bounded polling recovery. The poll settles the last vendor error as DATA (zero usage forced), preserving the error message/raw body and exposing externalRunId + datasetId through output.fromError so the caller can reconcile the still-running Actor execution. Only one paid start POST is made.",
+    "calls": [
+        {
+            "req": { "method": "POST", "url": "{{request.url}}" },
+            "res": {
+                "status": 201,
+                "body": {
+                    "data": {
+                        "id": "RUN1",
+                        "status": "RUNNING",
+                        "defaultDatasetId": "DS1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v2/actor-runs/RUN1"
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "error": {
+                        "type": "gateway-error",
+                        "message": "Bad Gateway"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v2/actor-runs/RUN1"
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "error": {
+                        "type": "gateway-error",
+                        "message": "Bad Gateway"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v2/actor-runs/RUN1"
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "error": {
+                        "type": "gateway-error",
+                        "message": "Bad Gateway"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v2/actor-runs/RUN1"
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "error": {
+                        "type": "gateway-error",
+                        "message": "Upstream still unavailable"
+                    }
+                }
+            }
+        }
+    ]
+}

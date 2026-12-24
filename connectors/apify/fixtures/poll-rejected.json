@@ -1,0 +1,34 @@
+{
+    "name": "poll-rejected",
+    "description": "A non-retryable 404 on the Actor status GET is terminal DATA at once (no retry), zero usage forced; output.fromError preserves the vendor error message/type/raw and exposes the threaded externalRunId as the recovery reference.",
+    "calls": [
+        {
+            "req": { "method": "POST", "url": "{{request.url}}" },
+            "res": {
+                "status": 201,
+                "body": {
+                    "data": {
+                        "id": "RUN1",
+                        "status": "RUNNING",
+                        "defaultDatasetId": "DS1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v2/actor-runs/RUN1"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "type": "record-not-found",
+                        "message": "Actor run was not found"
+                    }
+                }
+            }
+        }
+    ]
+}

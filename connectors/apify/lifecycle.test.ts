@@ -1,4 +1,4 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
     assembleUsage,
@@ -12,7 +12,12 @@ import {
     testBundle,
     testSealedUnit,
 } from "@shared/testing";
-import { directTransport, Engine } from "@monid/connector-engine";
+import {
+    directTransport,
+    Engine,
+    EngineError,
+    EngineErrorCode,
+} from "@monid/connector-engine";
 
 /**
  * THE apify test suite (fixture strategy v2): FOUR minimal shared shape
@@ -241,6 +246,291 @@ Deno.test("apify: start-rejected chain — vendor 404 is DATA, digested", async 
     const output = result.output as Record<string, unknown>;
     assertEquals(output.message, "Actor was not found");
     assertEquals(output.type, "actor-not-found");
+});
+
+Deno.test("apify: transient status polls (502) recover the same Actor run and settle once", async () => {
+    const fixture = await loadFixture(`${HERE}fixtures/poll-transient.json`);
+    const id = "apify#apidojo/tweet-scraper";
+    const result = await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: inputFor(id),
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.httpStatus, 200);
+    assertEquals((result.output as unknown[]).length, 2);
+    // one paid start POST + three transient polls + terminal poll
+    assertEquals(fixture.calls[0].req.method, "POST");
+    assertEquals(
+        fixture.calls.filter((call) => call.req.method === "POST").length,
+        1,
+    );
+    assertEquals(result.timing.attempts, 4);
+    assertEquals(result.usage, {
+        credits: { default: 0.0008 },
+        evidence: { RESULT: 2 },
+    });
+});
+
+Deno.test("apify: repeated transient status failures exhaust bounded recovery with a reconcile reference", async () => {
+    const fixture = await loadFixture(
+        `${HERE}fixtures/poll-transient-exhausted.json`,
+    );
+    const id = "apify#apidojo/tweet-scraper";
+    const result = await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: inputFor(id),
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.httpStatus, 502);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    const output = result.output as Record<string, unknown>;
+    assertEquals(output.message, "Upstream still unavailable");
+    assertEquals(output.type, "gateway-error");
+    // the still-running Actor execution is reconcilable by its original id
+    assertEquals(output.externalRunId, "RUN1");
+    assertEquals(output.datasetId, "DS1");
+    assert("raw" in output);
+    assertEquals(result.timing.attempts, 4);
+    assertEquals(
+        fixture.calls.filter((call) => call.req.method === "POST").length,
+        1,
+    );
+});
+
+Deno.test("apify: dataset id learned from a 2xx running poll survives exhausted transient recovery", async () => {
+    for (
+        const id of [
+            "apify#apidojo/tweet-scraper",
+            "apify#harvestapi/linkedin-profile-search",
+        ]
+    ) {
+        let statusPolls = 0;
+        const transport = directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (input, init) => {
+                const method = (init as RequestInit | undefined)?.method ??
+                    "GET";
+                const url = String(input);
+                if (method === "POST" && url.endsWith("/runs")) {
+                    // start omits defaultDatasetId
+                    return Promise.resolve(
+                        new Response(
+                            JSON.stringify({ data: { id: "RUN1" } }),
+                            { status: 201 },
+                        ),
+                    );
+                }
+                if (
+                    method === "GET" && url.endsWith("/v2/actor-runs/RUN1")
+                ) {
+                    statusPolls++;
+                    if (statusPolls === 1) {
+                        // a 2xx running poll supplies the dataset id
+                        return Promise.resolve(
+                            new Response(
+                                JSON.stringify({
+                                    data: {
+                                        id: "RUN1",
+                                        status: "RUNNING",
+                                        defaultDatasetId: "DS-LEARNED",
+                                    },
+                                }),
+                                { status: 200 },
+                            ),
+                        );
+                    }
+                    return Promise.resolve(
+                        new Response(
+                            JSON.stringify({
+                                error: {
+                                    type: "gateway-error",
+                                    message: "Bad Gateway",
+                                },
+                            }),
+                            { status: 502 },
+                        ),
+                    );
+                }
+                return Promise.reject(
+                    new Error(`unexpected ${method} ${url}`),
+                );
+            },
+        });
+        const engine = new Engine({
+            transport,
+            sleep: () => Promise.resolve(),
+        });
+        const loaded = await engine.load(await testSealedUnit(id));
+        const result = await loaded.run(inputFor(id));
+        assertEquals(result.isProviderError, true, id);
+        assertEquals(result.httpStatus, 502, id);
+        const output = result.output as Record<string, unknown>;
+        assertEquals(output.externalRunId, "RUN1", id);
+        assertEquals(output.datasetId, "DS-LEARNED", id);
+        assertEquals(result.timing.attempts, 5, id);
+    }
+});
+
+Deno.test("apify: non-retryable status error settles at once with its error and run id", async () => {
+    const fixture = await loadFixture(`${HERE}fixtures/poll-rejected.json`);
+    const id = "apify#apidojo/tweet-scraper";
+    const result = await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: inputFor(id),
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.httpStatus, 404);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    const output = result.output as Record<string, unknown>;
+    assertEquals(output.message, "Actor run was not found");
+    assertEquals(output.type, "record-not-found");
+    assertEquals(output.externalRunId, "RUN1");
+    assert("raw" in output);
+    assertEquals(result.timing.attempts, 1);
+});
+
+Deno.test("apify: transient recovery also covers the poll-overriding linkedin endpoint", async () => {
+    const fixture = await loadFixture(`${HERE}fixtures/poll-transient.json`);
+    const id = "apify#harvestapi/linkedin-profile-search";
+    const result = await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: inputFor(id),
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 0.05 },
+        evidence: { search_page: 1 },
+    });
+    assertEquals(result.timing.attempts, 4);
+});
+
+Deno.test("apify: deadline expiring during transient status recovery still times out and aborts the run", async () => {
+    const id = "apify#apidojo/tweet-scraper";
+    let clock = 0;
+    const seen: string[] = [];
+    const transport = directTransport({
+        params: () => Promise.resolve({ apiKey: "test-key" }),
+        fetch: (input, init) => {
+            const method = (init as RequestInit | undefined)?.method ?? "GET";
+            const url = String(input);
+            seen.push(`${method} ${url}`);
+            if (method === "POST" && url.endsWith("/runs")) {
+                return Promise.resolve(
+                    new Response(
+                        JSON.stringify({
+                            data: { id: "RUN1", defaultDatasetId: "DS1" },
+                        }),
+                        { status: 201 },
+                    ),
+                );
+            }
+            if (method === "GET" && url.endsWith("/v2/actor-runs/RUN1")) {
+                // each status poll advances the clock past the run deadline
+                // before the bounded retry count is exhausted
+                clock += 200_000;
+                return Promise.resolve(
+                    new Response(
+                        JSON.stringify({
+                            error: {
+                                type: "gateway-error",
+                                message: "Bad Gateway",
+                            },
+                        }),
+                        { status: 502 },
+                    ),
+                );
+            }
+            if (method === "POST" && url.endsWith("/abort")) {
+                return Promise.resolve(new Response("{}", { status: 200 }));
+            }
+            return Promise.reject(new Error(`unexpected ${method} ${url}`));
+        },
+    });
+    const engine = new Engine({
+        transport,
+        sleep: () => Promise.resolve(),
+        now: () => new Date(clock),
+    });
+    const loaded = await engine.load(await testSealedUnit(id));
+    const error = await assertRejects(() => loaded.run(inputFor(id)));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.TIMEOUT);
+    assertEquals(
+        seen.filter((call) =>
+            call.startsWith("GET ") && call.includes("/v2/actor-runs/RUN1")
+        ).length,
+        2,
+    );
+    assert(seen.some((call) => call.endsWith("/abort")));
+});
+
+Deno.test("apify: cancellation during transient recovery aborts the run cleanup", async () => {
+    const id = "apify#apidojo/tweet-scraper";
+    const seen: string[] = [];
+    let sleeps = 0;
+    const transport = directTransport({
+        params: () => Promise.resolve({ apiKey: "test-key" }),
+        fetch: (input, init) => {
+            const method = (init as RequestInit | undefined)?.method ?? "GET";
+            const url = String(input);
+            seen.push(`${method} ${url}`);
+            if (method === "POST" && url.endsWith("/runs")) {
+                return Promise.resolve(
+                    new Response(
+                        JSON.stringify({
+                            data: { id: "RUN1", defaultDatasetId: "DS1" },
+                        }),
+                        { status: 201 },
+                    ),
+                );
+            }
+            if (method === "GET" && url.endsWith("/v2/actor-runs/RUN1")) {
+                return Promise.resolve(
+                    new Response(
+                        JSON.stringify({
+                            error: { message: "Bad Gateway" },
+                        }),
+                        { status: 502 },
+                    ),
+                );
+            }
+            if (method === "POST" && url.endsWith("/abort")) {
+                return Promise.resolve(new Response("{}", { status: 200 }));
+            }
+            return Promise.reject(new Error(`unexpected ${method} ${url}`));
+        },
+    });
+    const engine = new Engine({
+        transport,
+        sleep: () => {
+            sleeps++;
+            if (sleeps === 2) {
+                return Promise.reject(
+                    Object.assign(new Error("aborted"), { name: "AbortError" }),
+                );
+            }
+            return Promise.resolve();
+        },
+    });
+    const loaded = await engine.load(await testSealedUnit(id));
+    const error = await assertRejects(() => loaded.run(inputFor(id)));
+    assert(String(error).includes("aborted"));
+    assertEquals(
+        seen.filter((call) =>
+            call.startsWith("GET ") && call.includes("/v2/actor-runs/RUN1")
+        ).length,
+        1,
+    );
+    assert(seen.some((call) => call.endsWith("/abort")));
 });
 
 Deno.test("apify#harvestapi/linkedin-profile-search: pages reconstructed from LIVE run-record rates (finding 5)", async () => {
