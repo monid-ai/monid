@@ -102,22 +102,31 @@ export function directTransport(opts: {
             // No auth block ⇒ the request egresses BARE (same-origin
             // credential rule, design D16) — credentials are never even
             // resolved for it.
-            const authed = req.auth
-                ? await applyAuth(
-                    { ...req, auth: req.auth },
-                    // the DOC states which credential fields exist; the
-                    // resolver reads exactly those variables and no others
-                    await resolveParams(
-                        req.provider,
-                        credentialFieldsOf(req.auth.credentials),
-                    ),
-                )
-                : {
+            const secrets: string[] = [];
+            const auth = req.auth;
+            let authed;
+            if (auth) {
+                // the DOC states which credential fields exist; the
+                // resolver reads exactly those variables and no others
+                const resolved = await resolveParams(
+                    req.provider,
+                    credentialFieldsOf(auth.credentials),
+                );
+                for (const value of Object.values(resolved)) {
+                    if (!value) continue;
+                    secrets.push(value);
+                    const encoded = encodeURIComponent(value);
+                    if (encoded !== value) secrets.push(encoded);
+                }
+                authed = await applyAuth({ ...req, auth }, resolved);
+            } else {
+                authed = {
                     url: req.url,
                     headers: { ...req.headers },
                     query: { ...req.query },
                     ...(req.body !== undefined ? { body: req.body } : {}),
                 };
+            }
 
             const url = new URL(authed.url);
             for (const [key, values] of Object.entries(authed.query)) {
@@ -162,10 +171,15 @@ export function directTransport(opts: {
                 };
             } catch (error) {
                 if (error instanceof EngineError) throw error;
+                let detail = String(error);
+                for (const secret of secrets) {
+                    detail = detail.replaceAll(secret, "[REDACTED]");
+                }
+                // Do not attach raw `cause`: fetch errors on query-auth
+                // connectors can carry the post-auth URL with credentials.
                 throw new EngineError(
                     EngineErrorCode.EXECUTION_FAILED,
-                    `transport failure calling ${req.provider}: ${error}`,
-                    { cause: error },
+                    `transport failure calling ${req.provider}: ${detail}`,
                 );
             } finally {
                 clearTimeout(timer);
