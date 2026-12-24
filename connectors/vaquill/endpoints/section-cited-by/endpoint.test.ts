@@ -29,7 +29,7 @@ Deno.test(`${ID} happy: one answered lookup, whatever the citer count`, async ()
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
         credits: { default: 2 },
-        evidence: { RESULT: 1 },
+        evidence: { call: 1 },
     });
     // the vendor's receipt is consolidated away, never handed on
     assertEquals(
@@ -82,7 +82,7 @@ Deno.test(`${ID} schema gate: limit above the vendor's 100 is refused`, async ()
             pathParams: { act_id: "USC_T42_C21_S1983" },
             queryParams: { limit: 100 },
         }),
-        { credits: { default: 2 }, evidence: { RESULT: 1 } },
+        { credits: { default: 2 }, evidence: { call: 1 } },
     );
 });
 
@@ -107,7 +107,7 @@ Deno.test({
         // shape, not amounts. A live lookup that finds nothing is
         // REFUNDED, so there may be no pool entry at all: assert the
         // answered-lookup quantity, and let each branch say what settles.
-        const answered = result.usage.evidence.RESULT;
+        const answered = result.usage.evidence.call;
         assert(
             answered === 0 || answered === 1,
             `answered lookups must be 0 or 1, got ${answered}`,

@@ -1,0 +1,38 @@
+{
+    "name": "cl-opinion-ok",
+    "description": "Get Opinion Text: recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/opinions/USOP_A01A5050660B5D6F195A?format=text"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "opinionId": "USOP_A01A5050660B5D6F195A",
+                    "caseId": "USCASE_0317200C1D24FE400868",
+                    "caseName": "Roe v. Wade",
+                    "courtId": "US_FED_SCOTUS",
+                    "decisionDate": "1973-01-22",
+                    "ordinal": 1,
+                    "kind": "combined",
+                    "isPerCuriam": false,
+                    "authorName": null,
+                    "joinedByJudgeIds": [],
+                    "textFromOcr": false,
+                    "qualityFlags": [],
+                    "bodyUnavailable": false,
+                    "format": "text",
+                    "body": "410 U.S. 113 (1973)\nROE ET AL.\nv.\nWADE, DISTRICT ATTORNEY OF DALLAS COUNTY.\nNo. 70-18.\nSupreme Court of United States.\nArgued December 13, 1971.\nReargued October 11, 1972.\nDecided January 22, 1973.\nAPPEAL FROM THE UNITED STATES DISTRICT COURT FOR THE NORTHERN DISTRICT OF TEXAS.\n*115 Sarah Weddington reargued the cause for appellants. With her on the briefs were Roy Lucas, Fred Bruner, Roy L. Merri...",
+                    "creditsConsumed": 6,
+                    "processingTimeMs": 1130.9,
+                    "sourceUrl": null,
+                    "originalFileId": null,
+                    "pageCount": null,
+                    "files": []
+                }
+            }
+        }
+    ]
+}

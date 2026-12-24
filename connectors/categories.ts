@@ -345,8 +345,7 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         id: "legal-research",
         displayName: "Legal Research",
         description:
-            "Primary law: statutes, regulations, court rules, constitutions, " +
-            "and the citations between them.",
+            "Tools to pull US primary law and case law, including statutes, regulations, court rules, court opinions, judges, dockets, citation lookups, amendment history, and more.",
     },
     {
         id: "app-stores",

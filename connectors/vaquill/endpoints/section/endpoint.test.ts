@@ -13,7 +13,7 @@ const ID = "vaquill#us/statutes/section/{act_id}";
 const FIXTURES = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 const INPUT = { pathParams: { act_id: "USC_T42_C21_S1983" } };
 
-Deno.test(`${ID} happy: flat 2 credits`, async () => {
+Deno.test(`${ID} happy: 1 credit for the section`, async () => {
     const unit = await testSealedUnit(ID);
     const result = await runEndpoint({
         unit,
@@ -24,9 +24,12 @@ Deno.test(`${ID} happy: flat 2 credits`, async () => {
 
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
+    // the receipt (2, before Vaquill's 2026-12-17 price cut) is the bill;
+    // today's card derives 1
     assertEquals(result.usage, {
         credits: { default: 2 },
-        evidence: { CALL: 1 },
+        evidence: { call: 1 },
+        mismatch: { derived: { default: 1 } },
     });
     // the vendor's receipt is consolidated away, never handed on
     assertEquals(
@@ -68,13 +71,64 @@ Deno.test(`${ID} schema gate: an act_id shorter than the vendor's minimum is ref
         Error,
         "INVALID_INPUT",
     );
+    // `include` takes only "body"
+    await assertRejects(
+        () =>
+            estimateEndpoint(unit, {
+                ...INPUT,
+                queryParams: { include: "text" },
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
     // the accepted twin, proving the gate is not simply rejecting
-    // everything: three characters is accepted, so the gate is a length bound and not a format guess. Checked through the PURE estimate, so
-    // no fixture and no wire call is involved.
+    // everything: three characters is accepted, so the gate is a length
+    // bound and not a format guess. "abc" is no actId, so the hold quotes
+    // the citation lookup on top. Checked through the PURE estimate, so no
+    // fixture and no wire call is involved.
     assertEquals(
         await estimateEndpoint(unit, { pathParams: { act_id: "abc" } }),
-        { credits: { default: 2 }, evidence: { CALL: 1 } },
+        { credits: { default: 2 }, evidence: { call: 1, lookup: 1 } },
     );
+});
+
+Deno.test(`${ID} include=body: 1 credit on top for the text`, async () => {
+    const unit = await testSealedUnit(ID);
+    const input = {
+        pathParams: { act_id: "USC_T17_C1_S107" },
+        queryParams: { include: "body" },
+    };
+    assertEquals(await estimateEndpoint(unit, input), {
+        credits: { default: 2 },
+        evidence: { call: 1, body: 1 },
+    });
+    const result = await runEndpoint({
+        unit,
+        input,
+        mode: "replay",
+        fixture: await loadFixture(`${FIXTURES}section-with-body-ok.json`),
+    });
+    assertEquals(result.usage, {
+        credits: { default: 6 },
+        evidence: { call: 1, body: 1 },
+        mismatch: { derived: { default: 2 } },
+    });
+});
+
+Deno.test(`${ID} a citation in place of the actId: 1 credit on top for the lookup`, async () => {
+    const unit = await testSealedUnit(ID);
+    const input = { pathParams: { act_id: "42 USC 1983" } };
+    const result = await runEndpoint({
+        unit,
+        input,
+        mode: "replay",
+        fixture: await loadFixture(`${FIXTURES}section-citation-ok.json`),
+    });
+    assertEquals(result.usage, {
+        credits: { default: 4 },
+        evidence: { call: 1, lookup: 1 },
+        mismatch: { derived: { default: 2 } },
+    });
 });
 
 Deno.test({

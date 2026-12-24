@@ -1,0 +1,25 @@
+{
+    "name": "cl-judges-empty-ok",
+    "description": "Search Judges: nothing matched.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?name=Zzqxvplonk"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 0,
+                    "limit": 20,
+                    "offset": 0,
+                    "hasMore": false,
+                    "creditsConsumed": 2,
+                    "processingTimeMs": 929.2,
+                    "results": [],
+                    "nextCursor": null
+                }
+            }
+        }
+    ]
+}

@@ -16,7 +16,7 @@ const INPUT = {
     queryParams: { format: "plain" },
 };
 
-Deno.test(`${ID} happy: 6 credits whatever the length`, async () => {
+Deno.test(`${ID} happy: 2 credits whatever the length`, async () => {
     const unit = await testSealedUnit(ID);
     const result = await runEndpoint({
         unit,
@@ -27,9 +27,12 @@ Deno.test(`${ID} happy: 6 credits whatever the length`, async () => {
 
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
+    // the receipt (6, before Vaquill's 2026-12-17 price cut) is the bill;
+    // today's card derives 2
     assertEquals(result.usage, {
         credits: { default: 6 },
-        evidence: { RESULT: 1 },
+        evidence: { call: 1 },
+        mismatch: { derived: { default: 2 } },
     });
     // the vendor's receipt is consolidated away, never handed on
     assertEquals(
@@ -66,7 +69,7 @@ Deno.test(`${ID} schema gate: a format the vendor does not publish is refused`, 
                 unit,
                 input: {
                     pathParams: { act_id: "USC_T42_C21_S1983" },
-                    queryParams: { format: "markdown" },
+                    queryParams: { format: "pdf" },
                 },
                 mode: "replay",
                 fixture,
@@ -75,18 +78,18 @@ Deno.test(`${ID} schema gate: a format the vendor does not publish is refused`, 
         "INVALID_INPUT",
     );
     // the accepted twin, proving the gate is not simply rejecting
-    // everything: `operative` is a real format and is accepted; `structured` is the knob that adds markdown. Checked through the PURE estimate, so
-    // no fixture and no wire call is involved.
+    // everything: `operative` is a real format and is accepted. Checked
+    // through the PURE estimate, so no fixture and no wire call is involved.
     assertEquals(
         await estimateEndpoint(unit, {
             pathParams: { act_id: "USC_T42_C21_S1983" },
             queryParams: { format: "operative" },
         }),
-        { credits: { default: 6 }, evidence: { RESULT: 1 } },
+        { credits: { default: 2 }, evidence: { call: 1 } },
     );
 });
 
-Deno.test(`${ID} out of coverage: no text served, so the caller pays nothing`, async () => {
+Deno.test(`${ID} out of coverage: Vaquill charged the attempt, so its receipt is the bill`, async () => {
     const unit = await testSealedUnit(ID);
     const result = await runEndpoint({
         unit,
@@ -100,12 +103,32 @@ Deno.test(`${ID} out of coverage: no text served, so the caller pays nothing`, a
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     // the vendor charged 6 for the attempt (`creditsConsumed: 6` in the
-    // fixture); that claim is declined, and the fold counts 0 texts served
-    assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
+    // fixture, recorded 2026-09-18); the receipt is the bill, and the fold
+    // that counts 0 texts served rides out as the mismatch
+    assertEquals(result.usage, {
+        credits: { default: 6 },
+        evidence: { call: 0 },
+        mismatch: { derived: {} },
+    });
     const output = result.output as Record<string, Json>;
     assertEquals(output.available, false);
     assertEquals(output.plain, null);
     assertEquals("creditsConsumed" in output, false);
+});
+
+Deno.test(`${ID} no text on the date asked: refunded, so the caller pays nothing`, async () => {
+    const unit = await testSealedUnit(ID);
+    const result = await runEndpoint({
+        unit,
+        input: {
+            pathParams: { act_id: "USC_T42_C21_S1983" },
+            queryParams: { asOf: "1901-01-01" },
+        },
+        mode: "replay",
+        fixture: await loadFixture(`${FIXTURES}body-no-text-ok.json`),
+    });
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, { credits: {}, evidence: { call: 0 } });
 });
 
 Deno.test({

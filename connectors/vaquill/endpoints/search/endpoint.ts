@@ -4,70 +4,82 @@ import { zStatuteSearchBody } from "./schema/inputs.ts";
 /**
  * `POST /us/statutes/search`: the entry point to the corpus.
  *
- * BASE-PLUS-BODIES billing: the vendor charges the search a flat 4 credits
- * whatever it returns, and `includeBody` adds the ordinary 6-credit body
- * price for each row that actually comes back with text. So a plain page of
- * 10 is 4, and the same page with bodies is 4 + 60 = 64.
+ * BASE-PLUS-BODIES billing: the vendor charges the search 2 credits and
+ * `includeBody` adds the ordinary 2-credit body price for each row that
+ * actually comes back with text (live 2026-12-22: limit 1 with a body
+ * reported 4). So a plain page of 10 is 2, and the same page with bodies is
+ * 2 + 20 = 22.
  *
- * AN EMPTY PAGE IS FREE TO THE CALLER. Vaquill still charges the 4 (verified
- * live 2026-09-18: a phrase that matches nothing returned `results: []` and
- * `creditsConsumed: 4`); the broker absorbs it. So the `call` line is
- * metered, an answered page counted 1 or 0, and the endpoint's own
- * `consolidate` declines the vendor's claim on an empty page so the derived
- * fold settles at nothing (a flat line would fold to 4 regardless).
+ * The vendor's own `creditsConsumed` settles the bill (provider
+ * `consolidate`), so an empty page that Vaquill charges is charged: an
+ * unfiltered search that matches nothing reported its full price (live
+ * 2026-09-18, at the 4 credits it cost then). Vaquill refunds the search
+ * line in two cases, and both reach the derived fold below because a 0
+ * receipt claims nothing: a filtered search whose page is empty (live
+ * 2026-12-13: 0), and a page served `rankingDegraded: true`, whose bodies
+ * keep their charge.
  *
  * The two halves are counted differently on purpose. The ESTIMATE can only
  * promise against `limit`, which is the caller's own ceiling. The EVIDENCE
  * counts rows whose `body` actually arrived, because a section whose text
- * cannot be resolved comes back `body: null` and is refunded, for the same
- * reason the vendor's own `creditsConsumed` is the claim that settles.
+ * cannot be resolved comes back `body: null` and is not charged.
  */
 export default defineEndpoint({
     meta: {
-        displayName: "Search US Statutes",
-        summary: "Search US statutes, regulations, court rules and guidance.",
-        description: "Hybrid semantic and keyword search across US primary " +
+        displayName: "Search US Law",
+        summary: "Search US federal and state statutes, regulations, and " +
+            "court rules by question or keyword.",
+        description: "Hybrid semantic and keyword search over US primary " +
             "law: the United States Code, the Code of Federal Regulations, " +
-            "all 50 state statutory codes plus DC and Puerto Rico, state " +
-            "administrative codes, court rules, constitutions, the Federal " +
-            "Register, agency guidance and executive actions. Phrase the " +
-            "query the way a lawyer would ask it; `matchType` switches to " +
-            "strict keyword or exact phrase when you need it. Filter by " +
-            "jurisdiction, corpus, title, chapter, part, publisher, year, " +
-            "or status, and use `changedSince` to poll for what moved. " +
-            "Each hit carries its citation, its `actId`, an excerpt, and " +
-            "its currency signals. Set `includeBody` to pull full text " +
-            "inline instead of a second call per hit, and name `fields` to " +
-            "cut a 140-field row down to what you actually read.",
+            "statutory codes and administrative regulations for all 50 " +
+            "states, DC and five territories, constitutions, court rules, " +
+            "the Federal Register, executive orders, and agency guidance. " +
+            "Returns ranked sections with actId, citation, title, " +
+            "hierarchy breadcrumb, excerpt, relevanceScore, actStatus, " +
+            "goodLawStatus, amendment years, cross-references, and " +
+            "official source links (HTML, PDF, XML). Supports filters for " +
+            "corpusType, state, code, title, chapter, part, source, " +
+            "agency, status, year and publication-date windows, " +
+            "exact-phrase and Boolean matching, field projection, and " +
+            "inline full text. Suited for grounding answers in law, " +
+            "compliance mapping, and multi-state comparison. Court " +
+            "opinions are in the case-law search.",
         docsUrl:
             "https://www.vaquill.ai/docs/api-reference/us-statutes/search-us-statutes-constitutions-court-rules-and-executive-actions",
         categories: ["legal-research"],
         notes: [
-            "`offset` + `limit` reaches 120 results at most. A query that " +
-            "needs more depth wants a narrower filter, not a deeper page.",
-            "`titleNumber` is meaningless for state corpora, whose titles " +
-            "are alphabetic (Texas `pe` is the Penal Code). It is " +
-            "ignored rather than rejected there.",
+            "2 credits per search. With includeBody: true, each result " +
+            "that returns full text adds 2 credits.",
+            "With includeBody: true, the hold covers full text for limit " +
+            "results (10 when omitted) and the call pays only for the " +
+            "results that return it.",
+            "An empty result is an answer and costs the same. A filtered " +
+            "search that matches nothing is free.",
+            "Already know the citation? The citation resolver costs half " +
+            "a search per citation and confirms the exact section. To read " +
+            "one result in full, pass its actId to the section text " +
+            "endpoint.",
+            "offset goes up to 70 with matchType 'any' (the default) and up " +
+            "to 10,000 with 'all', 'phrase' or 'boolean'. titleNumber needs " +
+            "corpusType USC or CFR, and chapter and part need titleNumber or " +
+            "code. Vaquill refuses other combinations with a 422, which is " +
+            "not charged.",
         ],
     },
     request: { method: "POST", path: "/us/statutes/search" },
+    // A page of 50 inline bodies is far slower than a bare search.
+    timeouts: { requestMs: 90_000, runMs: 90_000 },
     input: {
         schema: {
             // The vendor's own documented defaults, materialized at the
-            // binding (design D25: the mirror carries optionality only).
-            // `limit` and `includeBody` are the two the estimate reads, so
-            // both must be deterministic after validation.
+            // binding (design D25: the mirror carries optionality only) for
+            // the two the estimate reads, `limit` and `includeBody`. The
+            // rest stay unset: an `offset` sent beside a `cursor` would
+            // contradict it.
             body: zStatuteSearchBody.extend({
                 limit: zStatuteSearchBody.shape.limit.unwrap().default(10),
-                offset: zStatuteSearchBody.shape.offset.unwrap().default(0),
                 includeBody: zStatuteSearchBody.shape.includeBody.unwrap()
                     .default(false),
-                excerptChars: zStatuteSearchBody.shape.excerptChars.unwrap()
-                    .default(500),
-                matchType: zStatuteSearchBody.shape.matchType.unwrap()
-                    .default("any"),
-                excludeRepealed: zStatuteSearchBody.shape.excludeRepealed
-                    .unwrap().default(false),
             }),
         },
     },
@@ -78,16 +90,14 @@ export default defineEndpoint({
                 call: {
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.RESULT,
-                    consumes: { credit: "default", amount: 4 },
+                    consumes: { credit: "default", amount: 2 },
                     label: "search",
-                    description:
-                        "the ranked search, however deep the page; a page " +
-                        "that matches nothing is free",
+                    description: "the ranked search, however deep the page",
                 },
                 body: {
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.RESULT,
-                    consumes: { credit: "default", amount: 6 },
+                    consumes: { credit: "default", amount: 2 },
                     label: "inline full text",
                     description: "one per hit that returns full text under " +
                         "includeBody, at the ordinary body price",
@@ -96,9 +106,7 @@ export default defineEndpoint({
         },
         /** `limit` is the only body count a pre-run promise can read: it is
          *  the caller's own ceiling on rows. The settle counts what arrived
-         *  instead, which is why a thin result set estimates high. The
-         *  search line is promised at 1: a pre-run hook cannot know whether
-         *  the corpus holds a match, and an empty page settles below. */
+         *  instead, which is why a thin result set estimates high. */
         estimate: ({ data }) => {
             const bodies = data.input.body.includeBody
                 ? data.input.body.limit
@@ -107,13 +115,25 @@ export default defineEndpoint({
                 counts: { call: 1, ...(bodies > 0 ? { body: bodies } : {}) },
             };
         },
-        /** `call` is 1 when the page holds at least one hit and 0 when it
-         *  matched nothing. `body` counts rows whose text ACTUALLY arrived:
-         *  `includeBody` on a hit whose text cannot be resolved returns
-         *  `body: null`, and that row is refunded rather than billed. */
+        /** `call` is 1 when the page holds at least one hit and the ranking
+         *  ran in full; an empty page counts 0, which is what a filtered
+         *  miss costs (the vendor refunds it, so its 0 receipt claims
+         *  nothing and this fold settles). An unfiltered empty page is
+         *  charged, and its receipt is the claim that wins. `body` counts
+         *  rows whose text ACTUALLY arrived: a hit whose text cannot be
+         *  resolved returns `body: null` and is not charged. */
         evidence: ({ data, utils }) => {
+            const receipt = utils.json.optionalGet(
+                data.output,
+                "$.creditsConsumed",
+            );
+            const paid = typeof receipt === "number" && receipt > 0;
             const results = utils.json.optionalGet(data.output, "$.results");
             const rows = Array.isArray(results) ? results : [];
+            const degraded = utils.json.optionalGet(
+                data.output,
+                "$.rankingDegraded",
+            ) === true;
             const bodies = rows.filter((row) =>
                 row !== null && typeof row === "object" &&
                 !Array.isArray(row) && typeof row.body === "string" &&
@@ -121,28 +141,9 @@ export default defineEndpoint({
             ).length;
             return {
                 counts: {
-                    call: rows.length > 0 ? 1 : 0,
-                    ...(bodies > 0 ? { body: bodies } : {}),
+                    call: paid && rows.length > 0 && !degraded ? 1 : 0,
+                    ...(paid && bodies > 0 ? { body: bodies } : {}),
                 },
-            };
-        },
-        /** The provider-wide receipt strip, with one difference: on an empty
-         *  page the vendor's 4-credit claim is NOT adopted. An empty claim
-         *  falls back to the derived fold, which counts 0 answered pages,
-         *  and the caller pays nothing for a search that found nothing. */
-        consolidate: ({ data, utils }) => {
-            const { value, rest } = utils.json.pluck(
-                data.output,
-                "$.creditsConsumed",
-            );
-            const hits = utils.json.optionalLen(data.output, "$.results") ?? 0;
-            return {
-                credits: {
-                    ...(typeof value === "number" && hits > 0
-                        ? { default: value }
-                        : {}),
-                },
-                output: rest,
             };
         },
     },
