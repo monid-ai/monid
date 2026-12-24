@@ -5,24 +5,35 @@ import { zFindPersonEmailBody } from "./schema/inputs.ts";
 /** POST /find-email/person - one person's verified work email. */
 export default defineEndpoint({
     meta: {
-        displayName: "Find Person's Email",
+        displayName: "Find Person Email",
         summary: "Find a person's verified work email from their name and " +
-            "company, or from a LinkedIn URL.",
-        description: "Resolve a person (full name, or first + last) at a " +
-            "company (domain or name) - or a LinkedIn profile URL on its " +
-            "own - into their work email, SMTP-verified live before it is " +
-            "returned, catch-all domains included. Returns `valid_email` " +
-            "(set only when verified), `email_status` (valid / risky / " +
-            "not_found / blacklisted), the mail provider (`mx_domain`, " +
-            "`mx_host`), and the matched name, company and job title when " +
-            "a LinkedIn profile was involved. A miss costs nothing. Suited " +
-            "for completing a known person into a deliverable address and " +
-            "for outreach list building. When you know the company but " +
-            "not the person, use /find-email/decision-maker.",
+            "company, or a LinkedIn URL.",
+        description: "Resolve one person at a company into their work " +
+            "email, checked live over SMTP before it is returned, " +
+            "catch-all domains included. Returns valid_email (set only " +
+            "when verified), email, email_status (valid, not_found or " +
+            "blacklisted), the mail provider (mx_domain, mx_host), and the " +
+            "person's full name, company and job title. Supports a full " +
+            "name or a first and last name with a company domain or name, " +
+            "or a LinkedIn profile URL alone. Suited for completing a known " +
+            "contact into a deliverable address, outreach list building " +
+            "and CRM enrichment. When you know the company but not the " +
+            "person, pass the company and a department such as ceo or " +
+            "sales to anymailfinder#find-email/decision-maker.",
         docsUrl:
             "https://anymailfinder.com/email-finder-api/docs/find-person-email",
         categories: ["people-enrichment"],
-        notes: ["Charged only when `email_status` is `valid`."],
+        notes: [
+            "1 credit, charged only when a verified address is found. A " +
+            "miss, a blacklisted result and a person already found through " +
+            "Monid's person or decision-maker search within 30 days are " +
+            "free.",
+            "Without `linkedin_url`, `person_full_name` and " +
+            "`person_company_name` only echo your input and " +
+            "`person_job_title` is null. Send `linkedin_url` to get the " +
+            "name, company and title from the profile.",
+            "A miss answers 200 with `email_status: not_found`, never a 404.",
+        ],
     },
     request: { method: "POST", path: "/find-email/person" },
     input: {
@@ -50,26 +61,27 @@ export default defineEndpoint({
                     last_name: true,
                 }),
             ]).describe(
-                "Identify the company (domain or company_name) and the " +
-                    "person (full_name, or first_name + last_name), or " +
+                "Identify the person (full_name, or first_name + " +
+                    "last_name) at a company (domain or company_name), or " +
                     "send linkedin_url alone.",
             ),
         },
     },
     usage: {
         /** 1 credit per verified address found; a miss (`not_found`,
-         *  `risky`, `blacklisted`) is a free 200. */
+         *  `blacklisted`, any other status) is a free 200. */
         model: {
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.RESULT,
             label: "verified emails found",
-            description: "verified addresses found (a miss counts zero)",
+            description: "verified addresses found (a miss or a 30-day " +
+                "repeat counts zero)",
             consumes: { credit: "default", amount: 1 },
         },
         estimate: () => ({ counts: { RESULT: 1 } }),
-        /** Found = `email_status` is `valid`; an explicit zero meter (a
-         *  30-day repeat) counts zero so the pruned claim's fallback is
-         *  free too. */
+        /** Found = `email_status` is `valid`, unless the receipt is an
+         *  explicit 0 (a 30-day repeat). A missing receipt still counts:
+         *  it is unknown, not free. */
         evidence: ({ data, utils }) => {
             const status = utils.json.optionalGet(
                 data.output,

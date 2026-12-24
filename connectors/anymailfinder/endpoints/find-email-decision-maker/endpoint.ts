@@ -6,28 +6,33 @@ import { zFindDecisionMakerEmailBody } from "./schema/inputs.ts";
  *  at a company, with their verified email. */
 export default defineEndpoint({
     meta: {
-        displayName: "Find Decision Maker's Email",
-        summary: "Find the decision maker in a department at a company - " +
-            "name, title, LinkedIn URL and verified email.",
-        description: "When you know the company but not the person: give " +
-            "a company (domain or name) and one to five departments in " +
-            "priority order (ceo, finance, sales, marketing, …); the " +
-            "first department that yields a verified email wins. Returns " +
-            "ONE person - full, first and last name, job title, LinkedIn " +
-            "URL - with `valid_email` (SMTP-verified live, catch-all " +
-            "domains included), `email_status`, the matched " +
-            "`decision_maker_category`, and the mail provider. A miss " +
-            "costs nothing. Suited for account-based prospecting and for " +
-            "reaching the right buyer at a target company. When you " +
-            "already have the person's name, use /find-email/person.",
+        displayName: "Find Decision Maker Email",
+        summary: "Find the decision maker in a department at a company, " +
+            "with their verified work email.",
+        description: "Pick the person who leads a department at a " +
+            "company, trying up to five departments in the order given, " +
+            "and return them with a work email checked live over SMTP. " +
+            "Returns valid_email, email_status, the matched " +
+            "decision_maker_category, the person's full, first and last " +
+            "name, job title and LinkedIn URL, and the mail provider. " +
+            "Supports a company domain or name and the departments ceo, " +
+            "engineering, finance, hr, it, logistics, marketing, " +
+            "operations, buyer and sales. Suited for account-based " +
+            "prospecting and reaching the right buyer when you know the " +
+            "company but not the person. When you already know the " +
+            "person's name, pass it with the company domain to " +
+            "anymailfinder#find-email/person.",
         docsUrl:
             "https://anymailfinder.com/email-finder-api/docs/find-decision-maker-email",
         categories: ["people-enrichment"],
         notes: [
-            "Charged only when `email_status` is `valid`.",
-            "`decision_maker_category` is a department, not a free-text " +
-            "job title - map a title to the nearest department first; " +
-            "an unknown value is a 400 listing the accepted ones.",
+            "2 credits, charged only when a decision maker with a verified " +
+            "address is found. A miss, a blacklisted result and a person " +
+            "already found through Monid's person or decision-maker search " +
+            "within 30 days are free.",
+            "`decision_maker_category` is a department, not a job title: " +
+            "map a title to the nearest department first.",
+            "A miss answers 200 with `email_status: not_found`, never a 404.",
         ],
     },
     request: { method: "POST", path: "/find-email/decision-maker" },
@@ -56,15 +61,14 @@ export default defineEndpoint({
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.RESULT,
             label: "decision makers found",
-            description:
-                "decision makers found with a verified email (a miss " +
-                "counts zero)",
+            description: "decision makers found with a verified email (a " +
+                "miss or a 30-day repeat counts zero)",
             consumes: { credit: "default", amount: 2 },
         },
         estimate: () => ({ counts: { RESULT: 1 } }),
-        /** Found = `email_status` is `valid`; an explicit zero meter (a
-         *  30-day repeat) counts zero so the pruned claim's fallback is
-         *  free too. */
+        /** Found = `email_status` is `valid`, unless the receipt is an
+         *  explicit 0 (a 30-day repeat). A missing receipt still counts:
+         *  it is unknown, not free. */
         evidence: ({ data, utils }) => {
             const status = utils.json.optionalGet(
                 data.output,

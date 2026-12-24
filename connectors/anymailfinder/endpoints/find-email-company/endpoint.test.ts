@@ -45,14 +45,18 @@ Deno.test(`${ID} nothing found (200, empty lists) (synthetic): free`, async () =
     assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
 });
 
-Deno.test(`${ID} provider error (synthetic 401): zero usage, the {error, message} envelope digested`, async () => {
+Deno.test(`${ID} provider error (synthetic 401): the account's refusal answers 503 provider_unavailable, zero usage`, async () => {
     const result = await run("synthetic-provider-error");
-    assertEquals(result.httpStatus, 401);
+    assertEquals(result.httpStatus, 503);
+    assertEquals(result.providerHttpStatus, 401);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     const output = result.output as { message: string; error_code: string };
-    assertEquals(output.error_code, "unauthorized");
-    assertEquals(output.message, "Missing or invalid API key.");
+    assertEquals(output.error_code, "provider_unavailable");
+    assertEquals(
+        output.message,
+        "The provider is temporarily unavailable. Please try again later.",
+    );
 });
 
 Deno.test(`${ID}: the schema gate - the vendor's rules and strictness`, async () => {

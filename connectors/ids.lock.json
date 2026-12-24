@@ -55,6 +55,7 @@
         "anymailfinder#find-email/company",
         "anymailfinder#find-email/decision-maker",
         "anymailfinder#find-email/person",
+        "anymailfinder#reverse-email-lookup",
         "anymailfinder#verify-email",
         "apify#apidojo/tiktok-profile-scraper",
         "apify#apidojo/tiktok-scraper",

@@ -2,89 +2,119 @@ import { defineProvider, presets } from "@shared/core";
 
 /**
  * Anymail Finder (anymailfinder.com) - B2B work-email finding and
- * verification. Four endpoints against `https://api.anymailfinder.com/v5.1`,
+ * verification. Five endpoints against `https://api.anymailfinder.com/v5.1`,
  * the API key raw in `Authorization` (no scheme prefix), billed in Anymail
- * Finder credits (one pool for finds and verifications - v5.1
- * `GET /account` `credits_left`).
+ * Finder credits (one pool for finds, verifications and reverse lookups -
+ * v5.1 `GET /account` `credits_left`).
  *
- * Every address a find returns was SMTP-verified live before the
- * response, catch-all domains included. Billing (anymailfinder.com/pricing
- * and the per-endpoint API docs, 2026-10-02; vendor-verified live): a
- * person find costs 1 credit and a decision-maker find 2, only when
- * `email_status` is `valid`; a company find costs 1 for the whole list,
- * only when verified addresses come back; a verification costs 0.2
- * whatever the verdict. A miss is a 200 with `email_status: "not_found"`
- * (never a 404) and is free. An exact repeat of a find or verification
- * within 30 days is free upstream.
+ * Every address a find returns was checked live over SMTP before the
+ * response, catch-all domains included. Billing follows Monid's hosted
+ * connector: an endpoint bills one result only when Anymail Finder found
+ * something AND its receipt `credits_charged` is not 0. Found means
+ * `email_status` `valid` (person, decision maker), a non-empty
+ * `valid_emails` (company), `email_status` `valid` or `invalid` (verify) or
+ * `person_status` `found` (reverse lookup). A miss, `blacklisted`, a
+ * `risky` verdict (free to callers although Anymail Finder's docs still
+ * charge it) and any status not listed bill nothing; a receipt of 0 is
+ * Anymail Finder's free 30-day repeat. A found answer without a usable
+ * receipt still bills: a missing receipt is unknown, not free.
  *
- * Every billable response carries `credits_charged` - the vendor's own
- * meter for that call - so the provider declares ONE consolidate that
- * reads it as the claim and strips it from the output (design D27); each
- * endpoint states its own evidence. A 30-day repeat reports
- * `credits_charged: 0`; the engine prunes that zero claim, so every
- * endpoint's evidence also counts zero on an explicit zero meter (the
- * ahrefs pattern) and the derived fold settles free too.
+ * `credits_charged` is Anymail Finder's receipt to the account, so
+ * `consolidate` removes it from the output and makes NO claim (keenable's
+ * posture): each endpoint's evidence (1 or 0) is the bill, whatever the
+ * receipt says.
+ *
+ * A 401 (the account's key) or 402 (the account's credits) is about the
+ * account, not the caller: `lifecycle.start` answers both 503
+ * `provider_unavailable` with no vendor text, the vendor status kept, and
+ * logs an ERROR.
  */
 export default defineProvider({
     name: "anymailfinder",
     meta: {
         displayName: "Anymail Finder",
-        summary: "Find and verify B2B work emails - finds are charged " +
-            "only for verified results, a verification costs 0.2 credits " +
-            "whatever the verdict.",
-        description: "Anymail Finder - verified work emails for agents: " +
-            "find a person's email from their name and company or from " +
-            "a LinkedIn URL, find the decision maker in a department at a " +
-            "company (name, title, LinkedIn URL and email) when you do not " +
-            "know who to look for, list the verified addresses at a " +
-            "company, and verify an address you already hold. Every " +
-            "address returned was SMTP-verified live, catch-all domains " +
-            "included; misses are free.",
+        summary: "Find and verify B2B work emails, checked live over " +
+            "SMTP; misses are free.",
+        description: "Verified work emails for agents: find a person's " +
+            "address from their name and company or a LinkedIn URL, find " +
+            "the decision maker in a department at a company, list the " +
+            "verified addresses at a company, verify an address you hold, " +
+            "and find the person behind an email. Every address returned " +
+            "was checked live over SMTP, catch-all domains included; " +
+            "misses are free.",
         homepageUrl: "https://anymailfinder.com",
         docsUrl: "https://anymailfinder.com/email-finder-api/docs",
         categories: ["people-enrichment"],
         notes: [
-            "A find answers HTTP 200 with `email_status` `valid`, " +
-            "`risky`, `not_found` or `blacklisted`; only `valid` is a " +
-            "verified, deliverable address and only `valid` is charged. " +
-            "Read `valid_email`, not `email`: a `risky` address is " +
-            "returned in `email` only and was not verified.",
-            "Real-time SMTP checks: most calls answer in a few seconds, " +
-            "a slow target mail server can take up to 180 s.",
-            "Errors are `{error, message}`: 400 `bad_request` (the " +
-            "message names the missing field), 401 `unauthorized`, 402 " +
-            "`upgrade_needed` (no credits left) - all settle with zero " +
-            "usage.",
-            "An exact repeat of a find or verification within 30 days " +
-            "is free upstream and reports `credits_charged: 0`.",
+            "Errors are `{error, message}`: a 400 `bad_request` names the " +
+            "missing or invalid field and passes through, at zero usage. A " +
+            "problem with the provider's own Anymail Finder account (401, " +
+            "402) answers 503 `provider_unavailable`: retry later.",
+            "Lookups run live over SMTP and most answer in a few seconds; " +
+            "a run still waiting after 90 s is stopped, at zero usage.",
         ],
     },
     auth: { inject: presets.auth.header("Authorization") },
     request: { baseUrl: "https://api.anymailfinder.com/v5.1" },
-    timeouts: { requestMs: 185_000, runMs: 190_000 },
-    usage: {
-        /** ONE pool: Anymail Finder credits - finds and verifications
-         *  draw on the same balance. */
-        credits: { default: { label: "Anymail Finder credits" } },
-        /** The vendor's own meter, `credits_charged`, is the CLAIM (read
-         *  + strip in one motion, design D27). Omitted when absent - the
-         *  derived fold then settles, never a silent zero. */
-        consolidate: ({ data, utils }) => {
-            const { value, rest } = utils.json.pluck(
-                data.output,
-                "$.credits_charged",
-            );
+    // the slowest call measured took 12.2 s; 90 s keeps a slow mail server
+    // inside a synchronous run (Anymail Finder suggests up to 180 s)
+    timeouts: { requestMs: 90_000, runMs: 90_000 },
+    lifecycle: {
+        /** The default relay, with Anymail Finder's refusals of the
+         *  account rewritten (the mapsdataai shape): a 401 (key) or 402
+         *  (credits) answers 503 with a neutral body and the vendor status
+         *  kept. Passed through, a 401 would read as the caller's own key
+         *  and a 402 says to buy credits at app.anymailfinder.com. Every
+         *  other answer is relayed as is. */
+        start: async ({ data, utils, logger }) => {
+            const res = await utils.request();
+            if (res.status === 401 || res.status === 402) {
+                logger.error(
+                    "Anymail Finder refused the account (401 key, 402 " +
+                        "credits): answered as provider_unavailable, zero " +
+                        "usage",
+                    {
+                        apiPath: data.request.url.replace(
+                            /^https?:\/\/[^/]+/,
+                            "",
+                        ),
+                        providerHttpStatus: res.status,
+                    },
+                );
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: 503,
+                    providerHttpStatus: res.status,
+                    output: {
+                        error: "provider_unavailable",
+                        message: "The provider is temporarily unavailable. " +
+                            "Please try again later.",
+                    },
+                };
+            }
             return {
-                credits: {
-                    ...(typeof value === "number" ? { default: value } : {}),
-                },
-                output: rest,
+                kind: "COMPLETED",
+                httpStatus: res.status,
+                output: res.body,
             };
         },
     },
+    usage: {
+        /** ONE pool: Anymail Finder credits - finds, verifications and
+         *  reverse lookups draw on the same balance. */
+        credits: { default: { label: "Anymail Finder credits" } },
+        /** `credits_charged` is the receipt to the account: removed from
+         *  the output, and NOT claimed - the evidence fold is the bill
+         *  (a risky verify the vendor charges is free to the caller). */
+        consolidate: ({ data, utils }) => ({
+            credits: {},
+            output: utils.json.pluck(data.output, "$.credits_charged").rest,
+        }),
+    },
     output: {
-        /** Anymail Finder's error envelope `{error, message}` →
-         *  `{message, error_code, raw}` (design D4). */
+        /** Anymail Finder's error envelope `{error, message}` (and the
+         *  neutral body `lifecycle.start` answers for the account's 401 and
+         *  402) → `{message, error_code, raw}`. */
         fromError: ({ data, utils }) => {
             const message = utils.json.optionalGet(data.output, "$.message");
             const code = utils.json.optionalGet(data.output, "$.error");

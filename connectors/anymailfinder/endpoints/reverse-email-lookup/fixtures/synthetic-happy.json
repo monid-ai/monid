@@ -1,0 +1,29 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC - shape taken from the live v5.1 responses Monid recorded on 2026-12-16 (api.anymailfinder.com/openapi.json); values are placeholders. The person found: person_status found, credits_charged 2.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.anymailfinder.com/v5.1/reverse-email-lookup",
+                "body": {
+                    "email": "jane.doe@example.com"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "input": {
+                        "email": "jane.doe@example.com"
+                    },
+                    "credits_charged": 2,
+                    "person_company_name": "Example Inc",
+                    "person_full_name": "Jane Doe",
+                    "person_job_title": "Chief Executive Officer",
+                    "person_linkedin_url": "https://www.linkedin.com/in/jane-doe-example",
+                    "person_status": "found"
+                }
+            }
+        }
+    ]
+}
