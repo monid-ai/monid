@@ -45,36 +45,23 @@ export default defineEndpoint({
     output: { schema: zRedditScraperLiteOutput },
     usage: {
         model: {
-            // verified actor-start charge event + per-item metering (survey)
-            kind: UsageModelKind.COMPOSITE,
-            // component ids are OUR snake_case keys (the broker card
-            // row key) — the actor's charge-event names normalize
-            // onto them (strip apify- prefix, kebab/camel → snake):
-            // the drift guard's derived join (design D28)
-            components: {
-                actor_start_gb: {
-                    kind: UsageModelKind.PER_CALL,
-                    label: "base fee",
-                    // $0.02 per GB × the actor's 2 GB default memory
-                    // (vendor rate card: the pricing tab on
-                    // https://apify.com/trudax/reddit-scraper-lite) —
-                    // live-confirmed 2026-09-16 (vendor claim $0.0468 =
-                    // 0.04 start + 2 × 0.0034); v1 modeled the same $0.04
-                    consumes: { credit: "default", amount: 0.04 },
-                },
-                result: {
-                    kind: UsageModelKind.PER_UNIT,
-                    unit: Unit.RESULT,
-                    label: "results",
-                    consumes: { credit: "default", amount: 0.0034 },
-                },
-            },
+            // trudax repriced 2026-12-03: the `actor-start-gb` event is
+            // gone and `result` is $0.001 at GOLD (/v2/acts pricingInfo;
+            // Apify quote 2026-12-09). Platform usage is billed to us on
+            // top (isPPEPlatformUsagePaidByUser: true, $0.00-0.08 per run
+            // over 200 runs, 2026-12-15 to 2026-12-17) and is not on this
+            // card.
+            kind: UsageModelKind.PER_UNIT,
+            unit: Unit.RESULT,
+            label: "results",
+            // vendor charge event: "result"
+            consumes: { credit: "default", amount: 0.001 },
         },
         /** maxItems caps the run exactly (v1 LIMIT_IS_EXACT) — required
          *  at the binding, so the estimate is pure arithmetic, no
          *  fallbacks (D24). */
         estimate: ({ data }) => ({
-            counts: { "result": data.input.body.maxItems },
+            counts: { "RESULT": data.input.body.maxItems },
         }),
     },
 });
