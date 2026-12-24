@@ -1,0 +1,42 @@
+{
+    "name": "search-multi-ok",
+    "description": "Perplexity /search with a query array of two queries, one billing unit, recorded with deno task record (3 results requested, results array trimmed to 2 by record).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "query": [
+                        "deno workspaces",
+                        "deno fmt indent width"
+                    ],
+                    "max_results": 3,
+                    "search_type": "web"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "8ee8b85c-f6e1-4cbb-9b00-44458eaca91b",
+                    "results": [
+                        {
+                            "date": "2026-06-29",
+                            "last_updated": "2026-11-27",
+                            "snippet": "Workspaces and monorepos | Deno Docs\n...\n# Workspaces and monorepos\nDeno supports workspaces, also known as \"monorepos\", which allow you to manage\nmultiple related and interdependent packages simultaneously.\nA \"workspace\" is a collection of folders containing\n`deno.json` or `package.json`\nconfiguration files.\nThe root `deno.json` file defines the workspace:\ndeno.json\n```\n{\n\"workspace\": [\"./add\", \"./subtract\"]\n}\n```\nThis configures a workspace with `add` and `subtract` members, which are\ndirector",
+                            "title": "Workspaces and monorepos | Deno Docs",
+                            "url": "https://docs.deno.com/runtime/fundamentals/workspaces/"
+                        },
+                        {
+                            "date": "2026-06-25",
+                            "last_updated": "2026-11-27",
+                            "snippet": "deno fmt | Deno Docs\n...\nDeno ships with a built-in code formatter based on dprint that auto-formats your code to a consistent style.\n...\n## Configuring the formatter Jump to heading #\nCustomize formatting options in your `deno.json`:\ndeno.json\n```\n{\n\"fmt\": {\n\"useTabs\": false,\n\"lineWidth\": 80,\n\"indentWidth\": 2,\n\"semiColons\": true,\n\"singleQuote\": false,\n\"proseWrap\": \"preserve\"\n}\n}\n...\nProperties such as `indent_style`, `indent_size`, and\n`max_line_length` map onto the corresponding `deno fmt` opt",
+                            "title": "Deno Fmt",
+                            "url": "https://docs.deno.com/runtime/reference/cli/fmt/"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

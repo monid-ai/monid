@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "SYNTHETIC chain for fundable#company/search: an invalid API key returns 401 INVALID_API_KEY and zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.tryfundable.ai/api/v1/company/search?name=acme"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "INVALID_API_KEY",
+                        "message": "Invalid API key"
+                    }
+                }
+            }
+        }
+    ]
+}

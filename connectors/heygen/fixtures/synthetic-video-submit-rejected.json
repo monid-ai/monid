@@ -1,0 +1,24 @@
+{
+    "name": "synthetic-video-submit-rejected",
+    "description": "HeyGen refuses a video at submit with its standard error envelope (21:9 at 1080p). Nothing is created and nothing is polled. Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "code": "invalid_parameter",
+                        "doc_url": "https://developers.heygen.com/docs/error-codes#invalid-parameter",
+                        "message": "At 1080p and 2k, text-to-video and reference-to-video require aspect_ratio 16:9 or 9:16.",
+                        "param": "aspect_ratio",
+                        "request_id": "00000000000000000000000000000400"
+                    }
+                }
+            }
+        }
+    ]
+}

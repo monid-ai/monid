@@ -1,0 +1,26 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: a 1024-byte file fetched through the page (content_base64 clipped to a short stub at capture).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/files/fetch",
+                "body": {
+                    "url": "https://httpbin.org/bytes/1024"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "filename": "1024",
+                    "content_type": "application/octet-stream",
+                    "size": 1024,
+                    "final_url": "https://httpbin.org/bytes/1024",
+                    "content_base64": "MSMPo24lYqlmmR7bUuwNsC5PuAa7SLM6xiwjVAo4REDACTED"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-speech-ok",
+    "description": "One blocking speech call answered 200 with an audio_url and a duration of 40.98 seconds. It serves text-to-speech and speech-to-speech for a voice the caller owns, where no public-list read happens. Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "audio_url": "https://files.example.com/synthetic/speech.wav",
+                        "duration": 40.98396825396826
+                    }
+                }
+            }
+        }
+    ]
+}
