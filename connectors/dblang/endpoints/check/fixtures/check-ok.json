@@ -1,0 +1,13 @@
+{
+  "status": "CHECKED",
+  "n": 13,
+  "hits": 7,
+  "sum_brier": 3.1264,
+  "S": 0.2405,
+  "K": 0.0095,
+  "unproven": true,
+  "note": "UNPROVEN n<20, no Proof yet",
+  "rows": [
+    { "id": 24, "caster": "Boardy", "p": 0.65, "grade": "pending" }
+  ]
+}
