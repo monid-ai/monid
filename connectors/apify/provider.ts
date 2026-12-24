@@ -21,11 +21,14 @@ import {
  *     engine); a 2xx without a run id is an Apify contract violation
  *     (throw → EXECUTION_FAILED); else park with `externalRunId` + the
  *     dataset id stashed in the typed `data` bag.
- *   - poll: GET /v2/actor-runs/{id} — no exitCode → still RUNNING (state
- *     ABSENT: the previous fn-state carries forward wholesale, D21 —
- *     there is no field-level merge); SUCCEEDED → fetch the default
- *     dataset's items (the BARE item array); actor failure → synthesized
- *     500 error-as-data (the engine zero-bills it).
+ *   - poll: GET /v2/actor-runs/{id} — transient status-lookup failures
+ *     (408/429/5xx) retry as RUNNING (bounded, same run id, never a
+ *     resubmit) because the Actor may still be running; other non-2xx
+ *     are terminal; no exitCode → still RUNNING (state ABSENT: the
+ *     previous fn-state carries forward wholesale, D21 — there is no
+ *     field-level merge); SUCCEEDED → fetch the default dataset's items
+ *     (the BARE item array); actor failure → synthesized 500 error-as-data
+ *     (the engine zero-bills it).
  *   - stop: best-effort POST /v2/actor-runs/{id}/abort — non-2xx expected
  *     for already-terminal runs (logged, ignored; the engine swallows the
  *     rest).
@@ -58,6 +61,10 @@ const zRunPhase = z.discriminatedUnion("phase", [
          *  start response omitted it; the terminal poll re-reads it from
          *  the run record). */
         datasetId: z.string().min(1).optional(),
+        /** Consecutive transient status-lookup failures recovered while
+         *  this Actor run was still in flight (reset on the next 2xx
+         *  status read; bounds retry recovery). */
+        statusFailures: z.number().int().nonnegative().optional(),
     }),
     /** Terminal tick — the run settled on its dataset. */
     z.strictObject({
@@ -139,8 +146,52 @@ const poll: (
         method: "GET",
         path: "/v2/actor-runs/" + encodeURIComponent(runId),
     });
+    if (res.status === 408 || res.status === 429 || res.status >= 500) {
+        // The status LOOKUP failed, not the Actor run: the run may still
+        // be executing (and charging) independently. Retry within a small
+        // bound, preserving the original run identity and never resubmitting
+        // the paid start request. The engine's run deadline and cancellation
+        // still bound the loop.
+        const MAX_STATUS_FAILURES = 3;
+        const prev = data.lifecycle.state.data;
+        const failures =
+            (prev?.phase === "running" ? prev.statusFailures ?? 0 : 0) + 1;
+        if (failures <= MAX_STATUS_FAILURES) {
+            logger.warn("apify actor status lookup transient", {
+                runId,
+                status: res.status,
+                failures,
+            });
+            const datasetId = prev?.datasetId;
+            return {
+                kind: "RUNNING",
+                state: {
+                    externalRunId: runId,
+                    data: {
+                        phase: "running",
+                        ...(typeof datasetId === "string" &&
+                                datasetId !== ""
+                            ? { datasetId }
+                            : {}),
+                        statusFailures: failures,
+                    },
+                },
+            };
+        }
+        logger.warn("apify actor status lookup recovery exhausted", {
+            runId,
+            status: res.status,
+            failures,
+        });
+        return {
+            kind: "COMPLETED",
+            httpStatus: res.status,
+            output: res.body,
+        };
+    }
     if (res.status < 200 || res.status >= 300) {
-        // Apify API error during polling — DATA.
+        // Apify API error during polling — DATA. (output.fromError
+        // surfaces the threaded externalRunId as the recovery reference.)
         return {
             kind: "COMPLETED",
             httpStatus: res.status,
@@ -153,7 +204,25 @@ const poll: (
     );
     if (exitCode === undefined) {
         // still running — state ABSENT: the previous fn-state carries
-        // forward wholesale (D21; there is no field-level merge)
+        // forward wholesale (D21; there is no field-level merge). A 2xx
+        // status read clears any transient-failure retry counter.
+        const prev = data.lifecycle.state.data;
+        if (prev?.phase === "running" && prev.statusFailures !== undefined) {
+            const datasetId = prev.datasetId;
+            return {
+                kind: "RUNNING",
+                state: {
+                    externalRunId: runId,
+                    data: {
+                        phase: "running",
+                        ...(typeof datasetId === "string" &&
+                                datasetId !== ""
+                            ? { datasetId }
+                            : {}),
+                    },
+                },
+            };
+        }
         return { kind: "RUNNING" };
     }
     const status = utils.json.optionalGet(res.body, "$.data.status");
@@ -287,9 +356,29 @@ export default defineProvider({
                 : typeof flat === "string"
                 ? flat
                 : "Apify API error";
+            // recovery reference for a run that may still be executing
+            // independently (poll failure / exhausted transient recovery)
+            const externalRunId = data.lifecycle
+                ? utils.json.optionalGet(
+                    data.lifecycle.state,
+                    "$.externalRunId",
+                )
+                : undefined;
+            const datasetId = data.lifecycle
+                ? utils.json.optionalGet(
+                    data.lifecycle.state,
+                    "$.data.datasetId",
+                )
+                : undefined;
             return {
                 message,
                 ...(typeof type === "string" ? { type } : {}),
+                ...(typeof externalRunId === "string" && externalRunId !== ""
+                    ? { externalRunId }
+                    : {}),
+                ...(typeof datasetId === "string" && datasetId !== ""
+                    ? { datasetId }
+                    : {}),
                 raw: data.output,
             };
         },
