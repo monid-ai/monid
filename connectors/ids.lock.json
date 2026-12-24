@@ -674,6 +674,8 @@
         "search1api#search",
         "search1api#sitemap",
         "search1api#trending",
+        "seltz#v1/fetch",
+        "seltz#v1/search",
         "surf#dex/token/price",
         "surf#exchange/candles",
         "surf#exchange/coverage",
