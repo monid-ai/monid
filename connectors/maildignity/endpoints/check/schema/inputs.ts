@@ -12,6 +12,6 @@ export const zMaildignityCheckBody = z.strictObject({
         "Optional recipient context (name, company, role) to evaluate personalization and fit.",
     ),
     mode: z.enum(["full", "fast"]).describe(
-        "Audit mode: 'full' evaluates all issues with suggested rewrites; 'fast' performs a lightweight scan.",
+        "Audit mode. 'full' (default) returns the verdict, a summary, each flagged issue with its exact snippet, reason and rewrite, and repaired_body on REVIEW. 'fast' returns only the verdict and the flagged rules: no snippets, no rewrites and no repaired_body. Both modes cost one check.",
     ).optional(),
 });
