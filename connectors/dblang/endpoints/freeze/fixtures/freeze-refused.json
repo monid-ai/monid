@@ -1,0 +1,5 @@
+{
+  "status": "REFUSED",
+  "reason": "missing required fields",
+  "missing": ["resolver", "base_rate"]
+}
