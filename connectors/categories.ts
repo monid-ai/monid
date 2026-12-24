@@ -336,6 +336,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to analyze search performance, including keywords, backlinks, traffic, and more.",
     },
     {
+        id: "domain-names",
+        displayName: "Domain Names",
+        description:
+            "Tools to find a domain name for a product or company, including name ideas, registry checks, and scores.",
+    },
+    {
         id: "geo",
         displayName: "GEO",
         description:
