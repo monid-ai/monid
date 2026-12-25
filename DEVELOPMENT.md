@@ -307,7 +307,8 @@ KV store at `.output/local.db` (its default ownership window;
 `--resources <file>` swaps in a fixture window), and
 `deno task webhook simulate|listen` signs / verifies / routes deliveries per the
 compiled descriptors (tunnels — cloudflared / tailscale / none — live in scripts
-only; the engine never listens).
+only; the engine never listens). With `--execute`, engine warnings and errors go
+to stderr, as in `engine:run`.
 
 ## Configuration
 

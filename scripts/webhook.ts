@@ -41,10 +41,12 @@ import {
 import {
     directTransport,
     Engine,
+    type EngineCtx,
     fnUtils,
     instantiate,
 } from "@monid/connector-engine";
 import { compileToOutput } from "./lib.ts";
+import { stderrLogger } from "./logger.ts";
 import { admitInto, KvResourceStore, persistEffects } from "./store/kv.ts";
 
 // ---------------------------------------------------------------------------
@@ -182,6 +184,16 @@ function loadHook(
     return { hook, route };
 }
 
+/** The engine that acts on a verdict, logging to stderr like engine:run.
+ *  Exported for webhook-execute.test.ts. */
+export function verdictEngine(ctx: Partial<EngineCtx> = {}): Engine {
+    return new Engine({
+        transport: directTransport(),
+        logger: stderrLogger("webhook"),
+        ...ctx,
+    });
+}
+
 async function executeVerdict(
     bundle: Awaited<ReturnType<typeof compileToOutput>>["bundle"],
     verdict: WebhookRoute,
@@ -193,8 +205,7 @@ async function executeVerdict(
         switch (what.action) {
             case "run": {
                 console.error(`[webhook] executing run ${what.endpoint}`);
-                const engine = new Engine({
-                    transport: directTransport(),
+                const engine = verdictEngine({
                     resources: store,
                     // same host ordering as engine:run — ensure seeds
                     // persist BEFORE start, settle effects after
@@ -222,7 +233,7 @@ async function executeVerdict(
                     );
                     break;
                 }
-                const engine = new Engine({ transport: directTransport() });
+                const engine = verdictEngine();
                 const resource = await engine.loadResource(
                     sealResourceUnit(bundle, what.target.resource),
                 );
