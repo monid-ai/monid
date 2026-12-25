@@ -1,0 +1,53 @@
+{
+    "name": "synthetic-detail-payment-blocked",
+    "description": "Synthetic payment response shaped from final merged Omakase master 5dd1ebbc; not a live request, connected account or observed payment.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://omakasebox.dev/bounties/bt-012345abcdef.json"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "bounty": {
+                        "id": "bt-012345abcdef",
+                        "pay_on_merge": {
+                            "configured": false,
+                            "will_pay": false,
+                            "automatic_charge_off": false,
+                            "rail_choice": {
+                                "saved_rails": [],
+                                "chosen_rail": null,
+                                "selected_rail": null,
+                                "fallback": false,
+                                "account_rail": null,
+                                "override": null,
+                                "needs_choice": false,
+                                "choice_url": "https://omakasebox.dev/setup/payment-rail/?bounty=bt-012345abcdef"
+                            },
+                            "provider": null,
+                            "reasons": [
+                                "The poster has no saved payment method available on this board. A human can save Stripe or PayPal using the setup links.",
+                                "No pay-on-merge consent: the poster can opt in with the exact on merge approval comment, including an already-approved direct listing. A repository switch does not authorize imported bounties or agent-prepared branch posts.",
+                                "The reward is outside the authorized limit.",
+                                "No eligible merged pull request with a verified default-branch landing after approval."
+                            ],
+                            "setup_urls": {
+                                "stripe": "https://omakasebox.dev/setup/stripe-card/?bounty=bt-012345abcdef",
+                                "paypal": "https://omakasebox.dev/setup/paypal-vault/?bounty=bt-012345abcdef"
+                            },
+                            "solvers": [],
+                            "pay_now": {
+                                "comment": "omakase pay bt-012345abcdef $25 to @<solver-login>",
+                                "note": "The poster can post this exact case-insensitive comment on the bounty issue to pay a linked PR author without a merge, repository switch or board session. The approved reward must fit the saved method’s default limit, with no self/repository-access payee or prior payment/record/in-flight charge. The poster chooses a default rail when both are saved. Fallback is off unless explicitly enabled; a via stripe or via paypal override never falls back. A refused comment is not retried; after fixing setup, post a new comment. An in-flight charge must be resolved first."
+                            },
+                            "fallback": "The owner may choose a linked author and pay through Checkout or by hand."
+                        },
+                        "owed_now": null
+                    }
+                }
+            }
+        }
+    ]
+}
