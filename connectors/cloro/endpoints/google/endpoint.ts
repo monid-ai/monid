@@ -29,9 +29,20 @@ export default defineEndpoint({
             "costs nothing (related searches, the result count and page " +
             "links do not count as something); a page with no organic " +
             "results but any other block, ads included, is billed.",
+            "One Google page rarely holds 10 organic results: ads, answer " +
+            "boxes and other features take part of it, and a page carries " +
+            "6-9. For a top 10, ask for two pages in the same call (+2 " +
+            "credits), not a second request: pages: 2 with a query, or " +
+            "num=20 in a url (a url request does not take pages). Read " +
+            "organicResults by position, which continues across pages.",
+            "1-3 pages took 2-9 seconds when measured, and users report up " +
+            "to 60 seconds. There is no results-per-page parameter; a url's " +
+            "num only sets how many pages are scraped.",
             "A shopping card can carry a productResultToken only in a " +
             "desktop search (device: desktop, the default), on the first " +
-            "page, and not every card does.",
+            "page, and not every card does. Pass it to " +
+            "cloro#monitor/google/product within 5 minutes for the store " +
+            "offers.",
         ],
     },
     request: { method: "POST", path: "/monitor/google" },

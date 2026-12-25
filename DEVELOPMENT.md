@@ -203,12 +203,21 @@ inferred), id `<provider>/<slug>`, compiled to a `zResourceDoc` in the bundle's
 instance is an `OwnedResource` (`{resource, externalId, data, syncedAt?}`); op
 ctx carries it as `data.resource`.
 
+Resource lifecycle calls use the provider's `request.baseUrl` by default. A
+resource may set `request: { baseUrl: "https://..." }` to override that origin
+when its API is hosted separately. `utils.http` resolves relative paths against
+the compiled resource origin, and provider credentials are injected only for
+requests to that same origin. The base URL must not carry a path (the compiler
+refuses one): put the prefix in each `utils.http` path.
+
 The def declares WHAT the resource is (`data` — the stored-snapshot schema),
 where its operations go (`request.baseUrl` overrides the provider's origin),
 what the PLATFORM may do unprompted (`lifecycle.verify` / `lifecycle.release` /
 `lifecycle.refresh?` — effectful fns with the lifecycle posture: `utils.http`
 against the resolved resource origin, throw = retriable `RESOURCE_OP_FAILED`), its
 always-live reads (`views: {<kind>: {label?, read}}`), and its RATE CARD
+against the resolved resource origin, throw = retriable `RESOURCE_OP_FAILED`),
+its always-live reads (`views: {<kind>: {label?, read}}`), and its RATE CARD
 (`usage` — REQUIRED, pure data; this repo reports, the broker prices, the host
 charges):
 
@@ -235,18 +244,26 @@ What USERS do to a resource is ordinary ENDPOINTS, bound via ONE purpose-keyed
 Everything derives from it: each `key` (a JSONPath into the validated input)
 resolves a target and PRE-GATES ownership in canonical order (uses → updates →
 releases → reads, declaration order within) — a foreign id answers a uniform
-vendor-shaped 404 as data, zero usage, upstream untouched. Every GATED instance
-rides into the lifecycle fns as `data.resources[alias]` (`as` ?? the key path's
-last segment, unique across purposes); pure hooks stay input-only. A success
-settle emits `RunCompleted.resources` (`provisions` from the seed fn on the RAW
-envelope — including per-line `observedUsage`;
-`releases`/`refreshes`/`reconciles` targets bucketed by purpose) — the host's
-persistence work-order. `ensure` (uses/reads) runs pre-start as its own
-activity: its seeds persist BEFORE the run executes, so a crash never orphans an
-upstream resource. A binding also unlocks `utils.resources.owned(...)` — the
-run-scoped ownership window served by the host's `ResourceReader` port
-(structurally withheld elsewhere: `RESOURCES_UNDECLARED`); loading a bound doc
-without a reader fails `NO_RESOURCE_READER`.
+vendor-shaped 404 as data, zero usage, upstream untouched. The gate takes only
+the row whose resource and `externalId` both match, however many the reader
+returns. That 404 is the pre-start answer. When a later poll finds the row gone
+(released mid-run, or the reader stops returning it), the job is already
+running: `poll()` stops it once and returns the result if that teardown settles,
+else throws `OWNERSHIP_LOST` (non-retriable) with the same
+`details: {stop, state, run}` as `TIMEOUT` below; `run()` rethrows it without a
+second stop. Every GATED instance rides into the lifecycle fns as
+`data.resources[alias]` (`as` ?? the key path's last segment, unique across
+purposes); pure hooks stay input-only. A success settle emits
+`RunCompleted.resources` (`provisions` from the seed fn on the RAW envelope —
+including per-line `observedUsage`; `releases`/`refreshes`/`reconciles` targets
+bucketed by purpose) — the host's persistence work-order. `ensure` (uses/reads)
+runs pre-start as its own activity: its seeds persist BEFORE the run executes,
+so a crash never orphans an upstream resource. A binding also unlocks
+`utils.resources.owned(...)` — the run-scoped ownership window served by the
+host's `ResourceReader` port (structurally withheld elsewhere:
+`RESOURCES_UNDECLARED`). The window answers only the rows its query names,
+whatever more the reader returns: that resource, and with an `externalId` that
+exact instance. Loading a bound doc without a reader fails `NO_RESOURCE_READER`.
 
 Mid-run metering is the ESTIMATE re-run: `zEstimateData` carries an optional
 `elapsedMs` (absent at admission — the author's floor prices the hold; set on
@@ -256,9 +273,22 @@ IS `estimate(input, elapsedMs)` — the price is an estimation that syncs.
 `stop()` has a voice to match: a stop fn may return a full COMPLETED envelope
 (metered work SETTLES at stop — saperly's hangup), `UNRESOLVED` (host must
 reconcile before money settles), or void (`STOPPED_UNSETTLED`, the classic
-posture). Lifecycle fns also carry `ctx.data.run.runId` (host-stable —
+posture). When `run()` itself hits `runMs`, it stops the job and throws
+`TIMEOUT` with `details: {stop, state, run}`: the stop verdict, the last
+threaded state (`externalRunId`) and the run handle (`runId`, the only handle
+when the vendor never named the job); an `UNRESOLVED` stop there also logs at
+error level. When a poll throws or the nap throws (an aborted `signal`), `run()`
+stops the job once, logs the stop verdict with `externalRunId` and `runId`
+(error level when `UNRESOLVED`), and rethrows the original error. It never
+retries the poll: a poll is not read-only everywhere (cloro sends its paid
+request from poll). `engine:run` prints these warnings and errors to stderr. A
+host logger that fails never changes an outcome: a line whose method throws or
+rejects is dropped, the engine's own and a hook's alike, and nothing waits for
+an async one. Lifecycle fns also carry `ctx.data.run.runId` (host-stable —
 deterministic vendor idempotency keys), `utils.sleep(ms)` (bounded: 30 s/call,
 120 s/phase), and response `headers` on `HttpResult` (saperly's 302 `location`).
+A COMPLETED stop outcome whose settlement throws is `UNRESOLVED` too: the vendor
+already did the work.
 
 Webhooks are DECLARED on docs and EXECUTED by the host ingress, scope
 POSITIONAL: a hook on the provider def is the vendor-account stream
@@ -373,6 +403,36 @@ Why tag-triggered, why a GitHub Release:
 | `deno task record <id> <scenario> [--body] [--query-params] [--path-params]`                                   | fixture recorder: live call, {req,res} captured (headers dropped), written to fixtures/                                                                           |
 | `deno task test` / `test:live`                                                                                 | replay tests (zero network) / live tests, auto-skipped without `<NAME>_CREDENTIALS_<FIELD>`                                                                       |
 | `deno task check` / `lint` / `version:check`                                                                   | hygiene + contract guard                                                                                                                                          |
+
+## Coverage of a pull request
+
+The `check` job reports the coverage of what a pull request adds or changes, on
+the run's summary page. It is report only for now: a miss shows as a failed step
+and does not fail the job.
+
+| Changed                    | Rule                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------- |
+| connector functions        | each one runs in a test, and tests reach 80% of the statements of all of them together |
+| `engine/`, `shared/`       | tests run 80% of the changed lines (`diff-cover`)                                      |
+| `engine/`, `shared/` files | a test loads each changed file, unless it only holds types                             |
+| `scripts/`                 | reported, no minimum                                                                   |
+
+Connector functions need their own check. Tests run the compiled bundle, where
+the engine evaluates a function from its source text, so Deno's report shows
+their lines in `endpoint.ts` as never run. `scripts/coverage/mark-fns.ts` names
+each function while tests run, and `scripts/coverage/check.ts` reads the result.
+A function counts as changed when its content hash is not in the base commit's
+bundle, so formatting and comments do not count. Test files and
+`shared/testing/` are exempt from the `engine/` and `shared/` rules.
+
+To run it locally (needs `pipx`), commit your change or `git add` its new files,
+then:
+
+```bash
+bash scripts/test-ci.sh --coverage=/tmp/coverage --clean \
+    --coverage-raw-data-only --preload=scripts/coverage/mark-fns.ts
+bash scripts/coverage/check.sh /tmp/coverage origin/main
+```
 
 ## Authoring guide
 

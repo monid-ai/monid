@@ -1,0 +1,48 @@
+{
+    "name": "creator",
+    "description": "Recorded 2026-12-09: the creator direction (brands in @liquiddeath's sponsored posts), answered from the report on the submit: 200 completed, credits_charged 20.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/brands/collaborations",
+                "body": {
+                    "platform": "instagram",
+                    "creator": "liquiddeath"
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "20"
+                },
+                "body": {
+                    "id": "job_1a0d61efce3031929fde8f76",
+                    "type": "brand_collaborations",
+                    "status": "completed",
+                    "created_at": "2026-12-09T10:26:05.144Z",
+                    "completed_at": "2026-12-09T10:26:05.218Z",
+                    "input": {
+                        "platform": "instagram",
+                        "creator": "liquiddeath",
+                        "brand": null,
+                        "match": null,
+                        "limit": null
+                    },
+                    "result": {
+                        "platform": "instagram",
+                        "brand": null,
+                        "creator": "liquiddeath",
+                        "source": "sponsored_posts",
+                        "match": null,
+                        "posts": [],
+                        "creators": [],
+                        "brands": []
+                    },
+                    "error": null,
+                    "credits_charged": 20
+                }
+            }
+        }
+    ]
+}

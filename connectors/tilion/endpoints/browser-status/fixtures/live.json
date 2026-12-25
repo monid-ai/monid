@@ -1,0 +1,53 @@
+{
+    "name": "live",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: the live record of a ready datacenter session (state ready, verification null).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "state": "ready",
+                    "mode": "ephemeral",
+                    "verification": null,
+                    "region": "us",
+                    "exit": "worker",
+                    "exit_tier": "datacenter",
+                    "exit_state": null,
+                    "exit_error": null,
+                    "exit_session": null,
+                    "owner": "REDACTED",
+                    "created_at": 1796626755.4034765,
+                    "last_active": 1796626755.413898,
+                    "idle_timeout": 300.0,
+                    "ttl": 3600.0,
+                    "expires_at": 1796627055.413898,
+                    "connect_url": null,
+                    "connect_expires_in": null,
+                    "playwright_url": null,
+                    "persona": null,
+                    "device": {
+                        "platform": "Win32",
+                        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046B3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+                        "screen": "1536x864",
+                        "class": "windows-low"
+                    },
+                    "site_check": null,
+                    "full_browser": false,
+                    "geo_applied": null,
+                    "geo_unsupported": null,
+                    "replay_url": null,
+                    "fast_input": false,
+                    "ignored_fields": null,
+                    "profile": null,
+                    "end_user_ref": null,
+                    "protected": false
+                }
+            }
+        }
+    ]
+}

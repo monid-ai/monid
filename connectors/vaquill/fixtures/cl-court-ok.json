@@ -1,0 +1,46 @@
+{
+    "name": "cl-court-ok",
+    "description": "Get US Court: recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/courts/US_FED_SCOTUS?include=coverage"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "court": {
+                        "courtId": "US_FED_SCOTUS",
+                        "name": "Supreme Court of the United States",
+                        "shortName": "Supreme Court",
+                        "citationString": "SCOTUS",
+                        "system": "federal",
+                        "level": "supreme",
+                        "stateCode": null,
+                        "parentCourtId": null,
+                        "url": "http://supremecourt.gov/",
+                        "startDate": "1789-09-24",
+                        "endDate": null,
+                        "isActive": true,
+                        "pacerCourtId": null,
+                        "fjcCourtId": null,
+                        "coverage": {
+                            "decisions": 537040,
+                            "held": 537040,
+                            "searchable": 461566,
+                            "firstYear": 1759,
+                            "lastYear": 2026,
+                            "newestDecisionDate": "2026-11-16",
+                            "newestAddedAt": "2026-12-07T06:33:04.684845Z",
+                            "sourceNote": "Recent decisions are collected from the issuing body's own website.",
+                            "years": null
+                        }
+                    },
+                    "creditsConsumed": 0,
+                    "processingTimeMs": 371.3
+                }
+            }
+        }
+    ]
+}

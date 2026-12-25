@@ -18,9 +18,10 @@ import {
  * zResourceDoc — the COMPILED resource artifact (design D30, refined
  * D39–D42): pure, flat, strict JSON beside the endpoint docs in the
  * bundle. Fn-bearing slots hold `$fn` refs; auth + origin + timeout are
- * FUSED from the provider at compile (except the resolved request origin,
- * which may be resource-specific; a resource doc executes as its own
- * sealed unit, no provider lookup at run time — the endpoint-doc rule).
+ * fused from the provider at compile (auth + timeout) and the request
+ * origin is resolved from the resource override or provider default (a
+ * resource doc executes as its own sealed unit, no provider lookup at run
+ * time — the endpoint-doc rule).
  */
 
 export const zReconcileUsageDoc = z.record(

@@ -151,6 +151,36 @@ Deno.test("recordingFetch: an allowlisted header is captured AND relayed", async
     assertEquals(relayed.headers.get("set-cookie"), null);
 });
 
+Deno.test("recordingFetch: JSON null and other payloads retain their values through replay", async () => {
+    for (
+        const [raw, expected] of [
+            ["null", null],
+            ["  null\n", null],
+            ['"null"', "null"],
+            ["false", false],
+            ["0", 0],
+            ['""', ""],
+            ['{"value":null}', { value: null }],
+            ["[null]", [null]],
+            ["plain text", "plain text"],
+        ] as const
+    ) {
+        const calls: Parameters<typeof scrubCalls>[0] = [];
+        const response = await recordingFetch(
+            () => Promise.resolve(new Response(raw)),
+            calls,
+        )("https://api.test/value");
+        assertEquals(await response.text(), raw, "live payload is preserved");
+        assertEquals<unknown>(calls[0].res.body, expected, raw);
+        const replayed = await replayFetch({
+            name: "payload",
+            description: "Recorded payload preserves its decoded value.",
+            calls,
+        })("https://api.test/value");
+        assertEquals(await replayed.json(), expected, raw);
+    }
+});
+
 Deno.test("replayFetch: recorded headers are served back; absent ⇒ none", async () => {
     const serve = replayFetch({
         name: "redirect",
@@ -287,6 +317,52 @@ Deno.test("scrubUrlCredentials: query VALUES redacted, url shape intact", () => 
         "https://api.test/v1/news/",
     );
     assertEquals(scrubUrlCredentials("/relative/path"), "/relative/path");
+});
+
+Deno.test("scrubUrlCredentials: userinfo and fragments are redacted without a query", () => {
+    for (
+        const input of [
+            "https://demo:example-password@api.test/file",
+            "https://demo@api.test/file",
+            "https://api.test/file#access_token=example-token",
+        ]
+    ) {
+        const scrubbed = new URL(scrubUrlCredentials(input));
+        assertEquals(scrubbed.username, "");
+        assertEquals(scrubbed.password, "");
+        assertEquals(scrubbed.origin, "https://api.test");
+        assertEquals(scrubbed.pathname, "/file");
+        assertEquals(scrubbed.search, "");
+        assertEquals(
+            scrubbed.hash,
+            input.includes("#") ? `#${REDACTED_QUERY_VALUE}` : "",
+        );
+    }
+});
+
+Deno.test("scrubCalls: redirect credentials are removed and repeated query keys survive", () => {
+    const location = "https://demo:example-password@api.test/file" +
+        "?part=one&other=two&part=three#access_token=example-token";
+    const calls = [{
+        req: { method: "GET", url: "https://api.test/download" },
+        res: { status: 302, headers: { location }, body: null },
+    }];
+    const result = scrubCalls(calls);
+    const scrubbed = new URL(result[0].res.headers!.location);
+    assertEquals(scrubbed.username, "");
+    assertEquals(scrubbed.password, "");
+    assertEquals(scrubbed.hash, `#${REDACTED_QUERY_VALUE}`);
+    assertEquals([...scrubbed.searchParams], [
+        ["part", REDACTED_QUERY_VALUE],
+        ["other", REDACTED_QUERY_VALUE],
+        ["part", REDACTED_QUERY_VALUE],
+    ]);
+    assertEquals(result[0].req, calls[0].req);
+    assertEquals(
+        calls[0].res.headers.location,
+        location,
+        "input is not mutated",
+    );
 });
 
 Deno.test("scrubCalls: a recorded presigned location is redacted before disk", () => {

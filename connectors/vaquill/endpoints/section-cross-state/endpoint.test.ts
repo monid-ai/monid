@@ -27,9 +27,12 @@ Deno.test(`${ID} happy: one answered comparison, whatever the number of states`,
 
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
+    // the receipt (6, before Vaquill's 2026-12-17 price cut) is the bill;
+    // today's card derives 2
     assertEquals(result.usage, {
         credits: { default: 6 },
-        evidence: { RESULT: 1 },
+        evidence: { call: 1 },
+        mismatch: { derived: { default: 2 } },
     });
     // the vendor's receipt is consolidated away, never handed on
     assertEquals(
@@ -81,7 +84,7 @@ Deno.test(`${ID} schema gate: limit above the vendor's 25 states is refused`, as
             pathParams: { act_id: "USC_T42_C21_S1983" },
             queryParams: { limit: 25 },
         }),
-        { credits: { default: 6 }, evidence: { RESULT: 1 } },
+        { credits: { default: 2 }, evidence: { call: 1 } },
     );
 });
 
@@ -106,7 +109,7 @@ Deno.test({
         // shape, not amounts. A live lookup that finds nothing is
         // REFUNDED, so there may be no pool entry at all: assert the
         // answered-lookup quantity, and let each branch say what settles.
-        const answered = result.usage.evidence.RESULT;
+        const answered = result.usage.evidence.call;
         assert(
             answered === 0 || answered === 1,
             `answered lookups must be 0 or 1, got ${answered}`,

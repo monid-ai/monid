@@ -27,6 +27,8 @@ export default defineEndpoint({
             "adds 2 credits. An answer under 160 characters with no " +
             "sources, products, map places or ads (a refusal or a canned " +
             "message) costs nothing.",
+            "A prompt whose answer ChatGPT withdraws on every attempt is a " +
+            "422 PROMPT_REFUSED. It costs nothing, and a retry does not help.",
             "sources is every page ChatGPT used, not the list of " +
             "citations. A source's footnote is false for a page the answer " +
             "links in its text, and true for a page ChatGPT used but does " +

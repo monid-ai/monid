@@ -1,0 +1,29 @@
+{
+    "name": "synthetic-402-quota-exceeded",
+    "description": "SYNTHETIC, from docs.tilion.dev/account/billing: the plan answer (402 quota_exceeded with reason, tier, upgrade_url and checkout).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session",
+                "body": {
+                    "region": "us",
+                    "residential": true
+                }
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "detail": {
+                        "error": "quota_exceeded",
+                        "message": "Monthly allowance used up: upgrade your plan.",
+                        "reason": "monthly_allowance",
+                        "tier": "developer",
+                        "upgrade_url": "https://tilion.com/upgrade",
+                        "checkout": "https://tilion.com/checkout/team"
+                    }
+                }
+            }
+        }
+    ]
+}

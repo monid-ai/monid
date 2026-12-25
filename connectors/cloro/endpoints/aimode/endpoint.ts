@@ -22,6 +22,9 @@ export default defineEndpoint({
             "An answer under 160 characters with no sources, products, " +
             "places, videos or ads (a refusal or a canned message) costs " +
             "nothing.",
+            "For the merchant offers of a product in the answer, pass its " +
+            "productResultToken to cloro#monitor/google/product within 5 " +
+            "minutes. include.expandProducts was removed and is rejected.",
         ],
     },
     request: { method: "POST", path: "/monitor/aimode" },

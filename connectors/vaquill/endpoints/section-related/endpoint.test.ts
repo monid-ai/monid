@@ -16,7 +16,7 @@ const INPUT = {
     queryParams: { limit: 1 },
 };
 
-Deno.test(`${ID} happy: flat 2 credits whatever the window`, async () => {
+Deno.test(`${ID} happy: 2 credits for an answered window, whatever its size`, async () => {
     const unit = await testSealedUnit(ID);
     const result = await runEndpoint({
         unit,
@@ -29,7 +29,7 @@ Deno.test(`${ID} happy: flat 2 credits whatever the window`, async () => {
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
         credits: { default: 2 },
-        evidence: { CALL: 1 },
+        evidence: { call: 1 },
     });
     // the vendor's receipt is consolidated away, never handed on
     assertEquals(
@@ -82,7 +82,7 @@ Deno.test(`${ID} schema gate: limit above the vendor's 10 per side is refused`, 
             pathParams: { act_id: "USC_T42_C21_S1983" },
             queryParams: { limit: 10 },
         }),
-        { credits: { default: 2 }, evidence: { CALL: 1 } },
+        { credits: { default: 2 }, evidence: { call: 1 } },
     );
 });
 
