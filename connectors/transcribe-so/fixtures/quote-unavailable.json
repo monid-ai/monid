@@ -1,0 +1,29 @@
+{
+    "name": "quote-unavailable",
+    "description": "RECORDED 2026-12-14 against prod with a Transcribe so test key (`deno task record transcribe-so#quotes quote-unavailable --no-trim`, an unavailable YouTube id). Kept verbatim: the 400 invalid_request envelope with reason youtube_private_or_unavailable, free. {{request.url}} binds the endpoint's compiled request url.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "source": "youtube",
+                    "url": "https://www.youtube.com/watch?v=zzzzzzzzzz0",
+                    "language": "auto"
+                }
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "code": "invalid_request",
+                        "message": "This video is private or unavailable. It may have been removed or made private, and retrying will not help.",
+                        "request_id": "req_2d9b414502e7401fb4135772",
+                        "doc_url": "https://transcribe.so/developers/docs#endpoints",
+                        "reason": "youtube_private_or_unavailable"
+                    }
+                }
+            }
+        }
+    ]
+}

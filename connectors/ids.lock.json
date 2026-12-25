@@ -811,6 +811,8 @@
         "tilion#solve",
         "tinyfish#fetch",
         "tinyfish#search",
+        "transcribe-so#quotes",
+        "transcribe-so#transcriptions",
         "unlimitedscrapers#tiktok/comment-replies",
         "unlimitedscrapers#tiktok/comments",
         "unlimitedscrapers#tiktok/followers",
