@@ -1,0 +1,32 @@
+{
+    "name": "synthetic-activity-codes-ok",
+    "description": "Free-text 'odontológica' to its CNAE codes, shortest description first.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "terms": [
+                        "odontológica"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "activityCodes": [
+                        {
+                            "code": "8630504",
+                            "description": "Atividade odontológica"
+                        },
+                        {
+                            "code": "8630505",
+                            "description": "Atividade odontológica sem recursos para realização de procedimentos cirúrgicos"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-count-ok",
+    "description": "Dental clinics in SP state with a company e-mail and phone.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "activityCode": "8630504",
+                    "state": "SP"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 4210,
+                    "capped": false
+                }
+            }
+        }
+    ]
+}
