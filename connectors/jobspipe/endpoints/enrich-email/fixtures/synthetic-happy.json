@@ -1,0 +1,46 @@
+{
+    "name": "jobspipe#enrich/email contact lookup (synthetic)",
+    "description": "Synthetic /v1/enrich/email answer shaped after the published response: one contact found, one the account revealed before (status cached, free). A top-level credits_charged of 25; each item carries its own credits, which come out of the answer.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/enrich/email",
+                "body": {
+                    "items": [
+                        {
+                            "linkedin_url": "https://www.linkedin.com/in/jane-doe-example"
+                        },
+                        {
+                            "full_name": "John Roe",
+                            "domain": "example.com"
+                        }
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "index": 0,
+                            "status": "enriched",
+                            "email": "jane.doe@example.com",
+                            "verified": true,
+                            "credits": 25
+                        },
+                        {
+                            "index": 1,
+                            "status": "cached",
+                            "email": "john.roe@example.com",
+                            "verified": true,
+                            "credits": 0
+                        }
+                    ],
+                    "found": 2,
+                    "credits_charged": 25
+                }
+            }
+        }
+    ]
+}

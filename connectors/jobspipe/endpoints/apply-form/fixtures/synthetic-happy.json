@@ -1,0 +1,41 @@
+{
+    "name": "jobspipe#apply/form form (synthetic)",
+    "description": "Synthetic /v1/apply/form answer shaped after the published response, two fields; the charge rides the X-Credits-Charged header (1).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobspipe.dev/v1/apply/form?url=https%3A%2F%2Fboards.example.com%2Fexample-corp%2Fjobs%2F1001"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "job_title": "Data Engineer",
+                    "company": "Example Corp",
+                    "ats": "greenhouse",
+                    "fields": [
+                        {
+                            "question": "First name",
+                            "kind": "text",
+                            "required": true,
+                            "section": "standard"
+                        },
+                        {
+                            "question": "Are you authorized to work in the US?",
+                            "kind": "choice",
+                            "options": [
+                                "Yes",
+                                "No"
+                            ],
+                            "required": true,
+                            "section": "compliance"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

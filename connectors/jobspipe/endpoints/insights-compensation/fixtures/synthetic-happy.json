@@ -1,0 +1,29 @@
+{
+    "name": "jobspipe#insights/occupations/{code}/compensation insight (synthetic)",
+    "description": "Synthetic /v1/insights/occupations/{code}/compensation answer shaped after the published response. JobsPipe sends no receipt here.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobspipe.dev/v1/insights/occupations/2512/compensation?country=US"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": "2512",
+                    "country": "US",
+                    "suppressed": false,
+                    "sample_size": 420,
+                    "confidence": "high",
+                    "percentiles": {
+                        "p10": 90000,
+                        "p25": 110000,
+                        "p50": 135000,
+                        "p75": 160000,
+                        "p90": 190000
+                    }
+                }
+            }
+        }
+    ]
+}

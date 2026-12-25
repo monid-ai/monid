@@ -1,0 +1,35 @@
+{
+    "name": "jobspipe#companies/{key}/technologies company stack (synthetic)",
+    "description": "Synthetic /v1/companies/{key}/technologies answer shaped after the published response; a top-level credits_charged of 3.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobspipe.dev/v1/companies/example.com/technologies?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "key": "example.com",
+                    "num_technologies": 2,
+                    "postings_read": 40,
+                    "data": [
+                        {
+                            "slug": "postgresql",
+                            "name": "PostgreSQL",
+                            "tier": "confirmed",
+                            "postings": 12
+                        },
+                        {
+                            "slug": "kubernetes",
+                            "name": "Kubernetes",
+                            "tier": "likely",
+                            "postings": 4
+                        }
+                    ],
+                    "credits_charged": 3
+                }
+            }
+        }
+    ]
+}

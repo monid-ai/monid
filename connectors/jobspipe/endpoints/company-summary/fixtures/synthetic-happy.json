@@ -1,0 +1,23 @@
+{
+    "name": "jobspipe#jobs/companies/{key}/summary company summary (synthetic)",
+    "description": "Synthetic /v1/jobs/companies/{key}/summary answer shaped after the published response.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/jobs/companies/1234567890123456789/summary"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "key": "1234567890123456789",
+                    "summary": "Example Corp is hiring faster than the market.",
+                    "bullets": [
+                        "12 open roles, up from 8 a month ago."
+                    ],
+                    "as_of": "2026-12-20"
+                }
+            }
+        }
+    ]
+}

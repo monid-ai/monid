@@ -1,0 +1,30 @@
+{
+    "name": "jobspipe#insights/sources insight (synthetic)",
+    "description": "Synthetic /v1/insights/sources answer shaped after the published response. JobsPipe sends no receipt here.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobspipe.dev/v1/insights/sources"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "sources": [
+                        {
+                            "source": "greenhouse",
+                            "active_postings": 120000,
+                            "companies": 8000,
+                            "top_companies": [
+                                {
+                                    "name": "Example Corp",
+                                    "postings": 300
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

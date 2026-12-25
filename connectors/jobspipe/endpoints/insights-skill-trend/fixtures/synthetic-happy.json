@@ -1,0 +1,34 @@
+{
+    "name": "jobspipe#insights/skills/{slug}/trend insight (synthetic)",
+    "description": "Synthetic /v1/insights/skills/{slug}/trend answer shaped after the published response. JobsPipe sends no receipt here.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobspipe.dev/v1/insights/skills/python/trend"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "slug": "python",
+                    "series": [
+                        {
+                            "month": "2026-11",
+                            "share": 0.21
+                        },
+                        {
+                            "month": "2026-12",
+                            "share": 0.22
+                        }
+                    ],
+                    "top_occupations": [
+                        {
+                            "code": "2512",
+                            "share": 0.4
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

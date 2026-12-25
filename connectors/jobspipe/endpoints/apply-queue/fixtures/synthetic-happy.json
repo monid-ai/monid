@@ -1,0 +1,49 @@
+{
+    "name": "jobspipe#apply/queue queue (synthetic)",
+    "description": "Synthetic /v1/apply/queue answer shaped after the published response, one queued job; the charge rides the X-Credits-Charged header (1).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/apply/queue",
+                "body": {
+                    "profile": {
+                        "name": "Jane Doe"
+                    },
+                    "search": {
+                        "titles": [
+                            "Data Engineer"
+                        ],
+                        "limit": 1
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "jobs": [
+                        {
+                            "id": "jp-0001",
+                            "title": "Data Engineer",
+                            "company": "Example Corp",
+                            "url": "https://jobs.example.com/postings/1",
+                            "fit_score": 0.92,
+                            "ready": true,
+                            "left": []
+                        }
+                    ],
+                    "counts": {
+                        "found": 3,
+                        "excluded": 1,
+                        "closed": 1,
+                        "unsupported": 0,
+                        "unchecked": 0
+                    }
+                }
+            }
+        }
+    ]
+}

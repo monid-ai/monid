@@ -1,0 +1,57 @@
+{
+    "name": "jobspipe#apply/answers answers (synthetic)",
+    "description": "Synthetic /v1/apply/answers answer shaped after the published response: one draft, one question left to the person; the charge rides the X-Credits-Charged header (2).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/apply/answers",
+                "body": {
+                    "profile": {
+                        "name": "Jane Doe"
+                    },
+                    "job": {
+                        "title": "Data Engineer",
+                        "company": "Example Corp"
+                    },
+                    "questions": [
+                        {
+                            "ref": "q1",
+                            "question": "Why this role?",
+                            "kind": "textarea"
+                        },
+                        {
+                            "ref": "q2",
+                            "question": "Expected salary",
+                            "kind": "number"
+                        }
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "2"
+                },
+                "body": {
+                    "answers": [
+                        {
+                            "ref": "q1",
+                            "status": "draft",
+                            "answer": "I built data pipelines for five years.",
+                            "confidence": 0.8,
+                            "evidence": [
+                                "Data Engineer, Example Corp, 2021-2026"
+                            ]
+                        },
+                        {
+                            "ref": "q2",
+                            "status": "human",
+                            "reason": "pay is left to the person"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,58 @@
+{
+    "name": "jobspipe#jobs/agentic-search agentic answer (synthetic)",
+    "description": "Synthetic /v1/jobs/agentic-search answer shaped after the published response: two postings and the plan the model ran. metadata.credits_charged is 20.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/jobs/agentic-search",
+                "body": {
+                    "query": "senior backend engineer in Berlin, hybrid ok",
+                    "limit": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "metadata": {
+                        "next_cursor": null,
+                        "credits_charged": 20,
+                        "jobs_already_paid": 0,
+                        "credits_remaining": 99000,
+                        "agentic": {
+                            "intent": "backend engineer, Berlin",
+                            "rounds": 1,
+                            "candidates": 9,
+                            "dropped": 7,
+                            "passed": 2
+                        }
+                    },
+                    "data": [
+                        {
+                            "id": "jp-0001",
+                            "job_title": "Data Engineer",
+                            "url": "https://jobs.example.com/postings/1",
+                            "date_posted": "2026-12-20",
+                            "company": "Example Corp",
+                            "company_domain": "example.com",
+                            "location": "Austin, TX, United States",
+                            "remote": false,
+                            "status": "active"
+                        },
+                        {
+                            "id": "jp-0002",
+                            "job_title": "Backend Engineer",
+                            "url": "https://jobs.example.com/postings/2",
+                            "date_posted": "2026-12-20",
+                            "company": "Example Corp",
+                            "company_domain": "example.com",
+                            "location": "Austin, TX, United States",
+                            "remote": false,
+                            "status": "active"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

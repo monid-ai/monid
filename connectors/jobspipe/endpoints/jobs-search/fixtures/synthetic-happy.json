@@ -1,0 +1,86 @@
+{
+    "name": "jobspipe#jobs/search search page (synthetic)",
+    "description": "Synthetic /v1/jobs/search page shaped after the published response: three jobs, two naming a technology, one already returned to the account this month. metadata.credits_charged is 4 (2 new jobs + 2 technologies lines); the documented rule would say 5. The account fields of metadata come out of the answer.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/jobs/search",
+                "body": {
+                    "job_title_or": [
+                        "data engineer"
+                    ],
+                    "job_country_code_or": [
+                        "US"
+                    ],
+                    "include_technologies": true,
+                    "limit": 3
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "metadata": {
+                        "total_results": null,
+                        "next_cursor": "c2",
+                        "credits_charged": 4,
+                        "jobs_already_paid": 1,
+                        "technologies_credits_charged": 2,
+                        "technologies_already_paid": 0,
+                        "credits_remaining": 99000,
+                        "credits_allowance": 100000
+                    },
+                    "data": [
+                        {
+                            "id": "jp-0001",
+                            "job_title": "Data Engineer",
+                            "url": "https://jobs.example.com/postings/1",
+                            "date_posted": "2026-12-20",
+                            "company": "Example Corp",
+                            "company_domain": "example.com",
+                            "location": "Austin, TX, United States",
+                            "remote": false,
+                            "status": "active",
+                            "technologies": [
+                                {
+                                    "slug": "postgresql",
+                                    "name": "PostgreSQL",
+                                    "tier": "confirmed"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "jp-0002",
+                            "job_title": "Data Engineer",
+                            "url": "https://jobs.example.com/postings/2",
+                            "date_posted": "2026-12-20",
+                            "company": "Example Corp",
+                            "company_domain": "example.com",
+                            "location": "Austin, TX, United States",
+                            "remote": false,
+                            "status": "active"
+                        },
+                        {
+                            "id": "jp-0003",
+                            "job_title": "Senior Data Engineer",
+                            "url": "https://jobs.example.com/postings/3",
+                            "date_posted": "2026-12-20",
+                            "company": "Example Corp",
+                            "company_domain": "example.com",
+                            "location": "Austin, TX, United States",
+                            "remote": false,
+                            "status": "active",
+                            "technologies": [
+                                {
+                                    "slug": "postgresql",
+                                    "name": "PostgreSQL",
+                                    "tier": "confirmed"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

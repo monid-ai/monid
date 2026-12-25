@@ -1,0 +1,51 @@
+{
+    "name": "jobspipe#jobs/companies hiring companies page (synthetic)",
+    "description": "Synthetic /v1/jobs/companies page shaped after the published response: two companies, one already returned to the account this month, so metadata.credits_charged is 3.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/jobs/companies",
+                "body": {
+                    "job_title_or": [
+                        "data engineer"
+                    ],
+                    "limit": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "metadata": {
+                        "next_cursor": null,
+                        "credits_charged": 3,
+                        "companies_already_paid": 1,
+                        "credits_remaining": 99000
+                    },
+                    "data": [
+                        {
+                            "key": "1000000000000000001",
+                            "name": "Example Corp 1",
+                            "domain": "example1.com",
+                            "industry": "Software",
+                            "employee_count": 120,
+                            "country": "US",
+                            "jobs": 4,
+                            "last_posted_at": "2026-12-20"
+                        },
+                        {
+                            "key": "1000000000000000002",
+                            "name": "Example Corp 2",
+                            "domain": "example2.com",
+                            "industry": "Software",
+                            "employee_count": 120,
+                            "country": "US",
+                            "jobs": 4,
+                            "last_posted_at": "2026-12-20"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
