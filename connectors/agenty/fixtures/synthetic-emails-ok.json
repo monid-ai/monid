@@ -1,0 +1,31 @@
+{
+    "name": "synthetic-emails-ok",
+    "description": "SYNTHETIC — not recorded. The /emails 200 shape from the vendor source (api.agenty.ai, 2026-12-16): one `{url, emails, status}` entry per requested page, a failed page included. Addresses are placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "result": [
+                        {
+                            "url": "https://scrapingsandbox.com/contact",
+                            "emails": [
+                                "hello@example.com"
+                            ],
+                            "status": 200
+                        },
+                        {
+                            "url": "https://scrapingsandbox.com/team",
+                            "emails": [],
+                            "status": 404
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
