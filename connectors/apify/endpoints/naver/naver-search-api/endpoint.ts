@@ -82,16 +82,16 @@ export default defineEndpoint({
                     unit: Unit.RESULT,
                     label: "queries",
                     // vendor charge event: "query_searched"
-                    // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-09-22
-                    consumes: { credit: "default", amount: 0.0136 },
+                    // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-12-21
+                    consumes: { credit: "default", amount: 0.0015 },
                 },
                 result_scraped: {
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.RESULT,
                     label: "results",
                     // vendor charge event: "result_scraped"
-                    // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-09-22
-                    consumes: { credit: "default", amount: 0.003 },
+                    // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-12-21
+                    consumes: { credit: "default", amount: 0.00015 },
                 },
                 default_dataset_item: {
                     kind: UsageModelKind.PER_UNIT,
