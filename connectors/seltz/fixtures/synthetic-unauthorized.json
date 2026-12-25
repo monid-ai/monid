@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-unauthorized",
+    "description": "SYNTHETIC 401 shared by both seltz endpoints. Envelope copied from docs.seltz.ai/search/search-reference (read 2026-12-24).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {}
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "UNAUTHENTICATED",
+                        "message": "Invalid, expired, or revoked API key"
+                    }
+                }
+            }
+        }
+    ]
+}

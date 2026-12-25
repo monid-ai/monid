@@ -1,0 +1,35 @@
+{
+    "name": "synthetic-search-ok",
+    "description": "SYNTHETIC happy chain for seltz#v1/search. Shape from the published OpenAPI (docs.seltz.ai/api-reference/openapi.json, v1.10.0, read 2026-12-24); values are invented. Replace via `deno task record`.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "query": "solid-state battery suppliers",
+                    "max_results": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "documents": [
+                        {
+                            "url": "https://example.com/batteries",
+                            "published_date": "2026-11-02T00:00:00Z",
+                            "content": "# Solid-state batteries\n\nAn overview of suppliers.",
+                            "snippets": []
+                        },
+                        {
+                            "url": "https://example.org/suppliers",
+                            "content": "# Suppliers\n\nA list of manufacturers.",
+                            "snippets": []
+                        }
+                    ],
+                    "request_id": "synthetic-request"
+                }
+            }
+        }
+    ]
+}

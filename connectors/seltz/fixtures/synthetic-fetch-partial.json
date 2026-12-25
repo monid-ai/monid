@@ -1,0 +1,43 @@
+{
+    "name": "synthetic-fetch-partial",
+    "description": "SYNTHETIC chain for seltz#v1/fetch: one page read, one failed, both inside the 200. Shape from the published OpenAPI (docs.seltz.ai/api-reference/openapi.json, v1.10.0, read 2026-12-24); values are invented. Replace via `deno task record`.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "urls": [
+                        "https://example.com/",
+                        "https://example.invalid/"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "requested_url": "https://example.com/",
+                            "status": "ok",
+                            "final_url": "https://example.com/",
+                            "http_status_code": 200,
+                            "content_type": "text/html",
+                            "fetched_at": "2026-12-24T09:00:00Z",
+                            "markdown": "# Example Domain"
+                        },
+                        {
+                            "requested_url": "https://example.invalid/",
+                            "status": "error",
+                            "error": {
+                                "code": "url_not_accessible",
+                                "message": "The host could not be reached."
+                            }
+                        }
+                    ],
+                    "request_id": "synthetic-request"
+                }
+            }
+        }
+    ]
+}
