@@ -1,0 +1,26 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "SYNTHETIC error chain for pageparse#v1/parse/url: the 415 error shape from https://api.pageparse.dev/openapi.json (2026-12-11), a link to an HTML page instead of a file.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.pageparse.dev/v1/parse/url",
+                "body": {
+                    "url": "https://example.com/"
+                }
+            },
+            "res": {
+                "status": 415,
+                "body": {
+                    "error": {
+                        "code": "unsupported_file_type",
+                        "message": "The link returned a web page, not a PDF or image.",
+                        "fix": "Use a public http(s) link straight to the PDF or image file.",
+                        "docs_url": "https://api.pageparse.dev/docs"
+                    }
+                }
+            }
+        }
+    ]
+}
