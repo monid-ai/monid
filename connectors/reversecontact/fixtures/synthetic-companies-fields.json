@@ -1,0 +1,81 @@
+{
+    "name": "synthetic-companies-fields",
+    "description": "The free Company Search filter catalog: `data.fields` and a receipt of 0. The entries are copied from the vendor's live public catalog (2026-12-22), a few of them; the envelope around them is synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "object": "search_fields",
+                        "entity": "organization",
+                        "fields": [
+                            {
+                                "name": "companyDomain",
+                                "type": "string",
+                                "required": false,
+                                "description": "Filter by website domain. Disposable domains are rejected with 422",
+                                "example": "stripe.com"
+                            },
+                            {
+                                "name": "foundedYear",
+                                "type": "range",
+                                "required": false,
+                                "description": "Filter by founding year. Both bounds are optional and inclusive (range 0 - 2100).",
+                                "example": {
+                                    "min": 2015,
+                                    "max": 2020
+                                },
+                                "properties": {
+                                    "min": {
+                                        "type": "number",
+                                        "description": "Minimum value, inclusive"
+                                    },
+                                    "max": {
+                                        "type": "number",
+                                        "description": "Maximum value, inclusive"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "error": null,
+                    "quotas": {
+                        "creditsConsumed": 0,
+                        "workspace": {
+                            "id": "00000000-0000-4000-8000-000000000001",
+                            "credits": {
+                                "total": 10000,
+                                "used": 1234,
+                                "left": 8766
+                            },
+                            "hasUnlimitedCredits": false,
+                            "allowDailyOvercost": false,
+                            "dailyLimit": null,
+                            "minuteRateLimit": {
+                                "limit": 300,
+                                "used": 1,
+                                "left": 299,
+                                "nextReset": "2026-10-21T12:01:00.000Z"
+                            }
+                        },
+                        "key": {
+                            "id": "00000000-0000-4000-8000-000000000002",
+                            "dailyLimit": null,
+                            "minuteRateLimit": null
+                        }
+                    },
+                    "metadata": {
+                        "requestId": "req_01jexample0000000000000000",
+                        "executionTimeMs": 412
+                    }
+                }
+            }
+        }
+    ]
+}
