@@ -1,0 +1,196 @@
+{
+    "name": "happy",
+    "description": "raw recording (groundsocial#x/tweets/{id}, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.groundsocial.dev/v1/x/tweets/1585341984679469056"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": {
+                        "id": "1585341984679469056",
+                        "text": "Entering Twitter HQ – let that sink in! https://t.co/D68z4K2wq7",
+                        "created_at": "2022-10-26T18:45:58.000Z",
+                        "author_id": "44196397",
+                        "conversation_id": "1585341984679469056",
+                        "lang": "en",
+                        "possibly_sensitive": false,
+                        "edit_history_tweet_ids": [
+                            "1585341984679469056"
+                        ],
+                        "public_metrics": {
+                            "like_count": 1220792,
+                            "retweet_count": 154344,
+                            "reply_count": 57991,
+                            "quote_count": 42899,
+                            "bookmark_count": 14055
+                        },
+                        "entities": {
+                            "urls": [
+                                {
+                                    "start": 40,
+                                    "end": 63,
+                                    "url": "https://t.co/D68z4K2wq7",
+                                    "expanded_url": "https://x.com/elonmusk/status/1585341984679469056/video/1",
+                                    "display_url": "pic.x.com/D68z4K2wq7",
+                                    "media_key": "7_1585341912877146112"
+                                }
+                            ]
+                        },
+                        "attachments": {
+                            "media_keys": [
+                                "7_1585341912877146112"
+                            ]
+                        }
+                    },
+                    "includes": {
+                        "users": [
+                            {
+                                "id": "44196397",
+                                "name": "Elon Musk",
+                                "username": "elonmusk",
+                                "description": "https://t.co/ZdBx5WABYx",
+                                "profile_image_url": "https://pbs.twimg.com/profile_images/2122506092437504001/NSS4RHyZ_normal.jpg",
+                                "protected": false,
+                                "verified": true,
+                                "verified_type": "blue",
+                                "public_metrics": {
+                                    "followers_count": 239279619,
+                                    "following_count": 1430,
+                                    "tweet_count": 113362
+                                },
+                                "entities": {
+                                    "description": {
+                                        "urls": [
+                                            {
+                                                "start": 0,
+                                                "end": 23,
+                                                "url": "https://t.co/ZdBx5WABYx",
+                                                "expanded_url": "http://Terafab.AI",
+                                                "display_url": "Terafab.AI"
+                                            }
+                                        ]
+                                    }
+                                }
+                            },
+                            {
+                                "id": "17461978",
+                                "name": "SHAQ",
+                                "username": "SHAQ",
+                                "description": "VERY QUOTATIOUS, I PERFORM RANDOM ACTS OF SHAQNESS @djdiesel",
+                                "location": "Orlando, FL",
+                                "profile_image_url": "https://pbs.twimg.com/profile_images/1579949436527988737/RDqn1udJ_normal.jpg",
+                                "protected": false,
+                                "verified": true,
+                                "verified_type": "blue",
+                                "public_metrics": {
+                                    "followers_count": 14606402,
+                                    "following_count": 854,
+                                    "tweet_count": 10783
+                                },
+                                "entities": {
+                                    "description": {
+                                        "mentions": [
+                                            {
+                                                "start": 51,
+                                                "end": 60,
+                                                "username": "djdiesel"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "media": [
+                            {
+                                "media_key": "7_1585341912877146112",
+                                "type": "video",
+                                "preview_image_url": "https://pbs.twimg.com/ext_tw_video_thumb/1585341912877146112/pu/img/DwJ7wlGIe9iryk6N.jpg",
+                                "width": 1920,
+                                "height": 1080,
+                                "duration_ms": 9301,
+                                "variants": [
+                                    {
+                                        "content_type": "application/x-mpegURL",
+                                        "url": "https://video.twimg.com/ext_tw_video/1585341912877146112/pu/pl/TyyErONagoNhghKI.m3u8?tag=14&v=9a8"
+                                    },
+                                    {
+                                        "bit_rate": 256000,
+                                        "content_type": "video/mp4",
+                                        "url": "https://video.twimg.com/ext_tw_video/1585341912877146112/pu/vid/480x270/6tarM2TjLH1Ahh90.mp4?tag=14"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "replies": [
+                        {
+                            "id": "1585385664606269440",
+                            "text": "Meeting a lot of cool people at Twitter today!",
+                            "created_at": "2022-10-26T21:39:32.000Z",
+                            "author_id": "44196397",
+                            "in_reply_to_user_id": "44196397",
+                            "lang": "en",
+                            "edit_history_tweet_ids": [
+                                "1585385664606269440"
+                            ],
+                            "public_metrics": {
+                                "like_count": 257443,
+                                "retweet_count": 10859,
+                                "reply_count": 11372,
+                                "quote_count": 1592,
+                                "bookmark_count": 385
+                            },
+                            "referenced_tweets": [
+                                {
+                                    "type": "replied_to",
+                                    "id": "1585341984679469056"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "1585399930709217280",
+                            "text": "@elonmusk Excited to see what you accomplish here",
+                            "created_at": "2022-10-26T22:36:13.000Z",
+                            "author_id": "17461978",
+                            "in_reply_to_user_id": "44196397",
+                            "lang": "en",
+                            "edit_history_tweet_ids": [
+                                "1585399930709217280"
+                            ],
+                            "public_metrics": {
+                                "like_count": 69803,
+                                "retweet_count": 1742,
+                                "reply_count": 859,
+                                "quote_count": 156,
+                                "bookmark_count": 118
+                            },
+                            "entities": {
+                                "mentions": [
+                                    {
+                                        "start": 0,
+                                        "end": 9,
+                                        "username": "elonmusk",
+                                        "id": "44196397"
+                                    }
+                                ]
+                            },
+                            "referenced_tweets": [
+                                {
+                                    "type": "replied_to",
+                                    "id": "1585341984679469056"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

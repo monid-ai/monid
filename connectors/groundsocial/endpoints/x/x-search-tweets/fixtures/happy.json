@@ -1,0 +1,195 @@
+{
+    "name": "happy",
+    "description": "raw recording (groundsocial#x/search/tweets, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.groundsocial.dev/v1/x/search/tweets?q=from%3Afirecrawl+mcp&product=latest"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "10"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "id": "2128169597937266930",
+                            "text": "Introducing crawl in Firecrawl Local.\n\nAgents can now crawl entire websites in milliseconds.\n\n- 20x faster Rust crawl (vs self-hosted)\n- 100 pages in 550ms\n- 9x less memory at peak\n- 100% open source\n\nCompatible out of the box with all of our MCP &amp; SDKs.\n\nhttps://t.co/02y6pGZEMz https://t.co/FulJ4ELN89",
+                            "created_at": "2026-12-02T16:49:06.000Z",
+                            "author_id": "1796642877172551682",
+                            "conversation_id": "2128169597937266930",
+                            "lang": "en",
+                            "possibly_sensitive": false,
+                            "edit_history_tweet_ids": [
+                                "2128169597937266930"
+                            ],
+                            "public_metrics": {
+                                "like_count": 2727,
+                                "retweet_count": 138,
+                                "reply_count": 132,
+                                "quote_count": 67,
+                                "bookmark_count": 3807,
+                                "impression_count": 357792
+                            },
+                            "entities": {
+                                "urls": [
+                                    {
+                                        "start": 260,
+                                        "end": 283,
+                                        "url": "https://t.co/02y6pGZEMz",
+                                        "expanded_url": "https://github.com/firecrawl/firecrawl",
+                                        "display_url": "github.com/firecrawl/fire…"
+                                    },
+                                    {
+                                        "start": 284,
+                                        "end": 307,
+                                        "url": "https://t.co/FulJ4ELN89",
+                                        "expanded_url": "https://x.com/firecrawl/status/2128169597937266930/video/1",
+                                        "display_url": "pic.x.com/FulJ4ELN89",
+                                        "media_key": "7_2128169574289883136"
+                                    }
+                                ]
+                            },
+                            "attachments": {
+                                "media_keys": [
+                                    "7_2128169574289883136"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "2123096169630912637",
+                            "text": "Introducing Firecrawl Local.\n\nWe rebuilt the Firecrawl repo so agents can scrape locally.\n\n- 37x faster rust based scrape primitive (vs self-hosted)\n- 230x less memory (11 MB idle)\n- 100% open source\n\nCompatible out of the box with all of our MCP &amp; SDKs.\n\nhttps://t.co/02y6pGZEMz https://t.co/h42RnNKE6c",
+                            "created_at": "2026-11-18T16:49:06.000Z",
+                            "author_id": "1796642877172551682",
+                            "conversation_id": "2123096169630912637",
+                            "lang": "en",
+                            "possibly_sensitive": false,
+                            "edit_history_tweet_ids": [
+                                "2123096169630912637"
+                            ],
+                            "public_metrics": {
+                                "like_count": 5620,
+                                "retweet_count": 390,
+                                "reply_count": 250,
+                                "quote_count": 134,
+                                "bookmark_count": 8405,
+                                "impression_count": 877880
+                            },
+                            "entities": {
+                                "urls": [
+                                    {
+                                        "start": 260,
+                                        "end": 283,
+                                        "url": "https://t.co/02y6pGZEMz",
+                                        "expanded_url": "https://github.com/firecrawl/firecrawl",
+                                        "display_url": "github.com/firecrawl/fire…"
+                                    },
+                                    {
+                                        "start": 284,
+                                        "end": 307,
+                                        "url": "https://t.co/h42RnNKE6c",
+                                        "expanded_url": "https://x.com/firecrawl/status/2123096169630912637/video/1",
+                                        "display_url": "pic.x.com/h42RnNKE6c",
+                                        "media_key": "7_2123096147224936449"
+                                    }
+                                ]
+                            },
+                            "attachments": {
+                                "media_keys": [
+                                    "7_2123096147224936449"
+                                ]
+                            }
+                        }
+                    ],
+                    "includes": {
+                        "users": [
+                            {
+                                "id": "1796642877172551682",
+                                "name": "Firecrawl",
+                                "username": "firecrawl",
+                                "created_at": "2024-05-31T20:40:29.000Z",
+                                "description": "Supercharge your AI agents with data from the web and beyond. Building the library for superintelligence. 🔥",
+                                "location": "San Francisco",
+                                "url": "https://t.co/31mgUJJ3VO",
+                                "profile_image_url": "https://pbs.twimg.com/profile_images/2034360486867951616/pa7H6cYB_normal.png",
+                                "profile_banner_url": "https://pbs.twimg.com/profile_banners/1796642877172551682/1790713329",
+                                "protected": false,
+                                "verified": true,
+                                "verified_type": "business",
+                                "public_metrics": {
+                                    "followers_count": 107889,
+                                    "following_count": 26,
+                                    "tweet_count": 2369,
+                                    "like_count": 3910,
+                                    "media_count": 437
+                                },
+                                "entities": {
+                                    "url": {
+                                        "urls": [
+                                            {
+                                                "start": 0,
+                                                "end": 23,
+                                                "url": "https://t.co/31mgUJJ3VO",
+                                                "expanded_url": "http://firecrawl.dev",
+                                                "display_url": "firecrawl.dev"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "media": [
+                            {
+                                "media_key": "7_2128169574289883136",
+                                "type": "video",
+                                "preview_image_url": "https://pbs.twimg.com/ext_tw_video_thumb/2128169574289883136/pu/img/lIAHNepvoWuRveTU.jpg",
+                                "width": 1920,
+                                "height": 1080,
+                                "duration_ms": 24716,
+                                "variants": [
+                                    {
+                                        "content_type": "application/x-mpegURL",
+                                        "url": "https://video.twimg.com/ext_tw_video/2128169574289883136/pu/pl/yHskh5vmdtrkvknC.m3u8?tag=12"
+                                    },
+                                    {
+                                        "bit_rate": 256000,
+                                        "content_type": "video/mp4",
+                                        "url": "https://video.twimg.com/ext_tw_video/2128169574289883136/pu/vid/avc1/480x270/ITKMWI07HNx1ocR2.mp4?tag=12"
+                                    }
+                                ]
+                            },
+                            {
+                                "media_key": "7_2123096147224936449",
+                                "type": "video",
+                                "preview_image_url": "https://pbs.twimg.com/ext_tw_video_thumb/2123096147224936449/pu/img/YZiCCYt0HeSRdV2d.jpg",
+                                "width": 1920,
+                                "height": 1080,
+                                "duration_ms": 17166,
+                                "variants": [
+                                    {
+                                        "content_type": "application/x-mpegURL",
+                                        "url": "https://video.twimg.com/ext_tw_video/2123096147224936449/pu/pl/lnzThRjKRCO_5aE4.m3u8?tag=12"
+                                    },
+                                    {
+                                        "bit_rate": 256000,
+                                        "content_type": "video/mp4",
+                                        "url": "https://video.twimg.com/ext_tw_video/2123096147224936449/pu/vid/avc1/480x270/i0qMn6nzgXemUL2X.mp4?tag=12"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "meta": {
+                        "result_count": 20,
+                        "newest_id": "2128169597937266930",
+                        "oldest_id": "1980662626301669467",
+                        "next_token": "2lxozsh7hainz3rq",
+                        "view": "timeline"
+                    }
+                }
+            }
+        }
+    ]
+}
