@@ -152,12 +152,15 @@ function actorPathId(doc: EndpointDoc): string | undefined {
     return doc.request.url.match(/\/v2\/acts\/([^/]+)\/runs$/)?.[1];
 }
 
+/** Apify serves both polled surfaces publicly, so the key is optional. */
 async function apiGet(
     path: string,
-    token: string,
+    token: string | undefined,
 ): Promise<{ status: number; body: unknown }> {
     const response = await fetch(`https://api.apify.com${path}`, {
-        headers: { authorization: `Bearer ${token}` },
+        headers: token === undefined
+            ? {}
+            : { authorization: `Bearer ${token}` },
     });
     if (!response.ok) {
         await response.body?.cancel();
