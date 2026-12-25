@@ -1,0 +1,19 @@
+{
+    "name": "jobs-count",
+    "description": "A job count that matched: total_jobs and total_companies (1 credit). Recorded live 2026-12-07 and hand-minimized.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "total_jobs": 4401,
+                    "total_companies": 1667
+                }
+            }
+        }
+    ]
+}

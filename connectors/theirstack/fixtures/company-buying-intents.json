@@ -1,0 +1,65 @@
+{
+    "name": "company-buying-intents",
+    "description": "One company's buying-intent topics, two rows (3 credits for the lookup, the API's X-Credits-Charged said 3). Recorded live 2026-12-07 and hand-minimized.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "technology": {
+                                "name": "Time and Attendance",
+                                "slug": "time-and-attendance",
+                                "type": "operational_activity",
+                                "category": "Staff Administration",
+                                "category_slug": "staff-administration",
+                                "parent_category": "Human Resources",
+                                "parent_category_slug": "human-resources"
+                            },
+                            "confidence": "high",
+                            "jobs": 8564,
+                            "jobs_last_7_days": 104,
+                            "jobs_last_30_days": 395,
+                            "jobs_last_180_days": 2157,
+                            "first_date_found": "2019-10-30",
+                            "last_date_found": "2026-12-05",
+                            "rank_within_category": 1,
+                            "relative_occurrence_within_category": 0.8295234441757202
+                        },
+                        {
+                            "technology": {
+                                "name": "Planning and Design",
+                                "slug": "planning-and-design",
+                                "type": "operational_activity",
+                                "category": "Product Development & QA",
+                                "category_slug": "product-development-qa",
+                                "parent_category": "Technology",
+                                "parent_category_slug": "technology"
+                            },
+                            "confidence": "high",
+                            "jobs": 8385,
+                            "jobs_last_7_days": 103,
+                            "jobs_last_30_days": 427,
+                            "jobs_last_180_days": 2296,
+                            "first_date_found": "2018-04-14",
+                            "last_date_found": "2026-12-07",
+                            "rank_within_category": 1,
+                            "relative_occurrence_within_category": 0.3237326741218567
+                        }
+                    ],
+                    "metadata": {
+                        "total_results": null,
+                        "truncated_results": 0,
+                        "truncated_companies": 0,
+                        "total_companies": null
+                    }
+                }
+            }
+        }
+    ]
+}
