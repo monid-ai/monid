@@ -1,0 +1,181 @@
+{
+    "name": "threads-posts",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/threads/posts?handle=zuck&limit=2: 200, source api; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/threads/posts?handle=zuck&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "threads",
+                            "id": "Dgps-VkkfXs",
+                            "url": "https://www.threads.com/@zuck/post/Dgps-VkkfXs",
+                            "type": "video",
+                            "platform_type": "thread",
+                            "title": null,
+                            "text": "Shipped 🚀",
+                            "link_url": null,
+                            "language": "en",
+                            "published_at": "2026-12-07T15:04:30Z",
+                            "author": {
+                                "id": "63055343223",
+                                "username": "zuck",
+                                "display_name": "Mark Zuckerberg",
+                                "url": "https://www.threads.com/@zuck",
+                                "avatar_url": "https://scontent-dfw5-1.cdninstagram.com/v/t51.82787-19/825322135_17989325280103224_1252773933700107438_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=1&ig_cache_key=GJdqMTE4yxEvMuk-AK5MEFZBv2IRbmNDAQAB1501500j-ccb7-5&ccb=7-5&_nc_sid=43db74&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=xIL1SKI87nEQ7kNvwFd4z_u&_nc_oc=Adp4IW_UOSjRNvcL3zGjz1z3DBye_lIUHCf0pHcsa8R85v4QSB6dF0schjUr1KpjB9U&_nc_zt=24&_nc_ht=scontent-dfw5-1.cdninstagram.com&_nc_gid=WFC2mE3wm_FYGaKTocNcdw&_nc_ss=7b389&_nc",
+                                "is_verified": true
+                            },
+                            "coauthors": [],
+                            "duration_ms": 4574,
+                            "thumbnail_url": "https://scontent-dfw6-1.cdninstagram.com/v/t51.71878-15/946721316_1435740518308834_1337811916020174378_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ig_cache_key=NDA0Njk2MzUzNzk4NTI3MTI3Ng%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuTiJ9&_nc_ohc=_i7Gtv5MB-0Q7kNvwFntahP&_nc_oc=AdpdRXLknFTBIl0BjjFayZarsqvvQDLoxU3IClCe2LOsEh-jFfz-V9VBYFlWps5zqeA&_nc_zt=23&_nc_ht=scontent-dfw6-1.cdninstagram.com&_",
+                            "media": [
+                                {
+                                    "type": "video",
+                                    "url": "https://scontent-dfw5-2.cdninstagram.com/o1/v/t16/f2/m84/AQP4Hl03MHl4BlXcOGgXMj9jm_hcCRplGQkCgghvB42I2eMf3hFkVSTP81o7GTLFMWqSkxMJzcn_MekqHwQlfcqccmaVgLRpWCAQ4Hg.mp4?_nc_cat=109&_nc_sid=5e9851&_nc_ht=scontent-dfw5-2.cdninstagram.com&_nc_ohc=2nCnDxUJHiYQ7kNvwGBJI7K&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5JTlNUQUdSQU0uRkVFRC5DMy43MjAuZGFzaF9iYXNlbGluZV8xX3YxIiwieHB2X2Fzc2V0X2lkIjoxODAwMDM3Mjk3NTEwMzIyNCwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTY0LCJkdXJhdGlvbl9zIjo0LCJ1cmxnZW5fc291",
+                                    "expires_at": "2026-12-09T23:38:59Z",
+                                    "thumbnail_url": "https://scontent-dfw6-1.cdninstagram.com/v/t51.71878-15/946721316_1435740518308834_1337811916020174378_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ig_cache_key=NDA0Njk2MzUzNzk4NTI3MTI3Ng%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuTiJ9&_nc_ohc=_i7Gtv5MB-0Q7kNvwFntahP&_nc_oc=AdpdRXLknFTBIl0BjjFayZarsqvvQDLoxU3IClCe2LOsEh-jFfz-V9VBYFlWps5zqeA&_nc_zt=23&_nc_ht=scontent-dfw6-1.cdninstagram.com&_",
+                                    "width": 1080,
+                                    "height": 1920,
+                                    "duration_ms": 4574,
+                                    "alt_text": null
+                                }
+                            ],
+                            "hashtags": [
+                                "muse"
+                            ],
+                            "mentions": [],
+                            "sound": null,
+                            "is_pinned": false,
+                            "is_sponsored": false,
+                            "is_nsfw": null,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": null,
+                                "like_count": 5172,
+                                "comment_count": 497,
+                                "share_count": 117,
+                                "repost_count": 194,
+                                "quote_count": 44,
+                                "save_count": null
+                            },
+                            "platform_specific": {
+                                "threads": {
+                                    "numeric_id": "4046963537985271276",
+                                    "is_reply": false,
+                                    "reply_to_author": null,
+                                    "quoted_post": null,
+                                    "topic_tag": "muse",
+                                    "link": null,
+                                    "reply_control": "everyone",
+                                    "is_spoiler": false,
+                                    "is_edited": false
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        },
+                        {
+                            "platform": "threads",
+                            "id": "DgfgliqGxvH",
+                            "url": "https://www.threads.com/@zuck/post/DgfgliqGxvH",
+                            "type": "image",
+                            "platform_type": "thread",
+                            "title": null,
+                            "text": "Big Muse guy 😂",
+                            "link_url": null,
+                            "language": "en",
+                            "published_at": "2026-12-03T16:00:31Z",
+                            "author": {
+                                "id": "63055343223",
+                                "username": "zuck",
+                                "display_name": "Mark Zuckerberg",
+                                "url": "https://www.threads.com/@zuck",
+                                "avatar_url": "https://scontent-dfw5-1.cdninstagram.com/v/t51.82787-19/825322135_17989325280103224_1252773933700107438_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=1&ig_cache_key=GJdqMTE4yxEvMuk-AK5MEFZBv2IRbmNDAQAB1501500j-ccb7-5&ccb=7-5&_nc_sid=43db74&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=xIL1SKI87nEQ7kNvwFd4z_u&_nc_oc=Adp4IW_UOSjRNvcL3zGjz1z3DBye_lIUHCf0pHcsa8R85v4QSB6dF0schjUr1KpjB9U&_nc_zt=24&_nc_ht=scontent-dfw5-1.cdninstagram.com&_nc_gid=WFC2mE3wm_FYGaKTocNcdw&_nc_ss=7b389&_nc",
+                                "is_verified": true
+                            },
+                            "coauthors": [],
+                            "duration_ms": null,
+                            "thumbnail_url": "https://scontent-dfw5-1.cdninstagram.com/v/t51.82787-15/943536868_17999926386103224_6630496818325234167_n.webp?_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NDA5NDMwNzcyNDYzMDk4Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMTA4MC5zZHIucmVndWxhcl9waG90by5DMy4hQVVDUXQ3a0dwTDkifQ%3D%3D&_nc_ohc=YY60M5odpCAQ7kNvwGdD1hX&_nc_oc=Adrew2ShGHuUDIeNpxYbv5lum3myzNsuY5LiKp2faaVtoFTcnNcqhns4kNQrf3ZC9Pw&_nc_zt=23&_nc_ht=scontent-dfw5-1.cdninstagram.com&_nc_gid=WFC2mE3",
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "url": "https://scontent-dfw5-1.cdninstagram.com/v/t51.82787-15/943536868_17999926386103224_6630496818325234167_n.webp?_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NDA5NDMwNzcyNDYzMDk4Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMTA4MC5zZHIucmVndWxhcl9waG90by5DMy4hQVVDUXQ3a0dwTDkifQ%3D%3D&_nc_ohc=YY60M5odpCAQ7kNvwGdD1hX&_nc_oc=Adrew2ShGHuUDIeNpxYbv5lum3myzNsuY5LiKp2faaVtoFTcnNcqhns4kNQrf3ZC9Pw&_nc_zt=23&_nc_ht=scontent-dfw5-1.cdninstagram.com&_nc_gid=WFC2mE3",
+                                    "expires_at": "2026-12-12T23:25:19Z",
+                                    "thumbnail_url": "https://scontent-dfw5-1.cdninstagram.com/v/t51.82787-15/943536868_17999926386103224_6630496818325234167_n.webp?_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NDA5NDMwNzcyNDYzMDk4Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMTA4MC5zZHIucmVndWxhcl9waG90by5DMy4hQVVDUXQ3a0dwTDkifQ%3D%3D&_nc_ohc=YY60M5odpCAQ7kNvwGdD1hX&_nc_oc=Adrew2ShGHuUDIeNpxYbv5lum3myzNsuY5LiKp2faaVtoFTcnNcqhns4kNQrf3ZC9Pw&_nc_zt=23&_nc_ht=scontent-dfw5-1.cdninstagram.com&_nc_gid=WFC2mE3",
+                                    "width": 1080,
+                                    "height": 1920,
+                                    "duration_ms": null,
+                                    "alt_text": null
+                                }
+                            ],
+                            "hashtags": [
+                                "Muse"
+                            ],
+                            "mentions": [],
+                            "sound": null,
+                            "is_pinned": false,
+                            "is_sponsored": false,
+                            "is_nsfw": null,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": null,
+                                "like_count": 2459,
+                                "comment_count": 293,
+                                "share_count": 59,
+                                "repost_count": 70,
+                                "quote_count": 29,
+                                "save_count": null
+                            },
+                            "platform_specific": {
+                                "threads": {
+                                    "numeric_id": "4044094307724630983",
+                                    "is_reply": false,
+                                    "reply_to_author": null,
+                                    "quoted_post": null,
+                                    "topic_tag": "Muse",
+                                    "link": null,
+                                    "reply_control": "everyone",
+                                    "is_spoiler": false,
+                                    "is_edited": false
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.AIHJgPGW6_z42eU8GC4eX0jdqLn7DApeAOa0kkBO51YjDiB4xkPUZUuBDJ-rI8CyC4LVs3i-PbUVXkrl9fqpGFfQVqDrZHF9WsjeE9XxosOIdZr415KxOxcet-oPAwHV-s426Aj_B4TTJFOOzOg86JEweeVpeDM",
+                        "next_cursor_expires_at": "2026-12-09T12:24:11Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559c787c790e9baead63985ef19a",
+                        "platform": "threads",
+                        "source": "api",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 4757,
+                        "fetched_at": "2026-12-08T12:24:11Z",
+                        "input": {
+                            "kind": "profile",
+                            "id": "63055343223",
+                            "url": "https://www.threads.com/@zuck"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

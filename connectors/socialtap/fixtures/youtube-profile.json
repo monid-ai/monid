@@ -1,0 +1,87 @@
+{
+    "name": "youtube-profile",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/youtube/profile?handle=@NASA: 200, source api; credits_charged 1.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/youtube/profile?handle=%40NASA"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": {
+                        "platform": "youtube",
+                        "id": "UCLA_DiR1FfKNvjuUpBHmylQ",
+                        "username": "NASA",
+                        "display_name": "NASA",
+                        "url": "https://www.youtube.com/@NASA",
+                        "type": "unknown",
+                        "bio": "NASA's mission is to pioneer the future in space exploration, scientific discovery, and aeronautics research.\n\nTo do that, we have worked around the world—and off it—for more than 60 years, searching for answers to fundamental questions about our place in the universe. We're exploring space and discovering Earth. Join us on this exciting and important journey.",
+                        "avatar_url": "https://yt3.googleusercontent.com/eIf5fNPcIcj9ig-wZBeq4stFy1lgjWTW1nLT5dYlFkHZprZ03QBiMcbpwNMB6XSBjrSFGtAGQg=s900-c-k-c0x00ffffff-no-rj",
+                        "banner_url": "https://yt3.googleusercontent.com/0k05WKu3jHbEWOxuake2_cJmbCe1JQjxmT3IkXLKH3ytxQwfSSX3VIouhPKSZ-vV0YCnsj1j_nE=w2560-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+                        "is_verified": true,
+                        "is_private": false,
+                        "category": null,
+                        "external_links": [
+                            {
+                                "url": "https://www.nasa.gov",
+                                "title": "nasa.gov"
+                            },
+                            {
+                                "url": "https://x.com/nasa",
+                                "title": "X"
+                            }
+                        ],
+                        "location": null,
+                        "country_code": null,
+                        "created_at": "2008-06-03T07:00:00Z",
+                        "metrics": {
+                            "follower_count": 15200000,
+                            "following_count": null,
+                            "post_count": 6213,
+                            "total_like_count": null,
+                            "total_view_count": 1142935534
+                        },
+                        "platform_specific": {
+                            "youtube": {
+                                "keywords": [
+                                    "nasa",
+                                    "space"
+                                ],
+                                "is_official_artist_channel": false,
+                                "is_subscriber_count_hidden": false,
+                                "is_business_email_listed": null
+                            }
+                        },
+                        "approximate_fields": [
+                            "created_at",
+                            "metrics.follower_count"
+                        ],
+                        "unknown_fields": []
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559b018f7dcbbd6b621db51e2da7",
+                        "platform": "youtube",
+                        "source": "api",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 373,
+                        "fetched_at": "2026-12-08T12:22:31Z",
+                        "input": {
+                            "kind": "profile",
+                            "id": "UCLA_DiR1FfKNvjuUpBHmylQ",
+                            "url": "https://www.youtube.com/@NASA"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

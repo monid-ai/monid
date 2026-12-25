@@ -1,0 +1,206 @@
+{
+    "name": "youtube-posts",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/youtube/posts?handle=@NASA&limit=2: 200, source api; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/youtube/posts?handle=%40NASA&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "youtube",
+                            "id": "Lbnb_HZP9io",
+                            "url": "https://www.youtube.com/watch?v=Lbnb_HZP9io",
+                            "type": "video",
+                            "platform_type": "video",
+                            "title": "The Europa Concept (Full Documentary)",
+                            "text": "What mysteries lie within Jupiter's moon, Europa?\n\nOur Europa Clipper spacecraft is on its way to find out. Europa Clipper lifted off from Earth in 2024 and is scheduled to arrive at the Jupiter system in 2030 — where it will study Europa closely to determine whether it could support life underneath its icy surface. \n\nLearn more about the 30-year journey that led to the launch of NASA's largest planetary mission. Watch The Europa Concept for free on YouTube.\n\nMore info: https://www.nasa.gov/euro",
+                            "link_url": null,
+                            "language": null,
+                            "published_at": "2026-12-03T20:59:53Z",
+                            "author": {
+                                "id": "UCLA_DiR1FfKNvjuUpBHmylQ",
+                                "username": "NASA",
+                                "display_name": "NASA",
+                                "url": "https://www.youtube.com/channel/UCLA_DiR1FfKNvjuUpBHmylQ",
+                                "avatar_url": "https://yt3.googleusercontent.com/eIf5fNPcIcj9ig-wZBeq4stFy1lgjWTW1nLT5dYlFkHZprZ03QBiMcbpwNMB6XSBjrSFGtAGQg=s900-c-k-c0x00ffffff-no-rj",
+                                "is_verified": null
+                            },
+                            "coauthors": [],
+                            "duration_ms": 3767000,
+                            "thumbnail_url": "https://i.ytimg.com/vi/Lbnb_HZP9io/hqdefault.jpg",
+                            "media": [
+                                {
+                                    "type": "video",
+                                    "url": null,
+                                    "expires_at": null,
+                                    "thumbnail_url": "https://i.ytimg.com/vi/Lbnb_HZP9io/hqdefault.jpg",
+                                    "width": 480,
+                                    "height": 360,
+                                    "duration_ms": 3767000,
+                                    "alt_text": null
+                                }
+                            ],
+                            "hashtags": [],
+                            "mentions": [],
+                            "sound": null,
+                            "is_pinned": null,
+                            "is_sponsored": null,
+                            "is_nsfw": null,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": 1110213,
+                                "like_count": 16738,
+                                "comment_count": null,
+                                "share_count": null,
+                                "repost_count": null,
+                                "quote_count": null,
+                                "save_count": null
+                            },
+                            "platform_specific": {
+                                "youtube": {
+                                    "category": null,
+                                    "keywords": [],
+                                    "chapters": [],
+                                    "description_links": [
+                                        "https://www.nasa.gov/europaconcept/"
+                                    ],
+                                    "is_unlisted": null,
+                                    "is_age_restricted": null,
+                                    "is_paywalled": null,
+                                    "is_live_now": false,
+                                    "live_started_at": null,
+                                    "live_ended_at": null,
+                                    "scheduled_start_at": null,
+                                    "author_subscriber_count": null,
+                                    "audio_language": null,
+                                    "is_edited": null,
+                                    "poll": null,
+                                    "attached_video": null,
+                                    "attached_playlist": null,
+                                    "shared_post": null
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": [
+                                "platform_specific.youtube.keywords",
+                                "platform_specific.youtube.chapters"
+                            ]
+                        },
+                        {
+                            "platform": "youtube",
+                            "id": "TQUqnOtUC_M",
+                            "url": "https://www.youtube.com/watch?v=TQUqnOtUC_M",
+                            "type": "video",
+                            "platform_type": "video",
+                            "title": "2026 Thanksgiving Message from the International Space Station",
+                            "text": "NASA astronauts Anil Menon, Luke Delaney, Jessica Watkins and CSA (Canadian Space Agency) astronaut Josh Kutryk share reflections, well wishes, and meal plans for Thanksgiving while living and working aboard the International Space Station as part of Expedition 75.\n \nFor more than 26 years, people have lived and worked continuously aboard the International Space Station, advancing scientific knowledge and making research breakthroughs not possible on Earth.\n \nGet regular updates from the space s",
+                            "link_url": null,
+                            "language": null,
+                            "published_at": "2026-11-23T19:01:03Z",
+                            "author": {
+                                "id": "UCLA_DiR1FfKNvjuUpBHmylQ",
+                                "username": "NASA",
+                                "display_name": "NASA",
+                                "url": "https://www.youtube.com/channel/UCLA_DiR1FfKNvjuUpBHmylQ",
+                                "avatar_url": "https://yt3.googleusercontent.com/eIf5fNPcIcj9ig-wZBeq4stFy1lgjWTW1nLT5dYlFkHZprZ03QBiMcbpwNMB6XSBjrSFGtAGQg=s900-c-k-c0x00ffffff-no-rj",
+                                "is_verified": null
+                            },
+                            "coauthors": [],
+                            "duration_ms": 166000,
+                            "thumbnail_url": "https://i.ytimg.com/vi/TQUqnOtUC_M/hqdefault.jpg",
+                            "media": [
+                                {
+                                    "type": "video",
+                                    "url": null,
+                                    "expires_at": null,
+                                    "thumbnail_url": "https://i.ytimg.com/vi/TQUqnOtUC_M/hqdefault.jpg",
+                                    "width": 480,
+                                    "height": 360,
+                                    "duration_ms": 166000,
+                                    "alt_text": null
+                                }
+                            ],
+                            "hashtags": [],
+                            "mentions": [],
+                            "sound": null,
+                            "is_pinned": null,
+                            "is_sponsored": null,
+                            "is_nsfw": null,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": 88019,
+                                "like_count": 1706,
+                                "comment_count": null,
+                                "share_count": null,
+                                "repost_count": null,
+                                "quote_count": null,
+                                "save_count": null
+                            },
+                            "platform_specific": {
+                                "youtube": {
+                                    "category": null,
+                                    "keywords": [],
+                                    "chapters": [],
+                                    "description_links": [
+                                        "https://www.nasa.gov/blogs/spacestation/",
+                                        "https://go.nasa.gov/4jxMLp9"
+                                    ],
+                                    "is_unlisted": null,
+                                    "is_age_restricted": null,
+                                    "is_paywalled": null,
+                                    "is_live_now": false,
+                                    "live_started_at": null,
+                                    "live_ended_at": null,
+                                    "scheduled_start_at": null,
+                                    "author_subscriber_count": null,
+                                    "audio_language": null,
+                                    "is_edited": null,
+                                    "poll": null,
+                                    "attached_video": null,
+                                    "attached_playlist": null,
+                                    "shared_post": null
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": [
+                                "platform_specific.youtube.keywords",
+                                "platform_specific.youtube.chapters"
+                            ]
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.AIEZDE2wkmv2-q3VlNq419lBx3pi8dLdlQy44TGW6L5cEpVFWigbBTw76FAjsyBg4AdovPipSaKPJTzQuIqdTUSzPHMuWZWWXp8XSTXMh4jrY-mue3EUXzOX9YBSAuxpiRQx5I0lu1w25r_-pQbkPRwMCnac7zk",
+                        "next_cursor_expires_at": "2026-12-08T13:22:34Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559b0e5378269427684c8bf49dd9",
+                        "platform": "youtube",
+                        "source": "api",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 433,
+                        "fetched_at": "2026-12-08T12:22:34Z",
+                        "input": {
+                            "kind": "profile",
+                            "id": "UCLA_DiR1FfKNvjuUpBHmylQ",
+                            "url": "https://www.youtube.com/@nasa"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

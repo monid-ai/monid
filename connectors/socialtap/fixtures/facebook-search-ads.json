@@ -1,0 +1,203 @@
+{
+    "name": "facebook-search-ads",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/facebook/search_ads?query=coffee&country=US&limit=2: 200, source api; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/facebook/search_ads?query=coffee&country=US&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "facebook",
+                            "id": "2619351891814847",
+                            "url": "https://www.facebook.com/ads/library/?id=2619351891814847",
+                            "advertiser": {
+                                "id": "966175593248497",
+                                "username": null,
+                                "display_name": "American Health Support Community",
+                                "url": "https://www.facebook.com/profile.php?id=966175593248497",
+                                "avatar_url": "https://scontent-atl3-1.xx.fbcdn.net/v/t39.35426-6/739782028_1533198008291919_1079542453788497101_n.jpg?stp=dst-jpg_s60x60_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=1v2r7DIlPzUQ7kNvwGA0epu&_nc_oc=AdpFH930UEiMpjQLuBd4PtTK6BD1DhMDTBbJekbYey_J69JbfW9RsXDb7f1P91NhIKk&_nc_zt=14&_nc_ht=scontent-atl3-1.xx&_nc_gid=TD1H9Wb3g-kBC3Np0TkznA&_nc_ss=7b389&oh=00_AQXscOvk-aUy6rQWawQWY35iJ8EVK2pT5z9UBggVZNRLQQ&oe=6B1DCE4A",
+                                "is_verified": null
+                            },
+                            "paid_by": null,
+                            "is_active": false,
+                            "first_shown_at": "2026-07-18T07:00:00Z",
+                            "last_shown_at": "2026-11-04T08:00:00Z",
+                            "type": "image",
+                            "publisher_platforms": [
+                                "facebook",
+                                "instagram"
+                            ],
+                            "creatives": [
+                                {
+                                    "title": "Natural Relief in Weeks",
+                                    "body": "My aunt called me a creep for putting a camera in Nana’s living room.\n\nNana called me practical.\n\nThen the camera caught something worse than a fall.\n\nI need to be clear about one thing before anyone decides what kind of grandson I am.\n\nNana asked for the camera.\n\nNot me.\n\nNot my mother.\n\nNot some app-happy kid who thought an 87-year-old woman needed to be watched like a package on a porch.\n\nNana asked.\n\nShe was sitting in her blue recliner by the front window with one hand on the armrest and th",
+                                    "link_url": "https://shop.pipitea.com/hbt/kd/sp-nm",
+                                    "link_description": null,
+                                    "cta_text": "Learn more",
+                                    "media": [
+                                        {
+                                            "type": "image",
+                                            "url": "https://scontent-atl3-2.xx.fbcdn.net/v/t39.35426-6/742501415_1706621370582971_4085631001896338504_n.jpg?_nc_cat=103&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=s61z9bYCthkQ7kNvwGZc6kV&_nc_oc=AdrGZafvdDlOX6sLuAGJad2bgUBJjo2tOkuTH9G0zB9JTgs1f3Xok2KQaxcwEpAu5w0&_nc_zt=14&_nc_ht=scontent-atl3-2.xx&_nc_gid=TD1H9Wb3g-kBC3Np0TkznA&_nc_ss=7b389&oh=00_AQV8_8VfE_7n5nAiydKJrOIEQ-t4nt6vLn4xNkZIDKG9TA&oe=6B1DBE8B",
+                                            "expires_at": "2026-12-12T21:37:15Z",
+                                            "thumbnail_url": "https://scontent-atl3-2.xx.fbcdn.net/v/t39.35426-6/742001725_2100792434176297_9060645049521596104_n.jpg?stp=dst-jpg_s600x600_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=sPmyU8bWTAcQ7kNvwFn2YG-&_nc_oc=AdrP53_Ju-6uNBsVnoY7TdyQwFarX5gDEkSiOG8UDT1AHDDB7YuYnkw1FHSQXShSyFQ&_nc_zt=14&_nc_ht=scontent-atl3-2.xx&_nc_gid=TD1H9Wb3g-kBC3Np0TkznA&_nc_ss=7b389&oh=00_AQVcggrOSM___vd1Ai04bzPS3eePuQUCl2fK2nc5CA3Z8w&oe=6B1DCCCE",
+                                            "width": null,
+                                            "height": null,
+                                            "duration_ms": null,
+                                            "alt_text": null
+                                        }
+                                    ]
+                                }
+                            ],
+                            "languages": [],
+                            "country_codes": [],
+                            "is_political": false,
+                            "impressions": null,
+                            "reach": null,
+                            "audience_size": null,
+                            "spend": null,
+                            "platform_specific": {
+                                "facebook": {
+                                    "cta_type": "learn_more",
+                                    "link_caption": "shop.pipitea.com",
+                                    "special_ad_categories": [],
+                                    "collation_id": "2362783507580471",
+                                    "collation_count": 1,
+                                    "partner": null,
+                                    "advertiser_like_count": 0,
+                                    "advertiser_categories": [
+                                        "Community Center"
+                                    ],
+                                    "is_advertiser_deleted": true,
+                                    "advertiser_instagram": null,
+                                    "advertiser_instagram_follower_count": null,
+                                    "beneficiary": null,
+                                    "is_synthetic": false,
+                                    "is_removed": null,
+                                    "removal_reasons": [],
+                                    "targeting": [],
+                                    "impression_shares": null
+                                }
+                            },
+                            "approximate_fields": [
+                                "first_shown_at",
+                                "last_shown_at"
+                            ],
+                            "unknown_fields": [
+                                "country_codes",
+                                "languages"
+                            ]
+                        },
+                        {
+                            "platform": "facebook",
+                            "id": "2006807903279406",
+                            "url": "https://www.facebook.com/ads/library/?id=2006807903279406",
+                            "advertiser": {
+                                "id": "866655706540346",
+                                "username": null,
+                                "display_name": "Cholesterol Relief Community",
+                                "url": "https://www.facebook.com/profile.php?id=61585235895092",
+                                "avatar_url": "https://scontent-atl3-2.xx.fbcdn.net/v/t39.35426-6/705745221_3051884241688142_5897237959372273076_n.jpg?stp=dst-jpg_s60x60_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=cu9k9r84vcsQ7kNvwFQhBlU&_nc_oc=AdrJq8ENp04N694ZP4d_YWEDU3E5oddMtG3UnmxKFiXl9RMlOJkQTvFzRtebcMSOsmY&_nc_zt=14&_nc_ht=scontent-atl3-2.xx&_nc_gid=TD1H9Wb3g-kBC3Np0TkznA&_nc_ss=7b389&oh=00_AQVYGPCM85VrJbaYmwVFfgmiJ5HONp47T5HPUSqSEGkNfQ&oe=6B1DCB68",
+                                "is_verified": null
+                            },
+                            "paid_by": null,
+                            "is_active": false,
+                            "first_shown_at": "2026-05-26T07:00:00Z",
+                            "last_shown_at": "2026-11-29T08:00:00Z",
+                            "type": "image",
+                            "publisher_platforms": [
+                                "facebook",
+                                "instagram"
+                            ],
+                            "creatives": [
+                                {
+                                    "title": "Natural Relief in Weeks",
+                                    "body": "I found a wallet in a shopping cart at Walmart last Tuesday. Brown leather. Worn soft at the edges. Tucked under one of those reusable bags someone had left behind.\n\nI almost didn't see it. I was returning my cart because that's what I do — I'm the person who walks it back to the corral instead of leaving it in the middle of the parking lot like an animal. My husband makes fun of me for it. Says I'm the last honest person in America. I tell him somebody has to be.\n\nThe wallet was light. No credi",
+                                    "link_url": "https://shop.pipitea.com/ppch/sp",
+                                    "link_description": "\"My LDL went from 189 to 142 in three months. My doctor asked what medication I started. I told him it was tea - he didn't believe me. I feel better than I have in five years.\"",
+                                    "cta_text": "Learn more",
+                                    "media": [
+                                        {
+                                            "type": "image",
+                                            "url": "https://scontent-atl3-2.xx.fbcdn.net/v/t39.35426-6/707617892_1948406532467794_9155177261002994342_n.jpg?_nc_cat=103&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=H83gFQrEqf0Q7kNvwENPD9B&_nc_oc=AdpIZmcPHkFQCtZp0qlNV_lYeMzKdtJMD5S8iTMFLk2Rnn0u2WsqI27kXJLYaHvFQRI&_nc_zt=14&_nc_ht=scontent-atl3-2.xx&_nc_gid=TD1H9Wb3g-kBC3Np0TkznA&_nc_ss=7b389&oh=00_AQWifTQtnmjRLbu1pSMq2ow6CahL156hOhE3ntEVtkQxgQ&oe=6B1DE378",
+                                            "expires_at": "2026-12-13T00:14:48Z",
+                                            "thumbnail_url": "https://scontent-atl3-1.xx.fbcdn.net/v/t39.35426-6/705808378_1515388033458333_4745399378237277479_n.jpg?stp=dst-jpg_s600x600_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=HXOVi83hX4QQ7kNvwFkaWPD&_nc_oc=AdpRKzPOdoa9_nsqGdIgfzlvMNuvc5InJLkQJECHCULkseIBzcVYWfN05xpWneqmNpo&_nc_zt=14&_nc_ht=scontent-atl3-1.xx&_nc_gid=TD1H9Wb3g-kBC3Np0TkznA&_nc_ss=7b389&oh=00_AQWBM5h6iVw3Kxk5oMsxb0Jt2TQT_eDoYOhc_SqHMRWeKQ&oe=6B1DDAAF",
+                                            "width": null,
+                                            "height": null,
+                                            "duration_ms": null,
+                                            "alt_text": null
+                                        }
+                                    ]
+                                }
+                            ],
+                            "languages": [],
+                            "country_codes": [],
+                            "is_political": false,
+                            "impressions": null,
+                            "reach": null,
+                            "audience_size": null,
+                            "spend": null,
+                            "platform_specific": {
+                                "facebook": {
+                                    "cta_type": "learn_more",
+                                    "link_caption": "shop.pipitea.com",
+                                    "special_ad_categories": [],
+                                    "collation_id": "1537692291702770",
+                                    "collation_count": 2,
+                                    "partner": null,
+                                    "advertiser_like_count": 3688,
+                                    "advertiser_categories": [
+                                        "Community Center"
+                                    ],
+                                    "is_advertiser_deleted": false,
+                                    "advertiser_instagram": null,
+                                    "advertiser_instagram_follower_count": null,
+                                    "beneficiary": null,
+                                    "is_synthetic": false,
+                                    "is_removed": null,
+                                    "removal_reasons": [],
+                                    "targeting": [],
+                                    "impression_shares": null
+                                }
+                            },
+                            "approximate_fields": [
+                                "first_shown_at",
+                                "last_shown_at"
+                            ],
+                            "unknown_fields": [
+                                "country_codes",
+                                "languages"
+                            ]
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.ADbeJn3k1lF_K9wFW89tqgVpu7AATlYXDeD4Frv5kC7qH39iDUS3mTtJpW4ca1uRPLFas1GXtUvQt-rcR-G-6X4TfWnnuw4YPdHu06j0FtBkpe5q0mi5ZrMpX2imCPmgK2ysxkcb_VvNKnfiM6KDe1KE9OY7dG0",
+                        "next_cursor_expires_at": "2026-12-08T13:23:45Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559c1fb47083be56066e5ae735a2",
+                        "platform": "facebook",
+                        "source": "api",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 1204,
+                        "fetched_at": "2026-12-08T12:23:45Z",
+                        "input": null,
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

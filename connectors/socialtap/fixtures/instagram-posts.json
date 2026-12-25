@@ -1,0 +1,206 @@
+{
+    "name": "instagram-posts",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/instagram/posts?handle=nasa&limit=2: 200, source api; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/instagram/posts?handle=nasa&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "instagram",
+                            "id": "DgqSvVqn29N",
+                            "url": "https://www.instagram.com/p/DgqSvVqn29N/",
+                            "type": "carousel",
+                            "platform_type": "post",
+                            "title": null,
+                            "text": "The Nancy Grace Roman Space Telescope’s first images are here! Scroll through to see these seven breathtaking images, starting with the Carina Nebula Complex, like never seen before.\n\nIn just nine hours, Roman was able to capture this billion-pixel image of the inside of our Milky Way galaxy.\n\nAlmost one million pixels from this image were adopted by you! You can now see which piece of Carina is yours. Go to go.nasa.gov/RomanPixels or check the link in @NASARoman’s Instagram story. If you haven’",
+                            "link_url": null,
+                            "language": null,
+                            "published_at": "2026-12-07T20:31:10Z",
+                            "author": {
+                                "id": "528817151",
+                                "username": "nasa",
+                                "display_name": "NASA",
+                                "url": "https://www.instagram.com/nasa/",
+                                "avatar_url": "https://scontent-phl2-1.cdninstagram.com/v/t51.2885-19/29090066_159271188110124_1152068159029641216_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=1&ig_cache_key=GBLhuwEsG5c225AAAAAAAADj9-wPbkULAAAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=BnTkKQrAreMQ7kNvwF1dkBr&_nc_oc=Adq6uKZiO2HzIE1JshYoCicsslhJgVmhiA6BcWyRmpdtnNpW7ZwMmSpWJqX4sRA6xHM&_nc_zt=24&_nc_ht=scontent-phl2-1.cdninstagram.com&_nc_ss=7b389&_nc_ct=FQQ1Ciw8FQIVAgAAAA&oh=00_AQWqep",
+                                "is_verified": true
+                            },
+                            "coauthors": [
+                                {
+                                    "id": "72012334051",
+                                    "username": "whitehouse",
+                                    "display_name": "The White House",
+                                    "url": "https://www.instagram.com/whitehouse/",
+                                    "avatar_url": "https://scontent-phl2-1.cdninstagram.com/v/t51.82787-19/716190380_17915098461406052_6840388416652415739_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=1&ig_cache_key=GKwysCpkg_jnr6U-APuSQ_QF8e1ebmNDAQAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=LtvBiyIt8V4Q7kNvwGEhKK4&_nc_oc=AdrNnEEyYo4-oCmii7MyAMpmv9vrme0Y5jhl3Cz03_vwEJ6WDczXiXuox4V5EfI60do&_nc_zt=24&_nc_ht=scontent-phl2-1.cdninstagram.com&_nc_gid=TibVBpRhUjw-juxQge8vWg&_nc_ss=7b389&_nc",
+                                    "is_verified": true
+                                },
+                                {
+                                    "id": "79712351002",
+                                    "username": "nasaadmin",
+                                    "display_name": "NASA Administrator Jared Isaacman",
+                                    "url": "https://www.instagram.com/nasaadmin/",
+                                    "avatar_url": "https://scontent-phl2-1.cdninstagram.com/v/t51.82787-19/601447735_17843472855663003_3861542852440345349_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ig_cache_key=GDdd2SObAR9Fi2Q-AAXLp9TD9JY1bmNDAQAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=OJN3JyraMb0Q7kNvwEw7j7T&_nc_oc=AdoZ1KOpvRfZMlEA-3SYRV06vZuoQdPml_rdO9JsQ7TB2_5NT1ogcMQ3Hmw1VjZJTDM&_nc_zt=24&_nc_ht=scontent-phl2-1.cdninstagram.com&_nc_gid=TibVBpRhUjw",
+                                    "is_verified": true
+                                }
+                            ],
+                            "duration_ms": null,
+                            "thumbnail_url": "https://scontent-phl2-1.cdninstagram.com/v/t51.82787-15/946301959_18676285936049152_8966813607639299285_n.jpg?stp=c0.138.1074.1074a_dst-jpg_e15_tt6&_nc_cat=1&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=hdymdYMD5aQQ7kNvwGLFCXN&_nc_oc=AdogmTap7gIZN5GGogT0z9qZwJdIY_HMjCLEHk_7vxWFp3qrp8vdb00iIcLgrPSsEFo&_nc_zt=23&_nc_ht=scontent-phl2-1.cdninstagram.com&_nc_gid=TibVBpRhUjw-juxQge8vWg&_nc_ss=7b389&_nc_ct=FQQ1Ciw8FQoVAgAAAA&oh=00_AQXwbwDrfMfwgbMnt",
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "url": "https://scontent-phl2-1.cdninstagram.com/v/t51.82787-15/946301959_18676285936049152_8966813607639299285_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=1&ig_cache_key=NDA0NzEwODI4MzI3NjU2MzM5NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA3NC5zZHIucmVndWxhcl9waG90by5DMy5BUyJ9&_nc_ohc=hdymdYMD5aQQ7kNvwGLFCXN&_nc_oc=AdogmTap7gIZN5GGogT0z9qZwJdIY_HMjCLEHk_7vxWFp3qrp8vdb00iIcLgrPSsEFo&_nc_zt=23&_nc_ht=scontent-phl2-1.cdninstagram.com&_nc_gid=TibVBpRhUjw-juxQge8vWg&_",
+                                    "expires_at": "2026-12-12T20:37:12Z",
+                                    "thumbnail_url": "https://scontent-phl2-1.cdninstagram.com/v/t51.82787-15/946301959_18676285936049152_8966813607639299285_n.jpg?stp=c0.138.1074.1074a_dst-jpg_e15_tt6&_nc_cat=1&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=hdymdYMD5aQQ7kNvwGLFCXN&_nc_oc=AdogmTap7gIZN5GGogT0z9qZwJdIY_HMjCLEHk_7vxWFp3qrp8vdb00iIcLgrPSsEFo&_nc_zt=23&_nc_ht=scontent-phl2-1.cdninstagram.com&_nc_gid=TibVBpRhUjw-juxQge8vWg&_nc_ss=7b389&_nc_ct=FQQ1Ciw8FQoVAgAAAA&oh=00_AQXwbwDrfMfwgbMnt",
+                                    "width": 1074,
+                                    "height": 1350,
+                                    "duration_ms": null,
+                                    "alt_text": null
+                                },
+                                {
+                                    "type": "image",
+                                    "url": "https://scontent-phl2-1.cdninstagram.com/v/t51.82787-15/948791045_18676285945049152_7771956880178757902_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=1&ig_cache_key=NDA0NzEwODI4NTk3NzgzOTAxMg%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA3NC5zZHIucmVndWxhcl9waG90by5DMy5BUyJ9&_nc_ohc=V6PJ1gJrQegQ7kNvwHc3_zY&_nc_oc=AdoL3hXXmRdM8qsEoeL3SxUmm4Pc4dbZLj0uZ9zMF2SCG--GZpJC7X10tftGbUararU&_nc_zt=23&_nc_ht=scontent-phl2-1.cdninstagram.com&_nc_gid=TibVBpRhUjw-juxQge8vWg&_",
+                                    "expires_at": "2026-12-12T21:42:03Z",
+                                    "thumbnail_url": "https://scontent-phl2-1.cdninstagram.com/v/t51.82787-15/948791045_18676285945049152_7771956880178757902_n.jpg?stp=c0.138.1074.1074a_dst-jpg_e15_tt6&_nc_cat=1&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=V6PJ1gJrQegQ7kNvwHc3_zY&_nc_oc=AdoL3hXXmRdM8qsEoeL3SxUmm4Pc4dbZLj0uZ9zMF2SCG--GZpJC7X10tftGbUararU&_nc_zt=23&_nc_ht=scontent-phl2-1.cdninstagram.com&_nc_gid=TibVBpRhUjw-juxQge8vWg&_nc_ss=7b389&_nc_ct=FQQ1Ciw8FQoVAgAAAA&oh=00_AQWcyap82_zjXhGnh",
+                                    "width": 1074,
+                                    "height": 1350,
+                                    "duration_ms": null,
+                                    "alt_text": null
+                                }
+                            ],
+                            "hashtags": [],
+                            "mentions": [
+                                "NASARoman",
+                                "nasagoddard"
+                            ],
+                            "sound": null,
+                            "is_pinned": null,
+                            "is_sponsored": false,
+                            "is_nsfw": null,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": null,
+                                "like_count": 491674,
+                                "comment_count": 2081,
+                                "share_count": null,
+                                "repost_count": null,
+                                "quote_count": null,
+                                "save_count": null
+                            },
+                            "platform_specific": {
+                                "instagram": {
+                                    "is_ai_generated": true,
+                                    "location": null,
+                                    "link": null
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        },
+                        {
+                            "platform": "instagram",
+                            "id": "DgnVN8gvDk7",
+                            "url": "https://www.instagram.com/reel/DgnVN8gvDk7/",
+                            "type": "video",
+                            "platform_type": "reel",
+                            "title": null,
+                            "text": "Your view from space today: looking down at the Rocky Mountains from Dragon's window.",
+                            "link_url": null,
+                            "language": null,
+                            "published_at": "2026-12-06T16:56:15Z",
+                            "author": {
+                                "id": "50101577629",
+                                "username": "astro_anil",
+                                "display_name": "Anil | Astronaut Space Doctor",
+                                "url": "https://www.instagram.com/astro_anil/",
+                                "avatar_url": "https://scontent-phl2-1.cdninstagram.com/v/t51.82787-19/694288695_18070922726665630_4799108392660214100_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=1&ig_cache_key=GDcBYime7eKRaDNAAFShGweo25lCbmNDAQAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy40OTYuQzMifQ%3D%3D&_nc_ohc=mIo_XBkxJgoQ7kNvwHpSqBn&_nc_oc=Adp8pGaEgTq_pe2QgqfKHDqFomF6nmTE4rRqDoTAV6wV7TVKDa8FEOh2I-qO2mCTspk&_nc_zt=24&_nc_ht=scontent-phl2-1.cdninstagram.com&_nc_gid=TibVBpRhUjw-juxQge8vWg&_nc_ss=7b389&_",
+                                "is_verified": true
+                            },
+                            "coauthors": [
+                                {
+                                    "id": "528817151",
+                                    "username": "nasa",
+                                    "display_name": "NASA",
+                                    "url": "https://www.instagram.com/nasa/",
+                                    "avatar_url": "https://scontent-phl2-1.cdninstagram.com/v/t51.2885-19/29090066_159271188110124_1152068159029641216_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=1&ig_cache_key=GBLhuwEsG5c225AAAAAAAADj9-wPbkULAAAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=BnTkKQrAreMQ7kNvwF1dkBr&_nc_oc=Adq6uKZiO2HzIE1JshYoCicsslhJgVmhiA6BcWyRmpdtnNpW7ZwMmSpWJqX4sRA6xHM&_nc_zt=24&_nc_ht=scontent-phl2-1.cdninstagram.com&_nc_ss=7b389&_nc_ct=FQQ1Ciw8FQIVAgAAAA&oh=00_AQWqep",
+                                    "is_verified": true
+                                }
+                            ],
+                            "duration_ms": 49467,
+                            "thumbnail_url": "https://scontent-phl2-1.cdninstagram.com/v/t51.82787-15/944510696_18102862532665630_1977361467681204365_n.jpg?stp=c0.513.1320.1320a_dst-jpg_e35_s1080x1080_sh2.08_tt6&_nc_cat=1&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=n5ab-Ie-unEQ7kNvwFenyFw&_nc_oc=AdrJbY6f6CnarzlnMpLxKIj28N114t3SXGkU_qKJ0vg8BfRE4LvMMRZhZFDVsF29LAg&_nc_zt=23&_nc_ht=scontent-phl2-1.cdninstagram.com&_nc_gid=TibVBpRhUjw-juxQge8vWg&_nc_ss=7b389&_nc_ct=FQQ1Ciw8FQoVDgAAAA&oh=00_AQX",
+                            "media": [
+                                {
+                                    "type": "video",
+                                    "url": "https://scontent-phl2-1.cdninstagram.com/o1/v/t2/f2/m86/AQPWNQHYdA0UzS5cuod2z_Wdw39umWN9HhP1CS1cUhXvJXyShcr3EbGjgzzx9A6W14b0jSOfE06HWERlRff656UYdeLINMOB_0WPFM0.mp4?_nc_cat=102&_nc_sid=5e9851&_nc_ht=scontent-phl2-1.cdninstagram.com&_nc_ohc=g_fkP6ps730Q7kNvwGHjCi1&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5JTlNUQUdSQU0uQ0xJUFMuQzMuNzIwLmRhc2hfYmFzZWxpbmVfMV92MSIsInhwdl9hc3NldF9pZCI6NTYwNzQ2OTU3NjE0NDM1NywiYXNzZXRfYWdlX2RheXMiOjEsInZpX3VzZWNhc2VfaWQiOjEwMDk5LCJkdXJhdGlvbl9zIjo0OSwidXJsZ2VuX3Nvd",
+                                    "expires_at": "2026-12-09T23:16:03Z",
+                                    "thumbnail_url": "https://scontent-phl2-1.cdninstagram.com/v/t51.82787-15/944510696_18102862532665630_1977361467681204365_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=1&ig_cache_key=NDA0NjI5NjEwNzUxOTMyNjUyMzE4MTAyODYyNTI5NjY1NjMw.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEzMjAuc2RyLnZpZGVvX3VzZXJfc2VsZWN0ZWRfdGh1bWJuYWlsLkMzLl9BIn0%3D&_nc_ohc=n5ab-Ie-unEQ7kNvwFenyFw&_nc_oc=AdrJbY6f6CnarzlnMpLxKIj28N114t3SXGkU_qKJ0vg8BfRE4LvMMRZhZFDVsF29LAg&_nc_zt=23&_nc_ht=scontent-phl2-1.cdninstagram.com&_n",
+                                    "width": 720,
+                                    "height": 1280,
+                                    "duration_ms": 49467,
+                                    "alt_text": null
+                                }
+                            ],
+                            "hashtags": [],
+                            "mentions": [
+                                "nasa"
+                            ],
+                            "sound": null,
+                            "is_pinned": null,
+                            "is_sponsored": false,
+                            "is_nsfw": null,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": 4593979,
+                                "like_count": 163547,
+                                "comment_count": 1299,
+                                "share_count": null,
+                                "repost_count": null,
+                                "quote_count": null,
+                                "save_count": null
+                            },
+                            "platform_specific": {
+                                "instagram": {
+                                    "is_ai_generated": false,
+                                    "location": null,
+                                    "link": null
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.APPkf_rlqdE8Hqp0el6MBv56N6twvDM7ECGe8Tob3icltiBpRRnGrbrKMIw29wL6r9RwEFXvz-rbnXV7t2FX1xSb1dzZLVF7xaP1FW9ofcnwgNIKXVwlvs5XhrCn6k63IPHhPVNvvVOU-Wz7NF2VPByx-JBx",
+                        "next_cursor_expires_at": "2026-12-09T12:22:15Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559ac1d67a3bb2423dea6a4d37d1",
+                        "platform": "instagram",
+                        "source": "api",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 594,
+                        "fetched_at": "2026-12-08T12:22:15Z",
+                        "input": {
+                            "kind": "profile",
+                            "id": "528817151",
+                            "url": "https://www.instagram.com/nasa/"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

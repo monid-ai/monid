@@ -1,0 +1,44 @@
+{
+    "name": "reddit-subreddit-posts-empty-page",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/reddit/subreddit_posts?url=https://www.reddit.com/r/golang/&sort=popular&since=2026-11-01&limit=2: 200, source page; credits_charged 1; an empty page with has_more true.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/reddit/subreddit_posts?url=https%3A%2F%2Fwww.reddit.com%2Fr%2Fgolang%2F&sort=popular&since=2026-11-01&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.APV_op_7SvNapAd_tFtHI3j7z9LLqU8WS-3a4HFlJOhhedpsSMnSPAwm7SBN92G6HRcKQLLpx3BKixgy8HnZrz-BCZ0fU75oWqTveCIimst0NoYV-loKu83Dn_PBh5MEq0Q6qe2jnqaFPf9x2TbbT5BBHL4_OEWFjXGL",
+                        "next_cursor_expires_at": "2026-12-08T13:23:12Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559ba26f7befbd7886d318b3ebde",
+                        "platform": "reddit",
+                        "source": "page",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 712,
+                        "fetched_at": "2026-12-08T12:23:12Z",
+                        "input": {
+                            "kind": "community",
+                            "id": "t5_2rc7j",
+                            "url": "https://www.reddit.com/r/golang/"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

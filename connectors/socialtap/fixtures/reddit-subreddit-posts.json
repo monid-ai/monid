@@ -1,0 +1,167 @@
+{
+    "name": "reddit-subreddit-posts",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/reddit/subreddit_posts?url=https://www.reddit.com/r/golang/&sort=newest&limit=2: 200, source page; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/reddit/subreddit_posts?url=https%3A%2F%2Fwww.reddit.com%2Fr%2Fgolang%2F&sort=newest&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "reddit",
+                            "id": "t3_1yfoae8",
+                            "url": "https://www.reddit.com/r/golang/comments/1yfoae8/formal_verification_of_go_using_tla_and_lean_4/",
+                            "type": "link",
+                            "platform_type": "link",
+                            "title": "Formal verification of Go using TLA+ and Lean 4",
+                            "text": null,
+                            "link_url": "https://www.alexecollins.com/formal-verification-of-go-using-tla-and-lean-4/",
+                            "language": "en",
+                            "published_at": "2026-12-08T04:35:54Z",
+                            "author": {
+                                "id": "t2_ejmq84dy",
+                                "username": "Pristine-Reward-3430",
+                                "display_name": null,
+                                "url": "https://www.reddit.com/user/Pristine-Reward-3430/",
+                                "avatar_url": "https://styles.redditmedia.com/t5_5vkwgs/styles/profileIcon_snoo3dc3ee52-cfea-4f99-9ee2-32b0cf451f5a-headshot.png?width=64&height=64&frame=1&auto=webp&crop=64%3A64%2Csmart&s=29a29d826c49170039cf9a637c05833fe22b4bf4",
+                                "is_verified": null
+                            },
+                            "coauthors": [],
+                            "duration_ms": null,
+                            "thumbnail_url": null,
+                            "media": [],
+                            "hashtags": [],
+                            "mentions": [],
+                            "sound": null,
+                            "is_pinned": false,
+                            "is_sponsored": false,
+                            "is_nsfw": false,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": null,
+                                "like_count": 32,
+                                "comment_count": 4,
+                                "share_count": null,
+                                "repost_count": null,
+                                "quote_count": null,
+                                "save_count": null
+                            },
+                            "platform_specific": {
+                                "reddit": {
+                                    "subreddit": {
+                                        "id": "t5_2rc7j",
+                                        "name": "golang",
+                                        "url": "https://www.reddit.com/r/golang/"
+                                    },
+                                    "score": 32,
+                                    "upvote_ratio": 0.8809523809523809,
+                                    "award_count": 0,
+                                    "flair": null,
+                                    "domain": "alexecollins.com",
+                                    "link_url": "https://www.alexecollins.com/formal-verification-of-go-using-tla-and-lean-4/",
+                                    "is_spoiler": false,
+                                    "is_locked": false,
+                                    "is_archived": false,
+                                    "crosspost_of": null
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        },
+                        {
+                            "platform": "reddit",
+                            "id": "t3_1yfgd2h",
+                            "url": "https://www.reddit.com/r/golang/comments/1yfgd2h/what_goes_on_behind_a_gui/",
+                            "type": "link",
+                            "platform_type": "link",
+                            "title": "What Goes On Behind a GUI",
+                            "text": null,
+                            "link_url": "https://internals-for-interns.com/posts/behind-a-gui/",
+                            "language": "en",
+                            "published_at": "2026-12-07T22:19:04Z",
+                            "author": {
+                                "id": "t2_x9lf7jfii",
+                                "username": "Charming_Skin_8549",
+                                "display_name": null,
+                                "url": "https://www.reddit.com/user/Charming_Skin_8549/",
+                                "avatar_url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_2.png",
+                                "is_verified": null
+                            },
+                            "coauthors": [],
+                            "duration_ms": null,
+                            "thumbnail_url": null,
+                            "media": [],
+                            "hashtags": [],
+                            "mentions": [],
+                            "sound": null,
+                            "is_pinned": false,
+                            "is_sponsored": false,
+                            "is_nsfw": false,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": null,
+                                "like_count": 16,
+                                "comment_count": 1,
+                                "share_count": null,
+                                "repost_count": null,
+                                "quote_count": null,
+                                "save_count": null
+                            },
+                            "platform_specific": {
+                                "reddit": {
+                                    "subreddit": {
+                                        "id": "t5_2rc7j",
+                                        "name": "golang",
+                                        "url": "https://www.reddit.com/r/golang/"
+                                    },
+                                    "score": 16,
+                                    "upvote_ratio": 0.8333333333333334,
+                                    "award_count": 0,
+                                    "flair": null,
+                                    "domain": "internals-for-interns.com",
+                                    "link_url": "https://internals-for-interns.com/posts/behind-a-gui/",
+                                    "is_spoiler": false,
+                                    "is_locked": false,
+                                    "is_archived": false,
+                                    "crosspost_of": null
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.AMKONkNV2FgtDreg-_y1sFLvqZb1o9LdjPOudWZy2bRIvEIig1JGaVsU1xlltWBxsAZg1u602QfI3jpLVAgEKGfzqEKz7QpHl8RLJNYI2coioD65QpJ4xnOHKkReMej1CtRtmKGD4O8lK_sIesFCJbwQMOgL",
+                        "next_cursor_expires_at": "2026-12-08T13:24:41Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559cfe277d57a0e0c178d09b5e92",
+                        "platform": "reddit",
+                        "source": "page",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 700,
+                        "fetched_at": "2026-12-08T12:24:41Z",
+                        "input": {
+                            "kind": "community",
+                            "id": "t5_2rc7j",
+                            "url": "https://www.reddit.com/r/golang/"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}
