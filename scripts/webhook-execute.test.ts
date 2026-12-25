@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { testSealedUnit } from "@shared/testing";
-import { verdictEngine } from "./webhook.ts";
+import { testBundle } from "@shared/testing";
+import { executeVerdict } from "./webhook.ts";
 
 /**
  * The execute half of the local webhook loop: a run it starts can give up
@@ -8,26 +8,48 @@ import { verdictEngine } from "./webhook.ts";
  * through its logger.
  */
 
+/** The run owns nothing and fails before it has effects to persist. */
+const emptyStore = {
+    owned: () => Promise.resolve([]),
+    list: () => Promise.resolve([]),
+    get: () => Promise.resolve(undefined),
+    provision: () => Promise.reject(new Error("unexpected provision")),
+    refresh: () => Promise.reject(new Error("unexpected refresh")),
+    release: () => Promise.reject(new Error("unexpected release")),
+    close() {},
+};
+
 Deno.test("webhook execute: a failed run says where it left the vendor job", async () => {
-    // call.received runs this endpoint: the call is ALREADY live, so when
-    // neither the poll nor the hangup gets through it may still be billing
-    const engine = verdictEngine({
-        transport: {
-            execute: () => Promise.reject(new Error("vendor unreachable")),
-        },
-        sleep: () => Promise.resolve(),
-    });
-    const loaded = await engine.load(
-        await testSealedUnit("saperly#inbound-calls"),
-    );
+    const bundle = await testBundle();
     const lines: unknown[][] = [];
     const real = console.error;
     console.error = (...args: unknown[]) => {
         lines.push(args);
     };
     try {
+        // call.received runs this endpoint: the call is ALREADY live, so when
+        // neither the poll nor the hangup gets through it may still be billing
         await assertRejects(
-            () => loaded.run({ body: { callId: "call-1" } }),
+            () =>
+                executeVerdict(
+                    bundle,
+                    {
+                        who: { kind: "alias", e164: "+15550000002" },
+                        what: {
+                            action: "run",
+                            endpoint: "saperly#inbound-calls",
+                            input: { body: { callId: "call-1" } },
+                        },
+                    },
+                    () => Promise.resolve(emptyStore),
+                    {
+                        transport: {
+                            execute: () =>
+                                Promise.reject(new Error("vendor unreachable")),
+                        },
+                        sleep: () => Promise.resolve(),
+                    },
+                ),
             Error,
             "vendor unreachable",
         );
