@@ -11,8 +11,9 @@ import { defineProvider, presets } from "@shared/core";
  * `GET /v1/usage` is the account's own meter, not a buyer action, so it
  * is not exposed either.
  *
- * Billing: the published price is in dollars ($0.0001 per page), so the
- * pool is US dollars (exa / keenable posture). Every 2xx body carries
+ * Billing: the published price is in dollars ($0.0001 per page;
+ * https://pageparse.dev/llms.txt, checked 2026-12-25), so the pool is
+ * US dollars (exa / keenable posture). Every 2xx body carries
  * `billed_pages` (the vendor's page count) and `cost_usd` (its dollar
  * receipt). `usage.consolidate` lifts `cost_usd` out of the output and
  * makes it the claim; the per-page fold is the cross-check.
