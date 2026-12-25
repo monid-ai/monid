@@ -8,8 +8,13 @@ import {
     zSemverString,
 } from "../common/ids.ts";
 import { zHttpMethod } from "../common/http.ts";
+import {
+    requestBodyPlanIssues,
+    zOutputMedia,
+    zRequestBodyPlan,
+} from "../common/media.ts";
 import { zEndpointMeta } from "../meta/endpoint.ts";
-import { zJsonSchemaDoc } from "./json-schema-doc.ts";
+import { declaredPropertyNames, zJsonSchemaDoc } from "./json-schema-doc.ts";
 import { zFnRef } from "../fn-table/ref.ts";
 import { zTimeouts } from "../sections/timeouts.ts";
 import { zResourceId } from "../resource/ids.ts";
@@ -48,6 +53,17 @@ export const zEndpointDoc = z.strictObject({
         /** Absolute after baseUrl resolution; may contain {pathParam}s. */
         url: z.string().min(1),
         headers: z.record(z.string(), z.string()).optional(),
+        /** The wire encoding of input.body (add-media-transports D49) —
+         *  ABSENT ⇒ `application/json`. The transport materializes it; the
+         *  pipeline only shapes the plan. */
+        body: zRequestBodyPlan.optional(),
+    }).superRefine((request, ctx) => {
+        // the SAME invariants the def schema enforces (docs cross a trust
+        // boundary, so the engine-side shape re-enforces them)
+        if (!request.body) return;
+        for (const issue of requestBodyPlanIssues(request.body)) {
+            ctx.addIssue({ code: "custom", ...issue });
+        }
     }),
     input: z.strictObject({
         schema: z.strictObject({
@@ -63,6 +79,10 @@ export const zEndpointDoc = z.strictObject({
         fromError: zFnRef.optional(),
         /** Validates the FINAL (post-fromResponse) SUCCESS output. */
         schema: zJsonSchemaDoc.optional(),
+        /** JSON paths holding base64 media in the vendor's response
+         *  (add-media-transports D54): lifted into a `{$media: …}`
+         *  descriptor at settle, after billing and before fromResponse. */
+        media: z.array(zOutputMedia).optional(),
     }),
     usage: z.strictObject({
         /** The billing-shape + RATE-CARD declaration (design D26) —
@@ -153,6 +173,24 @@ export const zEndpointDoc = z.strictObject({
     timeouts: zTimeouts,
     /** Hash of the stable serialization (minus this field) — covers $fn ids. */
     hash: zDocHash,
+}).superRefine((doc, ctx) => {
+    // A media source names a body FIELD, so the doc's own body schema must
+    // permit it — the same invariant the compiler enforces, re-checked here
+    // because a doc crosses a trust boundary (the engine loads hand-built
+    // docs too, and a drifted plan would silently send the URL as a field).
+    const sources = doc.request.body?.media ?? [];
+    if (sources.length === 0) return;
+    const declared = declaredPropertyNames(doc.input.schema.body);
+    for (const [index, source] of sources.entries()) {
+        if (declared.has(source.field)) continue;
+        ctx.addIssue({
+            code: "custom",
+            path: ["request", "body", "media", index, "field"],
+            message:
+                `request.body.media[${index}].field "${source.field}" is ` +
+                `not a property of input.schema.body`,
+        });
+    }
 });
 export type EndpointDoc = z.infer<typeof zEndpointDoc>;
 

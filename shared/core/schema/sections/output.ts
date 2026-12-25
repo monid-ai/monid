@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { zOutputMedia } from "../common/media.ts";
 import {
     zOutputFromErrorFn,
     zOutputFromResponseFn,
@@ -26,5 +27,10 @@ export const zOutputSection = z.strictObject({
     fromResponse: zOutputFromResponseFn.optional(),
     fromError: zOutputFromErrorFn.optional(),
     schema: zSchemaCarrier.optional(),
+    /** Declared base64 media inside a JSON response (design
+     *  add-media-transports D54): the engine lifts each value out at settle
+     *  and replaces it with a `{$media: …}` descriptor, offloaded through
+     *  the host's artifact port when there is one. */
+    media: z.array(zOutputMedia).optional(),
 });
 export type OutputSection = z.infer<typeof zOutputSection>;
