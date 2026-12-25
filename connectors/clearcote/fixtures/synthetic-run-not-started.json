@@ -1,0 +1,84 @@
+{
+    "name": "synthetic-run-not-started",
+    "description": "SYNTHETIC: the browser never started (session.endReason launch_failed). status failed, result null, costEur.total 0: a 502 with zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "id": "bs_SYNTHETIC_RUN_NOSTART01",
+                    "status": "queued",
+                    "worker": "w03",
+                    "createdAt": "2026-12-15T10:23:37.743Z",
+                    "expiresAt": "2026-12-15T10:28:37.743Z",
+                    "pricing": {
+                        "eurPerGb": 1,
+                        "eurPerHour": 0,
+                        "eurPerMTok": 0.05,
+                        "eurPerMTokTextIn": 0.3,
+                        "eurPerMTokTextOut": 1.2
+                    },
+                    "limits": {
+                        "maxSeconds": 900,
+                        "idleSeconds": 300,
+                        "maxBytes": 20000000
+                    },
+                    "engine": {
+                        "version": "159.0.8154.59",
+                        "revision": "r74",
+                        "pinned": true
+                    },
+                    "warnings": []
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/bs_SYNTHETIC_RUN_NOSTART01"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "bs_SYNTHETIC_RUN_NOSTART01",
+                    "status": "failed",
+                    "task": "Return the main heading of this page and the text of its only link.",
+                    "url": "https://example.com/",
+                    "hasSchema": true,
+                    "createdAt": "2026-12-15T10:23:37.743Z",
+                    "startedAt": null,
+                    "endedAt": "2026-12-15T10:28:37.743Z",
+                    "result": null,
+                    "handoff": null,
+                    "session": {
+                        "id": "bs_SYNTHETIC_RUN_NOSTART01",
+                        "status": "ended",
+                        "endReason": "launch_failed",
+                        "worker": "w03",
+                        "proxy": "managed",
+                        "usage": {
+                            "bytesUp": 0,
+                            "bytesDown": 0,
+                            "gb": 0,
+                            "seconds": 0
+                        },
+                        "costEur": {
+                            "browser": 0,
+                            "agent": 0,
+                            "total": 0
+                        }
+                    },
+                    "costEur": {
+                        "browser": 0,
+                        "agent": 0,
+                        "total": 0
+                    }
+                }
+            }
+        }
+    ]
+}
