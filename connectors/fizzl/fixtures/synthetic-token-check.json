@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-token-check",
+    "description": "SYNTHETIC token check for fizzl#presign/token: USDC on Base grades SAFE. Response trimmed from the live shape.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?chain=base&address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "verdict": "green",
+                    "grade": "SAFE",
+                    "one_liner": "SAFE: no red flags, $422k liquidity, 3.1 years old",
+                    "token": { "symbol": "USDC", "name": "USD Coin" },
+                    "reasons": []
+                }
+            }
+        }
+    ]
+}

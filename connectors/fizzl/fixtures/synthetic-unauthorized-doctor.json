@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-unauthorized-doctor",
+    "description": "Provider-error chain for fizzl#doctor/preflight: a wrong partner key answers 401 (the PARTNER_API_KEYS check runs before the paywall). The 401 body is DATA: zero usage. SYNTHETIC: same body the three services send.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?url=https%3A%2F%2Fichimoku-signal.fizzl.eu%2Fsignal%2FBTC-USDT&max_usd=0.05"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "invalid_api_key",
+                    "message": "Unknown API key."
+                }
+            }
+        }
+    ]
+}
