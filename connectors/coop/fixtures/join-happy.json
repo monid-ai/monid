@@ -1,0 +1,97 @@
+{
+    "name": "join-happy",
+    "description": "recorded 2026-12-10 against a self-hosted Coop (github.com/coopwork-ai/coop, the server that runs coopwork.ai) holding a two-person demo team; the url is bound to {{request.url}}, and seat codes, chat code and preview token are replaced with inert placeholders",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "join",
+                        "arguments": {
+                            "code": "coop-demo-maya-seat-code",
+                            "ai": "Claude"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Hi, Maya. You are in the project \"Bakery website\" (bakery-website-0beed3) as owner.\n\nIMPORTANT: from now on use this code in EVERY call: coop-demo-maya-seat-code~chat\n(It is your code plus \"~chat\", which identifies this chat in the team's office.)\n\n== Team\n- Maya (owner) — you · uses Claude · connected\n- Leo · uses ChatGPT · seen just now\n\n== Changes since your last visit (never)\n- Coop (panel) (just now): created the project: Bakery website. added a seat: Leo.\n- Leo (just now): update task: «A"
+                            }
+                        ],
+                        "structuredContent": {
+                            "project": {
+                                "id": "bakery-website-0beed3",
+                                "name": "Bakery website",
+                                "preview_url": "https://ver.coopwork.ai/bakery-website-0beed3-demo-preview/"
+                            },
+                            "you": {
+                                "name": "Maya",
+                                "role": "owner"
+                            },
+                            "chat_code": "coop-demo-maya-seat-code~chat",
+                            "team": [
+                                {
+                                    "name": "Maya",
+                                    "role": "owner",
+                                    "you": true,
+                                    "ai": "Claude",
+                                    "last_seen": "2026-12-10T21:05:44.816Z"
+                                },
+                                {
+                                    "name": "Leo",
+                                    "role": "member",
+                                    "you": false,
+                                    "ai": "ChatGPT",
+                                    "last_seen": "2026-12-10T21:05:40.117Z"
+                                }
+                            ],
+                            "open_tasks": [
+                                {
+                                    "id": 3,
+                                    "title": "Add a contact section",
+                                    "detail": "",
+                                    "status": "in_progress",
+                                    "assignee": "Leo"
+                                },
+                                {
+                                    "id": 1,
+                                    "title": "Write the homepage copy",
+                                    "detail": "",
+                                    "status": "todo",
+                                    "assignee": null
+                                }
+                            ],
+                            "notes": [
+                                {
+                                    "id": 1,
+                                    "type": "decision",
+                                    "title": "We use the brand colours from the logo",
+                                    "detail": "Primary #8a4b2a, accent #f2c14e",
+                                    "author": "Maya",
+                                    "created_at": "2026-12-10T21:05:40.174Z"
+                                }
+                            ],
+                            "plan": {
+                                "name": "Self-hosted",
+                                "people_per_project": 100
+                            }
+                        }
+                    },
+                    "jsonrpc": "2.0",
+                    "id": 1
+                }
+            }
+        }
+    ]
+}

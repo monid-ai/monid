@@ -1,0 +1,34 @@
+{
+    "name": "list-tasks-unknown-client-key",
+    "description": "recorded 2026-12-10 against a self-hosted Coop (github.com/coopwork-ai/coop, the server that runs coopwork.ai) holding a two-person demo team; the url is bound to {{request.url}}, and seat codes, chat code and preview token are replaced with inert placeholders",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "list_tasks",
+                        "arguments": {
+                            "code": "coop-demo-maya-seat-code"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "error": {
+                        "code": -32001,
+                        "message": "Unknown X-Coop-Client-Key"
+                    },
+                    "id": null
+                }
+            }
+        }
+    ]
+}
