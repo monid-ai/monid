@@ -142,7 +142,7 @@ export default defineEndpoint({
                 utils.json.optionalGet(row, "$.error") === undefined
             );
             const sort = utils.json.optionalStr(
-                data.input.body ?? {},
+                data.input.body,
                 "$.sort",
             );
             if (sort !== "mostfavorable" && sort !== "mostcritical") {
