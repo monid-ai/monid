@@ -1,0 +1,133 @@
+{
+    "name": "happy",
+    "description": "raw recording (zaptoll#property-lookup, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://zaptoll.com/v1/property/lookup?address=233+S+Wacker+Dr%2C+Chicago%2C+IL+60606"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "50"
+                },
+                "body": {
+                    "query": "233 S Wacker Dr, Chicago, IL 60606",
+                    "matched_address": "233 S WACKER DR, CHICAGO, IL, 60606",
+                    "address": {
+                        "street": "233 S WACKER DR",
+                        "city": "CHICAGO",
+                        "state": "IL",
+                        "zip": "60606"
+                    },
+                    "location": {
+                        "lat": 41.87892,
+                        "lon": -87.636602
+                    },
+                    "geography": {
+                        "state": "IL",
+                        "state_fips": "17",
+                        "county": "Cook County",
+                        "county_fips": "17031",
+                        "place": "Chicago city",
+                        "census_tract": "17031839100",
+                        "tract": "839100",
+                        "census_block": "170318391002008",
+                        "congressional_district": "7"
+                    },
+                    "flood": {
+                        "zone": "X",
+                        "zone_subtype": "AREA OF MINIMAL FLOOD HAZARD",
+                        "special_flood_hazard_area": false,
+                        "base_flood_elevation_ft": null,
+                        "firm_id": "17031C",
+                        "source": "FEMA National Flood Hazard Layer"
+                    },
+                    "neighborhood": {
+                        "scope": "census_tract",
+                        "source": "US Census Bureau ACS 2024 5-year estimates",
+                        "median_home_value_usd": 423300,
+                        "median_gross_rent_usd": 2481,
+                        "median_household_income_usd": 132361,
+                        "median_year_built": 2005,
+                        "population": 8355,
+                        "housing_units": 5544,
+                        "owner_occupied_pct": 23.4,
+                        "vacancy_pct": 13.4
+                    },
+                    "not_included": "Parcel facts (owner, beds, baths, square feet, sale history, valuation) are not part of this tool.",
+                    "attribution": "This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.",
+                    "sources": [
+                        "US Census Geocoder",
+                        "US Census ACS 5-year"
+                    ],
+                    "warnings": [],
+                    "as_of": "2026-12-23T16:34:38.160Z",
+                    "area_details": {
+                        "time_zone": "America/Chicago",
+                        "weather_forecast": {
+                            "periods": [
+                                {
+                                    "name": "Today",
+                                    "forecast": "Rain Showers",
+                                    "temperature": 58,
+                                    "temperature_unit": "F",
+                                    "wind": "20 mph SSE",
+                                    "precipitation_chance_pct": 91
+                                },
+                                {
+                                    "name": "Tonight",
+                                    "forecast": "Scattered Snow Showers",
+                                    "temperature": 25,
+                                    "temperature_unit": "F",
+                                    "wind": "20 to 25 mph SW",
+                                    "precipitation_chance_pct": 69
+                                }
+                            ],
+                            "source": "NOAA National Weather Service"
+                        },
+                        "natural_hazard_risk": {
+                            "scope": "census_tract",
+                            "overall_risk_rating": "Relatively Moderate",
+                            "social_vulnerability_rating": "Very Low",
+                            "community_resilience_rating": "Relatively High",
+                            "higher_risk_hazards": [
+                                "Tornado",
+                                "Cold wave"
+                            ],
+                            "hazard_ratings": {
+                                "inland_riverine_flooding": "Relatively Moderate",
+                                "coastal_flooding": "Very Low",
+                                "hurricane": "Very Low",
+                                "tornado": "Very High",
+                                "hail": "Relatively Moderate",
+                                "strong_wind": "Relatively Low",
+                                "earthquake": "Relatively Moderate",
+                                "landslide": "Very Low",
+                                "winter_weather": "Relatively Moderate",
+                                "ice_storm": "Relatively Low",
+                                "cold_wave": "Very High",
+                                "heat_wave": "Relatively High",
+                                "lightning": "Very Low"
+                            },
+                            "version": "December 2025",
+                            "source": "FEMA National Risk Index"
+                        }
+                    },
+                    "cached": false,
+                    "unavailable_fields": {
+                        "flood.base_flood_elevation_ft": "Unavailable for this location"
+                    },
+                    "unavailable_note": "Fields listed in unavailable_fields are null because the source has no value for this place. A partial result is still a completed lookup.",
+                    "charged": true,
+                    "credits_charged": 50,
+                    "balance_credits": 4851,
+                    "balance_usd": "4.851",
+                    "latency_ms": 9214,
+                    "request_id": "req_MHZO-yFUgov_sF3y"
+                }
+            }
+        }
+    ]
+}

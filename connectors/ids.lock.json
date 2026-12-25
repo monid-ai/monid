@@ -859,7 +859,14 @@
         "vaquill#us/statutes/section/{act_id}/cross-state",
         "vaquill#us/statutes/section/{act_id}/definitions",
         "vaquill#us/statutes/section/{act_id}/related",
-        "vaquill#us/statutes/sections"
+        "vaquill#us/statutes/sections",
+        "zaptoll#crypto-quote",
+        "zaptoll#fire-zone",
+        "zaptoll#flood-zone",
+        "zaptoll#property-lookup",
+        "zaptoll#stock-quote",
+        "zaptoll#token-verdict",
+        "zaptoll#weather-forecast"
     ],
     "resources": [
         "heygen/voice",

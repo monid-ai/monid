@@ -1,0 +1,103 @@
+{
+    "name": "happy",
+    "description": "raw recording (zaptoll#token-verdict, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://zaptoll.com/v1/crypto/token-verdict?address=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "20"
+                },
+                "body": {
+                    "object": "token_verdict",
+                    "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+                    "chain": "solana",
+                    "kind": "token",
+                    "grade": "A",
+                    "score": 100,
+                    "verdict": "low risk",
+                    "confidence": "medium",
+                    "summary": "Grade A (100/100, low risk) for this token. No red flags in the checks we could run.",
+                    "reasons": [],
+                    "positives": [
+                        "Mint authority is revoked: no one can create more tokens.",
+                        "Freeze authority is revoked: no one can freeze your tokens."
+                    ],
+                    "checks": [
+                        {
+                            "id": "mint_authority",
+                            "label": "Mint authority",
+                            "status": "pass",
+                            "detail": "Mint authority is revoked: no one can create more tokens.",
+                            "penalty": 0
+                        },
+                        {
+                            "id": "freeze_authority",
+                            "label": "Freeze authority",
+                            "status": "pass",
+                            "detail": "Freeze authority is revoked: no one can freeze your tokens.",
+                            "penalty": 0
+                        }
+                    ],
+                    "unavailable_checks": [
+                        "holder_concentration",
+                        "sell_simulation"
+                    ],
+                    "token": {
+                        "name": "Jupiter",
+                        "symbol": "JUP",
+                        "decimals": 6,
+                        "supply": 6861485271.39,
+                        "program": "spl-token",
+                        "mint_authority": null,
+                        "freeze_authority": null,
+                        "extensions": [],
+                        "known_issuer": null,
+                        "holders": null
+                    },
+                    "wallet": null,
+                    "market": {
+                        "source": "dexscreener_cached",
+                        "stale_minutes": 13,
+                        "price_usd": 0.1885,
+                        "liquidity_usd": 2476728,
+                        "fdv_usd": 1319840646,
+                        "volume_24h_usd": 2864290,
+                        "price_change_24h_pct": 0.76,
+                        "buys_24h": 356,
+                        "sells_24h": 565,
+                        "pair_count": 30,
+                        "first_pair_created_at": "2024-01-29T08:22:38.000Z",
+                        "top_pair": {
+                            "dex": "meteora",
+                            "pair_address": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+                            "liquidity_usd": 1347714,
+                            "url": "https://dexscreener.com/solana/c8gr6auuq9hedsyjzoepncdjpojpzwqg5mtqbeounnwg",
+                            "chain": "solana"
+                        }
+                    },
+                    "established_token": true,
+                    "sources": [
+                        "Solana RPC (Helius)",
+                        "DexScreener"
+                    ],
+                    "attribution": "Market data from DexScreener (dexscreener.com).",
+                    "disclaimer": "Risk signal only. Not financial advice, not a recommendation to buy or sell, and not a guarantee. These automated checks of public on-chain and market data can miss scams and can flag safe tokens. Do your own research; you are responsible for your trades.",
+                    "as_of": "2026-12-23T16:35:27.473Z",
+                    "verdict_id": "vd_7b49839d149c4c52bcc5",
+                    "cached": false,
+                    "charged": true,
+                    "credits_charged": 20,
+                    "balance_credits": 4798,
+                    "balance_usd": "4.798",
+                    "latency_ms": 3025,
+                    "request_id": "req_tHOwdluLJfF3BRX6"
+                }
+            }
+        }
+    ]
+}

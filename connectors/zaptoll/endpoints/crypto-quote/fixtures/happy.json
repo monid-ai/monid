@@ -1,0 +1,59 @@
+{
+    "name": "happy",
+    "description": "raw recording (zaptoll#crypto-quote, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://zaptoll.com/v1/crypto/quote?symbols=BTC%2CETH"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "3"
+                },
+                "body": {
+                    "quotes": [
+                        {
+                            "symbol": "BTC",
+                            "pair": "BTC-USD",
+                            "price_usd": 46778.79,
+                            "bid_usd": 46778.78,
+                            "ask_usd": 46778.79,
+                            "change_24h_pct": 3.21,
+                            "open_24h_usd": 45322.66,
+                            "high_24h_usd": 49500,
+                            "low_24h_usd": 44887.64,
+                            "volume_24h": 18865.29286255,
+                            "volume_30d": 583323.56684953,
+                            "trade_time": "2026-12-23T16:34:20.638257638Z"
+                        },
+                        {
+                            "symbol": "ETH",
+                            "pair": "ETH-USD",
+                            "price_usd": 1500.01,
+                            "bid_usd": 1499.95,
+                            "ask_usd": 1500,
+                            "change_24h_pct": 2.17,
+                            "open_24h_usd": 1468.22,
+                            "high_24h_usd": 1583,
+                            "low_24h_usd": 1455,
+                            "volume_24h": 178882.39366204,
+                            "volume_30d": 5285998.68164336,
+                            "trade_time": "2026-12-23T16:34:20.705575559Z"
+                        }
+                    ],
+                    "warnings": [],
+                    "source": "Coinbase Exchange public market data",
+                    "as_of": "2026-12-23T16:34:21.421Z",
+                    "charged": true,
+                    "credits_charged": 3,
+                    "balance_credits": 4901,
+                    "balance_usd": "4.901",
+                    "latency_ms": 323,
+                    "request_id": "req_iwF24UXrS7cjdWGh"
+                }
+            }
+        }
+    ]
+}

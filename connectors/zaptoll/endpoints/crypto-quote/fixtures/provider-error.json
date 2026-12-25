@@ -1,0 +1,23 @@
+{
+    "name": "provider-error",
+    "description": "raw recording (zaptoll#crypto-quote, scenario provider-error) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://zaptoll.com/v1/crypto/quote?symbols=NOTACOIN123"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_symbols",
+                        "message": "Invalid crypto symbol: NOTACOIN123.",
+                        "request_id": "req_CZhfVgyjJKmdQdDz"
+                    }
+                }
+            }
+        }
+    ]
+}
