@@ -1,0 +1,159 @@
+{
+    "name": "payment-required",
+    "description": "payment-required: 402 x402 v2 challenge for /api/hot-tokens, recorded live 2026-12-23 with deno task record (no credential: x402). accepts[0] exact / eip155:8453 / 5000 USDC units. What directTransport returns when no payer is wired: data, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.aitrencher.xyz/api/hot-tokens?limit=10&min_score=60&hours=24"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "x402Version": 2,
+                    "error": "Payment Required",
+                    "resource": {
+                        "url": "https://api.aitrencher.xyz/api/hot-tokens",
+                        "description": "Search trending and top-scoring Base chain crypto tokens with market cap, AI score, BUY/WATCH recommendation, smart money flags, and launchpad metadata.",
+                        "mimeType": "application/json"
+                    },
+                    "accepts": [
+                        {
+                            "scheme": "exact",
+                            "network": "eip155:8453",
+                            "amount": "5000",
+                            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                            "payTo": "0xd3c3b0b35a9252f438ac3c86ca0ce18caa02ccab",
+                            "maxTimeoutSeconds": 60,
+                            "extra": {
+                                "name": "USD Coin",
+                                "version": "2"
+                            }
+                        }
+                    ],
+                    "extensions": {
+                        "bazaar": {
+                            "info": {
+                                "input": {
+                                    "type": "http",
+                                    "method": "GET",
+                                    "queryParams": {
+                                        "limit": 10,
+                                        "min_score": 70,
+                                        "hours": 24
+                                    }
+                                },
+                                "output": {
+                                    "type": "json",
+                                    "example": {
+                                        "tokens": [
+                                            {
+                                                "symbol": "DEGEN",
+                                                "address": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
+                                                "score": 82,
+                                                "recommendation": "BUY",
+                                                "launchpad": "Clanker"
+                                            }
+                                        ],
+                                        "count": 1,
+                                        "window_hours": 24,
+                                        "min_score": 70
+                                    }
+                                }
+                            },
+                            "schema": {
+                                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                                "type": "object",
+                                "properties": {
+                                    "input": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "http"
+                                            },
+                                            "method": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "GET"
+                                                ]
+                                            },
+                                            "queryParams": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "limit": {
+                                                        "type": "integer",
+                                                        "description": "Max tokens to return (default 10, max 50)"
+                                                    },
+                                                    "min_score": {
+                                                        "type": "integer",
+                                                        "description": "Minimum score threshold (default 70)"
+                                                    },
+                                                    "hours": {
+                                                        "type": "integer",
+                                                        "description": "Lookback window in hours (default 24, max 168)"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "method"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "output": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "json"
+                                            },
+                                            "example": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "tokens": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object"
+                                                        },
+                                                        "description": "Ranked list of top-scoring Base tokens"
+                                                    },
+                                                    "count": {
+                                                        "type": "integer",
+                                                        "description": "Number of tokens returned"
+                                                    },
+                                                    "window_hours": {
+                                                        "type": "integer",
+                                                        "description": "Lookback window in hours"
+                                                    },
+                                                    "min_score": {
+                                                        "type": "integer",
+                                                        "description": "Minimum score filter applied"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "tokens",
+                                                    "count"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "example"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "input",
+                                    "output"
+                                ]
+                            },
+                            "routeTemplate": "/api/hot-tokens"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,230 @@
+{
+    "name": "payment-required",
+    "description": "payment-required: 402 x402 v2 challenge for /api/anti-bundler, recorded live 2026-12-23 with deno task record (no credential: x402). accepts[0] exact / eip155:8453 / 20000 USDC units. What directTransport returns when no payer is wired: data, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.aitrencher.xyz/api/anti-bundler?address=0x4ed4e862860bed51a9570b96d89af5e1b0efefed&chain=base"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "x402Version": 2,
+                    "error": "Payment Required",
+                    "resource": {
+                        "url": "https://api.aitrencher.xyz/api/anti-bundler",
+                        "description": "Check crypto token price, liquidity, volume, rug/bundler risk, coordinated cabal clusters, fresh wallet concentration, and developer holdings on Base, BSC, and Solana.",
+                        "mimeType": "application/json"
+                    },
+                    "accepts": [
+                        {
+                            "scheme": "exact",
+                            "network": "eip155:8453",
+                            "amount": "20000",
+                            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                            "payTo": "0xd3c3b0b35a9252f438ac3c86ca0ce18caa02ccab",
+                            "maxTimeoutSeconds": 60,
+                            "extra": {
+                                "name": "USD Coin",
+                                "version": "2"
+                            }
+                        }
+                    ],
+                    "extensions": {
+                        "bazaar": {
+                            "info": {
+                                "input": {
+                                    "type": "http",
+                                    "method": "GET",
+                                    "queryParams": {
+                                        "address": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
+                                        "chain": "base"
+                                    }
+                                },
+                                "output": {
+                                    "type": "json",
+                                    "example": {
+                                        "address": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
+                                        "chain": "base",
+                                        "symbol": "DEGEN",
+                                        "name": "Degen",
+                                        "verdict": "CLEAN",
+                                        "riskLevel": "CLEAN",
+                                        "score": 20,
+                                        "hardGate": false,
+                                        "hardGateReason": null,
+                                        "metrics": {
+                                            "mcap": 17170000,
+                                            "liquidityUsd": 284200,
+                                            "volume24h": 31700,
+                                            "buys1h": 22,
+                                            "sells1h": 26,
+                                            "priceChange1h": -1
+                                        },
+                                        "bundler": {
+                                            "freshPct": 29,
+                                            "clusterPct": 0,
+                                            "smartMoneyPct": 0,
+                                            "earlyBuyers": 14,
+                                            "top10Pct": null,
+                                            "washFlag": "OK",
+                                            "reasons": []
+                                        },
+                                        "dev": {
+                                            "creatorAddress": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
+                                            "currentPct": 0,
+                                            "source": "rpc"
+                                        },
+                                        "cached": false,
+                                        "latencyMs": 650,
+                                        "generatedAt": "2026-12-21T12:30:00.000Z"
+                                    }
+                                }
+                            },
+                            "schema": {
+                                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                                "type": "object",
+                                "properties": {
+                                    "input": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "http"
+                                            },
+                                            "method": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "GET"
+                                                ]
+                                            },
+                                            "queryParams": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "address": {
+                                                        "type": "string",
+                                                        "description": "Token contract address (EVM 0x... for Base/BSC, or Solana base58 mint address)"
+                                                    },
+                                                    "chain": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "base",
+                                                            "bsc"
+                                                        ],
+                                                        "description": "Optional chain override (auto-detected from address format; EVM defaults to base)"
+                                                    },
+                                                    "creator": {
+                                                        "type": "string",
+                                                        "description": "Optional EVM creator/deployer address for on-chain dev holdings check"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "address"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "method"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "output": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "json"
+                                            },
+                                            "example": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "address": {
+                                                        "type": "string"
+                                                    },
+                                                    "chain": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "base",
+                                                            "bsc"
+                                                        ]
+                                                    },
+                                                    "symbol": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "verdict": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "CLEAN",
+                                                            "LOW_RISK"
+                                                        ]
+                                                    },
+                                                    "riskLevel": {
+                                                        "type": "string"
+                                                    },
+                                                    "score": {
+                                                        "type": "number"
+                                                    },
+                                                    "hardGate": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "hardGateReason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "metrics": {
+                                                        "type": "object"
+                                                    },
+                                                    "bundler": {
+                                                        "type": "object"
+                                                    },
+                                                    "dev": {
+                                                        "type": "object"
+                                                    },
+                                                    "cached": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "latencyMs": {
+                                                        "type": "number"
+                                                    },
+                                                    "generatedAt": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "address",
+                                                    "chain"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "example"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "input",
+                                    "output"
+                                ]
+                            },
+                            "routeTemplate": "/api/anti-bundler"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

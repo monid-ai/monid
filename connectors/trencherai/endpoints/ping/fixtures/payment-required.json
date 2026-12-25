@@ -1,0 +1,152 @@
+{
+    "name": "payment-required",
+    "description": "payment-required: 402 x402 v2 challenge for /api/ping, recorded live 2026-12-23 with deno task record (no credential: x402). accepts[0] exact / eip155:8453 / 1000 USDC units. What directTransport returns when no payer is wired: data, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.aitrencher.xyz/api/ping"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "x402Version": 2,
+                    "error": "Payment Required",
+                    "resource": {
+                        "url": "https://api.aitrencher.xyz/api/ping",
+                        "description": "Check x402 v2 Base USDC payment connectivity and test wallet settlement. Returns deterministic service status, network, timestamp, and endpoint counts.",
+                        "mimeType": "application/json"
+                    },
+                    "accepts": [
+                        {
+                            "scheme": "exact",
+                            "network": "eip155:8453",
+                            "amount": "1000",
+                            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                            "payTo": "0xd3c3b0b35a9252f438ac3c86ca0ce18caa02ccab",
+                            "maxTimeoutSeconds": 60,
+                            "extra": {
+                                "name": "USD Coin",
+                                "version": "2"
+                            }
+                        }
+                    ],
+                    "extensions": {
+                        "bazaar": {
+                            "info": {
+                                "input": {
+                                    "type": "http",
+                                    "method": "GET",
+                                    "queryParams": {}
+                                },
+                                "output": {
+                                    "type": "json",
+                                    "example": {
+                                        "ok": true,
+                                        "pong": true,
+                                        "service": "trencherai-x402",
+                                        "network": "eip155:8453",
+                                        "timestamp": "2026-12-22T21:00:00.000Z",
+                                        "paidEndpoints": 11,
+                                        "freeEndpoints": [
+                                            "/api/prices",
+                                            "/api/free/gas-tracker"
+                                        ]
+                                    }
+                                }
+                            },
+                            "schema": {
+                                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                                "type": "object",
+                                "properties": {
+                                    "input": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "http"
+                                            },
+                                            "method": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "GET"
+                                                ]
+                                            },
+                                            "queryParams": {
+                                                "type": "object",
+                                                "properties": {}
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "method"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "output": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "json"
+                                            },
+                                            "example": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "ok": {
+                                                        "type": "boolean",
+                                                        "description": "Service health status flag"
+                                                    },
+                                                    "pong": {
+                                                        "type": "boolean",
+                                                        "description": "Ping acknowledgement flag"
+                                                    },
+                                                    "service": {
+                                                        "type": "string",
+                                                        "description": "Service identifier (trencherai-x402)"
+                                                    },
+                                                    "network": {
+                                                        "type": "string",
+                                                        "description": "CAIP-2 payment network (eip155:8453)"
+                                                    },
+                                                    "timestamp": {
+                                                        "type": "string",
+                                                        "description": "ISO-8601 response timestamp"
+                                                    },
+                                                    "paidEndpoints": {
+                                                        "type": "integer",
+                                                        "description": "Total number of paid x402 endpoints"
+                                                    },
+                                                    "freeEndpoints": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        },
+                                                        "description": "List of free discovery/preview routes"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "ok",
+                                                    "pong"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "example"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "input",
+                                    "output"
+                                ]
+                            },
+                            "routeTemplate": "/api/ping"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
