@@ -15,14 +15,13 @@ import { z } from "zod";
  * Meta AI runs async too: it answered in 7-19 s, but cloro's own retries
  * inside one call can take minutes.
  *
- * BILLING. cloro bills one pool of credits per organization. A sync
- * request costs the engine's base credits, plus a flat 2-credit sync
- * surcharge, plus the add-ons the request turns on (state targeting,
- * ChatGPT shopping products, Google and Bing AI Overview, extra Google and
- * Bing pages). Each endpoint states that card as one `call` line (base +
- * sync surcharge) and one PER_UNIT line per add-on; AI Mode and Google
+ * BILLING. cloro bills one pool of credits per organization. A request
+ * costs the engine's base credits, plus the add-ons the request turns on
+ * (state targeting, ChatGPT shopping products, Google and Bing AI Overview,
+ * extra Google and Bing pages). Each endpoint states that card as one `call`
+ * line (the base) and one PER_UNIT line per add-on; AI Mode and Google
  * product have no add-on, so their one line is the whole model.
- * Rate card: https://cloro.com/docs/guides/providers (checked 2026-12-13).
+ * Rate card: https://cloro.com/docs/guides/providers (checked 2026-12-18).
  *
  * The actual charge is the vendor claim (design D27): every 200 carries
  * `X-Credits-Charged`, the credits cloro took for the request,
@@ -59,9 +58,9 @@ export default defineProvider({
         docsUrl: "https://cloro.com/docs",
         categories: ["ai-search", "geo", "seo"],
         notes: [
-            "Billed in cloro credits: the endpoint's base credits plus a " +
-            "2-credit sync surcharge, plus the add-ons the request turns " +
-            "on. The X-Credits-Charged response header settles the bill; " +
+            "Billed in cloro credits: the endpoint's base credits, plus " +
+            "the add-ons the request turns on. The X-Credits-Charged " +
+            "response header settles the bill; " +
             "without it, settlement falls back to the published rate card.",
             "An empty answer costs nothing, add-ons included: a refusal or " +
             "a canned message from an AI assistant, a Google or Bing page " +
@@ -114,7 +113,7 @@ export default defineProvider({
             default: {
                 label: "cloro credits",
                 description: "the organization's credit balance; each " +
-                    "successful request draws base + sync surcharge + add-ons",
+                    "successful request draws base + add-ons",
             },
         },
     },
