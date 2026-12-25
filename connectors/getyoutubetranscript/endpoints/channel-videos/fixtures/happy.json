@@ -1,0 +1,34 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08: GET /channel/videos for a one-video channel, last page (has_more false). A page with videos: one credit.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://getyoutubetranscript.com/api/v1/channel/videos?channel=%40jawed"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "videos": [
+                            {
+                                "position": 1,
+                                "id": "jNQXAC9IVRw",
+                                "title": "Me at the zoo",
+                                "link": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+                                "views": "450M",
+                                "published_time": "21y ago",
+                                "length": "0:19",
+                                "thumbnail": "https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg?sqp=-oaymwE2COADEI4CSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgBvgKAAvABigIMCAAQARhVIFkoZTAP&rs=AOn4CLDkGJrAGBspJ5G6u9b7tutsHbloEg"
+                            }
+                        ],
+                        "has_more": false,
+                        "continuation_token": null
+                    }
+                }
+            }
+        }
+    ]
+}
