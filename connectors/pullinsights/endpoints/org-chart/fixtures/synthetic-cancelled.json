@@ -1,0 +1,31 @@
+{
+    "name": "synthetic-cancelled",
+    "description": "SYNTHETIC: a queued job is cancelled",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://account.pullinsights.dev/v1/jobs"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "job_id": "00000000-0000-4000-8000-000000000001",
+                    "status": "accepted"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://account.pullinsights.dev/v1/jobs/00000000-0000-4000-8000-000000000001/cancel"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "failed"
+                }
+            }
+        }
+    ]
+}

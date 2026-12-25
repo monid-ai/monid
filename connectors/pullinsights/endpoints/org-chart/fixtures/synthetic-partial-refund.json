@@ -1,0 +1,82 @@
+{
+    "name": "synthetic-partial-refund",
+    "description": "SYNTHETIC: a partial answer: the vendor refunded 4 of 5 credits",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://account.pullinsights.dev/v1/jobs"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "job_id": "00000000-0000-4000-8000-000000000001",
+                    "status": "accepted"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://account.pullinsights.dev/v1/jobs/00000000-0000-4000-8000-000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "job_id": "00000000-0000-4000-8000-000000000001",
+                    "status": "running"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://account.pullinsights.dev/v1/jobs/00000000-0000-4000-8000-000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "job_id": "00000000-0000-4000-8000-000000000001",
+                    "status": "completed",
+                    "data_found": true,
+                    "result": {
+                        "schema_version": "1.0",
+                        "type": "org_chart",
+                        "data": {
+                            "company": {
+                                "company_data": {
+                                    "company_domain": "example.com"
+                                }
+                            },
+                            "nodes": [
+                                {
+                                    "id": "p1",
+                                    "name": "Jane Example",
+                                    "title": "Chief Executive Officer"
+                                }
+                            ],
+                            "edges": [],
+                            "hierarchy_basis": "titles",
+                            "reporting_coverage": 0,
+                            "mermaid": "graph TD"
+                        },
+                        "sources": [
+                            {
+                                "provider": "x",
+                                "snapshot_id": "s"
+                            }
+                        ],
+                        "graph": {
+                            "entities": 1
+                        },
+                        "continuation_token": null,
+                        "has_more": false
+                    },
+                    "error": null,
+                    "credits_charged": 5,
+                    "refund_credits": 4
+                }
+            }
+        }
+    ]
+}
