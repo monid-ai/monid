@@ -1,0 +1,52 @@
+{
+    "name": "recorded-contents-variable-cost",
+    "description": "A website-traffic placeholder card fetched by its link (data cut to its header); the $0.01399 per-unit charge is only in usage.variable_cost. Receipt $0.015. Real recording from the drill of 2026-12-14, trimmed: lists cut, long strings shortened, card descriptions and images dropped; request_id replaced. Every kept key is verbatim.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "contents": [
+                        {
+                            "content_format": "csv",
+                            "cost": 0.00101,
+                            "data": "Month,Visits (Total),Visits (Desktop),Visits (Mobile),Users (Total),Users (Desktop),Users (Mobile),Page views (Total),Page views (Desktop),Page views (Mobile),Time on site (Total),Time on site (Desktop),Time on site (Mobile),Pages per visit (Total),Pages per visit (Desktop),Pages per visit (Mobile),Bounce rate (Total),Bounce rate (Desktop),Bounce rate (Mobile),Direct visits,Referral visits,Organic Search visits,Paid Search visits,Organic Social visits,Paid Social visits,Email visits,Display Ads visits,AI Assistants visits,AI Search visits,Unknown visits",
+                            "url": null,
+                            "expires_at": null,
+                            "total_rows": 1,
+                            "truncated": false,
+                            "export_pricing": {
+                                "baseline_usd": 0.001,
+                                "row_cpm_usd": 0.01,
+                                "premium_row_cpm_usd": {},
+                                "free_rows": 0,
+                                "max_rows_ceiling": 100000,
+                                "variable_cost_max_usd": null
+                            },
+                            "premium": false,
+                            "premium_rows": {},
+                            "source_url": "https://tako.com/card/JgyxBafwfpcWTeNZRcSw/",
+                            "offset": 0,
+                            "delivery": "inline"
+                        }
+                    ],
+                    "request_id": "00000000-0000-0000-0000-000000000000",
+                    "usage": {
+                        "total_cost_usd": 0.015,
+                        "data": {
+                            "cost_usd": 0.00101,
+                            "datasets": 1
+                        },
+                        "variable_cost": {
+                            "cost_usd": 0.01399
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

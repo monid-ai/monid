@@ -405,4 +405,11 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Cloud browsers an agent opens and drives: sessions, page " +
             "navigation and actions, and captcha solving.",
     },
+    {
+        id: "macro",
+        displayName: "Macro & Rates",
+        description:
+            "Tools to pull macroeconomic data, including treasury yields, " +
+            "inflation, labor market series, and more.",
+    },
 ]);
