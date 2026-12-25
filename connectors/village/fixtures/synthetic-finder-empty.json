@@ -1,0 +1,26 @@
+{
+    "name": "synthetic-finder-empty",
+    "description": "SYNTHETIC, not recorded (no Village key). Nobody matched: a 200 with an empty data array and no credits_used.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [],
+                    "metadata": {
+                        "request_id": "req_synthetic_0002"
+                    },
+                    "pagination": {
+                        "cursor": null,
+                        "has_next_page": false,
+                        "count": 0
+                    }
+                }
+            }
+        }
+    ]
+}

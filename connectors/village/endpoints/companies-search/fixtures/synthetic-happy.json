@@ -1,0 +1,63 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded (no Village key). Shape from Village's OpenAPI response schema `search_companies` 200 (2026-12-15): two fictional companies on example.com / example.org; the warmth fields are present so the test can prove they are stripped.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.village.ai/v2/companies/search",
+                "body": {
+                    "prompt": "analytics companies in Europe",
+                    "limit": 2,
+                    "scope": "global"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "c_101",
+                            "name": "Northwind Analytics",
+                            "domain": "example.com",
+                            "linkedin_url": "https://www.linkedin.com/company/northwind-analytics-example",
+                            "website": "https://www.example.com",
+                            "employee_count": 180,
+                            "industry": "Software Development",
+                            "description": "Fictional analytics company used in tests.",
+                            "location": "Berlin, Germany",
+                            "warmth_score": 7.5,
+                            "warmth_label": "Very Good"
+                        },
+                        {
+                            "id": "c_102",
+                            "name": "Contoso Ledger",
+                            "domain": "example.org",
+                            "linkedin_url": "https://www.linkedin.com/company/contoso-ledger-example",
+                            "website": "https://www.example.org",
+                            "employee_count": 64,
+                            "industry": "Financial Services",
+                            "description": "Fictional fintech used in tests.",
+                            "location": "London, United Kingdom",
+                            "warmth_score": null,
+                            "warmth_label": "Not enough data"
+                        }
+                    ],
+                    "metadata": {
+                        "request_id": "req_synthetic_0001",
+                        "mode": "simple",
+                        "source": "global",
+                        "network_stage_complete": true,
+                        "search_engine": "unified",
+                        "cache_hit": false
+                    },
+                    "pagination": {
+                        "cursor": "synthetic-cursor-page-2",
+                        "has_next_page": true,
+                        "count": 2
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,29 @@
+{
+    "name": "synthetic-no-email",
+    "description": "SYNTHETIC — not recorded (no Village key). Shape from Village's OpenAPI response schema `enrich_person_email` 200 with email null: the person resolved but no address was found, which Village does not bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.village.ai/v2/people/enrich/emails",
+                "body": {
+                    "linkedin_url": "https://www.linkedin.com/in/robin-placeholder-example",
+                    "search_deeper": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "email": null,
+                        "emails": [],
+                        "linkedin_url": "https://www.linkedin.com/in/robin-placeholder-example"
+                    },
+                    "metadata": {
+                        "request_id": "req_synthetic_0002"
+                    }
+                }
+            }
+        }
+    ]
+}
