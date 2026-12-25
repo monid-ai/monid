@@ -17,6 +17,13 @@ export default defineEndpoint({
         docsUrl:
             "https://docs.peopledatalabs.com/docs/reference-person-enrichment-api",
         categories: ["people-enrichment"],
+        notes: [
+            "For outreach use work_email or recommended_personal_email: " +
+            "PDL removes undeliverable addresses from those two only. " +
+            "emails and personal_emails include old addresses and are not " +
+            "checked. Verify any address right before sending, since its " +
+            "status can change.",
+        ],
     },
     // The SDK's own wire form (14.1.1): GET, every parameter on the query
     // string. v1 declared POST + body because its relay only forwarded a
