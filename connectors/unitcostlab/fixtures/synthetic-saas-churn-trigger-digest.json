@@ -1,0 +1,193 @@
+{
+    "name": "synthetic-saas-churn-trigger-digest",
+    "description": "Synthetic B008 snapshot from the public UnitCostLab catalog, analyzed offline. The elapsed time and remaining balance are simulated. No paid request was made.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "product": "saas-churn-trigger-digest",
+                    "input": {
+                        "products": [
+                            "board-a",
+                            "board-b"
+                        ],
+                        "samples": [
+                            {
+                                "observed_at": "2026-05-01T09:00:00Z",
+                                "reports": [
+                                    {
+                                        "case_id": "r1",
+                                        "source": "reddit",
+                                        "status": "switched",
+                                        "from": "board-a",
+                                        "to": "board-b",
+                                        "triggers": [
+                                            "price"
+                                        ]
+                                    },
+                                    {
+                                        "case_id": "r2",
+                                        "source": "capterra",
+                                        "status": "complaint",
+                                        "from": "board-a",
+                                        "triggers": [
+                                            "support"
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "observed_at": "2026-05-08T09:00:00Z",
+                                "reports": [
+                                    {
+                                        "case_id": "repost",
+                                        "origin_id": "r1",
+                                        "source": "hacker_news",
+                                        "status": "switched",
+                                        "from": "board-a",
+                                        "to": "board-b",
+                                        "triggers": [
+                                            "price"
+                                        ]
+                                    },
+                                    {
+                                        "case_id": "r3",
+                                        "source": "reddit",
+                                        "status": "considering",
+                                        "from": "board-a",
+                                        "to": "board-b",
+                                        "triggers": [
+                                            "export"
+                                        ]
+                                    }
+                                ],
+                                "reviews": [
+                                    {
+                                        "id": "r4",
+                                        "source": "capterra",
+                                        "product": "board-a",
+                                        "switchedFrom": [
+                                            {
+                                                "slug": "board-b"
+                                            }
+                                        ],
+                                        "reason_tags": [
+                                            "integration"
+                                        ],
+                                        "incentivized": true
+                                    },
+                                    {
+                                        "id": "r5",
+                                        "source": "g2",
+                                        "productSlug": "board-b",
+                                        "switchedFrom": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "product": "saas-churn-trigger-digest",
+                    "as_of": "2026-05-08T09:00:00.000Z",
+                    "elapsed_ms": 1,
+                    "coverage_complete": true,
+                    "sample_count": 2,
+                    "result": {
+                        "action": "SEEK_CORROBORATION",
+                        "as_of": "2026-05-08T09:00:00.000Z",
+                        "unique_cases": 4,
+                        "repeat_reports": 1,
+                        "reviews_without_pair": 1,
+                        "g2_switches_without_origin": 1,
+                        "switches_without_reason": 0,
+                        "incentivized_switches": 1,
+                        "reported_switches": 2,
+                        "priorities": [
+                            {
+                                "from": "board-a",
+                                "to": "board-b",
+                                "trigger": "price",
+                                "unflagged_cases": 1,
+                                "incentivized_cases": 0,
+                                "reverse_cases": 0,
+                                "open_intent_cases": 0,
+                                "single_source_channels": 1,
+                                "evidence": "SINGLE_CASE"
+                            },
+                            {
+                                "from": "board-b",
+                                "to": "board-a",
+                                "trigger": "integration",
+                                "unflagged_cases": 0,
+                                "incentivized_cases": 1,
+                                "reverse_cases": 0,
+                                "open_intent_cases": 0,
+                                "single_source_channels": 0,
+                                "evidence": "INCENTIVIZED_ONLY"
+                            }
+                        ],
+                        "top_reason_examples": [
+                            {
+                                "source": "reddit",
+                                "case_id": "r1"
+                            }
+                        ],
+                        "excluded": {
+                            "complaints_only": 1,
+                            "considering": 1,
+                            "incomplete_switches": 0,
+                            "conflicting_paths": 0
+                        },
+                        "paths": [
+                            {
+                                "from": "board-a",
+                                "to": "board-b",
+                                "cases": 1,
+                                "triggers": [
+                                    {
+                                        "trigger": "price",
+                                        "cases": 1
+                                    }
+                                ],
+                                "sources": [
+                                    "reddit"
+                                ],
+                                "example_case_ids": [
+                                    "r1"
+                                ]
+                            },
+                            {
+                                "from": "board-b",
+                                "to": "board-a",
+                                "cases": 1,
+                                "triggers": [
+                                    {
+                                        "trigger": "integration",
+                                        "cases": 1
+                                    }
+                                ],
+                                "sources": [
+                                    "capterra"
+                                ],
+                                "example_case_ids": [
+                                    "capterra.r4"
+                                ]
+                            }
+                        ],
+                        "limitation": "Top reasons by cases without a reported incentive. Unflagged incentives may be unknown. Self-reports cannot establish churn rates."
+                    },
+                    "credits_charged": 8,
+                    "credits_remaining": 123,
+                    "charged": true,
+                    "ledger_unit_version": "cent_v2"
+                }
+            }
+        }
+    ]
+}

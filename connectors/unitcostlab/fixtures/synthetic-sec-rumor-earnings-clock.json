@@ -1,0 +1,185 @@
+{
+    "name": "synthetic-sec-rumor-earnings-clock",
+    "description": "Synthetic B067 snapshot from the public UnitCostLab catalog, analyzed offline. The elapsed time and remaining balance are simulated. No paid request was made.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "product": "sec-rumor-earnings-clock",
+                    "input": {
+                        "ciks": [
+                            "0001000001"
+                        ],
+                        "time_zone": "America/New_York",
+                        "samples": [
+                            {
+                                "observed_at": "2026-04-06T21:00:00Z",
+                                "filings": [
+                                    {
+                                        "cik": "0001000001",
+                                        "subject": {
+                                            "event_id": "deal-7",
+                                            "event_date": "2026-04-06"
+                                        },
+                                        "accession": "0001000001-26-000021",
+                                        "accepted_at": "2026-04-06T19:00:00Z"
+                                    }
+                                ],
+                                "news": [
+                                    {
+                                        "cik": "0001000001",
+                                        "origin_id": "wire-1",
+                                        "article_id": "wire-1",
+                                        "subject": {
+                                            "event_id": "deal-7",
+                                            "event_date": "2026-04-06"
+                                        },
+                                        "published_at": "2026-04-06T18:00:00Z"
+                                    },
+                                    {
+                                        "cik": "0001000001",
+                                        "origin_id": "wire-2",
+                                        "article_id": "wire-2",
+                                        "subject": {
+                                            "event_id": "deal-7",
+                                            "event_date": "2026-04-05"
+                                        },
+                                        "published_at": "2026-04-06T17:00:00Z"
+                                    }
+                                ]
+                            },
+                            {
+                                "observed_at": "2026-04-08T21:00:00Z",
+                                "news": [
+                                    {
+                                        "cik": "0001000001",
+                                        "origin_id": "wire-1",
+                                        "article_id": "copy-1",
+                                        "subject": {
+                                            "event_id": "deal-7",
+                                            "event_date": "2026-04-06"
+                                        },
+                                        "published_at": "2026-04-07T12:00:00Z"
+                                    }
+                                ],
+                                "filings": [
+                                    {
+                                        "cik": "0001000001",
+                                        "subject": {
+                                            "event_id": "deal-7",
+                                            "event_date": "2026-04-06"
+                                        },
+                                        "accession": "0001000001-26-000022",
+                                        "accepted_at": "2026-04-08T16:00:00Z",
+                                        "corrects_accession": "0001000001-26-000021"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "product": "sec-rumor-earnings-clock",
+                    "as_of": "2026-04-08T21:00:00.000Z",
+                    "elapsed_ms": 1,
+                    "coverage_complete": true,
+                    "sample_count": 2,
+                    "result": {
+                        "as_of": "2026-04-08T21:00:00.000Z",
+                        "coverage_gap": false,
+                        "unique_stories": 2,
+                        "reposts": 1,
+                        "unverified": 1,
+                        "unlinked_corrections": 0,
+                        "freshness_hours": 24,
+                        "conflicting_stories": 0,
+                        "conflicting_filings": 0,
+                        "excluded_filings": 0,
+                        "stories": [
+                            {
+                                "cik": "0001000001",
+                                "subject": {
+                                    "event_id": "deal-7",
+                                    "event_date": "2026-04-06"
+                                },
+                                "origin_id": "wire-1",
+                                "reposts": 1,
+                                "latest_article_id": "copy-1",
+                                "origin_published_at": "2026-04-06T18:00:00Z",
+                                "origin_timing": "BEFORE_FILING",
+                                "published_at": "2026-04-07T12:00:00Z",
+                                "timing": "FRESH_FILING",
+                                "lag_seconds": 61200,
+                                "action": "REVIEW_CORRECTION",
+                                "timing_accession": "0001000001-26-000021",
+                                "disclosure": "CORRECTED",
+                                "accession": "0001000001-26-000021",
+                                "accepted_at": "2026-04-06T19:00:00Z",
+                                "form": null,
+                                "correction": {
+                                    "accession": "0001000001-26-000022",
+                                    "accepted_at": "2026-04-08T16:00:00Z"
+                                }
+                            },
+                            {
+                                "cik": "0001000001",
+                                "subject": {
+                                    "event_id": "deal-7",
+                                    "event_date": "2026-04-05"
+                                },
+                                "origin_id": "wire-2",
+                                "reposts": 0,
+                                "latest_article_id": "wire-2",
+                                "origin_published_at": "2026-04-06T17:00:00Z",
+                                "origin_timing": "UNKNOWN",
+                                "published_at": "2026-04-06T17:00:00Z",
+                                "timing": "UNKNOWN",
+                                "lag_seconds": null,
+                                "action": "VERIFY_SOURCE",
+                                "timing_accession": null,
+                                "disclosure": "UNVERIFIED",
+                                "accession": null,
+                                "accepted_at": null,
+                                "form": null,
+                                "correction": null
+                            }
+                        ],
+                        "omitted_stories": 0,
+                        "calendar": {
+                            "time_zone": "America/New_York",
+                            "reported_quarters": 0,
+                            "estimated_quarters": 0,
+                            "rescheduled_quarters": 0,
+                            "compared": 0,
+                            "date_hits": 0,
+                            "initial_date_hits": 0,
+                            "mean_absolute_error_days": null,
+                            "range_compared": 0,
+                            "within_range": 0,
+                            "elapsed_unverified": 0,
+                            "conflicting_forecasts": 0,
+                            "late_or_backdated_quarters": 0,
+                            "changes": [],
+                            "pending": [],
+                            "omitted_pending": 0,
+                            "possible_windows": [],
+                            "actual_clusters": [],
+                            "estimated_clusters": [],
+                            "omitted_clusters": 0
+                        },
+                        "limitation": "A subject match cannot prove a claim. Absence cannot establish falsity. SEC acceptance may follow first public release. Estimated dates may move."
+                    },
+                    "credits_charged": 6,
+                    "credits_remaining": 123,
+                    "charged": true,
+                    "ledger_unit_version": "cent_v2"
+                }
+            }
+        }
+    ]
+}
