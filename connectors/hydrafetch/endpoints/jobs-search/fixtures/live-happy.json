@@ -1,0 +1,75 @@
+{
+    "name": "live-happy",
+    "description": "Recorded live from hydrafetch#index/jobs/search on 2026-12-19, trimmed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.hydrafetch.com/v1/web/index/jobs/search",
+                "body": {
+                    "query": "rust engineer",
+                    "remoteOnly": true,
+                    "limit": 3
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "data": [
+                        {
+                            "title": "Rust Engineer",
+                            "company": "Ravn",
+                            "domain": "ravn.co",
+                            "board": "careers_page",
+                            "department": null,
+                            "location": "Remote",
+                            "country": null,
+                            "region": null,
+                            "remote": true,
+                            "employmentType": "Full-time",
+                            "postedAt": null,
+                            "firstSeenAt": "2026-11-23T07:50:26.494Z",
+                            "url": "https://www.ravn.com/jobs/d2bdf958-c943-4c02-92f8-a0710c2feb69",
+                            "applyUrl": "https://www.ravn.com/jobs/d2bdf958-c943-4c02-92f8-a0710c2feb69",
+                            "pay": null,
+                            "seniority": null,
+                            "skills": [
+                                "Rust"
+                            ],
+                            "workArrangement": "remote",
+                            "experienceYears": null,
+                            "visaSponsorship": null,
+                            "education": null
+                        },
+                        {
+                            "title": "Rust Engineer",
+                            "company": "Tempo",
+                            "domain": "tempo.xyz",
+                            "board": "ashby",
+                            "department": "Engineering",
+                            "location": "Global",
+                            "country": null,
+                            "region": null,
+                            "remote": true,
+                            "employmentType": "FullTime",
+                            "postedAt": "2025-09-04T15:34:36.000Z",
+                            "firstSeenAt": "2026-11-26T12:42:56.453Z",
+                            "url": "https://jobs.ashbyhq.com/tempo-xyz/aab97703-13e2-42e8-9fb9-9175f3895de9",
+                            "applyUrl": "https://jobs.ashbyhq.com/tempo-xyz/aab97703-13e2-42e8-9fb9-9175f3895de9/application",
+                            "pay": null,
+                            "seniority": null,
+                            "skills": [
+                                "Rust",
+                                "OpenAI"
+                            ],
+                            "workArrangement": "remote",
+                            "experienceYears": null,
+                            "visaSponsorship": null,
+                            "education": null
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
