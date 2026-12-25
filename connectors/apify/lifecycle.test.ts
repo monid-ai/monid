@@ -1,4 +1,10 @@
-import { assert, assertEquals } from "@std/assert";
+import {
+    assert,
+    assertAlmostEquals,
+    assertEquals,
+    assertRejects,
+    assertThrows,
+} from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
     assembleUsage,
@@ -8,6 +14,7 @@ import {
 } from "@shared/core";
 import {
     loadFixture,
+    replayFetch,
     runEndpoint,
     testBundle,
     testSealedUnit,
@@ -423,7 +430,7 @@ Deno.test("apify docs: every doc carries lifecycle.stateSchema + usage.model", a
             doc.usage.credits.default,
             `${id}: usage.credits.default missing`,
         );
-        assertEquals(doc.timeouts.pollMs, 2_000, id);
+        assertEquals(doc.timeouts.pollMs, id === DOUYIN ? 10_000 : 2_000, id);
     }
 });
 
@@ -986,7 +993,6 @@ Deno.test("apify typed state: a poll fed corrupt state.data fails closed (INVALI
 });
 
 Deno.test("apify: caller run-control query parameters are rejected before IO", async () => {
-    const { assertRejects } = await import("@std/assert");
     for (const id of await endpointIds()) {
         const unit = await testSealedUnit(id);
         const loaded = await new Engine({
@@ -1015,4 +1021,294 @@ Deno.test("apify: caller run-control query parameters are rejected before IO", a
             );
         }
     }
+});
+
+const DOUYIN = "apify#plutonus/douyin-scraper";
+
+Deno.test("Douyin rejects invalid searches and caller controls before IO", async () => {
+    let calls = 0;
+    const loaded = await new Engine({
+        transport: {
+            execute: () => {
+                calls++;
+                throw new Error("unexpected IO");
+            },
+        },
+    }).load(await testSealedUnit(DOUYIN));
+    const valid = { keywords: ["tea"], max_results: 1 };
+    const invalid: RunInput[] = [
+        { body: { keywords: valid.keywords } },
+        { body: { max_results: 1 } },
+        ...[0, -1, 1.5, 2001, "5", null].map((max_results) => ({
+            body: { ...valid, max_results },
+        })),
+        ...[
+            [],
+            Array.from({ length: 51 }, (_, i) => `term-${i}`),
+            ["茶", "茶"],
+            [1],
+            "tea",
+            [""],
+            [" "],
+            [" tea"],
+            ["tea　"],
+            ["a\nb"],
+            ["a\u0000b"],
+            ["a\u0085b"],
+            ["茶".repeat(129)],
+        ].map((keywords) => ({ body: { ...valid, keywords } })),
+        ...Object.entries({
+            unknown: true,
+            media_max_items: 1,
+            download_covers: true,
+            download_slideshow_images: true,
+            media_kvs_name: "store",
+            enrich_creators: false,
+            research_report: true,
+            sort: "latest",
+            timeout: 300,
+            memory: 256,
+            build: "latest",
+            maxTotalChargeUsd: 1,
+        }).map(([key, value]) => ({ body: { ...valid, [key]: value } })),
+        ...[
+            "memory",
+            "timeout",
+            "build",
+            "maxTotalChargeUsd",
+            "webhooks",
+            "media_max_items",
+        ]
+            .map((key) => ({ body: valid, queryParams: { [key]: "1" } })),
+    ];
+    for (const input of invalid) {
+        assertThrows(() => loaded.estimate(input), Error, "INVALID_INPUT");
+        await assertRejects(() => loaded.start(input), Error, "INVALID_INPUT");
+    }
+    assertEquals(calls, 0);
+});
+
+Deno.test("Douyin starts once, preserves overlapping matches and bills unique Dataset rows", async () => {
+    const unit = await testSealedUnit(DOUYIN);
+    assertEquals(unit.doc.timeouts, {
+        runMs: 10_800_000,
+        requestMs: 600_000,
+        pollMs: 10_000,
+    });
+    const keywords = ["抹茶拿铁", "抹茶牛奶"];
+    const matches = keywords.map((keyword, keywordIndex) => ({
+        keyword,
+        keywordIndex,
+        sourcePositions: [{
+            representation: "document",
+            sourceSequence: 0,
+            sourcePosition: 1,
+        }],
+        sourcePositionsTruncated: false,
+        sourceCaptureTruncated: false,
+        sourcePositionsComplete: true,
+    }));
+    // Five hits per keyword with two shared posts. The search count
+    // must never stand in for a missing or unavailable profile count.
+    const rows = [
+        "0",
+        "ABSENT",
+        "UNSUPPORTED_VALUE",
+        "123",
+        null,
+        null,
+        null,
+        null,
+    ].map((count, i) => ({
+        awemeId: "9007199254740993" + i,
+        authorId: "9007199254740999" + i,
+        authorSecUid: "creator" + i,
+        itemType: ["VIDEO", "IMAGE", "UNKNOWN", "CONFLICT"][i % 4],
+        searchMatches: matches.filter(({ keywordIndex }) =>
+            keywordIndex === 0 ? i < 5 : i >= 3
+        ),
+        authorFollowerCount: 999,
+        ...(count === null ? {} : {
+            creatorProfileCounters: {
+                source: "douyin-native-public-profile",
+                observedAt: "2026-01-02T03:04:05Z",
+                counters: { follower_count: count },
+            },
+        }),
+    }));
+    const origin = "https://api.apify.com";
+    const url = origin + "/v2/acts/plutonus~douyin-scraper/runs";
+    for (
+        const { body, items, cap, estimate, cost } of [
+            {
+                body: { keywords: [...keywords, "抹茶"], max_results: 6 },
+                items: rows,
+                cap: 18,
+                estimate: 0.07187,
+                cost: 0.03197,
+            },
+            {
+                body: {
+                    keywords: [
+                        ...keywords,
+                        ...Array.from({ length: 48 }, (_, i) => `term-${i}`),
+                    ],
+                    max_results: 2000,
+                },
+                items: rows,
+                cap: 100_000,
+                estimate: 399.00005,
+                cost: 0.03197,
+            },
+            {
+                body: { keywords, max_results: 5 },
+                items: rows,
+                cap: 10,
+                estimate: 0.03995,
+                cost: 0.03197,
+            },
+            {
+                body: { keywords: keywords.slice(0, 1), max_results: 3 },
+                items: rows.slice(0, 1),
+                cap: 3,
+                estimate: 0.01202,
+                cost: 0.00404,
+            },
+            {
+                body: { keywords, max_results: 1 },
+                items: [],
+                cap: 2,
+                estimate: 0.00803,
+                cost: 0.00005,
+            },
+        ]
+    ) {
+        const fixture = await loadFixture(`${HERE}fixtures/run-succeeded.json`);
+        fixture.calls[3].res.body = items;
+        const replay = replayFetch(fixture, {
+            "request.url": url,
+            "request.origin": origin,
+        });
+        const requests: string[] = [];
+        let now = 0;
+        const loaded = await new Engine({
+            now: () => new Date(now),
+            sleep: async (ms) => {
+                now += ms;
+            },
+            transport: directTransport({
+                params: () => Promise.resolve({ apiKey: "test-key" }),
+                fetch: (input, init) => {
+                    // A long-running Actor can finish on a later poll.
+                    if (requests.length === 1) now += 301_000;
+                    requests.push(`${init?.method} ${input}`);
+                    if (init?.method === "POST") {
+                        assertEquals(JSON.parse(String(init.body)), {
+                            ...body,
+                            enrich_creators: true,
+                            enrich_creator_mixes: false,
+                            creator_research: false,
+                            content_research: false,
+                            research_report: false,
+                            download_covers: false,
+                            download_slideshow_images: false,
+                        });
+                    }
+                    return replay(input, init);
+                },
+            }),
+        }).load(unit);
+        const promised = loaded.estimate({ body });
+        assertEquals(promised.evidence, {
+            actor_start: 1,
+            default_dataset_item: cap,
+        });
+        assertAlmostEquals(promised.credits.default, estimate, 1e-12);
+        const result = await loaded.run({ body });
+        assert(now > 300_000);
+        assertEquals(requests, [
+            "POST " + url,
+            "GET " + origin + "/v2/actor-runs/RUN1",
+            "GET " + origin + "/v2/actor-runs/RUN1",
+            "GET " + origin + "/v2/datasets/DS1/items",
+        ]);
+        assertEquals(result.httpStatus, 200);
+        assertEquals(result.output, items);
+        assertEquals(result.usage.evidence, {
+            actor_start: 1,
+            default_dataset_item: items.length,
+        });
+        assertAlmostEquals(result.usage.credits.default, cost, 1e-12);
+    }
+});
+
+Deno.test("Douyin Actor failure settles without a start or row charge", async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(DOUYIN),
+        input: inputFor(DOUYIN),
+        mode: "replay",
+        fixture: await loadFixture(`${HERE}fixtures/run-failed.json`),
+    });
+    assertEquals(result.httpStatus, 500);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("Douyin poll errors end the call without charging or restarting the Actor", async () => {
+    const fixture = await loadFixture(`${HERE}fixtures/run-succeeded.json`);
+    fixture.calls.length = 2;
+    fixture.calls[1].res = { status: 502, body: "Bad Gateway" };
+    const result = await runEndpoint({
+        unit: await testSealedUnit(DOUYIN),
+        input: inputFor(DOUYIN),
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 502);
+    assertEquals(result.output, {
+        message: "Apify API error",
+        raw: "Bad Gateway",
+    });
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("Douyin run deadline caps the last sleep and aborts only the started run", async () => {
+    const unit = await testSealedUnit(DOUYIN);
+    const requests: string[] = [];
+    const sleeps: number[] = [];
+    let now = 0;
+    const loaded = await new Engine({
+        now: () => new Date(now),
+        sleep: async (ms) => {
+            sleeps.push(ms);
+            now += ms;
+        },
+        transport: {
+            execute: async ({ method, url, timeouts }) => {
+                assertEquals(timeouts.requestMs, 600_000);
+                requests.push(method + " " + url);
+                if (method === "GET") {
+                    // Jump past the intervening polls, then cross the deadline.
+                    now = requests.length === 2
+                        ? unit.doc.timeouts.runMs - 100
+                        : now + 1;
+                }
+                return {
+                    status: 200,
+                    headers: {},
+                    body: JSON.stringify({
+                        data: { id: "RUN1", status: "RUNNING" },
+                    }),
+                };
+            },
+        },
+    }).load(unit);
+    await assertRejects(() => loaded.run(inputFor(DOUYIN)), Error, "TIMEOUT");
+    assertEquals(sleeps, [10_000, 100]);
+    const run = "https://api.apify.com/v2/actor-runs/RUN1";
+    assertEquals(requests, [
+        "POST " + unit.doc.request.url,
+        "GET " + run,
+        "GET " + run,
+        "POST " + run + "/abort",
+    ]);
 });
