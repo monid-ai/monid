@@ -8,6 +8,7 @@ import {
     testBundle,
     testSealedUnit,
 } from "@shared/testing";
+import { directTransport, Engine } from "@monid/connector-engine";
 
 const fixturesDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 
@@ -143,7 +144,7 @@ Deno.test("seltz#v1/search: input gates", async () => {
             JSON.stringify(body),
         );
     }
-    const accepted: Json[] = [
+    const accepted: Record<string, Json>[] = [
         { query: "x", scope: "news", from_date: "now-7d" },
         { query: "x", max_results: 0 },
         { query: "x", max_results: 1001 },
@@ -168,14 +169,26 @@ Deno.test("seltz#v1/search: input gates", async () => {
             },
         },
     ];
+    // The replay fixture matches on method and URL only, so record the body
+    // that reaches the wire: every accepted field, nulls included, is sent.
+    const sent: Json[] = [];
+    const response = fixture.calls[0].res;
+    const loaded = await new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (_url, init) => {
+                sent.push(JSON.parse(String(init?.body)));
+                return Promise.resolve(
+                    Response.json(response.body, { status: response.status }),
+                );
+            },
+        }),
+    }).load(unit);
     for (const body of accepted) {
-        const result = await runEndpoint({
-            unit,
-            input: { body },
-            mode: "replay",
-            fixture,
-        });
+        sent.length = 0;
+        const result = await loaded.run({ body });
         assertEquals(result.isProviderError, false, JSON.stringify(body));
+        assertEquals(sent, [{ tier: "pro", ...body }]);
     }
 });
 

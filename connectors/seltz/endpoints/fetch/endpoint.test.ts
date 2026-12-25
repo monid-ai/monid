@@ -7,6 +7,7 @@ import {
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
+import { directTransport, Engine } from "@monid/connector-engine";
 
 const fixturesDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 
@@ -89,14 +90,26 @@ Deno.test("seltz#v1/fetch: input gates", async () => {
             timeout_ms: null,
         },
     ];
+    // The replay fixture matches on method and URL only, so record the body
+    // that reaches the wire: every accepted field, nulls included, is sent.
+    const sent: Json[] = [];
+    const response = fixture.calls[0].res;
+    const loaded = await new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (_url, init) => {
+                sent.push(JSON.parse(String(init?.body)));
+                return Promise.resolve(
+                    Response.json(response.body, { status: response.status }),
+                );
+            },
+        }),
+    }).load(unit);
     for (const body of accepted) {
-        const result = await runEndpoint({
-            unit,
-            input: { body },
-            mode: "replay",
-            fixture,
-        });
+        sent.length = 0;
+        const result = await loaded.run({ body });
         assertEquals(result.isProviderError, false, JSON.stringify(body));
+        assertEquals(sent, [body]);
     }
 });
 
