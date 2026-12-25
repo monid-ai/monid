@@ -1,0 +1,88 @@
+{
+    "name": "google-trends-ok",
+    "description": "SearchApi google_trends happy path for {\"q\": \"Java,Python,Ruby,Assembly,JavaScript\", \"data_type\": \"TIMESERIES\"} (arrays trimmed by record). 1 search per call; no vendor meter on the envelope, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=Java%2CPython%2CRuby%2CAssembly%2CJavaScript&data_type=TIMESERIES&engine=google_trends"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "search_G6ZMRV4jp7tYJMLAKk2X071E",
+                        "status": "Success",
+                        "created_at": "2026-12-16T10:40:43Z",
+                        "request_time_taken": 2.69,
+                        "parsing_time_taken": 0,
+                        "total_time_taken": 2.69,
+                        "request_url": "https://trends.google.com/trends/explore?q=Java%2CPython%2CRuby%2CAssembly%2CJavaScript&geo=&tz=420&date=today 12-m&cat=0",
+                        "html_url": "https://www.searchapi.io/api/v1/searches/search_G6ZMRV4jp7tYJMLAKk2X071E.html",
+                        "json_url": "https://www.searchapi.io/api/v1/searches/search_G6ZMRV4jp7tYJMLAKk2X071E"
+                    },
+                    "search_parameters": {
+                        "engine": "google_trends",
+                        "q": "Java,Python,Ruby,Assembly,JavaScript",
+                        "geo": "",
+                        "tz": "420",
+                        "data_type": "TIMESERIES",
+                        "cat": "0",
+                        "region": "COUNTRY",
+                        "time": "today 12-m"
+                    },
+                    "interest_over_time": {
+                        "averages": [
+                            {
+                                "query": "Java",
+                                "value": 35
+                            },
+                            {
+                                "query": "Python",
+                                "value": 61
+                            }
+                        ],
+                        "timeline_data": [
+                            {
+                                "date": "Dec 14\u2009\u2013\u200920, 2025",
+                                "timestamp": "1765670400",
+                                "values": [
+                                    {
+                                        "query": "Java",
+                                        "value": "34",
+                                        "extracted_value": 34,
+                                        "has_data": true
+                                    },
+                                    {
+                                        "query": "Python",
+                                        "value": "59",
+                                        "extracted_value": 59,
+                                        "has_data": true
+                                    }
+                                ]
+                            },
+                            {
+                                "date": "Dec 21\u2009\u2013\u200927, 2025",
+                                "timestamp": "1766275200",
+                                "values": [
+                                    {
+                                        "query": "Java",
+                                        "value": "29",
+                                        "extracted_value": 29,
+                                        "has_data": true
+                                    },
+                                    {
+                                        "query": "Python",
+                                        "value": "44",
+                                        "extracted_value": 44,
+                                        "has_data": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

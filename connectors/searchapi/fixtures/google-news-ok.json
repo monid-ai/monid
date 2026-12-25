@@ -1,0 +1,85 @@
+{
+    "name": "google-news-ok",
+    "description": "SearchApi google_news happy path for {\"q\": \"Jeff Bezos news\", \"location\": \"New York,United States\"} (arrays trimmed by record). 1 search per call; no vendor meter on the envelope, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=Jeff+Bezos+news&location=New+York%2CUnited+States&engine=google_news"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "search_J70QVB41KphM6DwVAkqLy9mx",
+                        "status": "Success",
+                        "created_at": "2026-12-16T10:40:18Z",
+                        "request_time_taken": 1.01,
+                        "parsing_time_taken": 0.02,
+                        "total_time_taken": 1.03,
+                        "request_url": "https://www.google.com/search?q=Jeff+Bezos+news&oq=Jeff+Bezos+news&gl=us&hl=en&uule=w+CAIQICIWTmV3IFlvcmssVW5pdGVkIFN0YXRlcw&tbm=nws&ie=UTF-8",
+                        "html_url": "https://www.searchapi.io/api/v1/searches/search_J70QVB41KphM6DwVAkqLy9mx.html",
+                        "json_url": "https://www.searchapi.io/api/v1/searches/search_J70QVB41KphM6DwVAkqLy9mx"
+                    },
+                    "search_parameters": {
+                        "engine": "google_news",
+                        "q": "Jeff Bezos news",
+                        "device": "desktop",
+                        "location": "New York,United States",
+                        "location_used": "New York,United States",
+                        "hl": "en",
+                        "gl": "us"
+                    },
+                    "search_information": {
+                        "query_displayed": "Jeff Bezos news",
+                        "total_results": 15600,
+                        "time_taken_displayed": 0.31,
+                        "detected_location": "New York",
+                        "has_no_results_for": false
+                    },
+                    "organic_results": [
+                        {
+                            "position": 1,
+                            "title": "Jeff Bezos\u2019 Ex Makes Largest Disclosed Donation Yet",
+                            "link": "https://www.google.com/goto?url=CAESnAEBxCJF18Fl4uBemm2sQUDj-xvUNK0r9DRz0kxDQkm9TPEs5oSx-aClqH56WhrZx_6WHuifes6ULVAYK57E01cQTkxBjeTDSAs5mrLnyZdyORbFPFZF4xQDEVZ3PwQFjB4z7waKhu9rh7uCIRRfVvXvZOzRFMPx9KppSiakWp2KZ7mYru-dHlYRyCMmCof9VY45CEUJHtf_45lqKEE&gsessionid=K5mAfE-inChkDuAoWpafgZ_uj9CSop0tCwJsmh5dUL7Shs8gBsvgxQ",
+                            "link_token": "Dc2feu3S-97H2URYsk4RmI8q_ARksZbCpgLH5VrtYnOUFzQW4rkqKiX6GiXIgEM143Wt47NxohCZ8om9WcHd0hJFh0cO3PYRUkjVzu13VtYEfqRB3VnYYNrXw3BDFW78vviaTyg4sYqrW9zK-PfVXXFG1q_x9r47UShQcfselCP2MWUqxqWgT-4CjqMI_RAQBWUbxix9oq1Nk9vDDhBD7cZZn2sdqwMQTkkaCUPcomEYVVnOv2NUyjwV09KYWZZ42Vx2Vmm-P5zpc4rYKSaaTwyajPUt-XBzinIIbvDl31H7xRA--oMGonSNC3LkCutC9--aH6F9Idgd0N4qLHixqAJbQ",
+                            "source": "The Daily Beast",
+                            "date": "4 hours ago",
+                            "iso_date": "2026-12-16T06:53:16Z",
+                            "snippet": "The gift is also the largest donation the hunger-relief nonprofit has ever received.",
+                            "favicon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAUVBMVEXqBgb////1g4P1h4fzbm7xWlr0eHjwT0/++PjzdXX4srL5uLjrEBD4r6/5vb384ODxXl796urvPj72kZHwS0v0fn76xMTtKyv82dn709P+7++hDgFIAAAAXklEQVQYlY3PyQ6AIAwEUMayCCKuuP3/h6pESDCa0MMc3qGdMlYwFVA3lq5sI7gOPcENGB8QGpqgJswROOQH+AVrBoBhGbTbe4cE/wUZzvoE+wFBd6pU3YTqxpa8egLFbQNWldCvIQAAAABJRU5ErkJggg==",
+                            "thumbnail": "data:image/webp;base64,UklGRg4DAABXRUJQVlA4IAIDAACwEwCdASpcAFwAPz1az2evo6+vljHwJ4lAGMcWESx9q0xIspPNIp4bp8QtxTX3vzoAlURxX+MNrqZrkjXtNvc6T31KIO2SEJTIobPB8OQFxDP6YIRq8YyaQ65CY/zbKxrojq/X6/FjECfYgWSOZ8+fXC51pHsy5JRCcFBgXy4DkBLGXm4duh1ysvbg7dhfk8zyuGmVq4oiUS9BBt0lVV+nNZgfe0HAAP7v0A9ekiSNPm/m2dWNVraE1e6JSYuF/5GAcxCON9yi7/y6u6VFv4klZcFdm1B/1G+D6BVRhNRZqRkop3AXynI+eOytrkOQ9bak3t9bMDG3OJjZ/9/aeimd3Pff8q9B533bpM3ga6xBzaiCP+yZd8kUnY3bPMfVqzRCI9pMTltWAc6c9XhjPEgGMPZhYw8GoSPU6ylhaW3jE3TFV8AXe6Q8wuP+xzfEzHvM9"
+                        },
+                        {
+                            "position": 2,
+                            "title": "Jeff Bezos\u2019 ex-wife MacKenzie Scott makes her biggest known donation of $1 billion",
+                            "link": "https://www.google.com/goto?url=CAESpgEBxCJF18sbdWY9yGKiz6bbA8qmXFwYM4d5ZrseDVodH2bedYFEeaKSwiDpxK5BPogxDYyRLxJ1O5mn6L3zjxhU_HmLFdPzlJOGu5mpdsAufOACrzMqJk4s2PHyojvvN-23t0RHXePd-lstDirTkrd21ccFy_bCL7ONcf4RhEw0Lj5nH5Uf1gDGRk9RYq3RfY6alfN_K4WGlkpsibDTy3_tGPQlsNnO&gsessionid=K5mAfE-inChkDuAoWpafgZ_uj9CSop0tCwJsmh5dUL7Shs8gBsvgxQ",
+                            "link_token": "8oFNADP4_RTKJGfp_Q6ZKNMIxXBTjwvJn_TZ0XWL6CbOElDeand2KgVdHguquMw7zF28e_uIsVKEbVnKhB7T2GRlJTDTWcehXyVSBlcabYOuIYeCnX3d9oTYt7Kny7kW8H1-wovOqEvaihHvHltLmgi0hNqnx4rimkSpVin9JNiqgFLcY5FDeLQy2LwrhO5TbzrErGamB4JOd3keNdO61HYIiQGNUGaLo7MRxek7JaCmVGZpZKleejXSHXoyGBrL57XA68myPY8XeKQ0Nh_yJBLPvu--WVng7gSrx7WxxWNKrg_3mIXmjkxx4gSN0AyQ--9znFAlRLzOvXRn5R--o4rst-WYxhzoL-IDCLNtbQ",
+                            "source": "The Independent",
+                            "date": "40 minutes ago",
+                            "iso_date": "2026-12-16T10:00:00Z",
+                            "snippet": "The grant to Feeding America's network is the biggest donation in the nonprofit's history.",
+                            "favicon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACbElEQVQ4jZWTS0wTURSGv5k7M5WHBRIQUsAHStBSUyKQ2ETBIIox4bGBsse4c4GBhRs1ujImiiFuGnQtdAUrMIiiCxZi3CgRokJAGhNshKFYWpi5LqAFREn8l+ee/zz++x9FSsl2xPoGqmLBgSvrY+M1QP5meF7zVYw4mht6HC0Nr7fnK4kC1lzIGWlrD1gTk372gHCX9KY/eXhVFLrMZAFrLuQ06/zDMhavJBbbi7/R1bn/nXOot0YUukwVINLW3qMePVypV/tA1/7N1DUMfxMYenmkrT0AIG64T1XF+wfvG/UX0SvLEMVFyOUIciG8g6sWuNCrfSiaxvrb98iFsEctcL0UnaTdtb/MeMXJE2BLNM9xjJozyEUTe3p2g3wwH6O+DkdLI9F73RCPAyDNZU10LtndgNOenkXJykTNywVdQ/",
+                            "thumbnail": "data:image/webp;base64,UklGRggEAABXRUJQVlA4IPwDAABwFgCdASpcAFwAP11g12uyo7KylxJQK4lNYSsrBo+rkDZ3CzMIq6ea8IH8Inim+zWnI96gSv9fmsTBTDHIk5lpmZiY1PzfWRcFttteGqyJOgl/E6hUrcilc+3W3Dxg2j5RxhAEKJlZw0QDVWq1zBhzI6UTzOaJewk4bA+4PSdEUX/0kxWxGymB9JxtwGcI1pz1bR4FriJQXCv8XoJL1whxW54mBibNNSAgum6JBClufpS80/qQ94f1s+9x8AD+0DSPY2qO0KhfsP2293/RBTBMMx+4oojBE9plCO5sVy646u0L6UcpNFkbrPb340uxc5QwI0F0EsolWen/D8e1ZyTkU+d7fM/UsmPjiiInmk4+0d4YhP3Vh5T3HBoaSCjFxkRq1djMGCyyUVr2RGPHD3SRFhIejFvb4+vAEuqwaBKQjs+QVVpt/BKkzl4nH1q/jMI8x"
+                        }
+                    ],
+                    "pagination": {
+                        "current": 1,
+                        "next": "https://www.google.com/search?q=Jeff+Bezos+news&sca_esv=41ca7d4a7665077c&hl=en&gl=us&tbm=nws&sxsrf=AKL5yDhVF8qPXzIhiKK_I0HR_Cs3Huotog:1797417619046&ei=k2oia5dj4Jim1A-7t9LgAQ&start=10&sa=N&ved=2ahUKEwjX-Ma13teYAxVgjIkEHbubFBwQ8NMDegQIHxAW",
+                        "other_pages": {
+                            "2": "https://www.google.com/search?q=Jeff+Bezos+news&sca_esv=41ca7d4a7665077c&hl=en&gl=us&tbm=nws&sxsrf=AKL5yDhVF8qPXzIhiKK_I0HR_Cs3Huotog:1797417619046&ei=k2oia5dj4Jim1A-7t9LgAQ&start=10&sa=N&ved=2ahUKEwjX-Ma13teYAxVgjIkEHbubFBwQ8tMDegQIHxAE",
+                            "3": "https://www.google.com/search?q=Jeff+Bezos+news&sca_esv=41ca7d4a7665077c&hl=en&gl=us&tbm=nws&sxsrf=AKL5yDhVF8qPXzIhiKK_I0HR_Cs3Huotog:1797417619046&ei=k2oia5dj4Jim1A-7t9LgAQ&start=20&sa=N&ved=2ahUKEwjX-Ma13teYAxVgjIkEHbubFBwQ8tMDegQIHxAG",
+                            "4": "https://www.google.com/search?q=Jeff+Bezos+news&sca_esv=41ca7d4a7665077c&hl=en&gl=us&tbm=nws&sxsrf=AKL5yDhVF8qPXzIhiKK_I0HR_Cs3Huotog:1797417619046&ei=k2oia5dj4Jim1A-7t9LgAQ&start=30&sa=N&ved=2ahUKEwjX-Ma13teYAxVgjIkEHbubFBwQ8tMDegQIHxAI",
+                            "5": "https://www.google.com/search?q=Jeff+Bezos+news&sca_esv=41ca7d4a7665077c&hl=en&gl=us&tbm=nws&sxsrf=AKL5yDhVF8qPXzIhiKK_I0HR_Cs3Huotog:1797417619046&ei=k2oia5dj4Jim1A-7t9LgAQ&start=40&sa=N&ved=2ahUKEwjX-Ma13teYAxVgjIkEHbubFBwQ8tMDegQIHxAK",
+                            "6": "https://www.google.com/search?q=Jeff+Bezos+news&sca_esv=41ca7d4a7665077c&hl=en&gl=us&tbm=nws&sxsrf=AKL5yDhVF8qPXzIhiKK_I0HR_Cs3Huotog:1797417619046&ei=k2oia5dj4Jim1A-7t9LgAQ&start=50&sa=N&ved=2ahUKEwjX-Ma13teYAxVgjIkEHbubFBwQ8tMDegQIHxAM",
+                            "7": "https://www.google.com/search?q=Jeff+Bezos+news&sca_esv=41ca7d4a7665077c&hl=en&gl=us&tbm=nws&sxsrf=AKL5yDhVF8qPXzIhiKK_I0HR_Cs3Huotog:1797417619046&ei=k2oia5dj4Jim1A-7t9LgAQ&start=60&sa=N&ved=2ahUKEwjX-Ma13teYAxVgjIkEHbubFBwQ8tMDegQIHxAO",
+                            "8": "https://www.google.com/search?q=Jeff+Bezos+news&sca_esv=41ca7d4a7665077c&hl=en&gl=us&tbm=nws&sxsrf=AKL5yDhVF8qPXzIhiKK_I0HR_Cs3Huotog:1797417619046&ei=k2oia5dj4Jim1A-7t9LgAQ&start=70&sa=N&ved=2ahUKEwjX-Ma13teYAxVgjIkEHbubFBwQ8tMDegQIHxAQ",
+                            "9": "https://www.google.com/search?q=Jeff+Bezos+news&sca_esv=41ca7d4a7665077c&hl=en&gl=us&tbm=nws&sxsrf=AKL5yDhVF8qPXzIhiKK_I0HR_Cs3Huotog:1797417619046&ei=k2oia5dj4Jim1A-7t9LgAQ&start=80&sa=N&ved=2ahUKEwjX-Ma13teYAxVgjIkEHbubFBwQ8tMDegQIHxAS",
+                            "10": "https://www.google.com/search?q=Jeff+Bezos+news&sca_esv=41ca7d4a7665077c&hl=en&gl=us&tbm=nws&sxsrf=AKL5yDhVF8qPXzIhiKK_I0HR_Cs3Huotog:1797417619046&ei=k2oia5dj4Jim1A-7t9LgAQ&start=90&sa=N&ved=2ahUKEwjX-Ma13teYAxVgjIkEHbubFBwQ8tMDegQIHxAU"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

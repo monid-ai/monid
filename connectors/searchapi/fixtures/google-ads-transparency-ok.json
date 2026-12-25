@@ -1,0 +1,77 @@
+{
+    "name": "google-ads-transparency-ok",
+    "description": "SearchApi google_ads_transparency_center happy path for {\"domain\": \"tesla.com\", \"time_period\": \"last_30_days\"} (arrays trimmed by record). 1 search per call; no vendor meter on the envelope, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?domain=tesla.com&time_period=last_30_days&engine=google_ads_transparency_center"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "search_mOgBEZe50gHD6KOMDkzwL3jW",
+                        "status": "Success",
+                        "created_at": "2026-12-16T10:39:54Z",
+                        "request_time_taken": 1.4,
+                        "parsing_time_taken": 0.02,
+                        "total_time_taken": 1.42,
+                        "request_url": "https://adstransparency.google.com?domain=tesla.com&region=ANYWHERE&preset-date=Last+30+days",
+                        "html_url": "https://www.searchapi.io/api/v1/searches/search_mOgBEZe50gHD6KOMDkzwL3jW.html",
+                        "json_url": "https://www.searchapi.io/api/v1/searches/search_mOgBEZe50gHD6KOMDkzwL3jW"
+                    },
+                    "search_parameters": {
+                        "engine": "google_ads_transparency_center",
+                        "domain": "tesla.com",
+                        "time_period": "last_30_days",
+                        "num": 40,
+                        "region": "ANYWHERE"
+                    },
+                    "search_information": {
+                        "total_results": 2000
+                    },
+                    "ad_creatives": [
+                        {
+                            "position": 1,
+                            "id": "CR15699618472189231105",
+                            "target_domain": "tesla.com",
+                            "advertiser": {
+                                "id": "AR13919024854897524737",
+                                "name": "\u53f0\u7063\u7279\u65af\u62c9\u6c7d\u8eca\u6709\u9650\u516c\u53f8"
+                            },
+                            "first_shown_datetime": "2026-06-11T10:43:11Z",
+                            "last_shown_datetime": "2026-12-16T10:17:57Z",
+                            "total_days_shown": 188,
+                            "format": "text",
+                            "image": {
+                                "link": "https://tpc.googlesyndication.com/archive/simgad/12058078859495799330",
+                                "height": 265,
+                                "width": 364
+                            },
+                            "details_link": "https://adstransparency.google.com/advertiser/AR13919024854897524737/creative/CR15699618472189231105?region=ANYWHERE"
+                        },
+                        {
+                            "position": 2,
+                            "id": "CR00453580097287356417",
+                            "target_domain": "tesla.com",
+                            "advertiser": {
+                                "id": "AR17828074650563772417",
+                                "name": "Tesla Inc."
+                            },
+                            "first_shown_datetime": "2026-07-31T04:02:10Z",
+                            "last_shown_datetime": "2026-12-16T10:12:33Z",
+                            "total_days_shown": 139,
+                            "format": "text",
+                            "details_link": "https://adstransparency.google.com/advertiser/AR17828074650563772417/creative/CR00453580097287356417?region=ANYWHERE",
+                            "details_script_link": "https://displayads-formats.googleusercontent.com/ads/preview/content.js?client=ads-integrity-transparency&obfuscatedCustomerId=9682895437&creativeId=819022325483&uiFeatures=12,54&adGroupId=182326782130&overlay=%3DH4sIAAAAAAAAAO2YS6gkZxmG05MZc9LB8XAWekwgHoKcyGDPqUvfKnCQuldXdVV33S8Ibd26Ll23rqru6qrVIARXatCVgiCKEUcXWQgulKAuAiKCK124UQKiuFBQcZFF5JhJ8DKbSSYbmVrWy19f_fwP3_t-P_tM_yj0bS-JMv_kQ_0PKn6V2Gd8VNqZZ7NG_ynPr9wyKuooz05mfVoJ_TM3r-qzwC7OHL9ufD87K_y6zJMzO_POSO0sKPOmOvP3ftmetb5d3j6Tm6h2w7M6PyMT363LyGU"
+                        }
+                    ],
+                    "pagination": {
+                        "next_page_token": "Q2dvQVA3em1kUkdMUTBRSEVoQ2c1c3YrMlVXSWpSUVZ6YUFBQUFBQUdnbjgrR0d2K0ZNZGFZOD0="
+                    }
+                }
+            }
+        }
+    ]
+}

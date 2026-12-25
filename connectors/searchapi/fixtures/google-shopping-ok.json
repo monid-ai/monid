@@ -1,0 +1,99 @@
+{
+    "name": "google-shopping-ok",
+    "description": "SearchApi google_shopping happy path for {\"q\": \"PS5\", \"gl\": \"us\", \"hl\": \"en\", \"location\": \"California,United States\"} (arrays trimmed by record). 1 search per call; no vendor meter on the envelope, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=PS5&gl=us&hl=en&location=California%2CUnited+States&engine=google_shopping"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "search_WDz0ZKeWNOc63NalzkQyABpo",
+                        "status": "Success",
+                        "created_at": "2026-12-16T10:40:33Z",
+                        "request_time_taken": 6.27,
+                        "parsing_time_taken": 0.07,
+                        "total_time_taken": 6.34,
+                        "request_url": "https://www.google.com/search?udm=28&q=PS5&oq=PS5&uule=w+CAIQICIYQ2FsaWZvcm5pYSxVbml0ZWQgU3RhdGVz&sourceid=chrome&ie=UTF-8&hl=en&gl=us",
+                        "html_url": "https://www.searchapi.io/api/v1/searches/search_WDz0ZKeWNOc63NalzkQyABpo.html",
+                        "json_url": "https://www.searchapi.io/api/v1/searches/search_WDz0ZKeWNOc63NalzkQyABpo"
+                    },
+                    "search_parameters": {
+                        "engine": "google_shopping",
+                        "q": "PS5",
+                        "location": "California,United States",
+                        "location_used": "California,United States",
+                        "hl": "en",
+                        "gl": "us"
+                    },
+                    "search_information": {
+                        "query_displayed": "PS5",
+                        "detected_location": "California"
+                    },
+                    "filters": [
+                        {
+                            "options": [
+                                {
+                                    "text": "On sale",
+                                    "shoprs": "CAESBEoCGAEYBioIUFM1IHNhbGUyEwgGEgdPbiBzYWxlGAIiBEoCGAFY2uYgYAI"
+                                },
+                                {
+                                    "text": "Nearby",
+                                    "shoprs": "CAEYAyoKUFM1IG5lYXJieTIMCAMSBk5lYXJieRgCWNrmIGAC"
+                                }
+                            ]
+                        },
+                        {
+                            "options": [
+                                {
+                                    "text": "PlayStation Controllers",
+                                    "shoprs": "CAEYCSobcGxheXN0YXRpb24gY29udHJvbGxlcnMgcHM1MhsICRIXUGxheVN0YXRpb24gQ29udHJvbGxlcnNgAg"
+                                },
+                                {
+                                    "text": "PlayStation Games",
+                                    "shoprs": "CAEYCSoVcGxheXN0YXRpb24gZ2FtZXMgcHM1MhUICRIRUGxheVN0YXRpb24gR2FtZXNgAg"
+                                }
+                            ]
+                        }
+                    ],
+                    "shopping_results": [
+                        {
+                            "position": 1,
+                            "prds": "9589690148690594165",
+                            "title": "PS5",
+                            "product_link": "https://www.google.com/search?q=PS5&ibp=oshop&prds=headlineOfferDocid:9589690148690594165,imageDocid:12368077823490944281,pvo:3,pvt:hg&gl=us&hl=en&udm=28",
+                            "offers_link": "https://www.google.com/search?q=PS5&ibp=oshop&prds=headlineOfferDocid:9589690148690594165,imageDocid:12368077823490944281,pvo:3,pvt:hg&gl=us&hl=en&udm=28",
+                            "price": "$185.00",
+                            "extracted_price": 185,
+                            "original_price": "$499",
+                            "extracted_original_price": 499,
+                            "rating": 5,
+                            "reviews": 9,
+                            "tag": "62% OFF",
+                            "delivery": "Free delivery",
+                            "seller": "Poshmark",
+                            "thumbnail": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQ_tPwH2e24FQ_xG7t6m7L0awbz66VXs_1C2f6QIE39j2iRXCHULrdEYE_0i0p5UEMpBSWyuDdg-0hh-Abu4quCxt3XXfrAUr6pP87Qjj_BDxAz0ka_-3zC",
+                            "product_token": "eyJxIjoiUFM1IiwiZ2wiOiJ1cyIsImhsIjoiZW4iLCJ1dWxlIjoidytDQUlRSUNJWVEyRnNhV1p2Y201cFlTeFZibWwwWldRZ1UzUmhkR1Z6IiwiZWkiOiJwMm9pYTRQeEhyVFk1Tm9QMl9hajRRcyIsInByb2R1Y3RpZCI6Ijk1ODk2OTAxNDg2OTA1OTQxNjUiLCJoZWFkbGluZU9mZmVyRG9jaWQiOiI5NTg5NjkwMTQ4NjkwNTk0MTY1IiwicmRzIjoiUENfMTEyNjY4NzY3MzExMTk3NjMxNTZ8UFJPRF9QQ18xMTI2Njg3NjczMTExOTc2MzE1NiIsImltYWdlRG9jaWQiOiIxMjM2ODA3NzgyMzQ5MDk0NDI4MSIsInB2byI6MywicHZ0IjoiaGciLCJvYXB2ZmMiOiJFb3dEQ3N3Q1FVUkVZbGRsV2twWU1YQnlOMVJmYzJKc2VIWXlieTFIWW1GV2MzbGlhbUpSUmxReVIx"
+                        },
+                        {
+                            "position": 2,
+                            "prds": "7527499248850542539",
+                            "title": "PS5",
+                            "product_link": "https://www.google.com/search?q=PS5&ibp=oshop&prds=headlineOfferDocid:7527499248850542539,imageDocid:8166235085733294416,pvo:3,pvt:hg&gl=us&hl=en&udm=28",
+                            "offers_link": "https://www.google.com/search?q=PS5&ibp=oshop&prds=headlineOfferDocid:7527499248850542539,imageDocid:8166235085733294416,pvo:3,pvt:hg&gl=us&hl=en&udm=28",
+                            "price": "$92.00",
+                            "extracted_price": 92,
+                            "seller": "Whatnot",
+                            "thumbnail": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQyHAr3OpiZdCV0hhfSIJTQLxx0tyVKtGGnZdyKwjuytM_WRUqenogIWis3zLaq-YKuG0piJwqi0g49cy9P3h5qPGSvl8lFxiUCr2_lgDg",
+                            "product_token": "eyJxIjoiUFM1IiwiZ2wiOiJ1cyIsImhsIjoiZW4iLCJ1dWxlIjoidytDQUlRSUNJWVEyRnNhV1p2Y201cFlTeFZibWwwWldRZ1UzUmhkR1Z6IiwiZWkiOiJwMm9pYTRQeEhyVFk1Tm9QMl9hajRRcyIsInByb2R1Y3RpZCI6Ijc1Mjc0OTkyNDg4NTA1NDI1MzkiLCJoZWFkbGluZU9mZmVyRG9jaWQiOiI3NTI3NDk5MjQ4ODUwNTQyNTM5IiwiaW1hZ2VEb2NpZCI6IjgxNjYyMzUwODU3MzMyOTQ0MTYiLCJwdm8iOjMsInB2dCI6ImhnIiwib2FwdmZjIjoiRXN3Q0Nvd0NRVVJFWWxkbFdVOXVVSEY0WlhveVIycGpibmN4UkVWT2VWazVRVmhMTTNSUlJpMVFVa2xGWmtWUmNuQXpkWGxxVFZOcU1rbFNSM3AyYVRNMlVtNTJOWEZUZUdoTlZtazBiM1UzZGxJeVVsUXhRMlZZ"
+                        }
+                    ],
+                    "all_filters_token": "eyJ2ZXQiOiIxMmFoVUtFd2pENEttXzN0ZVlBeFUwTEZrRkhWdjdLTHdRN2NvTWVnUUlHUkFDLi5pIiwiZWkiOiJwMm9pYTRQeEhyVFk1Tm9QMl9hajRRcyIsIm9waSI6Ijk1NTc2ODk3IiwicSI6IlBTNSIsImdsIjoidXMiLCJobCI6ImVuIiwidXVsZSI6IncrQ0FJUUlDSVlRMkZzYVdadmNtNXBZU3hWYm1sMFpXUWdVM1JoZEdWeiIsInVkbSI6IjI4IiwieXYiOiIzIiwiY3MiOiIxIiwiYXN5bmMiOiJxdWVyeTpQUzUsX2Jhc2VqczolMkZ4anMlMkZfJTJGanMlMkZrJTNEeGpzLnMuZW4uTS1uRGFiN3FwOUkuMjAyMy5PJTJGYW0lM0RBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+                }
+            }
+        }
+    ]
+}

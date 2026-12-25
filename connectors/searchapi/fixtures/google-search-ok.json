@@ -1,0 +1,237 @@
+{
+    "name": "google-search-ok",
+    "description": "SearchApi google happy path for {\"q\": \"chatgpt\"} (arrays trimmed by record). 1 search per call; no vendor meter on the envelope, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=chatgpt&engine=google"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "search_DWmO1QkoEbuV5YwYP4J2r8Ga",
+                        "status": "Success",
+                        "created_at": "2026-12-16T10:40:28Z",
+                        "request_time_taken": 2.39,
+                        "parsing_time_taken": 0.09,
+                        "total_time_taken": 2.48,
+                        "request_url": "https://www.google.com/search?q=chatgpt&oq=chatgpt&gl=us&hl=en",
+                        "html_url": "https://www.searchapi.io/api/v1/searches/search_DWmO1QkoEbuV5YwYP4J2r8Ga.html",
+                        "json_url": "https://www.searchapi.io/api/v1/searches/search_DWmO1QkoEbuV5YwYP4J2r8Ga"
+                    },
+                    "search_parameters": {
+                        "engine": "google",
+                        "q": "chatgpt",
+                        "device": "desktop",
+                        "hl": "en",
+                        "gl": "us"
+                    },
+                    "search_information": {
+                        "query_displayed": "chatgpt",
+                        "total_results": 687000,
+                        "time_taken_displayed": 0.17,
+                        "detected_location": "Clay County, Indiana",
+                        "has_no_results_for": false
+                    },
+                    "ai_overview": {
+                        "text_blocks": [
+                            {
+                                "type": "paragraph",
+                                "answer": "ChatGPT is a generative AI chatbot and assistant developed by OpenAI (launched November 30, 2022) that answers questions, writes and edits text, generates images, codes, and helps with multi-step tasks. You can start on the web at ChatGPT or grab the ChatGPT Android app on Google Play.",
+                                "reference_indexes": [
+                                    0,
+                                    1
+                                ]
+                            },
+                            {
+                                "type": "header",
+                                "answer": "What It Can Do"
+                            }
+                        ],
+                        "markdown": "ChatGPT is a generative AI chatbot and assistant developed by OpenAI (launched November 30, 2022) that answers questions, writes and edits text, generates images, codes, and helps with multi-step tasks. You can start on the web at ChatGPT or grab the ChatGPT Android app on Google Play. [0](https://www.google.com/goto?url=CAESTwHEIkXXGvCOIoastBJiuICAU4UPmCwlr9w324mYp0vqnMua-ybJFTuEqyPJpV8cmR1ZF8Kp9iaLf1BForyhuMycOQf-Gb6umLXUehwlliw) [1](https://play.google.com/store/apps/details?id=com.openai.cha",
+                        "reference_links": [
+                            {
+                                "index": 0,
+                                "title": "ChatGPT: Chat, Work, Create & Code with AI",
+                                "link": "https://www.google.com/goto?url=CAESTwHEIkXXGvCOIoastBJiuICAU4UPmCwlr9w324mYp0vqnMua-ybJFTuEqyPJpV8cmR1ZF8Kp9iaLf1BForyhuMycOQf-Gb6umLXUehwlliw",
+                                "link_token": "HhJVlSoHcVGfzECmh3kXh7SFFwFncuZAkqBuAaQ46AFR-yph-coMJ6zv4hvvtgSeDbmfNOXeYGcIK9QTbeah7AjUZzqx3-REN4xyTVZoDZg5gLqo7GYdgUlAqdCCQewNfjWBWVZY_cv1xTbeAKqntIqwbQXhakMCmZ6F--z9m4TZrE3aIiqXoi--kyh_aqKSmsQJpIqEx4qI6A",
+                                "snippet": "Use ChatGPT to answer questions, write, create images, complete work, and code\u2014all in one place. Get started for free or download ...",
+                                "source": "ChatGPT",
+                                "favicon": "https://encrypted-tbn2.gstatic.com/faviconV2?url=https://chatgpt.com&client=AIM&size=32&type=FAVICON&fallback_opts=TYPE,SIZE,URL",
+                                "thumbnail": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQ7H0Gj_YnfmPTUBCTJoLcI8nZkZAhgzFYU5QqCdf6HABm31mcYVH3W0Xj1Sa9BXrez6sLwxw8ws6DQiV8o71aLhraRbZZfPqXDvlyxHI9UEbDy5XXTNL5FMotngYiao_5JAdbB7WqC6K4mbdSQfsLdvfQ"
+                            },
+                            {
+                                "index": 1,
+                                "title": "ChatGPT - Apps on Google Play",
+                                "link": "https://play.google.com/store/apps/details?id=com.openai.chatgpt",
+                                "snippet": "ChatGPT: OpenAI app (free, contains ads, in-app purchases, Teen rating, 1B+ downloads, 4.8 rating, Editors' Choice, #2 top grossin...",
+                                "source": "Google Play",
+                                "favicon": "https://encrypted-tbn2.gstatic.com/faviconV2?url=https://play.google.com&client=AIM&size=32&type=FAVICON&fallback_opts=TYPE,SIZE,URL",
+                                "thumbnail": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcRN6iryIUZM6WqkULyLHFCxe1WbmbH-yTuQrgZ2lVjSekxYXe_3gFH4ZBTnTpaDt4U_dvt7b5HKpBRlellXC4kadbLvPiJCpsg3HV48sF-nOzqvyCF9_wJYOwWCye23XFl63vx5LJw4Iwbf_s1dsNOoF84"
+                            }
+                        ]
+                    },
+                    "ads": [
+                        {
+                            "position": 1,
+                            "block_position": "top",
+                            "title": "ChatGPT: smart and simple AI",
+                            "source": "ChatGPT",
+                            "domain": "chatgpt.com",
+                            "displayed_link": "https://www.chatgpt.com",
+                            "tracking_link": "https://www.google.com/aclk?sa=L&ai=DChsSEwjuzpi63teYAxUDWbgHHRB9A28YACICCAEQABoCbWQ&co=1&gclid=EAIaIQobChMI7s6Yut7XmAMVA1m4Bx0QfQNvEAAYASAAEgIcP_D_BwE&cid=CAASugHkaOn1CKZT7GEghrj5iY-s6BaSjq6yIbzyH23mqtd5PWbV1rO-tBIuPWueeEhDH4dBXDWUpJtiCo7sn2WwotKUZqwjL_qUbSlKvL7qdd01OI-_Q4qrzDxxek0oec8cb7H41PF0i6yz023Nyi6LHTlwh7_9Hg6KLfcAYmLkc1TkxpC5EDnQwxh3xVOL0_DpEH64zrWNaEOpmX0QN5wY3FR_J447rCS2xynh-no5ZwVuUhxa1ZK3G1U_lwA&cce=1&sig=AOD64_1IzEPWNLD-w3SROnrUKrzfqVc7lg&q&adurl",
+                            "snippet": "ChatGPT: AI at your fingertips \u2014 Try the official ChatGPT and see what AI can do. Available for everyone. Discover a world of possibilities with ChatGPT. Easy to use, available anytime, anywhere. ChatGPT: AI you can trust.",
+                            "sitelinks": {
+                                "expanded": [
+                                    {
+                                        "title": "ChatGPT is free to try now",
+                                        "snippet": "Get answers and simplify your daily tasks with ChatGPT. Just ask and ChatGPT can help.",
+                                        "link": "https://www.google.com/aclk?sa=L&ai=DChsSEwjuzpi63teYAxUDWbgHHRB9A28YACICCAEQBBoCbWQ&co=1&gclid=EAIaIQobChMI7s6Yut7XmAMVA1m4Bx0QfQNvEAAYASAEEgJNGvD_BwE&cid=CAASugHkaOn1CKZT7GEghrj5iY-s6BaSjq6yIbzyH23mqtd5PWbV1rO-tBIuPWueeEhDH4dBXDWUpJtiCo7sn2WwotKUZqwjL_qUbSlKvL7qdd01OI-_Q4qrzDxxek0oec8cb7H41PF0i6yz023Nyi6LHTlwh7_9Hg6KLfcAYmLkc1TkxpC5EDnQwxh3xVOL0_DpEH64zrWNaEOpmX0QN5wY3FR_J447rCS2xynh-no5ZwVuUhxa1ZK3G1U_lwA&cce=1&sig=AOD64_1MO993w7j4uUVPhucKS_HxJeax4w&adurl=&q=",
+                                        "tracking_link": "https://www.google.com/aclk?sa=L&ai=DChsSEwjuzpi63teYAxUDWbgHHRB9A28YACICCAEQBBoCbWQ&co=1&gclid=EAIaIQobChMI7s6Yut7XmAMVA1m4Bx0QfQNvEAAYASAEEgJNGvD_BwE&cid=CAASugHkaOn1CKZT7GEghrj5iY-s6BaSjq6yIbzyH23mqtd5PWbV1rO-tBIuPWueeEhDH4dBXDWUpJtiCo7sn2WwotKUZqwjL_qUbSlKvL7qdd01OI-_Q4qrzDxxek0oec8cb7H41PF0i6yz023Nyi6LHTlwh7_9Hg6KLfcAYmLkc1TkxpC5EDnQwxh3xVOL0_DpEH64zrWNaEOpmX0QN5wY3FR_J447rCS2xynh-no5ZwVuUhxa1ZK3G1U_lwA&cce=1&sig=AOD64_1MO993w7j4uUVPhucKS_HxJeax4w&q&adurl"
+                                    },
+                                    {
+                                        "title": "ChatGPT on your desktop",
+                                        "snippet": "It's just one click away. Download now.",
+                                        "tracking_link": "https://www.google.com/aclk?sa=L&ai=DChsSEwjuzpi63teYAxUDWbgHHRB9A28YACICCAEQARoCbWQ&co=1&gclid=EAIaIQobChMI7s6Yut7XmAMVA1m4Bx0QfQNvEAAYASABEgIXevD_BwE&cid=CAASugHkaOn1CKZT7GEghrj5iY-s6BaSjq6yIbzyH23mqtd5PWbV1rO-tBIuPWueeEhDH4dBXDWUpJtiCo7sn2WwotKUZqwjL_qUbSlKvL7qdd01OI-_Q4qrzDxxek0oec8cb7H41PF0i6yz023Nyi6LHTlwh7_9Hg6KLfcAYmLkc1TkxpC5EDnQwxh3xVOL0_DpEH64zrWNaEOpmX0QN5wY3FR_J447rCS2xynh-no5ZwVuUhxa1ZK3G1U_lwA&cce=1&sig=AOD64_2l41Lucbh91uN6wTfgYGCSDV-T4Q&q&adurl"
+                                    }
+                                ]
+                            },
+                            "favicon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACRElEQVRYhe3WS4iOURgH8J/raEqhmJSVy5iSWbiklIUViyk2LospSSZsLBSRbFiZDQvGihRCxoShRNm4pJFyv5SQUhZCiJI+i/N8zfH6Rr7PJ5v5b85z/ud5zvN/zznPeQ+DGMR/xpAaYtqwEk14ii7cr6eogdCA1yjhCo7gcfRPYSbWoR3j/oWAr7hRge8MESV8yexL9Uy+HZ8LXAteRbIdhbHZ+IQP9UjeFJNtiP4o9ETic9LWlDGsEFvCvr9Jflz/ki4I7g7eSitQRivehN/OjF8bXE04G8FTCgIeSVtCWo2yXw9WZYIXozHssdUmn5slVxDwIARsyZKdLsTvCf5JtCOrFXDMzyc+F3ArS7wUS7J+WxYzBleDn1GtgPtSeeUC5od9F70VYs6E30NMyvgDfnMOhg7Av8OEAteaxfRViL",
+                            "advertiser_info_token": "QVVKZDBGbjVpQUFCUWRCWEk4VldkWE5UZERubWRuZUZkc3oyZWR1R1J2S2xKMzNCUS1fOGJJaEUxZ0doVFg2dUVmdzNxbXJWUmhlTEN1X2xrUjdVR0F0QlBwY09TTHZFVlNvX3JJV19YeGNQV2xOczVqU1JLZmo4WFc0amM2TUNRZG5iUFpWUDI1akk1aGN2ZDhJWXJQdU5TMmVkQVZEQlc4VU92UURBeEhiLTdhN0ViRDZzcGZ5WDh6OUx5c3BQSm1UTUZrV2RrV3BlMGQ0YTJ2QzNBai1hY3RFS2xkQXJaTUNLT1Ezcjk2MlBsN2NyTDBKZHBQQzVBQmpjalFtQVBfTXhnVlhkeTZ1cGppNE56SDlBN19WQzIzRWQ="
+                        },
+                        {
+                            "position": 2,
+                            "block_position": "bottom",
+                            "title": "ChatGPT: Bring ideas to life",
+                            "source": "ChatGPT",
+                            "domain": "chatgpt.com",
+                            "displayed_link": "https://www.chatgpt.com",
+                            "tracking_link": "https://www.google.com/aclk?sa=L&ai=DChsSEwjuzpi63teYAxUDWbgHHRB9A28YACICCAIQABoCbWQ&co=1&gclid=EAIaIQobChMI7s6Yut7XmAMVA1m4Bx0QfQNvEAMYASAAEgKa3fD_BwE&cid=CAASugHkaOn1CKZT7GEghrj5iY-s6BaSjq6yIbzyH23mqtd5PWbV1rO-tBIuPWueeEhDH4dBXDWUpJtiCo7sn2WwotKUZqwjL_qUbSlKvL7qdd01OI-_Q4qrzDxxek0oec8cb7H41PF0i6yz023Nyi6LHTlwh7_9Hg6KLfcAYmLkc1TkxpC5EDnQwxh3xVOL0_DpEH64zrWNaEOpmX0QN5wY3FR_J447rCS2xynh-no5ZwVuUhxa1ZK3G1U_lwA&cce=1&sig=AOD64_0Anl7GCnfwNuWTuwq7BJ8UB4GOsg&q&adurl",
+                            "snippet": "Create images with ChatGPT \u2014 Try the official ChatGPT and see what AI can do. Available for everyone.",
+                            "sitelinks": {
+                                "expanded": [
+                                    {
+                                        "title": "Try for free on ChatGPT",
+                                        "snippet": "Make all the images you can think of, in any style, with ChatGPT. Try for free today.",
+                                        "link": "https://www.google.com/aclk?sa=L&ai=DChsSEwjuzpi63teYAxUDWbgHHRB9A28YACICCAIQARoCbWQ&co=1&gclid=EAIaIQobChMI7s6Yut7XmAMVA1m4Bx0QfQNvEAMYASABEgLqzvD_BwE&cid=CAASugHkaOn1CKZT7GEghrj5iY-s6BaSjq6yIbzyH23mqtd5PWbV1rO-tBIuPWueeEhDH4dBXDWUpJtiCo7sn2WwotKUZqwjL_qUbSlKvL7qdd01OI-_Q4qrzDxxek0oec8cb7H41PF0i6yz023Nyi6LHTlwh7_9Hg6KLfcAYmLkc1TkxpC5EDnQwxh3xVOL0_DpEH64zrWNaEOpmX0QN5wY3FR_J447rCS2xynh-no5ZwVuUhxa1ZK3G1U_lwA&cce=1&sig=AOD64_1mpKmHnZ9ZMLI58OJaGUlkK4_bAQ&adurl=&q=",
+                                        "tracking_link": "https://www.google.com/aclk?sa=L&ai=DChsSEwjuzpi63teYAxUDWbgHHRB9A28YACICCAIQARoCbWQ&co=1&gclid=EAIaIQobChMI7s6Yut7XmAMVA1m4Bx0QfQNvEAMYASABEgLqzvD_BwE&cid=CAASugHkaOn1CKZT7GEghrj5iY-s6BaSjq6yIbzyH23mqtd5PWbV1rO-tBIuPWueeEhDH4dBXDWUpJtiCo7sn2WwotKUZqwjL_qUbSlKvL7qdd01OI-_Q4qrzDxxek0oec8cb7H41PF0i6yz023Nyi6LHTlwh7_9Hg6KLfcAYmLkc1TkxpC5EDnQwxh3xVOL0_DpEH64zrWNaEOpmX0QN5wY3FR_J447rCS2xynh-no5ZwVuUhxa1ZK3G1U_lwA&cce=1&sig=AOD64_1mpKmHnZ9ZMLI58OJaGUlkK4_bAQ&q&adurl"
+                                    }
+                                ]
+                            },
+                            "badge": "1M+ visits in past month",
+                            "favicon": "https://tpc.googlesyndication.com/simgad/5561524481998914096?sqp=-oaymwEKCCAQICABUAFYAQ&rs=AOga4qloA_gmIkjwnoIPDfzXjT8FhVpHlw",
+                            "advertiser_info_token": "QVVKZDBGbjBZOVExc1ozeEJkTTctaHE2dVZaclVhaDRHOGhIV3BiZUVLZmhSLWdRdDgwM0xNZ3p1TU1oejJLS1NlSlY5OTBVOXhub1pBSFNtY014aHA5ZllLc2NfSVdlYXM2Sll3ZlZ6LTJneExGRElkRFpTeC1iZFA0VEZXY2x2SFNaVWN3VUJsR3dpb2QyWmhxQklFaHZIbHl2djJxeTB0RU94TEJFLWhNRFRhd0NxaERNbGFFN2Y0cVJ5dUNxanU1S0lpR1lkc1lHQllneU9VdnFMSlc5Q3M2cnVDbjVmR1ZUUjJRQWZhS3A4NzRUa3k2eXJlTVNMUDB5MmtDcG4yWXpWRnZqRnBkbnUycGQtekdkZ2FwY2ZhaTg="
+                        }
+                    ],
+                    "knowledge_graph": {
+                        "kgmid": "/g/11khcfz0y2",
+                        "knowledge_graph_type": "Kp3 verticals",
+                        "title": "ChatGPT",
+                        "description": "ChatGPT is a generative artificial intelligence chatbot developed by OpenAI. Released on November 30, 2022, it uses large language models \u2013 specifically generative pre-trained transformers \u2013 to generate text in response to user prompts. OpenAI operates the service on a freemium model.",
+                        "source": {
+                            "name": "Wikipedia",
+                            "link": "https://www.google.com/goto?url=CAESYQHEIkXXqngvYX8iZks39qGD_BRYlL9VnQQmnOcIwVjfAKhLqMPcl_MCZ_MayW6sKMdOEV6RKbk8QciDeVR9hcdUJUHmvn_umUERBhkhB4_PLjgzHPEsBtaPNtikQWURtIg&gsessionid=7grMTCj6vTvWpkdx1XIxiwCyGWwQcvYyCUosTsMSFOkfuXrxxREz_Q",
+                            "link_token": "QKFdXN347Fr2WApwWTFGZwi9X6em3P2Txx_5xDP3o1k5IFCucONKdwZSQjn_qmy-32URjAq7RTIueQv6VNAHMkjLTTqo3g4L9o6B1y_tyHgrF9Vo8p5BRggTR2-jaEzV15ckvaeK2uMDEYHI1nkf4sOvGwd9rjyEV8yRh9lEyoW8SjjsQU10-uDm_T1Q0WpVn-pW--h8tw8cYgptKcJ-kV--cyAv5jTFo6TANGPOu4APZg"
+                        },
+                        "programming_language": "Python",
+                        "programming_language_links": [
+                            {
+                                "text": "Python",
+                                "link": "https://www.google.com/search?sca_esv=41ca7d4a7665077c&gl=us&pws=0&hl=en&sxsrf=AKL5yDhFhilvvPGlENTD-lQTrO_65BnD_w:1797417628672&q=Python&si=AE1YtOokWSHJBSjaFAVuHrKvdUXDnt4IC6FbHBKzd9pU_Dnj_Elv7zFQx-vZQEEAGz92EewkgjF8icWMvupswpizowAoMJAPWyf0nZgX3s0zEmPbiUQjMvmBKtVbbZyH1Kbzb0LV2v67VjsTLZfjqf-NVfQh50v2z1I7L0gAo3O_NdJ0R7BNVFmphrX_5hM4wXTYsq36atth&sa=X&ved=2ahUKEwji5JO63teYAxWL0PACHQBpEt0QmxN6BAgPEAI"
+                            }
+                        ],
+                        "developer": "OpenAI",
+                        "developer_links": [
+                            {
+                                "text": "OpenAI",
+                                "link": "https://www.google.com/search?sca_esv=41ca7d4a7665077c&gl=us&pws=0&hl=en&sxsrf=AKL5yDhFhilvvPGlENTD-lQTrO_65BnD_w:1797417628672&q=OpenAI&si=AE1YtOpq69kQPYJq7TIn_jext5SiMwQcb6Hqfr7QepP6tJJpj8xqg9WlVebABZ7Rgr4TlGpAChEyTgMH-rD4UA-HhzfppMrR-8d7D7iEh413FZuWzAo82A7xux9o92PzDw1qcMrvvC8CkNHKvfPFs_c9IKGir7otr93uscXwNy-GrPGIEcLszkZE4xmuRUCC7bXmWwU5GLMq04xg4Lo8_z0d6ja_ZC1LlQ%3D%3D&sa=X&ved=2ahUKEwji5JO63teYAxWL0PACHQBpEt0QmxN6BAgQEAI"
+                            }
+                        ],
+                        "people_also_search_for": [
+                            {
+                                "name": "Gemini",
+                                "link": "https://www.google.com/search?sca_esv=41ca7d4a7665077c&gl=us&pws=0&hl=en&sxsrf=AKL5yDhFhilvvPGlENTD-lQTrO_65BnD_w:1797417628672&si=AE1YtOpq69kQPYJq7TIn_jext5SiMwQcb6Hqfr7QepP6tJJpj8Sw5Rh6JRNXEgNv9e_TfhWOxreffazcmWIngGrWtPi3kryHabsReUMzOhD1dt5YJ1_0DTYRNWFYx_u94nIKzALTxdc8NhRCRU1H_ZMuhZk9c-MrqaHa1O01qybt2tIf9nK5r3D-i39yXEklz_xVeFXnUjPKm8pcUIFm2RsYoqHNIXIJZQ%3D%3D&q=Gemini&sa=X&ved=2ahUKEwji5JO63teYAxWL0PACHQBpEt0Qs9oBKAB6BAgKEAY",
+                                "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAE4AAABOCAMAAAC5dNAvAAAAxlBMVEX///9MidRCjtdShtJWhNFGjNYxltw4k9pagtA+kNgrmd5egM9nfMxrest2dchxd8kjneEboeN8csaAcMWEbsQAmuH4+/6PZb+La8KMYL0Ald/u8Pjk5vSkrt7y9vtLrea12fPLu+Cp0vHf7vmEw+zI4vbS1u6+xOaBkNNbcclcd8uCl9bDzutMec2Xr+CetuOIqd7W4fOdpts6gNHI2fCBhs5endzQzelxasSro9eDueegkNB2YcBms+e1n9XSxOSffcdvkNR1gRXNAAAC1UlEQVRYha2Y6XaiQBSEGxABBUSjuIBoMG4oSZRxy2Rx3v+lphuCLKICfet3znequu6l2yCUS4aR7+9yyjRBcbMZKG4+B8UNh6C4xQIUJ8uQNHO5hKx27jiQXaxkeQVHsxy57lhguDXGuWsw3EKu1+"
+                            },
+                            {
+                                "name": "WhatsApp",
+                                "link": "https://www.google.com/search?sca_esv=41ca7d4a7665077c&gl=us&pws=0&hl=en&sxsrf=AKL5yDhFhilvvPGlENTD-lQTrO_65BnD_w:1797417628672&si=AE1YtOpYlMP-vGLOpX3-jqVKriI1ZSPgSD1yHkLMGBNlL3t3zp_yyMdCFdLnq8JR5L2U1awImKmrrQorzi6jjH66IE28achUIuKNCviyVtRTt7CvpPu3Mwdx6aCAZicukMQAvpCzzxo2ig5ASzqp7uEjCI8Nn_SkFco2n32DYJB5QmU5AG5g6acxG98BcAnTWzPACsBJh2vPUidwgYqRBB2SOjQJ0jvURw%3D%3D&q=WhatsApp&sa=X&ved=2ahUKEwji5JO63teYAxWL0PACHQBpEt0Qs9oBKAB6BAgKEAo",
+                                "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAE4AAABOCAMAAAC5dNAvAAAAZlBMVEUm02f///8h02UA0VsX0mEA0FcS0l/6/v0q0mrc9OUAzleI4aXp+O+87Mx435tk2oxJ1nud5bW47Mnk9+v1/PhU14JA1XXC7tEy029f24l9357W9OGl57xv3pfL79iN4quu6MKX5K8cKvc0AAADRklEQVRYhe1X2YKrIAy1AdG6L61rteP//+RAwKUWRefeR8+r4ZjlJATLunDhwoVdAFAB+B9UlLCqjnzf754uI/SfyChx/TK4jQjCCMifnaR23N/WCJO/EYJd519kAn3xB0IKpTrutFn69t9peB8JX6f5SO3gyUdW82IwXljGCETqF3lxribEl2QDfBSTkuolPY7ZGbYBD/1YX4eAFbI83XE+8pYe2LoUgfL8sH80RpG5W/khT+Q7mD9wRRUCum1NE7Q4Vl+7FUWw9mwp+vdDDr"
+                            }
+                        ],
+                        "people_also_search_for_link": "https://www.google.com/search?sca_esv=41ca7d4a7665077c&gl=us&pws=0&hl=en&sxsrf=AKL5yDhFhilvvPGlENTD-lQTrO_65BnD_w:1797417628672&q=ChatGPT&stick=H4sIAAAAAAAAAONgFuLVT9c3NMzOSE6rMqg0UkLlagkGZ6aklidWFvulVpQEl6QWFP9iFAtIzS_ISVVIzCnOVyhOTSxKzlBIyy9axMrunJFY4h4QcotNksFNMjfP5red0b6bTwM3_RQ799vfyWSHftURAIyf2GNyAAAA&sa=X&ved=2ahUKEwji5JO63teYAxWL0PACHQBpEt0QzO0BKAR6BAgKEBQ",
+                        "images": [
+                            "data:image/webp;base64,UklGRjAIAABXRUJQVlA4ICQIAABwMACdASqmAGsAPz1Qz2evpC+vl7HwJ4lsAMQicH8d2aYPEX9apE0IeCP/b93J5jfNy04/enX7C5i/rvAWYDEH5RP6QzAHoPAa+xVO10I+8//598+FUav39QScWkoJv8gqu+SLingG4NTi1tZiLeHGoJPN1Zwf+LKXwvcKyyx1cE3OfaDvyAgCHWiHwV9VLeg88YWEFa3s3OYZtY0iyeXH2kAVXqOAQfVEymZM5qIuKTVPzN+m/cJMX0C1OrDIW000tJJFQv3VhzW0qlQ8wECJ9KktkCv4Bfrw8iz0YYfEBmKvyGu7NNs0RbgbBNXF5TlknplfiA7Cz12o/YCkRroYp3gCZ3gxsH4/nvHgRSyGGTvNjbb0ab/gQbbZL7MbZK41gtHm0Q2zf9rxN3Mfjoab6oZnAuDlNCYIenyWzIxBdWGcs/36g9HgpH6Ao3eeR2Nwo",
+                            "data:image/webp;base64,UklGRpgIAABXRUJQVlA4IIwIAABwKACdASqmAGsAPy1Qy2Wuoy6ultHQJYlsAM1GYt8enH5jzs7X/puFFufztek3bW/uF6oP1m/aP3qfTj6AH+787H2Yt5j8m/Ni9sXsMTHG9fZr8fFDNwFgn4SaZ6eP78kumorM0YgOrcWpqgymtgnmeKcmy1YmNgGRfMh4IiSb5J4qmg2AnVWQu7hy/Nx61quiBFR2IJmwfKqlKL9hiXTHGo3VND3aziFnpW17m5CqfNhvbUGFkEhPNIMOUxwCKYZMe6L+PtJG9tKJhK0q2hN0UYhS7xJG0o/tjviksSsk1qeuQlXws+ooDBUMYeBaTdOOY+UpRdj67b8f7shpbS3fTXhU8Mh8Ioe9FAC8fgCKXR+CgdL/83jSR5lhTZ+TJWDbIri02ggP8hUw1w6OsRvKmmfxe+4j9J4Q9W9vbMPHlKHOZQvBa9xgKIRUAAD52URVJ"
+                        ]
+                    },
+                    "organic_results": [
+                        {
+                            "position": 1,
+                            "title": "Get started with ChatGPT",
+                            "link": "https://learn.chatgpt.com/docs/get-started-with-chatgpt",
+                            "source": "ChatGPT",
+                            "domain": "learn.chatgpt.com",
+                            "displayed_link": "https://learn.chatgpt.com \u203a docs \u203a get-started-with-chatgpt",
+                            "snippet": "ChatGPT is an AI agent that you communicate with in natural language: Start with a question, an idea, rough notes, a file, or a task you need to complete.",
+                            "snippet_highlighted_words": [
+                                "ChatGPT is an AI agent that you communicate with in natural language"
+                            ],
+                            "favicon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAPFBMVEVHcEwAgPgAgPgAgPcAgPcAgPcAgPcAgPcAevcAdPd0s/u82f2Jvftgpvr3/P/h8P7S5v44lvmjy/wbjPj3IDLjAAAACHRSTlMAF0ydyuv/ixGbT64AAAFpSURBVHgBZJJVAsQgDESraQQmyP3PugK0K53fvPhMH83Luu1E+7Yu83TXfOx0aV/nW5j+dPwg80Y3bV/EQl380heyXPkjLGoWvqn5pz5HuFlC0KCZv7uc86GQCAGegNiJ46uBmAlTgWURDgh8NVl7XJFZHcqSiaVAzhJzu09NQBUUkWyAUvXeZJ/7iuIe30DkgBQDPCflseraF6i5VYCjVKFyjblO2xsw4wZAq7qrcEw27jntbyCZ5N6CWACPLGOPfWo3KokzjFtdgRqiBO97NIAyotSEAUROyhEDaFuyIQtF+IszRH"
+                        },
+                        {
+                            "position": 2,
+                            "title": "ChatGPT Business Hub | Claim or Manage Your Business",
+                            "link": "https://www.google.com/goto?url=CAESXQHEIkXX1IvnSxgz7pCEBoixxWRZ10rIhhnFkc1sAf0Ihr4XY22jn2CvDmhxNBA78zlFDo8xw2oIYa_rqR7WP_HmVzHVre9rWqeN-OzIJ45j3-ynuh1zE6gWqJBETw&gsessionid=7grMTCj6vTvWpkdx1XIxiwCyGWwQcvYyCUosTsMSFOkfuXrxxREz_Q",
+                            "link_token": "vL354wW3JuBnhUxfY7q43vGQ0R6vJikUYYtFcgkzKH6bGDdEIL1ItDdkcBQWm1X8cZ2zo1ESKjI_U80H7DpcTznDS1juKjerFJH-ifUdwfaH100dxdkfkMjSuVaZY02z4ggS8Xk04eRiYu6d4s8C8nuTscIs3G0kuLwKe_vgF7dybJT6wrt9b7qWBBgd3Q--Roxcw4hoQ7l19p5m--5gLLZHP1we72YrQYQZ9usA",
+                            "source": "ChatGPT",
+                            "domain": "chatgpt.com",
+                            "displayed_link": "https://chatgpt.com \u203a business-hub",
+                            "snippet": "Claim and manage your business in ChatGPT. Keep details up to date, see how customers discover you, and create a Business Agent to answer questions.",
+                            "snippet_highlighted_words": [
+                                "Claim and manage your business in ChatGPT"
+                            ],
+                            "favicon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAMAAABF0y+mAAAAVFBMVEVHcEz////////////////////////////////////////////d3d3ExMTS0tLk5OQkJCQAAAA/Pz/x8fH5+fm2trZ6enpYWFihoaFqamqLi4sRERFMZg7wAAAADHRSTlMAM4fC6/9g7xff4D7mCdMyAAABLElEQVR4AYSSBW7FQAwFQxOmlywE7n/Pxlqp3P4ReyRz9k5elBVUZZFn36kr3mnqL6rt+ELffriBHwzf3TjNP2wLxrJqk+Z9dGCkzD3GLg8EPUTTdOZqMOIBy6YJ3CkM67nB8IKgA+Yd4gVQPbMDuHUVs2CP0sEojDwrAOLJIzcuBcvtkyyyEljE/shb8dQEk5IsswrwEZOaYda2wBZSUUxuj3TzBhZXwGkHMGmGJ5bkzGM2D2BpweLLltKaJHosbYkheZgUo26TaA"
+                        }
+                    ],
+                    "inline_videos": [
+                        {
+                            "position": 1,
+                            "title": "Meet Skydive in ChatGPT",
+                            "link": "https://www.youtube.com/watch?v=PTuBIC_1tmc",
+                            "source": "YouTube",
+                            "channel": "OpenAI",
+                            "length": "2:20",
+                            "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHHjPNlUuyb5qAl5hPRJryHlH0S1nJWvLNlltN2QCqW3NNTiZcxzpkLg&s"
+                        },
+                        {
+                            "position": 2,
+                            "title": "Getting started with ChatGPT Space",
+                            "link": "https://www.youtube.com/watch?v=2JThQ9PPw7s",
+                            "source": "YouTube",
+                            "channel": "OpenAI",
+                            "length": "3:27",
+                            "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-WgXg86T1mD31KTZRm1FpV5xfNnAqNZACAffaudSRpRsqPpbkdqKE1Q&s"
+                        }
+                    ],
+                    "related_searches": [
+                        {
+                            "query": "ChatGPT download",
+                            "link": "https://www.google.com/search?sca_esv=41ca7d4a7665077c&gl=us&pws=0&hl=en&sxsrf=AKL5yDhFhilvvPGlENTD-lQTrO_65BnD_w:1797417628672&q=ChatGPT+download&sa=X&ved=2ahUKEwji5JO63teYAxWL0PACHQBpEt0Q1QJ6BAhBEAE"
+                        },
+                        {
+                            "query": "Chatgpt login",
+                            "link": "https://www.google.com/search?sca_esv=41ca7d4a7665077c&gl=us&pws=0&hl=en&sxsrf=AKL5yDhFhilvvPGlENTD-lQTrO_65BnD_w:1797417628672&q=Chatgpt+login&sa=X&ved=2ahUKEwji5JO63teYAxWL0PACHQBpEt0Q1QJ6BAhJEAE"
+                        }
+                    ],
+                    "pagination": {
+                        "current": 1,
+                        "next": "https://www.google.com/search?q=chatgpt&oq=chatgpt&gl=us&hl=en&start=10"
+                    }
+                }
+            }
+        }
+    ]
+}
