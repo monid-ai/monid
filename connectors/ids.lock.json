@@ -1,5 +1,12 @@
 {
     "endpoints": [
+        "agentsvc#crypto-news",
+        "agentsvc#domain-check",
+        "agentsvc#email-verify",
+        "agentsvc#news-search",
+        "agentsvc#sanctions-screen",
+        "agentsvc#web-scrape",
+        "agentsvc#web-search",
         "ahrefs#batch-analysis/batch-analysis",
         "ahrefs#keywords-explorer/matching-terms",
         "ahrefs#keywords-explorer/overview",

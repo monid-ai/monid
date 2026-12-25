@@ -1,0 +1,55 @@
+{
+    "name": "email-verify-ok",
+    "description": "raw recording (agentsvc#email-verify, scenario email-verify-ok) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://agentsvc.io/api/v1/proxy/email-verify",
+                "body": {
+                    "email": "user@example.com"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "email": "user@example.com",
+                        "status": "deliverable",
+                        "deliverable": true,
+                        "reason": "mailbox_exists",
+                        "is_catch_all": false,
+                        "is_disposable": false,
+                        "is_role_address": false,
+                        "is_free_provider": false,
+                        "format_valid": true,
+                        "domain": "microsoft.com",
+                        "mx_records": [
+                            "microsoft-com.mail.protection.outlook.com"
+                        ],
+                        "smtp": {
+                            "mx": "microsoft-com.mail.protection.outlook.com",
+                            "code": 250,
+                            "message": "2.1.5 Recipient OK",
+                            "catch_all_code": 550,
+                            "catch_all_session": "separate"
+                        },
+                        "note": "SMTP mailbox probe (RCPT TO). No email was sent.",
+                        "checked_at": "2026-12-19T06:02:52.670Z",
+                        "cached": true
+                    },
+                    "payment": {
+                        "method": "credit",
+                        "status": "settled",
+                        "charged_usd": 0.005,
+                        "credit_balance_usdc": 0.026,
+                        "status_url": "https://agentsvc.io/api/v1/calls/fa888ddb-42eb-4fe3-935c-a4207a5b584a"
+                    },
+                    "request_id": "fa888ddb-42eb-4fe3-935c-a4207a5b584a",
+                    "generated_at": "2026-12-19T06:52:23.302Z"
+                }
+            }
+        }
+    ]
+}
