@@ -1,0 +1,82 @@
+{
+    "name": "happy",
+    "description": "Recorded from the live MiroMiro API on 2026-12-11 with deno task record (a 200 answer), long arrays and strings trimmed. The account figures in usage (creditsThisMonth, monthlyLimit, remaining) are placeholders; creditsSpent is as recorded.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://miromiro.app/api/v1/extract?url=https%3A%2F%2Fresend.com&fields=colors%2Cspacing%2CcolorRoles"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "url": "https://resend.com",
+                    "colors": [
+                        {
+                            "color": "transparent",
+                            "count": 617
+                        },
+                        {
+                            "color": "#fff",
+                            "count": 254
+                        }
+                    ],
+                    "spacing": [
+                        {
+                            "value": "0",
+                            "count": 305
+                        },
+                        {
+                            "value": "1px",
+                            "count": 30
+                        }
+                    ],
+                    "summary": {
+                        "totalColors": 4485,
+                        "uniqueColors": 1286,
+                        "totalFontSizes": 269,
+                        "uniqueFontSizes": 84,
+                        "totalFontFamilies": 61,
+                        "uniqueFontFamilies": 38,
+                        "uniqueSpacing": 83,
+                        "uniqueRadii": 68,
+                        "uniqueShadows": 20,
+                        "uniqueGradients": 107,
+                        "uniqueFontWeights": 6,
+                        "uniqueLetterSpacings": 15,
+                        "uniqueDurations": 40,
+                        "uniqueEasings": 29,
+                        "uniqueTextShadows": 8,
+                        "uniqueBorderWidths": 13,
+                        "uniqueOpacities": 22,
+                        "uniqueBreakpoints": 12,
+                        "totalDeclarations": 19346,
+                        "totalRules": 13814,
+                        "totalSelectors": 14045,
+                        "cssSize": 1206254,
+                        "origins": 7
+                    },
+                    "colorRoles": {
+                        "primary": "#44ffa4",
+                        "accent": "#eb7616",
+                        "background": "#fdfdfd",
+                        "text": "#000000",
+                        "theme": "light",
+                        "source": "usage",
+                        "declared": {
+                            "background": true,
+                            "text": false
+                        }
+                    },
+                    "usage": {
+                        "creditsThisMonth": 100,
+                        "monthlyLimit": 5000,
+                        "remaining": 4900,
+                        "creditsSpent": 10,
+                        "cached": false
+                    }
+                }
+            }
+        }
+    ]
+}
