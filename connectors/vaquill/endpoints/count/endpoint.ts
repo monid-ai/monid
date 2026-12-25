@@ -11,19 +11,25 @@ import { zStatuteCountBody } from "./schema/inputs.ts";
  */
 export default defineEndpoint({
     meta: {
-        displayName: "Count US Statute Sections",
-        summary: "How many sections a scope contains.",
-        description: "Count the sections in a scope without retrieving " +
-            "them: a whole corpus, a jurisdiction, a title, a code, a " +
-            "chapter, a CFR part, or only those carrying a given status. " +
-            "The cheap way to size a job before running it, to check " +
-            "coverage of a jurisdiction you are about to rely on, or to " +
-            "audit how much of a code is repealed. The response says " +
-            "whether the count is exact and echoes the scope it counted. " +
-            "A scope that holds nothing is refunded.",
+        displayName: "Count Sections in Scope",
+        summary: "Count the law sections in a jurisdiction, corpus, code, " +
+            "title, chapter, or part.",
+        description: "Size a body of law before walking it. Takes the same " +
+            "scoping filters as search (corpusType, state, code, article, " +
+            "titleNumber, chapter, part, actStatus, excludeRepealed) and, " +
+            "optionally, a Boolean expression. Returns the section count, " +
+            "isExact, and the scope echoed back. Suited for budgeting a " +
+            "hierarchy walk or a bulk read, and for confirming a filter " +
+            "combination matches something before searching within it.",
         docsUrl:
             "https://www.vaquill.ai/docs/api-reference/us-statutes/count-the-sections-in-a-scope",
         categories: ["legal-research"],
+        notes: [
+            "Free when the scope matches no sections.",
+            "Send query and matchType 'boolean' together, or neither. Scope " +
+            "filters pair as on search: titleNumber needs corpusType USC or " +
+            "CFR, and chapter and part need titleNumber or code.",
+        ],
     },
     request: { method: "POST", path: "/us/statutes/count" },
     input: { schema: { body: zStatuteCountBody } },
@@ -39,8 +45,13 @@ export default defineEndpoint({
         },
         estimate: () => ({ counts: { RESULT: 1 } }),
         evidence: ({ data, utils }) => {
+            const receipt = utils.json.optionalGet(
+                data.output,
+                "$.creditsConsumed",
+            );
+            const paid = typeof receipt === "number" && receipt > 0;
             const found = utils.json.optionalNum(data.output, "$.count") ?? 0;
-            return { counts: { RESULT: found > 0 ? 1 : 0 } };
+            return { counts: { RESULT: paid && found > 0 ? 1 : 0 } };
         },
     },
 });

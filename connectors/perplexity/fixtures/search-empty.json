@@ -1,0 +1,28 @@
+{
+    "name": "search-empty",
+    "description": "Perplexity /search 200 with results: [], recorded with deno task record. Monid charges zero for it.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "query": "zzqxv qqzzv xxqvz no such page 8f3k2",
+                    "max_results": 2,
+                    "search_domain_filter": [
+                        "example.com"
+                    ],
+                    "search_recency_filter": "hour",
+                    "search_type": "web"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "5d1af9ae-86f9-480a-9ef5-8f4f6c95c327",
+                    "results": []
+                }
+            }
+        }
+    ]
+}

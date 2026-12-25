@@ -1,0 +1,161 @@
+{
+    "name": "section-with-body-ok",
+    "description": "Section metadata with include=body: recorded live 2026-12-13, before Vaquill's 2026-12-17 price cut (2 credits in all since). Trimmed with the recorder's trim pass.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/statutes/section/USC_T17_C1_S107?include=body"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "section": {
+                        "actId": "USC_T17_C1_S107",
+                        "citation": "17 U.S.C. § 107 (2026)",
+                        "citationShort": "17 U.S.C. § 107",
+                        "title": "Limitations on exclusive rights: Fair use",
+                        "corpusType": "USC",
+                        "state": "federal",
+                        "source": null,
+                        "authority": "statute",
+                        "binding": true,
+                        "year": 2026,
+                        "relevanceScore": null,
+                        "excerpt": "Notwithstanding the provisions of sections 106 and 106A, the fair use of a copyrighted work, including such use by reproduction in copies or phonorecords or by any other means specified by that section, for purposes such as criticism, comment, news reporting, teaching (including multiple copies for classroom use), scholarship, or research, is not an infringement of copyright. In determining whether the use made of a work in any particular case is a fair use the factors to be considered shall...",
+                        "body": null,
+                        "titleNumber": "17",
+                        "titleName": "Copyrights",
+                        "chapter": "1",
+                        "chapterName": "Subject Matter and Scope of Copyright",
+                        "sectionNumber": "107",
+                        "sectionTitle": "Limitations on exclusive rights: Fair use",
+                        "displayPath": "Title 17: Copyrights / Chapter 1: Subject Matter and Scope of Copyright / Section 107: Limitations on exclusive rights: Fair use",
+                        "breadcrumb": [
+                            {
+                                "type": "title",
+                                "num": "17",
+                                "label": "Title 17",
+                                "name": "Copyrights"
+                            },
+                            {
+                                "type": "chapter",
+                                "num": "1",
+                                "label": "Chapter 1",
+                                "name": "Subject Matter and Scope of Copyright"
+                            }
+                        ],
+                        "parent": {
+                            "corpusType": "USC",
+                            "titleNumber": 17,
+                            "chapter": "1"
+                        },
+                        "subchapter": null,
+                        "subchapterName": null,
+                        "part": null,
+                        "partName": null,
+                        "subpart": null,
+                        "subpartName": null,
+                        "popularName": "Copyright Act",
+                        "actStatus": "in_force",
+                        "goodLawStatus": "good_law",
+                        "goodLawBasis": "in_force",
+                        "currencyNote": null,
+                        "issueDate": null,
+                        "sourceCredit": "(Pub. L. 94–553, title I, § 101, Oct. 19, 1976, 90 Stat. 2546; Pub. L. 101–650, title VI, § 607, Dec. 1, 1990, 104 Stat. 5132; Pub. L. 102–492, Oct. 24, 1992, 106 Stat. 3145.)",
+                        "amendmentYears": [
+                            1992,
+                            1990
+                        ],
+                        "lastAmendedYear": 1992,
+                        "amendmentsCount": 3,
+                        "currentThrough": "2026-12-02",
+                        "responseBounds": {
+                            "truncated": false,
+                            "fields": []
+                        },
+                        "effectiveDate": "1990-12-01",
+                        "historyEffectiveDate": null,
+                        "history": "(Pub. L. 94–553, title I, § 101, Oct. 19, 1976, 90 Stat. 2546; Pub. L. 101–650, title VI, § 607, Dec. 1, 1990, 104 Stat. 5132; Pub. L. 102–492, Oct. 24, 1992, 106 Stat. 3145.)\n\nAmendments\n\n1992—Pub. L. 102–492 inserted at end “The fact that a work is unpublished shall not itself bar a finding of fair use if such finding is made upon consideration of all the above factors.”\n\n1990—Pub. L. 101–650 substituted “sections 106 and 106A” for “section 106” in introductory provisions.",
+                        "publicLaws": [
+                            "Pub. L. 101-650",
+                            "Pub. L. 102-492"
+                        ],
+                        "htmlUrl": null,
+                        "pdfUrl": null,
+                        "xmlUrl": null,
+                        "textUrl": "https://statutes-us.vaquill.ai/usc/olrc/119-154/sections/USC_T17_C1_S107.txt",
+                        "stateHtmlUrl": null,
+                        "wordCount": 4858,
+                        "originalEnactmentDate": "1976-10-19",
+                        "originalEnactmentDateRaw": "Oct. 19, 1976",
+                        "publisherKey": "170000000010700000000000000000000",
+                        "matchSegment": null,
+                        "matchNoteYear": null,
+                        "displayLabel": "17 U.S.C. § 107",
+                        "publicLawCites": [
+                            {
+                                "type": "public_law",
+                                "congress": 94,
+                                "law": 553,
+                                "displayId": "Pub. L. 94-553",
+                                "date": "1976-10-19",
+                                "statVolume": 90,
+                                "statPage": 2546,
+                                "statAtLarge": "90 Stat. 2546",
+                                "titleRoman": "I",
+                                "section": "101",
+                                "display": "(Pub. L. 94–553, title I, § 101, Oct. 19, 1976, 90 Stat. 2546"
+                            },
+                            {
+                                "type": "public_law",
+                                "congress": 101,
+                                "law": 650,
+                                "displayId": "Pub. L. 101-650",
+                                "date": "1990-12-01",
+                                "statVolume": 104,
+                                "statPage": 5132,
+                                "statAtLarge": "104 Stat. 5132",
+                                "titleRoman": "VI",
+                                "section": "607",
+                                "display": "Pub. L. 101–650, title VI, § 607, Dec. 1, 1990, 104 Stat. 5132"
+                            }
+                        ],
+                        "externalUrl": "https://uscode.house.gov/us/usc/t17/s107/",
+                        "sourceUrl": "https://uscode.house.gov/us/usc/t17/s107/",
+                        "sourceUrlNote": null
+                    },
+                    "resolvedFrom": null,
+                    "processingTimeMs": 777.4,
+                    "creditsConsumed": 6,
+                    "body": {
+                        "actId": "USC_T17_C1_S107",
+                        "html": "<p>Notwithstanding the provisions of sections 106 and 106A, the fair use of a copyrighted work, including such use by reproduction in copies or phonorecords or by any other means specified by that section, for purposes such as criticism, comment, news reporting, teaching (including multiple copies for classroom use), scholarship, or research, is not an infringement of copyright. In determining whether the use made of a work in any particular case is a fair use the factors to be considered shall ",
+                        "plain": "Notwithstanding the provisions of sections 106 and 106A, the fair use of a copyrighted work, including such use by reproduction in copies or phonorecords or by any other means specified by that section, for purposes such as criticism, comment, news reporting, teaching (including multiple copies for classroom use), scholarship, or research, is not an infringement of copyright. In determining whether the use made of a work in any particular case is a fair use the factors to be considered shall inc",
+                        "source": "r2_text",
+                        "authority": "statute",
+                        "binding": true,
+                        "sourceUrl": "https://uscode.house.gov/us/usc/t17/s107/",
+                        "sourceUrlNote": null,
+                        "content": "Notwithstanding the provisions of sections 106 and 106A, the fair use of a copyrighted work, including such use by reproduction in copies or phonorecords or by any other means specified by that section, for purposes such as criticism, comment, news reporting, teaching (including multiple copies for classroom use), scholarship, or research, is not an infringement of copyright. In determining whether the use made of a work in any particular case is a fair use the factors to be considered shall inc",
+                        "sourceCredit": "(Pub. L. 94–553, title I, § 101, Oct. 19, 1976, 90 Stat. 2546; Pub. L. 101–650, title VI, § 607, Dec. 1, 1990, 104 Stat. 5132; Pub. L. 102–492, Oct. 24, 1992, 106 Stat. 3145.)",
+                        "notes": "Historical and Revision Notes\n\nhouse report no. 94–1476\n\nGeneral Background of the Problem. The judicial doctrine of fair use, one of the most important and well-established limitations on the exclusive right of copyright owners, would be given express statutory recognition for the first time in section 107. The claim that a defendant’s acts constituted a fair use rather than an infringement has been raised as a defense in innumerable copyright actions over the years, and there is ample case law",
+                        "committeeNotes": null,
+                        "committeeNote1937Print": null,
+                        "available": true,
+                        "note": null,
+                        "markdown": null,
+                        "tables": [],
+                        "figures": [],
+                        "hasTables": false,
+                        "hasFigures": false,
+                        "layout": "source",
+                        "resolvedFrom": null,
+                        "processingTimeMs": 772.3,
+                        "creditsConsumed": 6
+                    }
+                }
+            }
+        }
+    ]
+}

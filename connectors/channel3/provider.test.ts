@@ -344,8 +344,8 @@ Deno.test("channel3 schemas: the commission-scoping country is refused, and noth
 });
 
 Deno.test("channel3 schemas: every endpoint without query parameters declares an empty strict query", async () => {
-    // the engine validates only the locations a doc declares and forwards
-    // the rest, so an undeclared query would reach the vendor unvalidated
+    // the engine now refuses query on a doc that declares none
+    // (reject-undeclared-input); the empty strict query states it in the doc
     const bundle = await testBundle();
     const noQuery = [
         ...PRODUCT_PAGES,

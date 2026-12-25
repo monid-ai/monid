@@ -16,7 +16,7 @@ const INPUT = {
     queryParams: { limit: 3 },
 };
 
-Deno.test(`${ID} happy: 1 credit for a page with an observed change`, async () => {
+Deno.test(`${ID} happy: 1 credit a page`, async () => {
     const unit = await testSealedUnit(ID);
     const result = await runEndpoint({
         unit,
@@ -29,7 +29,7 @@ Deno.test(`${ID} happy: 1 credit for a page with an observed change`, async () =
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
         credits: { default: 1 },
-        evidence: { RESULT: 1 },
+        evidence: { call: 1 },
     });
     // the vendor's receipt is consolidated away, never handed on
     assertEquals(
@@ -40,7 +40,7 @@ Deno.test(`${ID} happy: 1 credit for a page with an observed change`, async () =
     assertEquals((output.changes as unknown[]).length, 1);
 });
 
-Deno.test(`${ID} empty page: the vendor charges the poll, the caller pays nothing`, async () => {
+Deno.test(`${ID} empty page: Vaquill charges the poll, so its receipt is the bill`, async () => {
     const unit = await testSealedUnit(ID);
     const result = await runEndpoint({
         unit,
@@ -53,8 +53,12 @@ Deno.test(`${ID} empty page: the vendor charges the poll, the caller pays nothin
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    // `creditsConsumed: 1` in the fixture is declined; the fold counts 0
-    assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
+    // `creditsConsumed: 1` in the fixture is the bill: an empty page is a
+    // poll answered
+    assertEquals(result.usage, {
+        credits: { default: 1 },
+        evidence: { call: 1 },
+    });
     const output = result.output as Record<string, Json>;
     assertEquals((output.changes as unknown[]).length, 0);
     assertEquals("creditsConsumed" in output, false);
@@ -94,14 +98,15 @@ Deno.test(`${ID} schema gate: changeKind takes the vendor's three kinds, not a s
         "INVALID_INPUT",
     );
     // the accepted twin, proving the gate is not simply rejecting
-    // everything: two real kinds are accepted, and travel as a repeated query key. Checked through the PURE estimate, so
-    // no fixture and no wire call is involved.
+    // everything: two real kinds are accepted, and travel as a repeated
+    // query key. Checked through the PURE estimate, so no fixture and no
+    // wire call is involved.
     assertEquals(
         await estimateEndpoint(unit, {
             pathParams: { act_id: "USC_T42_C21_S1983" },
             queryParams: { changeKind: ["amended", "removed"] },
         }),
-        { credits: { default: 1 }, evidence: { RESULT: 1 } },
+        { credits: { default: 1 }, evidence: { call: 1 } },
     );
 });
 
@@ -126,7 +131,7 @@ Deno.test({
         // shape, not amounts. A page with nothing observed is FREE, so
         // there may be no pool entry at all: assert the answered-page
         // quantity, and let each branch say what settles.
-        const answered = result.usage.evidence.RESULT;
+        const answered = result.usage.evidence.call;
         assert(
             answered === 0 || answered === 1,
             `answered pages must be 0 or 1, got ${answered}`,
