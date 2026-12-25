@@ -181,6 +181,34 @@
             "https://www.linkedin.com/in/satyanadella"
         ]
     },
+    "ethereal_wool/bilibili-scraper": {
+        "searchKeywords": [
+            "编程"
+        ],
+        "maxItems": 2
+    },
+    "ethereal_wool/bilibili-transcript-scraper": {
+        "videoUrls": [
+            "https://www.bilibili.com/video/BV1HjmrBzEDA/"
+        ]
+    },
+    "ethereal_wool/douyin-transcript-scraper": {
+        "videoUrls": [
+            "https://www.douyin.com/video/7641539662222270120"
+        ]
+    },
+    "ethereal_wool/wechat-channels-scraper": {
+        "searchKeywords": [
+            "美食"
+        ],
+        "maxItems": 2
+    },
+    "ethereal_wool/weibo-scraper": {
+        "searchKeywords": [
+            "美食"
+        ],
+        "maxItems": 2
+    },
     "harvestapi/linkedin-company-employees": {
         "companies": [
             "https://www.linkedin.com/company/microsoft"

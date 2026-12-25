@@ -1,4 +1,4 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
     assembleUsage,
@@ -164,6 +164,9 @@ const CHAIN_COUNTS: Record<string, Record<string, number>> = {
         videoprocessed: 2,
         default_dataset_item: 2,
     },
+    // ---- ethereal_wool actors (add-apify-ethereal-wool-china) ----------
+    // every row bills `result`; chain rows carry no type → no videoDetail
+    "ethereal_wool/wechat-channels-scraper": { result: 2, video_detail: 0 },
 };
 
 const inputFor = (id: string): RunInput => {
@@ -949,6 +952,178 @@ Deno.test("apify estimates: johnvc D29 gating spot checks (input-switched lines)
             max_videos: 5,
         })).evidence,
         { videoprocessed: 0, default_dataset_item: 5, actor_start: 1 },
+    );
+});
+
+Deno.test("apify estimates: ethereal_wool spot checks", async () => {
+    // WeChat Channels: maxItems caps every row; a videoIds detail bills
+    // video-detail on top of its row, inside the same cap
+    assertEquals(
+        await estimateFor("apify#ethereal_wool/wechat-channels-scraper", {
+            searchKeywords: [],
+            videoIds: ["1", "2"],
+            maxItems: 5,
+        }),
+        {
+            credits: { default: 5 * 0.01 + 2 * 0.02 },
+            evidence: { result: 5, video_detail: 2 },
+        },
+    );
+    // …and the binding default cap (50) when maxItems is omitted
+    assertEquals(
+        (await estimateFor("apify#ethereal_wool/wechat-channels-scraper", {
+            searchKeywords: ["美食"],
+        })).evidence,
+        { result: 50, video_detail: 0 },
+    );
+    // transcripts: one started minute per URL (the actor's floor)
+    assertEquals(
+        await estimateFor("apify#ethereal_wool/douyin-transcript-scraper", {
+            videoUrls: ["a", "b", "c"],
+        }),
+        { credits: { default: 3 * 0.005 }, evidence: { MINUTE: 3 } },
+    );
+    // search actors: the required maxItems is the row cap
+    assertEquals(
+        await estimateFor("apify#ethereal_wool/bilibili-scraper", {
+            searchKeywords: ["编程"],
+            maxItems: 10,
+        }),
+        { credits: { default: 10 * 0.01 }, evidence: { RESULT: 10 } },
+    );
+    assertEquals(
+        (await estimateFor("apify#ethereal_wool/weibo-scraper", {
+            searchKeywords: ["美食"],
+            maxItems: 7,
+        })).evidence,
+        { RESULT: 7 },
+    );
+});
+
+Deno.test("apify: ethereal_wool narrowed bindings reject omitted inputs before the wire", async () => {
+    const fixture = await loadFixture(`${HERE}fixtures/run-succeeded.json`);
+    const run = async (id: string, body: RunInput["body"]) =>
+        runEndpoint({
+            unit: await testSealedUnit(id),
+            input: { body },
+            mode: "replay",
+            fixture,
+        });
+    for (
+        const [id, body] of [
+            // another operation / mode than the pinned one
+            ["apify#ethereal_wool/wechat-channels-scraper", {
+                operation: "videoComments",
+            }],
+            ["apify#ethereal_wool/bilibili-scraper", {
+                mode: "popular",
+                maxItems: 2,
+            }],
+            // an omitted mode's own input is rejected, not forwarded
+            ["apify#ethereal_wool/wechat-channels-scraper", {
+                shareUrls: ["https://weixin.qq.com/sph/x"],
+            }],
+            ["apify#ethereal_wool/bilibili-scraper", {
+                searchKeywords: ["编程"],
+                cids: ["1"],
+                maxItems: 2,
+            }],
+            ["apify#ethereal_wool/weibo-scraper", {
+                profileUrls: ["https://weibo.com/u/1"],
+                maxItems: 2,
+            }],
+            // the limiting knob is required where no default is published
+            ["apify#ethereal_wool/weibo-scraper", { searchKeywords: ["美食"] }],
+        ] as const
+    ) {
+        await assertRejects(
+            () => run(id, body as RunInput["body"]),
+            Error,
+            "INVALID_INPUT",
+        );
+    }
+    // the in-scope twins settle the shared chain
+    for (
+        const [id, body] of [
+            ["apify#ethereal_wool/wechat-channels-scraper", {
+                searchKeywords: [],
+                videoIds: ["14941130915890399732"],
+                maxItems: 2,
+            }],
+            ["apify#ethereal_wool/bilibili-scraper", {
+                searchKeywords: ["编程"],
+                maxItems: 2,
+            }],
+            ["apify#ethereal_wool/weibo-scraper", {
+                searchKeywords: ["美食"],
+                maxItems: 2,
+            }],
+        ] as const
+    ) {
+        const result = await run(id, body as unknown as RunInput["body"]);
+        assertEquals(result.httpStatus, 200, id);
+    }
+});
+
+Deno.test("apify: ethereal_wool evidence skips the free-plan notice row and reads durationSec", async () => {
+    // a free-plan refusal stores exactly one PAID_PLAN_REQUIRED row and
+    // charges nothing (src/paid_gate.py refuse_free_plan_run)
+    const notice = {
+        error: "PAID_PLAN_REQUIRED",
+        message: "This Actor requires a paid Apify plan ...",
+        upgradeUrl: "https://console.apify.com/billing/subscription",
+        actor: "x",
+    };
+    const settle = async (id: string, items: unknown[]) => {
+        const fixture = structuredClone(
+            await loadFixture(`${HERE}fixtures/run-succeeded.json`),
+        );
+        fixture.calls[3].res.body = items as typeof fixture.calls[3]["res"][
+            "body"
+        ];
+        return await runEndpoint({
+            unit: await testSealedUnit(id),
+            input: inputFor(id),
+            mode: "replay",
+            fixture,
+        });
+    };
+    const bundle = await testBundle();
+    for (
+        const [id, zero] of [
+            ["apify#ethereal_wool/wechat-channels-scraper", {
+                result: 0,
+                video_detail: 0,
+            }],
+            ["apify#ethereal_wool/bilibili-scraper", { RESULT: 0 }],
+            ["apify#ethereal_wool/weibo-scraper", { RESULT: 0 }],
+            ["apify#ethereal_wool/douyin-transcript-scraper", { MINUTE: 0 }],
+            ["apify#ethereal_wool/bilibili-transcript-scraper", { MINUTE: 0 }],
+        ] as const
+    ) {
+        const result = await settle(id, [notice]);
+        assertEquals(result.httpStatus, 200, id);
+        assertEquals(
+            result.usage,
+            assembleUsage(bundle.endpoints[id].usage.model!, { ...zero }),
+            id,
+        );
+    }
+    // a transcript row bills its started minutes: 125 s -> 3, 0 s -> 1
+    assertEquals(
+        (await settle("apify#ethereal_wool/douyin-transcript-scraper", [
+            { videoId: "a", durationSec: 125 },
+            { videoId: "b", durationSec: 0 },
+        ])).usage,
+        { credits: { default: 4 * 0.005 }, evidence: { MINUTE: 4 } },
+    );
+    // a videoDetail row bills its row plus video-detail
+    assertEquals(
+        (await settle("apify#ethereal_wool/wechat-channels-scraper", [
+            { type: "video", id: "1" },
+            { type: "videoDetail", objectId: "2" },
+        ])).usage.evidence,
+        { result: 2, video_detail: 1 },
     );
 });
 
