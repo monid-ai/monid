@@ -1,0 +1,16 @@
+{
+    "name": "synthetic-read",
+    "description": "A successful public read passes its JSON payload through unchanged.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/{{wire}}"
+            },
+            "res": {
+                "status": 200,
+                "body": { "url": "https://x.com/jack/status/20" }
+            }
+        }
+    ]
+}
