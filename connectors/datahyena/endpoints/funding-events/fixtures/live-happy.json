@@ -1,0 +1,113 @@
+{
+    "name": "live-happy",
+    "description": "Recorded live from datahyena#funding-events on 2026-12-19: two rows billed 2 credits. The account balance (meta.creditsRemaining) is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.datahyena.com/v1/funding-events?round=seed&countries=US&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": [
+                        {
+                            "id": "01a28b9d-d4fa-7d1e-8552-47c1d4345969",
+                            "company": {
+                                "id": "01a28b9f-51b7-7996-9a0a-419cf1e4e55c",
+                                "name": "Nomad Therapeutics",
+                                "domain": "nomadtherapeutics.org",
+                                "website": "https://www.nomadtherapeutics.org/",
+                                "description": "Nomad Therapeutics provides in-home, nurse administered ketamine treatment for patients in Ketamine Assisted Psychotherapy (KAP).",
+                                "linkedinHandle": "company/nomad-therapeutics",
+                                "linkedinUrl": "https://www.linkedin.com/company/nomad-therapeutics",
+                                "linkedinGeoId": "103644278",
+                                "linkedinIndustryId": "2074",
+                                "naicsCode": "6216",
+                                "naicsLevel": 4,
+                                "hqCity": "Seattle",
+                                "hqCountry": {
+                                    "code": "US",
+                                    "name": "United States"
+                                },
+                                "industryGroup": "Home Health Care Services",
+                                "industrySubTags": [],
+                                "verticals": [
+                                    "healthcare"
+                                ],
+                                "employeeCountBucket": "1-10",
+                                "foundedYear": 2026,
+                                "operatingStatus": null,
+                                "businessModel": null
+                            },
+                            "round": null,
+                            "roundStated": null,
+                            "stageEstimate": "early",
+                            "isExtension": false,
+                            "amountUsdCents": 100137700,
+                            "amountUsd": 1001377,
+                            "amountOriginalCurrency": "USD",
+                            "amountOriginalCents": 100137700,
+                            "investors": [],
+                            "announcedAt": "2026-12-18",
+                            "discoveredAt": "2026-12-19T00:05:06.416Z"
+                        },
+                        {
+                            "id": "01a28b9d-ccbd-75a6-9759-b56691af02e6",
+                            "company": {
+                                "id": "01a28b9f-74ca-7330-93f3-a45c1b3cddbd",
+                                "name": "Paragility",
+                                "domain": "paragility.com",
+                                "website": "https://www.paragility.com",
+                                "description": "Developer of a performance intelligence platform designed to give organizations a clear view of true employee performance and speed up decisions on performers.",
+                                "linkedinHandle": "company/paragility",
+                                "linkedinUrl": "https://www.linkedin.com/company/paragility",
+                                "linkedinGeoId": "103644278",
+                                "linkedinIndustryId": "4",
+                                "naicsCode": "5132",
+                                "naicsLevel": 4,
+                                "hqCity": "Chicago",
+                                "hqCountry": {
+                                    "code": "US",
+                                    "name": "United States"
+                                },
+                                "industryGroup": "Software Development",
+                                "industrySubTags": [
+                                    "saas"
+                                ],
+                                "verticals": [
+                                    "saas"
+                                ],
+                                "employeeCountBucket": "1-10",
+                                "foundedYear": 2024,
+                                "operatingStatus": "active",
+                                "businessModel": null
+                            },
+                            "round": null,
+                            "roundStated": null,
+                            "stageEstimate": "early",
+                            "isExtension": false,
+                            "amountUsdCents": 50000000,
+                            "amountUsd": 500000,
+                            "amountOriginalCurrency": "USD",
+                            "amountOriginalCents": 50000000,
+                            "investors": [],
+                            "announcedAt": "2026-12-18",
+                            "discoveredAt": "2026-12-19T00:05:04.307Z"
+                        }
+                    ],
+                    "pagination": {
+                        "hasMore": true,
+                        "nextCursor": "eyJpIjoiMDFhMjhiOWQtY2NiZC03NWE2LTk3NTktYjU2NjkxYWYwMmU2In0.CeZ81UNrmH38zRZjaHvfYd"
+                    },
+                    "meta": {
+                        "endpoint": "funding_events.list",
+                        "creditsUsed": 2,
+                        "creditsRemaining": 9999
+                    }
+                }
+            }
+        }
+    ]
+}

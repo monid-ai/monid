@@ -1,0 +1,86 @@
+{
+    "name": "live-happy",
+    "description": "Recorded live from datahyena#companies on 2026-12-19: two rows billed 2 credits. The account balance (meta.creditsRemaining) is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.datahyena.com/v1/companies?search=sales+automation&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": [
+                        {
+                            "id": "019fb262-db0c-72ae-b684-c7cb4cb828e2",
+                            "name": "Spara",
+                            "domain": "spara.com",
+                            "website": "https://www.spara.com/",
+                            "description": "Developer of an AI-powered sales automation platform for real-time prequalification.",
+                            "linkedinHandle": "company/getspara",
+                            "linkedinUrl": "https://www.linkedin.com/company/getspara",
+                            "linkedinGeoId": "103644278",
+                            "linkedinIndustryId": "4",
+                            "naicsCode": "5132",
+                            "naicsLevel": 4,
+                            "hqCity": "New York",
+                            "hqCountry": {
+                                "code": "US",
+                                "name": "United States"
+                            },
+                            "industryGroup": "Software Development",
+                            "industrySubTags": [
+                                "sales-automation",
+                                "ai"
+                            ],
+                            "verticals": [
+                                "ai"
+                            ],
+                            "employeeCountBucket": "11-50",
+                            "foundedYear": 2023,
+                            "operatingStatus": "active",
+                            "businessModel": "b2b"
+                        },
+                        {
+                            "id": "01a152b6-a1fb-7a58-9996-7dc30bd2be84",
+                            "name": "Allegrow",
+                            "domain": "allegrow.co",
+                            "website": "https://www.allegrow.co/",
+                            "description": "Developer of an end-to-end sales automation platform intended to improve lead generation and conversion and to optimize sender reputation and inbox placement.",
+                            "linkedinHandle": "company/directsoftware",
+                            "linkedinUrl": "https://www.linkedin.com/company/directsoftware",
+                            "linkedinGeoId": "102299470",
+                            "linkedinIndustryId": "4",
+                            "naicsCode": "5132",
+                            "naicsLevel": 4,
+                            "hqCity": "Glasgow",
+                            "hqCountry": {
+                                "code": "GB",
+                                "name": "United Kingdom"
+                            },
+                            "industryGroup": "Software Development",
+                            "industrySubTags": [],
+                            "verticals": [
+                                "saas"
+                            ],
+                            "employeeCountBucket": "1-10",
+                            "foundedYear": 2018,
+                            "operatingStatus": "active",
+                            "businessModel": null
+                        }
+                    ],
+                    "pagination": {
+                        "hasMore": true,
+                        "nextCursor": "eyJpIjoiMDFhMTUyYjYtYTFmYi03YTU4LTk5OTYtN2RjMzBiZDJiZTg0In0.uaGfze2GT87Ngs3D2X4v-m"
+                    },
+                    "meta": {
+                        "endpoint": "companies.list",
+                        "creditsUsed": 2,
+                        "creditsRemaining": 9999
+                    }
+                }
+            }
+        }
+    ]
+}

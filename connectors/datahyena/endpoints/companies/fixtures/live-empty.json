@@ -1,0 +1,28 @@
+{
+    "name": "live-empty",
+    "description": "Recorded live from datahyena#companies on 2026-12-19: no rows, 0 credits. The account balance (meta.creditsRemaining) is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.datahyena.com/v1/companies?search=zzqxv+nonexistent+widget&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": [],
+                    "pagination": {
+                        "hasMore": false,
+                        "nextCursor": null
+                    },
+                    "meta": {
+                        "endpoint": "companies.list",
+                        "creditsUsed": 0,
+                        "creditsRemaining": 9999
+                    }
+                }
+            }
+        }
+    ]
+}
