@@ -70,6 +70,8 @@ const CHAIN_COUNTS: Record<string, Record<string, number>> = {
     "apify/instagram-post-scraper": { post: 2, post_details: 2 },
     // includeAboutSection defaults false → no about_account line
     "apify/instagram-profile-scraper": { profile: 2 },
+    // posts mode; chain items carry no reasonCode → 2 posts, 0 no-result
+    "apify/reddit-scraper": { post: 2, no_result: 0 },
     // liveSearch absent → the standard-search line
     "apify/instagram-search-scraper": { result: 2 },
     // downloads/transcription off (binding defaults) → base line only

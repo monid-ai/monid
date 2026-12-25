@@ -2,6 +2,7 @@ import { assert, assertEquals } from "@std/assert";
 import type { EndpointDoc } from "@shared/core";
 import {
     checkPricing,
+    checkSchema,
     normalizeEventName,
     type Repin,
     selectPricing,
@@ -373,4 +374,65 @@ Deno.test("checkPricing: scheduled totals use all events from the same pricing c
             amount === 0.07 ? "2026-10-01" : undefined,
         );
     }
+});
+
+Deno.test("checkPricing: a doc registered in START_PER_GB pins the start event × run memory", () => {
+    const body = {
+        data: {
+            defaultRunOptions: { memoryMbytes: 2048 },
+            pricingInfos: [{
+                pricingModel: "PAY_PER_EVENT",
+                pricingPerEvent: {
+                    actorChargeEvents: {
+                        "apify-actor-start": { eventPriceUsd: 0.001 },
+                    },
+                },
+            }],
+        },
+    };
+    const rates = (id: string) =>
+        checkPricing(
+            {
+                id,
+                usage: {
+                    model: {
+                        kind: "COMPOSITE",
+                        components: {
+                            actor_start: {
+                                kind: "PER_CALL",
+                                consumes: { credit: "default", amount: 0.002 },
+                            },
+                        },
+                    },
+                },
+            } as unknown as EndpointDoc,
+            body,
+            NOW,
+            [],
+            () => {},
+        ).findings.map((finding) => finding.check);
+    assertEquals(rates("apify#apify/reddit-scraper"), []);
+    // everyone else still pins the published unit price
+    assertEquals(rates("apify#test/actor"), ["rate"]);
+});
+
+Deno.test("checkSchema: a union body satisfies a required field only when every branch requires it", () => {
+    const live = {
+        data: { actorDefinition: { input: { required: ["mode"] } } },
+    };
+    const branch = (required: string[]) => ({
+        properties: { mode: {} },
+        required,
+    });
+    const checks = (anyOf: unknown[]) =>
+        checkSchema(
+            {
+                id: "apify#test/actor",
+                input: { schema: { body: { anyOf } } },
+            } as unknown as EndpointDoc,
+            live,
+        ).length;
+    assertEquals(checks([branch(["mode"]), branch(["mode"])]), 0);
+    assertEquals(checks([branch(["mode"]), branch([])]), 1);
+    assertEquals(checks([{ properties: {} }]), 1);
 });

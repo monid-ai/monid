@@ -52,6 +52,11 @@ const FLAT_EVENT = /(^|[-_])start($|[-_])|^request$|^setup$|^startup$/;
  *  join scales the live rate by the actor's defaultRunOptions memory. */
 const GB_EVENT = /(^|[-_])gb$/;
 
+/** Docs whose `apify-actor-start` pin is ALSO the per-GB rate × run memory.
+ *  Apify counts that event once per GB on every actor, but the other pins
+ *  carry the published unit price, so the scaling is opt-in per doc. */
+const START_PER_GB = new Set(["apify#apify/reddit-scraper"]);
+
 /** COVERAGE exclusions (D29): published events we deliberately do NOT
  *  model, each with its reviewed reason. Anything published, unmodeled
  *  and not listed here is a `coverage` finding. */
@@ -252,7 +257,13 @@ export function checkPricing(
         string,
         Array<{ price: number; at: string }>
     >();
-    const scaleOf = (name: string) => GB_EVENT.test(name) ? memoryGb : 1;
+    const scaleOf = (name: string) =>
+        GB_EVENT.test(name)
+            ? memoryGb
+            : name === "apify-actor-start" && START_PER_GB.has(doc.id)
+            // one event up to 1 GB, then one per additional GB
+            ? Math.max(1, Math.ceil(memoryGb))
+            : 1;
     for (const change of upcoming) {
         const totals = new Map<string, number>();
         for (const [name, event] of Object.entries(eventsOf(change))) {
@@ -447,7 +458,12 @@ export function checkPricing(
     };
 }
 
-function checkSchema(
+type SchemaBranch = {
+    properties?: Record<string, unknown>;
+    required?: string[];
+};
+
+export function checkSchema(
     doc: EndpointDoc,
     buildBody: unknown,
 ): DriftFinding[] {
@@ -471,21 +487,21 @@ function checkSchema(
         });
         return findings;
     }
-    const compiled = doc.input.schema.body?.properties as
-        | Record<string, unknown>
+    // a union body states its fields per branch: a field is required only
+    // when EVERY branch requires it
+    const bodySchema = doc.input.schema.body as
+        | (SchemaBranch & { anyOf?: SchemaBranch[] })
         | undefined;
-    const compiledRequired = new Set(
-        (doc.input.schema.body?.required ?? []) as string[],
-    );
+    const branches = bodySchema?.anyOf ?? (bodySchema ? [bodySchema] : []);
     for (const required of live.required ?? []) {
-        if (!compiled || !(required in compiled)) {
+        if (!branches.some((b) => required in (b.properties ?? {}))) {
             findings.push({
                 docId: doc.id,
                 check: "schema",
                 message: `actor now REQUIRES "${required}" — missing from ` +
                     `the checked-in schema`,
             });
-        } else if (!compiledRequired.has(required)) {
+        } else if (!branches.every((b) => b.required?.includes(required))) {
             // optional→required flip: callers omitting the field would
             // pass our validation and then 400 at the vendor
             findings.push({
