@@ -70,6 +70,8 @@ const CHAIN_COUNTS: Record<string, Record<string, number>> = {
     "apify/instagram-post-scraper": { post: 2, post_details: 2 },
     // includeAboutSection defaults false → no about_account line
     "apify/instagram-profile-scraper": { profile: 2 },
+    // share counts and transcripts off (binding defaults) → reels only
+    "apify/instagram-reel-scraper": { reel: 2 },
     // liveSearch absent → the standard-search line
     "apify/instagram-search-scraper": { result: 2 },
     // downloads/transcription off (binding defaults) → base line only
@@ -763,6 +765,52 @@ Deno.test("apify estimates: D29 gating spot checks (input-switched add-on lines)
             evidence: { full_profile_with_email: 2, actor_start: 1 },
         },
     );
+    // instagram-reel-scraper: both add-ons on — share counts promised per
+    // reel at the cap, transcript minutes at the D24 floor 0 (reel
+    // durations are unknowable pre-run). 3 reels × 2 profiles: $0.001 flat
+    // + 6 × $0.001 reels + 6 × $0.004 share counts.
+    assertEquals(
+        await estimateFor("apify#apify/instagram-reel-scraper", {
+            username: ["instagram", "natgeo"],
+            resultsLimit: 3,
+            includeSharesCount: true,
+            includeTranscript: true,
+        }),
+        {
+            credits: { default: 0.001 + 6 * 0.001 + 6 * 0.004 },
+            evidence: {
+                reel: 6,
+                shares_count: 6,
+                transcript: 0,
+                actor_start: 1,
+            },
+        },
+    );
+    // …and the per-megabyte video download is REJECTED at validation: the
+    // dataset publishes no file size to settle it from (drift EXCLUDED)
+    {
+        const unit = await testSealedUnit("apify#apify/instagram-reel-scraper");
+        const engine = new Engine({
+            transport: directTransport({
+                params: () => Promise.resolve({}),
+                fetch: () => Promise.reject(new Error("no IO in estimate")),
+            }),
+        });
+        const loaded = await engine.load(unit);
+        let rejected = false;
+        try {
+            loaded.estimate({
+                body: {
+                    username: ["instagram"],
+                    resultsLimit: 1,
+                    includeDownloadedVideo: true,
+                },
+            });
+        } catch {
+            rejected = true;
+        }
+        assert(rejected, "includeDownloadedVideo must reject, not bill blind");
+    }
 });
 
 // ---------------------------------------------------------------------------
