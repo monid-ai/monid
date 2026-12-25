@@ -155,6 +155,10 @@ export default defineEndpoint({
         start: async ({ data, utils, logger }) => {
             const $ = utils.json;
             const body = data.input.body!;
+            // Ajv's useDefaults does not apply defaults nested inside anyOf
+            // union branches, so phoneNumber: { areaCode: "415" } arrives with
+            // numberType === undefined even though the local branch defaults it.
+            const numberType = body.phoneNumber.numberType ?? "local";
             const key = (op: string) => data.run.runId + ":" + op;
 
             // 1. the QUOTE — the price we consent to (internal, never
@@ -166,7 +170,7 @@ export default defineEndpoint({
                 path: "/pricing/quote",
                 queryParams: {
                     country: body.country,
-                    numberType: body.phoneNumber.numberType,
+                    numberType,
                 },
             });
             if (quote.status < 200 || quote.status >= 300) {
@@ -297,7 +301,7 @@ export default defineEndpoint({
                 headers: { "Idempotency-Key": attemptKey },
                 body: {
                     country: body.country,
-                    numberType: body.phoneNumber.numberType,
+                    numberType,
                     ...("areaCode" in body.phoneNumber &&
                             body.phoneNumber.areaCode !== undefined
                         ? { areaCode: body.phoneNumber.areaCode }
