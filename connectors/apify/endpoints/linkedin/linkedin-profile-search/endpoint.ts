@@ -143,7 +143,19 @@ export default defineEndpoint({
                         output: items.body,
                     };
                 }
-                const profiles = Array.isArray(items.body) ? items.body : [];
+                // A body that is not the dataset array is an unreadable
+                // result, never an empty one: the page reconstruction is
+                // driven BY this count, so coercing it to [] would settle
+                // the profile lines at zero AND floor the pages to 1 for a
+                // run the vendor already charged. Fail retriable (the state
+                // still carries the run id) — see the provider poll.
+                if (!Array.isArray(items.body)) {
+                    throw new Error(
+                        "Apify dataset items are not an array (status " +
+                            String(items.status) + ")",
+                    );
+                }
+                const profiles = items.body;
                 const totalUsd = utils.json.optionalNum(
                     res.body,
                     "$.data.usageTotalUsd",
