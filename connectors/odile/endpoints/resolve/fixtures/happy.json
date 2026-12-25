@@ -1,0 +1,22 @@
+{
+    "name": "happy",
+    "description": "odile#resolve, a listed number: captured from the live API with curl on 2026-12-08 (lookups need no key, so `deno task record` was not used)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.odilelabs.com/a2a/v1/resolve?number=%2B15613752995"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "agent_card": "https://api.odilelabs.com/a2a/v1/b/odile-labs/agent-card.json",
+                    "business": "Odile Labs",
+                    "trade": "AI receptionist and AI agent tools",
+                    "town": "West Palm Beach, Florida",
+                    "ai_calls": "not_stated"
+                }
+            }
+        }
+    ]
+}
