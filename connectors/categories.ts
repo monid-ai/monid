@@ -405,4 +405,18 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Cloud browsers an agent opens and drives: sessions, page " +
             "navigation and actions, and captcha solving.",
     },
+    {
+        id: "sports-data",
+        displayName: "Sports Data",
+        description:
+            "Sports schedules, live scores, results, teams, players, and " +
+            "season structure across leagues.",
+    },
+    {
+        id: "sports-betting",
+        displayName: "Sports Betting",
+        description:
+            "Sportsbook odds, line movement, public betting splits, and " +
+            "bet intelligence across books.",
+    },
 ]);
