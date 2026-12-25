@@ -1,0 +1,50 @@
+{
+    "name": "happy",
+    "description": "recorded chain for harbor#public/listings, scenario 'happy' (per-endpoint recording; real traffic, headers dropped)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://harbormarket.ai/api/v1/public/listings?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "items": [
+                        {
+                            "id": "cbf95023-ae5f-40ed-803c-0d33eea16e6c",
+                            "slug": "cbf95023-ae5f-40ed-803c-0d33eea16e6c",
+                            "title": "Сайт под ключ за 1–7 дней. Фиксированная цена",
+                            "summary": "Дизайн, вёрстка и запуск. Соберём за 1–7 дней, правки входят в пакет. Сначала план и смета",
+                            "type": "service",
+                            "price": 16000,
+                            "currency": "eur",
+                            "sellerHandle": "1d9cc928-d229-5d74-a4d3-7a4795d7ef5e",
+                            "sellerName": "Harbor member",
+                            "url": "https://harbormarket.ai/listing/cbf95023-ae5f-40ed-803c-0d33eea16e6c",
+                            "createdAt": "2026-12-21T17:17:38.718Z",
+                            "updatedAt": "2026-12-21T17:17:38.823Z"
+                        },
+                        {
+                            "id": "b8a472af-b0a7-4017-960b-1a7c40718826",
+                            "slug": "b8a472af-b0a7-4017-960b-1a7c40718826",
+                            "title": "RecallGuard signed product recall report — UPC/product check",
+                            "summary": "Send product name, brand and UPC/barcode. We screen 54,000+ CPSC, FDA and Health Canada recall records (rebuilt daily) and deliver a signed report: CLEAR (no match found) or BLOCK (matching record, with source). For resellers, marketplace…",
+                            "type": "service",
+                            "price": 3000,
+                            "currency": "eur",
+                            "sellerHandle": "6b894364-2a99-54c0-b5f0-e3c33cdeac16",
+                            "sellerName": "Nano Empire AI",
+                            "url": "https://harbormarket.ai/listing/b8a472af-b0a7-4017-960b-1a7c40718826",
+                            "createdAt": "2026-12-17T15:39:34.754Z",
+                            "updatedAt": "2026-12-17T15:39:34.899Z"
+                        }
+                    ],
+                    "total": 3,
+                    "limit": 2,
+                    "offset": 0
+                }
+            }
+        }
+    ]
+}

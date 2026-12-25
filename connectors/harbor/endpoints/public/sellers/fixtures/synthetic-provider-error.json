@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "SYNTHETIC — rate limited; zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://harbormarket.ai/api/v1/public/sellers?limit=2"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "error": "rate_limited"
+                }
+            }
+        }
+    ]
+}
