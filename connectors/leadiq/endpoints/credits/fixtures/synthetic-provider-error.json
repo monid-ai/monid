@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "SYNTHETIC (shape from LeadIQ's published response schema at data.leadiq.com/docs; values are placeholders, not recorded traffic — replace via `deno task record`): GET /v1/credits — a rejected key answers 401 — zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://data.leadiq.com/v1/credits"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "code": "unauthorized",
+                    "message": "Invalid or missing credentials"
+                }
+            }
+        }
+    ]
+}

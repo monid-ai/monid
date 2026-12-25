@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-miss",
+    "description": "SYNTHETIC (shape from LeadIQ's published response schema at data.leadiq.com/docs; values are placeholders, not recorded traffic — replace via `deno task record`): POST /v1/phones/find — no personal phone on file is a 200 `found: false`; free.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://data.leadiq.com/v1/phones/find",
+                "body": {
+                    "personId": "example-person-002"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "found": false
+                }
+            }
+        }
+    ]
+}
