@@ -5,13 +5,14 @@
  * indentation (author whitespace is not preserved — it is replaced).
  *
  * Pipeline: parse (TS compiler, already a dependency for the closed-term
- * lint) → strip comments → deterministic AST print → COMPACT (re-tokenize
- * the printed output with TypeScript's own scanner and join tokens on one
- * line). Why the join is safe where naive whitespace-stripping is not:
+ * lint) → strip comments → deterministic AST print → COMPACT (walk the
+ * parsed AST's leaf tokens and join them on one line). Why the join is safe
+ * where naive whitespace-stripping is not:
  *   - the PRINTER's output never relies on ASI (every statement is
  *     semicolon-terminated), so its newlines are pure formatting;
- *   - string/template literals are single scanner tokens copied VERBATIM —
- *     semantic newlines INSIDE template strings survive untouched;
+ *   - string/template/regex literals are single parser-disambiguated leaf
+ *     tokens copied VERBATIM — semantic newlines INSIDE template strings
+ *     and spaces inside regex literals survive untouched;
  *   - a space is inserted only where concatenation would merge tokens
  *     (`return x`, `a+ +b`);
  *   - a SAFETY GATE re-parses the compacted source and re-prints it — any
@@ -66,106 +67,99 @@ function printNormalized(src: string): string {
     return printed.slice(WRAP_PREFIX.length, -1).trim();
 }
 
-const IDENTISH = /[A-Za-z0-9_$]/;
+const STARTS_IDENTISH = /^[\p{ID_Start}\p{ID_Continue}$_0-9]/u;
+const ENDS_IDENTISH = /[\p{ID_Start}\p{ID_Continue}$_0-9]$/u;
 
-/** Token kinds after which a `/` is DIVISION (expression just ended) —
- *  everywhere else a slash starts a regex and gets re-scanned as one.
- *  CloseBrace is treated as division (object-literal / block ambiguity —
- *  the safety gate catches a wrong guess loudly). */
-const DIVISION_CONTEXT = new Set<ts.SyntaxKind>([
-    ts.SyntaxKind.Identifier,
-    ts.SyntaxKind.PrivateIdentifier,
-    ts.SyntaxKind.NumericLiteral,
-    ts.SyntaxKind.BigIntLiteral,
-    ts.SyntaxKind.StringLiteral,
-    ts.SyntaxKind.NoSubstitutionTemplateLiteral,
-    ts.SyntaxKind.TemplateTail,
-    ts.SyntaxKind.RegularExpressionLiteral,
-    ts.SyntaxKind.ThisKeyword,
-    ts.SyntaxKind.SuperKeyword,
-    ts.SyntaxKind.NullKeyword,
-    ts.SyntaxKind.TrueKeyword,
-    ts.SyntaxKind.FalseKeyword,
-    ts.SyntaxKind.CloseParenToken,
-    ts.SyntaxKind.CloseBracketToken,
-    ts.SyntaxKind.CloseBraceToken,
-    ts.SyntaxKind.PlusPlusToken,
-    ts.SyntaxKind.MinusMinusToken,
-]);
+/** Extract the wrapped function expression from `const __fn = <expr>;`. */
+function unwrapExpression(sourceFile: ts.SourceFile): ts.Expression {
+    if (sourceFile.statements.length !== 1) {
+        throw new Error("unexpected wrapped AST shape for fn source");
+    }
+    const stmt = sourceFile.statements[0];
+    if (!ts.isVariableStatement(stmt)) {
+        throw new Error("unexpected wrapped AST shape for fn source");
+    }
+    const decl = stmt.declarationList.declarations[0];
+    if (!decl?.initializer) {
+        throw new Error("unexpected wrapped AST shape for fn source");
+    }
+    return decl.initializer;
+}
 
-/** Join the printed source's tokens on one line (see module doc for safety). */
-function compact(printed: string): string {
-    const scanner = ts.createScanner(
-        ts.ScriptTarget.ES2022,
-        /* skipTrivia */ true,
-        ts.LanguageVariant.Standard,
-        printed,
-    );
-    // brace-depth stack for template substitutions: `head${ … }tail`
-    const templateDepths: number[] = [];
+/** Collect parser-disambiguated leaf tokens from an AST subtree in source order.
+ *  Using the parsed tree rather than a standalone scanner guarantees regex
+ *  literals, division operators, contextual keywords, and template tokens are
+ *  always classified identically to the parser itself. */
+function collectLeafTokens(
+    node: ts.Node,
+    sourceFile: ts.SourceFile,
+    tokens: Array<{ kind: ts.SyntaxKind; text: string }>,
+): void {
+    const children = node.getChildren(sourceFile);
+    if (children.length === 0) {
+        if (
+            node.kind === ts.SyntaxKind.EndOfFileToken ||
+            node.kind === ts.SyntaxKind.SyntaxList
+        ) {
+            return;
+        }
+        const text = node.getText(sourceFile);
+        if (text.length > 0) tokens.push({ kind: node.kind, text });
+        return;
+    }
+    for (const child of children) {
+        collectLeafTokens(child, sourceFile, tokens);
+    }
+}
+
+/** Join the parsed expression's leaf tokens on one line (see module doc for safety). */
+function compact(sourceFile: ts.SourceFile): string {
+    const tokens: Array<{ kind: ts.SyntaxKind; text: string }> = [];
+    collectLeafTokens(unwrapExpression(sourceFile), sourceFile, tokens);
     let out = "";
+    let prevText = "";
     let prevLast = "";
     let prevKind: ts.SyntaxKind | undefined;
 
-    while (true) {
-        let token = scanner.scan();
-        if (token === ts.SyntaxKind.EndOfFileToken) break;
-
-        // a `}` that closes a template substitution must be re-scanned as
-        // the template's middle/tail (the scanner needs the parser's nudge)
-        if (
-            token === ts.SyntaxKind.CloseBraceToken &&
-            templateDepths.length > 0 &&
-            templateDepths[templateDepths.length - 1] === 0
-        ) {
-            token = scanner.reScanTemplateToken(/* isTaggedTemplate */ false);
-            if (token === ts.SyntaxKind.TemplateTail) templateDepths.pop();
-        } else if (templateDepths.length > 0) {
-            if (token === ts.SyntaxKind.OpenBraceToken) {
-                templateDepths[templateDepths.length - 1]++;
-            } else if (token === ts.SyntaxKind.CloseBraceToken) {
-                templateDepths[templateDepths.length - 1]--;
-            }
-        }
-        if (token === ts.SyntaxKind.TemplateHead) templateDepths.push(0);
-
-        // a `/` not in division context starts a regex literal
-        if (
-            (token === ts.SyntaxKind.SlashToken ||
-                token === ts.SyntaxKind.SlashEqualsToken) &&
-            (prevKind === undefined || !DIVISION_CONTEXT.has(prevKind))
-        ) {
-            token = scanner.reScanSlashToken();
-        }
-
-        const text = scanner.getTokenText();
-        if (text.length === 0) continue;
+    for (const { kind, text } of tokens) {
         const first = text[0];
         if (out.length > 0) {
-            const merges = (IDENTISH.test(prevLast) && IDENTISH.test(first)) ||
+            const merges =
+                (ENDS_IDENTISH.test(prevText) && STARTS_IDENTISH.test(text)) ||
                 (prevLast === "+" && first === "+") ||
                 (prevLast === "-" && first === "-") ||
-                (prevLast === "/" && (first === "/" || first === "*"));
+                (prevLast === "/" && (first === "/" || first === "*")) ||
+                (prevKind === ts.SyntaxKind.NumericLiteral &&
+                    first === "." &&
+                    !/[.eExXoObB]/.test(prevText)) ||
+                (prevKind === ts.SyntaxKind.NumericLiteral &&
+                    prevLast === "." &&
+                    STARTS_IDENTISH.test(text)) ||
+                (out.endsWith("<!") && text.startsWith("--"));
             if (merges) out += " ";
         }
         out += text;
+        prevText = text;
         prevLast = text[text.length - 1];
-        // Keywords after property access are identifier names: `x.type`
-        // ends an expression just like `x.value`, including optional access.
-        prevKind = (prevKind === ts.SyntaxKind.DotToken ||
-                prevKind === ts.SyntaxKind.QuestionDotToken) &&
-                token >= ts.SyntaxKind.FirstKeyword &&
-                token <= ts.SyntaxKind.LastKeyword
-            ? ts.SyntaxKind.Identifier
-            : token;
+        prevKind = kind;
     }
     return out;
 }
 
-/** Structural AST equality — kind tree + leaf `text` (identifiers,
- *  literals, template parts). Deliberately ignores positions/layout. */
+/** Structural AST equality — kind tree + leaf `text` + non-child operator/flags
+ *  fields. Deliberately ignores positions/layout. */
 function astEqual(a: ts.Node, b: ts.Node): boolean {
     if (a.kind !== b.kind) return false;
+    if (
+        (ts.isPrefixUnaryExpression(a) && ts.isPrefixUnaryExpression(b)) ||
+        (ts.isPostfixUnaryExpression(a) && ts.isPostfixUnaryExpression(b))
+    ) {
+        if (a.operator !== b.operator) return false;
+    }
+    if (ts.isVariableDeclarationList(a) && ts.isVariableDeclarationList(b)) {
+        const mask = ts.NodeFlags.Let | ts.NodeFlags.Const;
+        if ((a.flags & mask) !== (b.flags & mask)) return false;
+    }
     const aChildren: ts.Node[] = [];
     const bChildren: ts.Node[] = [];
     a.forEachChild((child) => {
@@ -188,16 +182,13 @@ export function normalizeFnSource(src: string): string {
     if (hit !== undefined) return hit;
 
     const printed = printNormalized(src);
-    const compacted = compact(printed);
-    // SAFETY GATE, parser-authority (independent of the scanner heuristics
-    // above): re-PARSE the compacted form and demand structural AST equality
-    // with the printed form. A wrong regex/template guess produces different
-    // nodes and fails HERE, loudly, instead of ever emitting a semantically
-    // different fn. (Byte-comparing re-prints would not work: the TS printer
-    // preserves the source's line-break layout, so it is not
-    // layout-independent — which is also why compaction, not the printer,
-    // is what makes the normal form truly canonical.)
-    if (!astEqual(parseWrapped(printed), parseWrapped(compacted))) {
+    const printedAst = parseWrapped(printed);
+    const compacted = compact(printedAst);
+    // SAFETY GATE, parser-authority: re-PARSE the compacted form and demand
+    // structural AST equality with the printed form. Any token-merge or
+    // syntax drift produces different nodes and fails HERE, loudly, instead
+    // of ever emitting a semantically different fn.
+    if (!astEqual(printedAst, parseWrapped(compacted))) {
         throw new Error(
             "fn source compaction altered the AST — refusing to emit",
         );
