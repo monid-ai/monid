@@ -1,0 +1,26 @@
+{
+    "name": "locations",
+    "description": "Minimized production location browse result for Berlin from 2026-12-16.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=Berlin&country=DE"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "locations": [
+                        {
+                            "id": 1003854,
+                            "name": "Berlin",
+                            "country_code": "DE",
+                            "label": "Berlin, Berlin, Germany"
+                        }
+                    ],
+                    "next_offset": null
+                }
+            }
+        }
+    ]
+}
