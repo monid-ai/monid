@@ -950,6 +950,84 @@ Deno.test("apify estimates: johnvc D29 gating spot checks (input-switched lines)
         })).evidence,
         { videoprocessed: 0, default_dataset_item: 5, actor_start: 1 },
     );
+    // App Store reviews: a rating sort SELECTS the pricier review line; the
+    // other sorts (and none) stay on the plain one
+    for (const sort of ["mostfavorable", "mostcritical"]) {
+        assertEquals(
+            await estimateFor("apify#johnvc/apple-app-store-reviews-api", {
+                product_ids: ["1", "2"],
+                max_reviews: 10,
+                sort,
+            }),
+            {
+                credits: {
+                    default: 20 * 0.00125 + 20 * 0.00001 + 0.00005 + 0.0175,
+                },
+                evidence: {
+                    rating_sorted_review: 20,
+                    default_dataset_item: 20,
+                    actor_start: 1,
+                    setup: 1,
+                },
+            },
+        );
+    }
+    for (const sort of [undefined, "mostrecent", "mosthelpful"]) {
+        assertEquals(
+            (await estimateFor("apify#johnvc/apple-app-store-reviews-api", {
+                product_ids: ["1", "2"],
+                max_reviews: 10,
+                ...(sort !== undefined ? { sort } : {}),
+            })).evidence,
+            { review: 20, default_dataset_item: 20, actor_start: 1, setup: 1 },
+        );
+    }
+});
+
+Deno.test("apify#johnvc/apple-app-store-reviews-api: a rating sort bills iOS rows on their own line", async () => {
+    const id = "apify#johnvc/apple-app-store-reviews-api";
+    const settle = async (sort: string) => {
+        const fixture = structuredClone(
+            await loadFixture(`${HERE}fixtures/run-succeeded.json`),
+        );
+        // the chain's last call returns the dataset rows
+        fixture.calls[fixture.calls.length - 1].res.body = [
+            { review_id: "1", app_platform: "ios" },
+            { review_id: "2", app_platform: "ios" },
+            { review_id: "3", app_platform: "macos" },
+            { error: "app not found" },
+        ];
+        const result = await runEndpoint({
+            unit: await testSealedUnit(id),
+            input: { body: { product_ids: ["1", "2", "3"], sort } },
+            mode: "replay",
+            fixture,
+        });
+        assertEquals(result.httpStatus, 200);
+        return result.usage;
+    };
+    // macOS rows bill as plain reviews; the error row bills only as stored
+    assertEquals(await settle("mostcritical"), {
+        credits: {
+            default: 0.0006 + 2 * 0.00125 + 4 * 0.00001 + 0.00005 + 0.0175,
+        },
+        evidence: {
+            review: 1,
+            rating_sorted_review: 2,
+            default_dataset_item: 4,
+            actor_start: 1,
+            setup: 1,
+        },
+    });
+    assertEquals(await settle("mostrecent"), {
+        credits: { default: 3 * 0.0006 + 4 * 0.00001 + 0.00005 + 0.0175 },
+        evidence: {
+            review: 3,
+            default_dataset_item: 4,
+            actor_start: 1,
+            setup: 1,
+        },
+    });
 });
 
 // ---------------------------------------------------------------------------

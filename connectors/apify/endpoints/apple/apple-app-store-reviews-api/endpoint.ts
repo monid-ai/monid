@@ -32,6 +32,8 @@ export default defineEndpoint({
             "this actor runs at 4 GB by default, so the settled start " +
             "charge can be a few hundredths of a cent above the pinned rate " +
             "(drift pins the published rate).",
+            "iOS reviews bill at a higher per-review rate when sort is " +
+            "mostfavorable or mostcritical.",
         ],
     },
     /** PUBLIC identity (design D22): the actor's own owner/slug path,
@@ -87,8 +89,17 @@ export default defineEndpoint({
                     unit: Unit.RESULT,
                     label: "reviews",
                     // vendor charge event: "review"
-                    // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-10-13
-                    // (repriced 2026-09-28)
+                    // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-11-11
+                    consumes: { credit: "default", amount: 0.0006 },
+                },
+                rating_sorted_review: {
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.RESULT,
+                    label: "rating-sorted reviews",
+                    description: "iOS reviews when sort is mostfavorable or " +
+                        "mostcritical, in place of the review line",
+                    // vendor charge event: "rating-sorted-review"
+                    // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-11-11
                     consumes: { credit: "default", amount: 0.00125 },
                 },
                 default_dataset_item: {
@@ -104,24 +115,53 @@ export default defineEndpoint({
                 },
             },
         },
+        /** sort SELECTS the review line. The platform is unknown before the
+         *  run, so a rating sort is estimated at the iOS rate. */
         estimate: ({ data }) => {
             const body = data.input.body;
             // product_ids is the multiplier; app_name resolves to ONE app
             const apps = (body.product_ids?.length ?? 0) ||
                 (body.app_name ? 1 : 0);
             const reviews = body.max_reviews * apps;
+            const ratingSorted = body.sort === "mostfavorable" ||
+                body.sort === "mostcritical";
             return {
-                counts: { review: reviews, default_dataset_item: reviews },
+                counts: ratingSorted
+                    ? {
+                        rating_sorted_review: reviews,
+                        default_dataset_item: reviews,
+                    }
+                    : { review: reviews, default_dataset_item: reviews },
             };
         },
-        /** OVERRIDES the provider evidence (per-line story for this card). */
+        /** OVERRIDES the provider evidence (per-line story for this card):
+         *  under a rating sort, macOS rows still bill as plain reviews. */
         evidence: ({ data, utils }) => {
             const rows = Array.isArray(data.output) ? data.output : [];
             const reviews = rows.filter((row) =>
                 utils.json.optionalGet(row, "$.error") === undefined
+            );
+            const sort = utils.json.optionalStr(
+                data.input.body,
+                "$.sort",
+            );
+            if (sort !== "mostfavorable" && sort !== "mostcritical") {
+                return {
+                    counts: {
+                        review: reviews.length,
+                        default_dataset_item: rows.length,
+                    },
+                };
+            }
+            const macos = reviews.filter((row) =>
+                utils.json.optionalStr(row, "$.app_platform") === "macos"
             ).length;
             return {
-                counts: { review: reviews, default_dataset_item: rows.length },
+                counts: {
+                    review: macos,
+                    rating_sorted_review: reviews.length - macos,
+                    default_dataset_item: rows.length,
+                },
             };
         },
     },
