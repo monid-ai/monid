@@ -1,6 +1,7 @@
 import { assert, assertEquals } from "@std/assert";
 import type { EndpointDoc } from "@shared/core";
 import {
+    apifySuite,
     checkPricing,
     normalizeEventName,
     type Repin,
@@ -256,6 +257,50 @@ Deno.test("checkPricing: an event in the suite's EXCLUDED map → no finding", (
     );
     assertEquals(findings, []);
     assertEquals(repins, []);
+});
+
+// ---------------------------------------------------------------------------
+// apifySuite: the key is optional (the weekly job may have none)
+// ---------------------------------------------------------------------------
+
+Deno.test("apifySuite: compares prices without a key, and sends one when set", async () => {
+    const doc = {
+        ...compositeDoc(0.005),
+        request: { url: "https://api.apify.com/v2/acts/test~actor/runs" },
+        input: { schema: {} },
+        output: {},
+    } as unknown as EndpointDoc;
+    const sent: Array<string | null> = [];
+    const real = globalThis.fetch;
+    globalThis.fetch = (input, init) => {
+        const request = new Request(input, init);
+        sent.push(request.headers.get("authorization"));
+        return Promise.resolve(Response.json(
+            request.url.endsWith("/builds/default")
+                ? { data: { actorDefinition: { input: {} } } }
+                : actorBody(
+                    euAmazonHistory(
+                        "apify-default-dataset-item",
+                        0.0069,
+                        0.0079,
+                    ),
+                ),
+        ));
+    };
+    try {
+        for (const token of [undefined, "key"]) {
+            const findings = await apifySuite.run({
+                docs: [doc],
+                fix: false,
+                log: () => {},
+                token,
+            });
+            assertEquals(findings.map((finding) => finding.check), ["rate"]);
+        }
+    } finally {
+        globalThis.fetch = real;
+    }
+    assertEquals(sent, [null, null, "Bearer key", "Bearer key"]);
 });
 
 // ---------------------------------------------------------------------------

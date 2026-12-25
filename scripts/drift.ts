@@ -62,12 +62,11 @@ for (const provider of wanted) {
     }
     const token = suiteToken(suite.provider);
     if (token === undefined) {
-        console.error(
-            `${provider}: ${
+        console.log(
+            `${provider}: no ${
                 suiteEnvVars(suite.provider).join(" or ")
-            } is required (live checks)`,
+            }, polling without a key`,
         );
-        Deno.exit(2);
     }
     const docs = Object.values(bundle.endpoints)
         .filter((doc): doc is EndpointDoc => doc.provider === provider);
