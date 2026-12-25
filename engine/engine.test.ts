@@ -2435,6 +2435,32 @@ Deno.test("lifecycle: utils.http per-call header/query overrides + auth still in
     assertEquals(headersSeen[0]["x-demo-key"], "k"); // auth injected by the transport
 });
 
+Deno.test("directTransport: a caller's Content-Type replaces the JSON default, whatever its casing", async () => {
+    const sent: Array<string | null> = [];
+    const transport = directTransport({
+        fetch: (_input, init) => {
+            sent.push(new Headers(init?.headers).get("content-type"));
+            return Promise.resolve(new Response("{}", { status: 200 }));
+        },
+    });
+    const request = {
+        provider: "demo",
+        method: "POST" as const,
+        url: "https://api.example.com/search",
+        query: {},
+        body: { q: "x" },
+        timeouts: { requestMs: 1000, runMs: 1000 },
+    };
+    const override = "application/vnd.demo+json";
+
+    for (const name of ["content-type", "Content-Type", "CONTENT-TYPE"]) {
+        await transport.execute({ ...request, headers: { [name]: override } });
+    }
+    await transport.execute({ ...request, headers: {} });
+
+    assertEquals(sent, [override, override, override, "application/json"]);
+});
+
 // ---------------------------------------------------------------------------
 // estimate — pure entrypoint, and estimate-vs-actual comparability
 // ---------------------------------------------------------------------------
