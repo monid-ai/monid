@@ -13,6 +13,12 @@ import { defineLeafCategories } from "@shared/core";
  */
 export const LEAF_CATEGORIES = defineLeafCategories([
     {
+        id: "sports-data",
+        displayName: "Sports Data",
+        description:
+            "Player and team statistics, results and prop-market research for professional sports.",
+    },
+    {
         id: "web-search",
         displayName: "Web Search",
         description:

@@ -1,0 +1,33 @@
+{
+    "name": "synthetic-hit-rates-ok",
+    "description": "SYNTHETIC thor#nba/players/{id}/hit-rates for Daniel Gafford, points, last_10: the body is the output of Thor's own handler SQL run read-only against production on 2026-12-16; not an HTTP recording.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/nba/players/Daniel%20Gafford/hit-rates?market=points&window=last_10"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "player_id": "pl_1e450ae15ca07d1d",
+                            "league": "nba",
+                            "market": "points",
+                            "window": "last_10",
+                            "season": "2026-27",
+                            "games": 10,
+                            "overs": 6,
+                            "unders": 4,
+                            "pushes": 0,
+                            "over_rate": 0.6,
+                            "avg_margin": 3.25,
+                            "last_game_date": "2026-12-14"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

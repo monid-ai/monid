@@ -1,0 +1,85 @@
+{
+    "name": "synthetic-autopsy-ok",
+    "description": "SYNTHETIC thor#nba/players/{id}/autopsy for Daniel Gafford, points, last 3: shaped from Thor's production rows of 2026-12-16 (export.v1_prop_autopsy). Literal url: {{request.url}} keeps the {id} template.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/nba/players/Daniel%20Gafford/autopsy?market=points&last=3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "market": "points",
+                        "games": 3,
+                        "overs": 3,
+                        "unders": 0,
+                        "pushes": 0,
+                        "over_rate": 1.0,
+                        "clean": {
+                            "games": 2,
+                            "overs": 2,
+                            "unders": 0,
+                            "over_rate": 1.0
+                        },
+                        "by_reason": {
+                            "normal_minutes": 2,
+                            "extra_minutes": 1
+                        },
+                        "results": [
+                            {
+                                "game_date": "2026-12-14",
+                                "season": "2026-27",
+                                "team_id": "tm_ad2aea5031ab31ee",
+                                "opponent_team_id": "tm_5c1af3cd811da5d1",
+                                "line": 12.5,
+                                "actual": 16,
+                                "result": "over",
+                                "line_margin": 3.5,
+                                "minutes": 29.0,
+                                "usual_minutes": 26.5,
+                                "fouls": 2,
+                                "team_margin": 15,
+                                "overtime": false,
+                                "reason": "normal_minutes"
+                            },
+                            {
+                                "game_date": "2026-12-10",
+                                "season": "2026-27",
+                                "team_id": "tm_ad2aea5031ab31ee",
+                                "opponent_team_id": "tm_00fca2947ef29120",
+                                "line": 10.5,
+                                "actual": 22,
+                                "result": "over",
+                                "line_margin": 11.5,
+                                "minutes": 31.0,
+                                "usual_minutes": 25.1,
+                                "fouls": 3,
+                                "team_margin": 34,
+                                "overtime": false,
+                                "reason": "normal_minutes"
+                            },
+                            {
+                                "game_date": "2026-12-04",
+                                "season": "2026-27",
+                                "team_id": "tm_ad2aea5031ab31ee",
+                                "opponent_team_id": "tm_af33949bdb513aa1",
+                                "line": 7.5,
+                                "actual": 32,
+                                "result": "over",
+                                "line_margin": 24.5,
+                                "minutes": 33.0,
+                                "usual_minutes": 23.4,
+                                "fouls": 3,
+                                "team_margin": -7,
+                                "overtime": false,
+                                "reason": "extra_minutes"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

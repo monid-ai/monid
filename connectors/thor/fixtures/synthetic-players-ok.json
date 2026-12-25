@@ -1,0 +1,31 @@
+{
+    "name": "synthetic-players-ok",
+    "description": "SYNTHETIC thor#nba/players search for 'gafford', shaped from Thor's production player list of 2026-12-16.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=gafford"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "pl_1e450ae15ca07d1d",
+                            "league": "nba",
+                            "name": "Daniel Gafford",
+                            "first_name": "Daniel",
+                            "last_name": "Gafford",
+                            "position": "C",
+                            "team_id": "tm_ad2aea5031ab31ee",
+                            "last_season": "2026-27",
+                            "last_game_date": "2026-12-14"
+                        }
+                    ],
+                    "next_cursor": null
+                }
+            }
+        }
+    ]
+}

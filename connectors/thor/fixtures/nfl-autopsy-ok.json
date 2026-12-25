@@ -1,0 +1,80 @@
+{
+    "name": "nfl-autopsy-ok",
+    "description": "RECORDED 2026-12-23: thor#nfl/players/{id}/autopsy for Travis Kelce, receiving yards, last 3.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/nfl/players/Travis%20Kelce/autopsy?market=receiving_yards&last=3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "market": "receiving_yards",
+                        "games": 3,
+                        "overs": 2,
+                        "unders": 1,
+                        "pushes": 0,
+                        "clean": {
+                            "games": 1,
+                            "overs": 1,
+                            "unders": 0
+                        },
+                        "by_reason": {
+                            "extra_snaps": 2,
+                            "normal_snaps": 1
+                        },
+                        "results": [
+                            {
+                                "game_date": "2026-12-21",
+                                "season": "2026",
+                                "week": 15,
+                                "team_id": "tm_5d8f474c942df8c6",
+                                "opponent_team_id": "tm_64c2ecefdc283622",
+                                "line": 42.5,
+                                "actual": 62,
+                                "result": "over",
+                                "line_margin": 19.5,
+                                "offense_pct": 0.82,
+                                "usual_offense_pct": 0.823,
+                                "team_margin": -3,
+                                "reason": "normal_snaps"
+                            },
+                            {
+                                "game_date": "2026-12-13",
+                                "season": "2026",
+                                "week": 14,
+                                "team_id": "tm_5d8f474c942df8c6",
+                                "opponent_team_id": "tm_969c57d9646df693",
+                                "line": 48.5,
+                                "actual": 100,
+                                "result": "over",
+                                "line_margin": 51.5,
+                                "offense_pct": 0.87,
+                                "usual_offense_pct": 0.683,
+                                "team_margin": -10,
+                                "reason": "extra_snaps"
+                            },
+                            {
+                                "game_date": "2026-12-03",
+                                "season": "2026",
+                                "week": 13,
+                                "team_id": "tm_5d8f474c942df8c6",
+                                "opponent_team_id": "tm_dda0d77701d840f3",
+                                "line": 43.5,
+                                "actual": 14,
+                                "result": "under",
+                                "line_margin": -29.5,
+                                "offense_pct": 0.91,
+                                "usual_offense_pct": 0.63,
+                                "team_margin": 7,
+                                "reason": "extra_snaps"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}
