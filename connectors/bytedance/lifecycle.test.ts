@@ -2,6 +2,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import { assembleUsage, type Json, type RunInput } from "@shared/core";
 import {
+    type Fixture,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -195,6 +196,79 @@ Deno.test("bytedance: success with no video_url → synthesized 502, zero usage"
     // from the error path (a fn cannot bill an error), not from a missing
     // meter.
     assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("bytedance: unrecognized or missing poll status keeps polling until succeeded", async () => {
+    const id = "bytedance#v1/video/seedance-2.0-mini";
+    const taskId = "cgt-20260916143414-nwjt4";
+    const taskUrl =
+        `{{request.origin}}/api/v3/contents/generations/tasks/${taskId}`;
+    const fixture: Fixture = {
+        name: "synthetic-task-unknown-status",
+        description:
+            "Unrecognized and missing poll statuses stay in flight until status is succeeded.",
+        calls: [
+            {
+                req: { method: "POST", url: "{{request.url}}" },
+                res: { status: 200, body: { id: taskId } },
+            },
+            {
+                req: { method: "GET", url: taskUrl },
+                res: {
+                    status: 200,
+                    body: { id: taskId, status: "processing" },
+                },
+            },
+            {
+                req: { method: "GET", url: taskUrl },
+                res: { status: 200, body: { id: taskId } },
+            },
+            {
+                req: { method: "GET", url: taskUrl },
+                res: {
+                    status: 200,
+                    body: {
+                        id: taskId,
+                        status: "pending",
+                        content: {
+                            video_url: "https://example.test/preview.mp4",
+                        },
+                    },
+                },
+            },
+            {
+                req: { method: "GET", url: taskUrl },
+                res: {
+                    status: 200,
+                    body: {
+                        id: taskId,
+                        status: "succeeded",
+                        content: {
+                            video_url: "https://example.test/final.mp4",
+                        },
+                        usage: {
+                            completion_tokens: PLAIN_TOKENS,
+                            total_tokens: PLAIN_TOKENS,
+                        },
+                    },
+                },
+            },
+        ],
+    };
+    const result = await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: inputFor(id),
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.timing.attempts, 4);
+    assertEquals(
+        (result.output as { content: { video_url: string } }).content.video_url,
+        "https://example.test/final.mp4",
+    );
+    assertEquals(result.usage.evidence, { "480p": PLAIN_TOKENS });
 });
 
 Deno.test("bytedance: rejected submit is DATA — vendor status, zero usage, unwrapped envelope", async () => {
