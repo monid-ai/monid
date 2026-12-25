@@ -859,7 +859,15 @@
         "vaquill#us/statutes/section/{act_id}/cross-state",
         "vaquill#us/statutes/section/{act_id}/definitions",
         "vaquill#us/statutes/section/{act_id}/related",
-        "vaquill#us/statutes/sections"
+        "vaquill#us/statutes/sections",
+        "waterberry#amazon/product",
+        "waterberry#google-maps/places",
+        "waterberry#instagram/profile",
+        "waterberry#linkedin/company",
+        "waterberry#linkedin/profile",
+        "waterberry#reddit/subreddit",
+        "waterberry#tiktok/profile",
+        "waterberry#youtube/transcript"
     ],
     "resources": [
         "heygen/voice",
