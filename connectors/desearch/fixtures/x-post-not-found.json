@@ -1,0 +1,22 @@
+{
+    "name": "x-post-not-found",
+    "description": "Desearch GET /twitter/post for an id that does not exist (recorded 2026-12-08): 404 {detail}, cost_usd 0, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.desearch.ai/twitter/post?id=1"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "detail": "Post not found",
+                    "cost_usd": 0,
+                    "usage_count": 0,
+                    "service": "X Post Lookup",
+                    "currency": "USD"
+                }
+            }
+        }
+    ]
+}
