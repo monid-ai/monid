@@ -1,0 +1,24 @@
+{
+    "name": "unsupported-audio-format",
+    "description": "Recorded 2026-11-30: MP3 bytes declared as wav (body dropped). Function reads the format from the bytes and refuses it before any charge.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "code": 400,
+                        "message": "Unsupported audio format. Send WAV, M4A (AAC) or raw PCM (16-bit little-endian mono, 16 kHz unless sample_rate says).",
+                        "metadata": {
+                            "error_type": "unsupported_audio_format"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

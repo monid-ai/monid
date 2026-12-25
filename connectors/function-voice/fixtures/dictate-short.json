@@ -1,0 +1,22 @@
+{
+    "name": "dictate-short",
+    "description": "Recorded 2026-11-30 through Monid's engine (the compiled sealed unit, a real spoken clip, synthesized speech) against Function's API worker run on the recording machine: the production code, with the request's origin rewritten at the fetch only and billing approved by a local stand-in, since the test account has no payment method yet. Request body (the base64 audio) dropped. Dictate, a 2.37-second WAV: billed at the 10-second minimum, so the claim and the fold agree.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "text": "Remind me to call the dentist tomorrow morning.",
+                    "usage": {
+                        "seconds": 2.37,
+                        "cost": 0.0013611111
+                    }
+                }
+            }
+        }
+    ]
+}
