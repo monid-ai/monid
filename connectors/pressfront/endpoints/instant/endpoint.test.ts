@@ -28,6 +28,23 @@ Deno.test("pressfront#instant/{handle}: answers from the newest trace, bills $0.
     );
 });
 
+Deno.test("pressfront#instant/{handle}: the caller's maxAgeHours reaches the wire", async () => {
+    const unit = await testSealedUnit("pressfront#instant/{handle}");
+    // the replay matches urls exactly, so this passing proves the wire call
+    // is ?maxAgeHours=1&wait=20
+    const result = await runEndpoint({
+        unit,
+        input: {
+            pathParams: { handle: "quillandclaw.bsky.social" },
+            queryParams: { maxAgeHours: 1 },
+        },
+        mode: "replay",
+        fixture: await loadFixture(`${chains}instant-max-age.json`),
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.credits, { default: 0.49 });
+});
+
 Deno.test("pressfront#instant/{handle}: not traced today, searches, polls to the answer, bills $0.49", async () => {
     const unit = await testSealedUnit("pressfront#instant/{handle}");
     const result = await runEndpoint({

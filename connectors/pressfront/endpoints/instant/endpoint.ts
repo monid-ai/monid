@@ -11,8 +11,9 @@ import { zInstantPathParams, zInstantQueryParams } from "./schema/inputs.ts";
  *                               seconds; still running -> 202 {status:
  *                               "searching", secondsLeft}, and the SAME call
  *                               again picks up the same search
- * ASYNC: start sends the call with `wait=20`; a 200 settles at once, a 202
- * starts polling the same URL (each poll holds 20 s) until the 200. Billed
+ * ASYNC: start sends the call with the caller's query plus `wait=20`; a 200
+ * settles at once, a 202 starts polling the same call (each poll holds 20 s)
+ * until the 200. Billed
  * $0.49 on the 200 only; a 202 is never an answer, and a failed search (502
  * `search_failed`) or any other non-2xx settles as data, zero-billed. The 200
  * body is passed through whole, so its `page`, `picture`, `spreadsheet` and
@@ -58,14 +59,13 @@ export default defineEndpoint({
     timeouts: { requestMs: 40_000, runMs: 360_000, pollMs: 1_000 },
     lifecycle: {
         start: async ({ data, utils, logger }) => {
-            // the same call, held up to 20 s for a search still running
-            const u = data.request.url;
-            const url = u + (u.includes("?") ? "&" : "?") + "wait=20";
-            logger.info("pressfront instant check", { url });
-            const res = await utils.http({ method: "GET", url });
-            if (res.status === 202) {
-                return { kind: "RUNNING", state: { externalRunId: url } };
-            }
+            // the caller's query (maxAgeHours) plus a hold of up to 20 s for
+            // a search still running
+            logger.info("pressfront instant check", { url: data.request.url });
+            const res = await utils.request({
+                queryParams: { ...data.input.queryParams, wait: 20 },
+            });
+            if (res.status === 202) return { kind: "RUNNING" };
             // 200 = the answer (billed); anything else is data, zero-billed
             return {
                 kind: "COMPLETED",
@@ -74,16 +74,10 @@ export default defineEndpoint({
             };
         },
         poll: async ({ data, utils, logger }) => {
-            const url = data.lifecycle.state.externalRunId;
-            if (url === undefined) {
-                throw Object.assign(
-                    new Error(
-                        "pressfront instant poll without its url in state",
-                    ),
-                    { retriable: false },
-                );
-            }
-            const res = await utils.http({ method: "GET", url });
+            // the same call again: it picks up the same search
+            const res = await utils.request({
+                queryParams: { ...data.input.queryParams, wait: 20 },
+            });
             if (res.status === 202) return { kind: "RUNNING" };
             if (
                 res.status === 429 || res.status === 503 || res.status === 504

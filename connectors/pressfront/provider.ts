@@ -7,7 +7,7 @@ import { defineProvider, presets } from "@shared/core";
  * https://pressfront.co/developers, OpenAPI:
  * https://pressfront.co/api/v1/openapi.json).
  *
- * Six endpoints (each folder under endpoints/ registers itself):
+ * Seven endpoints (each folder under endpoints/ registers itself):
  *   `GET  /instant/{handle}`        what the newest trace of a name from the
  *                                   last 24 h says, else a search now (usually
  *                                   1 to 2 minutes); async on the search ($0.49)
@@ -19,13 +19,16 @@ import { defineProvider, presets } from "@shared/core";
  *   `GET  /traces/{id}`             the job's status (free, the poll)
  *   `GET  /traces/{id}/{part}`      one part of a finished trace, the case
  *                                   card included (sync, $0.05)
+ *   `GET  /traces/{id}/evidence/pack` the sealed zip of a finished name
+ *                                   trace, polled until ready (async, $9.99
+ *                                   on the ready answer only)
  *   `GET  /accounts/{handle}`       which traces an account showed up in
  *                                   before (sync, $0.05)
  *
  * Pressfront prices in US dollars per call and reports no meter in its
  * responses, so there is no consolidate: the pinned PER_CALL rates ARE the
  * bill, and a non-2xx answer (no recent trace, a failed trace, an unclear
- * situation) is zero-billed by the engine. The async lifecycles live on the
+ * situation, a pack that will not come) is zero-billed by the engine. The async lifecycles live on the
  * endpoints (a provider-level start would replace the sync endpoints'
  * execution).
  */

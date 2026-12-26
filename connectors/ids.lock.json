@@ -530,6 +530,7 @@
         "pressfront#instant/{handle}",
         "pressfront#traces",
         "pressfront#traces/{id}",
+        "pressfront#traces/{id}/evidence/pack",
         "pressfront#traces/{id}/{part}",
         "pressfront#understand",
         "saperly#call-recordings",

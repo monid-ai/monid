@@ -18,13 +18,18 @@ NOT declare a lifecycle.
 ### Requirement: Instant check is a flat $0.49 that bills only an answer
 `pressfront#instant/{handle}` SHALL be `GET /instant/{handle}` with a
 `maxAgeHours` query parameter (1 to 72), priced PER_CALL 0.49. It SHALL be
-async: `lifecycle.start` sends the call with `wait=20`; a 202 `searching`
-parks RUNNING with the call's URL, and `lifecycle.poll` repeats that URL
-until a non-202. Transient reads (429, 503, 504) SHALL keep it RUNNING.
+async: `lifecycle.start` sends the call with the caller's query parameters
+plus `wait=20`; a 202 `searching` parks RUNNING, and `lifecycle.poll`
+repeats the same call until a non-202. Transient reads (429, 503, 504) SHALL
+keep it RUNNING.
 
 #### Scenario: Answered
 - **WHEN** the vendor answers 200 with a headline and a brief
 - **THEN** usage credits are `{default: 0.49}`
+
+#### Scenario: The caller's query
+- **WHEN** it is run with `maxAgeHours` 1
+- **THEN** the wire call is `?maxAgeHours=1&wait=20`
 
 #### Scenario: Not traced today
 - **WHEN** the vendor answers 202 `searching`, then 202, then 200
@@ -94,6 +99,35 @@ timeline, groups, who, sites, evidence.
 - **WHEN** `case` is read on a name trace or a story trace
 - **THEN** four stops (Started, Spread, Who, Before?) come back with a
   headline and usage credits are `{default: 0.05}`
+
+### Requirement: Evidence pack is polled until ready and billed once, on the ready answer
+`pressfront#traces/{id}/evidence/pack` SHALL be `GET
+/traces/{id}/evidence/pack`, priced PER_CALL 9.99, async with timeouts 30 s
+request / 15 min run / 15 s poll. `lifecycle.start` and `lifecycle.poll`
+SHALL read the route and settle 200 only when the answer says `ready` true
+and carries a non-empty `url`; a 200 with status `none` or `building` SHALL
+keep it RUNNING. A 200 with `demo` or `sample` true SHALL settle as a
+synthesized 409 `no_pack`, and a 200 with status `failed` as a synthesized
+503 `pack_failed`, both with providerHttpStatus 200. A vendor non-2xx SHALL
+settle as data. Transient reads in the poll (429, 5xx) SHALL keep it RUNNING.
+
+#### Scenario: Ready after building
+- **WHEN** the vendor answers 200 `none`, then 200 `building`, then 200
+  `ready` with a `url`
+- **THEN** the run settles 200 with the ready answer whole and usage credits
+  `{default: 9.99}`
+
+#### Scenario: No pack will come
+- **WHEN** the vendor answers 200 with `ready` false and `demo` true
+- **THEN** the run settles 409 with zero usage
+
+#### Scenario: The build failed
+- **WHEN** the vendor answers 200 with status `failed`
+- **THEN** the run settles 503 with zero usage
+
+#### Scenario: A story trace
+- **WHEN** the vendor answers 422 `not_a_name_trace`
+- **THEN** usage is `{credits: {}, evidence: {}}`
 
 ### Requirement: Page links are passed through
 The connector SHALL NOT shape or whitelist vendor output: the `page`,

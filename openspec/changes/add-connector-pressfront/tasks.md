@@ -49,4 +49,20 @@
       trace: usually 5 to 20 minutes); a marketplace story looks back up to
       90 days
 - [x] 5.4 `ids.lock.json` gains `pressfront#accounts/{handle}`
-- [x] 5.5 Left out: the evidence pack and the watch price (see proposal)
+- [x] 5.5 Left out: the evidence pack (added in 6) and the scheduled price
+      of the instant check (see proposal)
+
+## 6. Evidence pack (2026-12-26)
+
+- [x] 6.1 `pressfront#traces/{id}/evidence/pack` PER_CALL 9.99, async:
+      start / poll repeat the read until `ready` with a `url`; a failed
+      build (503), no pack to come (409) and a story trace (422) bill 0
+- [x] 6.2 The instant lifecycle sends the caller's query (`utils.request`),
+      so `maxAgeHours` reaches the wire; it was dropped before
+- [x] 6.3 Fixtures: `instant-max-age`, `evidence-pack-demo` (real, demo
+      key); `synthetic-evidence-pack-ready` / `-failed` / `-story`.
+      Replay tests: 4 for the pack, 1 for the instant query; a live test
+      of the pack read with the demo key
+- [x] 6.4 `ids.lock.json` gains the pack id, added by hand
+- [ ] 6.5 `deno task ids:check` on CI (the scripts do not run on the
+      Windows machine this was written on)

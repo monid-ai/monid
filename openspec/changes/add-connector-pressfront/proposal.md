@@ -22,7 +22,7 @@ for the one slow operation. Nothing about it needs a new engine capability.
 
 ## What Changes
 
-- **connectors/pressfront**: 6 endpoints against
+- **connectors/pressfront**: 7 endpoints against
   `https://pressfront.co/api/v1`, bearer auth, one `default` credit pool in
   US dollars, a provider-level `output.fromError` for `{error, message}`. No
   vendor meter rides the responses, so there is no consolidate: the pinned
@@ -33,7 +33,9 @@ for the one slow operation. Nothing about it needs a new engine capability.
     done. The 200 is passed through whole, so its `page`, `picture`,
     `spreadsheet` and `pageUntil` links (a live board, a PNG, a CSV, open
     without a login for 30 days) reach the caller.
-    `lifecycle.start` sends the call with `wait=20`; a 202 parks RUNNING and
+    `lifecycle.start` sends the call with the caller's query plus `wait=20`
+    (`utils.request`, so `maxAgeHours` reaches the wire: before 2026-12-26
+    the start called the bare URL and dropped it); a 202 parks RUNNING and
     `lifecycle.poll` repeats the same call until the 200. Only the 200 bills;
     202s, a 502 `search_failed` and other non-2xx are zero-billed.
   - `POST /understand` (sync, PER_CALL $0.05): the situation in the caller's
@@ -57,18 +59,31 @@ for the one slow operation. Nothing about it needs a new engine capability.
     trace (case, brief, story, accounts, posts, timeline, groups, who,
     sites, evidence), with the accounts / posts filters and paging. A story
     trace has case and brief.
+  - `GET /traces/{id}/evidence/pack` (async, PER_CALL $9.99, added
+    2026-12-26): the sealed zip of a finished name trace (one capture record
+    per post, screenshots, Internet Archive copies where taken, a SHA-256
+    manifest, an RFC 3161 time-stamp). Pressfront answers 200 while the pack
+    is not built or still building (free) and prices only the answer that
+    says `ready: true` with a `url`, so the endpoint is a polled job:
+    `lifecycle.start` reads the route, `lifecycle.poll` repeats the read
+    every 15 s (up to 15 minutes; the route has no hold), and only the ready
+    answer settles 200 and bills. It carries `counts`, `bytes`, `sha256`,
+    `manifestSha256`, `tsa`, `file` and `url`, a download link that works
+    for one hour. A build that failed settles as a synthesized 503, an
+    answer that says no pack will come (the demo key's trace, a sample
+    trace) as a synthesized 409, a story trace as Pressfront's own 422
+    `not_a_name_trace`: all zero-billed. Pressfront prices every ready
+    answer, so a second run for a new link bills again; the endpoint's
+    notes say so.
   - `GET /accounts/{handle}` (sync, PER_CALL $0.05, added 2026-12-26): which
     traces an account showed up in before. A marketplace key gets the facts
     only (the name each trace was about, the dates, how the account took
     part, its profile then), never a trace id or a link.
-- **Left out on purpose**: the evidence pack (`GET
-  /traces/{id}/evidence/pack`, $9.99 once per trace, only when `ready`: a
-  200 that is still building is free, so a flat PER_CALL rate would
-  overbill) and the watch price (`GET /instant/{handle}?for=watch`, $0.15:
-  the same path as the instant check at a second price, and one endpoint
-  carries one rate). Endpoints Pressfront refuses for a marketplace key
-  (403 `not_for_marketplace`: the trace list, watched names, alerts, adding
-  evidence) are not in the connector.
+- **Left out on purpose**: the scheduled price of the instant check (`GET
+  /instant/{handle}?for=watch`, $0.15): on a marketplace it would be the
+  same answer as the instant check at a lower price. Endpoints Pressfront
+  refuses for a marketplace key (403 `not_for_marketplace`: the trace list,
+  watched names, alerts, adding evidence) are not in the connector.
 - **Fixtures**: `instant-ok`, `instant-none`, `trace-read-accounts` and
   `trace-status-done` are real recordings made with Pressfront's public demo
   key, whose one trace is INVENTED (no real person appears anywhere).
@@ -84,12 +99,19 @@ for the one slow operation. Nothing about it needs a new engine capability.
   `synthetic-account-seen` is synthetic, in the shape a marketplace key
   gets. The page links in `synthetic-trace-done` and
   `synthetic-instant-search` are synthetic, in the real shape.
-- **ids.lock.json** gains the six endpoint ids.
+  `instant-max-age` and `evidence-pack-demo` are real demo-key recordings
+  (2026-12-26). The demo key's invented trace has no pack, so
+  `synthetic-evidence-pack-ready`, `synthetic-evidence-pack-failed` and
+  `synthetic-evidence-pack-story` are synthetic, in the shapes of
+  Pressfront's own API code; every number, hash and link in them is made
+  up.
+- **ids.lock.json** gains the seven endpoint ids.
 
 ## Impact
 
 - Connector-only change: no engine, schema or compiler change, no version
   bump.
 - Live tests run with `PRESSFRONT_API_KEY`; the public demo key
-  `pf_live_DemoKeyForPressfrontTraceSample1` passes the instant live test
-  (it answers for its invented name only).
+  `pf_live_DemoKeyForPressfrontTraceSample1` passes the two live tests:
+  the instant check of its invented name, and the evidence pack read, which it answers with no pack (settled 409, nothing
+  billed).

@@ -1,0 +1,35 @@
+{
+    "name": "evidence-pack-demo",
+    "description": "A real answer recorded with Pressfront's public demo key: its invented trace has no evidence pack (200, ready false, status none, demo true). The connector settles it as a 409 no_pack, zero-billed, instead of polling for a pack that will not come.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://pressfront.co/api/v1/traces/01JDEM0SAMP1E000000000000T/evidence/pack"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "trace": {
+                        "id": "01JDEM0SAMP1E000000000000T",
+                        "link": "https://pressfront.co/developers#try"
+                    },
+                    "ready": false,
+                    "status": "none",
+                    "counts": {},
+                    "bytes": null,
+                    "sha256": null,
+                    "manifestSha256": null,
+                    "tsa": null,
+                    "builtAt": null,
+                    "version": null,
+                    "reason": "The demo key's invented trace has no evidence pack. A full trace of a name on your own key gets one a few minutes after it finishes.",
+                    "addenda": [],
+                    "pending": 0,
+                    "url": null,
+                    "demo": true
+                }
+            }
+        }
+    ]
+}
