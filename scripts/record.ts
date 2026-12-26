@@ -88,9 +88,6 @@ const input: RunInput = {
 const { bundle } = await compileToOutput();
 const unit = sealUnit(bundle, endpointId);
 
-const sink: RecordedCall[] = [];
-const result = await runEndpoint({ unit, input, mode: "record", sink });
-
 const endpointDir = await findEndpointDir(
     selector.provider,
     selector.endpoint,
@@ -102,6 +99,8 @@ if (!endpointDir) {
     );
 }
 const fixturePath = join(endpointDir, "fixtures", `${scenario}.json`);
+const sink: RecordedCall[] = [];
+const result = await runEndpoint({ unit, input, mode: "record", sink });
 const fixture = zFixture.parse({
     name: scenario,
     description: `raw recording (${endpointId}, scenario ${scenario}) — ` +
