@@ -179,6 +179,29 @@ export function scrubJson(value: Json): Json {
 /** The placeholder every redacted query value collapses to. */
 export const REDACTED_QUERY_VALUE = "REDACTED";
 
+/** The placeholder replay injects for credential fields (`runner.ts`). */
+const REPLAY_KEY_PLACEHOLDER = "test-key";
+
+export function scrubRequestUrlKey(value: string): string {
+    let url: URL;
+    try {
+        url = new URL(value);
+    } catch {
+        return value;
+    }
+    const entries = [...url.searchParams.entries()];
+    if (!entries.some(([key]) => key.toLowerCase() === "api_key")) {
+        return value;
+    }
+    url.search = new URLSearchParams(
+        entries.map(([key, val]) => [
+            key,
+            key.toLowerCase() === "api_key" ? REPLAY_KEY_PLACEHOLDER : val,
+        ]),
+    ).toString();
+    return url.toString();
+}
+
 /**
  * Strip credentials out of a URL-valued header (`location`).
  *
@@ -233,6 +256,7 @@ export function scrubCalls(calls: RecordedCall[]): RecordedCall[] {
     return calls.map((call) => ({
         req: {
             ...call.req,
+            url: scrubRequestUrlKey(call.req.url),
             ...(call.req.body !== undefined
                 ? { body: scrubJson(call.req.body) }
                 : {}),
@@ -347,7 +371,7 @@ export function recordingFetch(
         sink.push({
             req: {
                 method,
-                url,
+                url: scrubRequestUrlKey(url),
                 ...(requestBody !== undefined ? { body: requestBody } : {}),
             },
             res: {

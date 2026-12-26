@@ -5,7 +5,10 @@ import {
     estimateEndpoint,
     liveSkip,
     loadFixture,
+    type RecordedCall,
+    recordingFetch,
     runEndpoint,
+    scrubCalls,
     testBundle,
     testSealedUnit,
 } from "@shared/testing";
@@ -230,6 +233,64 @@ Deno.test(`${ID} schema gate: accepts mixed-case engine, rejects missing engine 
             `should reject ${JSON.stringify(bad)}`,
         );
     }
+});
+
+Deno.test(`${ID} record: masks live api_key to test-key and replays cleanly`, async () => {
+    const unit = await testSealedUnit(ID);
+    const sentinel = "SENTINEL_SERPAPI_LIVE_KEY_98765";
+    const liveUrls: string[] = [];
+    const sink: RecordedCall[] = [];
+    const fakeUpstream: typeof globalThis.fetch = (input, init) => {
+        const req = input instanceof Request ? input : new Request(input, init);
+        liveUrls.push(req.url);
+        return Promise.resolve(
+            new Response(
+                JSON.stringify({
+                    search_metadata: { status: "Success" },
+                    organic_results: [{ position: 1, title: "Coffee" }],
+                }),
+                {
+                    status: 200,
+                    headers: { "content-type": "application/json" },
+                },
+            ),
+        );
+    };
+    const loaded = await new Engine({
+        transport: directTransport({
+            fetch: recordingFetch(fakeUpstream, sink),
+            params: () => Promise.resolve({ apiKey: sentinel }),
+        }),
+    }).load(unit);
+
+    await loaded.run({
+        queryParams: { engine: "google", q: "Coffee", num: 1 },
+    });
+
+    assertEquals(liveUrls.length, 1);
+    assert(liveUrls[0].includes(`api_key=${sentinel}`));
+    assertEquals(sink.length, 1);
+    assert(!sink[0].req.url.includes(sentinel));
+    assert(sink[0].req.url.includes("api_key=test-key"));
+
+    const scrubbed = scrubCalls(sink);
+    assert(!JSON.stringify(scrubbed).includes(sentinel));
+
+    const replayed = await runEndpoint({
+        unit,
+        input: { queryParams: { engine: "google", q: "Coffee", num: 1 } },
+        mode: "replay",
+        fixture: {
+            name: "recorded-roundtrip",
+            description: "In-memory recorded round-trip check.",
+            calls: scrubbed,
+        },
+    });
+    assertEquals(replayed.httpStatus, 200);
+    assertEquals(replayed.usage, {
+        credits: { default: 1 },
+        evidence: { CALL: 1 },
+    });
 });
 
 Deno.test({
