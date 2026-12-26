@@ -154,6 +154,9 @@ Deno.test("recordingFetch: an allowlisted header is captured AND relayed", async
 Deno.test("recordingFetch: JSON null and other payloads retain their values through replay", async () => {
     for (
         const [raw, expected] of [
+            ["", null],
+            [" \n\t", null],
+            ['"  "', "  "],
             ["null", null],
             ["  null\n", null],
             ['"null"', "null"],
