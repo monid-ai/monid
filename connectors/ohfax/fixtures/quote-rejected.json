@@ -1,0 +1,21 @@
+{
+    "name": "quote-rejected",
+    "description": "A number outside the US and Canada. Recorded from the live API on 2026-12-26.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "code": "number_unsupported_country",
+                        "message": "Only US and Canadian fax numbers (+1) are supported."
+                    }
+                }
+            }
+        }
+    ]
+}
