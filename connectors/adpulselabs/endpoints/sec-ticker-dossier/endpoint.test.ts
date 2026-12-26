@@ -37,7 +37,9 @@ Deno.test(`${ID} happy (recorded): flat $0.0005 PER_CALL`, async () => {
     assertEquals(company.cik, "0001045810");
     assert("latestFinancials" in output);
     assert(Array.isArray(output.recentEvents));
+    assertEquals(output.recentEvents.length, 2);
     assert(Array.isArray(output.recentInsiderTrades));
+    assertEquals(output.recentInsiderTrades.length, 2);
 });
 
 Deno.test(`${ID} provider error (recorded 401): free, raw body passes through`, async () => {
