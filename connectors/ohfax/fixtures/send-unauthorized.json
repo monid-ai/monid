@@ -1,0 +1,71 @@
+{
+    "name": "send-unauthorized",
+    "description": "A quote, then a send with an invalid API key. Recorded from the live API on 2026-12-26. Phone numbers and IDs replaced.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "quote_id": "qt_8c913zvaa3fghght",
+                    "to": "+15125550123",
+                    "to_display": "(512) 555-0123",
+                    "pages": 1,
+                    "amount": "$2.00",
+                    "amount_cents": 200,
+                    "prices": {
+                        "card": {
+                            "amount": "$2.00",
+                            "amount_cents": 200
+                        },
+                        "balance": {
+                            "amount": "$2.00",
+                            "amount_cents": 200
+                        },
+                        "stablecoin": {
+                            "amount": "$2.00",
+                            "amount_cents": 200
+                        }
+                    },
+                    "breakdown": {
+                        "included_pages": 100,
+                        "base_cents": 200,
+                        "extra_pages": 0,
+                        "per_extra_page_cents": 0,
+                        "extra_cents": 0
+                    },
+                    "currency": "usd",
+                    "expires_at": 1798267848,
+                    "payment_link": "https://app.ohfax.com/pay?quote_id=qt_8c913zvaa3fghght",
+                    "checkout_url": "https://app.ohfax.com/checkout/qt_8c913zvaa3fghght",
+                    "fax_id": "fax_a352892a25072f9bc16abedf26",
+                    "status_url": "https://app.ohfax.com/api/v1/faxes/fax_a352892a25072f9bc16abedf26",
+                    "next_step": "Open checkout_url in a browser (or give it to the payer) and pay by card. Track delivery at status_url with fax_id; it exists once checkout_url is opened. Optional: POST quote_id to /api/v1/faxes for the same checkout with a receipt email.",
+                    "resized_pages": [],
+                    "pages_too_large": [],
+                    "line_type": "voip",
+                    "warnings": [],
+                    "warning": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/api/v1/faxes"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "unauthorized",
+                        "message": "That API key is not valid."
+                    }
+                }
+            }
+        }
+    ]
+}

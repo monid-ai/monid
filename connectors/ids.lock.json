@@ -608,6 +608,8 @@
         "octen#embedding",
         "octen#extract",
         "octen#search",
+        "ohfax#quote",
+        "ohfax#send",
         "openai#v1/image/gpt-image-2",
         "openai#v1/image/gpt-image-2-edit",
         "openai#v1/image/gpt-image-2.5-flare",

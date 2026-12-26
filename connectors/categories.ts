@@ -282,6 +282,11 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description: "Send and receive SMS from owned phone numbers.",
     },
     {
+        id: "fax",
+        displayName: "Fax",
+        description: "Send documents to fax numbers.",
+    },
+    {
         id: "token-prices",
         displayName: "Token Prices",
         description:
