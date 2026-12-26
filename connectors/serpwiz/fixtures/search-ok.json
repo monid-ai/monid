@@ -1,0 +1,68 @@
+{
+    "name": "search-ok",
+    "description": "SerpWiz /v1/google/search happy path: one live Google results page for 'solid state batteries' (gl=us, hl=en; results array trimmed from 10 to 2). Flat 1 query per successful page; no vendor meter on the envelope, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=solid+state+batteries&gl=us&hl=en"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_term": "solid state batteries",
+                    "top_stories": [],
+                    "knowledge_panel": {
+                        "name": "",
+                        "label": "",
+                        "description": {
+                            "text": "",
+                            "url": "",
+                            "site": ""
+                        },
+                        "image": {
+                            "url": "",
+                            "width": "",
+                            "height": "",
+                            "page_url": ""
+                        },
+                        "info": []
+                    },
+                    "ads": [],
+                    "results": [
+                        {
+                            "position": 1,
+                            "url": "https://www.flashbattery.tech/en/blog/how-solid-state-batteries-work/",
+                            "title": "Solid-state batteries: how they work",
+                            "description": "Mar 9, 2022 \u00b7 A solid-state battery is essentially battery technology that uses a solid electrolyte instead of liquid electrolytes which are instead behind ...",
+                            "date": "Mar 9, 2022",
+                            "rank": 1
+                        },
+                        {
+                            "position": 2,
+                            "url": "https://en.wikipedia.org/wiki/Solid-state_battery",
+                            "title": "Solid-state battery - Wikipedia",
+                            "description": "A solid-state battery (SSB) is an electrical battery that uses a solid electrolyte to conduct ions between the electrodes, instead of the liquid or gel polymer ...",
+                            "rank": 2
+                        }
+                    ],
+                    "related_keywords": {
+                        "spelling_suggestion": null,
+                        "keywords": [
+                            {
+                                "position": 1,
+                                "keyword": "Solid-state batteries vs lithium-ion"
+                            },
+                            {
+                                "position": 2,
+                                "keyword": "Solid-state batteries Toyota"
+                            }
+                        ]
+                    },
+                    "next_page": 2,
+                    "next_start": 10
+                }
+            }
+        }
+    ]
+}

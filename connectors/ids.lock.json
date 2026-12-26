@@ -674,6 +674,8 @@
         "search1api#search",
         "search1api#sitemap",
         "search1api#trending",
+        "serpwiz#v1/google/maps",
+        "serpwiz#v1/google/search",
         "surf#dex/token/price",
         "surf#exchange/candles",
         "surf#exchange/coverage",
