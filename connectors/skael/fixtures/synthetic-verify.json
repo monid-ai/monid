@@ -1,0 +1,61 @@
+{
+    "name": "synthetic-verify",
+    "description": "An email verification: completed, receipt 3 credits, code 6 (undeliverable). Measured live 2026-12-26 against info@example.com.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "id": 5006,
+                    "type": "verify_email",
+                    "status": "queued",
+                    "input": {
+                        "email": "info@example.com"
+                    },
+                    "callback_url": null,
+                    "queued_at": "2026-12-26T01:06:26.000000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/enrichments/5006?wait=true&wait_time=10"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": 5006,
+                    "type": "verify_email",
+                    "status": "completed",
+                    "input": {
+                        "email": "info@example.com"
+                    },
+                    "output": {
+                        "email": "info@example.com",
+                        "code": 6,
+                        "status": "Invalid",
+                        "reason": "Dns error",
+                        "is_deliverable": false,
+                        "is_disposable": false,
+                        "is_role": true,
+                        "is_free_provider": false,
+                        "is_catch_all": false,
+                        "verified_at": "2026-12-26T01:06:59+00:00"
+                    },
+                    "error_message": null,
+                    "credits_cost": 3,
+                    "created_at": "2026-12-26T01:06:26.000000Z",
+                    "queued_at": "2026-12-26T01:06:26.000000Z",
+                    "started_at": "2026-12-26T01:06:26.000000Z",
+                    "completed_at": "2026-12-26T01:06:26.000000Z",
+                    "updated_at": "2026-12-26T01:06:26.000000Z"
+                }
+            }
+        }
+    ]
+}

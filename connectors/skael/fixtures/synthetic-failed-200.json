@@ -1,0 +1,56 @@
+{
+    "name": "synthetic-failed-200",
+    "description": "A failed enrichment the read answers with 200: status failed, error_message, receipt 0. The lifecycle lifts it to 422. Measured live 2026-12-26.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "id": 5007,
+                    "type": "get_company",
+                    "status": "queued",
+                    "input": {
+                        "company_id": "DE-HRB-D2601-100001",
+                        "register_type": "HRB",
+                        "court_code": "D2601",
+                        "register_number": "100001"
+                    },
+                    "callback_url": null,
+                    "queued_at": "2026-12-26T01:06:26.000000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/enrichments/5007?wait=true&wait_time=10"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": 5007,
+                    "type": "get_company",
+                    "status": "failed",
+                    "input": {
+                        "company_id": "DE-HRB-D2601-100001",
+                        "register_type": "HRB",
+                        "court_code": "D2601",
+                        "register_number": "100001"
+                    },
+                    "output": null,
+                    "error_message": "Register answered in an unexpected form",
+                    "credits_cost": 0,
+                    "created_at": "2026-12-26T01:06:26.000000Z",
+                    "queued_at": "2026-12-26T01:06:26.000000Z",
+                    "started_at": "2026-12-26T01:06:26.000000Z",
+                    "completed_at": "2026-12-26T01:06:26.000000Z",
+                    "updated_at": "2026-12-26T01:06:26.000000Z"
+                }
+            }
+        }
+    ]
+}
