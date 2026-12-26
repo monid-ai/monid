@@ -8,7 +8,7 @@
 ## 2. Endpoints (2)
 
 - [x] 2.1 web-unlocker: `POST /v1/tools/fetch/webpage`, `web-scraping`,
-      PER_CALL 0.005, 150 s / 160 s
+      PER_CALL 0.00095, 150 s / 160 s
 - [x] 2.2 web-task: `POST /v1/tools/perform-web-task`, `agents`; lifecycle
       creates, runs in and ends its own session; COMPOSITE usage with the
       session's `credits_used` as the vendor claim; `max_steps` required,

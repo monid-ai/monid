@@ -17,7 +17,7 @@ a new engine capability.
   shapes (`{error: string}`, `{error: {code, message}}`, `{message}`).
   - `anchorbrowser#tools/fetch/webpage` (`POST /v1/tools/fetch/webpage`,
     `web-scraping`): synchronous and declarative. The answer is the page,
-    not a JSON envelope. PER_CALL 0.005 credit; Anchor bills only `200`,
+    not a JSON envelope. PER_CALL 0.00095 credit; Anchor bills only `200`,
     which matches the engine's zero-billed non-2xx.
   - `anchorbrowser#tools/perform-web-task`
     (`POST /v1/tools/perform-web-task`, `agents`): a lifecycle that owns

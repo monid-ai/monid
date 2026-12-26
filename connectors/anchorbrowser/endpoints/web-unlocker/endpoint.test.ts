@@ -23,7 +23,7 @@ Deno.test(`${ID} ok (recorded 2026-12-07): the HTML comes back as a string, one 
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 0.005 },
+        credits: { default: 0.00095 },
         evidence: { CALL: 1 },
     });
     // no output mapping on this doc: the recorded body IS the contract
@@ -60,7 +60,7 @@ Deno.test(`${ID} estimate: one flat page, whatever the options`, async () => {
     ];
     for (const body of bodies) {
         assertEquals(await estimateEndpoint(unit, { body }), {
-            credits: { default: 0.005 },
+            credits: { default: 0.00095 },
             evidence: { CALL: 1 },
         });
     }
@@ -93,7 +93,7 @@ Deno.test(`${ID} input: a non-boolean option or a non-http url is refused`, asyn
                 options: { return_partial_on_timeout: false },
             },
         })).credits,
-        { default: 0.005 },
+        { default: 0.00095 },
     );
 });
 
@@ -102,7 +102,7 @@ Deno.test(`${ID} input: an upper-case scheme is still a valid url`, async () => 
         (await estimateEndpoint(await testSealedUnit(ID), {
             body: { url: "HTTPS://example.com" },
         })).credits,
-        { default: 0.005 },
+        { default: 0.00095 },
     );
 });
 
@@ -117,6 +117,6 @@ Deno.test({
         });
         assertEquals(result.httpStatus, 200, JSON.stringify(result.output));
         assert(String(result.output).includes("Example Domain"));
-        assertEquals(result.usage.credits, { default: 0.005 });
+        assertEquals(result.usage.credits, { default: 0.00095 });
     },
 });

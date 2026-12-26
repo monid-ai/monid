@@ -20,14 +20,14 @@ The anchorbrowser provider SHALL declare name `anchorbrowser`,
 The connector SHALL provide `POST /v1/tools/fetch/webpage` as
 `anchorbrowser#tools/fetch/webpage` in `web-scraping`, with body `url`
 (http or https, required) and `options.return_partial_on_timeout`
-(boolean, optional), timeouts 150 s / 160 s, and a PER_CALL model of 0.005
-Anchor credit.
+(boolean, optional), timeouts 150 s / 160 s, and a PER_CALL model of
+0.00095 Anchor credit.
 
 #### Scenario: A page comes back
 - **WHEN** the endpoint is called with `url: "https://example.com"` and
   Anchor answers 200 `text/html`
 - **THEN** the output is the HTML string and usage is
-  `{credits: {default: 0.005}, evidence: {CALL: 1}}`
+  `{credits: {default: 0.00095}, evidence: {CALL: 1}}`
 
 ### Requirement: Perform Web Task owns its browser
 The connector SHALL provide `POST /v1/tools/perform-web-task` as

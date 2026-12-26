@@ -9,10 +9,11 @@ import { zWebUnlockerBody } from "./schema/inputs.ts";
  * The answer is the page itself, not a JSON envelope (`text/html` for a web
  * page), which the engine's sniffing decode hands back as a string.
  *
- * BILLING: a flat 0.005 credit per `200` answer; every `4xx` and `5xx` is
- * free (docs.anchorbrowser.io/advanced/web-unlocker#pricing). That is exactly
- * the engine's own rule (vendor non-2xx settles at zero), so the model is a
- * plain PER_CALL. The answer carries no meter to consolidate.
+ * BILLING: a flat 0.00095 credit per `200` answer ($0.95 per 1,000 pages at
+ * $1 per credit); every `4xx` and `5xx` is free
+ * (docs.anchorbrowser.io/advanced/web-unlocker#web-unlocker-pricing). That
+ * is exactly the engine's own rule (vendor non-2xx settles at zero), so the
+ * model is a plain PER_CALL. The answer carries no meter to consolidate.
  */
 export default defineEndpoint({
     meta: {
@@ -46,7 +47,7 @@ export default defineEndpoint({
             kind: UsageModelKind.PER_CALL,
             label: "page",
             description: "one page returned with status 200",
-            consumes: { credit: "default", amount: 0.005 },
+            consumes: { credit: "default", amount: 0.00095 },
         },
     },
 });
