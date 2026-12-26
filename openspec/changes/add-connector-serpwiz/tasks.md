@@ -12,5 +12,5 @@
       shared chains with `{{request.url}}`
 - [x] 1.4 Replay, schema-gate and gated-live tests per endpoint
 - [x] 1.5 Two ids added to `connectors/ids.lock.json`
-- [ ] 1.6 `deno task fmt`, `deno task check`, `deno task lint`,
+- [x] 1.6 `deno task fmt`, `deno task check`, `deno task lint`,
       `deno task ids:check` and `deno task test` pass with no network

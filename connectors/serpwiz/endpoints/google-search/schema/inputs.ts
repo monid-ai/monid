@@ -7,7 +7,7 @@ import { z } from "zod";
 export const zGoogleSearchQueryParams = z.object({
     q: z.string().min(1).max(2048).describe(
         "Search terms, up to 2,048 characters. Supports Google operators " +
-            "such as site:, \"exact phrase\" and -exclude. Example: " +
+            'such as site:, "exact phrase" and -exclude. Example: ' +
             "'best crm for startups'.",
     ),
     gl: z.string().regex(/^[A-Za-z]{2}$/).optional().describe(
