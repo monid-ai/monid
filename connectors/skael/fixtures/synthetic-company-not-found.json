@@ -1,0 +1,73 @@
+{
+    "name": "synthetic-company-not-found",
+    "description": "An unknown register number: Skael completes the enrichment with output.status not_found and a ZERO receipt. Measured live 2026-12-26 (trimmed).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "id": 5005,
+                    "type": "get_company",
+                    "status": "queued",
+                    "input": {
+                        "company_id": "DE-HRB-D2601-999999991",
+                        "register_type": "HRB",
+                        "court_code": "D2601",
+                        "register_number": "999999991"
+                    },
+                    "callback_url": null,
+                    "queued_at": "2026-12-26T01:06:26.000000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/enrichments/5005?wait=true&wait_time=10"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": 5005,
+                    "type": "get_company",
+                    "status": "completed",
+                    "input": {
+                        "company_id": "DE-HRB-D2601-999999991",
+                        "register_type": "HRB",
+                        "court_code": "D2601",
+                        "register_number": "999999991"
+                    },
+                    "output": {
+                        "company_id": "DE-HRB-D2601-999999991",
+                        "legal_name": null,
+                        "legal_form": null,
+                        "register": {
+                            "register_type": "HRB",
+                            "court_code": "D2601",
+                            "register_number": "999999991"
+                        },
+                        "address": null,
+                        "capital": null,
+                        "people": [],
+                        "status": "not_found",
+                        "_registry_meta": {
+                            "source": "handelsregister",
+                            "cache_hit": false
+                        }
+                    },
+                    "error_message": null,
+                    "credits_cost": 0,
+                    "created_at": "2026-12-26T01:06:26.000000Z",
+                    "queued_at": "2026-12-26T01:06:26.000000Z",
+                    "started_at": "2026-12-26T01:06:26.000000Z",
+                    "completed_at": "2026-12-26T01:06:26.000000Z",
+                    "updated_at": "2026-12-26T01:06:26.000000Z"
+                }
+            }
+        }
+    ]
+}

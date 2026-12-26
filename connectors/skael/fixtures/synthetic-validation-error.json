@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-validation-error",
+    "description": "The submit fails validation: 422 with Skael's {message, errors} envelope, nothing created. Measured live 2026-12-26.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "message": "The company_id field is required when a register tuple is not provided.",
+                    "errors": {
+                        "company_id": [
+                            "The company_id field is required when a register tuple is not provided."
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}
