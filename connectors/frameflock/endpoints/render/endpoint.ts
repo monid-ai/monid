@@ -100,13 +100,16 @@ export default defineEndpoint({
             };
         },
         poll: async ({ data, utils }) => {
+            // The host may call each lifecycle phase with a fresh run handle.
+            const externalRunId = data.lifecycle.state.externalRunId;
+            if (!externalRunId) throw new Error("Missing original render ID");
             const rows = await utils.resources.owned({
                 resource: "frameflock/workspace",
             });
             if (rows.length !== 1) throw new Error("Missing workspace binding");
             const workspace = rows[0].externalId;
             const headers = {
-                "Idempotency-Key": data.run.runId,
+                "Idempotency-Key": externalRunId,
                 "X-Frameflock-Workspace": workspace,
             };
             const retry = data.lifecycle.state.stage === "retry_submit";
@@ -135,7 +138,7 @@ export default defineEndpoint({
                 return {
                     kind: "RUNNING",
                     state: {
-                        externalRunId: data.run.runId,
+                        externalRunId,
                         stage: "retry_submit",
                     },
                 };
@@ -148,27 +151,33 @@ export default defineEndpoint({
             }
             return {
                 kind: "RUNNING",
-                state: { externalRunId: data.run.runId, stage: "poll" },
+                state: { externalRunId, stage: "poll" },
             };
         },
         stop: async ({ data, utils }) => {
+            const externalRunId = data.lifecycle.state.externalRunId;
+            // Omitting state on UNRESOLVED retains the last known order for reconciliation.
             const rows = await utils.resources.owned({
                 resource: "frameflock/workspace",
-            });
-            if (rows.length !== 1) {
-                throw new Error("Missing workspace binding");
+            }).catch(() => []);
+            if (!externalRunId || rows.length !== 1) {
+                return {
+                    kind: "UNRESOLVED",
+                    reason: "Missing render ID or workspace binding.",
+                };
             }
-            const workspace = rows[0].externalId;
             const r = await utils.http({
                 method: "POST",
                 path: "/monid/render/stop",
                 headers: {
-                    "Idempotency-Key": data.run.runId,
-                    "X-Frameflock-Workspace": workspace,
+                    "Idempotency-Key": externalRunId,
+                    "X-Frameflock-Workspace": rows[0].externalId,
                 },
-            });
+            }).catch(() =>
+                undefined
+            );
             if (
-                r.status !== 200 ||
+                !r || r.status !== 200 ||
                 utils.json.optionalGet(r.body, "$.charged_credits") ===
                     undefined
             ) {

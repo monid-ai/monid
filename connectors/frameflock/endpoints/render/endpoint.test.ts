@@ -1,3 +1,4 @@
+import { directTransport, Engine } from "@monid/connector-engine";
 import { loadEndpoint } from "@shared/testing";
 import { assertEquals, assertRejects } from "@std/assert";
 import { estimateEndpoint, runEndpoint, testSealedUnit } from "@shared/testing";
@@ -190,3 +191,78 @@ for (const pending of [false, true]) {
         },
     );
 }
+
+Deno.test("retry, poll and stop keep the original key across independent host calls", async () => {
+    const keys: (string | null)[] = [];
+    const ep = await new Engine({
+        scopeKey: "test-scope",
+        resources: {
+            owned: ({ resource }) =>
+                Promise.resolve([{
+                    resource,
+                    externalId: "test-scope",
+                    data: {},
+                }]),
+        },
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (_url, init) => {
+                keys.push(new Headers(init?.headers).get("Idempotency-Key"));
+                if (keys.length === 4) {
+                    return Promise.reject(new Error("timeout"));
+                }
+                return Promise.resolve(
+                    Response.json({ state: "rendering" }, {
+                        status: keys.length === 1 ? 503 : 200,
+                    }),
+                );
+            },
+        }),
+    }).load(await testSealedUnit("frameflock#render_blender"));
+    const start = await ep.start(input, { runId: "original" });
+    if (start.kind !== "RUNNING") throw Error("expected retry");
+    const retry = await ep.poll(input, start.state);
+    if (retry.kind !== "RUNNING") throw Error("expected retry result");
+    const poll = await ep.poll(input, retry.state, { runId: "different" });
+    if (poll.kind !== "RUNNING") throw Error("expected progress");
+    const stopped = await ep.stop(input, poll.state);
+    assertEquals(keys, Array(4).fill("original"));
+    assertEquals(stopped.kind, "UNRESOLVED");
+    if (stopped.kind === "UNRESOLVED") {
+        assertEquals(stopped.state.externalRunId, "original");
+    }
+});
+Deno.test("stop without the workspace preserves the order for reconciliation", async () => {
+    const unit = await testSealedUnit("frameflock#render_blender");
+    const ep = await loadEndpoint({
+        unit,
+        input,
+        mode: "replay",
+        resources: [{
+            resource: "frameflock/workspace",
+            externalId: "test-scope",
+            data: {},
+        }],
+        fixture: {
+            name: "start",
+            description: "accepted",
+            calls: [{
+                req: { method: "POST", url, body: input.body },
+                res: { status: 200, body: { state: "rendering" } },
+            }],
+        },
+    });
+    const start = await ep.start(input, { runId: "original" });
+    if (start.kind !== "RUNNING") throw Error("expected acceptance");
+    const missing = await loadEndpoint({
+        unit,
+        input,
+        mode: "replay",
+        resources: [],
+    });
+    const stopped = await missing.stop(input, start.state);
+    assertEquals(stopped.kind, "UNRESOLVED");
+    if (stopped.kind === "UNRESOLVED") {
+        assertEquals(stopped.state.externalRunId, "original");
+    }
+});
