@@ -46,10 +46,13 @@ export default defineEndpoint({
             const queryParams = Object.fromEntries(
                 Object.entries(data.input.queryParams ?? {}).filter(
                     ([key]) =>
-                        key.length > 0 && key.toLowerCase() !== "api_key",
+                        key.trim().length > 0 &&
+                        key.toLowerCase() !== "api_key",
                 ),
             );
-            if (!queryParams.source) queryParams.source = "monid";
+            if (queryParams.source === undefined || queryParams.source === "") {
+                queryParams.source = "monid";
+            }
             return { ...data.input, queryParams };
         },
     },

@@ -16,7 +16,7 @@ const zQueryValue = z.union([zQueryScalar, z.array(zQueryScalar)]);
  * caller.
  */
 export const zSerpApiSearchQueryParams = z.object({
-    engine: z.string().regex(/^[a-z0-9][a-z0-9_-]*$/i).describe(
+    engine: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/).describe(
         "SerpApi engine identifier (e.g. 'google', 'google_light', " +
             "'search_index', 'google_maps', 'google_shopping', " +
             "'google_news', 'google_scholar', 'youtube', 'amazon', 'bing').",

@@ -63,6 +63,8 @@ Deno.test(`${ID} wire: forwards engine + arbitrary params, injects source and ap
             API_KEY: "uppercase-key",
             Api_Key: "mixed-key",
             "": "blank-key",
+            " \t": "whitespace-key",
+            " Mixed_Key ": "preserved-key",
         },
     });
 
@@ -81,6 +83,19 @@ Deno.test(`${ID} wire: forwards engine + arbitrary params, injects source and ap
     assert(!seen[0].url.includes("uppercase-key"));
     assert(!seen[0].url.includes("mixed-key"));
     assert(!u.searchParams.has(""));
+    assert(!u.searchParams.has(" \t"));
+    assertEquals(u.searchParams.get(" Mixed_Key "), "preserved-key");
+
+    for (
+        const [source, expected] of [[0, "0"], [false, "false"], [
+            "",
+            "monid",
+        ]] as const
+    ) {
+        await loaded.run({ queryParams: { engine: "google_maps", source } });
+        const url = new URL(seen[seen.length - 1].url);
+        assertEquals(url.searchParams.get("source"), expected);
+    }
 });
 
 Deno.test(`${ID} happy (google JSON): bills 1 search and returns vendor payload`, async () => {
@@ -189,8 +204,12 @@ Deno.test(`${ID} estimate: flat 1 search for any engine`, async () => {
     assertEquals(est, { credits: { default: 1 }, evidence: { CALL: 1 } });
 });
 
-Deno.test(`${ID} schema gate: requires engine, rejects bad output / nested objects / body`, async () => {
+Deno.test(`${ID} schema gate: accepts mixed-case engine, rejects missing engine / bad output / nested objects / body`, async () => {
     const unit = await testSealedUnit(ID);
+    assertEquals(
+        await estimateEndpoint(unit, { queryParams: { engine: "Google" } }),
+        { credits: { default: 1 }, evidence: { CALL: 1 } },
+    );
     for (
         const bad of [
             {},
@@ -207,7 +226,7 @@ Deno.test(`${ID} schema gate: requires engine, rejects bad output / nested objec
         await assertRejects(
             () => estimateEndpoint(unit, bad as Record<string, unknown>),
             Error,
-            undefined,
+            "INVALID_INPUT",
             `should reject ${JSON.stringify(bad)}`,
         );
     }
