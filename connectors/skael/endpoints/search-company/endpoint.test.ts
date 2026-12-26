@@ -190,6 +190,24 @@ Deno.test(`${ID}: the gate rejects unavailable filters and malformed values, and
         mode: "replay",
         fixture,
     });
+    // The vendor accepts explicit nulls and a numeric postal code.
+    await assertInputAccepted({
+        unit,
+        input: {
+            body: {
+                query: "Musterfirma",
+                cursor: null,
+                filters: { postal_code: 1067, city: null, status: null },
+            },
+        },
+        mode: "replay",
+        fixture,
+    });
+    // Descriptions survive the nullable wrapper in the compiled doc.
+    const schema = JSON.stringify(unit.doc.input);
+    for (const text of ["exactly five digits", "next_cursor", "WZ 2008"]) {
+        assertEquals(schema.includes(text), true, text);
+    }
 });
 
 Deno.test({
@@ -208,6 +226,9 @@ Deno.test({
             mode: "live",
         });
         assertEquals(result.httpStatus, 200);
-        assertEquals(result.usage.evidence.CREDIT, 10);
+        // The live charge depends on what Skael finds; exact receipts are
+        // asserted in the replay tests.
+        assertEquals(typeof result.usage.evidence.CREDIT, "number");
+        assertEquals(typeof result.output, "object");
     },
 });

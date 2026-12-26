@@ -58,6 +58,9 @@ Deno.test({
             mode: "live",
         });
         assertEquals(result.httpStatus, 200);
-        assertEquals(result.usage.evidence.CREDIT, 1);
+        // The live charge depends on what Skael finds; exact receipts are
+        // asserted in the replay tests.
+        assertEquals(typeof result.usage.evidence.CREDIT, "number");
+        assertEquals(typeof result.output, "object");
     },
 });

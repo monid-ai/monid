@@ -73,8 +73,10 @@ export default defineProvider({
             "typeahead return and the profile reads.",
             "Skael answers a validation error with 422 `{message, " +
             "errors}`, a missing or invalid key with 401, an empty " +
-            "balance with 402 and a rate limit with 429 `{message}`. All " +
-            "settle as provider errors with zero usage.",
+            "balance with 402 and a rate limit with 429 `{message}`. On " +
+            "the submit, each settles as a provider error with zero " +
+            "usage. On the read, 408, 429 and 5xx keep the run open, and " +
+            "the run can still settle a nonzero receipt.",
         ],
     },
     auth: { inject: presets.auth.bearer() },
@@ -144,11 +146,11 @@ export default defineProvider({
             if (res.status === 408 || res.status === 429 || res.status >= 500) {
                 // The READ failed while the enrichment keeps running (and is
                 // charged when it completes): hold the run open. Skael sends
-                // `Retry-After` in seconds; clamped so a bad header cannot
-                // stall the run, bounded by runMs.
+                // `Retry-After` in seconds; honored as sent (floor 1 s), the
+                // engine caps the sleep to the remaining run budget.
                 const after = Number(res.headers["retry-after"]);
                 const pollAfterMs = Number.isFinite(after) && after > 0
-                    ? Math.min(Math.max(after * 1000, 1_000), 60_000)
+                    ? Math.max(after * 1000, 1_000)
                     : 5_000;
                 return { kind: "RUNNING", pollAfterMs };
             }

@@ -52,7 +52,10 @@ Every endpoint SHALL be a leaf `PER_UNIT` model in `CREDIT` units at 1
 Each body SHALL be strict. `search_company` SHALL NOT expose the filters
 Skael documents as unavailable (`register_type`, `state`,
 `has_financials`) nor the transport knobs `async`, `wait_time`,
-`callback_url` and `custom_vars`.
+`callback_url` and `custom_vars`. Fields the OpenAPI document declares
+nullable (`query`, `cursor` and the string and enum filters) SHALL accept
+`null`, and `filters.postal_code` SHALL accept a five-digit string or an
+integer 0 to 99999, as Skael documents.
 
 #### Scenario: Unavailable or malformed input is rejected
 - **WHEN** a search sets `filters.register_type`, `filters.state`, a
