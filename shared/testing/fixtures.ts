@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { type Json, zJson } from "@shared/core";
+import { sniffDecode } from "@monid/connector-engine";
 
 /**
  * HTTP fixture: recorded {req, res} pairs served in order during replay.
@@ -342,7 +343,6 @@ export function recordingFetch(
             : undefined;
         const response = await realFetch(input, init);
         const text = await response.text();
-        const parsedBody = parseMaybeJson(text);
         const headers = pickRecordedHeaders(response.headers);
         sink.push({
             req: {
@@ -353,7 +353,7 @@ export function recordingFetch(
             res: {
                 status: response.status,
                 ...(headers !== undefined ? { headers } : {}),
-                body: parsedBody !== undefined ? parsedBody : text,
+                body: sniffDecode({ status: response.status, body: text }),
             },
         });
         return new Response(
