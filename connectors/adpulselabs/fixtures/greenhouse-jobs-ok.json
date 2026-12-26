@@ -1,0 +1,158 @@
+{
+    "name": "greenhouse-jobs-ok",
+    "description": "AdPulse Labs GET /greenhouse/jobs happy path (company=stripe, maxItems=2), recorded live and trimmed. Flat $0.0005 PER_CALL; no vendor meter.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?company=stripe&maxItems=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 2,
+                    "items": [
+                        {
+                            "recordType": "job",
+                            "jobId": "greenhouse:stripe:8332467",
+                            "nativeId": "8332467",
+                            "internalJobId": "3601697",
+                            "requisitionId": "See Opening ID",
+                            "jobFingerprint": "16e100b8f6058b3e",
+                            "ats": "greenhouse",
+                            "companySlug": "stripe",
+                            "companyName": "Stripe",
+                            "companyDomain": "stripe.com",
+                            "companyIndustry": "Fintech",
+                            "companyEmployeeCount": 8000,
+                            "companyHqCountry": "US",
+                            "companyYcBatch": "Summer 2009",
+                            "title": "Account Executive, AI Sales",
+                            "department": "1654 Account Executives (AI)",
+                            "departments": [
+                                "1654 Account Executives (AI)"
+                            ],
+                            "normalizedDepartment": "AI/ML & Data",
+                            "location": "San Francisco, CA",
+                            "locations": [
+                                "San Francisco, CA",
+                                "US"
+                            ],
+                            "locationsText": "San Francisco, CA; US",
+                            "offices": [
+                                "US"
+                            ],
+                            "workplaceType": "onsite",
+                            "isRemote": false,
+                            "employmentType": "unknown",
+                            "seniority": "mid",
+                            "hasEquity": false,
+                            "techStack": [
+                                "Anthropic",
+                                "OpenAI"
+                            ],
+                            "techCategories": {
+                                "AI / ML": [
+                                    "Anthropic",
+                                    "OpenAI"
+                                ],
+                                "GTM & SaaS": [
+                                    "Stripe"
+                                ]
+                            },
+                            "yearsExperienceMin": 8,
+                            "educationFormRequirement": "education_required",
+                            "language": "en",
+                            "dataCompliance": [
+                                {
+                                    "type": "gdpr"
+                                }
+                            ],
+                            "countryCode": "US",
+                            "region": "NA",
+                            "applyPlatform": "greenhouse",
+                            "jobUrl": "https://stripe.com/jobs/search?gh_jid=8332467",
+                            "applyUrl": "https://stripe.com/jobs/search?gh_jid=8332467",
+                            "firstPublished": "2026-11-06T15:32:55Z",
+                            "publishedAt": "2026-11-06T15:32:55Z",
+                            "updatedAt": "2026-12-15T22:31:50Z",
+                            "postedDaysAgo": 50,
+                            "freshnessStatus": "aged_90d",
+                            "descriptionSnippet": "Who we are\nAbout Stripe\nStripe is a financial infrastructure platform for businesses. Millions of companies - from the world’s largest enterprises to the most ambitious startups - use Stripe to accept payments, grow their revenue, and accelerate new business opportunities. Our mission is to increase the GDP of the...",
+                            "scrapedAt": "2026-12-26T20:01:23Z"
+                        },
+                        {
+                            "recordType": "job",
+                            "jobId": "greenhouse:stripe:8138044",
+                            "nativeId": "8138044",
+                            "internalJobId": "3522152",
+                            "requisitionId": "See Opening ID",
+                            "jobFingerprint": "16e100b8f6058b3e",
+                            "ats": "greenhouse",
+                            "companySlug": "stripe",
+                            "companyName": "Stripe",
+                            "companyDomain": "stripe.com",
+                            "companyIndustry": "Fintech",
+                            "companyEmployeeCount": 8000,
+                            "companyHqCountry": "US",
+                            "companyYcBatch": "Summer 2009",
+                            "title": "Account Executive, AI Sales",
+                            "department": "1654 Account Executives (AI)",
+                            "departments": [
+                                "1654 Account Executives (AI)"
+                            ],
+                            "normalizedDepartment": "AI/ML & Data",
+                            "location": "San Francisco, CA",
+                            "locations": [
+                                "San Francisco, CA",
+                                "US"
+                            ],
+                            "locationsText": "San Francisco, CA; US",
+                            "offices": [
+                                "US"
+                            ],
+                            "workplaceType": "onsite",
+                            "isRemote": false,
+                            "employmentType": "unknown",
+                            "seniority": "mid",
+                            "hasEquity": false,
+                            "techStack": [
+                                "Anthropic",
+                                "OpenAI"
+                            ],
+                            "techCategories": {
+                                "AI / ML": [
+                                    "Anthropic",
+                                    "OpenAI"
+                                ],
+                                "GTM & SaaS": [
+                                    "Stripe"
+                                ]
+                            },
+                            "yearsExperienceMin": 8,
+                            "educationFormRequirement": "education_required",
+                            "language": "en",
+                            "dataCompliance": [
+                                {
+                                    "type": "gdpr"
+                                }
+                            ],
+                            "countryCode": "US",
+                            "region": "NA",
+                            "applyPlatform": "greenhouse",
+                            "jobUrl": "https://stripe.com/jobs/search?gh_jid=8138044",
+                            "applyUrl": "https://stripe.com/jobs/search?gh_jid=8138044",
+                            "firstPublished": "2026-09-18T17:27:51Z",
+                            "publishedAt": "2026-09-18T17:27:51Z",
+                            "updatedAt": "2026-12-15T22:31:45Z",
+                            "postedDaysAgo": 99,
+                            "freshnessStatus": "stale",
+                            "descriptionSnippet": "About Stripe\nStripe is a financial infrastructure platform for businesses. Millions of companies - from the world’s largest enterprises to the most ambitious startups - use Stripe to accept payments, grow their revenue, and accelerate new business opportunities. Our mission is to increase the GDP of the internet, and...",
+                            "scrapedAt": "2026-12-26T20:01:23Z"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

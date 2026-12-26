@@ -1,0 +1,18 @@
+{
+    "name": "unauthorized-query",
+    "description": "Recorded live 401 {\"error\":\"unauthorized\"} for invalid X-Monid-Secret on query-based search endpoint (adpulse/search). Zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?query=example.com"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "unauthorized"
+                }
+            }
+        }
+    ]
+}

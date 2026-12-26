@@ -1,0 +1,18 @@
+{
+    "name": "unauthorized-ticker",
+    "description": "Recorded live 401 {\"error\":\"unauthorized\"} for invalid X-Monid-Secret on path-based SEC ticker dossier endpoint. Zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/sec/ticker/NVDA"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "unauthorized"
+                }
+            }
+        }
+    ]
+}

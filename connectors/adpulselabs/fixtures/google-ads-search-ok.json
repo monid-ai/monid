@@ -1,0 +1,64 @@
+{
+    "name": "google-ads-search-ok",
+    "description": "AdPulse Labs GET /adpulse/search happy path (query=shopify.com, region=US, maxResults=2), recorded live and trimmed. Flat $0.001 PER_CALL; no vendor meter.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?query=shopify.com&region=US&maxResults=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 2,
+                    "items": [
+                        {
+                            "advertiserId": "AR01625195283841286145",
+                            "advertiserName": "Shopify Inc.",
+                            "advertiserLegalName": "Shopify Inc.",
+                            "advertiserCountry": "CA",
+                            "advertiserVerified": true,
+                            "creativeId": "CR10445789960601600001",
+                            "transparencyUrl": "https://adstransparency.google.com/advertiser/AR01625195283841286145/creative/CR10445789960601600001",
+                            "format": "TEXT",
+                            "domain": "shopify.com",
+                            "destinationUrl": null,
+                            "destinationUrlSource": "domain_only",
+                            "firstShownAt": "2022-08-13T07:00:00Z",
+                            "lastShownAt": "2026-12-26T19:38:11Z",
+                            "activeDays": 1252,
+                            "previewType": "image",
+                            "imageUrl": "https://tpc.googlesyndication.com/archive/simgad/10462546855358664217",
+                            "width": 400,
+                            "height": 221,
+                            "matchedQuery": "shopify.com"
+                        },
+                        {
+                            "advertiserId": "AR01625195283841286145",
+                            "advertiserName": "Shopify Inc.",
+                            "advertiserLegalName": "Shopify Inc.",
+                            "advertiserCountry": "CA",
+                            "advertiserVerified": true,
+                            "creativeId": "CR10299596875937873921",
+                            "transparencyUrl": "https://adstransparency.google.com/advertiser/AR01625195283841286145/creative/CR10299596875937873921",
+                            "format": "TEXT",
+                            "domain": "shopify.com",
+                            "destinationUrl": null,
+                            "destinationUrlSource": "domain_only",
+                            "firstShownAt": "2026-11-04T21:04:05Z",
+                            "lastShownAt": "2026-12-26T19:29:59Z",
+                            "activeDays": 53,
+                            "previewType": "script",
+                            "previewScriptUrl": "https://displayads-formats.googleusercontent.com/ads/preview/content.js?client=ads-integrity-transparency&obfuscatedCustomerId=2609861190&creativeId=830522799979&uiFeatures=12,54&adGroupId=201068098799&versionId=24&overlay=%3DH4sIAAAAAAAAAN2Rv2sVQRCAWQ7jc4O6XGGWpHAIgWdhnighnUVMCn1gUjzh1Zu3c3cLd7vHzt4LVwQeNjYpUiQQAnYpreyCndooCBZWVhZW_sBOSCHIqQkp7i-wnPmGmW9m-nd5J0Olc2Mxvs1vrXlXUmbK0tgUBlVZ5gY9wSIMM5cjqRxBGwrebFbBeer_YnxaI428KYNxNv7O-Bc2xO4YIXUBcIy-DlnTLDhIMUDtKqCgfEANWyZkoM9PXIS0MhrBWUiM1U2KziSU1b",
+                            "googleCustomerId": "2609861190",
+                            "googleCreativeId": "830522799979",
+                            "adGroupId": "201068098799",
+                            "versionId": "24",
+                            "matchedQuery": "shopify.com"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

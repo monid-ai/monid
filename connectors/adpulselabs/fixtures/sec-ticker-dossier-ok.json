@@ -1,0 +1,306 @@
+{
+    "name": "sec-ticker-dossier-ok",
+    "description": "AdPulse Labs GET /sec/ticker/{symbol} happy path (symbol=NVDA), recorded live and trimmed. Flat $0.0005 PER_CALL; no vendor meter.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/sec/ticker/NVDA"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "company": {
+                        "cik": "0001045810",
+                        "cikInt": 1045810,
+                        "ticker": "NVDA",
+                        "name": "NVIDIA CORP",
+                        "exchange": "Nasdaq"
+                    },
+                    "latestFinancials": {
+                        "recordType": "company_financials",
+                        "cik": "0001045810",
+                        "companyName": "NVIDIA CORP",
+                        "ticker": "NVDA",
+                        "exchange": "Nasdaq",
+                        "latestAnnual": {
+                            "form": "10-K",
+                            "fiscalYear": 2026,
+                            "fiscalPeriod": "FY",
+                            "periodEnd": "2026-01-25",
+                            "filedAt": "2026-02-25",
+                            "revenueUsd": 215938000000,
+                            "grossProfitUsd": 153463000000,
+                            "operatingIncomeUsd": 130387000000,
+                            "netIncomeUsd": 120067000000,
+                            "epsDilutedUsd": 4.9,
+                            "cashAndEquivalentsUsd": 10605000000,
+                            "totalAssetsUsd": 206803000000,
+                            "totalLiabilitiesUsd": 49510000000,
+                            "longTermDebtUsd": 8468000000,
+                            "stockholdersEquityUsd": 157293000000,
+                            "operatingCashFlowUsd": 102718000000,
+                            "capexUsd": 6042000000,
+                            "freeCashFlowUsd": 96676000000,
+                            "sharesOutstanding": 24304000000,
+                            "grossMarginPct": 71.1,
+                            "operatingMarginPct": 60.4,
+                            "netMarginPct": 55.6,
+                            "revenueYoYPct": 65.5
+                        },
+                        "latestQuarter": {
+                            "form": "10-Q",
+                            "fiscalYear": 2027,
+                            "fiscalPeriod": "Q3",
+                            "periodEnd": "2026-10-25",
+                            "filedAt": "2026-12-09",
+                            "revenueUsd": 115844000000,
+                            "grossProfitUsd": 86676000000,
+                            "operatingIncomeUsd": 77520000000,
+                            "netIncomeUsd": 65287000000,
+                            "epsDilutedUsd": 2.7,
+                            "cashAndEquivalentsUsd": 29089000000,
+                            "totalAssetsUsd": 372188000000,
+                            "totalLiabilitiesUsd": 105522000000,
+                            "longTermDebtUsd": 32371000000,
+                            "stockholdersEquityUsd": 266666000000,
+                            "operatingCashFlowUsd": 48254000000,
+                            "capexUsd": 4422000000,
+                            "freeCashFlowUsd": 43832000000,
+                            "sharesOutstanding": 24000000000,
+                            "grossMarginPct": 74.8,
+                            "operatingMarginPct": 66.9,
+                            "netMarginPct": 56.4
+                        },
+                        "annualHistory": [
+                            {
+                                "form": "10-K",
+                                "fiscalYear": 2026,
+                                "fiscalPeriod": "FY",
+                                "periodEnd": "2026-01-25",
+                                "filedAt": "2026-02-25",
+                                "revenueUsd": 215938000000,
+                                "grossProfitUsd": 153463000000,
+                                "operatingIncomeUsd": 130387000000,
+                                "netIncomeUsd": 120067000000,
+                                "epsDilutedUsd": 4.9,
+                                "cashAndEquivalentsUsd": 10605000000,
+                                "totalAssetsUsd": 206803000000,
+                                "totalLiabilitiesUsd": 49510000000,
+                                "longTermDebtUsd": 8468000000,
+                                "stockholdersEquityUsd": 157293000000,
+                                "operatingCashFlowUsd": 102718000000,
+                                "capexUsd": 6042000000,
+                                "freeCashFlowUsd": 96676000000,
+                                "sharesOutstanding": 24304000000,
+                                "grossMarginPct": 71.1,
+                                "operatingMarginPct": 60.4,
+                                "netMarginPct": 55.6,
+                                "revenueYoYPct": 65.5
+                            },
+                            {
+                                "form": "10-K",
+                                "fiscalYear": 2025,
+                                "fiscalPeriod": "FY",
+                                "periodEnd": "2025-01-26",
+                                "filedAt": "2026-02-25",
+                                "revenueUsd": 130497000000,
+                                "grossProfitUsd": 97858000000,
+                                "operatingIncomeUsd": 81453000000,
+                                "netIncomeUsd": 72880000000,
+                                "epsDilutedUsd": 2.94,
+                                "cashAndEquivalentsUsd": 8589000000,
+                                "totalAssetsUsd": 111601000000,
+                                "totalLiabilitiesUsd": 32274000000,
+                                "longTermDebtUsd": 8463000000,
+                                "stockholdersEquityUsd": 79327000000,
+                                "operatingCashFlowUsd": 64089000000,
+                                "capexUsd": 3236000000,
+                                "freeCashFlowUsd": 60853000000,
+                                "sharesOutstanding": 24477000000,
+                                "grossMarginPct": 75,
+                                "operatingMarginPct": 62.4,
+                                "netMarginPct": 55.8,
+                                "revenueYoYPct": 114.2
+                            }
+                        ],
+                        "financialSummary": "FY2026 Rev $215.94B (+65.5% YoY) · NI $120.07B · Cash $10.61B · Q3 FY2027 Rev $115.84B",
+                        "secCompanyFactsUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+                    },
+                    "recentEvents": [
+                        {
+                            "recordType": "form_8k",
+                            "accessionNumber": "0001045810-26-000100",
+                            "formType": "8-K",
+                            "isAmendment": false,
+                            "filedAt": "2026-12-09",
+                            "cik": "0001045810",
+                            "companyName": "NVIDIA CORP",
+                            "ticker": "NVDA",
+                            "exchange": "Nasdaq",
+                            "items": [
+                                "5.02"
+                            ],
+                            "itemDescriptions": [
+                                "5.02: Departure/Appointment of Directors or Principal Officers (Executive Change)"
+                            ],
+                            "eventSummary": "5.02: Departure/Appointment of Directors or Principal Officers (Executive Change)",
+                            "hasPressRelease": false,
+                            "primaryExcerpt": "Item 5.02. Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers. (e) On December 7, 2026, the Compensation Committee, or the Committee, of the Board of Directors of NVIDIA Corporation, or the Company, approved certain compensation changes for the Company’s executive officers, as described below. Chief Executive Officer Compensation Jen-Hsun Huang, the Company’s President and Chief Executive Officer, resi",
+                            "exhibits": [
+                                {
+                                    "type": "8-K",
+                                    "filename": "nvda-20261207.htm",
+                                    "description": "8-K",
+                                    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm"
+                                },
+                                {
+                                    "type": "EX-101.SCH",
+                                    "filename": "nvda-20261207.xsd",
+                                    "description": "XBRL TAXONOMY EXTENSION SCHEMA DOCUMENT",
+                                    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.xsd"
+                                }
+                            ],
+                            "secFilingUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/0001045810-26-000100-index.htm"
+                        },
+                        {
+                            "recordType": "form_8k",
+                            "accessionNumber": "0001045810-26-000090",
+                            "formType": "8-K",
+                            "isAmendment": false,
+                            "filedAt": "2026-11-23",
+                            "cik": "0001045810",
+                            "companyName": "NVIDIA CORP",
+                            "ticker": "NVDA",
+                            "exchange": "Nasdaq",
+                            "items": [
+                                "5.02",
+                                "9.01"
+                            ],
+                            "itemDescriptions": [
+                                "5.02: Departure/Appointment of Directors or Principal Officers (Executive Change)",
+                                "9.01: Financial Statements and Exhibits"
+                            ],
+                            "eventSummary": "5.02: Departure/Appointment of Directors or Principal Officers (Executive Change) | 9.01: Financial Statements and Exhibits",
+                            "hasPressRelease": true,
+                            "exhibit991Url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nov23pressrelease.htm",
+                            "pressReleaseExcerpt": "Document NVIDIA Board Reinstates Jensen Huang as President, CEO and Board Director SANTA CLARA, Calif.—November 23, 2026— NVIDIA (NASDAQ: NVDA) today announced that effective immediately, Jensen Huang has been reinstated as President and Chief Executive Officer, and as a member of the Board. The Board of Directors voted unanimously to reinstate Mr. Huang following a series of discussions and meetings with Mr. Huang, after which the Board was satisfied with respect to Mr. Huang’s candor and abili",
+                            "exhibits": [
+                                {
+                                    "type": "8-K",
+                                    "filename": "nvda-20261122.htm",
+                                    "description": "8-K",
+                                    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm"
+                                },
+                                {
+                                    "type": "EX-99.1",
+                                    "filename": "nov23pressrelease.htm",
+                                    "description": "EX-99.1",
+                                    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nov23pressrelease.htm"
+                                }
+                            ],
+                            "secFilingUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/0001045810-26-000090-index.htm"
+                        }
+                    ],
+                    "recentInsiderTrades": [
+                        {
+                            "recordType": "form_4",
+                            "accessionNumber": "0001696841-26-000022",
+                            "formType": "4",
+                            "isAmendment": false,
+                            "filedAt": "2026-12-16",
+                            "issuerCik": "0001045810",
+                            "issuerName": "NVIDIA CORP",
+                            "ticker": "NVDA",
+                            "exchange": "Nasdaq",
+                            "reportingOwnerCik": "0001696841",
+                            "reportingOwnerName": "Teter Timothy S.",
+                            "isDirector": false,
+                            "isOfficer": true,
+                            "isTenPercentOwner": false,
+                            "officerTitle": "EVP, General Counsel and Sec",
+                            "isCSuite": false,
+                            "transactionDate": "2026-12-14",
+                            "filingLagDays": 2,
+                            "transactionCode": "S",
+                            "transactionType": "sell",
+                            "isOpenMarket": true,
+                            "is10b51": true,
+                            "has10b51FootnoteMention": true,
+                            "isDerivative": false,
+                            "securityTitle": "Common Stock",
+                            "shares": 30463,
+                            "pricePerShareUsd": 128.5289,
+                            "priceSource": "xml",
+                            "minPriceUsd": 127.2796,
+                            "maxPriceUsd": 129.1612,
+                            "totalValueUsd": 3915374.98,
+                            "hasMissingPrice": false,
+                            "fillCount": 3,
+                            "directOrIndirect": "I",
+                            "natureOfOwnership": "By Trust",
+                            "endingSharesOwned": 2657660,
+                            "priorSharesOwned": 2688123,
+                            "percentChangeHoldings": -1.13,
+                            "isNewPosition": false,
+                            "isFullExit": false,
+                            "footnotes": [
+                                "[F2] Represents weighted average sales price. The shares were sold at prices ranging from $126.96 to $127.90. The Reporting Person will provide upon request, to the Securities and Exchange Commission (the \"SEC\"), the Issuer or security holder of the Issuer, full information regarding the number of shares sold at each separate price.",
+                                "[F3] Reflects 30,463 shares transferred without consideration from the Reporting Person to The Horne Teter Family Living Trust, dated 02/01/2019 (the \"Trust\"), of which the Reporting Person is trustee."
+                            ],
+                            "tradeSummary": "Teter Timothy S. (EVP, General Counsel and Sec) Sold $3.92M of NVDA",
+                            "secFilingUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000169684126000022/0001696841-26-000022-index.htm"
+                        },
+                        {
+                            "recordType": "form_4",
+                            "accessionNumber": "0001588670-26-000018",
+                            "formType": "4",
+                            "isAmendment": false,
+                            "filedAt": "2026-12-11",
+                            "issuerCik": "0001045810",
+                            "issuerName": "NVIDIA CORP",
+                            "ticker": "NVDA",
+                            "exchange": "Nasdaq",
+                            "reportingOwnerCik": "0001588670",
+                            "reportingOwnerName": "Kress Colette",
+                            "isDirector": false,
+                            "isOfficer": true,
+                            "isTenPercentOwner": false,
+                            "officerTitle": "EVP & Chief Financial Officer",
+                            "isCSuite": true,
+                            "transactionDate": "2026-12-10",
+                            "filingLagDays": 1,
+                            "transactionCode": "S",
+                            "transactionType": "sell",
+                            "isOpenMarket": true,
+                            "is10b51": true,
+                            "has10b51FootnoteMention": true,
+                            "isDerivative": false,
+                            "securityTitle": "Common",
+                            "shares": 7451,
+                            "pricePerShareUsd": 131.6474,
+                            "priceSource": "xml",
+                            "minPriceUsd": 130.8437,
+                            "maxPriceUsd": 132.2792,
+                            "totalValueUsd": 980904.84,
+                            "hasMissingPrice": false,
+                            "fillCount": 3,
+                            "directOrIndirect": "D",
+                            "endingSharesOwned": 2989078,
+                            "priorSharesOwned": 2996529,
+                            "percentChangeHoldings": -0.25,
+                            "isNewPosition": false,
+                            "isFullExit": false,
+                            "footnotes": [
+                                "[F4] Represents weighted average sales price. The shares were sold at prices ranging from $130.15 to $131.12. The Reporting Person will provide upon request, to the Securities and Exchange Commission (the \"SEC\"), the Issuer or security holder of the Issuer, full information regarding the number of shares sold at each separate price.",
+                                "[F5] Represents weighted average sales price. The shares were sold at prices ranging from $131.17 to $132.16. The Reporting Person will provide upon request, to the SEC, the Issuer or security holder of the Issuer, full information regarding the number of shares sold at each separate price."
+                            ],
+                            "tradeSummary": "Kress Colette (EVP & Chief Financial Officer) Sold $981K of NVDA",
+                            "secFilingUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000158867026000018/0001588670-26-000018-index.htm"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,118 @@
+{
+    "name": "workday-jobs-ok",
+    "description": "AdPulse Labs GET /workday/jobs happy path (company=NVIDIA, maxItems=2), recorded live and trimmed. Flat $0.001 PER_CALL; no vendor meter.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?company=NVIDIA&maxItems=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 2,
+                    "items": [
+                        {
+                            "recordType": "job",
+                            "jobId": "workday:nvidia:JR2024421",
+                            "nativeId": "JR2024421",
+                            "requisitionId": "JR2024421",
+                            "jobFingerprint": "c37f4593fd960770",
+                            "ats": "workday",
+                            "companySlug": "nvidia",
+                            "companyName": "NVIDIA",
+                            "companyDomain": "nvidia.com",
+                            "companyIndustry": "Semiconductors & Related Devices",
+                            "companyTicker": "NVDA",
+                            "companyExchange": "Nasdaq",
+                            "companyEmployeeCount": 42000,
+                            "companyRevenueUsd": 215938000000,
+                            "companyHqCountry": "US",
+                            "companyIsPublic": true,
+                            "title": "Principal Block and File Storage Software Engineer, Linux - DGX Cloud",
+                            "normalizedDepartment": "Engineering",
+                            "location": "US, CA, Santa Clara",
+                            "locations": [
+                                "US, CA, Santa Clara"
+                            ],
+                            "workplaceType": "unknown",
+                            "isRemote": false,
+                            "employmentType": "full_time",
+                            "seniority": "staff_principal",
+                            "salaryCurrency": "USD",
+                            "salaryAnnualMinUsd": 285000,
+                            "salaryAnnualMaxUsd": 546000,
+                            "hasEquity": false,
+                            "techStack": [
+                                "Linux",
+                                "C++"
+                            ],
+                            "countryCode": "US",
+                            "region": "NA",
+                            "applyPlatform": "workday",
+                            "jobUrl": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/Principal-Block-File-Storage-Software-Engineer--Linux---DGX-Cloud_JR2024421",
+                            "applyUrl": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/Principal-Block-File-Storage-Software-Engineer--Linux---DGX-Cloud_JR2024421",
+                            "publishedAt": "2026-12-25",
+                            "postedDaysAgo": 1,
+                            "freshnessStatus": "active_7d",
+                            "servedFromIndex": true,
+                            "indexReadAt": "2026-12-26T20:01:06Z",
+                            "dataSource": "r2_index",
+                            "descriptionStatus": "r2_cached_metadata",
+                            "scrapedAt": "2026-12-26T20:01:06Z"
+                        },
+                        {
+                            "recordType": "job",
+                            "jobId": "workday:nvidia:JR2028878",
+                            "nativeId": "JR2028878",
+                            "requisitionId": "JR2028878",
+                            "jobFingerprint": "55835bbfc444a25c",
+                            "ats": "workday",
+                            "companySlug": "nvidia",
+                            "companyName": "NVIDIA",
+                            "companyDomain": "nvidia.com",
+                            "companyIndustry": "Semiconductors & Related Devices",
+                            "companyTicker": "NVDA",
+                            "companyExchange": "Nasdaq",
+                            "companyEmployeeCount": 42000,
+                            "companyRevenueUsd": 215938000000,
+                            "companyHqCountry": "US",
+                            "companyIsPublic": true,
+                            "title": "Senior Software Engineer, Release Management Platform",
+                            "normalizedDepartment": "Engineering",
+                            "location": "US, CA, Santa Clara",
+                            "locations": [
+                                "US, CA, Santa Clara"
+                            ],
+                            "workplaceType": "unknown",
+                            "isRemote": false,
+                            "employmentType": "full_time",
+                            "seniority": "senior",
+                            "salaryCurrency": "USD",
+                            "salaryAnnualMinUsd": 232500,
+                            "salaryAnnualMaxUsd": 442000,
+                            "hasEquity": false,
+                            "techStack": [
+                                "Kubernetes",
+                                "Linux"
+                            ],
+                            "countryCode": "US",
+                            "region": "NA",
+                            "applyPlatform": "workday",
+                            "jobUrl": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/Senior-Release-Infrastructure-Architect_JR2028878",
+                            "applyUrl": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/Senior-Release-Infrastructure-Architect_JR2028878",
+                            "publishedAt": "2026-12-25",
+                            "postedDaysAgo": 1,
+                            "freshnessStatus": "active_7d",
+                            "servedFromIndex": true,
+                            "indexReadAt": "2026-12-26T20:01:06Z",
+                            "dataSource": "r2_index",
+                            "descriptionStatus": "r2_cached_metadata",
+                            "scrapedAt": "2026-12-26T20:01:06Z"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

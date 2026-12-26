@@ -1,5 +1,13 @@
 {
     "endpoints": [
+        "adpulselabs#adpulse/search",
+        "adpulselabs#ashby/jobs",
+        "adpulselabs#greenhouse/jobs",
+        "adpulselabs#rolesignal/jobs",
+        "adpulselabs#sec/ticker/{symbol}",
+        "adpulselabs#sitebrief/enrich",
+        "adpulselabs#stackscope/scan",
+        "adpulselabs#workday/jobs",
         "ahrefs#batch-analysis/batch-analysis",
         "ahrefs#keywords-explorer/matching-terms",
         "ahrefs#keywords-explorer/overview",

@@ -1,0 +1,166 @@
+{
+    "name": "ashby-jobs-ok",
+    "description": "AdPulse Labs GET /ashby/jobs happy path (company=openai, maxItems=2), recorded live and trimmed. Flat $0.0005 PER_CALL; no vendor meter.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?company=openai&maxItems=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 2,
+                    "items": [
+                        {
+                            "recordType": "job",
+                            "jobId": "ashby:openai:8fb1615c-34bf-47c4-a1d1-b7b2f836bbd3",
+                            "nativeId": "8fb1615c-34bf-47c4-a1d1-b7b2f836bbd3",
+                            "jobFingerprint": "6ef2ffe1b887656f",
+                            "ats": "ashby",
+                            "companySlug": "openai",
+                            "companyName": "OpenAI",
+                            "companyDomain": "openai.com",
+                            "companyIndustry": "artificial intelligence",
+                            "companyEmployeeCount": 4500,
+                            "companyHqCountry": "US",
+                            "companyLinkedInUrl": "https://www.linkedin.com/company/openai",
+                            "companyWebsite": "https://openai.com/",
+                            "isListed": true,
+                            "title": "Technical Program Manager, Compute Infrastructure",
+                            "department": "Technical Program Management",
+                            "normalizedDepartment": "Engineering",
+                            "team": "Technical Program Management",
+                            "location": "San Francisco",
+                            "locations": [
+                                "San Francisco, United States",
+                                "San Francisco"
+                            ],
+                            "locationsText": "San Francisco, United States; San Francisco",
+                            "workplaceType": "hybrid",
+                            "isRemote": false,
+                            "employmentType": "full_time",
+                            "seniority": "manager",
+                            "salaryMin": 207000,
+                            "salaryMax": 285000,
+                            "salaryCurrency": "USD",
+                            "salaryPeriod": "year",
+                            "salaryAnnualMinUsd": 207000,
+                            "salaryAnnualMaxUsd": 285000,
+                            "salaryRaw": "$207K – $285K • Offers Equity",
+                            "salarySource": "ashby_structured",
+                            "payRanges": [
+                                {
+                                    "blurb": "$207K – $285K",
+                                    "min": 207000,
+                                    "max": 285000,
+                                    "currency": "USD",
+                                    "period": "year",
+                                    "compType": "base",
+                                    "annualMinUsd": 207000,
+                                    "annualMaxUsd": 285000
+                                }
+                            ],
+                            "hasEquity": true,
+                            "equityType": "cash_value",
+                            "techStack": [
+                                "AWS",
+                                "Azure"
+                            ],
+                            "techCategories": {
+                                "AI / ML": [
+                                    "OpenAI"
+                                ],
+                                "Cloud & Infra": [
+                                    "AWS",
+                                    "Azure"
+                                ]
+                            },
+                            "yearsExperienceMin": 5,
+                            "countryCode": "US",
+                            "region": "NA",
+                            "applyPlatform": "ashby",
+                            "jobUrl": "https://jobs.ashbyhq.com/openai/8fb1615c-34bf-47c4-a1d1-b7b2f836bbd3",
+                            "applyUrl": "https://jobs.ashbyhq.com/openai/8fb1615c-34bf-47c4-a1d1-b7b2f836bbd3/application",
+                            "publishedAt": "2026-11-05T02:20:02Z",
+                            "postedDaysAgo": 51,
+                            "freshnessStatus": "aged_90d",
+                            "descriptionSnippet": "ABOUT THE TEAM\n\nThe Compute Infrastructure team runs the GPU fleet and large-scale compute clusters that serve the models backing ChatGPT and the API, while also supporting training workloads for our next generation of models. We provide a unified platform for OpenAI teams to run production Applied AI and Research...",
+                            "scrapedAt": "2026-12-26T20:01:38Z"
+                        },
+                        {
+                            "recordType": "job",
+                            "jobId": "ashby:openai:240d459b-696d-43eb-8497-fab3e56ecd9b",
+                            "nativeId": "240d459b-696d-43eb-8497-fab3e56ecd9b",
+                            "jobFingerprint": "863a2a93f4139804",
+                            "ats": "ashby",
+                            "companySlug": "openai",
+                            "companyName": "OpenAI",
+                            "companyDomain": "openai.com",
+                            "companyIndustry": "artificial intelligence",
+                            "companyEmployeeCount": 4500,
+                            "companyHqCountry": "US",
+                            "companyLinkedInUrl": "https://www.linkedin.com/company/openai",
+                            "companyWebsite": "https://openai.com/",
+                            "isListed": true,
+                            "title": "Research Engineer",
+                            "department": "Research",
+                            "normalizedDepartment": "Engineering",
+                            "team": "Research",
+                            "location": "San Francisco",
+                            "locations": [
+                                "San Francisco, United States",
+                                "San Francisco"
+                            ],
+                            "locationsText": "San Francisco, United States; San Francisco",
+                            "workplaceType": "onsite",
+                            "isRemote": false,
+                            "employmentType": "full_time",
+                            "seniority": "mid",
+                            "salaryMin": 250000,
+                            "salaryMax": 445000,
+                            "salaryCurrency": "USD",
+                            "salaryPeriod": "year",
+                            "salaryAnnualMinUsd": 250000,
+                            "salaryAnnualMaxUsd": 445000,
+                            "salaryRaw": "$250K – $445K • Offers Equity",
+                            "salarySource": "ashby_structured",
+                            "payRanges": [
+                                {
+                                    "blurb": "San Francisco $250K – $445K",
+                                    "min": 250000,
+                                    "max": 445000,
+                                    "currency": "USD",
+                                    "period": "year",
+                                    "compType": "base",
+                                    "annualMinUsd": 250000,
+                                    "annualMaxUsd": 445000
+                                }
+                            ],
+                            "hasEquity": true,
+                            "equityType": "cash_value",
+                            "techStack": [
+                                "OpenAI"
+                            ],
+                            "techCategories": {
+                                "AI / ML": [
+                                    "OpenAI"
+                                ]
+                            },
+                            "countryCode": "US",
+                            "region": "NA",
+                            "applyPlatform": "ashby",
+                            "jobUrl": "https://jobs.ashbyhq.com/openai/240d459b-696d-43eb-8497-fab3e56ecd9b",
+                            "applyUrl": "https://jobs.ashbyhq.com/openai/240d459b-696d-43eb-8497-fab3e56ecd9b/application",
+                            "publishedAt": "2025-04-05T00:03:20Z",
+                            "postedDaysAgo": 630,
+                            "freshnessStatus": "stale",
+                            "descriptionSnippet": "By applying to this role, you will be considered for Research Engineer roles across all teams at OpenAI.\n\nAbout the Role\n\nAs a Research Engineer here, you will be responsible for building AI systems that can perform previously impossible tasks or achieve unprecedented levels of performance. We're looking for people...",
+                            "scrapedAt": "2026-12-26T20:01:38Z"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

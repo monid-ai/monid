@@ -1,0 +1,152 @@
+{
+    "name": "rolesignal-jobs-ok",
+    "description": "AdPulse Labs GET /rolesignal/jobs happy path (company=ramp.com, maxItems=2), recorded live and trimmed. Flat $0.001 PER_CALL; no vendor meter.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?company=ramp.com&maxItems=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 2,
+                    "items": [
+                        {
+                            "recordType": "job",
+                            "jobId": "ashby:ramp:a6f959cb-1076-40d5-bfd1-7293cc77826b",
+                            "nativeId": "a6f959cb-1076-40d5-bfd1-7293cc77826b",
+                            "jobFingerprint": "677f7e9c738a946a",
+                            "ats": "ashby",
+                            "companySlug": "ramp",
+                            "companyName": "Ramp",
+                            "companyDomain": "ramp.com",
+                            "companyIndustry": "fintech",
+                            "companyHqCountry": "US",
+                            "companyLinkedInUrl": "https://www.linkedin.com/company/ramp",
+                            "companyWebsite": "https://ramp.com",
+                            "isListed": true,
+                            "title": "Paid Growth Lead, International",
+                            "department": "Marketing",
+                            "normalizedDepartment": "Marketing",
+                            "team": "Growth Marketing",
+                            "location": "London, UK",
+                            "locations": [
+                                "London, UK, United Kingdom",
+                                "London, UK"
+                            ],
+                            "locationsText": "London, UK, United Kingdom; London, UK",
+                            "workplaceType": "onsite",
+                            "isRemote": false,
+                            "employmentType": "full_time",
+                            "seniority": "senior",
+                            "salaryMin": 92000,
+                            "salaryMax": 126000,
+                            "salaryCurrency": "GBP",
+                            "salaryPeriod": "year",
+                            "salaryAnnualMinUsd": 117760,
+                            "salaryAnnualMaxUsd": 161280,
+                            "salaryRaw": "£92K – £126K • Offers Equity",
+                            "salarySource": "ashby_structured",
+                            "payRanges": [
+                                {
+                                    "title": "London",
+                                    "blurb": "Target Base Salary £92K – £126K",
+                                    "min": 92000,
+                                    "max": 126000,
+                                    "currency": "GBP",
+                                    "period": "year",
+                                    "compType": "base",
+                                    "annualMinUsd": 117760,
+                                    "annualMaxUsd": 161280
+                                }
+                            ],
+                            "hasEquity": true,
+                            "equityType": "cash_value",
+                            "benefitsSignals": [
+                                "retirement_pension",
+                                "health_insurance"
+                            ],
+                            "countryCode": "GB",
+                            "region": "UK",
+                            "applyPlatform": "ashby",
+                            "jobUrl": "https://jobs.ashbyhq.com/ramp/a6f959cb-1076-40d5-bfd1-7293cc77826b",
+                            "applyUrl": "https://jobs.ashbyhq.com/ramp/a6f959cb-1076-40d5-bfd1-7293cc77826b/application",
+                            "publishedAt": "2026-12-19T06:47:34Z",
+                            "postedDaysAgo": 7,
+                            "freshnessStatus": "active_7d",
+                            "descriptionSnippet": "ABOUT RAMP\n\nRamp is building the smart infrastructure for finance teams, embedded in the transaction flow of every dollar a business spends. We automate how over $275B in annualized spend flows in and out of 85,000+ companies: authorizing payments, flagging risk, categorizing spend, and closing books.\n\nThe problems...",
+                            "scrapedAt": "2026-12-26T20:02:06Z"
+                        },
+                        {
+                            "recordType": "job",
+                            "jobId": "ashby:ramp:085e48b9-793b-4d35-840f-bd3f36640648",
+                            "nativeId": "085e48b9-793b-4d35-840f-bd3f36640648",
+                            "jobFingerprint": "ea2a881f51f46c22",
+                            "ats": "ashby",
+                            "companySlug": "ramp",
+                            "companyName": "Ramp",
+                            "companyDomain": "ramp.com",
+                            "companyIndustry": "fintech",
+                            "companyHqCountry": "US",
+                            "companyLinkedInUrl": "https://www.linkedin.com/company/ramp",
+                            "companyWebsite": "https://ramp.com",
+                            "isListed": true,
+                            "title": "Organic Growth Lead, International",
+                            "department": "Marketing",
+                            "normalizedDepartment": "Marketing",
+                            "team": "Growth Marketing",
+                            "location": "London, UK",
+                            "locations": [
+                                "London, UK, United Kingdom",
+                                "London, UK"
+                            ],
+                            "locationsText": "London, UK, United Kingdom; London, UK",
+                            "workplaceType": "onsite",
+                            "isRemote": false,
+                            "employmentType": "full_time",
+                            "seniority": "senior",
+                            "salaryMin": 92000,
+                            "salaryMax": 126000,
+                            "salaryCurrency": "GBP",
+                            "salaryPeriod": "year",
+                            "salaryAnnualMinUsd": 117760,
+                            "salaryAnnualMaxUsd": 161280,
+                            "salaryRaw": "£92K – £126K • Offers Equity",
+                            "salarySource": "ashby_structured",
+                            "payRanges": [
+                                {
+                                    "title": "London",
+                                    "blurb": "Target Base Salary £92K – £126K",
+                                    "min": 92000,
+                                    "max": 126000,
+                                    "currency": "GBP",
+                                    "period": "year",
+                                    "compType": "base",
+                                    "annualMinUsd": 117760,
+                                    "annualMaxUsd": 161280
+                                }
+                            ],
+                            "hasEquity": true,
+                            "equityType": "cash_value",
+                            "benefitsSignals": [
+                                "retirement_pension",
+                                "health_insurance"
+                            ],
+                            "countryCode": "GB",
+                            "region": "UK",
+                            "applyPlatform": "ashby",
+                            "jobUrl": "https://jobs.ashbyhq.com/ramp/085e48b9-793b-4d35-840f-bd3f36640648",
+                            "applyUrl": "https://jobs.ashbyhq.com/ramp/085e48b9-793b-4d35-840f-bd3f36640648/application",
+                            "publishedAt": "2026-12-19T06:52:51Z",
+                            "postedDaysAgo": 7,
+                            "freshnessStatus": "active_7d",
+                            "descriptionSnippet": "ABOUT RAMP\n\nRamp is building the smart infrastructure for finance teams, embedded in the transaction flow of every dollar a business spends. We automate how over $275B in annualized spend flows in and out of 85,000+ companies: authorizing payments, flagging risk, categorizing spend, and closing books.\n\nThe problems...",
+                            "scrapedAt": "2026-12-26T20:02:06Z"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

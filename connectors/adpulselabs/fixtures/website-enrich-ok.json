@@ -1,0 +1,74 @@
+{
+    "name": "website-enrich-ok",
+    "description": "AdPulse Labs GET /sitebrief/enrich happy path (domain=linear.app, maxPagesPerDomain=2), recorded live and trimmed. Flat $0.001 PER_CALL; no vendor meter.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?domain=linear.app&maxPagesPerDomain=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": "linear.app",
+                    "input": "linear.app",
+                    "finalDomain": "linear.app",
+                    "canonicalUrl": "https://linear.app",
+                    "status": "found",
+                    "statusReason": "1 email(s), 0 phone(s)",
+                    "statusCode": 200,
+                    "companyName": "Linear",
+                    "tagline": "Linear – Plan, build, and review software",
+                    "description": "Linear is the product development system for teams and agents. Bring customers, plans, code, and reviews together in one purpose-built system.",
+                    "bestEmail": "user@example.com",
+                    "primaryEmails": "user@example.com",
+                    "emailVerificationStatus": "valid_mx",
+                    "emails": [
+                        {
+                            "email": "user@example.com",
+                            "role": "general",
+                            "sourcePage": "https://linear.app/contact",
+                            "deliverabilityHint": "valid_mx_role"
+                        }
+                    ],
+                    "contactFormUrl": "https://linear.app/contact",
+                    "contactFormKind": "contact",
+                    "contactFormUrls": [
+                        "https://linear.app/contact",
+                        "https://linear.app/contact/sales"
+                    ],
+                    "socialLinks": {
+                        "github": "https://github.com/linear",
+                        "x": "https://x.com/linear",
+                        "youtube": "https://youtube.com/@linear"
+                    },
+                    "socialLinksSummary": "x, github, youtube",
+                    "dns": {
+                        "hasMx": true,
+                        "mxHosts": [
+                            "aspmx.l.google.com",
+                            "alt2.aspmx.l.google.com"
+                        ],
+                        "hasSpf": true,
+                        "emailProvider": "Google Workspace",
+                        "isDisposable": false
+                    },
+                    "briefSource": "llms.txt",
+                    "llmsTxtUrl": "https://linear.app/llms.txt",
+                    "llmsTxtCacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+                    "llmsTxtCacheStatus": "miss",
+                    "llmsTxtFetchedAt": "2026-12-26T20:02:50Z",
+                    "companyBrief": "# Linear\n\n> Linear is a purpose-built tool for planning and building products. Meet the system for modern software development. Streamline issues, projects, and product roadmaps.\n\n> For agents: connect to the Linear MCP server at https://mcp.linear.app/mcp to read and change issues, projects, and documents. Setup guide: https://linear.app/docs/mcp.md. Index of all docs: https://linear.app/llms.txt.\n\nEach page on linear.app is also available as Markdown. Add `.md` to the URL (use `/index.md` for ",
+                    "markdownExcerpt": "Skip to content →\n\nIntroducing the new Linear The new Linear The place where your team builds.See announcement Learn more →\n\n- Product\n\n- Resources\n\n- Customers\n\n- Pricing\n\n- Now\n\n- Contact\n\n- Docs\n\n- Open app\n\n- Log in\n\n- Sign up\n\n# Where your teams plan,\nbuild, and review software\n\nGet started Contact sales\n\nGet started Contact sales\n\nNew Workbench →\n\nNew Workbench →\n\nHome\n\nIssues Documents Pulse\n\nFavorites\n\nTrip summary Staff notes\n\nWorkspace Home Automations Initiatives Projects More\n\nYour t",
+                    "pagesCrawled": [
+                        "https://linear.app",
+                        "https://linear.app/contact"
+                    ],
+                    "htmlInspected": true,
+                    "scanConfidence": "full",
+                    "latencyMs": 611
+                }
+            }
+        }
+    ]
+}

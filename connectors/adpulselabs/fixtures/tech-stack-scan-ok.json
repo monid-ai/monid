@@ -1,0 +1,152 @@
+{
+    "name": "tech-stack-scan-ok",
+    "description": "AdPulse Labs GET /stackscope/scan happy path (domain=linear.app), recorded live and trimmed. Flat $0.0005 PER_CALL; no vendor meter.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?domain=linear.app"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 1,
+                    "items": [
+                        {
+                            "domain": "linear.app",
+                            "input": "linear.app",
+                            "finalUrl": "https://linear.app/",
+                            "finalDomain": "linear.app",
+                            "scanStatus": "full",
+                            "htmlInspected": true,
+                            "scanConfidence": "high",
+                            "scanConfidenceScore": 0.98,
+                            "scanCoverageNote": "full_http_and_dns",
+                            "scannedAt": "2026-12-26T20:02:38Z",
+                            "httpStatus": 200,
+                            "title": "Linear – Plan, build, and review software",
+                            "scanDurationMs": 134,
+                            "summaryBadges": "Stripe | AI/Dev (Anthropic, Cursor, Linear) | CRM (Amazon SES, HubSpot) | Google Workspace",
+                            "hasAdPixels": false,
+                            "adPlatforms": [],
+                            "gtmContainerIds": [],
+                            "googleAdsIds": [],
+                            "ga4MeasurementIds": [],
+                            "metaPixelIds": [],
+                            "linkedinPartnerIds": [],
+                            "tiktokPixelIds": [],
+                            "bingUetIds": [],
+                            "hubspotPortalId": "44092442",
+                            "googleAdsTransparencyUrl": "https://adstransparency.google.com/?region=anywhere&domain=linear.app",
+                            "emailProvider": "Google Workspace",
+                            "emailSenders": [
+                                "Postmark",
+                                "Amazon SES"
+                            ],
+                            "dmarcPolicy": "reject",
+                            "verifiedDnsSaaS": [
+                                "Stripe",
+                                "OpenAI"
+                            ],
+                            "dnsSignalNote": "verification_record_only",
+                            "aiAndDevTools": [
+                                "Anthropic",
+                                "Cursor"
+                            ],
+                            "crmAndMarketing": [
+                                "Amazon SES",
+                                "HubSpot"
+                            ],
+                            "ecommerceAndPayments": [
+                                "Stripe"
+                            ],
+                            "frontendAndCms": [
+                                "Next.js",
+                                "React"
+                            ],
+                            "cdnAndInfra": [
+                                "Cloudflare",
+                                "Google Cloud CDN"
+                            ],
+                            "cmsSummary": "Next.js, React",
+                            "ecommerceSummary": "Stripe",
+                            "analyticsSummary": "Google Search Console",
+                            "adsSummary": "",
+                            "crmSummary": "Amazon SES, HubSpot, Postmark, DocuSign",
+                            "hostingSummary": "Cloudflare, Google Cloud CDN, HSTS",
+                            "aiDevToolsSummary": "Anthropic, Cursor, Linear, MongoDB, OpenAI",
+                            "totalTechnologies": 24,
+                            "technologyNames": [
+                                "LaunchDarkly",
+                                "Anthropic"
+                            ],
+                            "categories": {
+                                "A/B Testing & Observability": [
+                                    "LaunchDarkly"
+                                ],
+                                "AI & Dev Infrastructure": [
+                                    "Anthropic",
+                                    "Cursor"
+                                ],
+                                "Analytics & CDP": [
+                                    "Google Search Console"
+                                ],
+                                "CDN & Hosting": [
+                                    "Cloudflare",
+                                    "Google Cloud CDN"
+                                ],
+                                "CRM & Marketing Automation": [
+                                    "Amazon SES",
+                                    "HubSpot"
+                                ],
+                                "Customer Support & Scheduling": [
+                                    "DocuSign"
+                                ],
+                                "Email & Collaboration": [
+                                    "Apple Business",
+                                    "Google Workspace"
+                                ],
+                                "Frontend Framework": [
+                                    "Next.js",
+                                    "React"
+                                ],
+                                "Payments & Checkout": [
+                                    "Stripe"
+                                ],
+                                "Security & Bot Protection": [
+                                    "HSTS"
+                                ]
+                            },
+                            "technologies": [
+                                {
+                                    "name": "LaunchDarkly",
+                                    "category": "A/B Testing & Observability",
+                                    "confidence": 0.99,
+                                    "version": null,
+                                    "detectedBy": "dns_txt",
+                                    "evidence": [
+                                        "DNS TXT launchdarkly-domain-verification"
+                                    ]
+                                },
+                                {
+                                    "name": "Anthropic",
+                                    "category": "AI & Dev Infrastructure",
+                                    "confidence": 0.99,
+                                    "version": null,
+                                    "detectedBy": "dns_txt",
+                                    "evidence": [
+                                        "DNS TXT anthropic-domain-verification"
+                                    ]
+                                }
+                            ],
+                            "mxHosts": [
+                                "aspmx.l.google.com",
+                                "alt2.aspmx.l.google.com"
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
