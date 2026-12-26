@@ -1,6 +1,6 @@
 {
     "name": "synthetic-instant-search",
-    "description": "SYNTHETIC chain in Pressfront's real shapes: the name was not traced today, so the first call answers 202 searching, one poll is still searching, the next answers 200 from the fresh quick search. The 200 body is the REAL demo-key recording from instant-ok plus depth quick. Settles $0.49.",
+    "description": "SYNTHETIC chain in Pressfront's real shapes: the name was not traced today, so the first call answers 202 searching, one poll is still searching, the next answers 200 from the fresh quick search. The 200 body is the REAL demo-key recording from instant-ok plus depth quick. Settles $0.49. The 200 also carries the page links an answered check gets (page, spreadsheet, picture, pageUntil), synthetic, in the real shape.",
     "calls": [
         {
             "req": {
@@ -161,7 +161,11 @@
                     "brief": "# Trace: @quillandclaw.bsky.social\n\nSource: Pressfront Trace, https://pressfront.co/developers#try.\nWindow: 2026-10-21T14:00:00.000Z to 2026-10-23T14:00:00.000Z.\nSubject: @quillandclaw.bsky.social (Quill & Claw) on bluesky, 12,400 followers.\n\n## What happened\nOf 187 accounts: 135 critical and 17 supportive of @quillandclaw.bsky.social. 24 stayed neutral, 11 were not read.\n- critical (135): \"This is the person who lectured all of us about honesty. Read the replies and decide for yourself.\" [1] by @gravelmouth.bsky.social (40,200 followers)\n\n## How it started\nIt started with the subject's post at 2026-10-21T20:12:00.000Z: \"I wrote up what actually happened with the review, dates and all. It's long. Read it before you decide what you think.\" [2] It drew 388 replies and 97 quotes.\nFirst critical post: @tinfoilteapot.bsky.social (1,930 followers) at 2026-10-21T20:23:00.000Z: \"you deleted the thread last time too. we remember.\" [3]\nJump: after @gravelmouth.bsky.social (40,200 followers) quoted the subject at 2026-10-22T01:40:00.000Z, 54 accounts arrived in the next 40 minutes (4 in the same stretch before), replying to their post. Their post: \"This is the person who lectured all of us about honesty. Read the replies and decide for yourself.\" [1]\nBusiest stretch: 71 accounts in 40 minutes from 2026-10-22T01:43:00.000Z, 71 of them under 30 days old.\n\n## What the critical posts claim (summarized by a model)\n- \"the dates don't line up\": 20 accounts\n...",
                     "demo": true,
                     "depth": "quick",
-                    "searchedSec": 55
+                    "searchedSec": 55,
+                    "page": "https://pressfront.co/c/SYNTHETICPAGEKEY",
+                    "spreadsheet": "https://pressfront.co/api/v1/pages/SYNTHETICPAGEKEY/sheet.csv",
+                    "picture": "https://pressfront.co/api/v1/pages/SYNTHETICPAGEKEY/picture.png",
+                    "pageUntil": "2026-11-22"
                 }
             }
         }

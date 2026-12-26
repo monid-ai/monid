@@ -38,7 +38,13 @@ Deno.test("pressfront#instant/{handle}: not traced today, searches, polls to the
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.usage.credits, { default: 0.49 });
-    assertEquals((result.output as Record<string, unknown>).depth, "quick");
+    const out = result.output as Record<string, unknown>;
+    assertEquals(out.depth, "quick");
+    // the page links are passed through with the answer
+    assert(String(out.page).startsWith("https://pressfront.co/c/"));
+    assert(String(out.spreadsheet).endsWith("/sheet.csv"));
+    assert(String(out.picture).endsWith("/picture.png"));
+    assertEquals(out.pageUntil, "2026-11-22");
 });
 
 Deno.test("pressfront#instant/{handle}: a 404 (the demo key's other names) is zero-billed", async () => {

@@ -94,3 +94,26 @@ timeline, groups, who, sites, evidence.
 - **WHEN** `case` is read on a name trace or a story trace
 - **THEN** four stops (Started, Spread, Who, Before?) come back with a
   headline and usage credits are `{default: 0.05}`
+
+### Requirement: Page links are passed through
+The connector SHALL NOT shape or whitelist vendor output: the `page`,
+`picture`, `spreadsheet` and `pageUntil` an answered instant check and a
+finished name trace carry SHALL reach the caller unchanged.
+
+#### Scenario: A finished name trace
+- **WHEN** the done status carries `page`, `picture`, `spreadsheet`,
+  `pageUntil` and a `link` equal to `page`
+- **THEN** the settled output carries all five unchanged
+
+### Requirement: Account lookup is a flat $0.05
+`pressfront#accounts/{handle}` SHALL be `GET /accounts/{handle}` with a
+`limit` query parameter (1 to 100), priced PER_CALL 0.05, synchronous.
+
+#### Scenario: Seen before
+- **WHEN** the vendor answers 200 with `seenIn` 1 and one entry in `traces`
+  (`about`, `tracedAt`, `took`, `profileThen`, no trace id or link)
+- **THEN** usage credits are `{default: 0.05}`
+
+#### Scenario: Never seen
+- **WHEN** the vendor answers 200 with `seenIn` 0 and no traces
+- **THEN** usage credits are `{default: 0.05}`

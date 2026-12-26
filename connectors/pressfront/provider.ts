@@ -7,18 +7,20 @@ import { defineProvider, presets } from "@shared/core";
  * https://pressfront.co/developers, OpenAPI:
  * https://pressfront.co/api/v1/openapi.json).
  *
- * Five endpoints (each folder under endpoints/ registers itself):
+ * Six endpoints (each folder under endpoints/ registers itself):
  *   `GET  /instant/{handle}`        what the newest trace of a name from the
- *                                   last 24 h says, else a search now (about
- *                                   a minute); async on the search ($0.49)
+ *                                   last 24 h says, else a search now (usually
+ *                                   1 to 2 minutes); async on the search ($0.49)
  *   `POST /understand`              what Pressfront reads a situation in plain
  *                                   words as, starting nothing (sync, $0.05)
  *   `POST /traces`                  a fresh trace of a name, a story, or a
  *                                   situation in plain words: a durable job of
- *                                   about 4 to 7 minutes (async, $4.99)
+ *                                   usually 5 to 20 minutes (async, $4.99)
  *   `GET  /traces/{id}`             the job's status (free, the poll)
  *   `GET  /traces/{id}/{part}`      one part of a finished trace, the case
  *                                   card included (sync, $0.05)
+ *   `GET  /accounts/{handle}`       which traces an account showed up in
+ *                                   before (sync, $0.05)
  *
  * Pressfront prices in US dollars per call and reports no meter in its
  * responses, so there is no consolidate: the pinned PER_CALL rates ARE the
@@ -40,9 +42,12 @@ export default defineProvider({
             "language model and labeled so), what the critical posts claim, " +
             "who moved together, the pace, and a link to every post. An " +
             "instant check answers from the newest trace of the last 24 " +
-            "hours in about a second; a full trace runs fresh in about 4 to 7 " +
-            "minutes. Every answer carries a plain-Markdown brief with " +
-            "numbered sources, written for an LLM to explain. A story going " +
+            "hours in about a second; a full trace runs fresh, usually in 5 " +
+            "to 20 minutes. Every answer carries a plain-Markdown brief with " +
+            "numbered sources, written for an LLM to explain. An answered " +
+            "check and a finished trace of a name also link to a live page, " +
+            "a picture and a spreadsheet of every post, open without a " +
+            "login for 30 days. A story going " +
             "around (or the situation in your own words) traces the same " +
             "way: the earliest public post found, how it spread, who " +
             "carried it, whether it came round before, as a four-stop " +

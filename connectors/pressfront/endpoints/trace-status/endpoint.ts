@@ -19,7 +19,9 @@ export default defineEndpoint({
             "running, done, thin, failed), seconds left while it runs, " +
             "`soFar` (accounts and critical so far, the stage) once the first " +
             "results are in, and when done the headline counts by side plus " +
-            "links to every part. `wait` (1 to 25) holds the answer until the " +
+            "links to every part; a finished name trace also carries `page` " +
+            "(a live board, no login), `picture`, `spreadsheet` and " +
+            "`pageUntil` (30 days on). `wait` (1 to 25) holds the answer until the " +
             "trace finishes, so repeat it rather than polling fast. Free.",
         docsUrl: "https://pressfront.co/developers",
         categories: ["twitter"],

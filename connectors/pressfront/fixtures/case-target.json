@@ -1,6 +1,6 @@
 {
     "name": "case-target",
-    "description": "GET /traces/{id}/case on the invented demo trace (a name trace). Built by the API's own code (case-card.mjs on the demo trace, as the demo key's /case answers it) before the endpoint was deployed; re-record with the demo key once it is live.",
+    "description": "GET /traces/{id}/case on the invented demo trace (a name trace). A real recording made with the demo key (2026-12-26).",
     "calls": [
         {
             "req": {
@@ -123,7 +123,8 @@
                         },
                         "concentration": null
                     },
-                    "note": "We show who said what and when. We never decide who is right. Whether a post repeated, questioned or denied the story, and which side an account took, is read by a language model. Times are UTC."
+                    "note": "We show who said what and when. We never decide who is right. Whether a post repeated, questioned or denied the story, and which side an account took, is read by a language model. Times are UTC.",
+                    "stories": []
                 }
             }
         }

@@ -25,7 +25,9 @@ import { zTraceBody } from "./schema/inputs.ts";
  * The poll long-polls (`wait`), so one tick usually covers 20 s of the run.
  * On done the poll reads the case, the story and the brief and settles them
  * together with the job `id`, which `pressfront#traces/{id}/{part}` reads
- * further (every account, every post, groups, timeline...).
+ * further (every account, every post, groups, timeline...). The done status
+ * body is merged in whole, so a name trace's `page`, `picture`, `spreadsheet`
+ * and `pageUntil` links (and `link`, which is that page) reach the caller.
  *
  * BILLING: $4.99 flat per trace that finishes (done or thin). A failed trace
  * settles as a synthesized 500 and is zero-billed. Pressfront has no cancel.
@@ -36,12 +38,12 @@ export default defineEndpoint({
         summary: "Who started it, who spread it, what they're saying: " +
             "trace a name, a story going around, or the situation in your " +
             "own words, fresh.",
-        description: "Run a fresh Pressfront trace: a durable job of about " +
-            "4 to 7 minutes, polled to completion. Send exactly one of " +
+        description: "Run a fresh Pressfront trace: a durable job, usually " +
+            "5 to 20 minutes, polled to completion. Send exactly one of " +
             "`name` (an X or Bluesky handle: reads everyone posting at or " +
             "about it), `claim` (a story going around, in a few words: finds " +
-            "the earliest public post we can, how it spread and who carried " +
-            "it) or `text` (the situation in your own words, optionally " +
+            "the earliest public post we can, looking back up to 90 days, " +
+            "how it spread and who carried it) or `text` (the situation in your own words, optionally " +
             "with screenshots or PDFs as `files`: Pressfront reads it as a " +
             "name or a story first and says what it understood). Settles " +
             "with the job `id`, `status` (done, or thin when few accounts " +
@@ -52,7 +54,11 @@ export default defineEndpoint({
             "(name traces: counts by side and tone, the biggest voice on " +
             "each side, the jump, who carried it, claims, pace; null for a " +
             "story trace) and `brief` (the whole situation as Markdown facts " +
-            "with numbered sources, for an LLM to explain). It reports what " +
+            "with numbered sources, for an LLM to explain). A name trace " +
+            "also carries `page` (a live board of the trace, no login; " +
+            "`link` is the same page), `picture` (a PNG), `spreadsheet` (a " +
+            "CSV of every post) and `pageUntil` (the date those links stop, " +
+            "30 days on). It reports what " +
             "people posted; it never decides who is right or whether a " +
             "story is true. Read any part further with " +
             "pressfront#traces/{id}/{part} using the `id`. For a name, try " +

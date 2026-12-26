@@ -1,6 +1,6 @@
 {
     "name": "synthetic-trace-done",
-    "description": "SYNTHETIC chain in Pressfront's real shapes (the demo key cannot start traces): submit answers 202 with the trace id, one running poll tick (soFar), a done tick, then the case, the story and the brief read on done. Story, brief and done status are REAL demo-key recordings of the invented demo trace; the case is what the API's own code (case-card.mjs) answers for that trace, made before /case was deployed. Settles $4.99.",
+    "description": "SYNTHETIC chain in Pressfront's real shapes (the demo key cannot start traces): submit answers 202 with the trace id, one running poll tick (soFar), a done tick, then the case, the story and the brief read on done. Story, brief and done status are REAL demo-key recordings of the invented demo trace; the case is what the API's own code (case-card.mjs) answers for that trace, made before /case was deployed. Settles $4.99. The done status also carries the page links a marketplace key's finished name trace gets (page, spreadsheet, picture, pageUntil, and link = the page), synthetic, in the real shape.",
     "calls": [
         {
             "req": {
@@ -57,7 +57,7 @@
                     "kind": "target",
                     "createdAt": "2026-10-23T14:00:00.000Z",
                     "finishedAt": "2026-10-23T14:00:00.000Z",
-                    "link": "https://pressfront.co/developers#try",
+                    "link": "https://pressfront.co/c/SYNTHETICPAGEKEY",
                     "demo": true,
                     "accounts": {
                         "total": 187,
@@ -76,7 +76,11 @@
                         "who": "https://pressfront.co/api/v1/traces/01JDEM0SAMP1E000000000000T/who",
                         "sites": "https://pressfront.co/api/v1/traces/01JDEM0SAMP1E000000000000T/sites",
                         "evidence": "https://pressfront.co/api/v1/traces/01JDEM0SAMP1E000000000000T/evidence"
-                    }
+                    },
+                    "page": "https://pressfront.co/c/SYNTHETICPAGEKEY",
+                    "spreadsheet": "https://pressfront.co/api/v1/pages/SYNTHETICPAGEKEY/sheet.csv",
+                    "picture": "https://pressfront.co/api/v1/pages/SYNTHETICPAGEKEY/picture.png",
+                    "pageUntil": "2026-11-22"
                 }
             }
         },

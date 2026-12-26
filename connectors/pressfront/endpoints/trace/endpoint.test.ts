@@ -24,6 +24,12 @@ Deno.test("pressfront#traces: a name, poll to done, settle case + story + brief 
     const out = result.output as Record<string, unknown>;
     assertEquals(out.id, "01JDEM0SAMP1E000000000000T");
     assertEquals(out.status, "done");
+    // the page links ride the settle: the done status is merged in whole
+    assert(String(out.page).startsWith("https://pressfront.co/c/"));
+    assertEquals(out.link, out.page);
+    assert(String(out.spreadsheet).endsWith("/sheet.csv"));
+    assert(String(out.picture).endsWith("/picture.png"));
+    assertEquals(out.pageUntil, "2026-11-22");
     assert(typeof out.brief === "string" && out.brief.startsWith("# Trace"));
     assert((out.story as Record<string, unknown>).headline);
     const card = out.case as Record<string, unknown>;

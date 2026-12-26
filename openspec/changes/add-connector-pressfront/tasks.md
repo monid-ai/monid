@@ -35,4 +35,18 @@
       tests: name done with case, text story done, exactly-one gate, both
       case reads, understood, zero-billed unclear, text required
 - [x] 4.5 `ids.lock.json` gains `pressfront#understand`
-- [ ] 4.6 Re-record `case-target` with the demo key once `/case` is live
+- [x] 4.6 Re-record `case-target` with the demo key once `/case` is live
+      (2026-12-26)
+
+## 5. API 1.6.0: page links, account lookup (2026-12-26)
+
+- [x] 5.1 Descriptions name `page`, `picture`, `spreadsheet`, `pageUntil`
+      (instant check, full trace, trace status); replay tests assert they
+      pass through
+- [x] 5.2 `pressfront#accounts/{handle}` PER_CALL 0.05 (sync), two replay
+      tests
+- [x] 5.3 Timings follow the live docs (check: usually 1 to 2 minutes;
+      trace: usually 5 to 20 minutes); a marketplace story looks back up to
+      90 days
+- [x] 5.4 `ids.lock.json` gains `pressfront#accounts/{handle}`
+- [x] 5.5 Left out: the evidence pack and the watch price (see proposal)

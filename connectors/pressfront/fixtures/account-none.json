@@ -1,0 +1,22 @@
+{
+    "name": "account-none",
+    "description": "A real account lookup recorded with the demo key (2026-12-26): the demo key has no traces of its own, so the account was seen in none.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://pressfront.co/api/v1/accounts/gravelmouth.bsky.social"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "handle": "@gravelmouth.bsky.social",
+                    "seenIn": 0,
+                    "traces": [],
+                    "demo": true,
+                    "note": "The demo key has no traces of its own to look across."
+                }
+            }
+        }
+    ]
+}
