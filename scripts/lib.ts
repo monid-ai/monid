@@ -1,8 +1,9 @@
-import { dirname, fromFileUrl, join } from "@std/path";
+import { dirname, fromFileUrl, join, toFileUrl } from "@std/path";
 import { ensureDir, walk } from "@std/fs";
 import {
     type Bundle,
     contractConfig,
+    type EndpointDef,
     loadCategoryRegistry,
     loadConnectorDefs,
     sha256Hex,
@@ -161,10 +162,8 @@ export async function compileToOutput(
  * since design D22 the endpoint IDENTITY is the def's native path, not
  * the folder name. `endpoint` is the id tail ("apidojo/tweet-scraper",
  * "v1/company/search", "search"); matched in order:
- *   1. a pinned `endpoint: "/<identity>"` field in the def source,
- *   2. a `request.path` whose trailing-slash-stripped form is the
- *      identity (the default-identity rule),
- *   3. the LEAF directory name (pre-D22 convention — scaffold refreshes
+ *   1. the compiled identity (pinned endpoint or normalized request path),
+ *   2. the LEAF directory name (pre-D22 convention — scaffold refreshes
  *      still address dirs directly).
  */
 export async function findEndpointDir(
@@ -176,18 +175,14 @@ export async function findEndpointDir(
     for await (
         const entry of walk(endpointsDir, {
             includeFiles: true,
-            match: [/endpoint\.ts$/],
+            match: [/(?:^|[\\/])endpoint\.ts$/],
         })
     ) {
         const dir = dirname(entry.path);
-        const source = await Deno.readTextFile(entry.path);
-        if (source.includes(`endpoint: "/${endpoint}"`)) return dir;
-        if (
-            source.includes(`path: "/${endpoint}"`) ||
-            source.includes(`path: "/${endpoint}/"`)
-        ) {
-            return dir;
-        }
+        const def: EndpointDef =
+            (await import(toFileUrl(entry.path).href)).default;
+        const identity = def.endpoint ?? def.request.path.replace(/\/+$/, "");
+        if (identity === `/${endpoint}`) return dir;
         if (dir.replaceAll("\\", "/").endsWith(`/${endpoint}`)) leafMatch = dir;
     }
     return leafMatch;
