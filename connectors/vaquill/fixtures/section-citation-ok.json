@@ -1,0 +1,154 @@
+{
+    "name": "section-citation-ok",
+    "description": "Section metadata with a citation in place of the actId: recorded live 2026-12-13, at 2 credits for the section and 2 for the lookup (1 and 1 since Vaquill's 2026-12-17 price cut).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/statutes/section/42%20USC%201983"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "section": {
+                        "actId": "USC_T42_C21_S1983",
+                        "citation": "42 U.S.C. § 1983 (2026)",
+                        "citationShort": "42 U.S.C. § 1983",
+                        "title": "Civil action for deprivation of rights",
+                        "corpusType": "USC",
+                        "state": "federal",
+                        "source": null,
+                        "authority": "statute",
+                        "binding": true,
+                        "year": 2026,
+                        "relevanceScore": null,
+                        "excerpt": "Every person who, under color of any statute, ordinance, regulation, custom, or usage, of any State or Territory or the District of Columbia, subjects, or causes to be subjected, any citizen of the United States or other person within the jurisdiction thereof to the deprivation of any rights, privileges, or immunities secured by the Constitution and laws, shall be liable to the party injured in an action at law, suit in equity, or other proper proceeding for redress, except that in any action...",
+                        "body": null,
+                        "titleNumber": "42",
+                        "titleName": "The Public Health and Welfare",
+                        "chapter": "21",
+                        "chapterName": "Civil Rights",
+                        "sectionNumber": "1983",
+                        "sectionTitle": "Civil action for deprivation of rights",
+                        "displayPath": "Title 42: The Public Health and Welfare / Chapter 21: Civil Rights / Subchapter I: Generally / Section 1983: Civil action for deprivation of rights",
+                        "breadcrumb": [
+                            {
+                                "type": "title",
+                                "num": "42",
+                                "label": "Title 42",
+                                "name": "The Public Health and Welfare"
+                            },
+                            {
+                                "type": "chapter",
+                                "num": "21",
+                                "label": "Chapter 21",
+                                "name": "Civil Rights"
+                            },
+                            {
+                                "type": "subchapter",
+                                "num": "I",
+                                "label": "Subchapter I",
+                                "name": "Generally"
+                            },
+                            {
+                                "type": "section",
+                                "num": "1983",
+                                "label": "Section 1983",
+                                "name": "Civil action for deprivation of rights"
+                            }
+                        ],
+                        "parent": {
+                            "corpusType": "USC",
+                            "titleNumber": 42,
+                            "chapter": "21"
+                        },
+                        "subchapter": "I",
+                        "subchapterName": "Generally",
+                        "part": null,
+                        "partName": null,
+                        "subpart": null,
+                        "subpartName": null,
+                        "popularName": null,
+                        "actStatus": "in_force",
+                        "goodLawStatus": "good_law",
+                        "goodLawBasis": "in_force",
+                        "currencyNote": null,
+                        "issueDate": null,
+                        "sourceCredit": "(R.S. § 1979; Pub. L. 96–170, § 1, Dec. 29, 1979, 93 Stat. 1284; Pub. L. 104–317, title III, § 309(c), Oct. 19, 1996, 110 Stat. 3853.)",
+                        "amendmentYears": [
+                            1996,
+                            1979
+                        ],
+                        "lastAmendedYear": 1996,
+                        "amendmentsCount": 2,
+                        "currentThrough": "2026-12-02",
+                        "responseBounds": {
+                            "truncated": false,
+                            "fields": []
+                        },
+                        "effectiveDate": "1979-12-29",
+                        "historyEffectiveDate": null,
+                        "history": "(R.S. § 1979; Pub. L. 96–170, § 1, Dec. 29, 1979, 93 Stat. 1284; Pub. L. 104–317, title III, § 309(c), Oct. 19, 1996, 110 Stat. 3853.)\n\nCodification\n\nR.S. § 1979 derived from act Apr. 20, 1871, ch. 22, § 1, 17 Stat. 13.\n\nSection was formerly classified to section 43 of Title 8, Aliens and Nationality.\n\nAmendments\n\n1996—Pub. L. 104–317 inserted before period at end of first sentence “, except that in any action brought against a judicial officer for an act or omission taken in such officer’s judicial capacity, injunctive relief shall not be granted unless a declaratory decree was violated or declaratory relief was unavailable”.\n\n1979—Pub. L. 96–170 inserted “or the District of Columbia” after “Territory”, and provisions relating to Acts of Congress applicable solely to the District of Columbia.",
+                        "publicLaws": [
+                            "Pub. L. 104-317",
+                            "Pub. L. 96-170"
+                        ],
+                        "htmlUrl": null,
+                        "pdfUrl": null,
+                        "xmlUrl": null,
+                        "textUrl": "https://statutes-us.vaquill.ai/usc/olrc/119-154/sections/USC_T42_C21_S1983.txt",
+                        "stateHtmlUrl": null,
+                        "wordCount": 339,
+                        "publisherKey": "420000000198300000000000000000000",
+                        "matchSegment": null,
+                        "matchNoteYear": null,
+                        "displayLabel": "42 U.S.C. § 1983",
+                        "publicLawCites": [
+                            {
+                                "type": "revised_statutes",
+                                "section": "1979",
+                                "display": "R.S. §1979"
+                            },
+                            {
+                                "type": "public_law",
+                                "congress": 96,
+                                "law": 170,
+                                "displayId": "Pub. L. 96-170",
+                                "date": "1979-12-29",
+                                "statVolume": 93,
+                                "statPage": 1284,
+                                "statAtLarge": "93 Stat. 1284",
+                                "section": "1",
+                                "display": "Pub. L. 96–170, § 1, Dec. 29, 1979, 93 Stat. 1284"
+                            },
+                            {
+                                "type": "public_law",
+                                "congress": 104,
+                                "law": 317,
+                                "displayId": "Pub. L. 104-317",
+                                "date": "1996-10-19",
+                                "statVolume": 110,
+                                "statPage": 3853,
+                                "statAtLarge": "110 Stat. 3853",
+                                "titleRoman": "III",
+                                "section": "309(c)",
+                                "display": "Pub. L. 104–317, title III, § 309(c), Oct. 19, 1996, 110 Stat. 3853.)"
+                            }
+                        ],
+                        "externalUrl": "https://uscode.house.gov/us/usc/t42/s1983/",
+                        "sourceUrl": "https://uscode.house.gov/us/usc/t42/s1983/",
+                        "sourceUrlNote": null
+                    },
+                    "resolvedFrom": {
+                        "input": "42 USC 1983",
+                        "actId": "USC_T42_C21_S1983",
+                        "via": "citation",
+                        "subsection": null
+                    },
+                    "processingTimeMs": 509,
+                    "creditsConsumed": 4
+                }
+            }
+        }
+    ]
+}

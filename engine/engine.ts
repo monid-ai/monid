@@ -12,10 +12,10 @@ import {
     formatZodError,
     type GatedResources,
     getPath,
-    type HookLogger,
     type Json,
     type LifecycleOutcome,
     type LifecycleRequestInfo,
+    type LifecycleStopOutcome,
     type LifecycleUtils,
     type OwnedResource,
     type ProvisionSeed,
@@ -42,6 +42,7 @@ import {
     type UsageWindow,
     type VerifyOutcome,
     zeroUsage,
+    zGatedResources,
     zOwnedResource,
     zResourceSealedUnit,
     zRunState,
@@ -65,10 +66,11 @@ import {
     linkResourceFns,
 } from "./link.ts";
 import {
+    bestEffortLogger,
+    type LineLogger,
     makeLifecycleUtils,
     makeResourceOpUtils,
     makeResourcesWindow,
-    toHookLogger,
     undeclaredResources,
 } from "./fn-utils.ts";
 import { buildRequest, substituteUrl, validateInput } from "./request.ts";
@@ -92,10 +94,10 @@ const NOOP_LOGGER: Logger = {
 };
 
 export class Engine implements ConnectorEngine {
-    private readonly logger: Logger;
+    private readonly logger: LineLogger;
 
     constructor(private readonly ctx: EngineCtx) {
-        this.logger = ctx.logger ?? NOOP_LOGGER;
+        this.logger = bestEffortLogger(ctx.logger ?? NOOP_LOGGER);
     }
 
     /**
@@ -132,8 +134,7 @@ export class Engine implements ConnectorEngine {
                     `carries no ResourceReader`,
             );
         }
-        const hookLogger = toHookLogger(this.logger);
-        const linked = await linkFns(doc, fns, ENGINE_VERSION, hookLogger);
+        const linked = await linkFns(doc, fns, ENGINE_VERSION, this.logger);
         this.logger.debug("loaded endpoint", { id: doc.id });
         return new LoadedEndpoint(
             doc,
@@ -166,12 +167,11 @@ export class Engine implements ConnectorEngine {
                 `${doc.id} needs engine ${doc.minEngineVersion}, this engine is ${ENGINE_VERSION}`,
             );
         }
-        const hookLogger = toHookLogger(this.logger);
         const linked = await linkResourceFns(
             doc,
             fns,
             ENGINE_VERSION,
-            hookLogger,
+            this.logger,
         );
         this.logger.debug("loaded resource", { id: doc.id });
         return new LoadedResource(
@@ -199,7 +199,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
         private readonly injectEntry: Parameters<typeof buildRequest>[2],
         private readonly fns: LinkedFns,
         private readonly ctx: EngineCtx,
-        private readonly logger: Logger,
+        private readonly logger: LineLogger,
     ) {}
 
     /** utils.http/request bound PER INVOCATION: this tick's derived input +
@@ -265,28 +265,33 @@ export class LoadedEndpoint implements RunnableEndpoint {
      *  instance gather: every gated row rides into the lifecycle fns as
      *  `data.resources[alias]`. Not owned ⇒ the uniform vendor-shaped
      *  404 AS DATA — zero usage, upstream never touched, shaped exactly
-     *  like a provider miss so callers need no new branch. `lenient`
+     *  like a provider miss, so start()'s callers need no new branch
+     *  (poll() hands a miss to ownershipLost() instead). `lenient`
      *  (stop's posture — teardown proceeds) skips missing rows instead
-     *  of missing the run. */
+     *  of missing the run. `resolved` reuses targets the caller already
+     *  resolved from this input (stop keeps them if the read fails). */
     private async gatherGated(
         runInput: RunInput,
         lenient = false,
+        resolved?: GatedTarget[],
     ): Promise<
         | { miss: RunCompleted }
         | { targets: GatedTarget[]; instances?: GatedResources }
     > {
-        const targets = this.resolveTargets(runInput);
+        const targets = resolved ?? this.resolveTargets(runInput);
         if (targets.length === 0) return { targets };
         // reader presence is a load() invariant for bound docs
         const reader = this.ctx.resources as ResourceReader;
         const window = makeResourcesWindow(this.doc.id, reader);
         const instances: GatedResources = {};
         for (const { target, alias } of targets) {
-            const rows = await window.owned({
+            // the window answers only this exact instance, whatever the
+            // reader returns (other rows are never a match)
+            const [owned] = await window.owned({
                 resource: target.resource,
                 externalId: target.externalId,
             });
-            if (rows.length === 0) {
+            if (!owned) {
                 if (lenient) continue;
                 const at = this.now().toISOString();
                 return {
@@ -312,7 +317,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
                     },
                 };
             }
-            instances[alias] = rows[0];
+            instances[alias] = owned;
         }
         return { targets, instances };
     }
@@ -449,7 +454,9 @@ export class LoadedEndpoint implements RunnableEndpoint {
      * start — under Temporal each tick is a separate activity holding the
      * payload by value anyway. The threaded `state` is RE-VALIDATED on the
      * way in (zRunState + the doc's stateSchema — defense against
-     * host-side payload corruption).
+     * host-side payload corruption). An ownership miss here is not the
+     * pre-start 404: the job is running, so ownershipLost() stops it
+     * and returns a settled result or throws OWNERSHIP_LOST.
      */
     async poll(
         runInput: RunInput,
@@ -470,7 +477,9 @@ export class LoadedEndpoint implements RunnableEndpoint {
         // the fresh instances ride in — a host-side refresh mid-run is
         // VISIBLE to the fn, by design
         const gated = await this.gatherGated(runInput);
-        if ("miss" in gated) return gated.miss;
+        if ("miss" in gated) {
+            return await this.ownershipLost(runInput, prevState, run, t0);
+        }
         const outcome = await this.fns.lifecyclePoll(
             {
                 input,
@@ -499,32 +508,77 @@ export class LoadedEndpoint implements RunnableEndpoint {
      * happened bills at stop); UNRESOLVED demands host reconciliation;
      * void (or no stop fn / a swallowed failure on an unmetered doc) is
      * STOPPED_UNSETTLED — the exact pre-resource posture, now stated.
-     * NEVER throws for fn failures (cleanup never masks the outcome):
+     * A resource read that fails here, or a matching row that is
+     * malformed, does not skip the hook: it runs without instances, as
+     * when every row is gone mid-run.
+     * NEVER throws for fn failures, nor for a host logger that fails
+     * while reporting one (cleanup never masks the outcome):
      * a throw on a doc that bills mid-run work (updateEstimateEveryMs),
-     * or a COMPLETED outcome whose settlement throws (the vendor already
-     * did the work), surfaces as UNRESOLVED with the last known state —
-     * someone must go look before money settles.
+     * a COMPLETED outcome whose settlement throws (the vendor already did
+     * the work), or an outcome that is itself invalid, surfaces as
+     * UNRESOLVED with the last known state — someone must go look before
+     * money settles. Every UNRESOLVED state counts this tick in its
+     * timing, whichever way the teardown ended.
      */
     async stop(
         runInput: RunInput,
         state: RunState,
         run?: RunHandle,
     ): Promise<RunStopResult> {
+        return await this.stopTick(runInput, state, run, undefined);
+    }
+
+    /** stop() for a tick that began earlier: a poll that finds ownership
+     *  lost tears down within its own tick, so its timing counts from the
+     *  poll's start (the ownership read included), as one attempt. */
+    private async stopTick(
+        runInput: RunInput,
+        state: RunState,
+        run: RunHandle | undefined,
+        tickStart: Date | undefined,
+    ): Promise<RunStopResult> {
         if (!this.fns.lifecycleStop) {
             return { kind: StopKind.STOPPED_UNSETTLED };
         }
         const prevState = this.parseThreadedState(state);
-        const t0 = this.now();
-        let settlingCompleted = false;
+        const t0 = tickStart ?? this.now();
+        const tickTiming = () =>
+            this.advanceTiming(
+                prevState.timing,
+                t0,
+                Math.max(0, this.now().getTime() - t0.getTime()),
+            );
+        let outcome: LifecycleStopOutcome | void = undefined;
         try {
             const input = this.deriveInput(runInput);
             const request = this.requestInfo(input);
+            // the targets come from the input alone, so a settlement marks
+            // the same ones whatever the reader answers
+            const targets = this.resolveTargets(runInput);
             // LENIENT gather — teardown proceeds even when a row is gone
-            // mid-run (missing instances are simply absent from the map)
-            const gated = await this.gatherGated(runInput, true);
-            const instances = "miss" in gated ? undefined : gated.instances;
-            const targets = "miss" in gated ? [] : gated.targets;
-            const outcome = await this.fns.lifecycleStop(
+            // mid-run (missing instances are simply absent from the map),
+            // and when the reader itself fails or answers a row no hook may
+            // be handed: the hook then runs with no instances, as if every
+            // row were gone, rather than not at all
+            let instances: GatedResources | undefined;
+            try {
+                const gated = await this.gatherGated(
+                    runInput,
+                    true,
+                    targets,
+                );
+                if (!("miss" in gated)) {
+                    instances = zGatedResources.optional()
+                        .parse(gated.instances);
+                }
+            } catch (error) {
+                this.logger.warn(
+                    "the resource read for lifecycle.stop failed; " +
+                        "stopping without resources",
+                    { id: this.doc.id, error: describe(error) },
+                );
+            }
+            outcome = await this.fns.lifecycleStop(
                 {
                     input,
                     request,
@@ -541,7 +595,6 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 return { kind: StopKind.STOPPED_UNSETTLED };
             }
             if (outcome.kind === RunKind.COMPLETED) {
-                settlingCompleted = true;
                 return this.fromOutcome(
                     outcome,
                     input,
@@ -552,12 +605,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
             }
             // UNRESOLVED — merge the last known state for the host
             const fnFields = this.nextFnState(outcome.state, prevState);
-            const timing = this.advanceTiming(
-                prevState.timing,
-                t0,
-                Math.max(0, this.now().getTime() - t0.getTime()),
-            );
-            const lastState: RunState = { ...fnFields, timing };
+            const lastState: RunState = { ...fnFields, timing: tickTiming() };
             this.assertState(lastState);
             return {
                 kind: StopKind.UNRESOLVED,
@@ -569,23 +617,26 @@ export class LoadedEndpoint implements RunnableEndpoint {
         } catch (error) {
             // say which step failed: after COMPLETED the vendor already did
             // the work, so whoever reconciles looks for a charge
-            const failed = settlingCompleted
+            const failed = outcome === undefined
+                ? "lifecycle.stop failed"
+                : outcome.kind === RunKind.COMPLETED
                 ? "settling the stop's COMPLETED outcome failed"
-                : "lifecycle.stop failed";
+                : "the state of the stop's UNRESOLVED outcome is invalid";
             this.logger.warn(`${failed} (never masks the run)`, {
                 id: this.doc.id,
                 error: describe(error),
             });
-            // a metered doc's failed teardown, or a failed settlement of
-            // work the vendor finished, is a money question — flag it
+            // a metered doc's failed teardown is a money question, and so is
+            // whatever the hook answered (work to settle, or UNRESOLVED) that
+            // the engine then failed to carry — flag it
             if (
-                settlingCompleted ||
+                outcome !== undefined ||
                 this.doc.usage.updateEstimateEveryMs !== undefined
             ) {
                 return {
                     kind: StopKind.UNRESOLVED,
                     reason: `${failed}: ${describe(error)}`,
-                    state: prevState,
+                    state: { ...prevState, timing: tickTiming() },
                 };
             }
             return { kind: StopKind.STOPPED_UNSETTLED };
@@ -651,13 +702,17 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 // could pay twice
                 tick = await this.poll(runInput, state, run);
             } catch (error) {
+                // this run's poll already stopped the job when it lost
+                // ownership: its OWNERSHIP_LOST carries this run's handle.
+                // Another run's, given as the abort reason of this nap,
+                // leaves this job running like any other failure
+                if (isOwnershipLostBy(error, run)) throw error;
                 // a failed poll or a failed or aborted nap leaves a
                 // submitted job running
                 try {
                     await this.abandon(runInput, state, run, error);
                 } catch {
-                    // cleanup never replaces the caller's error, not even
-                    // when the host's logger throws
+                    // cleanup never replaces the caller's error
                 }
                 throw error;
             }
@@ -702,7 +757,7 @@ export class LoadedEndpoint implements RunnableEndpoint {
     /** Where a run that gave up on a live vendor job left it: the stop
      *  verdict and the handles to reconcile with (the threaded state's
      *  externalRunId, else the one an UNRESOLVED stop carries, and the
-     *  runId the vendor saw) — log fields for both give-up paths. */
+     *  runId the vendor saw) — log fields for every give-up path. */
     private leftBehind(
         stopped: RunStopResult,
         state: RunState,
@@ -722,11 +777,60 @@ export class LoadedEndpoint implements RunnableEndpoint {
         };
     }
 
+    /** A poll tick whose ownership gate misses AFTER start: the job was
+     *  submitted under a resource this workspace no longer owns (released
+     *  mid-run, or the reader stopped returning it). Stop it once, as
+     *  timeOut() does (stop's lenient gather runs without the missing
+     *  row), and return what that teardown settled. Otherwise log where
+     *  the job was left, as abandon() does, and throw OWNERSHIP_LOST with
+     *  the stop verdict, state and run handle, so a host can tell it from
+     *  the pre-start 404 and reconcile. The pre-start miss in start()
+     *  stays free of upstream IO. */
+    private async ownershipLost(
+        runInput: RunInput,
+        state: RunState,
+        run: RunHandle | undefined,
+        tickStart: Date,
+    ): Promise<RunCompleted> {
+        // ONE handle for the teardown and the error: a direct poll may
+        // pass none, and stop() would then mint a runId the error never
+        // shows. run()'s own handle is kept as is (run() checks for it).
+        const handle = run ?? this.runInfo(undefined);
+        const stopped = await this.stopTick(
+            runInput,
+            state,
+            handle,
+            tickStart,
+        );
+        if (stopped.kind === RunKind.COMPLETED) return stopped;
+        const left = this.leftBehind(stopped, state, handle);
+        if (stopped.kind === StopKind.UNRESOLVED) {
+            this.logger.error(
+                "run lost its resource ownership mid-run and left its " +
+                    "vendor job UNRESOLVED — reconcile before money settles",
+                left,
+            );
+        } else {
+            this.logger.warn(
+                "run lost its resource ownership mid-run and its teardown " +
+                    "did not settle",
+                left,
+            );
+        }
+        throw new EngineError(
+            EngineErrorCode.OWNERSHIP_LOST,
+            `${this.doc.id} lost ownership of its resource mid-run ` +
+                `(stop: ${stopped.kind}), externalRunId: ` +
+                `${left.externalRunId ?? "unknown"}, runId: ${handle.runId}`,
+            { details: { stop: stopped, state, run: handle } },
+        );
+    }
+
     /** Best-effort teardown when run() gives up on a live job (a failed
      *  poll, a failed or aborted nap): stop ONCE with the last
      *  good state and the run handle, and log where the job was left.
-     *  The caller swallows anything it throws (a throwing logger) and
-     *  rethrows its own error. Like the hosted
+     *  A stop() that throws is logged here; run() still guards the call,
+     *  so cleanup never replaces its own error. Like the hosted
      *  PROVIDER_POLL_ERROR path, the stop result is not the run's result
      *  (the run fails, unbilled); the log keeps the trace. */
     private async abandon(
@@ -1215,7 +1319,7 @@ export class LoadedResource implements RunnableResource {
         private readonly injectEntry: Parameters<typeof buildRequest>[2],
         private readonly fns: LinkedResourceFns,
         private readonly ctx: EngineCtx,
-        private readonly logger: Logger,
+        private readonly logger: LineLogger,
     ) {}
 
     // deno-lint-ignore require-await
@@ -1357,6 +1461,19 @@ function describe(value: unknown): string {
         return String(value);
     } catch {
         return "[value String() cannot convert]";
+    }
+}
+
+/** Whether a thrown value is the OWNERSHIP_LOST that `run`'s own poll
+ *  threw (it carries that very handle), without throwing itself:
+ *  `instanceof` does on a revoked Proxy, also a valid abort reason. */
+function isOwnershipLostBy(value: unknown, run: RunHandle): boolean {
+    try {
+        return value instanceof EngineError &&
+            value.code === EngineErrorCode.OWNERSHIP_LOST &&
+            value.details?.run === run;
+    } catch {
+        return false;
     }
 }
 

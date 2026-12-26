@@ -27,7 +27,19 @@ jobs:
             - run: deno task version:check --base "$BASE_SHA"
               env:
                   BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-            - run: bash scripts/test-ci.sh
+            # Coverage data goes to a scratch directory; test results are the same.
+            - run: >-
+                  bash scripts/test-ci.sh --coverage="$RUNNER_TEMP/coverage"
+                  --coverage-raw-data-only
+                  --preload=scripts/coverage/mark-fns.ts
+            # Report only for now. Remove continue-on-error to make it block.
+            - name: coverage of this change
+              if: github.event_name == 'pull_request'
+              continue-on-error: true
+              shell: bash
+              run: >-
+                  bash scripts/coverage/check.sh "$RUNNER_TEMP/coverage"
+                  "origin/$GITHUB_BASE_REF" | tee -a "$GITHUB_STEP_SUMMARY"
 
     # scripts/lib.ts must hand out native paths: a Windows drive letter and
     # a checkout directory with a space both broke REPO_ROOT, and neither

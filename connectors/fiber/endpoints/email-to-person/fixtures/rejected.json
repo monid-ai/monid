@@ -1,0 +1,35 @@
+{
+    "name": "rejected",
+    "description": "Recorded live by Monid (MON-1113, 2026-12-18 UTC) with Monid's Fiber key; PII scrubbed and arrays trimmed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.fiber.ai/v1/email-to-person/single",
+                "body": {
+                    "email": "user@example.com"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "output": {
+                        "data": [],
+                        "rejection": {
+                            "reason": "disposable_or_anonymous_email",
+                            "message": "The email domain is a disposable, anonymous, or spam relay service. These addresses cannot be resolved to a real person."
+                        }
+                    },
+                    "chargeInfo": {
+                        "method": "charged-now",
+                        "creditsCharged": 0
+                    },
+                    "advice": [
+                        "Reverse email lookup finds the LinkedIn profile behind any email address.",
+                        "We automatically reject bot-farm, disposable, and spam emails and never charge for them."
+                    ]
+                }
+            }
+        }
+    ]
+}
