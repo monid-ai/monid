@@ -21,7 +21,7 @@ Deno.test(`${ID} happy (recorded): 1 query whatever the place count`, async () =
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 1 },
+        credits: { default: 0.0001125 },
         evidence: { CALL: 1 },
     });
     const results = (result.output as Record<string, unknown>)
@@ -90,7 +90,7 @@ Deno.test({
             JSON.stringify(result.output),
         );
         assertEquals(result.usage, {
-            credits: { default: 1 },
+            credits: { default: 0.0001125 },
             evidence: { CALL: 1 },
         });
         const results = (result.output as Record<string, unknown>)

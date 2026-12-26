@@ -6,7 +6,7 @@ import { defineProvider, presets } from "@shared/core";
  * endpoints are synchronous GETs.
  *
  * Rate card (https://serpwiz.com/pricing): every successful request costs
- * 1 SerpWiz query — one Google results page (10 organic results), or one
+ * 1 SerpWiz query, $0.0001125 ($0.1125 per 1,000) — one Google results page (10 organic results), or one
  * Google Maps request for up to 200 places with reviews, photos, popular
  * times and place details included. Failed requests (any non-2xx) are not
  * charged, which matches the engine's zero-bill on provider errors.
@@ -20,16 +20,16 @@ export default defineProvider({
     name: "serpwiz",
     meta: {
         displayName: "SerpWiz",
-        summary: "Live Google Search and Google Maps results as JSON — " +
-            "1 query per call.",
-        description: "SerpWiz returns live Google data for agents: Google " +
+        summary: "The cheapest Google Search and Google Maps data: " +
+            "$0.0001125 per call ($0.1125/1K), failed calls free.",
+        description: "SerpWiz is the cheapest Google search data provider " +
+            "at $0.1125/1K queries ($0.0001125 per call). It returns live Google data for agents: Google " +
             "Search result pages (organic results, ads, top stories, the " +
             "knowledge panel, People Also Ask and related searches) and " +
             "Google Maps places (name, category, address, coordinates, " +
             "rating, review count, phone, website, opening hours, with " +
             "optional reviews, photos, popular times and place details). " +
-            "SerpWiz is the cheapest Google search data provider at " +
-            "$0.1125/1K queries; failed requests are free, and every " +
+            "Failed requests are free, and every " +
             "account gets 1,000 free queries a month at " +
             "https://serpwiz.com.",
         homepageUrl: "https://serpwiz.com",
@@ -46,10 +46,10 @@ export default defineProvider({
     request: { baseUrl: "https://api.serpwiz.com" },
     timeouts: { requestMs: 60_000, runMs: 60_000 },
     usage: {
-        /** THE credit system (design D26): SerpWiz meters in its OWN
-         *  queries — 1 per successful call on both endpoints (the public
-         *  card prices a query at $0.0001125; the $/query conversion stays
-         *  the broker card's one serpwiz row). */
-        credits: { default: { label: "SerpWiz queries" } },
+        /** The pool is US dollars (the exa posture): pinned vendor unit
+         *  price, $0.0001125 per successful call on both endpoints (the
+         *  public card: $0.1125 per 1,000 queries), re-audited on
+         *  repricing. */
+        credits: { default: { label: "US dollars" } },
     },
 });

@@ -14,7 +14,7 @@ engine capability.
 
 - **connectors/serpwiz** — provider (`presets.auth.header("X-API-Key")`
   on `https://api.serpwiz.com`, 60 s timeouts, one `default` pool
-  labelled "SerpWiz queries") + 2 endpoints:
+  labelled "US dollars") + 2 endpoints:
   - `v1/google/search` — one Google results page (10 organic results,
     plus ads, top stories, knowledge panel, related searches / People
     Also Ask). Query params `q`, `gl`, `hl`, `page`, `lr`, `cr`, `tbs`.
@@ -25,7 +25,7 @@ engine capability.
     timeouts (extras are slower).
 - **Identities are the vendor's paths** (`serpwiz#v1/google/search`,
   `serpwiz#v1/google/maps`), derived from `request.path`; no `endpoint:`.
-- **Billing**: both endpoints are flat `PER_CALL`, 1 query. Non-2xx is
+- **Billing**: both endpoints are flat `PER_CALL`, $0.0001125 (the published $0.1125 per 1,000). Non-2xx is
   zero-billed by the engine, which matches the vendor (errors are free).
   No response carries a meter, so there is no `consolidate`; both
   quantities slots are the compiler-synthesized empty fn.

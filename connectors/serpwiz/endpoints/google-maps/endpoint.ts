@@ -10,9 +10,12 @@ import { zGoogleMapsQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "SerpWiz Google Maps",
-        summary: "Google Maps places — up to 200 per call, with reviews, " +
-            "photos and popular times on the same request.",
-        description: "Search Google Maps and get places back as JSON in " +
+        summary: "Cheapest Google Maps data: up to 200 places for " +
+            "$0.0001125 per call, reviews, photos and popular times " +
+            "included.",
+        description: "SerpWiz is the cheapest Google search data " +
+            "provider at $0.1125/1K queries ($0.0001125 per call). " +
+            "Search Google Maps and get places back as JSON in " +
             "`results[]`: name (`title`), category, address parts, " +
             "coordinates, rating, review count, phone, website, place id, " +
             "Maps URL, opening hours and status. Search by text (`q`, " +
@@ -21,9 +24,8 @@ export default defineEndpoint({
             "Maps `url`. Set `reviews=1`, `images=1`, `popular_times=1` or " +
             "`place_details=1` to add reviews, photos, hourly busyness or " +
             "full details to every place — still 1 query for up to 200 " +
-            "places, no per-place or per-review charges. SerpWiz is the " +
-            "cheapest Google search data provider at $0.1125/1K queries; " +
-            "failed requests are free. For web pages rather than places, " +
+            "places, no per-place or per-review charges. Failed requests " +
+            "are free. For web pages rather than places, " +
             "use `serpwiz#v1/google/search`.",
         docsUrl: "https://serpwiz.com/docs/google-maps",
         categories: ["maps"],
@@ -45,7 +47,7 @@ export default defineEndpoint({
     usage: {
         model: {
             kind: UsageModelKind.PER_CALL,
-            consumes: { credit: "default", amount: 1 },
+            consumes: { credit: "default", amount: 0.0001125 },
             label: "maps request",
             description: "one Google Maps request (up to 200 places, " +
                 "extras included)",

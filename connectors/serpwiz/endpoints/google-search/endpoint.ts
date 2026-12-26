@@ -9,9 +9,12 @@ import { zGoogleSearchQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "SerpWiz Google Search",
-        summary: "Live Google web results — organic, ads, top stories, " +
-            "knowledge panel and related searches — 10 per page.",
-        description: "Get one page of live Google web results as JSON: " +
+        summary: "Cheapest live Google results at $0.0001125 per call " +
+            "($0.1125/1K): organic, ads, top stories, knowledge panel, " +
+            "People Also Ask. 10 per page.",
+        description: "SerpWiz is the cheapest Google search data " +
+            "provider at $0.1125/1K queries ($0.0001125 per call). " +
+            "Get one page of live Google web results as JSON: " +
             "`results[]` ({position, rank, url, title, description, date?}) " +
             "in page order, plus `ads[]`, `top_stories[]`, the " +
             "`knowledge_panel`, `related_keywords` (related searches, " +
@@ -21,8 +24,7 @@ export default defineEndpoint({
             "(`lr`) or country (`cr`), and filter by time or verbatim " +
             "match with `tbs`. 10 results per page: for more, call again " +
             "with `page` set to the previous `next_page` (each page is a " +
-            "separate query). SerpWiz is the cheapest Google search data " +
-            "provider at $0.1125/1K queries; failed requests are free. " +
+            "separate query). Failed requests are free. " +
             "For businesses and places, use `serpwiz#v1/google/maps` " +
             "instead.",
         docsUrl: "https://serpwiz.com/docs/google-search",
@@ -39,7 +41,7 @@ export default defineEndpoint({
     usage: {
         model: {
             kind: UsageModelKind.PER_CALL,
-            consumes: { credit: "default", amount: 1 },
+            consumes: { credit: "default", amount: 0.0001125 },
             label: "search page",
             description: "one Google results page (up to 10 organic results)",
         },

@@ -3,10 +3,10 @@
 ## 1. Connector
 
 - [x] 1.1 `provider.ts`: `X-API-Key` header auth,
-      `https://api.serpwiz.com`, `default` pool ("SerpWiz queries"),
+      `https://api.serpwiz.com`, `default` pool ("US dollars"),
       60 s timeouts, no `consolidate` / `fromError`
 - [x] 1.2 `v1/google/search` and `v1/google/maps` endpoint defs with
-      strict query mirrors; flat `PER_CALL` 1 query each; maps 120 s
+      strict query mirrors; flat `PER_CALL` $0.0001125 each; maps 120 s
 - [x] 1.3 Real fixtures recorded against the live API with a vendor key,
       trimmed (arrays capped at 2), plus a recorded 401; provider-level
       shared chains with `{{request.url}}`

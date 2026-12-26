@@ -5,7 +5,7 @@
 ### Requirement: SerpWiz provider definition
 The serpwiz provider SHALL declare name `serpwiz`, `request.baseUrl`
 `https://api.serpwiz.com`, auth `presets.auth.header("X-API-Key")`, and a
-single `default` credit pool labelled "SerpWiz queries". It SHALL NOT
+single `default` credit pool labelled "US dollars". It SHALL NOT
 declare a `usage.consolidate`, an `input.toRequest`, an
 `output.fromError` or a lifecycle.
 
@@ -22,12 +22,12 @@ successful run. Vendor non-2xx SHALL be zero-billed.
 
 #### Scenario: Search settle
 - **WHEN** a `serpwiz#v1/google/search` run returns 200
-- **THEN** usage is `{credits: {default: 1}, evidence: {CALL: 1}}`
+- **THEN** usage is `{credits: {default: 0.0001125}, evidence: {CALL: 1}}`
 
 #### Scenario: Maps settle
 - **WHEN** a `serpwiz#v1/google/maps` run returns 200 with any number of
   places
-- **THEN** usage is `{credits: {default: 1}, evidence: {CALL: 1}}`
+- **THEN** usage is `{credits: {default: 0.0001125}, evidence: {CALL: 1}}`
 
 #### Scenario: Provider error
 - **WHEN** either endpoint receives a 401 from the vendor

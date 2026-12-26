@@ -44,9 +44,9 @@ Deno.test(`${ID} happy (recorded): 1 query, raw page passes through`, async () =
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    // flat PER_CALL: the engine appends CALL 1 and folds 1 query
+    // flat PER_CALL: the engine appends CALL 1 and folds $0.0001125
     assertEquals(result.usage, {
-        credits: { default: 1 },
+        credits: { default: 0.0001125 },
         evidence: { CALL: 1 },
     });
     const output = result.output as Record<string, unknown>;
@@ -115,7 +115,7 @@ Deno.test({
             JSON.stringify(result.output),
         );
         assertEquals(result.usage, {
-            credits: { default: 1 },
+            credits: { default: 0.0001125 },
             evidence: { CALL: 1 },
         });
         const results = (result.output as Record<string, unknown>)
