@@ -1,6 +1,6 @@
 {
     "name": "jobspipe#jobs/companies/{key} company page (synthetic)",
-    "description": "Synthetic /v1/jobs/companies/{key} answer shaped after the published response, trimmed to three sections; a top-level credits_charged of 3.",
+    "description": "Synthetic /v1/jobs/companies/{key} answer shaped after the published response, trimmed to three sections; metadata.credits_charged 3.",
     "calls": [
         {
             "req": {
@@ -27,7 +27,9 @@
                             "country": "US"
                         }
                     ],
-                    "credits_charged": 3
+                    "metadata": {
+                        "credits_charged": 3
+                    }
                 }
             }
         }

@@ -22,9 +22,7 @@ export default defineEndpoint({
         notes: [
             "199 credits per phone found. A person not found costs " +
             "nothing, and so does a contact already revealed to the same " +
-            "JobsPipe account. The same person looked up once by LinkedIn " +
-            "URL and once by name and domain can be charged twice. The " +
-            "hold is 199 credits per item.",
+            "JobsPipe account. The hold is 199 credits per item.",
             "An item still being looked up after about 45 seconds comes " +
             "back pending with retry_after (seconds), free: send that " +
             "item again after the wait to get its answer.",

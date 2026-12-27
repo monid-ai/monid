@@ -38,18 +38,23 @@
                         {
                             "ref": "q1",
                             "status": "draft",
-                            "answer": "I built data pipelines for five years.",
+                            "value": "I built data pipelines for five years.",
                             "confidence": 0.8,
-                            "evidence": [
+                            "basis": [
                                 "Data Engineer, Example Corp, 2021-2026"
-                            ]
+                            ],
+                            "why": "drafted from the CV"
                         },
                         {
                             "ref": "q2",
                             "status": "human",
-                            "reason": "pay is left to the person"
+                            "value": "",
+                            "confidence": 0,
+                            "basis": [],
+                            "why": "pay is left to the person"
                         }
-                    ]
+                    ],
+                    "model": "jobspipe-apply-1"
                 }
             }
         }

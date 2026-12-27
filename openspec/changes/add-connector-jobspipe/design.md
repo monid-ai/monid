@@ -24,7 +24,7 @@ benchmark) and `people-enrichment`.
 
 ## D2 — 38 endpoints: `from-cv` is left out
 
-`POST /apply/from-cv` uploads a CV as base64 (`{cv: {name, type,
+`POST /apply/profile/from-cv` uploads a CV as base64 (`{cv: {name, type,
 base64}}`), which production builds by fetching a caller's `file_url`. The
 connector transport carries text bodies only, and an inline base64 input
 is what the suzanne port refused for the same reason. Every other
@@ -48,7 +48,8 @@ differences from the vendor are production's (prod D3):
 | `items` at most 50 | enrich phone | Production's day cap is 50 people |
 | `linkedin_url`, `full_name`, `domain` not blank | enrich email, phone | A blank field names no one |
 | company page `{key}` matches the vendor's key pattern | company page, summary, changes | JobsPipe answers 400 to anything else |
-| `filters` typed with the job filters and strict | agentic search, plan, apply queue | It keeps the CRM filters out |
+| `filters` typed with the job filters and strict | agentic search, plan | JobsPipe ignores unknown keys; it keeps the CRM filters out |
+| `filters` typed with the job filters plus search's `job_id_or`, `job_ids` and `semantic_query`, strict | apply queue | JobsPipe takes "Any filters POST /v1/jobs/search takes" but a delta cursor and the CRM status filters. Not `max_per_company`: "it is ignored here, and on its own it returns a 400" (JobsPipe, 2026-12-24). `semantic_query` "cannot be combined with `job_id_or` or `job_ids`": as on search, the schema does not enforce it and JobsPipe's 400 is free. Search's paging, ordering and output keys stay out; the queue's own `limit` sits beside `filters` |
 | dates are strings | every date filter | Production wraps them for the Temporal payload; a connector input is JSON already |
 
 A `{key}` or `{slug}` of `.` or `..` is refused by the engine
@@ -58,7 +59,10 @@ The vendor's "at least one of" and "exactly one of" rules are unions of
 `.required()` arms at the binding (clay D13): people (`q`, `title` or
 both), the salary benchmark (`occupation_code` or `title`), the apply
 queue (exactly one of `search` or `filters`, each arm `.omit()`-ing the
-other). A rule a schema cannot state stays in the endpoint's notes.
+other). The queue's union is intersected with its fields (dataforseo's
+shape), so the fields are checked first and a key refused in `filters` is
+reported on `filters`, not as a missing `search`. A rule a schema cannot
+state stays in the endpoint's notes.
 
 ## D4 — The page limit on the wire is the one the hold reads
 
@@ -94,7 +98,7 @@ one unit, from production's rate card:
 | 3 per company | hiring companies, company search |
 | 1 per notice | layoffs |
 | 1 per queued job | apply queue |
-| 2 per drafted answer | apply answers |
+| 2 per question the model answers with a draft or a choice | apply answers |
 | 25 per work email found, 199 per phone found | enrich email, phone |
 | 3 per new verdict | enrich verify |
 | 45 per person | enrich people |
@@ -109,10 +113,11 @@ successful call, while JobsPipe charges nothing for an answer already paid
 this month, a cached answer or an empty one.
 
 - **The receipt** is the first whole number of 0 or more among
-  `metadata.credits_charged` (the search family, aggregate, layoffs), a
-  top-level `credits_charged` (company page, lookup, technologies,
-  changes, benchmark, the contact lookups) and the `X-Credits-Charged`
-  header (apply form, queue, answers). The provider's `lifecycle.start`
+  `metadata.credits_charged` (the search family, aggregate, layoffs, and
+  the company page, changes, lookup and a company's technologies), a
+  top-level `credits_charged` (benchmark, the contact lookups) and the
+  `X-Credits-Charged` header (apply form, queue, answers); all three are
+  read on every endpoint. The provider's `lifecycle.start`
   keeps a 2xx's header in state (`creditsCharged`, the cloro shape); a
   malformed receipt (a string, a fraction, a negative) is no receipt.
 - **`consolidate`** (provider level) claims the receipt on `default`
@@ -121,11 +126,16 @@ this month, a cached answer or an empty one.
   credits ÷ the unit's credits, so on search the units are the credits
   themselves. A receipt of 0 is pruned from the claim and the fold counts
   0: the call is free. Without a receipt, the endpoint's documented card
-  rule (rows, found contacts, new verdicts' credits, drafted answers, a
-  found flag or a non-empty list) bills, and the 18 endpoints whose answers
-  carry a receipt log a WARN `receipt_missing` (production sets
+  rule (rows, found contacts, new verdicts' credits, the answers the model
+  gave, a found flag or a non-empty list, aggregate's groups included)
+  bills, and the 18 endpoints whose answers carry a receipt log a WARN `receipt_missing` (production sets
   `billingAnomaly`). A body that is not an object bills 0 (WARN on those
   18 too).
+- **Apply answers without a receipt** counts a `draft` or a `choice`
+  ("2 credits per question the model answered with a draft or a choice");
+  `human` is free, and nothing bills when `model` is null ("Null when no
+  question needed the model"). A response with a model can mix in answers
+  settled by rule, which no answer field tells apart, so those count too.
 - **Never receipted** (the card rule always decides, no WARN): the 10
   insights GETs (3 when the answer has data), the technologies list and
   one technology, and the stack scan (5 when `detected` is non-empty; a

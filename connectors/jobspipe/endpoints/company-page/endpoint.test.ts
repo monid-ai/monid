@@ -55,6 +55,7 @@ Deno.test(`${ID} happy (synthetic): a company found: the 3-credit receipt settle
                 country: "US",
             },
         ],
+        metadata: {},
     });
 });
 
@@ -81,7 +82,9 @@ Deno.test(`${ID} already returned this month: free (synthetic)`, async () => {
                     country: "US",
                 },
             ],
-            credits_charged: 0,
+            metadata: {
+                credits_charged: 0,
+            },
         },
     };
     const result = await runEndpoint({
@@ -116,6 +119,7 @@ Deno.test(`${ID} already returned this month: free (synthetic)`, async () => {
                 country: "US",
             },
         ],
+        metadata: {},
     });
 });
 

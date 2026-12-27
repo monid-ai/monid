@@ -1,6 +1,6 @@
 {
     "name": "jobspipe#companies/{key} company (synthetic)",
-    "description": "Synthetic /v1/companies/{key} answer shaped after the published response; a top-level credits_charged of 3.",
+    "description": "Synthetic /v1/companies/{key} answer shaped after the published response; metadata.credits_charged 3.",
     "calls": [
         {
             "req": {
@@ -18,7 +18,9 @@
                     "linkedin_url": "https://www.linkedin.com/company/example-corp",
                     "description": "Example Corp makes example software.",
                     "founded": "2010",
-                    "credits_charged": 3
+                    "metadata": {
+                        "credits_charged": 3
+                    }
                 }
             }
         }

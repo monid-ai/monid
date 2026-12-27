@@ -30,15 +30,16 @@ be FREE.
 - **WHEN** the bundle is compiled
 - **THEN** the amounts are 1 per job (search), 3 per company (hiring
   companies, company search), 1 per notice (layoffs), 1 per queued job, 2
-  per drafted answer, 25 per work email found, 199 per phone found, 3 per
-  new verdict, 45 per person, and flat: agentic search 20, aggregate and
+  per question the model answers with a draft or a choice, 25 per work
+  email found, 199 per phone found, 3 per new verdict, 45 per person, and
+  flat: agentic search 20, aggregate and
   stack scan 5, apply form 1, and 3 on the company page, changes, lookup,
   a company's technologies, the technologies list, one technology, the 10
   insights GETs and the salary benchmark
 
 #### Scenario: A flat price bills nothing for an already-paid answer
 - **WHEN** `jobspipe#jobs/companies/{key}` (the company page) answers 200
-  with `credits_charged: 0`, the page already returned this month
+  with `metadata.credits_charged: 0`, the page already returned this month
 - **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
 
 ### Requirement: Settlement on the credits JobsPipe charged
@@ -86,6 +87,19 @@ log a WARN `receipt_missing`.
 - **WHEN** `jobspipe#stack/scan` answers 200 with a non-empty `detected`
 - **THEN** usage is `{credits: {default: 5}, evidence: {RESULT: 1}}`; with
   `detected: []` it is `{credits: {}, evidence: {RESULT: 0}}`
+
+#### Scenario: Apply answers without a header
+- **WHEN** `jobspipe#apply/answers` answers 200 without
+  `X-Credits-Charged`, with a `model` and two `choice`, one `draft` and one
+  `human` answer
+- **THEN** usage is `{credits: {default: 6}, evidence: {RESULT: 3}}`; with
+  `model: null` it is `{credits: {}, evidence: {RESULT: 0}}`
+
+#### Scenario: An aggregate without a receipt
+- **WHEN** `jobspipe#jobs/aggregate` answers 200 without a receipt and with
+  a group in `data`
+- **THEN** usage is `{credits: {default: 5}, evidence: {RESULT: 1}}`; with
+  `data: []` it is `{credits: {}, evidence: {RESULT: 0}}`
 
 ### Requirement: Refusals on Monid's account are neutral
 The provider's `lifecycle.start` SHALL answer a 401, 402 or 403, and a 503
@@ -156,8 +170,15 @@ Every `schema/inputs.ts` SHALL mirror the vendor's request schema of
 production's differences: no `blur_company_data`, `crm_status_or`,
 `crm_status_not` or `signal_id`; work emails only; verify 1 to 25
 addresses; phone at most 50 items; person fields not blank; the company
-page key pattern; typed strict `filters`.
+page key pattern; typed strict `filters`, which on the apply queue also
+take `job_id_or`, `job_ids` and `semantic_query`.
 
 #### Scenario: A personal email lookup is refused before the wire
 - **WHEN** `jobspipe#enrich/email` runs with an item of `type: "personal"`
 - **THEN** the run fails INVALID_INPUT before any wire call
+
+#### Scenario: The queue's filters
+- **WHEN** `jobspipe#apply/queue` runs with `filters: {job_id_or: [...]}`
+- **THEN** the input is accepted; with `max_per_company`, `delta_cursor` or
+  a CRM status filter in `filters` the run fails INVALID_INPUT, reported on
+  `filters`

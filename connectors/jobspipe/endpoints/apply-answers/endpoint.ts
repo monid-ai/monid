@@ -2,9 +2,9 @@ import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zJobsPipeAnswersBody } from "./schema/inputs.ts";
 
 /** `POST /v1/apply/answers` — drafts for a job application's open
- *  questions. 2 credits per question a model drafted; JobsPipe reports the
- *  charge only in the `X-Credits-Charged` header, which `lifecycle.start`
- *  keeps in state. */
+ *  questions. 2 credits per question the model answers with a draft or a
+ *  choice; JobsPipe reports the charge only in the `X-Credits-Charged`
+ *  header, which `lifecycle.start` keeps in state. */
 export default defineEndpoint({
     meta: {
         displayName: "Draft Application Answers",
@@ -24,9 +24,10 @@ export default defineEndpoint({
         docsUrl: "https://docs.jobspipe.dev/api-reference/apply",
         categories: ["jobs"],
         notes: [
-            "2 credits per question a model drafted. Questions answered " +
-            "from the profile by rule, or left to the person, cost " +
-            "nothing. The hold is 2 credits per question sent.",
+            "2 credits per question the model answers with a draft or a " +
+            "choice. Questions settled by rule from the profile, or left " +
+            "to the person, cost nothing. The hold is 2 credits per " +
+            "question sent.",
         ],
     },
     request: { method: "POST", path: "/apply/answers" },
@@ -38,18 +39,22 @@ export default defineEndpoint({
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.RESULT,
             consumes: { credit: "default", amount: 2 },
-            label: "drafted answer",
+            label: "question answered by draft or choice",
             description:
-                "2 credits per question a model drafted; answers by rule and " +
-                "questions left to the person cost nothing",
+                "2 credits per question the model answers with a draft or a " +
+                "choice; questions settled by rule and questions left to " +
+                "the person cost nothing",
         },
-        /** Every question sent, drafted. */
+        /** Every question sent, answered by the model. */
         estimate: ({ data }) => ({
             counts: { RESULT: data.input.body.questions.length },
         }),
         /** The receipt ÷ 2 credits is the units. Without one, every answer
-         *  with status `draft` (logged as `receipt_missing`); a body that is
-         *  not an object bills nothing. */
+         *  with status `draft` or `choice` (logged as `receipt_missing`),
+         *  and none when `model` is null: no question needed the model, so
+         *  every answer was settled by rule. A response with a model can mix
+         *  in answers settled by rule, and no answer field tells them apart,
+         *  so those count too. A body that is not an object bills nothing. */
         evidence: ({ data, utils, logger }) => {
             const body = data.output;
             if (
@@ -79,12 +84,16 @@ export default defineEndpoint({
                 "JobsPipe answered without a credits receipt: billed by " +
                     "the documented rule (receipt_missing)",
             );
-            const answers = Array.isArray(body.answers) ? body.answers : [];
+            const answers = body.model !== null && Array.isArray(body.answers)
+                ? body.answers
+                : [];
             return {
                 counts: {
                     RESULT: answers.filter((answer) =>
                         answer !== null && typeof answer === "object" &&
-                        !Array.isArray(answer) && answer.status === "draft"
+                        !Array.isArray(answer) &&
+                        (answer.status === "draft" ||
+                            answer.status === "choice")
                     ).length,
                 },
             };

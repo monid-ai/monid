@@ -58,6 +58,7 @@ Deno.test(`${ID} happy (synthetic): the 3-credit receipt settles`, async () => {
                 postings: 4,
             },
         ],
+        metadata: {},
     });
 });
 

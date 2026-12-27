@@ -7,9 +7,10 @@ import { zJobsPipeQueueFields } from "./schema/inputs.ts";
  * ranked by fit. 1 credit per queued job not already returned to the
  * account this calendar month (UTC); JobsPipe reports the charge only in
  * the `X-Credits-Charged` header, which `lifecycle.start` keeps in state.
- * The body takes exactly one of `search` or `filters`, one arm each; a
- * missing queue size is sent as 25 in either, so the hold is the queue
- * sent.
+ * The body takes exactly one of `search` or `filters`, one arm each,
+ * checked after the fields themselves so that a refused field is reported
+ * where it is, not as a missing `search`. A missing queue size is sent as
+ * 25 in either, so the hold is the queue sent.
  */
 export default defineEndpoint({
     meta: {
@@ -39,12 +40,12 @@ export default defineEndpoint({
     request: { method: "POST", path: "/apply/queue" },
     input: {
         schema: {
-            body: z.union([
+            body: zJobsPipeQueueFields.and(z.union([
                 zJobsPipeQueueFields.omit({ filters: true, limit: true })
                     .required({ search: true }),
                 zJobsPipeQueueFields.omit({ search: true })
                     .required({ filters: true }),
-            ]),
+            ])),
         },
         /** A missing queue size (`search.limit`, or `limit` with filters) is
          *  sent as 25, the vendor default: a `.default()` in a union arm
@@ -84,9 +85,9 @@ export default defineEndpoint({
             const body = data.input.body;
             return {
                 counts: {
-                    RESULT:
-                        ("search" in body ? body.search.limit : body.limit) ??
-                            25,
+                    RESULT: (body.search === undefined
+                        ? body.limit
+                        : body.search.limit) ?? 25,
                 },
             };
         },

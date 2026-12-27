@@ -1,6 +1,6 @@
 {
     "name": "jobspipe#companies/{key}/technologies company stack (synthetic)",
-    "description": "Synthetic /v1/companies/{key}/technologies answer shaped after the published response; a top-level credits_charged of 3.",
+    "description": "Synthetic /v1/companies/{key}/technologies answer shaped after the published response; metadata.credits_charged 3.",
     "calls": [
         {
             "req": {
@@ -27,7 +27,9 @@
                             "postings": 4
                         }
                     ],
-                    "credits_charged": 3
+                    "metadata": {
+                        "credits_charged": 3
+                    }
                 }
             }
         }

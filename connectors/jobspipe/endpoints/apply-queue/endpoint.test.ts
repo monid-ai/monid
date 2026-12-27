@@ -1,6 +1,6 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
-import type { RunInput } from "@shared/core";
+import type { Json, RunInput } from "@shared/core";
 import {
     assertInputAccepted,
     estimateEndpoint,
@@ -241,6 +241,55 @@ Deno.test(`${ID}: the schema gate — exactly one of search or filters`, async (
         mode: "replay",
         fixture,
     });
+});
+
+Deno.test(`${ID}: the schema gate — filters take search's job_id_or, job_ids and semantic_query; a refused key is reported on filters`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    for (
+        const filters of <Record<string, Json>[]> [
+            { job_id_or: ["4412093"] },
+            { job_ids: ["4412093"] },
+            { semantic_query: "people who build payment systems" },
+        ]
+    ) {
+        await assertInputAccepted({
+            unit,
+            input: { body: { profile: {}, filters } },
+            mode: "replay",
+            fixture,
+        });
+    }
+    for (
+        const refused of <Record<string, Json>[]> [
+            { max_per_company: 3 },
+            { delta_cursor: "abc" },
+            { crm_status_or: ["customer"] },
+            { crm_status_not: ["customer"] },
+            { limit: 10 },
+        ]
+    ) {
+        await assertRejects(
+            () =>
+                runEndpoint({
+                    unit,
+                    input: {
+                        body: {
+                            profile: {},
+                            filters: {
+                                job_title_or: ["data engineer"],
+                                ...refused,
+                            },
+                        },
+                    },
+                    mode: "replay",
+                    fixture,
+                }),
+            Error,
+            "/filters must NOT have additional properties",
+            JSON.stringify(refused),
+        );
+    }
 });
 
 Deno.test(`${ID} estimate: a search queue defaults to 25 jobs`, async () => {

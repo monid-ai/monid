@@ -46,6 +46,7 @@ Deno.test(`${ID} happy (synthetic): a company found: the 3-credit receipt settle
         linkedin_url: "https://www.linkedin.com/company/example-corp",
         description: "Example Corp makes example software.",
         founded: "2010",
+        metadata: {},
     });
 });
 

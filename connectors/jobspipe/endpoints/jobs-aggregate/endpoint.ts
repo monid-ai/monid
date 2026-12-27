@@ -2,8 +2,8 @@ import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zJobsPipeAggregateBody } from "./schema/inputs.ts";
 
 /** `POST /v1/jobs/aggregate` — the jobs a search matches, counted by one
- *  or two dimensions. 5 credits per call, whatever the number of groups;
- *  a receipt of 0 is free. */
+ *  or two dimensions. 5 credits per call that returns at least one group,
+ *  whatever the number of groups; a call that returns none is free. */
 export default defineEndpoint({
     meta: {
         displayName: "Count Jobs by Dimension",
@@ -24,7 +24,8 @@ export default defineEndpoint({
         docsUrl: "https://docs.jobspipe.dev/api-reference/jobs-aggregate",
         categories: ["jobs"],
         notes: [
-            "5 credits per call, whatever the number of groups.",
+            "5 credits per call that returns at least one group, whatever " +
+            "the number of groups. A call that returns none costs nothing.",
             "interval is accepted only when group_by includes posted.",
         ],
     },
@@ -38,13 +39,16 @@ export default defineEndpoint({
             unit: Unit.RESULT,
             consumes: { credit: "default", amount: 5 },
             label: "call",
-            description: "5 credits per call, whatever the number of groups",
+            description:
+                "5 credits per call that returns at least one group, " +
+                "whatever the number of groups; a call that returns none " +
+                "costs nothing",
         },
-        /** One call. */
+        /** One call that returns a group. */
         estimate: () => ({ counts: { RESULT: 1 } }),
-        /** The receipt ÷ 5 credits is the units. Without one, every call
-         *  (logged as `receipt_missing`); a body that is not an object bills
-         *  nothing. */
+        /** The receipt ÷ 5 credits is the units. Without one, 1 when `data`
+         *  holds a group (logged as `receipt_missing`); a body that is not
+         *  an object bills nothing. */
         evidence: ({ data, utils, logger }) => {
             const body = data.output;
             if (
@@ -74,7 +78,13 @@ export default defineEndpoint({
                 "JobsPipe answered without a credits receipt: billed by " +
                     "the documented rule (receipt_missing)",
             );
-            return { counts: { RESULT: 1 } };
+            return {
+                counts: {
+                    RESULT: Array.isArray(body.data) && body.data.length > 0
+                        ? 1
+                        : 0,
+                },
+            };
         },
     },
 });

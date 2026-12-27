@@ -42,3 +42,16 @@
       compiler:compile · openspec validate --strict
 - [ ] 2.11 `deno task test:live` against a key (owner)
 - [ ] 2.12 The host settings of design D10, set on the host (owner)
+
+## 3. Match production after its launch (2026-12-27)
+
+- [x] 3.1 Apply answers without a receipt bills a `draft` or a `choice`,
+      nothing when `model` is null; aggregate without a receipt bills only
+      when `data` holds a group; notes and usage text say the same
+      (design D5)
+- [x] 3.2 The apply queue's `filters` take `job_id_or`, `job_ids` and
+      `semantic_query`, and a refused key is reported on `filters`
+      (design D3)
+- [x] 3.3 The phone note no longer says one person can be charged twice;
+      the four company endpoints' fixtures carry the receipt in `metadata`,
+      the aggregate and answers fixtures the published fields

@@ -13,10 +13,10 @@ import { defineProvider, presets } from "@shared/core";
  * 2026-12-21, and the credits JobsPipe charged Monid's production calls
  * the same day), per endpoint in credits: the job search 1 per job, the
  * company searches 3 per company, layoffs 1 per notice, the apply queue 1
- * per queued job, drafted answers 2 each, work emails 25 per email found,
- * phones 199 per phone found, verified addresses 3 per new verdict, people
- * 45 per person; and flat prices per call: agentic search 20, aggregate 5,
- * stack scan 5, the company pages, lookups, stacks, technologies and
+ * per queued job, application answers 2 per question the model answers with
+ * a draft or a choice, work emails 25 per email found, phones 199 per phone
+ * found, verified addresses 3 per new verdict, people 45 per person; and
+ * flat prices per call: agentic search 20, aggregate 5, stack scan 5, the company pages, lookups, stacks, technologies and
  * insights 3, the application form 1. Seven endpoints are free. Every
  * paid model is PER_UNIT · RESULT, a flat price included (a call counted
  * 1 or 0): PER_CALL always bills a successful call, and JobsPipe charges
@@ -25,10 +25,10 @@ import { defineProvider, presets } from "@shared/core";
  *
  * SETTLEMENT: the credits JobsPipe says it charged win (design D27). The
  * receipt is the first whole number of 0 or more among
- * `metadata.credits_charged` (the search family), a top-level
- * `credits_charged` (contacts, benchmark) and the `X-Credits-Charged`
- * header (apply's form, queue and answers), which `lifecycle.start` keeps
- * in state. `consolidate` claims it; each endpoint's `evidence` counts the
+ * `metadata.credits_charged` (the search family, and the company page,
+ * changes, lookup and technologies), a top-level `credits_charged`
+ * (contacts, benchmark) and the `X-Credits-Charged` header (apply's form,
+ * queue and answers), which `lifecycle.start` keeps in state. `consolidate` claims it; each endpoint's `evidence` counts the
  * receipt in its own unit (credits ÷ the unit's price) so the fold agrees,
  * and, when no receipt came, applies the endpoint's documented rule. A
  * receipt of 0 (everything already paid this month) is pruned by the

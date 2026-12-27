@@ -44,50 +44,77 @@ Deno.test(`${ID} happy (synthetic): the 5-credit receipt settles`, async () => {
     });
     assertEquals(result.output, {
         metadata: {
+            total_jobs: 30,
+            returned_groups: 2,
             truncated: false,
+            group_by: [
+                "country",
+            ],
+            order: "jobs_desc",
         },
-        total_jobs: 30,
-        groups: [
+        data: [
             {
-                key: "US",
-                label: "United States",
+                key: {
+                    country: "US",
+                },
                 jobs: 20,
+                companies: 12,
             },
             {
-                key: "GB",
-                label: "United Kingdom",
+                key: {
+                    country: "GB",
+                },
                 jobs: 10,
+                companies: 7,
             },
         ],
     });
 });
 
-Deno.test(`${ID} no receipt: 5 credits (synthetic)`, async () => {
+Deno.test(`${ID} no receipt: 5 credits when a group came back, free when none did (synthetic)`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
-    fixture.calls[0].res = {
-        status: 200,
-        body: {
-            total_jobs: 0,
-            groups: [],
-        },
-    };
-    const result = await runEndpoint({
-        unit,
-        input: INPUT,
-        mode: "replay",
-        fixture,
-    });
-    assertEquals(result.httpStatus, 200);
-    assertEquals(result.isProviderError, false);
-    assertEquals(result.usage, {
-        credits: {
-            default: 5,
-        },
-        evidence: {
-            RESULT: 1,
-        },
-    });
+    for (
+        const { data, usage } of [
+            {
+                data: [
+                    {
+                        key: {
+                            country: "US",
+                        },
+                        jobs: 20,
+                        companies: 12,
+                    },
+                    {
+                        key: {
+                            country: "GB",
+                        },
+                        jobs: 10,
+                        companies: 7,
+                    },
+                ],
+                usage: { credits: { default: 5 }, evidence: { RESULT: 1 } },
+            },
+            {
+                data: [],
+                usage: { credits: {}, evidence: { RESULT: 0 } },
+            },
+        ]
+    ) {
+        fixture.calls[0].res = {
+            status: 200,
+            body: { metadata: { truncated: false }, data },
+        };
+        const result = await runEndpoint({
+            unit,
+            input: INPUT,
+            mode: "replay",
+            fixture,
+        });
+        assertEquals(result.httpStatus, 200);
+        assertEquals(result.isProviderError, false);
+        assertEquals(result.usage, usage);
+    }
 });
 
 Deno.test(`${ID} provider error (synthetic 400): relayed as sent, zero usage`, async () => {
@@ -216,7 +243,7 @@ Deno.test({
             "[object Object]",
         );
         assertEquals(
-            "groups" in (result.output as Record<string, unknown>),
+            "data" in (result.output as Record<string, unknown>),
             true,
         );
     },

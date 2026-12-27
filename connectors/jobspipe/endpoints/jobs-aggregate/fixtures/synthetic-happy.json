@@ -19,21 +19,30 @@
                 "status": 200,
                 "body": {
                     "metadata": {
+                        "total_jobs": 30,
+                        "returned_groups": 2,
                         "truncated": false,
+                        "group_by": [
+                            "country"
+                        ],
+                        "order": "jobs_desc",
                         "credits_charged": 5,
                         "credits_remaining": 99000
                     },
-                    "total_jobs": 30,
-                    "groups": [
+                    "data": [
                         {
-                            "key": "US",
-                            "label": "United States",
-                            "jobs": 20
+                            "key": {
+                                "country": "US"
+                            },
+                            "jobs": 20,
+                            "companies": 12
                         },
                         {
-                            "key": "GB",
-                            "label": "United Kingdom",
-                            "jobs": 10
+                            "key": {
+                                "country": "GB"
+                            },
+                            "jobs": 10,
+                            "companies": 7
                         }
                     ]
                 }

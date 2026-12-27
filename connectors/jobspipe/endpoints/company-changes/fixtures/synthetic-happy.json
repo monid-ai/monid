@@ -1,6 +1,6 @@
 {
     "name": "jobspipe#jobs/companies/{key}/changes company changes (synthetic)",
-    "description": "Synthetic /v1/jobs/companies/{key}/changes answer shaped after the published response; a top-level credits_charged of 3.",
+    "description": "Synthetic /v1/jobs/companies/{key}/changes answer shaped after the published response; metadata.credits_charged 3.",
     "calls": [
         {
             "req": {
@@ -23,7 +23,9 @@
                         "postgresql"
                     ],
                     "summary": "2 roles opened since 2026-12-01.",
-                    "credits_charged": 3
+                    "metadata": {
+                        "credits_charged": 3
+                    }
                 }
             }
         }

@@ -54,6 +54,7 @@ Deno.test(`${ID} happy (synthetic): the 3-credit receipt settles`, async () => {
             "postgresql",
         ],
         summary: "2 roles opened since 2026-12-01.",
+        metadata: {},
     });
 });
 
@@ -76,7 +77,9 @@ Deno.test(`${ID} already returned this month: free (synthetic)`, async () => {
                 "postgresql",
             ],
             summary: "2 roles opened since 2026-12-01.",
-            credits_charged: 0,
+            metadata: {
+                credits_charged: 0,
+            },
         },
     };
     const result = await runEndpoint({

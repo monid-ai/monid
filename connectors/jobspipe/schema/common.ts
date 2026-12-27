@@ -438,10 +438,10 @@ export const JOB_FILTER_FIELDS = {
 };
 
 /**
- * The `filters` object of `/jobs/agentic-search`, `/jobs/plan` and
- * `/apply/queue`: the same filters, typed. JobsPipe takes a free object and
- * ignores unknown keys; typing it keeps the CRM filters out and checks
- * every range.
+ * The `filters` object of `/jobs/agentic-search` and `/jobs/plan`, and the
+ * base of `/apply/queue`'s (which adds search's selectors): the same
+ * filters, typed. JobsPipe takes a free object there and ignores unknown
+ * keys; typing it keeps the CRM filters out and checks every range.
  */
 export const zJobFilters = z.strictObject(JOB_FILTER_FIELDS);
 
@@ -464,7 +464,8 @@ export const zSearchCursor = z.string().nullable().optional().describe(
 );
 
 /** The `/jobs/search` fields beside the filters, shared with
- *  `/jobs/export/estimate`, which takes the same body. */
+ *  `/jobs/export/estimate`, which takes the same body; `/apply/queue` takes
+ *  three of them. */
 export const SEARCH_FIELDS = {
     semantic_query: z.string().min(1).max(2000).optional().describe(
         "Beta. Search by meaning: describe the jobs in your own words, in " +

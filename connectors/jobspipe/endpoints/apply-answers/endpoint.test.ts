@@ -68,18 +68,23 @@ Deno.test(`${ID} no header: 2 credits per drafted answer (synthetic)`, async () 
                 {
                     ref: "q1",
                     status: "draft",
-                    answer: "I built data pipelines for five years.",
+                    value: "I built data pipelines for five years.",
                     confidence: 0.8,
-                    evidence: [
+                    basis: [
                         "Data Engineer, Example Corp, 2021-2026",
                     ],
+                    why: "drafted from the CV",
                 },
                 {
                     ref: "q2",
                     status: "human",
-                    reason: "pay is left to the person",
+                    value: "",
+                    confidence: 0,
+                    basis: [],
+                    why: "pay is left to the person",
                 },
             ],
+            model: "jobspipe-apply-1",
         },
     };
     const result = await runEndpoint({
@@ -100,6 +105,45 @@ Deno.test(`${ID} no header: 2 credits per drafted answer (synthetic)`, async () 
     });
 });
 
+Deno.test(`${ID} no header: a choice bills as a draft does, a human answer is free, and nothing bills when model is null (synthetic)`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
+    const answers = ["choice", "choice", "draft", "human"].map((
+        status,
+        i,
+    ) => ({
+        ref: `q${i + 1}`,
+        status,
+        value: status === "human" ? "" : "2 weeks",
+        confidence: 0.8,
+        basis: [],
+        why: "synthetic",
+    }));
+    for (
+        const { model, usage } of [
+            {
+                model: "jobspipe-apply-1",
+                usage: { credits: { default: 6 }, evidence: { RESULT: 3 } },
+            },
+            {
+                model: null,
+                usage: { credits: {}, evidence: { RESULT: 0 } },
+            },
+        ]
+    ) {
+        fixture.calls[0].res = { status: 200, body: { answers, model } };
+        const result = await runEndpoint({
+            unit,
+            input: INPUT,
+            mode: "replay",
+            fixture,
+        });
+        assertEquals(result.httpStatus, 200);
+        assertEquals(result.isProviderError, false);
+        assertEquals(result.usage, usage);
+    }
+});
+
 Deno.test(`${ID} a header receipt of 0: free (synthetic)`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
@@ -113,18 +157,23 @@ Deno.test(`${ID} a header receipt of 0: free (synthetic)`, async () => {
                 {
                     ref: "q1",
                     status: "draft",
-                    answer: "I built data pipelines for five years.",
+                    value: "I built data pipelines for five years.",
                     confidence: 0.8,
-                    evidence: [
+                    basis: [
                         "Data Engineer, Example Corp, 2021-2026",
                     ],
+                    why: "drafted from the CV",
                 },
                 {
                     ref: "q2",
                     status: "human",
-                    reason: "pay is left to the person",
+                    value: "",
+                    confidence: 0,
+                    basis: [],
+                    why: "pay is left to the person",
                 },
             ],
+            model: "jobspipe-apply-1",
         },
     };
     const result = await runEndpoint({

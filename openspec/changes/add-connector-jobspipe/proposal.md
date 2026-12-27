@@ -61,8 +61,8 @@ here (design D1).
 
 ## Non-goals
 
-- `POST /apply/from-cv` (a CV file uploaded as base64): the transport sends
-  text only, so 38 of production's 39 endpoints are here.
+- `POST /apply/profile/from-cv` (a CV file uploaded as base64): the
+  transport sends text only, so 38 of production's 39 endpoints are here.
 - The monitors (`/v1/monitors*`), not in production either.
 - Host settings, not part of the connector (design D10): per-workspace
   rate limits and the contact lookups' daily caps, workspace-only access
