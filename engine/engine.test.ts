@@ -1,15 +1,24 @@
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { z } from "zod";
 import { greaterThan, parse } from "@std/semver";
-import type { ConnectorSource, Json, RunState, SealedUnit } from "@shared/core";
+import type {
+    ConnectorSource,
+    Json,
+    RunInput,
+    RunState,
+    SealedUnit,
+} from "@shared/core";
 import {
     contractConfig,
     defineEndpoint,
     defineProvider,
     presets,
     sealUnit,
+    StopKind,
 } from "@shared/core";
+import type { Logger } from "@shared/logging";
 import { compileBundle } from "@shared/compiler";
+import { instantiate } from "./link.ts";
 import {
     credentialEnvVarFor,
     credentialEnvVarsFor,
@@ -22,6 +31,7 @@ import {
     envCredentialsPresent,
     envParamsResolver,
     resolveCredentialEnv,
+    substituteUrl,
     type Transport,
 } from "@monid/connector-engine";
 
@@ -186,6 +196,34 @@ Deno.test("LINK_INTEGRITY: tampered fn source", async () => {
     await expectCode(engine.load(unit), EngineErrorCode.LINK_INTEGRITY);
 });
 
+Deno.test("instantiate: a computed .constructor chain cannot reach Function", () => {
+    const entry = {
+        api: "0.0.0",
+        kind: "fn",
+        src: `() => { const k = "constr" + "uctor"; return [][k][k]; }`,
+        provenance: "t",
+    } as const;
+    const ref = { $fn: { key: "k" } };
+    assertEquals((instantiate(entry, ref, "t") as () => unknown)(), undefined);
+    assertEquals(
+        typeof Object.getPrototypeOf(async () => {}).constructor,
+        "undefined",
+    );
+    // each kind of function has its own constructor, and each is sealed
+    for (
+        const fn of [
+            "async () => {}",
+            "function* () {}",
+            "async function* () {}",
+        ]
+    ) {
+        const src =
+            `() => { const k = "constr" + "uctor"; return (${fn})[k]; }`;
+        const reach = instantiate({ ...entry, src }, ref, "t") as () => unknown;
+        assertEquals(reach(), undefined, fn);
+    }
+});
+
 Deno.test("UNSUPPORTED_FN_ABI: entry targets a newer ABI", async () => {
     const unit = clone(await demoUnit());
     const key = unit.doc.usage.evidence.$fn.key;
@@ -251,6 +289,121 @@ Deno.test("INVALID_INPUT: RunInput shape enforced before doc schemas", async () 
         await expectCode(
             loaded.start(input as Parameters<typeof loaded.start>[0]),
             EngineErrorCode.INVALID_INPUT,
+        );
+    }
+});
+
+Deno.test("INVALID_INPUT: query params on an endpoint that declares none", async () => {
+    // demoUnit declares a body and no queryParams: a caller's keys would
+    // otherwise reach the vendor unchecked
+    const seen: { url?: string } = {};
+    const engine = new Engine({
+        transport: jsonTransport(200, { results: [] }, seen),
+    });
+    const loaded = await engine.load(await demoUnit());
+    const input = { body: { q: "hi" }, queryParams: { memory: "32768" } };
+    const error = await assertRejects(() => loaded.run(input));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.INVALID_INPUT);
+    assert(error.message.includes("input.queryParams"));
+    assertEquals(seen.url, undefined);
+    assertThrows(() => loaded.estimate(input), EngineError);
+    // omitted or empty is no query at all
+    for (const ok of [{ body: { q: "hi" } }, { ...input, queryParams: {} }]) {
+        assertEquals((await loaded.run(ok)).httpStatus, 200);
+    }
+    assertEquals(seen.url, "https://api.demo.test/search");
+});
+
+Deno.test("INVALID_INPUT: a body on an endpoint that declares none", async () => {
+    // a POST whose inputs are all query parameters, like apollo's
+    // people/match: a caller body would otherwise be sent verbatim
+    const connectors = demoConnector();
+    const endpoint = connectors[0].endpoints[0];
+    endpoint.def.request = { method: "POST", path: "/search" };
+    endpoint.def.input = {
+        schema: { queryParams: z.strictObject({ q: z.string() }) },
+    };
+    delete endpoint.def.output;
+    const unit = sealUnit(
+        await compileBundle(connectors, COMPILE_OPTS),
+        "demo#search",
+    );
+    const seen: { url?: string } = {};
+    const engine = new Engine({
+        transport: jsonTransport(200, { results: [] }, seen),
+    });
+    const loaded = await engine.load(unit);
+    for (const body of [{ webhook_url: "https://example.test" }, [1], "x"]) {
+        const input = { queryParams: { q: "hi" }, body } as RunInput;
+        const error = await assertRejects(() => loaded.run(input));
+        assert(error instanceof EngineError);
+        assertEquals(error.code, EngineErrorCode.INVALID_INPUT);
+        assert(error.message.includes("input.body"));
+    }
+    assertEquals(seen.url, undefined);
+    // absent, null or an empty object is no body at all
+    for (const body of [undefined, null, {}]) {
+        const input = { queryParams: { q: "hi" }, body } as RunInput;
+        assertEquals((await loaded.run(input)).httpStatus, 200);
+    }
+    assertEquals(seen.url, "https://api.demo.test/search?q=hi");
+});
+
+Deno.test("no body declared: an empty body on a GET is not sent", async () => {
+    // fetch refuses a GET that carries a body, so `null` or `{}` must not
+    // reach it
+    const bodies: unknown[] = [];
+    const engine = new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "k" }),
+            fetch: (input, init) => {
+                // the real Request constructor makes fetch's own check
+                new Request(String(input), init);
+                bodies.push(init?.body);
+                return Promise.resolve(Response.json({ results: [] }));
+            },
+        }),
+    });
+    const loaded = await engine.load(await queryUnit());
+    for (const body of [undefined, null, {}]) {
+        const input = { queryParams: { q: "hi" }, body } as RunInput;
+        assertEquals((await loaded.run(input)).httpStatus, 200);
+    }
+    assertEquals(bodies, [undefined, undefined, undefined]);
+});
+
+Deno.test("INVALID_INPUT: empty path placeholder value is rejected", async () => {
+    const unit = clone(await demoUnit());
+    unit.doc.request.url = "https://api.demo.test/items/{id}/sub";
+
+    const error = assertThrows(
+        () => substituteUrl(unit.doc, { pathParams: { id: "" } }),
+        EngineError,
+    );
+    assertEquals(error.code, EngineErrorCode.INVALID_INPUT);
+    assert(error.message.includes("pathParams.id"));
+});
+
+Deno.test("INVALID_INPUT: dot-segment path placeholder values are rejected", async () => {
+    // substituted, `..` turns /items/{id}/sub into /items/../sub, which
+    // the URL parser resolves to /sub — another route, same credentials
+    const unit = clone(await demoUnit());
+    unit.doc.request.url = "https://api.demo.test/items/{id}/sub";
+
+    for (const id of [".", ".."]) {
+        const error = assertThrows(
+            () => substituteUrl(unit.doc, { pathParams: { id } }),
+            EngineError,
+        );
+        assertEquals(error.code, EngineErrorCode.INVALID_INPUT);
+        assert(error.message.includes("pathParams.id"));
+    }
+    // dots inside a longer value are an ordinary segment
+    for (const id of ["...", "a..b", "v1.2"]) {
+        assertEquals(
+            substituteUrl(unit.doc, { pathParams: { id } }),
+            `https://api.demo.test/items/${id}/sub`,
         );
     }
 });
@@ -377,6 +530,75 @@ Deno.test("query: nesting is still refused — a query string cannot encode it",
             ),
             EngineErrorCode.INVALID_INPUT,
         );
+    }
+});
+
+// ---------------------------------------------------------------------------
+// path substitution — {pathParam} into the compiled url, and the dot-segment
+// values ("." / "..") that would escape their own segment once `new URL(...)`
+// normalizes the result
+// ---------------------------------------------------------------------------
+
+/** demoUnit with a {id} placeholder in the compiled url, so the ISSUED url
+ *  is the assertion surface (the derived identity carries the placeholder:
+ *  "demo#calls/{id}", design D22). */
+async function pathUnit(): Promise<SealedUnit> {
+    const connectors = demoConnector();
+    const endpoint = connectors[0].endpoints[0];
+    endpoint.def.request = { method: "GET", path: "/calls/{id}" };
+    endpoint.def.input = {
+        schema: { pathParams: z.object({ id: z.string() }) },
+    };
+    delete endpoint.def.output;
+    return sealUnit(
+        await compileBundle(connectors, COMPILE_OPTS),
+        "demo#calls/{id}",
+    );
+}
+
+Deno.test("path substitution: a dot-segment pathParam is refused (INVALID_INPUT)", async () => {
+    const engine = new Engine({
+        transport: jsonTransport(200, { results: [] }),
+    });
+    const loaded = await engine.load(await pathUnit());
+    for (const id of [".", ".."]) {
+        // "." would fetch /calls/ and ".." would fetch / — a DIFFERENT route
+        // on the same origin, credentials attached, billed as this endpoint
+        await expectCode(
+            loaded.run({ pathParams: { id } }),
+            EngineErrorCode.INVALID_INPUT,
+        );
+    }
+    // ...and the message names the offending param, so the caller knows
+    // which input to fix
+    const run = loaded.run({ pathParams: { id: ".." } });
+    const error = await assertRejects(() => run);
+    assert(error instanceof EngineError);
+    assert(
+        String(error.message).includes(
+            `pathParams.id cannot be the dot segment`,
+        ),
+    );
+});
+
+Deno.test("path substitution: everything else substitutes exactly as before", async () => {
+    // the guard is NARROW: only the two dots are refused. A value that merely
+    // CONTAINS dots, or shares no bytes with them at all, is untouched.
+    const cases: [string, string][] = [
+        ["abc", "abc"],
+        ["a/b", "a%2Fb"], // each segment-escape is already encoded
+        ["100%", "100%25"],
+        ["..x", "..x"], // not a dot segment — no normalization applies
+        ["a..b", "a..b"],
+    ];
+    for (const [id, expected] of cases) {
+        const seen: { url?: string } = {};
+        const engine = new Engine({
+            transport: jsonTransport(200, { results: [] }, seen),
+        });
+        const loaded = await engine.load(await pathUnit());
+        await loaded.run({ pathParams: { id } });
+        assertEquals(seen.url, `https://api.demo.test/calls/${expected}`);
     }
 });
 
@@ -853,6 +1075,34 @@ Deno.test("consolidate.output strip applies even with an EMPTY claim (the octen 
     assertEquals(result.output, { results: [{ id: "a" }], meta: {} });
 });
 
+Deno.test("consolidate.output preserves an explicit null payload", async () => {
+    const engine = new Engine({
+        transport: jsonTransport(200, {
+            results: [{ id: "a" }],
+            vendorTotal: 0,
+        }),
+    });
+    const loaded = await engine.load(
+        await usageUnit({
+            model: {
+                kind: "PER_UNIT",
+                unit: "RESULT",
+                every: 1,
+                consumes: { credit: "default", amount: 0.5 },
+            },
+            evidence: ({ data, utils }) => ({
+                counts: {
+                    "RESULT": utils.json.len(data.output, "$.results"),
+                },
+            }),
+            consolidate: () => ({ credits: {}, output: null }),
+        }),
+    );
+    const result = await loaded.run({ body: { q: "x" } });
+
+    assertEquals(result.output, null);
+});
+
 Deno.test("error settles: zeroUsage forced — neither evidence nor consolidate runs", async () => {
     // both settle fns would THROW on this error body if invoked; a clean
     // zero-usage settle proves the engine never ran them
@@ -1202,11 +1452,12 @@ function asyncConnector(): ConnectorSource[] {
 
 async function asyncUnit(
     mutate?: (connectors: ConnectorSource[]) => void,
+    id = "asyncdemo#jobs",
 ): Promise<SealedUnit> {
     const connectors = asyncConnector();
     mutate?.(connectors);
     const bundle = await compileBundle(connectors, COMPILE_OPTS);
-    return sealUnit(bundle, "asyncdemo#jobs");
+    return sealUnit(bundle, id);
 }
 
 /** Highest of the contract floors — the shape `minEngineVersion` is
@@ -1268,6 +1519,43 @@ Deno.test("lifecycle: utils.http spells lists like the declarative path — repe
         seen[0].url,
         "https://api.asyncdemo.test/jobs?scalar=one&ids=a&ids=b",
     );
+});
+
+Deno.test("path substitution: the lifecycle's ctx.data.request is guarded too", async () => {
+    // the OTHER call site: requestInfo() builds the url a lifecycle fn reads
+    // as data.request.url — same choke point, so the same refusal, before
+    // the start fn ever runs
+    const mutate = (connectors: ConnectorSource[]) => {
+        const endpoint = connectors[0].endpoints[0];
+        endpoint.def.request = { method: "POST", path: "/jobs/{id}" };
+        endpoint.def.input = {
+            schema: {
+                body: z.object({ q: z.string() }),
+                pathParams: z.object({ id: z.string() }),
+            },
+        };
+    };
+    const unit = await asyncUnit(mutate, "asyncdemo#jobs/{id}");
+    const seen: { url?: string } = {};
+    const engine = new Engine({
+        transport: jsonTransport(201, { jobId: "j1" }, seen),
+    });
+    const loaded = await engine.load(unit);
+    for (const id of [".", ".."]) {
+        await expectCode(
+            loaded.start({ body: { q: "hi" }, pathParams: { id } }),
+            EngineErrorCode.INVALID_INPUT,
+        );
+    }
+    assertEquals(seen.url, undefined);
+    // a missing param is INVALID_INPUT too: an ordinary value must still
+    // start, substituted and encoded, so the refusal above is the dot check
+    const started = await loaded.start({
+        body: { q: "hi" },
+        pathParams: { id: "a/b" },
+    });
+    assert(started.kind === "RUNNING");
+    assertEquals(seen.url, "https://api.asyncdemo.test/jobs/a%2Fb");
 });
 
 // ---------------------------------------------------------------------------
@@ -1901,6 +2189,196 @@ Deno.test("lifecycle: run() timeout stops the vendor job then throws TIMEOUT", a
     assertEquals(seen[seen.length - 1], {
         method: "POST",
         url: "https://api.asyncdemo.test/jobs/j1/abort",
+    });
+});
+
+/** A run() that outlives its budget DETERMINISTICALLY: runMs 3_500 with a
+ *  clock advancing 1s per read, so TIMEOUT fires after start + one poll,
+ *  whatever the wall clock says. `mutate` shapes the provider (the
+ *  teardown under test, a metered cadence, …); `logger` captures lines;
+ *  `seen` records the wire calls. */
+async function timeoutRun(
+    mutate: (connectors: ConnectorSource[]) => void,
+    logger?: Logger,
+    seen?: Array<{ method: string; url: string }>,
+) {
+    let fakeMs = 0;
+    const engine = new Engine({
+        transport: scriptTransport([
+            { status: 201, body: { jobId: "j1" } },
+            { status: 200, body: { status: "running" } },
+            { status: 200, body: { status: "running" } },
+            { status: 200, body: { status: "running" } },
+        ], seen),
+        ...INSTANT_SLEEP,
+        now: () => new Date(fakeMs += 1_000),
+        ...(logger ? { logger } : {}),
+    });
+    return await engine.load(
+        await asyncUnit((connectors) => {
+            connectors[0].provider.timeouts = {
+                requestMs: 1_000,
+                runMs: 3_500,
+                pollMs: 5,
+            };
+            mutate(connectors);
+        }),
+    );
+}
+
+Deno.test("lifecycle: run() timeout carries the UNRESOLVED stop verdict and its handle", async () => {
+    // the hook below is a CLOSED TERM (AGENT.md): it may close over NOTHING
+    // from this test, so the reason is a LITERAL in there. This constant is
+    // only the assertion's copy of it — the two MUST stay identical.
+    const reason = "vendor never reached a terminal state in budget";
+    const loaded = await timeoutRun((connectors) => {
+        // teardown ran but could not observe settlement — UNRESOLVED is
+        // the money-critical verdict (design D34). Own params + whitelisted
+        // globals only; `kind` is the string literal StopKind.UNRESOLVED
+        // compares equal to.
+        connectors[0].provider.lifecycle!.stop = async () => ({
+            kind: "UNRESOLVED",
+            reason: "vendor never reached a terminal state in budget",
+            state: { externalRunId: "j1", stage: "aborting" },
+        });
+    });
+    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.TIMEOUT);
+    assert(error.details, "a TIMEOUT must carry the stop outcome");
+    assert(error.details.stop.kind === StopKind.UNRESOLVED);
+    // the fn's own last sighting survives verbatim — reason AND state
+    assertEquals(error.details.stop.reason, reason);
+    assertEquals(error.details.stop.state.externalRunId, "j1");
+    assertEquals(error.details.stop.state.stage, "aborting");
+    // …and the last THREADED state rides along beside it
+    assertEquals(error.details.state.externalRunId, "j1");
+    // the message alone is actionable in a log line
+    assert(error.message.includes("stop: UNRESOLVED"));
+    assert(error.message.includes("externalRunId: j1"));
+});
+
+Deno.test("lifecycle: run() timeout on a void teardown still carries externalRunId", async () => {
+    const loaded = await timeoutRun((connectors) => {
+        // fire-and-forget teardown: stop() states STOPPED_UNSETTLED and
+        // has NO state of its own — the threaded state is the only handle
+        connectors[0].provider.lifecycle!.stop = async () => {};
+    });
+    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.TIMEOUT);
+    assert(error.details);
+    assertEquals(error.details.stop.kind, StopKind.STOPPED_UNSETTLED);
+    assertEquals("state" in error.details.stop, false);
+    // the vendor job id is recoverable anyway
+    assertEquals(error.details.state.externalRunId, "j1");
+    // LAST threaded state, not the first: one poll tick was spent
+    assertEquals(error.details.state.timing.attempts, 1);
+    assert(error.message.includes("stop: STOPPED_UNSETTLED"));
+    assert(error.message.includes("externalRunId: j1"));
+});
+
+Deno.test("lifecycle: a submit left unanswered times out with the run handle", async () => {
+    const seen: Array<{ method: string; url: string }> = [];
+    const loaded = await timeoutRun(
+        (connectors) => {
+            // heygen's voice clone: an unanswered submit keeps the run open at
+            // stage "submit" and resends under the run-stable key. The vendor
+            // never named a job, so runId is the only handle to it.
+            const lifecycle = connectors[0].provider.lifecycle!;
+            lifecycle.start = async ({ data, utils }) => {
+                await utils.http({
+                    method: "POST",
+                    path: "/submit/" + encodeURIComponent(data.run.runId),
+                });
+                return { kind: "RUNNING", state: { stage: "submit" } };
+            };
+            lifecycle.poll = async () => ({
+                kind: "RUNNING",
+                state: { stage: "submit" },
+            });
+            lifecycle.stop = async () => {};
+        },
+        undefined,
+        seen,
+    );
+    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.TIMEOUT);
+    assert(error.details);
+    assertEquals(error.details.state.externalRunId, undefined);
+    // the handle on the error IS the one the submit carried
+    const runId = error.details.run.runId;
+    assertEquals(seen[0].url, `https://api.asyncdemo.test/submit/${runId}`);
+    assert(error.message.includes("externalRunId: unknown"));
+    assert(error.message.includes(`runId: ${runId}`));
+});
+
+Deno.test("lifecycle: a throwing teardown on a METERED doc times out as UNRESOLVED", async () => {
+    const logs: Array<{ level: string; message: string; fields?: unknown }> =
+        [];
+    const at =
+        (level: string) =>
+        (message: string, fields?: Record<string, unknown>) => {
+            logs.push({ level, message, fields });
+        };
+    const logger: Logger = {
+        debug: at("debug"),
+        info: at("info"),
+        warn: at("warn"),
+        error: at("error"),
+        child: () => logger,
+    };
+    const loaded = await timeoutRun((connectors) => {
+        // mid-run re-pricing (design D40): this doc BILLS while it runs, so
+        // a teardown that throws is a money question, not a cleanup detail
+        connectors[0].provider.usage = {
+            ...connectors[0].provider.usage!,
+            updateEstimateEveryMs: 30_000,
+        };
+        connectors[0].provider.lifecycle!.stop = async () => {
+            throw new Error("vendor abort rejected");
+        };
+    }, logger);
+    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    assert(error instanceof EngineError);
+    assertEquals(error.code, EngineErrorCode.TIMEOUT);
+    assert(error.details);
+    assert(error.details.stop.kind === StopKind.UNRESOLVED);
+    // stop()'s swallow path states WHY, and merges the last known state
+    assert(String(error.details.stop.reason).includes("lifecycle.stop failed"));
+    assertEquals(error.details.stop.state.externalRunId, "j1");
+    assertEquals(error.details.state.externalRunId, "j1");
+    // money-critical ⇒ an ERROR line naming the handle, never just a warn
+    const line = logs.find((entry) => entry.level === "error");
+    assert(line, "an UNRESOLVED timeout must log at error level");
+    assert(line.message.includes("UNRESOLVED"));
+    const fields = line.fields as Record<string, unknown>;
+    assertEquals(fields.externalRunId, "j1");
+    assertEquals(fields.runId, error.details.run.runId);
+    assertEquals(fields.stop, StopKind.UNRESOLVED);
+});
+
+Deno.test("lifecycle: a timeout whose teardown SETTLES returns the result, not an error", async () => {
+    const loaded = await timeoutRun((connectors) => {
+        // the teardown observed the terminal state inside its budget: the
+        // COMPLETED outcome settles through the one pipeline (metered work
+        // that already happened bills at stop) — the path that must stay
+        // untouched
+        connectors[0].provider.lifecycle!.stop = async () => ({
+            kind: "COMPLETED",
+            httpStatus: 200,
+            output: [{ id: "a" }],
+        });
+    });
+    const result = await loaded.run({ body: { q: "x" } });
+    assertEquals(result.kind, "COMPLETED");
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    // 1 RESULT × 0.5 — the settle ran exactly as it did before
+    assertEquals(result.usage, {
+        credits: { default: 0.5 },
+        evidence: { "RESULT": 1 },
     });
 });
 
@@ -2639,4 +3117,411 @@ Deno.test("MISSING_CREDENTIAL names the variables THIS doc's shape asks for, not
         !error.message.includes("DEMO_API_KEY"),
         `no bare alias for a named field, got: ${error.message}`,
     );
+});
+
+Deno.test("lifecycle: run cleans up after poll and sleep failures without replacing the error", async () => {
+    for (const phase of ["poll", "sleep"] as const) {
+        const failure = new EngineError(
+            EngineErrorCode.EXECUTION_FAILED,
+            "original failure",
+        );
+        const seen: string[] = [];
+        const transport: Transport = {
+            execute: async (request) => {
+                seen.push(request.method + " " + request.url);
+                if (request.url.endsWith("/abort")) {
+                    throw new Error("cleanup failed");
+                }
+                if (request.method === "POST") {
+                    return {
+                        status: 201,
+                        headers: {},
+                        body: JSON.stringify({ jobId: "j1" }),
+                    };
+                }
+                throw failure;
+            },
+        };
+        const loaded = await new Engine({
+            transport,
+            sleep: async () => {
+                if (phase === "sleep") throw failure;
+            },
+        }).load(await asyncUnit());
+        const error = await assertRejects(() =>
+            loaded.run({ body: { q: "x" } })
+        );
+        assertEquals(error, failure);
+        assertEquals(
+            seen.filter((url) => url.endsWith("/jobs/j1/abort")).length,
+            1,
+        );
+    }
+});
+
+/** asyncdemo's wire with a scripted poll: start answers j1, abort answers
+ *  200, items answer one row, and every `GET /jobs/j1` asks `poll()`. */
+function pollScriptTransport(
+    seen: string[],
+    poll: () => { status: number; body: unknown },
+): Transport {
+    const reply = (status: number, body: unknown) => ({
+        status,
+        headers: {},
+        body: JSON.stringify(body),
+    });
+    return {
+        execute: async (request) => {
+            const path = request.url.replace("https://api.asyncdemo.test", "");
+            seen.push(request.method + " " + path);
+            if (path.endsWith("/abort")) return reply(200, {});
+            if (request.method === "POST") return reply(201, { jobId: "j1" });
+            if (path === "/jobs/j1") {
+                const answer = poll();
+                return reply(answer.status, answer.body);
+            }
+            return reply(200, [{ id: "a" }]);
+        },
+    };
+}
+
+function captureLogs(): {
+    logger: Logger;
+    logs: Array<
+        { level: string; message: string; fields?: Record<string, unknown> }
+    >;
+} {
+    const logs: Array<
+        { level: string; message: string; fields?: Record<string, unknown> }
+    > = [];
+    const at =
+        (level: string) =>
+        (message: string, fields?: Record<string, unknown>) => {
+            logs.push({ level, message, fields });
+        };
+    const logger: Logger = {
+        debug: at("debug"),
+        info: at("info"),
+        warn: at("warn"),
+        error: at("error"),
+        child: () => logger,
+    };
+    return { logger, logs };
+}
+
+Deno.test("lifecycle: a failed poll stops the job at once and is never retried", async () => {
+    // a retriable failure too: a poll may itself send paid work (cloro's
+    // first poll is its paid request), so polling again could pay twice
+    for (
+        const code of [
+            EngineErrorCode.EXECUTION_FAILED,
+            EngineErrorCode.DECODE_FAILED,
+        ]
+    ) {
+        const failure = new EngineError(code, "poll failed");
+        const seen: string[] = [];
+        const { logger, logs } = captureLogs();
+        const loaded = await new Engine({
+            transport: pollScriptTransport(seen, () => {
+                throw failure;
+            }),
+            ...INSTANT_SLEEP,
+            logger,
+        }).load(await asyncUnit());
+        const error = await assertRejects(() =>
+            loaded.run({ body: { q: "x" } })
+        );
+        assertEquals(error, failure);
+        assertEquals(seen, [
+            "POST /jobs",
+            "GET /jobs/j1",
+            "POST /jobs/j1/abort",
+        ]);
+        // the trace a caller needs to find the job again
+        const line = logs.find((entry) =>
+            entry.message === "failed run cleanup finished"
+        );
+        assert(line, "the cleanup is logged with its verdict and handles");
+        assertEquals(line.fields?.externalRunId, "j1");
+        assertEquals(line.fields?.stop, StopKind.STOPPED_UNSETTLED);
+        assert(typeof line.fields?.runId === "string");
+    }
+});
+
+Deno.test("lifecycle: a failed run logs a metered job it left UNRESOLVED", async () => {
+    const failure = new EngineError(
+        EngineErrorCode.EXECUTION_FAILED,
+        "vendor unreachable",
+    );
+    const seen: string[] = [];
+    const { logger, logs } = captureLogs();
+    const loaded = await new Engine({
+        transport: pollScriptTransport(seen, () => {
+            throw failure;
+        }),
+        ...INSTANT_SLEEP,
+        logger,
+    }).load(
+        await asyncUnit((connectors) => {
+            // bills while it runs (design D40): a teardown that throws is
+            // a money question
+            connectors[0].provider.usage = {
+                ...connectors[0].provider.usage!,
+                updateEstimateEveryMs: 30_000,
+            };
+            connectors[0].provider.lifecycle!.stop = async () => {
+                throw new Error("vendor abort rejected");
+            };
+        }),
+    );
+    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    // the poll error survives the teardown's
+    assertEquals(error, failure);
+    assertEquals(seen.filter((call) => call === "GET /jobs/j1").length, 1);
+    const line = logs.find((entry) => entry.level === "error");
+    assert(line, "a metered job left UNRESOLVED must log at error level");
+    assert(line.message.includes("UNRESOLVED"));
+    assertEquals(line.fields?.stop, StopKind.UNRESOLVED);
+    assertEquals(line.fields?.externalRunId, "j1");
+    assert(typeof line.fields?.runId === "string");
+});
+
+Deno.test("lifecycle: a failed run does not turn a settling stop into its result", async () => {
+    const failure = new EngineError(
+        EngineErrorCode.DECODE_FAILED,
+        "garbled poll body",
+    );
+    const seen: string[] = [];
+    const { logger, logs } = captureLogs();
+    const loaded = await new Engine({
+        transport: pollScriptTransport(seen, () => {
+            throw failure;
+        }),
+        ...INSTANT_SLEEP,
+        logger,
+    }).load(
+        await asyncUnit((connectors) => {
+            connectors[0].provider.lifecycle!.stop = async () => ({
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: [{ id: "a" }],
+            });
+        }),
+    );
+    // like the hosted poll-error path: the run fails, the log keeps the trace
+    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    assertEquals(error, failure);
+    const line = logs.find((entry) =>
+        entry.message === "failed run cleanup finished"
+    );
+    assert(line);
+    assertEquals(line.fields?.stop, "COMPLETED");
+});
+
+Deno.test("lifecycle: a failed run without a stop hook does not claim it stopped the job", async () => {
+    const seen: string[] = [];
+    const { logger, logs } = captureLogs();
+    const loaded = await new Engine({
+        transport: pollScriptTransport(seen, () => {
+            throw new EngineError(
+                EngineErrorCode.DECODE_FAILED,
+                "garbled poll body",
+            );
+        }),
+        ...INSTANT_SLEEP,
+        logger,
+    }).load(
+        await asyncUnit((connectors) => {
+            delete connectors[0].provider.lifecycle!.stop;
+        }),
+    );
+    await assertRejects(() => loaded.run({ body: { q: "x" } }));
+    // nothing was cancelled upstream, so nothing may say it was
+    assertEquals(seen.filter((call) => call.endsWith("/abort")), []);
+    assert(!logs.some((entry) => entry.message.includes("stopped")));
+    const line = logs.find((entry) =>
+        entry.message === "failed run cleanup finished"
+    );
+    assert(line, "the cleanup is logged with its verdict and handles");
+    assertEquals(line.fields?.stop, StopKind.STOPPED_UNSETTLED);
+    assertEquals(line.fields?.externalRunId, "j1");
+});
+
+Deno.test("lifecycle: an abort reason String() cannot convert still comes back as is", async () => {
+    // any value is a valid abort reason; this one throws in String()
+    const controller = new AbortController();
+    controller.abort(Object.create(null));
+    const seen: string[] = [];
+    const loaded = await new Engine({
+        transport: pollScriptTransport(seen, () => ({
+            status: 200,
+            body: { status: "running" },
+        })),
+    }).load(await asyncUnit()); // the engine's own sleeper honours the signal
+    let caught: unknown;
+    try {
+        await loaded.run({ body: { q: "x" } }, { signal: controller.signal });
+    } catch (error) {
+        caught = error;
+    }
+    assert(
+        caught === controller.signal.reason,
+        "the caller gets its own abort reason back, not a logging TypeError",
+    );
+    assertEquals(seen, ["POST /jobs", "POST /jobs/j1/abort"]);
+});
+
+Deno.test("lifecycle: cleanup that throws never replaces the caller's error", async () => {
+    // a host logger that throws at one level
+    const throwingAt = (level: "warn" | "error"): Logger => {
+        const logger: Logger = {
+            debug() {},
+            info() {},
+            warn() {
+                if (level === "warn") throw new Error("warn broke");
+            },
+            error() {
+                if (level === "error") throw new Error("error broke");
+            },
+            child: () => logger,
+        };
+        return logger;
+    };
+    // warn: a void stop logs "cleanup finished"; error: a metered doc whose
+    // stop throws logs UNRESOLVED
+    for (const level of ["warn", "error"] as const) {
+        const controller = new AbortController();
+        controller.abort(new Error("caller gave up"));
+        const loaded = await new Engine({
+            transport: pollScriptTransport([], () => ({
+                status: 200,
+                body: { status: "running" },
+            })),
+            logger: throwingAt(level),
+        }).load(
+            await asyncUnit((connectors) => {
+                if (level === "warn") return;
+                connectors[0].provider.usage = {
+                    ...connectors[0].provider.usage!,
+                    updateEstimateEveryMs: 30_000,
+                };
+                connectors[0].provider.lifecycle!.stop = async () => {
+                    throw new Error("vendor abort rejected");
+                };
+            }),
+        );
+        let caught: unknown;
+        try {
+            await loaded.run({ body: { q: "x" } }, {
+                signal: controller.signal,
+            });
+        } catch (error) {
+            caught = error;
+        }
+        assert(
+            caught === controller.signal.reason,
+            `a logger throwing at ${level} must not replace the abort reason`,
+        );
+    }
+    // String() throws on a revoked Proxy, a valid abort reason too: the log
+    // line still goes out, and the caller gets the Proxy back
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    revoke();
+    const controller = new AbortController();
+    controller.abort(proxy);
+    const { logger, logs } = captureLogs();
+    const loaded = await new Engine({
+        transport: pollScriptTransport([], () => ({
+            status: 200,
+            body: { status: "running" },
+        })),
+        logger,
+    }).load(await asyncUnit());
+    let caught: unknown;
+    try {
+        await loaded.run({ body: { q: "x" } }, { signal: controller.signal });
+    } catch (error) {
+        caught = error;
+    }
+    assert(caught === proxy, "the caller gets its own abort reason back");
+    const line = logs.find((entry) =>
+        entry.message === "failed run cleanup finished"
+    );
+    assertEquals(line?.fields?.error, "[value String() cannot convert]");
+});
+
+Deno.test("lifecycle: failed settlement of a completed stop remains unresolved", async () => {
+    for (const broken of [true, false]) {
+        const unit = await asyncUnit((connectors) => {
+            connectors[0].provider.lifecycle!.stop = async () => ({
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: [1, 2],
+            });
+            if (broken) {
+                connectors[0].endpoints[0].def.output = {
+                    schema: z.object({ required: z.string() }),
+                };
+            }
+        });
+        const loaded = await new Engine({ transport: scriptTransport([]) })
+            .load(unit);
+        const state = testState({ externalRunId: "j1" });
+        const result = await loaded.stop({ body: { q: "x" } }, state);
+        assertEquals(result.kind, broken ? "UNRESOLVED" : "COMPLETED");
+        if (result.kind === "UNRESOLVED") {
+            assertEquals(result.state.externalRunId, "j1");
+            // the reason says the vendor finished: settling failed, not
+            // the stop call
+            assert(
+                result.reason?.startsWith(
+                    "settling the stop's COMPLETED outcome failed",
+                ),
+                `reason: ${result.reason}`,
+            );
+        }
+    }
+});
+
+Deno.test("lifecycle: a stop fn that throws is UNRESOLVED only on a metered doc", async () => {
+    // no outcome came back: an unmetered doc owes nothing, a doc that bills
+    // mid-run needs reconciling. Object.create(null) has no toString, and
+    // neither the log nor the reason may throw on it
+    const cases = [
+        { metered: false, plain: true, kind: StopKind.STOPPED_UNSETTLED },
+        { metered: false, plain: false, kind: StopKind.STOPPED_UNSETTLED },
+        { metered: true, plain: false, kind: StopKind.UNRESOLVED },
+    ];
+    for (const { metered, plain, kind } of cases) {
+        const loaded = await new Engine({ transport: scriptTransport([]) })
+            .load(
+                await asyncUnit((connectors) => {
+                    if (metered) {
+                        connectors[0].provider.usage = {
+                            ...connectors[0].provider.usage!,
+                            updateEstimateEveryMs: 30_000,
+                        };
+                    }
+                    connectors[0].provider.lifecycle!.stop = plain
+                        ? async () => {
+                            throw new Error("vendor abort rejected");
+                        }
+                        : async () => {
+                            throw Object.create(null);
+                        };
+                }),
+            );
+        const result = await loaded.stop(
+            { body: { q: "x" } },
+            testState({ externalRunId: "j1" }),
+        );
+        assertEquals(result.kind, kind);
+        if (result.kind === StopKind.UNRESOLVED) {
+            assertEquals(
+                result.reason,
+                "lifecycle.stop failed: [value String() cannot convert]",
+            );
+            assertEquals(result.state.externalRunId, "j1");
+        }
+    }
 });

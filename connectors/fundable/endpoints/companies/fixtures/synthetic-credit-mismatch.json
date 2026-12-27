@@ -1,0 +1,31 @@
+{
+    "name": "synthetic-credit-mismatch",
+    "description": "SYNTHETIC chain for fundable#companies: two company rows and one reported credit exercise vendor claim precedence.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://www.tryfundable.ai/api/v1/companies",
+                "body": { "page_size": 2 }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "companies": [
+                            { "name": "Acme Robotics" },
+                            { "name": "Globex Bio" }
+                        ]
+                    },
+                    "meta": {
+                        "total_count": 2,
+                        "page": 0,
+                        "page_size": 2,
+                        "credits_used": 1
+                    }
+                }
+            }
+        }
+    ]
+}

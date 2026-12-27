@@ -1,0 +1,47 @@
+{
+    "name": "cl-cases-changes-ok",
+    "description": "US Case Changes: recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?since=2026-12-01T00%3A00%3A00Z&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "caseId": "USCASE_8F9DB740859DC1E98621",
+                            "changeType": "upsert",
+                            "change": "updated",
+                            "updatedAt": "2026-12-01T00:40:20.885488Z",
+                            "courtId": "US_FED_AKD",
+                            "caseName": "Talmadge v. Medical Advisory Committee Member (s)",
+                            "decisionDate": "2023-05-12",
+                            "decisionDatePrecision": "day"
+                        },
+                        {
+                            "caseId": "USCASE_A8F94E54E86B4E5A3E47",
+                            "changeType": "upsert",
+                            "change": "updated",
+                            "updatedAt": "2026-12-01T00:40:20.891388Z",
+                            "courtId": "US_FED_AKD",
+                            "caseName": "Talmadge v. Medical Advisory Committee Member (s)",
+                            "decisionDate": "2023-11-06",
+                            "decisionDatePrecision": "day"
+                        }
+                    ],
+                    "count": 2,
+                    "since": "2026-12-01T00:00:00Z",
+                    "asOf": "2026-12-07T14:15:52.410950Z",
+                    "dataVersion": "20261122T063017Z+20261207T142001Z",
+                    "hasMore": true,
+                    "nextCursor": "MjAyNi0xMi0wMVQwMDo0MDoyMC44OTEzODgrMDA6MDB8VVNDQVNFX0E4Rjk0RTU0RTg2QjRFNUEzRTQ3fDFhYWRjOGUy",
+                    "creditsConsumed": 1,
+                    "processingTimeMs": 789.5
+                }
+            }
+        }
+    ]
+}
