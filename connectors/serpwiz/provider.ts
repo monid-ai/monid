@@ -50,8 +50,9 @@ export default defineProvider({
     usage: {
         /** The pool is US dollars (the exa posture): pinned vendor unit
          *  price, $0.0001125 per successful call on both endpoints (the
-         *  public card: $0.1125 per 1,000 queries), re-audited on
-         *  repricing. */
+         *  public card, https://serpwiz.com/pricing, checked 2026-12-27:
+         *  $0.1125 per 1,000 queries prepaid yearly or topped up in
+         *  USDC; $0.15 billed monthly), re-audited on repricing. */
         credits: { default: { label: "US dollars" } },
     },
 });

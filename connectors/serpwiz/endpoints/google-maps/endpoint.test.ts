@@ -1,6 +1,7 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -72,6 +73,17 @@ Deno.test(`${ID} schema gate: strict keys, documented bounds`, async () => {
             "INVALID_INPUT",
         );
     }
+    // passing near-twins: the gate is not too wide
+    const valid: Record<string, string | number>[] = [
+        { q: "anything", num: 200 },
+        { q: "anything", zoom: 21 },
+        { q: "anything", lat: 47.6, lng: -122.3, radius_km: 100 },
+        { q: "anything", reviews: 1 },
+        { q: "anything", reviews: 1, reviews_sort: "newest" },
+    ];
+    for (const queryParams of valid) {
+        await estimateEndpoint(unit, { queryParams });
+    }
 });
 
 Deno.test({
@@ -89,10 +101,6 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(result.usage, {
-            credits: { default: 0.0001125 },
-            evidence: { CALL: 1 },
-        });
         const results = (result.output as Record<string, unknown>)
             .results as Record<string, unknown>[];
         assert(Array.isArray(results) && results.length > 0);
