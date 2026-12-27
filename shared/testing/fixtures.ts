@@ -335,9 +335,7 @@ export function recordingFetch(
         const slot: Slot = { done: false };
         pending.push(slot);
         try {
-            return await capture(input, init, (call) => {
-                slot.call = call;
-            });
+            return await capture(input, init, slot);
         } finally {
             // A rejected fetch releases its position without recording a call.
             slot.done = true;
@@ -351,7 +349,7 @@ export function recordingFetch(
     async function capture(
         input: URL | RequestInfo,
         init: RequestInit | undefined,
-        save: (call: RecordedCall) => void,
+        slot: Slot,
     ): Promise<Response> {
         const url = typeof input === "string"
             ? input
@@ -366,7 +364,7 @@ export function recordingFetch(
         const text = await response.text();
         const parsedBody = parseMaybeJson(text);
         const headers = pickRecordedHeaders(response.headers);
-        save({
+        slot.call = {
             req: {
                 method,
                 url,
@@ -377,7 +375,7 @@ export function recordingFetch(
                 ...(headers !== undefined ? { headers } : {}),
                 body: parsedBody !== undefined ? parsedBody : text,
             },
-        });
+        };
         return new Response(
             [204, 205, 304].includes(response.status) ? null : text,
             {
