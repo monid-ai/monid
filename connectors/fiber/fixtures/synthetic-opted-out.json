@@ -1,0 +1,18 @@
+{
+    "name": "opted-out",
+    "description": "Synthetic: shape follows Fiber's response schema (fiber-ai/backend, 2026-11); no recorded call. Person or email on the opt-out list: 410 {message}, nothing charged. Shared chain: {{request.url}} binds to the endpoint under test.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 410,
+                "body": {
+                    "message": "This person has opted out of Fiber's data. No data is returned and no credits are charged."
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,56 @@
+{
+    "name": "recorded-bing-aimode",
+    "description": "Real recording, 2026-12-13, cut down: the text keeps its first lines, and 2 of the 10 citation pills are left, one for each source.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.cloro.dev/v1/monitor/bing/aimode",
+                "body": {
+                    "prompt": "What is the best CRM for small businesses?",
+                    "country": "US"
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "6"
+                },
+                "body": {
+                    "success": true,
+                    "result": {
+                        "text": "The best all‑around CRM for most small businesses in 2026 is Pipedrive, thanks to its intuitive pipeline management, strong user ratings, and ease of setup. If you want a free option, Bigin by Zoho CRM is the top pick, while Freshsales stands out for AI‑powered automation.\n\nBest CRM Options for Small Businesses (2026)",
+                        "sources": [
+                            {
+                                "label": "10 Best CRM Software for Small Businesses in 2026 - SaaSworthy",
+                                "url": "https://www.saasworthy.com/blog/best-crm-software-for-small-business",
+                                "position": 1
+                            },
+                            {
+                                "label": "12 Best CRM Software Options for Small Businesses in 2026",
+                                "url": "https://www.cloudtalk.io/blog/best-crm-software-for-small-businesses/",
+                                "position": 2
+                            }
+                        ],
+                        "citationPills": [
+                            {
+                                "label": "10 Best CRM Software for Small Businesses in 2026 - SaaSworthy",
+                                "citationPillId": 1,
+                                "url": "https://www.saasworthy.com/blog/best-crm-software-for-small-business",
+                                "domain": "saasworthy.com",
+                                "position": 1
+                            },
+                            {
+                                "label": "12 Best CRM Software Options for Small Businesses in 2026",
+                                "citationPillId": 7,
+                                "url": "https://www.cloudtalk.io/blog/best-crm-software-for-small-businesses/",
+                                "domain": "cloudtalk.io",
+                                "position": 2
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

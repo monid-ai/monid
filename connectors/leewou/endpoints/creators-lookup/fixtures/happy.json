@@ -1,0 +1,35 @@
+{
+    "name": "happy",
+    "description": "Recorded 2026-12-09: lookup \"liquidd\", limit 2. Free: no credits header. The small second account is pseudonymized.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/creators/lookup?platform=instagram&query=liquidd&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "creators": [
+                        {
+                            "id": "6231587801",
+                            "username": "liquiddeath",
+                            "full_name": "Liquid Death",
+                            "picture": "https://imgp.sptds.icu/v2?mb0KwpL92uYofJiSjDn1%2F6peL1lBwv3s%2BUvShHERlDZj4UrfWGAy5Wf6hqrZWyBGLLtCwdVeF9A9%2BN3tHiufdS5UdtCpvoqhUaNTAHnn1W%2BhrVrbBpVQiejSCHJDejPcWwq5%2BhsabX0Nc9aXCBbcsw%3D%3D",
+                            "followers": 6894135,
+                            "is_verified": true
+                        },
+                        {
+                            "id": "10000000002",
+                            "username": "liquid.example",
+                            "full_name": "Liquid Example",
+                            "picture": "https://example.com/liquid.example.jpg",
+                            "followers": 7475,
+                            "is_verified": false
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

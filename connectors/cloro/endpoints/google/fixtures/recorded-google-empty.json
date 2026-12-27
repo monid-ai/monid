@@ -1,0 +1,30 @@
+{
+    "name": "recorded-google-empty",
+    "description": "Real recording, 2026-12-13, complete: a search that finds nothing, which cloro charges 5 for.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.cloro.dev/v1/monitor/google",
+                "body": {
+                    "query": "site:example.com zqxvkjwpl",
+                    "country": "US"
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "5"
+                },
+                "body": {
+                    "success": true,
+                    "result": {
+                        "organicResults": [],
+                        "peopleAlsoAsk": [],
+                        "relatedSearches": []
+                    }
+                }
+            }
+        }
+    ]
+}

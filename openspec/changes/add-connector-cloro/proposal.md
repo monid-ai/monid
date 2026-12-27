@@ -27,23 +27,21 @@ response. No new engine capability is necessary.
 - **The vendor meter is a header.** cloro puts the credits it charged in
   `X-Credits-Charged`, not in the body. The provider declares a sync
   `lifecycle.start` relay (the ahrefs pattern) that reads the header into
-  `state.data.creditsCharged`, and a provider `usage.consolidate` that
-  claims it. The claim includes per-organization overrides and the AI Mode
-  product adjustment. A missing or malformed header falls back to the card.
-- **The def is cloro's rate card.** Each endpoint is a COMPOSITE: a `call`
-  line (base credits + the 2-credit sync surcharge) and one PER_UNIT line per
-  add-on the request can turn on:
+  `state.data.creditsCharged`, and each endpoint's `usage.consolidate`
+  claims it for an answer that holds something (update-connector-cloro). The
+  claim includes per-organization overrides. A missing or malformed header
+  falls back to the card.
+- **The def is cloro's rate card.** Each endpoint is a `call` line (base
+  credits + the 2-credit sync surcharge) and one PER_UNIT line per add-on
+  the request can turn on:
   - `state_targeting` (+2) on ChatGPT, Gemini, Copilot, Perplexity.
-  - `raw_data` (+2, once) on ChatGPT for any of `rawResponse`,
-    `searchQueries`, `ads`, `shopping`.
+  - `shopping_product` (+0.5 per product whose offers load) on ChatGPT for
+    `shopping`. The estimate holds 4; the header settles the count.
   - `ai_overview` (+2, once) on Google for `aioverview` or `paaAioverview`.
   - `extra_page` (+2 per page after the first) on Google and Google News.
     For a Google `url` request, the page count comes from the URL's `num`,
     as cloro derives it.
-  - `expanded_product` (+1 per cluster returned, at most 6) on AI Mode.
-    The estimate holds the documented maximum of 6; evidence counts
-    `result.productResults`.
-  Rate card: https://cloro.dev/docs/guides/providers, checked 2026-09-21.
+  Rate card: https://cloro.com/docs/guides/providers, checked 2026-12-13.
 - **Faithful mirrors.** Each `schema/inputs.ts` mirrors the OpenAPI request
   body with optionality only. cloro rejects unknown fields
   (`additionalProperties: false`), so the mirrors are strict objects.

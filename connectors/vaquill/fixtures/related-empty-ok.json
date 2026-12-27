@@ -1,0 +1,99 @@
+{
+    "name": "related-empty-ok",
+    "description": "Neighbors of the only section in its container: recorded live 2026-12-13. Vaquill refunded it.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/statutes/section/CONST_US_A7_S1/related"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "section": {
+                        "actId": "CONST_US_A7_S1",
+                        "citation": "U.S. Const. art. VII, § 1",
+                        "citationShort": "U.S. Const. art. VII, § 1",
+                        "title": "US Constitution > Article VII > Section 1",
+                        "corpusType": "CONSTITUTION",
+                        "state": "federal",
+                        "source": null,
+                        "authority": "constitution",
+                        "binding": true,
+                        "year": 1788,
+                        "relevanceScore": null,
+                        "excerpt": "The Ratification of the Conventions of nine States, shall be sufficient for the Establishment of this Constitution between the States so ratifying the Same.",
+                        "body": null,
+                        "titleNumber": null,
+                        "titleName": "US Constitution",
+                        "chapter": null,
+                        "chapterName": null,
+                        "sectionNumber": "1",
+                        "sectionTitle": "Article VII, Section 1",
+                        "displayPath": "US Constitution > Article VII > Section 1",
+                        "breadcrumb": [
+                            {
+                                "label": "US Constitution"
+                            },
+                            {
+                                "label": "Article VII"
+                            },
+                            {
+                                "label": "Section 1"
+                            }
+                        ],
+                        "parent": {
+                            "corpusType": "CONSTITUTION",
+                            "article": "Article VII"
+                        },
+                        "subchapter": null,
+                        "subchapterName": null,
+                        "part": null,
+                        "partName": null,
+                        "subpart": null,
+                        "subpartName": null,
+                        "popularName": null,
+                        "actStatus": "in_force",
+                        "goodLawStatus": "unknown",
+                        "goodLawBasis": "no_repeal_signal",
+                        "currencyNote": null,
+                        "issueDate": null,
+                        "amendmentYears": null,
+                        "lastAmendedYear": null,
+                        "amendmentsCount": 0,
+                        "currentThrough": null,
+                        "effectiveDate": null,
+                        "historyEffectiveDate": null,
+                        "history": null,
+                        "htmlUrl": null,
+                        "pdfUrl": "https://statutes-us.vaquill.ai/constitution/pdf/us_constitution.pdf",
+                        "xmlUrl": null,
+                        "textUrl": "https://statutes-us.vaquill.ai/constitution/sections/CONST_US_A7_S1.txt",
+                        "originalFileUrl": "https://statutes-us.vaquill.ai/constitution/source/articlevii.html",
+                        "formatsAvailable": [
+                            "pdf",
+                            "txt"
+                        ],
+                        "stateHtmlUrl": "https://statutes-us.vaquill.ai/constitution/source/articlevii.html",
+                        "wordCount": 24,
+                        "articleNumber": "Article VII",
+                        "matchSegment": null,
+                        "matchNoteYear": null,
+                        "displayLabel": "US Constitution > Article VII > Section 1",
+                        "externalUrl": "https://constitution.congress.gov/constitution/article-7/",
+                        "sourceUrl": "https://constitution.congress.gov/constitution/article-7/",
+                        "sourceUrlNote": null
+                    },
+                    "previous": [],
+                    "next": [],
+                    "container": "US Constitution > Article VII > Section 1",
+                    "truncated": false,
+                    "note": "This is the only section of its container (its chapter, part or title), so `previous` and `next` are both empty. Neighbours stay within one container and adjacent containers are not traversed, so the code may continue in the neighbouring chapter.",
+                    "resolvedFrom": null,
+                    "processingTimeMs": 984.8,
+                    "creditsConsumed": 0
+                }
+            }
+        }
+    ]
+}

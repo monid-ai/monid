@@ -7,9 +7,9 @@ The brightdata provider SHALL declare name `brightdata`, `request.baseUrl`
 `https://api.brightdata.com`, timeouts 120 s request / 125 s run, credit pool
 `default` ("US dollars"), and credentials
 `{apiKey, serpZone, unlockerZone}`. It SHALL NOT declare `auth.inject`,
-`usage.consolidate`, `output.fromResponse`, `output.fromError` or a
-lifecycle: the two endpoints share a wire path so each states its own zone,
-and Bright Data reports no meter and wraps no error.
+`usage.consolidate`, `output.fromResponse` or `output.fromError`: the two
+endpoints share a wire path so each states its own zone, and Bright Data
+reports no meter and wraps no error.
 
 #### Scenario: Zone never reaches the caller
 - **WHEN** either compiled endpoint's body schema is inspected

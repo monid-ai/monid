@@ -12,23 +12,29 @@ import { zDivisionsQueryParams } from "./schema/inputs.ts";
  */
 export default defineEndpoint({
     meta: {
-        displayName: "Browse the Statutory Hierarchy",
-        summary: "Walk a code's structure: titles, chapters, parts, sections.",
-        description: "Browse a body of law by its own structure rather " +
-            "than by search. Call it with just a `corpusType` to list the " +
-            "titles or codes, then pass `titleNumber`, `code`, `chapter` " +
-            "or `part` to drill a level at a time until you reach " +
-            "sections. Each division reports how many sections sit under " +
-            "it and whether it is a leaf, so you can size a subtree before " +
-            "walking into it, and the `actId`s it returns feed straight " +
-            "into search's `code` filter or the section endpoints. This is " +
-            "the right tool when the question is 'what does this chapter " +
-            "cover' rather than 'which section says X'. Deep listings page " +
-            "with `nextCursor`, and a level that does not exist is " +
-            "refunded.",
+        displayName: "Browse Statutory Hierarchy",
+        summary: "Walk a US legal code level by level: titles, chapters, " +
+            "parts, then sections.",
+        description: "Enumerate a body of law top to bottom without " +
+            "searching. Pass the deepest level already known and get the " +
+            "level below it: titles of the US Code, chapters of a title, " +
+            "sections of a chapter, parts of a CFR title, or a state's " +
+            "statutory codes. Returns level, parentLabel, and divisions " +
+            "with identifier, name, kind, isLeaf, sectionCount on interior " +
+            "nodes, and actId on section leaves, plus truncated and " +
+            "nextCursor for long containers. Supports USC, CFR, state " +
+            "codes and regulations, court rules, and constitutions. Suited " +
+            "for discovering state code identifiers for search, reading a " +
+            "chapter in order, and auditing what a container holds.",
         docsUrl:
             "https://www.vaquill.ai/docs/api-reference/us-statutes/browse-the-statutory-hierarchy",
         categories: ["legal-research"],
+        notes: [
+            "Free for a level that returns no rows.",
+            "STATE, REGULATION, STATE_RULES and STATE_CONSTITUTION need " +
+            "state. A state title needs code, and a CFR subjectGroup needs " +
+            "titleNumber and part.",
+        ],
     },
     request: { method: "GET", path: "/us/statutes/divisions" },
     input: { schema: { queryParams: zDivisionsQueryParams } },
@@ -44,9 +50,14 @@ export default defineEndpoint({
         },
         estimate: () => ({ counts: { RESULT: 1 } }),
         evidence: ({ data, utils }) => {
+            const receipt = utils.json.optionalGet(
+                data.output,
+                "$.creditsConsumed",
+            );
+            const paid = typeof receipt === "number" && receipt > 0;
             const found = utils.json.optionalLen(data.output, "$.divisions") ??
                 0;
-            return { counts: { RESULT: found > 0 ? 1 : 0 } };
+            return { counts: { RESULT: paid && found > 0 ? 1 : 0 } };
         },
     },
 });

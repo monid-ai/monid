@@ -1,0 +1,108 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: Wikipedia's main page, status ok, http_status 200, no recovery (request_trace is Tilion's own trace, relayed as-is).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/navigate",
+                "body": {
+                    "url": "https://en.wikipedia.org/wiki/Main_Page"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "final_url": "https://en.wikipedia.org/wiki/Main_Page",
+                    "title": "Wikipedia, the free encyclopedia",
+                    "status": "ok",
+                    "http_status": 200,
+                    "error": null,
+                    "failure_type": null,
+                    "cause": null,
+                    "self_healed": false,
+                    "recovery": null,
+                    "detected": null,
+                    "held": null,
+                    "request_trace": {
+                        "schema_version": 1,
+                        "trace_id": "8511aa0a587b62c9f6f524da",
+                        "request_id": "d572c25c0c2ae9f3173967fc",
+                        "admission": "admitted",
+                        "terminal": true,
+                        "incomplete_attempts": 0,
+                        "outcome": "ok",
+                        "reason": null,
+                        "verification": {
+                            "status": "passed",
+                            "reason": null,
+                            "content_positive": true,
+                            "page": "delivered",
+                            "page_family": "delivered"
+                        },
+                        "first_classification": {
+                            "condition": "healthy",
+                            "mechanism": "healthy",
+                            "presence": [],
+                            "active_vendor": null,
+                            "unknowns": [
+                                "network_event_log_unavailable"
+                            ]
+                        },
+                        "final_classification": {
+                            "condition": "healthy",
+                            "mechanism": "healthy",
+                            "presence": [],
+                            "active_vendor": null,
+                            "unknowns": [
+                                "network_event_log_unavailable"
+                            ]
+                        },
+                        "current_classification": {
+                            "condition": "healthy",
+                            "mechanism": "healthy",
+                            "presence": [],
+                            "active_vendor": null,
+                            "unknowns": [
+                                "network_event_log_unavailable"
+                            ]
+                        },
+                        "current_classification_scope": "last_observation",
+                        "final_snapshot": {
+                            "http_status": 200,
+                            "text_chars": 8862,
+                            "selector_found": null
+                        },
+                        "attempts_omitted": 0,
+                        "attempts": []
+                    },
+                    "verification": {
+                        "status": "passed",
+                        "reason": null,
+                        "content_positive": true,
+                        "page": "delivered",
+                        "page_family": "delivered"
+                    },
+                    "current_detected": null,
+                    "answer_applied": false,
+                    "application_acceptance": null,
+                    "document": {
+                        "scope": "current_top_document",
+                        "http_status": 200,
+                        "outcome": "response_delivered",
+                        "serving_provider": null,
+                        "protocol_provider": null,
+                        "evidence": [],
+                        "enforcement_product": null,
+                        "enforcement_rule": null
+                    },
+                    "dependencies": [],
+                    "stack": [],
+                    "requested_url": "https://en.wikipedia.org/wiki/Main_Page",
+                    "redirected": false
+                }
+            }
+        }
+    ]
+}
