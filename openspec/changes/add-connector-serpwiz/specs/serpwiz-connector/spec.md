@@ -17,8 +17,9 @@ declare a `usage.consolidate`, an `input.toRequest`, an
   `https://api.serpwiz.com/v1/google/maps`
 
 ### Requirement: Flat per-call billing
-Both endpoints SHALL be `PER_CALL`, consuming 1 `default` credit per
-successful run. Vendor non-2xx SHALL be zero-billed.
+Both endpoints SHALL be `PER_CALL`, consuming `0.0001125` `default`
+credits (US dollars) per successful run, with `CALL: 1` as the evidence
+quantity. Vendor non-2xx SHALL be zero-billed.
 
 #### Scenario: Search settle
 - **WHEN** a `serpwiz#v1/google/search` run returns 200
