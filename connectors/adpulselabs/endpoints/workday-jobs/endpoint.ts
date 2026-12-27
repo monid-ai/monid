@@ -2,18 +2,19 @@ import { defineEndpoint, UsageModelKind } from "@shared/core";
 import { zWorkdayJobsQueryParams } from "./schema/inputs.ts";
 
 /**
- * `GET /workday/jobs` — search 380K+ live Workday jobs across 2,680+
+ * `GET /workday/jobs` — search 380K+ live Workday jobs across 2,687
  * portals by company or globally (`searchAllCompanies=true`). Flat
  * PER_CALL: $0.001 per successful call; non-2xx is zero-billed.
  */
 export default defineEndpoint({
     meta: {
         displayName: "Workday Jobs Search",
-        summary: "Search 380K+ Workday jobs across 2,680+ portals by " +
+        summary: "Search 380K+ Workday jobs across 2,687 portals by " +
             "company or globally ($0.001/call).",
         description: "Zero-browser Workday careers API covering 380K+ live " +
-            "jobs across 2,680+ Workday portals (1,471 employers, refreshed " +
-            "every 2 hours). Search a single employer by name, domain, or " +
+            "jobs across 2,687 Workday portals (1,471 employers, rolling " +
+            "detail hydration every 2-6 hours). Search a single employer " +
+            "by name, domain, or " +
             "Workday URL, or set `searchAllCompanies=true` to query the full " +
             "indexed corpus with keyword, title, location, remote, minimum " +
             "USD salary, tech-signal (`mustMentionTech`), and recency " +

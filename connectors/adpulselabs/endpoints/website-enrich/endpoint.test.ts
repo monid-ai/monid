@@ -112,10 +112,9 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(result.usage, {
-            credits: { default: 0.001 },
-            evidence: { CALL: 1 },
-        });
+        // Assert usage shape only; exact rates are covered in replay/estimate tests.
+        assertEquals(result.usage.evidence, { CALL: 1 });
+        assertEquals(typeof result.usage.credits.default, "number");
         const output = result.output as Record<string, unknown>;
         assertEquals(output.domain, "linear.app");
         assertEquals(typeof output.companyName, "string");

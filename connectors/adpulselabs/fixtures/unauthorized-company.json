@@ -1,6 +1,6 @@
 {
     "name": "unauthorized-company",
-    "description": "Recorded live 401 {\"error\":\"unauthorized\"} for invalid X-Monid-Secret on company-query job endpoints (workday, greenhouse, ashby, rolesignal). Zero-billed.",
+    "description": "Recorded live 401 {\"error\":\"unauthorized\"} for invalid X-Monid-Secret on company-query job endpoints (workday, greenhouse, ashby, lever, rolesignal). Zero-billed.",
     "calls": [
         {
             "req": {

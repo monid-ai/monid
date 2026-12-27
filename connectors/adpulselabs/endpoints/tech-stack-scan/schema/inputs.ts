@@ -15,7 +15,7 @@ export const zTechStackScanQueryParams = z.object({
             "Vendor default: true.",
     ).optional(),
     checkDns: z.boolean().describe(
-        "Verify 70+ enterprise SaaS tools via DNS MX, SPF, TXT, and DMARC " +
+        "Verify 69 enterprise SaaS tools via DNS MX, SPF, TXT, and DMARC " +
             "records even behind WAF 403 homepages. Vendor default: true.",
     ).optional(),
     skipHttp: z.boolean().describe(

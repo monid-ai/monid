@@ -11,7 +11,7 @@ export const zGreenhouseJobsQueryParams = z.object({
             "to true or passing jobIds.",
     ).optional(),
     searchAllCompanies: z.boolean().describe(
-        "Search across all 5,640+ indexed Greenhouse boards. Vendor " +
+        "Search across all 5,642 indexed Greenhouse boards. Vendor " +
             "default: false.",
     ).optional(),
     jobIds: z.string().min(1).describe(

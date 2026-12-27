@@ -10,7 +10,7 @@ export const zWorkdayJobsQueryParams = z.object({
             "Omit when setting searchAllCompanies to true.",
     ).optional(),
     searchAllCompanies: z.boolean().describe(
-        "Search across all 2,680+ indexed Workday portals instead of a " +
+        "Search across all 2,687 indexed Workday portals instead of a " +
             "single employer. Vendor default: false.",
     ).optional(),
     keywords: z.string().min(1).describe(

@@ -14,6 +14,7 @@ const RATES: Record<string, number> = {
     "adpulselabs#adpulse/search": 0.001,
     "adpulselabs#ashby/jobs": 0.0005,
     "adpulselabs#greenhouse/jobs": 0.0005,
+    "adpulselabs#lever/jobs": 0.0005,
     "adpulselabs#rolesignal/jobs": 0.001,
     "adpulselabs#sec/ticker/{symbol}": 0.0005,
     "adpulselabs#sitebrief/enrich": 0.001,
@@ -34,7 +35,7 @@ const hasDefaultKeyword = (node: Json): boolean => {
     );
 };
 
-Deno.test("adpulselabs catalog: exact eight endpoint ids match the rate table", async () => {
+Deno.test("adpulselabs catalog: exact nine endpoint ids match the rate table", async () => {
     assertEquals(await adpulseIds(), Object.keys(RATES).sort());
 });
 
@@ -90,7 +91,7 @@ Deno.test("adpulselabs catalog: one host, X-Monid-Secret header, flat PER_CALL U
         );
     }
 
-    // All eight endpoints share one interned auth inject entry
+    // All nine endpoints share one interned auth inject entry
     const injectKeys = new Set(
         ids.map((id) => bundle.endpoints[id].auth.inject.$fn.key),
     );

@@ -10,7 +10,7 @@ export const zAshbyJobsQueryParams = z.object({
             "or 'ramp'). Omit when setting searchAllCompanies to true.",
     ).optional(),
     searchAllCompanies: z.boolean().describe(
-        "Search across all 3,770+ indexed Ashby startup boards. Vendor " +
+        "Search across all 3,771 indexed Ashby startup boards. Vendor " +
             "default: false.",
     ).optional(),
     titleKeywords: z.string().min(1).describe(

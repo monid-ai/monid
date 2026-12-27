@@ -1,0 +1,108 @@
+{
+    "name": "lever-jobs-ok",
+    "description": "AdPulse Labs GET /lever/jobs happy path (company=palantir, maxItems=2), recorded live and trimmed. Flat $0.0005 PER_CALL; no vendor meter.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?company=palantir&maxItems=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 2,
+                    "items": [
+                        {
+                            "recordType": "job",
+                            "jobId": "lever:palantir:6ed76ce8-4156-4b60-b120-403538bd66cd",
+                            "nativeId": "6ed76ce8-4156-4b60-b120-403538bd66cd",
+                            "jobFingerprint": "7bb577368a18b156",
+                            "ats": "lever",
+                            "companySlug": "palantir",
+                            "boardRegion": "us",
+                            "companyName": "Palantir Technologies",
+                            "companyDomain": "palantir.com",
+                            "companyIndustry": "data analytics software industry",
+                            "companyTicker": "PLTR",
+                            "companyExchange": "Nasdaq",
+                            "companyEmployeeCount": 4429,
+                            "companyRevenueUsd": 4475446000,
+                            "companyHqCountry": "US",
+                            "companyIsPublic": true,
+                            "companyLinkedInUrl": "https://www.linkedin.com/company/palantir-technologies",
+                            "companyWebsite": "https://www.palantir.com/",
+                            "title": "Administrative Business Partner",
+                            "normalizedDepartment": "Other",
+                            "team": "Administrative",
+                            "location": "Singapore, Singapore",
+                            "locations": [
+                                "Singapore, Singapore"
+                            ],
+                            "locationsText": "Singapore, Singapore",
+                            "workplaceType": "hybrid",
+                            "isRemote": false,
+                            "employmentType": "full_time",
+                            "seniority": "mid",
+                            "hasEquity": false,
+                            "countryCode": "SG",
+                            "region": "APAC",
+                            "applyPlatform": "lever",
+                            "jobUrl": "https://jobs.lever.co/palantir/6ed76ce8-4156-4b60-b120-403538bd66cd",
+                            "applyUrl": "https://jobs.lever.co/palantir/6ed76ce8-4156-4b60-b120-403538bd66cd/apply",
+                            "publishedAt": "2026-08-11T17:38:11Z",
+                            "postedDaysAgo": 137,
+                            "freshnessStatus": "stale",
+                            "descriptionSnippet": "A World-Changing Company\n\u00a0\nPalantir builds the world\u2019s leading software for data-driven decisions and operations. By bringing the right data to the people who need it, our platforms empower our partners to develop lifesaving drugs, forecast supply chain disruptions, locate missin...",
+                            "dataSource": "lever_live",
+                            "scrapedAt": "2026-12-27T02:26:25Z"
+                        },
+                        {
+                            "recordType": "job",
+                            "jobId": "lever:palantir:ac978161-6f46-4f6b-ad9e-a258e642751c",
+                            "nativeId": "ac978161-6f46-4f6b-ad9e-a258e642751c",
+                            "jobFingerprint": "7354ceb320c0dc65",
+                            "ats": "lever",
+                            "companySlug": "palantir",
+                            "boardRegion": "us",
+                            "companyName": "Palantir Technologies",
+                            "companyDomain": "palantir.com",
+                            "companyIndustry": "data analytics software industry",
+                            "companyTicker": "PLTR",
+                            "companyExchange": "Nasdaq",
+                            "companyEmployeeCount": 4429,
+                            "companyRevenueUsd": 4475446000,
+                            "companyHqCountry": "US",
+                            "companyIsPublic": true,
+                            "companyLinkedInUrl": "https://www.linkedin.com/company/palantir-technologies",
+                            "companyWebsite": "https://www.palantir.com/",
+                            "title": "Administrative Business Partner",
+                            "normalizedDepartment": "Other",
+                            "team": "Administrative",
+                            "location": "London, United Kingdom",
+                            "locations": [
+                                "London, United Kingdom"
+                            ],
+                            "locationsText": "London, United Kingdom",
+                            "workplaceType": "onsite",
+                            "isRemote": false,
+                            "employmentType": "full_time",
+                            "seniority": "mid",
+                            "hasEquity": false,
+                            "countryCode": "GB",
+                            "region": "UK",
+                            "applyPlatform": "lever",
+                            "jobUrl": "https://jobs.lever.co/palantir/ac978161-6f46-4f6b-ad9e-a258e642751c",
+                            "applyUrl": "https://jobs.lever.co/palantir/ac978161-6f46-4f6b-ad9e-a258e642751c/apply",
+                            "publishedAt": "2024-03-25T21:50:16Z",
+                            "postedDaysAgo": 1006,
+                            "freshnessStatus": "stale",
+                            "descriptionSnippet": "A World-Changing Company\n\u00a0\nPalantir builds the world\u2019s leading software for data-driven decisions and operations. By bringing the right data to the people who need it, our platforms empower our partners to develop lifesaving drugs, forecast supply chain disruptions, locate missin...",
+                            "dataSource": "lever_live",
+                            "scrapedAt": "2026-12-27T02:26:25Z"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -12,17 +12,17 @@ It SHALL NOT declare `usage.consolidate`, `input.toRequest`,
 
 #### Scenario: Catalog surface
 - **WHEN** the bundle is compiled
-- **THEN** exactly eight endpoints exist under `adpulselabs#`:
-  `workday/jobs`, `greenhouse/jobs`, `ashby/jobs`, `rolesignal/jobs`,
-  `adpulse/search`, `stackscope/scan`, `sitebrief/enrich`, and
-  `sec/ticker/{symbol}`, each targeting
+- **THEN** exactly nine endpoints exist under `adpulselabs#`:
+  `workday/jobs`, `greenhouse/jobs`, `ashby/jobs`, `lever/jobs`,
+  `rolesignal/jobs`, `adpulse/search`, `stackscope/scan`,
+  `sitebrief/enrich`, and `sec/ticker/{symbol}`, each targeting
   `https://api.openagentgateway.shop/<path>`
 
 ### Requirement: Flat per-call US dollar billing
 Every endpoint SHALL use `UsageModelKind.PER_CALL` in the `default`
 US dollars credit pool (`0.001` for `workday/jobs`, `rolesignal/jobs`,
 `adpulse/search`, and `sitebrief/enrich`; `0.0005` for
-`greenhouse/jobs`, `ashby/jobs`, `stackscope/scan`, and
+`greenhouse/jobs`, `ashby/jobs`, `lever/jobs`, `stackscope/scan`, and
 `sec/ticker/{symbol}`). Vendor non-2xx responses SHALL be zero-billed.
 
 #### Scenario: Successful settle
@@ -37,7 +37,7 @@ US dollars credit pool (`0.001` for `workday/jobs`, `rolesignal/jobs`,
   (`{"error": "unauthorized"}`)
 
 ### Requirement: Strict input mirrors
-All eight endpoints SHALL declare `.strict()` input schemas with zero
+All nine endpoints SHALL declare `.strict()` input schemas with zero
 `.default()` keywords and documented vendor bounds (`maxItems` 1-500,
 `maxResults` 1-50, `maxPagesPerDomain` 1-6, safe ticker/CIK regex on
 `pathParams.symbol`, and empty strict `queryParams` on

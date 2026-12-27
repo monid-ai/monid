@@ -3,16 +3,16 @@ import { zAshbyJobsQueryParams } from "./schema/inputs.ts";
 
 /**
  * `GET /ashby/jobs` — search 66.9K+ hydrated Ashby startup jobs across
- * 3,770+ boards by company or globally. Flat PER_CALL: $0.0005 per
+ * 3,771 boards by company or globally. Flat PER_CALL: $0.0005 per
  * successful call; non-2xx is zero-billed.
  */
 export default defineEndpoint({
     meta: {
         displayName: "Ashby Jobs Search",
-        summary: "Search 66.9K+ Ashby startup jobs across 3,770+ boards " +
+        summary: "Search 66.9K+ Ashby startup jobs across 3,771 boards " +
             "(614 YC startups) by company or globally ($0.0005/call).",
         description: "Zero-browser Ashby boards API and global index " +
-            "covering 66.9K+ hydrated jobs across 3,770+ startup boards " +
+            "covering 66.9K+ hydrated jobs across 3,771 startup boards " +
             "(including 614 Y Combinator companies, refreshed every 2 " +
             "hours). Query a single board by slug, domain, or company " +
             "name, or set `searchAllCompanies=true` to filter globally by " +

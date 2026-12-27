@@ -3,16 +3,16 @@ import { zGreenhouseJobsQueryParams } from "./schema/inputs.ts";
 
 /**
  * `GET /greenhouse/jobs` — search 191K+ hydrated Greenhouse jobs across
- * 5,640+ US & EU boards by company, `jobIds`, or globally. Flat PER_CALL:
+ * 5,642 US & EU boards by company, `jobIds`, or globally. Flat PER_CALL:
  * $0.0005 per successful call; non-2xx is zero-billed.
  */
 export default defineEndpoint({
     meta: {
         displayName: "Greenhouse Jobs Search",
-        summary: "Search 191K+ Greenhouse jobs across 5,640+ boards by " +
+        summary: "Search 191K+ Greenhouse jobs across 5,642 boards by " +
             "company, job ID, or globally ($0.0005/call).",
         description: "Real-time Greenhouse boards API and global index " +
-            "covering 191K+ hydrated jobs across 5,640+ US and EU boards " +
+            "covering 191K+ hydrated jobs across 5,642 US and EU boards " +
             "(refreshed every 2 hours). Query a single board by slug, " +
             "domain, or company name, check specific postings via `jobIds`, " +
             "or set `searchAllCompanies=true` to filter globally by title, " +

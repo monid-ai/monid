@@ -20,7 +20,8 @@ export default defineEndpoint({
             "with parsed USD salaries, detected tech stack signals, and " +
             "optional keyword, remote, salary, and recency filters. For " +
             "cross-company global searches, use `adpulselabs#workday/jobs`, " +
-            "`adpulselabs#greenhouse/jobs`, or `adpulselabs#ashby/jobs`.",
+            "`adpulselabs#greenhouse/jobs`, `adpulselabs#ashby/jobs`, or " +
+            "`adpulselabs#lever/jobs`.",
         categories: ["jobs", "company-enrichment"],
         notes: [
             "Flat $0.001 per successful call regardless of `maxItems` (up " +

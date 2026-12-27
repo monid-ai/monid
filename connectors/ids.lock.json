@@ -3,6 +3,7 @@
         "adpulselabs#adpulse/search",
         "adpulselabs#ashby/jobs",
         "adpulselabs#greenhouse/jobs",
+        "adpulselabs#lever/jobs",
         "adpulselabs#rolesignal/jobs",
         "adpulselabs#sec/ticker/{symbol}",
         "adpulselabs#sitebrief/enrich",
