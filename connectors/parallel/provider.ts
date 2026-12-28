@@ -5,8 +5,10 @@ import {
 } from "@shared/core";
 import { z } from "zod";
 
-// All IO uses the existing transport, including its request timeout. The
-// endpoint's toRequest builds the tool envelope; this hook owns the session.
+// All IO uses the existing transport. The endpoint's toRequest builds the tool
+// envelope; this hook owns the session. The engine does not check runMs while
+// start runs, so the session requests carry their own short timeouts: 10s twice
+// for setup and 5s for cleanup leave a 90s tool call within the 120s runMs.
 const start: LifecycleStartFn = async ({ data, utils }) => {
     const headers: Record<string, string> = {
         "Accept": "application/json, text/event-stream",
@@ -33,6 +35,7 @@ const start: LifecycleStartFn = async ({ data, utils }) => {
                         },
                     }
                     : data.input.body,
+                ...(stage === "initialize" ? { requestMs: 10_000 } : {}),
             });
             if (res.status < 200 || res.status >= 300) {
                 return {
@@ -115,6 +118,7 @@ const start: LifecycleStartFn = async ({ data, utils }) => {
                         jsonrpc: "2.0",
                         method: "notifications/initialized",
                     },
+                    requestMs: 10_000,
                 });
                 if (ready.status < 200 || ready.status >= 300) {
                     return {
@@ -165,6 +169,7 @@ const start: LifecycleStartFn = async ({ data, utils }) => {
                     method: "DELETE",
                     url: data.request.url,
                     headers,
+                    requestMs: 5_000,
                 });
             } catch { /* best-effort */ }
         }

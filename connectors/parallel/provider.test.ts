@@ -2,7 +2,9 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { directTransport, Engine } from "@monid/connector-engine";
 import {
     estimateEndpoint,
+    liveSkip,
     loadFixture,
+    replayFetch,
     runEndpoint,
     testBundle,
     testSealedUnit,
@@ -229,6 +231,37 @@ for (const tool of ["search", "fetch"] as const) {
     });
 }
 
+for (const tool of ["search", "fetch"]) {
+    Deno.test(`parallel#mcp/${tool}: a whole session fits the run budget`, async () => {
+        const unit = await testSealedUnit(`parallel#mcp/${tool}`);
+        const fixture = await loadFixture(
+            new URL(`./fixtures/${tool}.json`, import.meta.url).pathname,
+        );
+        const replay = directTransport({
+            params: () => Promise.resolve({}),
+            fetch: replayFetch(fixture),
+        });
+        // The timeout each request actually goes out with, in order.
+        const timeouts: number[] = [];
+        const endpoint = await new Engine({
+            transport: {
+                execute: (request) => {
+                    timeouts.push(request.timeouts.requestMs);
+                    return replay.execute(request);
+                },
+            },
+        }).load(unit);
+        const { params } = fixture.calls[2].req.body as {
+            params: { arguments: Json };
+        };
+        await endpoint.run({ body: params.arguments });
+        const { requestMs, runMs } = unit.doc.timeouts;
+        // Two setup requests, the tool call with its full timeout, cleanup.
+        assertEquals(timeouts, [10_000, 10_000, requestMs, 5_000]);
+        assert(timeouts.reduce((sum, ms) => sum + ms, 0) <= runMs);
+    });
+}
+
 Deno.test("parallel: stateless server omits transport session", async () => {
     const { result, methods } = await execute({ session: false });
     assertEquals(methods, [
@@ -338,9 +371,14 @@ for (
             },
             { objective: "test", search_queries: ["test"], model_name: "old" },
         ]],
-        ["fetch", [{ urls: [] }, { urls: ["file:///etc/passwd"] }, {
-            urls: Array(21).fill("https://deno.com"),
-        }, { urls: ["https://deno.com"], objective: "x".repeat(201) }]],
+        ["fetch", [
+            { urls: [] },
+            { urls: ["file:///etc/passwd"] },
+            { urls: ["ftp://deno.com"] },
+            { urls: ["https:deno.com"] },
+            { urls: Array(21).fill("https://deno.com") },
+            { urls: ["https://deno.com"], objective: "x".repeat(201) },
+        ]],
     ] as [string, Json[]][]
 ) {
     Deno.test(`parallel#mcp/${tool}: input limits reject before egress`, async () => {
@@ -351,6 +389,32 @@ for (
                 Error,
                 "INVALID_INPUT",
             );
+        }
+    });
+}
+
+for (
+    const [tool, bodies] of [
+        ["search", [{
+            objective: "test",
+            search_queries: ["test"],
+            session_id: "x".repeat(1000),
+        }]],
+        ["fetch", [
+            { urls: ["http://deno.com"] },
+            { urls: ["HTTPS://deno.com"] },
+            { urls: Array(20).fill("https://deno.com") },
+            { urls: ["https://deno.com"], objective: "x".repeat(200) },
+        ]],
+    ] as [string, Json[]][]
+) {
+    Deno.test(`parallel#mcp/${tool}: input at the limits is accepted`, async () => {
+        const unit = await testSealedUnit(`parallel#mcp/${tool}`);
+        for (const body of bodies) {
+            assertEquals(await estimateEndpoint(unit, { body }), {
+                credits: {},
+                evidence: {},
+            });
         }
     });
 }
@@ -387,5 +451,39 @@ for (const tool of ["search", "fetch"]) {
             result.output,
             ssePayload(fixture.calls[2].res.body).result.structuredContent,
         );
+    });
+}
+
+// The endpoints need no key and never send one; setting PARALLEL_API_KEY to any
+// value only opens the repository's live-test gate.
+for (
+    const [tool, body] of [
+        ["search", { objective: "Deno 2", search_queries: ["Deno 2 release"] }],
+        ["fetch", { urls: ["https://example.com"] }],
+    ] as [string, Json][]
+) {
+    Deno.test({
+        name: `parallel#mcp/${tool} live (gated on PARALLEL_API_KEY)`,
+        ignore: liveSkip("parallel"),
+        fn: async () => {
+            const result = await runEndpoint({
+                unit: await testSealedUnit(`parallel#mcp/${tool}`),
+                input: { body },
+                mode: "live",
+            });
+            assertEquals(
+                result.isProviderError,
+                false,
+                JSON.stringify(result.output),
+            );
+            const output = result.output as {
+                results: { url: string; excerpts: string[] }[];
+                session_id: string;
+            };
+            assert(output.results.length > 0, "results present");
+            assertEquals(typeof output.results[0].url, "string");
+            assert(Array.isArray(output.results[0].excerpts));
+            assertEquals(typeof output.session_id, "string");
+        },
     });
 }

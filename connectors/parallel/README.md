@@ -27,10 +27,18 @@ The connector returns each tool's `structuredContent` directly. Both endpoints
 use the FREE usage model and do not forward vendor credentials. Each engine run
 opens its own Streamable HTTP MCP session and terminates it best-effort. Finite
 SSE POST replies, which Parallel sends, and JSON replies are supported. There is
-no persistent stream, SSE reconnection or automatic retry. Request timeout is 30
-seconds for search and 90 seconds for fetch, because live pages can take up to a
-minute.
+no persistent stream, SSE reconnection or automatic retry. The tool request
+timeout is 30 seconds for search and 90 seconds for fetch, because live pages
+can take up to a minute. Session setup and cleanup have shorter timeouts, so a
+whole run stays within 120 seconds.
 
 Replay tests run offline. The two success fixtures are trimmed recordings of
 anonymous calls on 2026-12-28, with session and result ids replaced by fixed
 placeholders. Protocol failures and JSON responses use synthetic test responses.
+
+Live tests are skipped unless `PARALLEL_API_KEY` is set. Any value opens them,
+because the connector never sends it:
+
+```bash
+PARALLEL_API_KEY=unused deno task test:live connectors/parallel
+```

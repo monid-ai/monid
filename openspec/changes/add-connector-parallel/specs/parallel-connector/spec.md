@@ -15,7 +15,7 @@ Both endpoints SHALL use the FREE usage model.
 
 #### Scenario: User selects fetch
 
-- **WHEN** the caller supplies up to 20 HTTP/HTTPS URLs
+- **WHEN** the caller supplies up to 20 HTTP/HTTPS URLs, in any scheme case
 - **THEN** the connector invokes `web_fetch` and returns results and per-URL errors.
 
 #### Scenario: User continues a conversation
@@ -31,7 +31,8 @@ All requests SHALL identify Monid with a project User-Agent. The connector SHALL
 accept JSON and finite SSE POST responses and match JSON-RPC reply IDs.
 HTTP failures, JSON-RPC errors, tool errors and malformed replies SHALL become
 provider errors with zero usage. Session termination SHALL be best-effort and
-SHALL NOT replace the tool outcome. Per-request timeouts SHALL remain bounded.
+SHALL NOT replace the tool outcome. The timeouts of all requests in one run
+SHALL together fit within the run timeout.
 
 #### Scenario: Tool failure
 

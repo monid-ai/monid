@@ -17,13 +17,17 @@ export default defineEndpoint({
     },
     request: { method: "POST", path: "/mcp" },
     // A live page fetch typically takes 15-60s, and one unresponsive URL holds
-    // back the whole reply. runMs stays at the provider's 120s.
+    // back the whole reply. runMs stays at the provider's 120s, which also has
+    // to fit the session requests in provider.ts.
     timeouts: { requestMs: 90_000 },
     input: {
         schema: {
             body: zFetchBody.extend({
+                // Schemes are case-insensitive. The compiled pattern drops regex
+                // flags, so the letter classes spell that out.
                 urls: z.array(
-                    z.url({ protocol: /^https?$/ }).regex(/^https?:\/\//),
+                    z.url({ protocol: /^https?$/ })
+                        .regex(/^[Hh][Tt][Tt][Pp][Ss]?:\/\//),
                 ).min(1).max(20).describe(
                     "HTTP/HTTPS URLs to extract, up to 20.",
                 ),
