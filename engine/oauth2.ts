@@ -22,6 +22,8 @@ export type TokenSource = (
 const EXPIRY_MARGIN_MS = 60_000;
 /** Used when the issuer names no `expires_in`. */
 const DEFAULT_LIFETIME_S = 300;
+/** The exchange's own limit: it is shared, so no one caller's budget sets it. */
+const EXCHANGE_MS = 30_000;
 
 /** This caller's bound on a shared exchange, which runs on for the others. */
 function within(
@@ -84,7 +86,7 @@ export function createTokenSource(
                     body: "grant_type=client_credentials",
                     // never carry the credentials to another address
                     redirect: "manual",
-                    signal: AbortSignal.timeout(opts.requestMs),
+                    signal: AbortSignal.timeout(EXCHANGE_MS),
                 });
                 status = response.status;
                 text = await response.text();

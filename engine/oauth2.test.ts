@@ -80,3 +80,27 @@ Deno.test("client credentials: a caller joining an exchange keeps its own deadli
     answer(new Response(JSON.stringify({ access_token: "t1" })));
     assertEquals(await first, "t1");
 });
+
+Deno.test("client credentials: a caller with little time left does not fail the others", async () => {
+    // answers after 50 ms, unless the request is aborted first
+    const fetchImpl =
+        ((_input: unknown, init?: RequestInit) =>
+            new Promise<Response>((resolve, reject) => {
+                const answer = setTimeout(
+                    () => resolve(Response.json({ access_token: "t1" })),
+                    50,
+                );
+                init?.signal?.addEventListener("abort", () => {
+                    clearTimeout(answer);
+                    reject(init.signal!.reason);
+                });
+            })) as typeof fetch;
+    const tokens = createTokenSource(fetchImpl);
+    const hurried = tokens(URL_, CLIENT, {
+        provider: "example",
+        requestMs: 10,
+    });
+    const patient = tokens(URL_, CLIENT, OPTS);
+    await assertRejects(() => hurried, EngineError, "timed out");
+    assertEquals(await patient, "t1");
+});
