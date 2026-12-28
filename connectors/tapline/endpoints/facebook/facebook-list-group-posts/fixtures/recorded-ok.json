@@ -1,0 +1,252 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v1/facebook/groups/{group_id}/posts, recorded 2026-12-08 (trimmed; people's names and text redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/facebook/groups/352314512800364/posts"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "posts": [
+                        {
+                            "id": "1930020961696370",
+                            "story_id": "UzpfSTEwMDAwMDAwMDE6Vks6MTkzMDAyMDk2MTY5NjM3MA==",
+                            "feedback_id": "ZmVlZGJhY2s6cGZiaWQwaGRzZ01EQVV2TmRRVTdmMThyU2k4UHVuSmFHRXpqVjhxemRCVHpCcHUxNlRY…",
+                            "group_id": "352314512800364",
+                            "title": null,
+                            "text": "redacted",
+                            "rich_text": [],
+                            "url": "redacted",
+                            "status": {
+                                "has_comments_disabled": true,
+                                "publish_state": {
+                                    "code": "PUBLISHED",
+                                    "label": "Published"
+                                },
+                                "default_comment_order": "MOST_ENGAGEMENT",
+                                "is_text_only": false
+                            },
+                            "created_at": "2026-12-08T17:12:38Z",
+                            "message_entities": [
+                                {
+                                    "id": "601052526576079",
+                                    "url": "https://www.facebook.com/hashtag/education?__eep__=6",
+                                    "external_url": null,
+                                    "offset": 11,
+                                    "length": 10,
+                                    "type": "Hashtag"
+                                }
+                            ],
+                            "author": {
+                                "id": "1000000001",
+                                "pfbid": null,
+                                "username": "redacted",
+                                "name": "redacted",
+                                "url": "redacted",
+                                "is_verified": null,
+                                "short_name": "redacted",
+                                "account_type": {
+                                    "code": "User",
+                                    "label": "Profile (a person, or a page shown as a profile)"
+                                },
+                                "gender": null,
+                                "profile_picture_url": "redacted"
+                            },
+                            "actors": [
+                                {
+                                    "id": "1000000001",
+                                    "pfbid": null,
+                                    "username": "redacted",
+                                    "name": "redacted",
+                                    "url": "redacted",
+                                    "is_verified": null,
+                                    "short_name": "redacted",
+                                    "account_type": {
+                                        "code": "User",
+                                        "label": "Profile (a person, or a page shown as a profile)"
+                                    },
+                                    "gender": null,
+                                    "profile_picture_url": "redacted"
+                                }
+                            ],
+                            "collaborators": [],
+                            "owner": {
+                                "id": "1000000001",
+                                "pfbid": null,
+                                "username": null,
+                                "name": "redacted",
+                                "url": null,
+                                "is_verified": null,
+                                "short_name": "redacted",
+                                "account_type": {
+                                    "code": "User",
+                                    "label": "Profile (a person, or a page shown as a profile)"
+                                },
+                                "gender": null,
+                                "profile_picture_url": null
+                            },
+                            "top_comments": [
+                                {
+                                    "id": "1930044611694005",
+                                    "parent_comment_id": null,
+                                    "feedback_id": "ZmVlZGJhY2s6cGZiaWQwMmFub3N2QUdnRlJlUTVhSmRWQjlnMkxheVVMendLUERUWVduSkczalVWZUhx…",
+                                    "node_id": "Y29tbWVudDoxOTMwMDIwOTYxNjk2MzcwXzE5MzAwNDQ2MTE2OTQwMDU=",
+                                    "text": "redacted",
+                                    "url": "redacted",
+                                    "status": {
+                                        "is_disabled": false,
+                                        "is_live_video_comment": false,
+                                        "is_subreply_parent_deleted": null,
+                                        "is_self_disclosed_as_ai_generated": false,
+                                        "has_only_low_quality_replies": null,
+                                        "replies_hidden_notice": null,
+                                        "written_while_video_was_live": false
+                                    },
+                                    "created_at": "2026-12-08T17:38:18Z",
+                                    "timestamp_in_video_seconds": null,
+                                    "author": {
+                                        "id": null,
+                                        "pfbid": "redacted",
+                                        "username": null,
+                                        "name": "redacted",
+                                        "url": null,
+                                        "is_verified": false,
+                                        "short_name": "redacted",
+                                        "account_type": {
+                                            "code": "User",
+                                            "label": "Profile (a person, or a page shown as a profile)"
+                                        },
+                                        "gender": "redacted",
+                                        "profile_picture_url": "redacted"
+                                    },
+                                    "post": {
+                                        "post_id": "1930020961696370",
+                                        "story_id": "UzpfSTEwMDAwMDAwMDE6Vks6MTkzMDAyMDk2MTY5NjM3MA==",
+                                        "feedback_id": "ZmVlZGJhY2s6cGZiaWQwaGRzZ01EQVV2TmRRVTdmMThyU2k4UHVuSmFHRXpqVjhxemRCVHpCcHUxNlRY…",
+                                        "owner": {
+                                            "id": "1000000001",
+                                            "pfbid": null,
+                                            "username": null,
+                                            "name": "redacted",
+                                            "url": null,
+                                            "is_verified": null,
+                                            "short_name": null,
+                                            "account_type": {
+                                                "code": "User",
+                                                "label": "Profile (a person, or a page shown as a profile)"
+                                            },
+                                            "gender": null,
+                                            "profile_picture_url": null
+                                        }
+                                    },
+                                    "translation": {
+                                        "is_available": false,
+                                        "source_dialect": "en_XX",
+                                        "translation_type": {
+                                            "code": "ORIGINAL",
+                                            "label": "Original text"
+                                        }
+                                    },
+                                    "attachments": [],
+                                    "engagement": {
+                                        "reaction_count": 2,
+                                        "reaction_count_text": "2",
+                                        "reply_count": 0,
+                                        "reply_total_count": null,
+                                        "reactions": [
+                                            {
+                                                "reaction_id": "1635855486666999",
+                                                "count": 2,
+                                                "count_text": null,
+                                                "label": "Like"
+                                            }
+                                        ]
+                                    },
+                                    "replies_cursor": null,
+                                    "depth": 0,
+                                    "legacy_token": "1930020961696370_1930044611694005"
+                                }
+                            ],
+                            "music": null,
+                            "attached_post": null,
+                            "engagement": {
+                                "reaction_count": 16,
+                                "reaction_count_text": "16",
+                                "comment_count": 24,
+                                "share_count": 0,
+                                "share_count_text": "0",
+                                "view_count": null,
+                                "view_count_text": null,
+                                "play_count": null,
+                                "post_play_count": null,
+                                "reactions": [
+                                    {
+                                        "reaction_id": "1635855486666999",
+                                        "count": 16,
+                                        "count_text": "16",
+                                        "label": "Like"
+                                    }
+                                ]
+                            },
+                            "attachments": [
+                                {
+                                    "title": null,
+                                    "subtitle": null,
+                                    "url": "https://www.facebook.com/photo.php?fbid=122176021707185690&set=gm.19300209616963…",
+                                    "external_url": "https://www.facebook.com/photo.php?fbid=122176021707185690&set=gm.19300209616963…",
+                                    "target": {
+                                        "id": "122176021707185690",
+                                        "type": "Photo"
+                                    },
+                                    "items": [],
+                                    "source": null,
+                                    "article_author": null,
+                                    "kind": {
+                                        "code": "StoryAttachmentPhotoStyleRenderer",
+                                        "label": "photo"
+                                    },
+                                    "media": {
+                                        "id": "122176021707185690",
+                                        "owner_id": null,
+                                        "feedback_id": "ZmVlZGJhY2s6cGZiaWQwaGRzZ01EQVV2TmRRVTdmMThyU2k4UHVuSmFHRXpqVjhxemRCVHpCcHUxNlRY…",
+                                        "creation_story_id": "UzpfSTEwMDAwMDAwMDE6Vks6MTkzMDAyMDk2MTY5NjM3MA==",
+                                        "accessibility_caption": "May be an image of text",
+                                        "url": "https://www.facebook.com/photo/?fbid=122176021707185690&set=gm.1930020961696370&…",
+                                        "focus": {
+                                            "x": 0.78114610910416,
+                                            "y": 0.41118821501732
+                                        },
+                                        "type": "Photo",
+                                        "is_playable": null,
+                                        "image": {
+                                            "url": "https://example.com/redacted",
+                                            "width": 832,
+                                            "height": 1247
+                                        },
+                                        "thumbnail_url": null
+                                    }
+                                }
+                            ],
+                            "place_name": null,
+                            "ai_disclosure": {
+                                "was_detected_as_ai_generated": true,
+                                "was_self_disclosed_as_ai_generated": false,
+                                "transparency_type": {
+                                    "code": "PROVENANCE_DETECTED_CREATED",
+                                    "label": "AI content"
+                                }
+                            }
+                        }
+                    ],
+                    "pagination": {
+                        "next_cursor": "eyJ2IjoxLCJyIjoiZ3JvdXBfcG9zdHMiLCJiIjoiZTcxODkzZWFiMWVkMjEzMCIsImEiOiJDZzhUWlho…",
+                        "has_more": true
+                    }
+                }
+            }
+        }
+    ]
+}

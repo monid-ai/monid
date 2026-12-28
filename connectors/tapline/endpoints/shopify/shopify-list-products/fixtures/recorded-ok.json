@@ -1,0 +1,254 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v1/shopify/products, recorded 2026-12-28 (trimmed).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/shopify/products?store=allbirds.com&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "products": [
+                        {
+                            "id": "gid://shopify/Product/4638145937488",
+                            "handle": "womens-tree-breezers-jet-black",
+                            "title": "Women's Tree Breezer - Jet Black (Black Sole)",
+                            "description": "Crafted with silky-smooth, breathable eucalyptus tree fiber and a secure fitted collar, the Tree Breezer is a versatile, lightweight, and comfortable ballet flat with no break-in necessary.",
+                            "url": "https://allbirds.com/products/womens-tree-breezers-jet-black",
+                            "onlineStoreUrl": "https://www.allbirds.com/products/womens-tree-breezers-jet-black",
+                            "priceRange": {
+                                "minVariantPrice": {
+                                    "amount": 42.0,
+                                    "currencyCode": "USD"
+                                },
+                                "maxVariantPrice": {
+                                    "amount": 42.0,
+                                    "currencyCode": "USD"
+                                }
+                            },
+                            "compareAtPriceRange": {
+                                "minVariantPrice": {
+                                    "amount": 105.0,
+                                    "currencyCode": "USD"
+                                },
+                                "maxVariantPrice": {
+                                    "amount": 105.0,
+                                    "currencyCode": "USD"
+                                }
+                            },
+                            "availableForSale": true,
+                            "createdAt": "2020-05-28T19:52:58Z",
+                            "publishedAt": "2026-09-25T22:55:07Z",
+                            "updatedAt": "2026-12-28T02:50:38Z",
+                            "vendor": "Allbirds",
+                            "tags": [
+                                "01/27 RESTOCK",
+                                "allbirds::carbon-score => 2.7"
+                            ],
+                            "productType": "Shoes",
+                            "options": [
+                                {
+                                    "id": "gid://shopify/ProductOption/6030749925456",
+                                    "name": "Size",
+                                    "optionValues": [
+                                        {
+                                            "name": "5"
+                                        },
+                                        {
+                                            "name": "5.5"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "variants": [
+                                {
+                                    "id": "gid://shopify/ProductVariant/32474160693328",
+                                    "sku": "TB1WJBK050",
+                                    "title": "5",
+                                    "price": {
+                                        "amount": 42.0,
+                                        "currencyCode": "USD"
+                                    },
+                                    "compareAtPrice": {
+                                        "amount": 105.0,
+                                        "currencyCode": "USD"
+                                    },
+                                    "availableForSale": false,
+                                    "currentlyNotInStock": false,
+                                    "selectedOptions": [
+                                        {
+                                            "name": "Size",
+                                            "value": "5"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "id": "gid://shopify/ProductVariant/32474160726096",
+                                    "sku": "TB1WJBK055",
+                                    "title": "5.5",
+                                    "price": {
+                                        "amount": 42.0,
+                                        "currencyCode": "USD"
+                                    },
+                                    "compareAtPrice": {
+                                        "amount": 105.0,
+                                        "currencyCode": "USD"
+                                    },
+                                    "availableForSale": false,
+                                    "currentlyNotInStock": false,
+                                    "selectedOptions": [
+                                        {
+                                            "name": "Size",
+                                            "value": "5.5"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "featuredImage": {
+                                "url": "https://cdn.shopify.com/s/files/1/1104/4168/files/TB1WJBK_SHOE_LEFT_GLOBAL_WOMENS_TREE_BREEZER_JET_BLACK_BLACK.png?v=1751060487",
+                                "altText": "Allbirds Women's Tree Breezer in Jet Black with a Black sole, side view",
+                                "width": 1600,
+                                "height": 1600
+                            },
+                            "images": [
+                                {
+                                    "url": "https://cdn.shopify.com/s/files/1/1104/4168/files/TB1WJBK_SHOE_LEFT_GLOBAL_WOMENS_TREE_BREEZER_JET_BLACK_BLACK.png?v=1751060487",
+                                    "altText": "Allbirds Women's Tree Breezer in Jet Black with a Black sole, side view",
+                                    "width": 1600,
+                                    "height": 1600
+                                },
+                                {
+                                    "url": "https://cdn.shopify.com/s/files/1/1104/4168/files/TB1WJBK_SHOE_BACK_GLOBAL_WOMENS_TREE_BREEZER_JET_BLACK_BLACK.png?v=1751060488",
+                                    "altText": "Heel view of the Allbirds Women's Tree Breezer in Jet Black",
+                                    "width": 1600,
+                                    "height": 1600
+                                }
+                            ]
+                        },
+                        {
+                            "id": "gid://shopify/Product/4868995154000",
+                            "handle": "womens-tree-runners-kaikoura-white",
+                            "title": "Women's Tree Runner - Kaikoura White (White Sole)",
+                            "description": "The Allbirds Tree Runner is a breathable and lightweight sneaker made with responsibly sourced eucalyptus tree fiber that feels silky smooth and cool on your skin. These shoes are perfect for everyday",
+                            "url": "https://allbirds.com/products/womens-tree-runners-kaikoura-white",
+                            "onlineStoreUrl": "https://www.allbirds.com/products/womens-tree-runners-kaikoura-white",
+                            "priceRange": {
+                                "minVariantPrice": {
+                                    "amount": 100.0,
+                                    "currencyCode": "USD"
+                                },
+                                "maxVariantPrice": {
+                                    "amount": 100.0,
+                                    "currencyCode": "USD"
+                                }
+                            },
+                            "compareAtPriceRange": {
+                                "minVariantPrice": {
+                                    "amount": 0.0,
+                                    "currencyCode": "USD"
+                                },
+                                "maxVariantPrice": {
+                                    "amount": 0.0,
+                                    "currencyCode": "USD"
+                                }
+                            },
+                            "availableForSale": true,
+                            "createdAt": "2021-01-25T23:49:08Z",
+                            "publishedAt": "2026-09-25T22:55:07Z",
+                            "updatedAt": "2026-12-27T17:42:56Z",
+                            "vendor": "Allbirds",
+                            "tags": [
+                                "01/27 RESTOCK",
+                                "allbirds::carbon-score => 4.52"
+                            ],
+                            "productType": "Shoes",
+                            "options": [
+                                {
+                                    "id": "gid://shopify/ProductOption/6330614120528",
+                                    "name": "Size",
+                                    "optionValues": [
+                                        {
+                                            "name": "5"
+                                        },
+                                        {
+                                            "name": "6"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "variants": [
+                                {
+                                    "id": "gid://shopify/ProductVariant/33169831854160",
+                                    "sku": "TR3WKWW050",
+                                    "title": "5",
+                                    "price": {
+                                        "amount": 100.0,
+                                        "currencyCode": "USD"
+                                    },
+                                    "compareAtPrice": null,
+                                    "availableForSale": true,
+                                    "currentlyNotInStock": false,
+                                    "selectedOptions": [
+                                        {
+                                            "name": "Size",
+                                            "value": "5"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "id": "gid://shopify/ProductVariant/33169831886928",
+                                    "sku": "TR3WKWW060",
+                                    "title": "6",
+                                    "price": {
+                                        "amount": 100.0,
+                                        "currencyCode": "USD"
+                                    },
+                                    "compareAtPrice": null,
+                                    "availableForSale": true,
+                                    "currentlyNotInStock": false,
+                                    "selectedOptions": [
+                                        {
+                                            "name": "Size",
+                                            "value": "6"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "featuredImage": {
+                                "url": "https://cdn.shopify.com/s/files/1/1104/4168/files/TR3MKWW_SHOE_LEFT_GLOBAL_MENS_TREE_RUNNER_KAIKOURA_WHITE_WHITE.png?v=1751166469",
+                                "altText": "Allbirds Women's Tree Runner in Kaikoura White with a White sole, side view",
+                                "width": 1600,
+                                "height": 1600
+                            },
+                            "images": [
+                                {
+                                    "url": "https://cdn.shopify.com/s/files/1/1104/4168/files/TR3MKWW_SHOE_LEFT_GLOBAL_MENS_TREE_RUNNER_KAIKOURA_WHITE_WHITE.png?v=1751166469",
+                                    "altText": "Allbirds Women's Tree Runner in Kaikoura White with a White sole, side view",
+                                    "width": 1600,
+                                    "height": 1600
+                                },
+                                {
+                                    "url": "https://cdn.shopify.com/s/files/1/1104/4168/files/TR3MKWW_SHOE_BACK_GLOBAL_MENS_TREE_RUNNER_KAIKOURA_WHITE_WHITE.png?v=1751166469",
+                                    "altText": "Heel view of the Allbirds Women's Tree Runner in Kaikoura White",
+                                    "width": 1600,
+                                    "height": 1600
+                                }
+                            ]
+                        }
+                    ],
+                    "collection": null,
+                    "productFilters": [],
+                    "context": {
+                        "country": "US",
+                        "language": "EN"
+                    },
+                    "pagination": {
+                        "next_cursor": "eyJ2IjoxLCJyb3V0ZSI6InByb2R1Y3RzIiwiYWZ0ZXIiOiJleUpzWVhOMFgybGtJam8wT0RZNE9UazFNVFUwTURBd0xDSnZabVp6WlhRaU9qRjkiLCJpbnB1dHMiOiJhNTg0MmEzODYxMDIxMjBlIn0"
+                    }
+                }
+            }
+        }
+    ]
+}

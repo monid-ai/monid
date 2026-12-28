@@ -1,0 +1,44 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v1/youtube/videos/{video_id}/subtitles, recorded 2026-12-08 (trimmed; people's names and text redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/youtube/videos/dQw4w9WgXcQ/subtitles"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "transcript": "1\n00:00:01,360 --> 00:00:03,040\nredacted\n\n2\n00:00:18,640 --> 00:00:21,880\nredacted\n\n3\n00:00:22,640 --> 00:00:26,960\nredacted\n\n4\n00:00:27,040 --> 00:00:31,040\nredacted\n\n5\n00:00:31,120 --> 00:00:35,080\nredacted\n\n6\n00:00:35,160 --> 00:00:39,520\nredacted\n\n7\n00:00:40,520 --> 00:00:42,920\nredacted\n\n8\n00:00:43,000 --> 00:00:45,120\nredacted",
+                    "language": "en",
+                    "track_id": "en",
+                    "is_auto_generated": false,
+                    "metadata": {
+                        "video_id": "dQw4w9WgXcQ",
+                        "title": "redacted",
+                        "description": "redacted",
+                        "view_count": 1845039532,
+                        "tags": [
+                            "redacted",
+                            "redacted"
+                        ],
+                        "channel": "redacted",
+                        "channel_id": "redacted",
+                        "duration": 213,
+                        "chapters": null
+                    },
+                    "available_languages": {
+                        "manual": [
+                            "de-DE",
+                            "en"
+                        ],
+                        "auto": [
+                            "en"
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

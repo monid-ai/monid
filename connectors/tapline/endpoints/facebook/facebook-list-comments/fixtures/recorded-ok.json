@@ -1,0 +1,121 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v1/facebook/comments, recorded 2026-12-08 (trimmed; people's names and text redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/facebook/comments?feedback_id=ZmVlZGJhY2s6cGZiaWQwanpoVnU4S2J1S1A2QXRSYUhLZXhnbTVaV3V6MlNZc1RtU0VyRUIxUG1wUGFNOXpUTkR5WUI3SmtqdXhKOGZvZWw%3D"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "feedback_id": "ZmVlZGJhY2s6cGZiaWQwanhDakNWVkdwS2NYUXFVQnd3OXhLVFU3RHJNTjlRQjJaOTNLUWI5Z1NncndTaEs0RHNvWGJZMTJjZldVejJ0Vmw=",
+                    "url": "https://www.facebook.com/NASA/posts/pfbid0jxCjCVVGpKcXQqUBww9xKTU7DrMN9QB2Z93KQb9gSgrwShK4DsoXbY12cfWUz2tVl",
+                    "summary": {
+                        "total_count": 2740,
+                        "visible_count": 2274,
+                        "has_comments_disabled": false,
+                        "page_size": 2,
+                        "sort": {
+                            "title": null,
+                            "description": null,
+                            "sort": "relevant",
+                            "intent_token": "RANKED_FILTERED_INTENT_V1"
+                        },
+                        "sort_options": [],
+                        "sort_note": null,
+                        "filtering_note": null,
+                        "comments_disabled_notice": "Commenting has been turned off for this post."
+                    },
+                    "comments": [
+                        {
+                            "id": "1116632204174565",
+                            "parent_comment_id": null,
+                            "feedback_id": "ZmVlZGJhY2s6cGZiaWQwMnZjRDhoa2NKUWZmV1lnS3BiRHBkdFRpTERaNjdCbjhOY2JaSzhBWURNaGdpandLVGptWHJUMlFMVERmMjlMb0VydEczejE4VVNpUWI1TURjbjRZelJNNXBwaEtlZUhEYmFSbA==",
+                            "node_id": "Y29tbWVudDoxNjU4ODc2NzgyMjc0MzU4XzExMTY2MzIyMDQxNzQ1NjU=",
+                            "text": "redacted",
+                            "url": "redacted",
+                            "status": {
+                                "is_disabled": false,
+                                "is_live_video_comment": false,
+                                "is_subreply_parent_deleted": null,
+                                "is_self_disclosed_as_ai_generated": false,
+                                "has_only_low_quality_replies": false,
+                                "replies_hidden_notice": null,
+                                "written_while_video_was_live": false
+                            },
+                            "created_at": "2026-10-16T20:44:36Z",
+                            "timestamp_in_video_seconds": null,
+                            "author": {
+                                "id": null,
+                                "pfbid": "redacted",
+                                "username": "redacted",
+                                "name": "redacted",
+                                "url": "redacted",
+                                "is_verified": false,
+                                "short_name": "redacted",
+                                "account_type": {
+                                    "code": "User",
+                                    "label": "Profile (a person, or a page shown as a profile)"
+                                },
+                                "gender": "redacted",
+                                "profile_picture_url": "redacted"
+                            },
+                            "post": {
+                                "post_id": "1658876782274358",
+                                "story_id": "UzpfSTEwMDA0NDU2MTU1MDgzMToxNjU4ODc2NzgyMjc0MzU4OjE2NTg4NzY3ODIyNzQzNTg=",
+                                "feedback_id": "ZmVlZGJhY2s6cGZiaWQwanhDakNWVkdwS2NYUXFVQnd3OXhLVFU3RHJNTjlRQjJaOTNLUWI5Z1NncndTaEs0RHNvWGJZMTJjZldVejJ0Vmw=",
+                                "owner": {
+                                    "id": "1000000001",
+                                    "pfbid": null,
+                                    "username": null,
+                                    "name": "redacted",
+                                    "url": null,
+                                    "is_verified": null,
+                                    "short_name": null,
+                                    "account_type": {
+                                        "code": "User",
+                                        "label": "Profile (a person, or a page shown as a profile)"
+                                    },
+                                    "gender": null,
+                                    "profile_picture_url": null
+                                }
+                            },
+                            "translation": {
+                                "is_available": false,
+                                "source_dialect": "en_XX",
+                                "translation_type": {
+                                    "code": "ORIGINAL",
+                                    "label": "Original text"
+                                }
+                            },
+                            "attachments": [],
+                            "engagement": {
+                                "reaction_count": 219,
+                                "reaction_count_text": "219",
+                                "reply_count": 18,
+                                "reply_total_count": 18,
+                                "reactions": [
+                                    {
+                                        "reaction_id": "1635855486666999",
+                                        "count": 188,
+                                        "count_text": null,
+                                        "label": "Like"
+                                    }
+                                ]
+                            },
+                            "replies_cursor": "redacted",
+                            "depth": 0,
+                            "legacy_token": "1658876782274358_1116632204174565"
+                        }
+                    ],
+                    "pagination": {
+                        "next_cursor": "eyJ2IjoxLCJyIjoiY29tbWVudHMiLCJiIjoiYjU5NjBmZjg4MDg1OWQxMSIsImEiOiJNVG94TnprMk56Y3lOREF5T2dGX3h4LV9kOWpVM19MTUJPNmtOLUtWSGMzc0p3SlNSa0tZNTFqMTUzdlJOOHdPSU4yR0g0NWNHaGNDcmE2bDBNWWt1dHhPY0NXYkZ0OHFqUlMy…",
+                        "has_more": true
+                    }
+                }
+            }
+        }
+    ]
+}

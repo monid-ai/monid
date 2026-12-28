@@ -1,0 +1,228 @@
+{
+    "name": "synthetic-addon",
+    "description": "Synthetic: a TikTok profile videos page read with include_exact_stats=true (body from the 2026-12-08 recording).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/tiktok/profile/videos?handle=stoolpresidente&include_exact_stats=true"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "videos": [
+                        {
+                            "aweme_id": "7717033434178145550",
+                            "group_id": "7717033434178145550",
+                            "description": "redacted",
+                            "description_language": "en",
+                            "url": "redacted",
+                            "statistics": {
+                                "comment_count": 23,
+                                "digg_count": 334,
+                                "play_count": 8851,
+                                "share_count": 7,
+                                "collect_count": 7,
+                                "repost_count": 0,
+                                "engagement_rate": 0.0419
+                            },
+                            "restrictions": {
+                                "allow_share": true,
+                                "allow_repost": true,
+                                "allow_duet": true,
+                                "allow_stitch": true,
+                                "is_private": false,
+                                "is_under_review": false,
+                                "is_prohibited": false,
+                                "comment_audience": 0,
+                                "is_friends_only": false,
+                                "is_reviewed": false
+                            },
+                            "create_time": 1796761873,
+                            "create_time_utc": "redacted",
+                            "author": {
+                                "uid": "1000000001",
+                                "unique_id": "redacted",
+                                "sec_uid": "redacted",
+                                "nickname": "redacted",
+                                "signature": "redacted",
+                                "follower_count": 4800000,
+                                "following_count": 103,
+                                "total_favorited": 233700000,
+                                "aweme_count": 2647,
+                                "favoriting_count": 249,
+                                "friend_count": 0,
+                                "is_verified": true,
+                                "is_private": false,
+                                "has_active_story": false,
+                                "is_embed_banned": false,
+                                "comment_setting": 0,
+                                "duet_setting": 0,
+                                "stitch_setting": 0,
+                                "download_setting": 0,
+                                "is_favorites_public": false,
+                                "is_ftc_account": false,
+                                "is_virtual_ad_account": false,
+                                "signature_emails": [],
+                                "avatar_thumb": {
+                                    "uri": "redacted",
+                                    "url_list": [
+                                        "https://example.com/redacted"
+                                    ]
+                                },
+                                "avatar_medium": {
+                                    "uri": "redacted",
+                                    "url_list": [
+                                        "https://example.com/redacted"
+                                    ]
+                                },
+                                "avatar_larger": {
+                                    "uri": "redacted",
+                                    "url_list": [
+                                        "https://example.com/redacted"
+                                    ]
+                                }
+                            },
+                            "music": {
+                                "id": "1000000001",
+                                "title": "redacted",
+                                "restrictions": {
+                                    "is_private": false
+                                },
+                                "author": "redacted",
+                                "duration_seconds": 85,
+                                "is_original": true,
+                                "is_copyrighted": false,
+                                "is_commerce_music": true,
+                                "is_unlimited_music": false,
+                                "cover_large": {
+                                    "uri": "redacted",
+                                    "url_list": [
+                                        "https://example.com/redacted"
+                                    ]
+                                },
+                                "cover_medium": {
+                                    "uri": "redacted",
+                                    "url_list": [
+                                        "https://example.com/redacted"
+                                    ]
+                                },
+                                "cover_thumb": {
+                                    "uri": "redacted",
+                                    "url_list": [
+                                        "https://example.com/redacted"
+                                    ]
+                                },
+                                "play": {
+                                    "uri": "redacted",
+                                    "url_list": [
+                                        "https://example.com/redacted"
+                                    ]
+                                }
+                            },
+                            "text_entities": [],
+                            "hashtags": [],
+                            "content_type": "redacted",
+                            "post_type_code": 0,
+                            "category_code": 116,
+                            "ai_labels": {
+                                "description": "redacted",
+                                "is_shown": true
+                            },
+                            "text_overlays": [
+                                {
+                                    "text": "redacted",
+                                    "index": 0,
+                                    "type": 4
+                                }
+                            ],
+                            "is_ad": false,
+                            "is_official_item": false,
+                            "is_original_item": false,
+                            "is_pinned": false,
+                            "media": {
+                                "original_language": "en",
+                                "width": 720,
+                                "height": 1280,
+                                "duration_ms": 85000,
+                                "ratio": "720p",
+                                "has_original_audio": true,
+                                "is_hd_bitrate": false,
+                                "cover": {
+                                    "uri": "tos-useast5-p-0068-tx/oQDFOEBAQVRS8jA6hfmDYQGmrReaMDQsGFEgAD",
+                                    "url_list": [
+                                        "https://example.com/redacted"
+                                    ]
+                                },
+                                "origin_cover": {
+                                    "uri": "tos-useast5-p-0068-tx/oIoQEKyOEFADbGCgQReDS6mAGD0Cjmrw2DMfBi",
+                                    "url_list": [
+                                        "https://example.com/redacted"
+                                    ]
+                                },
+                                "dynamic_cover": {
+                                    "uri": "tos-useast5-p-0068-tx/owweRzBnIiBTMlsBDa1CYBRAjI6mpAKvwABiQI",
+                                    "url_list": [
+                                        "https://example.com/redacted"
+                                    ]
+                                },
+                                "playback_variants": [
+                                    {
+                                        "uri": "v12044gd0000dcc6hunog65j0pic01jg",
+                                        "url_key": "v12044gd0000dcc6hunog65j0pic01jg_h264_720p_1096915",
+                                        "url_list": [
+                                            "https://v16-webapp-prime.us.tiktok.com/video/tos/useast5/tos-useast5-ve-0068c002…"
+                                        ],
+                                        "width": 720,
+                                        "height": 1280,
+                                        "data_size": 11678032,
+                                        "file_hash": "582696a09128424db2e35d3cab658621",
+                                        "file_cs": "c:0-71242-927b",
+                                        "variant": "primary",
+                                        "codec": "h264",
+                                        "format": "mp4",
+                                        "quality_label": "normal"
+                                    }
+                                ],
+                                "audio_variants": [],
+                                "download": {
+                                    "uri": "video/tos/useast5/tos-useast5-ve-0068c003-tx/owgUAEGmrDui0D6mADBeYrVGFgjQSIfRlEM…",
+                                    "url_list": [
+                                        "https://v16-webapp-prime.us.tiktok.com/video/tos/useast5/tos-useast5-ve-0068c003…"
+                                    ]
+                                },
+                                "captions": [
+                                    {
+                                        "language_id": "2",
+                                        "sub_id": "1407087391",
+                                        "subtitle_id": "7717033462968027934",
+                                        "language": "eng-US",
+                                        "url": "https://example.com/redacted",
+                                        "expires_at": 1796945308,
+                                        "language_code": "en",
+                                        "url_list": [
+                                            "https://example.com/redacted"
+                                        ],
+                                        "format": "webvtt",
+                                        "is_auto_generated": true,
+                                        "is_original": true,
+                                        "subtitle_type": 1,
+                                        "translation_type": 0,
+                                        "variant": "whisper_lid",
+                                        "source": "ASR",
+                                        "version": "1:whisper_lid",
+                                        "data_size": 2615
+                                    }
+                                ],
+                                "audio_loudness": -24.6,
+                                "audio_peak": 0.46238
+                            }
+                        }
+                    ],
+                    "max_cursor": "1794695502573",
+                    "has_more": true
+                }
+            }
+        }
+    ]
+}

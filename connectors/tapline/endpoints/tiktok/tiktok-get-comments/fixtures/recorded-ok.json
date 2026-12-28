@@ -1,0 +1,100 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v1/tiktok/video/comments, recorded 2026-12-08 (trimmed; people's names and text redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/tiktok/video/comments?url=https%3A%2F%2Fwww.tiktok.com%2F%40stoolpresidente%2Fvideo%2F7517114944362499342"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "comments": [
+                        {
+                            "cid": "7517124416145752845",
+                            "aweme_id": "7517114944362499342",
+                            "reply_id": "0",
+                            "reply_to_reply_id": "0",
+                            "thread_id": "0",
+                            "text": "redacted",
+                            "comment_language": "en",
+                            "share_url": "https://m.tiktok.com/v/7517114944362499342.html?_d=0&comment_author_id=1000000001&preview_pb=0&share_comment_id=7517124416145752845&share_item_id=7517114944362499342&sharer_language=en&source=h5_m&u_code=0",
+                            "digg_count": 6284,
+                            "reply_comment_total": 20,
+                            "status": 1,
+                            "can_download_images": true,
+                            "create_time": 1750216932,
+                            "user": {
+                                "uid": "1000000001",
+                                "unique_id": "redacted",
+                                "sec_uid": "redacted",
+                                "nickname": "redacted",
+                                "profile_url": "redacted",
+                                "predicted_age_group": null,
+                                "avatar_thumb": {
+                                    "uri": "redacted",
+                                    "url_list": [
+                                        "https://example.com/redacted",
+                                        "https://example.com/redacted"
+                                    ]
+                                }
+                            },
+                            "text_entities": [],
+                            "replies": null,
+                            "is_author_pinned": false,
+                            "is_author_digged": false,
+                            "is_translatable": true,
+                            "thread_has_more": false,
+                            "is_by_video_author": null,
+                            "labels": null,
+                            "images": null
+                        },
+                        {
+                            "cid": "7517325748874478349",
+                            "aweme_id": "7517114944362499342",
+                            "reply_id": "0",
+                            "reply_to_reply_id": "0",
+                            "thread_id": "0",
+                            "text": "redacted",
+                            "comment_language": "en",
+                            "share_url": "https://m.tiktok.com/v/7517114944362499342.html?_d=0&comment_author_id=1000000001&preview_pb=0&share_comment_id=7517325748874478349&share_item_id=7517114944362499342&sharer_language=en&source=h5_m&u_code=0",
+                            "digg_count": 5,
+                            "reply_comment_total": 6,
+                            "status": 1,
+                            "can_download_images": true,
+                            "create_time": 1750263814,
+                            "user": {
+                                "uid": "1000000001",
+                                "unique_id": "redacted",
+                                "sec_uid": "redacted",
+                                "nickname": "redacted",
+                                "profile_url": "redacted",
+                                "predicted_age_group": null,
+                                "avatar_thumb": {
+                                    "uri": "redacted",
+                                    "url_list": [
+                                        "https://example.com/redacted",
+                                        "https://example.com/redacted"
+                                    ]
+                                }
+                            },
+                            "text_entities": [],
+                            "replies": null,
+                            "is_author_pinned": false,
+                            "is_author_digged": false,
+                            "is_translatable": true,
+                            "thread_has_more": false,
+                            "is_by_video_author": null,
+                            "labels": null,
+                            "images": null
+                        }
+                    ],
+                    "total": 1590,
+                    "cursor": 50,
+                    "has_more": true
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,179 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v1/facebook/marketplace/listings, recorded 2026-12-08 (trimmed; people's names and text redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/facebook/marketplace/listings?query=nike&latitude=30.2672&longitude=-97.7431"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "listings": [
+                        {
+                            "id": "2543927589387053",
+                            "video_id": null,
+                            "product_item_id": "27981487684856302",
+                            "feed_story_id": "27981487684856302:IN_MEMORY_MARKETPLACE_FEED_STORY_ENT:MarketplaceFeedStoryBase:503",
+                            "title": "redacted",
+                            "custom_title": null,
+                            "subtitles": [],
+                            "share_url": "https://www.facebook.com/marketplace/item/2543927589387053/",
+                            "price": {
+                                "amount": 8,
+                                "formatted": "$8"
+                            },
+                            "price_in_cents": 800,
+                            "strikethrough_price": null,
+                            "status": {
+                                "is_hidden": false,
+                                "is_live": true,
+                                "is_pending": false,
+                                "is_sold": false,
+                                "is_draft": null,
+                                "is_rejected": null,
+                                "created_with_seller_app": false,
+                                "messaging_enabled": null
+                            },
+                            "created_at": "2026-09-09T18:00:33Z",
+                            "category": {
+                                "id": "1266429133383966"
+                            },
+                            "location": {
+                                "city_id": "106224666074625",
+                                "city": "Austin",
+                                "state": "TX",
+                                "city_name": "Austin, Texas",
+                                "latitude": null,
+                                "longitude": null
+                            },
+                            "seller": {
+                                "id": null,
+                                "pfbid": "redacted",
+                                "name": "redacted",
+                                "account_type": {
+                                    "code": "User",
+                                    "label": "Profile (a person, or a page shown as a profile)"
+                                }
+                            },
+                            "delivery_types": [
+                                {
+                                    "code": "IN_PERSON",
+                                    "label": "Local pickup"
+                                },
+                                {
+                                    "code": "SHIPPING_ONSITE",
+                                    "label": "Shipping"
+                                }
+                            ],
+                            "feed_story_type": {
+                                "code": "POST",
+                                "label": "Listing"
+                            },
+                            "primary_photo": {
+                                "id": "1122718140086366",
+                                "type": "Photo",
+                                "image": {
+                                    "url": "https://example.com/redacted",
+                                    "width": null,
+                                    "height": null
+                                },
+                                "thumbnail_url": "https://example.com/redacted"
+                            },
+                            "photos": []
+                        },
+                        {
+                            "id": "2158768161660431",
+                            "video_id": null,
+                            "product_item_id": "28198372769831729",
+                            "feed_story_id": "28198372769831729:IN_MEMORY_MARKETPLACE_FEED_STORY_ENT:MarketplaceFeedStoryBase:503",
+                            "title": "redacted",
+                            "custom_title": null,
+                            "subtitles": [],
+                            "share_url": "https://www.facebook.com/marketplace/item/2158768161660431/",
+                            "price": {
+                                "amount": 40,
+                                "formatted": "$40"
+                            },
+                            "price_in_cents": 4000,
+                            "strikethrough_price": null,
+                            "status": {
+                                "is_hidden": false,
+                                "is_live": true,
+                                "is_pending": false,
+                                "is_sold": false,
+                                "is_draft": null,
+                                "is_rejected": null,
+                                "created_with_seller_app": false,
+                                "messaging_enabled": null
+                            },
+                            "created_at": "2026-09-11T16:55:44Z",
+                            "category": {
+                                "id": "931157863635831"
+                            },
+                            "location": {
+                                "city_id": "106224666074625",
+                                "city": "Austin",
+                                "state": "TX",
+                                "city_name": "Austin, Texas",
+                                "latitude": null,
+                                "longitude": null
+                            },
+                            "seller": {
+                                "id": null,
+                                "pfbid": "redacted",
+                                "name": "redacted",
+                                "account_type": {
+                                    "code": "User",
+                                    "label": "Profile (a person, or a page shown as a profile)"
+                                }
+                            },
+                            "delivery_types": [
+                                {
+                                    "code": "IN_PERSON",
+                                    "label": "Local pickup"
+                                }
+                            ],
+                            "feed_story_type": {
+                                "code": "POST",
+                                "label": "Listing"
+                            },
+                            "primary_photo": {
+                                "id": "1844435376914269",
+                                "type": "Photo",
+                                "image": {
+                                    "url": "https://example.com/redacted",
+                                    "width": null,
+                                    "height": null
+                                },
+                                "thumbnail_url": "https://example.com/redacted"
+                            },
+                            "photos": []
+                        }
+                    ],
+                    "search": {
+                        "vertical": {
+                            "code": "C2C",
+                            "label": "Person-to-person listings"
+                        }
+                    },
+                    "seo_title": null,
+                    "seo_description": null,
+                    "related_categories": [],
+                    "popular_searches": [],
+                    "marketplace": {
+                        "marketplace_id": "1663689853903557",
+                        "buy_location_city_id": "106224666074625",
+                        "buy_location_city": "Austin",
+                        "uses_metric_units": false
+                    },
+                    "pagination": {
+                        "next_cursor": "eyJ2IjoxLCJyIjoibWFya2V0cGxhY2Vfc2VhcmNoIiwiYiI6IjAwMTgwNGI3ZWMxNTBiMmYiLCJhIjoie1wicGdcIjowLFwiYjJjXCI6e1wiYnJcIjpcIlwiLFwiaXRcIjowLFwiaG1zclwiOmZhbHNlLFwidGJpXCI6MH0sXCJjMmNcIjp7XCJiclwiOlwiQWJvUEwzeV8ycHlIaGEtdmNVN2o2bmt3cGpaMVJQZDl3OUhqbkw3RUxGTmR6YmVmbTRlR2ZVZ3RGMWUtdEFxd3I2Q0hGdk9XMjJEWnlPVEdM…",
+                        "has_more": true
+                    }
+                }
+            }
+        }
+    ]
+}

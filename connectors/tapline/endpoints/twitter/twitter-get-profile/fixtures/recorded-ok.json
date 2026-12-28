@@ -1,0 +1,81 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v1/twitter/profile, recorded 2026-12-08 (trimmed; people's names and text redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/twitter/profile?handle=NASA"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "11348282",
+                    "handle": "NASA",
+                    "pinned_post_ids": [
+                        "2130037478379663637"
+                    ],
+                    "name": "NASA",
+                    "bio": "Making the seemingly impossible, possible. ✨",
+                    "bio_language": "en",
+                    "url": "https://x.com/NASA",
+                    "website_urls": [
+                        {
+                            "display_url": "nasa.gov",
+                            "expanded_url": "http://www.nasa.gov/",
+                            "url": "https://t.co/9NkQJKAnuU"
+                        }
+                    ],
+                    "follower_count": 92016166,
+                    "following_count": 115,
+                    "post_count": 74639,
+                    "media_count": 28282,
+                    "subscriber_count": 0,
+                    "creator_subscription_count": 0,
+                    "highlighted_post_count": 298,
+                    "user_seed_post_count": 0,
+                    "business_affiliate_count": 85,
+                    "like_count": 17141,
+                    "listed_count": 96916,
+                    "fast_follower_count": 0,
+                    "normal_follower_count": 92016277,
+                    "is_unavailable": false,
+                    "is_protected": false,
+                    "possibly_sensitive": false,
+                    "is_blue_verified": true,
+                    "is_verified": false,
+                    "verification_reason": "This account is verified because it is a government or multilateral organization account.  Learn more",
+                    "has_hidden_subscriptions": false,
+                    "can_highlight_posts": true,
+                    "can_dm": false,
+                    "can_media_tag": false,
+                    "created_at": "2007-12-19T20:20:32Z",
+                    "verified_at": "2009-08-07T19:53:50Z",
+                    "birth_date": {
+                        "visibility": "Public",
+                        "year_visibility": "Public",
+                        "day": 1,
+                        "month": 10,
+                        "year": 1958
+                    },
+                    "location": "Pale Blue Dot",
+                    "is_automated": false,
+                    "verified_type": "Government",
+                    "translator_type": "regular",
+                    "is_super_follow_eligible": false,
+                    "parody_commentary_fan_label": "None",
+                    "is_profile_translatable": false,
+                    "is_translator": false,
+                    "has_custom_timelines": true,
+                    "has_graduated_access": true,
+                    "profile_interstitial_type": "",
+                    "has_default_profile": false,
+                    "has_default_profile_image": false,
+                    "profile_image_shape": "Square",
+                    "profile_image_url": "https://example.com/redacted",
+                    "banner_url": "https://example.com/redacted"
+                }
+            }
+        }
+    ]
+}

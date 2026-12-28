@@ -1,0 +1,70 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v1/tiktok/profile, recorded 2026-12-08 (trimmed; people's names and text redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/tiktok/profile?handle=stoolpresidente"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "user": {
+                        "uid": "1000000001",
+                        "unique_id": "stoolpresidente",
+                        "short_id": "",
+                        "sec_uid": "redacted",
+                        "nickname": "redacted",
+                        "signature": "redacted",
+                        "language": "en",
+                        "bio_url": "redacted",
+                        "follower_count": 4814721,
+                        "following_count": 103,
+                        "total_favorited": 233666301,
+                        "aweme_count": 2647,
+                        "favoriting_count": 0,
+                        "friend_count": 65,
+                        "like_engagement_rate": 0.0183,
+                        "is_verified": true,
+                        "is_private": false,
+                        "has_active_story": false,
+                        "following_visibility": 1,
+                        "is_embed_banned": false,
+                        "created_at": 1550594547,
+                        "comment_setting": 0,
+                        "duet_setting": 0,
+                        "stitch_setting": 0,
+                        "download_setting": 0,
+                        "profile_embed_permission": 1,
+                        "is_business": false,
+                        "is_seller": false,
+                        "is_organization": false,
+                        "is_favorites_public": false,
+                        "is_ftc_account": false,
+                        "is_virtual_ad_account": false,
+                        "signature_emails": [],
+                        "avatar_thumb": {
+                            "uri": "redacted",
+                            "url_list": [
+                                "https://example.com/redacted"
+                            ]
+                        },
+                        "avatar_medium": {
+                            "uri": "redacted",
+                            "url_list": [
+                                "https://example.com/redacted"
+                            ]
+                        },
+                        "avatar_larger": {
+                            "uri": "redacted",
+                            "url_list": [
+                                "https://example.com/redacted"
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

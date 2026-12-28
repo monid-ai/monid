@@ -1,0 +1,40 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v1/instagram/search/users, recorded 2026-12-28 (trimmed; names and bios redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/instagram/search/users?query=sportswear+brand"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "users": [
+                        {
+                            "handle": "redacted",
+                            "name": "[redacted]",
+                            "biography": null,
+                            "follower_count": null,
+                            "following_count": null,
+                            "post_count": null
+                        },
+                        {
+                            "handle": "redacted",
+                            "name": "[redacted]",
+                            "biography": null,
+                            "follower_count": 110,
+                            "following_count": 1188,
+                            "post_count": 197
+                        }
+                    ],
+                    "query": "sportswear brand",
+                    "pagination": {
+                        "next_cursor": "redacted-cursor",
+                        "has_more": true
+                    }
+                }
+            }
+        }
+    ]
+}

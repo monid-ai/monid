@@ -1,0 +1,165 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v1/facebook/ad-library/ads, recorded 2026-12-08 (trimmed; people's names and text redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/facebook/ad-library/ads?query=nike"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ads": [
+                        {
+                            "ad_archive_id": "1702938977100376",
+                            "ad_id": null,
+                            "text": {
+                                "title": "Nike Dri-FIT Icon Men's Basketball Jersey",
+                                "body": "Bring sports more fully into your day with the Nike App.",
+                                "caption": "itunes.apple.com",
+                                "link_description": "₱1,695",
+                                "extra_texts": []
+                            },
+                            "url": "https://www.facebook.com/ads/library/?id=1702938977100376",
+                            "page": {
+                                "page_id": "1000000001",
+                                "profile_id": null,
+                                "username": null,
+                                "name": "redacted",
+                                "url": "redacted",
+                                "ad_library_url": "redacted",
+                                "metrics": {
+                                    "like_count": 39488855,
+                                    "follower_count": null,
+                                    "talking_about_count": null
+                                },
+                                "status": {
+                                    "is_deleted": false
+                                },
+                                "instagram": null,
+                                "category": "redacted",
+                                "entity_type": {
+                                    "code": null,
+                                    "label": null
+                                },
+                                "verification": {
+                                    "code": null,
+                                    "label": null
+                                },
+                                "profile_picture_url": "redacted"
+                            },
+                            "regulation": {
+                                "brazil_tax_id": null,
+                                "is_financial_services_ad": false,
+                                "has_limited_financial_delivery": false,
+                                "has_limited_taiwan_anti_scam_delivery": false,
+                                "country_iso_code": null,
+                                "eu_certificates": [],
+                                "additional_info": null
+                            },
+                            "collation": {
+                                "id": null,
+                                "count": null
+                            },
+                            "categories": [
+                                {
+                                    "code": "UNKNOWN",
+                                    "label": "Uncategorized"
+                                }
+                            ],
+                            "disclaimer": {
+                                "type": {
+                                    "code": null,
+                                    "label": null
+                                },
+                                "paid_for_by": null,
+                                "verification": null
+                            },
+                            "creative": {
+                                "link_url": "http://itunes.apple.com/app/id1095459556",
+                                "extra_links": [],
+                                "branded_content": null,
+                                "creator_page": null,
+                                "display_format": {
+                                    "code": "DPA",
+                                    "label": "Dynamic product ad"
+                                },
+                                "cta_type": {
+                                    "code": "INSTALL_MOBILE_APP",
+                                    "label": "Install now"
+                                },
+                                "cards": [
+                                    {
+                                        "title": "Nike Dri-FIT Icon Men's Basketball Jersey",
+                                        "body": "Bring sports more fully into your day with the Nike App.",
+                                        "caption": "itunes.apple.com",
+                                        "link_description": "₱1,695",
+                                        "link_url": "https://www.nike.com/ph/t/dri-fit-icon-basketball-jersey-4Z5f8P/DV9968-010",
+                                        "cta_type": {
+                                            "code": "INSTALL_MOBILE_APP",
+                                            "label": "Install Now"
+                                        },
+                                        "image": {
+                                            "original_url": "https://example.com/redacted",
+                                            "resized_url": "https://example.com/redacted",
+                                            "watermarked_resized_url": null,
+                                            "crops": []
+                                        },
+                                        "video": null
+                                    }
+                                ],
+                                "is_reshared": false,
+                                "root_reshared_post": null,
+                                "event": null,
+                                "images": [],
+                                "extra_images": [],
+                                "videos": [],
+                                "extra_videos": []
+                            },
+                            "performance": {
+                                "spend": null,
+                                "impressions": null,
+                                "reach": null,
+                                "impressions_bucket": null
+                            },
+                            "delivery": {
+                                "total_active_seconds": null,
+                                "is_active": true,
+                                "start_at": "2025-04-07T07:00:00Z",
+                                "end_at": null,
+                                "last_seen_at": "2026-12-08T08:00:00Z",
+                                "publisher_platforms": [
+                                    {
+                                        "code": "FACEBOOK",
+                                        "label": "Facebook"
+                                    }
+                                ],
+                                "targeted_or_reached_countries": []
+                            },
+                            "moderation": {
+                                "report_count": null,
+                                "hide_data_status": {
+                                    "code": "NONE",
+                                    "label": "All data shown"
+                                },
+                                "gated_type": {
+                                    "code": "ELIGIBLE",
+                                    "label": "Shown"
+                                },
+                                "is_eligible_for_beneficiary_payer_disclosure": false,
+                                "contains_sensitive_content": false,
+                                "state_media_label": null,
+                                "contains_digital_created_media": false
+                            }
+                        }
+                    ],
+                    "pagination": {
+                        "next_cursor": "eyJ2IjoxLCJyIjoic2VhcmNoX2FkcyIsImIiOiIxODc3NjRlYTA5OTZlNDJlIiwiYSI6IkFRSFRickV6QllkSDJfWWF6RTc0bE13SjJIYk1uaEJoZC1McFpuaUY2dldiMVZQeFBCZ2doamFDOC02Smg5RlpQdGFuIn0",
+                        "has_more": true
+                    }
+                }
+            }
+        }
+    ]
+}

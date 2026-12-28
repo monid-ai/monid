@@ -1,0 +1,269 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v1/facebook/posts/{story_id}, recorded 2026-12-08 (trimmed; people's names and text redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/facebook/posts/UzpfSTEwMDA0NDU2MTU1MDgzMToxNjY1MjI0NjE4MzA2MjQxOjE2NjUyMjQ2MTgzMDYyNDE%3D"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "post": {
+                        "id": "1665224618306241",
+                        "story_id": "UzpfSTEwMDA0NDU2MTU1MDgzMToxNjY1MjI0NjE4MzA2MjQxOjE2NjUyMjQ2MTgzMDYyNDE=",
+                        "feedback_id": "ZmVlZGJhY2s6cGZiaWQwMzRvV0N6QkV1SHRCbnJQM3hZUlhHc3E3ZzQ2ZEUxdWZzUm94cU5waHBGSjhD…",
+                        "group_id": null,
+                        "title": null,
+                        "text": "redacted",
+                        "rich_text": [],
+                        "url": "redacted",
+                        "status": {
+                            "has_comments_disabled": null,
+                            "publish_state": {
+                                "code": "PUBLISHED",
+                                "label": "Published"
+                            },
+                            "default_comment_order": null,
+                            "is_text_only": false
+                        },
+                        "created_at": "2026-10-23T15:34:24Z",
+                        "message_entities": [
+                            {
+                                "id": "100064533380525",
+                                "url": "https://www.facebook.com/chandraxrayobservatory",
+                                "external_url": null,
+                                "offset": 230,
+                                "length": 25,
+                                "type": "User"
+                            }
+                        ],
+                        "author": {
+                            "id": "1000000001",
+                            "pfbid": null,
+                            "username": "redacted",
+                            "name": "redacted",
+                            "url": "redacted",
+                            "is_verified": null,
+                            "short_name": "redacted",
+                            "account_type": {
+                                "code": "User",
+                                "label": "Profile (a person, or a page shown as a profile)"
+                            },
+                            "gender": null,
+                            "profile_picture_url": "redacted"
+                        },
+                        "actors": [
+                            {
+                                "id": "1000000001",
+                                "pfbid": null,
+                                "username": "redacted",
+                                "name": "redacted",
+                                "url": "redacted",
+                                "is_verified": null,
+                                "short_name": "redacted",
+                                "account_type": {
+                                    "code": "User",
+                                    "label": "Profile (a person, or a page shown as a profile)"
+                                },
+                                "gender": null,
+                                "profile_picture_url": "redacted"
+                            }
+                        ],
+                        "collaborators": [],
+                        "owner": {
+                            "id": "1000000001",
+                            "pfbid": null,
+                            "username": null,
+                            "name": "redacted",
+                            "url": null,
+                            "is_verified": null,
+                            "short_name": "redacted",
+                            "account_type": {
+                                "code": "User",
+                                "label": "Profile (a person, or a page shown as a profile)"
+                            },
+                            "gender": null,
+                            "profile_picture_url": null
+                        },
+                        "top_comments": [],
+                        "music": null,
+                        "attached_post": null,
+                        "engagement": {
+                            "reaction_count": 6671,
+                            "reaction_count_text": "6.6K",
+                            "comment_count": 159,
+                            "share_count": 628,
+                            "share_count_text": "628",
+                            "view_count": null,
+                            "view_count_text": null,
+                            "play_count": null,
+                            "post_play_count": null,
+                            "reactions": [
+                                {
+                                    "reaction_id": "1635855486666999",
+                                    "count": 3951,
+                                    "count_text": "3.9K",
+                                    "label": "Like"
+                                }
+                            ]
+                        },
+                        "attachments": [
+                            {
+                                "title": null,
+                                "subtitle": null,
+                                "url": "https://www.facebook.com/photo.php?fbid=1665224601639576&set=a.416661013162614&t…",
+                                "external_url": "https://www.facebook.com/photo.php?fbid=1665224601639576&set=a.416661013162614&t…",
+                                "target": {
+                                    "id": "1665224601639576",
+                                    "type": "Photo"
+                                },
+                                "items": [],
+                                "source": null,
+                                "article_author": null,
+                                "kind": {
+                                    "code": "StoryAttachmentPhotoStyleRenderer",
+                                    "label": "photo"
+                                },
+                                "media": {
+                                    "id": "1665224601639576",
+                                    "owner_id": null,
+                                    "feedback_id": "ZmVlZGJhY2s6cGZiaWQwMzRvV0N6QkV1SHRCbnJQM3hZUlhHc3E3ZzQ2ZEUxdWZzUm94cU5waHBGSjhD…",
+                                    "creation_story_id": "UzpfSTEwMDA0NDU2MTU1MDgzMToxNjY1MjI0NjE4MzA2MjQxOjE2NjUyMjQ2MTgzMDYyNDE=",
+                                    "accessibility_caption": "Dynamic, textured clouds swoop across the scene. Their color ranges from deep, s…",
+                                    "url": "https://www.facebook.com/photo/?fbid=1665224601639576&set=a.416661013162614",
+                                    "focus": {
+                                        "x": 0.5,
+                                        "y": 0.33
+                                    },
+                                    "type": "Photo",
+                                    "is_playable": null,
+                                    "image": {
+                                        "url": "https://example.com/redacted",
+                                        "width": 1041,
+                                        "height": 941
+                                    },
+                                    "thumbnail_url": null
+                                }
+                            }
+                        ],
+                        "place_name": null,
+                        "ai_disclosure": {
+                            "was_detected_as_ai_generated": null,
+                            "was_self_disclosed_as_ai_generated": null,
+                            "transparency_type": {
+                                "code": null,
+                                "label": null
+                            }
+                        }
+                    },
+                    "comments": {
+                        "summary": {
+                            "total_count": 159,
+                            "visible_count": 128,
+                            "has_comments_disabled": false,
+                            "page_size": 10,
+                            "sort": {
+                                "title": "redacted",
+                                "description": "redacted",
+                                "sort": "relevant",
+                                "intent_token": "RANKED_FILTERED_INTENT_V1"
+                            },
+                            "sort_options": [],
+                            "sort_note": null,
+                            "filtering_note": null,
+                            "comments_disabled_notice": "Commenting has been turned off for this post."
+                        },
+                        "comments": [
+                            {
+                                "id": "1089932857211916",
+                                "parent_comment_id": null,
+                                "feedback_id": "ZmVlZGJhY2s6cGZiaWQwMnFNaEc1Smo5M0NxQnFuUVlSYjhtTk5jRkJVVHp6YVNGNTRwbkIybXVISmZI…",
+                                "node_id": "Y29tbWVudDoxNjY1MjI0NjE4MzA2MjQxXzEwODk5MzI4NTcyMTE5MTY=",
+                                "text": "redacted",
+                                "url": "redacted",
+                                "status": {
+                                    "is_disabled": false,
+                                    "is_live_video_comment": false,
+                                    "is_subreply_parent_deleted": null,
+                                    "is_self_disclosed_as_ai_generated": false,
+                                    "has_only_low_quality_replies": false,
+                                    "replies_hidden_notice": null,
+                                    "written_while_video_was_live": false
+                                },
+                                "created_at": "2026-10-23T16:34:14Z",
+                                "timestamp_in_video_seconds": null,
+                                "author": {
+                                    "id": null,
+                                    "pfbid": "redacted",
+                                    "username": null,
+                                    "name": "redacted",
+                                    "url": null,
+                                    "is_verified": false,
+                                    "short_name": "redacted",
+                                    "account_type": {
+                                        "code": "User",
+                                        "label": "Profile (a person, or a page shown as a profile)"
+                                    },
+                                    "gender": "redacted",
+                                    "profile_picture_url": "redacted"
+                                },
+                                "post": {
+                                    "post_id": "1665224618306241",
+                                    "story_id": "UzpfSTEwMDA0NDU2MTU1MDgzMToxNjY1MjI0NjE4MzA2MjQxOjE2NjUyMjQ2MTgzMDYyNDE=",
+                                    "feedback_id": "ZmVlZGJhY2s6cGZiaWQwMzRvV0N6QkV1SHRCbnJQM3hZUlhHc3E3ZzQ2ZEUxdWZzUm94cU5waHBGSjhD…",
+                                    "owner": {
+                                        "id": "1000000001",
+                                        "pfbid": null,
+                                        "username": null,
+                                        "name": "redacted",
+                                        "url": null,
+                                        "is_verified": null,
+                                        "short_name": null,
+                                        "account_type": {
+                                            "code": "User",
+                                            "label": "Profile (a person, or a page shown as a profile)"
+                                        },
+                                        "gender": null,
+                                        "profile_picture_url": null
+                                    }
+                                },
+                                "translation": {
+                                    "is_available": false,
+                                    "source_dialect": "en_XX",
+                                    "translation_type": {
+                                        "code": "ORIGINAL",
+                                        "label": "Original text"
+                                    }
+                                },
+                                "attachments": [],
+                                "engagement": {
+                                    "reaction_count": 11,
+                                    "reaction_count_text": "11",
+                                    "reply_count": 1,
+                                    "reply_total_count": 1,
+                                    "reactions": [
+                                        {
+                                            "reaction_id": "115940658764963",
+                                            "count": 7,
+                                            "count_text": null,
+                                            "label": "Haha"
+                                        }
+                                    ]
+                                },
+                                "replies_cursor": "redacted",
+                                "depth": 0,
+                                "legacy_token": "1665224618306241_1089932857211916"
+                            }
+                        ],
+                        "pagination": {
+                            "next_cursor": "eyJ2IjoxLCJyIjoiY29tbWVudHMiLCJiIjoiYTlmOWFmYWM1YWVlM2RiYSIsImEiOiJNVG94TnprMk56…",
+                            "has_more": true
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

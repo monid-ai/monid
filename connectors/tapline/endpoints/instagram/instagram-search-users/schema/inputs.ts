@@ -1,0 +1,52 @@
+import { z } from "zod";
+
+/** `GET /v1/instagram/search/users` inputs, mirrored from api.tapline.sh/openapi.json
+ *  (2026-12-28). */
+export const zInstagramSearchUsersQueryParams = z.object({
+    query: z.string().min(1).max(300).regex(new RegExp("\\S")).describe(
+        "Words to find in public Instagram accounts' names, handles and bios, such as a niche and a city. Quotes and `-term` work.",
+    ),
+    country: z.enum([
+        "ar",
+        "at",
+        "au",
+        "be",
+        "br",
+        "ca",
+        "ch",
+        "cl",
+        "cn",
+        "de",
+        "dk",
+        "es",
+        "fi",
+        "fr",
+        "gb",
+        "gr",
+        "hk",
+        "id",
+        "in",
+        "it",
+        "jp",
+        "kr",
+        "mx",
+        "my",
+        "nl",
+        "no",
+        "nz",
+        "ph",
+        "pl",
+        "pt",
+        "ru",
+        "sa",
+        "se",
+        "sg",
+        "tr",
+        "tw",
+        "us",
+        "za",
+    ]).describe("Country to search from, lowercase.").optional(),
+    cursor: z.string().describe(
+        "`pagination.next_cursor` from the previous page; empty for the first. Send it with the same query and country.",
+    ).optional(),
+}).strict();
