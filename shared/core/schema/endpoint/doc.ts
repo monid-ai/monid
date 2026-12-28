@@ -42,7 +42,8 @@ export const zEndpointDoc = z.strictObject({
         /** JSON Schema of the credential SHAPE — validated against RESOLVED
          *  secrets before inject runs (MISSING_CREDENTIAL). Never a value. */
         credentials: zJsonSchemaDoc,
-        oauth2: z.strictObject({ tokenUrl: z.string().min(1) }).optional(),
+        oauth2: z.strictObject({ tokenUrl: z.url({ protocol: /^https$/ }) })
+            .optional(),
     }),
     request: z.strictObject({
         method: zHttpMethod,

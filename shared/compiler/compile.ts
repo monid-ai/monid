@@ -49,9 +49,10 @@ function assertClientCredentials(
     where: string,
 ): void {
     if (!oauth2) return;
-    const properties = (credentials as { properties?: Record<string, unknown> })
-        .properties ?? {};
-    if (!("clientId" in properties) || !("clientSecret" in properties)) {
+    const required = (credentials as { required?: string[] }).required ?? [];
+    if (
+        !required.includes("clientId") || !required.includes("clientSecret")
+    ) {
         throw new CompileError(
             CompileErrorCode.DOC_MALFORMED,
             `${where}: auth.oauth2 needs auth.credentials with clientId and ` +

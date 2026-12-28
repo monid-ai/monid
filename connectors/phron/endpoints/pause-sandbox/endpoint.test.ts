@@ -1,7 +1,13 @@
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { OwnedResource } from "@shared/core";
-import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
+import {
+    assertInputAccepted,
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
 
 const ROW: OwnedResource = {
     resource: "phron/sandbox",
@@ -30,7 +36,7 @@ Deno.test("phron#pause-sandbox: the upstream answer passes through, no charge pe
             "currency": "USD",
         },
     });
-    assertEquals(result.usage.credits, {});
+    assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 
 Deno.test("phron#pause-sandbox: a Sandbox of another workspace is a 404, nothing sent", async () => {
@@ -42,4 +48,58 @@ Deno.test("phron#pause-sandbox: a Sandbox of another workspace is a 404, nothing
     });
     assertEquals(result.httpStatus, 404);
     assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("phron#pause-sandbox: a refusal is data and costs nothing", async () => {
+    const fixtures = fromFileUrl(new URL("../../fixtures/", import.meta.url));
+    const result = await runEndpoint({
+        unit: await testSealedUnit("phron#pause-sandbox"),
+        input: { body: { sandboxId: "sbx-1" } },
+        mode: "replay",
+        fixture: await loadFixture(`${fixtures}synthetic-refused.json`),
+        resources: [ROW],
+    });
+    assertEquals(result.httpStatus, 429);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("phron#pause-sandbox: the schema gate", async () => {
+    const unit = await testSealedUnit("phron#pause-sandbox");
+    await assertRejects(
+        () =>
+            runEndpoint({
+                unit,
+                input: { body: { sandboxId: "" } },
+                mode: "replay",
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+    await assertInputAccepted({
+        unit,
+        input: { body: { sandboxId: "sbx-1" } },
+        mode: "replay",
+        resources: [ROW],
+    });
+});
+
+Deno.test({
+    name: "phron#pause-sandbox live (spends nothing)",
+    ignore: liveSkip("phron", ["clientId", "clientSecret"]),
+    fn: async () => {
+        const result = await runEndpoint({
+            unit: await testSealedUnit("phron#pause-sandbox"),
+            input: {
+                body: { sandboxId: "00000000-0000-0000-0000-000000000000" },
+            },
+            mode: "live",
+            resources: [{
+                ...ROW,
+                externalId: "00000000-0000-0000-0000-000000000000",
+            }],
+        });
+        assertEquals(result.isProviderError, true);
+        assertEquals(result.usage, { credits: {}, evidence: {} });
+    },
 });

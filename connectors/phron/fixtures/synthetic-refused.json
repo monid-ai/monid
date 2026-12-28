@@ -1,0 +1,19 @@
+{
+    "name": "phron-refused",
+    "description": "Phron refuses the call; one chain for every endpoint.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "code": "resource_exhausted",
+                    "message": "too many requests"
+                }
+            }
+        }
+    ]
+}

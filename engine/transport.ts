@@ -107,6 +107,8 @@ export function directTransport(opts: {
             // No auth block ⇒ the request egresses BARE (same-origin
             // credential rule, design D16) — credentials are never even
             // resolved for it.
+            // `requestMs` bounds the whole call, a token exchange included
+            const began = Date.now();
             const authed = req.auth
                 ? await applyAuth(
                     { ...req, auth: req.auth },
@@ -136,7 +138,7 @@ export function directTransport(opts: {
             const controller = new AbortController();
             const timer = setTimeout(
                 () => controller.abort(),
-                req.timeouts.requestMs,
+                Math.max(0, req.timeouts.requestMs - (Date.now() - began)),
             );
             try {
                 const response = await doFetch(url.toString(), {

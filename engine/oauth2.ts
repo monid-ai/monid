@@ -47,6 +47,9 @@ export function createTokenSource(
                 encodeURIComponent(clientId) + ":" +
                     encodeURIComponent(clientSecret),
             );
+            // `expires_in` counts from when the issuer answered, which is
+            // no earlier than now
+            const asked = now();
             let status: number;
             let text: string;
             try {
@@ -97,7 +100,7 @@ export function createTokenSource(
                 : DEFAULT_LIFETIME_S;
             tokens.set(key, {
                 token,
-                until: now() + lifetime * 1000 - EXPIRY_MARGIN_MS,
+                until: asked + lifetime * 1000 - EXPIRY_MARGIN_MS,
             });
             return token;
         };

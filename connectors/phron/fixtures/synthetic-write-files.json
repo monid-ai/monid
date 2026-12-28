@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://api.phron.net/zonhoren.phron.v1.SandboxService/WriteSandboxFiles"
+                "url": "{{request.origin}}/zonhoren.phron.v1.SandboxService/WriteSandboxFiles"
             },
             "res": {
                 "status": 200,

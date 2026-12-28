@@ -1,0 +1,28 @@
+# Proposal: add-connector-phron
+
+## Why
+
+Phron Sandboxes are Linux environments for agents that pause with memory,
+processes and files kept, billed by the second while they run.
+
+## What Changes
+
+- **connectors/phron**: nine endpoints over `https://api.phron.net` and one
+  owned resource, `phron/sandbox`.
+- **Category** `virtual-machines`.
+- Authentication is OAuth 2.0 client credentials
+  (`add-oauth2-client-credentials`).
+
+## Decisions
+
+- **One Phron account serves every workspace**, so each Sandbox is an owned
+  resource and `requestId` is derived from the run id, never taken from the
+  caller.
+- **Billing is the vendor's own figure**: one line, reconciled from
+  `Sandbox.costToDate` in US dollars. A failed read, another currency or a
+  missing figure throws; it never settles 0. A Sandbox lives at most 28
+  days, inside the first `MONTH` period, so the figure is that period's
+  cumulative meter. Endpoint calls are `FREE`.
+- **Create never loses a Sandbox**: the wait for it to run is
+  `lifecycle.poll`, a failed read is tried again, and `stop` answers what
+  create said, so the resource is recorded on every way out.

@@ -78,7 +78,8 @@ export const zResourceDoc = z.strictObject({
     auth: z.strictObject({
         inject: zFnRef,
         credentials: zJsonSchemaDoc,
-        oauth2: z.strictObject({ tokenUrl: z.string().min(1) }).optional(),
+        oauth2: z.strictObject({ tokenUrl: z.url({ protocol: /^https$/ }) })
+            .optional(),
     }),
     /** The resolved resource ORIGIN ops resolve `path` against (no method
      *  — a resource has no one compiled request). */

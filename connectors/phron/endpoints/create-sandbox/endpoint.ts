@@ -26,7 +26,18 @@ export default defineEndpoint({
         method: "POST",
         path: "/zonhoren.phron.v1.SandboxService/CreateSandbox",
     },
-    input: { schema: { body: zCreateSandboxBody } },
+    input: {
+        schema: {
+            body: zCreateSandboxBody.extend({
+                name: zCreateSandboxBody.shape.name.unwrap().default(
+                    "sandbox",
+                ),
+                lifetimeSeconds: zCreateSandboxBody.shape.lifetimeSeconds
+                    .unwrap().default(3600),
+            }),
+        },
+    },
+    timeouts: { requestMs: 60_000, runMs: 120_000, pollMs: 1_000 },
     resources: {
         provisions: [{
             id: "phron/sandbox",
@@ -94,44 +105,73 @@ export default defineEndpoint({
             if (input.idleTimeoutSeconds !== undefined) {
                 request.idleTimeoutSeconds = input.idleTimeoutSeconds;
             }
-            if (input.vcpus !== undefined && input.memoryGib !== undefined) {
-                request.size = {
-                    vcpus: input.vcpus,
-                    memoryGib: input.memoryGib,
-                };
+            // one of the pair alone is sent too: Phron refuses it, rather
+            // than the Sandbox starting at a size the caller did not ask for
+            if (input.vcpus !== undefined || input.memoryGib !== undefined) {
+                const size: Record<string, Json> = {};
+                if (input.vcpus !== undefined) size.vcpus = input.vcpus;
+                if (input.memoryGib !== undefined) {
+                    size.memoryGib = input.memoryGib;
+                }
+                request.size = size;
             }
             const created = await utils.http({
                 method: "POST",
                 path: "/zonhoren.phron.v1.SandboxService/CreateSandbox",
                 body: request,
             });
-            if (created.status < 200 || created.status >= 300) {
+            const id = $.optionalStr(created.body, "$.sandbox.id");
+            const state = $.optionalStr(created.body, "$.sandbox.state");
+            if (
+                created.status < 200 || created.status >= 300 ||
+                id === undefined || state !== "SANDBOX_STATE_CREATING"
+            ) {
                 return {
                     kind: "COMPLETED",
                     httpStatus: created.status,
                     output: created.body,
                 };
             }
-            const id = $.optionalStr(created.body, "$.sandbox.id");
-            let output = created.body;
-            // the Sandbox exists from here on: a failed read answers with
-            // what create said, so the resource is still recorded
-            for (let attempt = 0; attempt < 60; attempt++) {
-                if (
-                    id === undefined ||
-                    $.optionalStr(output, "$.sandbox.state") !==
-                        "SANDBOX_STATE_CREATING"
-                ) break;
-                await utils.sleep(1000);
+            return {
+                kind: "RUNNING",
+                state: { externalRunId: id, data: { created: created.body } },
+            };
+        },
+        // the Sandbox exists from here on: a read that fails is tried again,
+        // and every way out answers success, so it is always recorded
+        poll: async ({ data, utils, logger }) => {
+            try {
                 const read = await utils.http({
                     method: "POST",
                     path: "/zonhoren.phron.v1.SandboxService/GetSandbox",
-                    body: { sandboxId: id },
+                    body: { sandboxId: data.lifecycle.state.externalRunId! },
                 });
-                if (read.status < 200 || read.status >= 300) break;
-                output = read.body;
+                if (
+                    read.status >= 200 && read.status < 300 &&
+                    utils.json.optionalStr(read.body, "$.sandbox.state") !==
+                        "SANDBOX_STATE_CREATING"
+                ) {
+                    return {
+                        kind: "COMPLETED",
+                        httpStatus: 200,
+                        output: read.body,
+                    };
+                }
+            } catch (error) {
+                logger.warn("phron sandbox read failed", {
+                    error: String(error),
+                });
             }
-            return { kind: "COMPLETED", httpStatus: 200, output };
+            return { kind: "RUNNING" };
+        },
+        // out of runMs: answer what create said and keep the Sandbox
+        stop: ({ data }) => {
+            const kept = data.lifecycle.state.data as { created: Json };
+            return Promise.resolve({
+                kind: "COMPLETED",
+                httpStatus: 200,
+                output: kept.created,
+            });
         },
     },
 });
