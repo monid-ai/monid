@@ -1,0 +1,397 @@
+{
+    "name": "happy",
+    "description": "Recorded live by Monid (MON-1113, 2026-12-18 UTC) with Monid's Fiber key; PII scrubbed, arrays trimmed, and response fields over 300 bytes dropped by hand.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.fiber.ai/v1/kitchen-sink/company",
+                "body": {
+                    "companyName": {
+                        "value": "Stripe"
+                    },
+                    "numCompanies": 3
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "output": {
+                        "data": [
+                            {
+                                "linkedin_id": "2135371",
+                                "accelerator_statuses": [
+                                    "active"
+                                ],
+                                "blog_urls": [],
+                                "custom_data": null,
+                                "domains": [
+                                    "stripe.com",
+                                    "apolloextension.com"
+                                ],
+                                "emails": [
+                                    "user@example.com",
+                                    "user@example.com"
+                                ],
+                                "phone_numbers": [
+                                    "18009525210",
+                                    "18889262289"
+                                ],
+                                "employee_count_consensus": {
+                                    "gte": 17109,
+                                    "lte": 17109
+                                },
+                                "facebook_urls": [
+                                    "https://facebook.com/stripehq",
+                                    "https://www.facebook.com/stripehq"
+                                ],
+                                "fortune_rankings": null,
+                                "founded_on_consensus": "2010-01-01T00:00:00.000Z",
+                                "github_usernames": [
+                                    "stripe",
+                                    "stripe-samples"
+                                ],
+                                "instagram_handles": [],
+                                "latest_funding_consensus": 6500000000,
+                                "linkedin_slugs": [
+                                    "stripe"
+                                ],
+                                "linkedin_primary_slug": "stripe",
+                                "li_org_id": "2135371",
+                                "li_category": "C",
+                                "li_follower_count": 1193228,
+                                "li_headline": "Help increase the GDP of the internet.",
+                                "li_industries": [
+                                    {
+                                        "id": "synth-Technology, Information and Internet",
+                                        "name": "Technology, Information and Internet"
+                                    }
+                                ],
+                                "li_hero_image_url": "https://media.licdn.com/dms/image/v2/D563DAQFt98MykXcktg/image-scale_191_1128/B56Z352EMMKIAY-/0/1778013193531/stripe_cover?e=2147483647&v=beta&t=UwiZWbPrYkD77DpQmZIjVuuqKMCfyZ-e-YcHE336MlY",
+                                "li_similar_page_ids": [
+                                    "22688",
+                                    "5356541"
+                                ],
+                                "li_affiliated_page_ids": [
+                                    "143967659"
+                                ],
+                                "li_is_claimable": null,
+                                "li_is_verified": null,
+                                "li_is_auto_generated": null,
+                                "li_button_url": null,
+                                "li_button_label": null,
+                                "li_jobs_url": "https://www.linkedin.com/jobs/search?geoId=92000000&f_C=2135371",
+                                "li_is_messaging_enabled": null,
+                                "li_showcase_page_ids": [
+                                    "84060087",
+                                    "107546993"
+                                ],
+                                "employee_count_midpoint": 17109,
+                                "li_specialties": [
+                                    "Payments & Fintech",
+                                    "Software & SaaS"
+                                ],
+                                "market_cap_usd": null,
+                                "naics_codes": [
+                                    "513210",
+                                    "522320"
+                                ],
+                                "names": [
+                                    "Stripe",
+                                    "Stripe, LLC"
+                                ],
+                                "preferred_name": "Stripe",
+                                "preferred_name_word_count": 1,
+                                "revenue_estimate": {
+                                    "sources": [
+                                        "https://saastr.ai/article/5-interesting-learnings-from-stripe-at-68-billion-in-revenue-33-growth-47-free-cash-flow-margins-and"
+                                    ],
+                                    "fiscal_year": 2025,
+                                    "value_usd": {
+                                        "gte": 6800000000,
+                                        "lte": 6800000000
+                                    },
+                                    "is_projection": false
+                                },
+                                "standard_industries": [
+                                    "Finance",
+                                    "Information Technology"
+                                ],
+                                "status_consensus": "active",
+                                "stock_info_consensus": null,
+                                "tags": [
+                                    "raised-from-top-vc",
+                                    "venture-backed-startup"
+                                ],
+                                "total_funding_consensus": 10440247725,
+                                "twitter_handles": [
+                                    "stripe"
+                                ],
+                                "websites": [
+                                    "stripe.com"
+                                ],
+                                "wellfound_slugs": [
+                                    "stripe"
+                                ],
+                                "youtube_urls": [],
+                                "role_count_matches": null,
+                                "num_matching_locations": null,
+                                "linkedin_ids": [
+                                    "2135371"
+                                ],
+                                "last_sort_key": "gAAAAABrJW5ebfXqBYnhhOAmsjba7REuXdGHVUCWrhMEx1r4Jo4DKE3dlFASq9SZbfLdElOOCu9VA8DELpzEbn6nErzeU8FL1qCA38YkgV9NMrl-EoVTk00=",
+                                "relevance_score": 109.234795,
+                                "technology_spend_usd": 38743,
+                                "cik_numbers": [
+                                    "1870181"
+                                ],
+                                "cage_codes": [
+                                    "7hf68"
+                                ],
+                                "duns_numbers": [
+                                    "11-681-3261"
+                                ],
+                                "num_li_locations": 14,
+                                "location_name": "South San Francisco",
+                                "crunchbase_slug": "stripe",
+                                "primary_role": "company",
+                                "roles": [
+                                    "company",
+                                    "investor"
+                                ],
+                                "short_description": "Stripe provides financial infrastructure that supports online and in-person payments, billing, money movement, and financial services.",
+                                "is_subsidiary": false,
+                                "parent": null,
+                                "parent_company": null,
+                                "acquired_by": null,
+                                "num_funding_rounds": 24,
+                                "funding_rounds": [
+                                    {
+                                        "round_type": "secondary_market",
+                                        "announced_on_date": "2017-03-28T00:00:00+00:00",
+                                        "raised_amount_usd": null,
+                                        "post_money_valuation_usd": null
+                                    },
+                                    {
+                                        "round_type": "secondary_market",
+                                        "announced_on_date": "2021-06-14T00:00:00+00:00",
+                                        "raised_amount_usd": 1000000000,
+                                        "post_money_valuation_usd": null
+                                    }
+                                ],
+                                "num_exits": 6,
+                                "best_funding_round": {
+                                    "round_type": "series_i",
+                                    "announced_on_date": "2023-03-15T00:00:00+00:00",
+                                    "raised_amount_usd": 6500000000,
+                                    "post_money_valuation_usd": 50000000000
+                                },
+                                "funding_stage": "series_i",
+                                "linkedin_url": "https://www.linkedin.com/company/stripe/",
+                                "li_company_type": "Privately Held",
+                                "employee_trends": null,
+                                "logo_url": "https://img.imagecdn.dev/company-logo/at_82700c1a09d149ef87c707c065d73317.jpeg",
+                                "is_investor": true,
+                                "investor_type": "organization",
+                                "investor_categories": null,
+                                "technologies_used": [
+                                    {
+                                        "name": "hubspot"
+                                    },
+                                    {
+                                        "name": "postman"
+                                    }
+                                ],
+                                "platforms": {
+                                    "ecommerce": null,
+                                    "cms": [
+                                        "Atlassian Cloud",
+                                        "Contentful"
+                                    ],
+                                    "crm": [
+                                        "Salesforce"
+                                    ],
+                                    "marketing": [
+                                        "Clearbit"
+                                    ],
+                                    "payment": [
+                                        "Afterpay",
+                                        "American Express"
+                                    ]
+                                }
+                            },
+                            {
+                                "linkedin_id": "35667438",
+                                "accelerator_statuses": [],
+                                "accelerators": null,
+                                "blog_urls": [],
+                                "custom_data": null,
+                                "domains": [
+                                    "redstripebeer.com"
+                                ],
+                                "emails": [
+                                    "user@example.com"
+                                ],
+                                "phone_numbers": [
+                                    "18769239291"
+                                ],
+                                "employee_count_consensus": {
+                                    "gte": 215,
+                                    "lte": 215
+                                },
+                                "facebook_urls": [
+                                    "https://www.facebook.com/redstripe/?brand_redir=107085902726608"
+                                ],
+                                "fortune_rankings": null,
+                                "vesting_schedules": null,
+                                "salary_levels": null,
+                                "founded_on_consensus": "1918-01-01T00:00:00.000Z",
+                                "github_usernames": [],
+                                "instagram_handles": [],
+                                "latest_funding_consensus": null,
+                                "linkedin_slugs": [
+                                    "redstripejamaica"
+                                ],
+                                "linkedin_primary_slug": "redstripejamaica",
+                                "li_org_id": "35667438",
+                                "li_category": "C",
+                                "li_description": "We are Red Stripe, Jamaica’s most loved and trusted company, winning the hearts of our people, customers, consumers and communities.\n\n#BrewABetterJamaica",
+                                "li_follower_count": 13833,
+                                "li_headline": "We are unique. We are iconic. We are Red Stripe.",
+                                "li_industries": [
+                                    {
+                                        "id": "34",
+                                        "name": "Food and Beverage Services",
+                                        "primary": true
+                                    }
+                                ],
+                                "li_locations": [
+                                    {
+                                        "address": "214 Spanish Town Road, Kingston, Kingston 20, JM",
+                                        "is_primary": true,
+                                        "location": {
+                                            "street_address_line_2": null,
+                                            "country_code": "JAM",
+                                            "country_name": "Jamaica",
+                                            "full_address": "214 Spanish Town Road, Kingston, Kingston 20, JM"
+                                        }
+                                    }
+                                ],
+                                "li_hero_image_url": "https://cdn.mixrank.com/md5/81562191b274dba07bf22f7c8d0b03c2",
+                                "li_similar_page_ids": [
+                                    "281636",
+                                    "11273886"
+                                ],
+                                "li_affiliated_page_ids": null,
+                                "li_is_claimable": null,
+                                "li_is_verified": null,
+                                "li_is_auto_generated": null,
+                                "li_button_url": null,
+                                "li_button_label": null,
+                                "li_jobs_url": "https://www.linkedin.com/jobs/search?geoId=92000000&f_C=35667438",
+                                "li_is_messaging_enabled": null,
+                                "li_showcase_page_ids": null,
+                                "employee_count_midpoint": 215,
+                                "headquarters": null,
+                                "li_specialties": null,
+                                "locations_stats": {
+                                    "JAM": 1,
+                                    "X-AMERICAS": 1,
+                                    "X-WEST_INDIES": 1
+                                },
+                                "market_cap_usd": null,
+                                "naics_codes": [
+                                    "312120"
+                                ],
+                                "names": [
+                                    "Red Stripe",
+                                    "Red Stripe Corporate"
+                                ],
+                                "preferred_name": "Red Stripe Corporate",
+                                "preferred_name_word_count": 3,
+                                "revenue_estimate": {
+                                    "sources": [],
+                                    "fiscal_year": 2025,
+                                    "value_usd": {
+                                        "gte": 195796266,
+                                        "lte": 195796266
+                                    },
+                                    "is_projection": true
+                                },
+                                "standard_industries": [
+                                    "Food & Beverage",
+                                    "Manufacturing"
+                                ],
+                                "status_consensus": "active",
+                                "stock_info_consensus": null,
+                                "tags": [],
+                                "total_funding_consensus": null,
+                                "twitter_handles": [
+                                    "redstripeusa"
+                                ],
+                                "websites": [
+                                    "redstripebeer.com"
+                                ],
+                                "wellfound_slugs": [],
+                                "youtube_urls": [],
+                                "role_count_matches": null,
+                                "num_matching_locations": null,
+                                "linkedin_ids": [
+                                    "35667438"
+                                ],
+                                "last_sort_key": "gAAAAABrJW5edXmNEj0lfsxrlMZRdmn8fSoeshhKyHfLFjKO5v2Jbgmsp6iubUpirYtaOnZgRRyQiPkvF51RKca79DgyRMZtFtaMWiHi_p-BcRd0z36afrk=",
+                                "relevance_score": 66.374146,
+                                "technology_spend_usd": null,
+                                "historical_headcount": null,
+                                "cik_numbers": [],
+                                "cage_codes": [],
+                                "duns_numbers": [],
+                                "num_li_locations": 1,
+                                "location_name": "Kingston, Kingston",
+                                "crunchbase_slug": "red-stripe",
+                                "primary_role": "company",
+                                "roles": [
+                                    "company"
+                                ],
+                                "short_description": "Red Stripe is a beverage manufacturing company that serves Jamaican lager beer.",
+                                "long_description": null,
+                                "is_subsidiary": false,
+                                "parent": null,
+                                "parent_company": null,
+                                "acquired_by": null,
+                                "num_funding_rounds": null,
+                                "funding_rounds": null,
+                                "num_exits": null,
+                                "investors": null,
+                                "acquisitions": null,
+                                "best_funding_round": null,
+                                "funding_stage": "no_funding_yet",
+                                "linkedin_url": "https://www.linkedin.com/company/redstripejamaica/",
+                                "li_company_type": "Public Company",
+                                "employee_trends": null,
+                                "logo_url": "https://img.imagecdn.dev/company-logo/at_nhpkvwxjwftp1qu00c5u.jpeg",
+                                "similar_companies": null,
+                                "full_funding_rounds": null,
+                                "funding_round_stats": null,
+                                "investment_stats": null,
+                                "is_investor": false,
+                                "investor_type": null,
+                                "investor_categories": null,
+                                "technologies_used": null,
+                                "platforms": null
+                            }
+                        ]
+                    },
+                    "chargeInfo": {
+                        "method": "charged-now",
+                        "creditsCharged": 2
+                    },
+                    "advice": [
+                        "Found 3 matching companies. Use depth chart to see org structure, or people search to find decision-makers.",
+                        "Use company live enrich with getHistoricalHeadcount: true to see employee growth trends."
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -23,38 +23,29 @@ const ROW_BILLED_QUERY = [
     "fundable#person/deals",
 ];
 
-Deno.test("fundable: usage fn provenance — provider settle fns shared by all 17, estimates own vs synthesized", async () => {
+Deno.test("fundable: shared vendor claims and endpoint-specific search evidence and estimates", async () => {
     const bundle = await testBundle();
     const ids = Object.keys(bundle.endpoints).filter((id) =>
         id.startsWith("fundable#")
     ).sort();
     assertEquals(ids.length, 17);
     const first = bundle.endpoints[ids[0]];
-    // the three fuzzy searches OWN a claimless consolidate (reconcile
-    // 2026-09-16): their flat $0.01 contract line lives in the `search`
-    // pool, and the vendor's 0.1-credit stamp is stripped, not claimed
-    const SEARCH_DOCS = new Set([
+    const searchDocs = new Set([
         "fundable#company/search",
         "fundable#investor/search",
         "fundable#person/search",
     ]);
-    const searchConsolidateKey = bundle.endpoints["fundable#company/search"]
-        .usage.consolidate?.$fn.key;
     for (const id of ids) {
         const doc = bundle.endpoints[id];
-        // the vendor meter (meta.credits_used) and the collection count are
-        // PROVIDER-wide facts — ONE consolidate, ONE evidence, ONE auth fn
-        // (searches intern their ONE claimless override)
         assertEquals(
             doc.usage.consolidate?.$fn.key,
-            SEARCH_DOCS.has(id)
-                ? searchConsolidateKey
-                : first.usage.consolidate?.$fn.key,
+            first.usage.consolidate?.$fn.key,
             id,
         );
+        // Only the fuzzy searches count a non-empty response once.
         assertEquals(
-            doc.usage.evidence.$fn.key,
-            first.usage.evidence.$fn.key,
+            doc.usage.evidence.$fn.key === first.usage.evidence.$fn.key,
+            !searchDocs.has(id),
             id,
         );
         assertEquals(doc.auth.inject.$fn.key, first.auth.inject.$fn.key, id);
@@ -78,7 +69,17 @@ Deno.test("fundable: usage fn provenance — provider settle fns shared by all 1
             id,
         );
     }
-    // the ten flat/FREE docs declare no estimate — the compiler
+    // The searches share one estimate for a call that may find matches.
+    const searchEstimateKey =
+        bundle.endpoints["fundable#company/search"].usage.estimate.$fn.key;
+    for (const id of searchDocs) {
+        assertEquals(
+            bundle.endpoints[id].usage.estimate.$fn.key,
+            searchEstimateKey,
+            id,
+        );
+    }
+    // the seven flat/FREE docs declare no estimate — the compiler
     // synthesizes the one lawful `() => ({counts: {}})`
     const synthesizedKey =
         bundle.endpoints["fundable#company"].usage.estimate.$fn.key;
@@ -86,9 +87,11 @@ Deno.test("fundable: usage fn provenance — provider settle fns shared by all 1
         bundle.fnTable[synthesizedKey].provenance,
         "core#usage.synthesizedEmpty",
     );
+    assertEquals(searchEstimateKey === synthesizedKey, false);
     for (
         const id of ids.filter((id) =>
-            !ROW_BILLED_BODY.includes(id) && !ROW_BILLED_QUERY.includes(id)
+            !ROW_BILLED_BODY.includes(id) && !ROW_BILLED_QUERY.includes(id) &&
+            !searchDocs.has(id)
         )
     ) {
         assertEquals(

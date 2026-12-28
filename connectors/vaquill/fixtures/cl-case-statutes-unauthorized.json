@@ -1,0 +1,25 @@
+{
+    "name": "cl-case-statutes-unauthorized",
+    "description": "A rejected key.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/cases/USCASE_D6761FFD30B3C775F6EB/statutes?limit=100"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "detail": "Invalid or expired API key",
+                    "code": "invalid_api_key",
+                    "type": "https://www.vaquill.ai/docs/errors/invalid_api_key",
+                    "title": "Invalid API key",
+                    "status": 401,
+                    "requestId": "ab865e9f-c46f-49db-aa6e-394052a7851a",
+                    "retryable": false,
+                    "instance": "/api/v1/us/cases/USCASE_D6761FFD30B3C775F6EB/statutes"
+                }
+            }
+        }
+    ]
+}

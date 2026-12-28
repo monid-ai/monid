@@ -1,0 +1,96 @@
+{
+    "name": "right-click",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: act right_click on a Wikipedia page, ok true (request_trace is Tilion's own trace).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/act",
+                "body": {
+                    "action": "right_click",
+                    "selector": "html>body:nth-child(2)>a:nth-child(2)"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "action": "right_click",
+                    "error": null,
+                    "detected": null,
+                    "solvable": false,
+                    "request_trace": {
+                        "schema_version": 1,
+                        "trace_id": "23555e4212a546223e685c0e",
+                        "request_id": "a890f92b1021e9c670b8aece",
+                        "admission": "admitted",
+                        "terminal": true,
+                        "incomplete_attempts": 0,
+                        "outcome": "ok",
+                        "reason": null,
+                        "verification": {
+                            "status": "passed",
+                            "reason": null,
+                            "content_positive": true,
+                            "page": "delivered",
+                            "page_family": "delivered"
+                        },
+                        "first_classification": {
+                            "condition": "healthy",
+                            "mechanism": "healthy",
+                            "presence": [],
+                            "active_vendor": null,
+                            "unknowns": [
+                                "network_event_log_unavailable"
+                            ]
+                        },
+                        "final_classification": {
+                            "condition": "healthy",
+                            "mechanism": "healthy",
+                            "presence": [],
+                            "active_vendor": null,
+                            "unknowns": [
+                                "network_event_log_unavailable"
+                            ]
+                        },
+                        "current_classification": {
+                            "condition": "healthy",
+                            "mechanism": "healthy",
+                            "presence": [],
+                            "active_vendor": null,
+                            "unknowns": [
+                                "network_event_log_unavailable"
+                            ]
+                        },
+                        "current_classification_scope": "last_observation",
+                        "final_snapshot": null,
+                        "attempts_omitted": 0,
+                        "attempts": []
+                    },
+                    "verification": {
+                        "status": "passed",
+                        "reason": null,
+                        "content_positive": true,
+                        "page": "delivered",
+                        "page_family": "delivered"
+                    },
+                    "answer_applied": false,
+                    "application_acceptance": null,
+                    "current_detected": null,
+                    "document": {
+                        "scope": "current_top_document",
+                        "http_status": 200,
+                        "outcome": "response_delivered",
+                        "serving_provider": null,
+                        "protocol_provider": null,
+                        "evidence": [],
+                        "enforcement_product": null,
+                        "enforcement_rule": null
+                    },
+                    "dependencies": [],
+                    "stack": []
+                }
+            }
+        }
+    ]
+}

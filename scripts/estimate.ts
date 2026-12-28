@@ -6,8 +6,9 @@
  * seal the endpoint, load it, and print `estimate()`'s Usage as JSON —
  * `{credits, evidence}` (design D26): the doc's own rate card folds the
  * promised quantities to credits right here, no broker needed.
- * PURE by construction — the injected transport REJECTS every call (proof
- * that estimating does no IO), and no credential is needed. This is the
+ * PURE by construction — it calls `estimateEndpoint` from @shared/testing,
+ * whose transport and resource reader REJECT every call (proof that
+ * estimating does no IO), and no credential is needed. This is the
  * transparency tool: anyone can ask "what would this input consume?"
  * without running anything.
  *
@@ -15,7 +16,7 @@
  */
 import { Command } from "@cliffy/command";
 import { type Json, type RunInput, sealUnit } from "@shared/core";
-import { Engine } from "@monid/connector-engine";
+import { estimateEndpoint } from "@shared/testing";
 import { compileToOutput } from "./lib.ts";
 
 function parseJson(flag: string, raw: string): Json {
@@ -65,19 +66,13 @@ const input: RunInput = {
 };
 
 const { bundle } = await compileToOutput();
-const loaded = await new Engine({
-    transport: {
-        execute: () =>
-            Promise.reject(new Error("estimate is pure — no IO allowed")),
-    },
-}).load(sealUnit(bundle, endpointId));
 
 // Just the ANSWER: {credits, evidence} — the model and pool declarations
 // live on the doc, inspectable elsewhere (design D27).
 console.log(JSON.stringify(
     {
         endpoint: endpointId,
-        ...loaded.estimate(input),
+        ...(await estimateEndpoint(sealUnit(bundle, endpointId), input)),
     },
     null,
     2,

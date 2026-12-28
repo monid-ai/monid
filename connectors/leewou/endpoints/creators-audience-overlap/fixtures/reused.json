@@ -1,0 +1,65 @@
+{
+    "name": "reused",
+    "description": "Recorded 2026-12-09: the same request again within Leewou's reuse window. The submit answers 200 with the finished earlier job, X-Reused-Job: true and credits_charged 0, so the run settles zero.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/audience-overlap",
+                "body": {
+                    "platform": "instagram",
+                    "usernames": [
+                        "liquiddeath",
+                        "redbull"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "0",
+                    "x-reused-job": "true"
+                },
+                "body": {
+                    "id": "job_a1f85fa7362f87751b510e74",
+                    "type": "audience_overlap",
+                    "status": "completed",
+                    "created_at": "2026-12-09T10:18:20.365Z",
+                    "completed_at": "2026-12-09T10:18:23.291Z",
+                    "input": {
+                        "platform": "instagram",
+                        "usernames": [
+                            "liquiddeath",
+                            "redbull"
+                        ]
+                    },
+                    "result": {
+                        "platform": "instagram",
+                        "total_followers": 41691745,
+                        "unique_followers": 41614616,
+                        "overlap_share": 0.0018,
+                        "creators": [
+                            {
+                                "username": "liquiddeath",
+                                "id": "6231587801",
+                                "followers": 6894135,
+                                "unique_share": 0.9888,
+                                "overlap_share": 0.0112
+                            },
+                            {
+                                "username": "redbull",
+                                "id": "476322",
+                                "followers": 34797610,
+                                "unique_share": 0.9978,
+                                "overlap_share": 0.0022
+                            }
+                        ],
+                        "skipped": []
+                    },
+                    "error": null,
+                    "credits_charged": 0
+                }
+            }
+        }
+    ]
+}

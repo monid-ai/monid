@@ -34,23 +34,30 @@ connectors/exa/{provider.ts, endpoints/*/endpoint.ts}   ==compile==>   bundle
 
 ### Hooks, plainly
 
-A compiled doc is a **recipe card of pure data**. Four steps of calling an API
-genuinely need code, and the four doc fields that may hold it are the **hooks**
-— a function anywhere else is rejected. Each hook has a **contract**: one exact
-plug shape (`{data, utils}` in, one exact type out — a wall socket that fits one
-plug), enforced three times: at write time (TypeScript), at compile time (zod
-intake), and on EVERY run (the engine re-validates input and output via the
-contract's `.implement()` — a bad plug stops the run with `FN_CONTRACT` instead
-of producing a garbage request or a wrong bill). In the compiled doc a hook
-holds a fingerprint (`sha256:…` fn id), not code — the code lives once in the
-fnTable, verified against the fingerprint before rebuild.
+A compiled doc is a **recipe card of pure data**. Fields that carry behavior are
+the **hooks**. The table below covers request, usage, and success-response
+hooks; error projection and lifecycle hooks have their own contracts in
+`shared/core/schema/hooks/`. Each hook has a **contract**: one exact plug shape
+(`{data, utils}` in, one exact type out — a wall socket that fits one plug),
+enforced three times: at write time (TypeScript), at compile time (zod intake),
+and on EVERY run (the engine re-validates input and output via the contract's
+`.implement()` — a bad plug stops the run with `FN_CONTRACT` instead of
+producing a garbage request or a wrong bill). In the compiled doc a hook holds a
+fingerprint (`sha256:…` fn id), not code — the code lives once in the fnTable,
+verified against the fingerprint before rebuild.
 
-| Hook                  | ctx.data            | returns                                         |
-| --------------------- | ------------------- | ----------------------------------------------- |
-| `input.toRequest`     | `{input}`           | `RunInput`                                      |
-| `usage.consolidate`   | `{input, output}`   | `{usage: Usage, output?: Json}` (the settle fn) |
-| `output.fromResponse` | `{input, output}`   | `Json`                                          |
-| `auth.inject`         | `{request, params}` | request parts                                   |
+| Hook                  | ctx.data                             | returns                                      |
+| --------------------- | ------------------------------------ | -------------------------------------------- |
+| `input.toRequest`     | `{input}`                            | `RunInput`                                   |
+| `usage.estimate`      | `{input, usage, elapsedMs?}`         | `{counts}` (estimated metered quantities)    |
+| `usage.evidence`      | `{input, output, usage, lifecycle?}` | `{counts}` (settled metered quantities)      |
+| `usage.consolidate`   | `{input, output, usage, lifecycle?}` | `{credits, output?}` (optional vendor claim) |
+| `output.fromResponse` | `{input, output, usage, lifecycle?}` | `Json`                                       |
+| `auth.inject`         | `{request, params}`                  | request parts                                |
+
+For usage and response hooks, `usage` contains the doc's `model`; `lifecycle`,
+when present, contains the run's `state`. `elapsedMs` is available when the host
+re-runs an estimate during a metered run.
 
 ### One composition rule
 
@@ -58,8 +65,11 @@ fnTable, verified against the fingerprint before rebuild.
 default.** The provider def carries the SAME sections as the endpoint (flat —
 `provider.request.baseUrl`, `provider.usage.consolidate`, …); an endpoint hook
 REPLACES the provider's; meta `docsUrl`/`categories` inherit; headers merge
-key-wise. The compiler fails compilation if `url`, `auth.inject`, or
-`usage.consolidate` doesn't resolve anywhere.
+key-wise. The compiler requires a resolved URL, auth injection, and usage model.
+Metered models must resolve `usage.estimate` and `usage.evidence`; for models
+with no metered lines, missing quantity hooks are synthesized as
+`() => ({counts: {}})`. `usage.consolidate` is optional: declare it when the
+provider reports a usage receipt to extract.
 
 ### Two layers, one litmus
 
@@ -70,12 +80,11 @@ key-wise. The compiler fails compilation if `url`, `auth.inject`, or
   never silently bill zero); `optionalGet/optionalNum/optionalLen` return
   undefined on absence; a present value of the wrong type throws in BOTH
   variants. Transformers (`omit/pick/merge`) stay shape-tolerant.
-- **Presets** — ready-made hook fns from `@shared/core`
-  (`presets.transform.strip/pick/append`, `presets.auth.header/bearer`,
-  `presets.usage.perCall/perResult`): connector-shaping behavior, interned into
-  the fnTable as **factory** entries (the closure split into its serializable
-  halves — factory source stored ONCE, per-use args ride as data, applied at
-  link time; every `header(…)` across all connectors shares one row).
+- **Presets** — ready-made auth hook fns from `@shared/core`
+  (`presets.auth.header/bearer`): connector-shaping behavior, interned into the
+  fnTable as **factory** entries (the closure split into its serializable halves
+  — factory source stored ONCE, per-use args ride as data, applied at link time;
+  every `header(…)` across all connectors shares one row).
 
 _Takes a plain value → `utils.*`. Fills a hook → preset (or ad-hoc fn)._
 
@@ -107,7 +116,7 @@ The pure mapping `(defs, options) → bundle`:
 `@monid/connector-engine` — standalone (zero IO at import; logging is a
 structural seam; hosts code against `engine/interfaces/mod.ts`).
 
-Pipeline:
+Successful declarative-request pipeline:
 
 ```
 validate input (JSON Schema)           → INVALID_INPUT
@@ -115,12 +124,18 @@ validate input (JSON Schema)           → INVALID_INPUT
 → build request                          (auth travels UNEXECUTED)
 → transport.execute                      credential injection happens INSIDE the port
 → sniffing decode                        JSON if it parses, else the faithful raw string
-→ usage.consolidate on the RAW envelope  THE settle fn → {usage, output?}; vendor
-                                         non-2xx is DATA → zero usage, no exception
+→ usage.evidence on the RAW envelope     {counts} for metered lines
+→ engine assembles usage                 append flat counts; apply the rate card
+→ optional usage.consolidate             RAW envelope → {credits, output?}; vendor claim
+                                         can override derived credits before presentation
 → output.fromResponse                    (the output is what the doc says —
 → validate final output                   identical for EVERY operator)
                                          → CONTRACT_VIOLATION
 ```
+
+Vendor non-2xx responses complete as data with `{credits: {}, evidence: {}}`;
+neither usage hook runs. Optional `output.fromError` projects the error body,
+and the success output schema does not apply to that projection.
 
 Load gates fail closed in order: `BAD_DOC` → `UNSUPPORTED_DOC` → `UNKNOWN_FN` →
 `LINK_INTEGRITY` → `UNSUPPORTED_FN_ABI`; run-time contract violations are
@@ -133,17 +148,46 @@ sleeper.
 
 ## Usage & billing
 
-`usage.consolidate` is THE settle fn — REQUIRED (endpoint or provider) and run
-on the RAW envelope BEFORE `fromResponse` (billing truth anchors to the wire; a
-presentation change can never silently change a bill). One total job, two halves
-of a single move (like a parser returning `{value, rest}`): EXTRACT the
-structured usage — `units` = billable quantity in vendor-NATIVE units (what
-monid pricing multiplies); `cost` = the vendor's OWN reported price, converted
-via `utils.money.fromDollars` (a `MonetaryValue`, micro-dollar canon);
-`evidence` = audit receipts — and ABSORB those billing fields out of the payload
-(`output`; absent = unchanged, so `presets.usage.perCall()` has zero
-boilerplate). Not hiding, CONSOLIDATION: the same information should not appear
-twice in two shapes, identical for every operator.
+The definition is the rate card: `usage.credits` names credit pools, and each
+billable line in `usage.model` declares `consumes: {credit, amount}`. Public
+usage is `{credits, evidence}`: consumption per pool and quantities per line.
+See D26–D27 in
+[the async-run design](openspec/changes/add-async-run-protocol/design.md).
+
+Three hooks have distinct jobs:
+
+- **`usage.estimate`** returns `{counts}` from validated caller input before
+  execution. Counts describe metered quantities, not prices.
+- **`usage.evidence`** returns `{counts}` from the raw successful response. The
+  engine adds flat per-call counts and calculates credits from the model:
+  `ceil(quantity / every) × consumes.amount` per line, summed by credit pool.
+  The same calculation powers estimates.
+- **`usage.consolidate`** optionally extracts the vendor's own reported
+  consumption as `{credits, output?}`. Use `utils.json.pluck` to read a receipt
+  and remove it from the payload in one operation. Omit `output` to leave the
+  payload unchanged. Both settlement hooks see the raw response before
+  `output.fromResponse`, so presentation changes cannot affect billing.
+
+Estimate and evidence hooks must resolve for metered models. For FREE or
+flat-only models, the compiler supplies missing hooks returning `{counts: {}}`;
+authors do not need a usage preset. Consolidation is optional even on metered
+models.
+
+A non-empty vendor claim takes precedence over calculated credits. A
+disagreement beyond `1e-9` is reported as `usage.mismatch.derived` and logged,
+without failing the run. Omit pool entries the vendor did not report; zero
+entries are pruned, and an empty claim falls back to the rate-card calculation.
+A nonzero claim for an undeclared pool fails with `FN_CONTRACT`. Provider errors
+skip both settlement hooks and return zero usage.
+
+For a worked example, follow
+[Exa's search endpoint](connectors/exa/endpoints/search/endpoint.ts) and
+[provider](connectors/exa/provider.ts). The endpoint estimates and counts
+`additional_result` quantities above the included results; the engine adds the
+flat `call` quantity. The provider's `consolidate` extracts `costDollars.total`
+into the `default` credit pool and removes `costDollars` from the payload. The
+endpoint owns its counting rules, while the provider shares receipt extraction
+across endpoints.
 
 ## Resources
 
@@ -159,11 +203,18 @@ inferred), id `<provider>/<slug>`, compiled to a `zResourceDoc` in the bundle's
 instance is an `OwnedResource` (`{resource, externalId, data, syncedAt?}`); op
 ctx carries it as `data.resource`.
 
+Resource lifecycle calls use the provider's `request.baseUrl` by default. A
+resource may set `request: { baseUrl: "https://..." }` to override that origin
+when its API is hosted separately. `utils.http` resolves relative paths against
+the compiled resource origin, and provider credentials are injected only for
+requests to that same origin. The base URL must not carry a path (the compiler
+refuses one): put the prefix in each `utils.http` path.
+
 The def declares WHAT the resource is (`data` — the stored-snapshot schema),
 what the PLATFORM may do unprompted (`lifecycle.verify` / `lifecycle.release` /
 `lifecycle.refresh?` — effectful fns with the lifecycle posture: `utils.http`
-against the provider origin, throw = retriable `RESOURCE_OP_FAILED`), its
-always-live reads (`views: {<kind>: {label?, read}}`), and its RATE CARD
+against the resolved resource origin, throw = retriable `RESOURCE_OP_FAILED`),
+its always-live reads (`views: {<kind>: {label?, read}}`), and its RATE CARD
 (`usage` — REQUIRED, pure data; this repo reports, the broker prices, the host
 charges):
 
@@ -190,18 +241,26 @@ What USERS do to a resource is ordinary ENDPOINTS, bound via ONE purpose-keyed
 Everything derives from it: each `key` (a JSONPath into the validated input)
 resolves a target and PRE-GATES ownership in canonical order (uses → updates →
 releases → reads, declaration order within) — a foreign id answers a uniform
-vendor-shaped 404 as data, zero usage, upstream untouched. Every GATED instance
-rides into the lifecycle fns as `data.resources[alias]` (`as` ?? the key path's
-last segment, unique across purposes); pure hooks stay input-only. A success
-settle emits `RunCompleted.resources` (`provisions` from the seed fn on the RAW
-envelope — including per-line `observedUsage`;
-`releases`/`refreshes`/`reconciles` targets bucketed by purpose) — the host's
-persistence work-order. `ensure` (uses/reads) runs pre-start as its own
-activity: its seeds persist BEFORE the run executes, so a crash never orphans an
-upstream resource. A binding also unlocks `utils.resources.owned(...)` — the
-run-scoped ownership window served by the host's `ResourceReader` port
-(structurally withheld elsewhere: `RESOURCES_UNDECLARED`); loading a bound doc
-without a reader fails `NO_RESOURCE_READER`.
+vendor-shaped 404 as data, zero usage, upstream untouched. The gate takes only
+the row whose resource and `externalId` both match, however many the reader
+returns. That 404 is the pre-start answer. When a later poll finds the row gone
+(released mid-run, or the reader stops returning it), the job is already
+running: `poll()` stops it once and returns the result if that teardown settles,
+else throws `OWNERSHIP_LOST` (non-retriable) with the same
+`details: {stop, state, run}` as `TIMEOUT` below; `run()` rethrows it without a
+second stop. Every GATED instance rides into the lifecycle fns as
+`data.resources[alias]` (`as` ?? the key path's last segment, unique across
+purposes); pure hooks stay input-only. A success settle emits
+`RunCompleted.resources` (`provisions` from the seed fn on the RAW envelope —
+including per-line `observedUsage`; `releases`/`refreshes`/`reconciles` targets
+bucketed by purpose) — the host's persistence work-order. `ensure` (uses/reads)
+runs pre-start as its own activity: its seeds persist BEFORE the run executes,
+so a crash never orphans an upstream resource. A binding also unlocks
+`utils.resources.owned(...)` — the run-scoped ownership window served by the
+host's `ResourceReader` port (structurally withheld elsewhere:
+`RESOURCES_UNDECLARED`). The window answers only the rows its query names,
+whatever more the reader returns: that resource, and with an `externalId` that
+exact instance. Loading a bound doc without a reader fails `NO_RESOURCE_READER`.
 
 Mid-run metering is the ESTIMATE re-run: `zEstimateData` carries an optional
 `elapsedMs` (absent at admission — the author's floor prices the hold; set on
@@ -211,9 +270,22 @@ IS `estimate(input, elapsedMs)` — the price is an estimation that syncs.
 `stop()` has a voice to match: a stop fn may return a full COMPLETED envelope
 (metered work SETTLES at stop — saperly's hangup), `UNRESOLVED` (host must
 reconcile before money settles), or void (`STOPPED_UNSETTLED`, the classic
-posture). Lifecycle fns also carry `ctx.data.run.runId` (host-stable —
+posture). When `run()` itself hits `runMs`, it stops the job and throws
+`TIMEOUT` with `details: {stop, state, run}`: the stop verdict, the last
+threaded state (`externalRunId`) and the run handle (`runId`, the only handle
+when the vendor never named the job); an `UNRESOLVED` stop there also logs at
+error level. When a poll throws or the nap throws (an aborted `signal`), `run()`
+stops the job once, logs the stop verdict with `externalRunId` and `runId`
+(error level when `UNRESOLVED`), and rethrows the original error. It never
+retries the poll: a poll is not read-only everywhere (cloro sends its paid
+request from poll). `engine:run` prints these warnings and errors to stderr. A
+host logger that fails never changes an outcome: a line whose method throws or
+rejects is dropped, the engine's own and a hook's alike, and nothing waits for
+an async one. Lifecycle fns also carry `ctx.data.run.runId` (host-stable —
 deterministic vendor idempotency keys), `utils.sleep(ms)` (bounded: 30 s/call,
 120 s/phase), and response `headers` on `HttpResult` (saperly's 302 `location`).
+A COMPLETED stop outcome whose settlement throws is `UNRESOLVED` too: the vendor
+already did the work.
 
 Webhooks are DECLARED on docs and EXECUTED by the host ingress, scope
 POSITIONAL: a hook on the provider def is the vendor-account stream
@@ -328,6 +400,36 @@ Why tag-triggered, why a GitHub Release:
 | `deno task record <id> <scenario> [--body] [--query-params] [--path-params]`                                   | fixture recorder: live call, {req,res} captured (headers dropped), written to fixtures/                                                                           |
 | `deno task test` / `test:live`                                                                                 | replay tests (zero network) / live tests, auto-skipped without `<NAME>_CREDENTIALS_<FIELD>`                                                                       |
 | `deno task check` / `lint` / `version:check`                                                                   | hygiene + contract guard                                                                                                                                          |
+
+## Coverage of a pull request
+
+The `check` job reports the coverage of what a pull request adds or changes, on
+the run's summary page. It is report only for now: a miss shows as a failed step
+and does not fail the job.
+
+| Changed                    | Rule                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------- |
+| connector functions        | each one runs in a test, and tests reach 80% of the statements of all of them together |
+| `engine/`, `shared/`       | tests run 80% of the changed lines (`diff-cover`)                                      |
+| `engine/`, `shared/` files | a test loads each changed file, unless it only holds types                             |
+| `scripts/`                 | reported, no minimum                                                                   |
+
+Connector functions need their own check. Tests run the compiled bundle, where
+the engine evaluates a function from its source text, so Deno's report shows
+their lines in `endpoint.ts` as never run. `scripts/coverage/mark-fns.ts` names
+each function while tests run, and `scripts/coverage/check.ts` reads the result.
+A function counts as changed when its content hash is not in the base commit's
+bundle, so formatting and comments do not count. Test files and
+`shared/testing/` are exempt from the `engine/` and `shared/` rules.
+
+To run it locally (needs `pipx`), commit your change or `git add` its new files,
+then:
+
+```bash
+bash scripts/test-ci.sh --coverage=/tmp/coverage --clean \
+    --coverage-raw-data-only --preload=scripts/coverage/mark-fns.ts
+bash scripts/coverage/check.sh /tmp/coverage origin/main
+```
 
 ## Authoring guide
 
