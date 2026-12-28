@@ -44,8 +44,8 @@ export default defineProvider({
             "Search endpoints bill per record returned, so `limit` is the " +
             "most a call can cost. A search that matches nothing is free.",
             "Failed requests (4xx/5xx) are not billed.",
-            "Rate limit: 100 requests per 60 seconds; a 429 carries " +
-            "Retry-After.",
+            "Rate limits depend on the Hirebase plan, from 30 to 1,000 " +
+            "requests per minute; a 429 carries Retry-After.",
             "Jobs come from employers' own careers pages. LinkedIn is used " +
             "only for companies whose careers page cannot be read; such " +
             'jobs carry job_board "linkedin".',

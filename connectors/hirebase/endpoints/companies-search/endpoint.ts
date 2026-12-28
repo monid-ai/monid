@@ -1,5 +1,4 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
-import { LIMIT_MAX } from "../../schema/common.ts";
 import { zCompaniesSearchBody } from "./schema/inputs.ts";
 
 /** POST /v2/hirebase/companies/search — billed per company returned. */
@@ -42,13 +41,10 @@ export default defineEndpoint({
     },
     endpoint: "/companies/search",
     request: { method: "POST", path: "/hirebase/companies/search" },
-    // `limit` REQUIRED and CAPPED at the binding (design D25).
+    // `limit` REQUIRED at the binding (design D25).
     input: {
         schema: {
-            body: zCompaniesSearchBody.extend({
-                limit: zCompaniesSearchBody.shape.limit.unwrap()
-                    .max(LIMIT_MAX),
-            }),
+            body: zCompaniesSearchBody.required({ limit: true }),
         },
     },
     usage: {

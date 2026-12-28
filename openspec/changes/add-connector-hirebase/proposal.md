@@ -13,7 +13,7 @@ with search by filters or by meaning, market aggregates and salary benchmarks.
 ## What Changes
 
 - **connectors/hirebase** — provider (`presets.auth.header("x-api-key")` on
-  `https://api.hirebase.org/v2`) + 10 endpoints:
+  `https://api.hirebase.org/v2`) + 9 endpoints:
   - `jobs/search` — filtered job search (`PER_UNIT`, 1 `jobs` unit per job
     returned).
   - `jobs/estimate` — the match count for a search's filters (`FREE`).
@@ -27,8 +27,6 @@ with search by filters or by meaning, market aggregates and salary benchmarks.
     `companies` unit).
   - `companies/{company_slug}/jobs` — one company's open jobs (`PER_UNIT`, 1
     `jobs` unit per job returned; an unknown slug answers 200 and empty).
-  - `jobs/expired-jobs` — identifiers of jobs closed in the last 14 days
-    (`FREE`).
   - `jobs/insights` — aggregates over a search-shaped cohort (`PER_CALL`, 1
     `insights` unit).
   - `jobs/salary-benchmark` — a queued report polled to completion through
@@ -44,7 +42,8 @@ with search by filters or by meaning, market aggregates and salary benchmarks.
 - **Inputs** — strict bodies (Hirebase answers 422 for unknown fields; inside
   neural search's `lexical` object it silently ignores them, so strictness
   there turns a silent unfiltered result into an error before the wire).
-  `limit` is required and capped at 100 at each per-result binding. The mirror
+  `limit` is capped at 100 in the mirror and required at each per-result
+  binding. The mirror
   is no stricter than the vendor: yes/no flags take a boolean or the strings
   `"true"` / `"false"`, and `company_domain`, `company_slug`, `industry` and
   `sub_industry` take one string or a list (both forms verified live).

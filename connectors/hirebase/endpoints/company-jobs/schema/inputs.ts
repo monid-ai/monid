@@ -19,7 +19,7 @@ export const zCompanyJobsQueryParams = z.strictObject({
     ).optional(),
     page: z.number().int().min(1).describe("Page number (default 1).")
         .optional(),
-    limit: z.number().int().min(1).describe(
+    limit: z.number().int().min(1).max(100).describe(
         "Jobs per page, 1-100. Each job returned is billed.",
     ).optional(),
 });

@@ -22,6 +22,7 @@ export default defineEndpoint({
         categories: ["jobs"],
         notes: [
             "An unknown id answers 404 and is not billed.",
+            "A job that has closed still answers, with expired: true.",
         ],
     },
     request: { method: "GET", path: "/jobs/{job_id}" },

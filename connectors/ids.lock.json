@@ -464,7 +464,6 @@
         "hirebase#companies/{company_slug}",
         "hirebase#companies/{company_slug}/jobs",
         "hirebase#jobs/estimate",
-        "hirebase#jobs/expired-jobs",
         "hirebase#jobs/insights",
         "hirebase#jobs/neural-search",
         "hirebase#jobs/salary-benchmark",

@@ -1,5 +1,4 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
-import { LIMIT_MAX } from "../../schema/common.ts";
 import {
     zCompanyJobsPathParams,
     zCompanyJobsQueryParams,
@@ -38,14 +37,11 @@ export default defineEndpoint({
         method: "GET",
         path: "/hirebase/companies/{company_slug}/jobs",
     },
-    // `limit` REQUIRED and CAPPED at the binding (design D25).
+    // `limit` REQUIRED at the binding (design D25).
     input: {
         schema: {
             pathParams: zCompanyJobsPathParams,
-            queryParams: zCompanyJobsQueryParams.extend({
-                limit: zCompanyJobsQueryParams.shape.limit.unwrap()
-                    .max(LIMIT_MAX),
-            }),
+            queryParams: zCompanyJobsQueryParams.required({ limit: true }),
         },
     },
     usage: {

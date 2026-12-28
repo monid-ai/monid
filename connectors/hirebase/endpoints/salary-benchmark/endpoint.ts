@@ -114,6 +114,8 @@ export default defineEndpoint({
             }
             if (state === "failed" || state === "canceled") {
                 const error = utils.json.optionalGet(res.body, "$.error");
+                // never the task itself: it carries the account's user id
+                // and the worker id
                 return {
                     kind: "COMPLETED",
                     httpStatus: state === "canceled" ? 409 : 502,
@@ -122,7 +124,12 @@ export default defineEndpoint({
                         detail: typeof error === "string" && error !== ""
                             ? error
                             : "Salary benchmark " + String(state),
-                        task: res.body,
+                        error_code:
+                            utils.json.optionalGet(res.body, "$.error_code") ??
+                                null,
+                        retryable:
+                            utils.json.optionalGet(res.body, "$.retryable") ??
+                                null,
                     },
                 };
             }

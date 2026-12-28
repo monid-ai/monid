@@ -77,7 +77,7 @@ export const zCompaniesSearchBody = z.strictObject({
     ).optional(),
     page: z.number().int().min(1).describe("Page number (default 1).")
         .optional(),
-    limit: z.number().int().min(1).describe(
+    limit: z.number().int().min(1).max(100).describe(
         "Companies per page, 1-100. Each company returned is billed.",
     ).optional(),
 });

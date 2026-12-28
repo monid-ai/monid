@@ -31,9 +31,9 @@
 - **WHEN** the vendor answers 404
 - **THEN** the run is a provider error with zero usage
 
-### Requirement: Free sizing and sync endpoints
+### Requirement: Free sizing endpoint
 
-`hirebase#jobs/estimate` and `hirebase#jobs/expired-jobs` SHALL bill nothing.
+`hirebase#jobs/estimate` SHALL bill nothing.
 
 #### Scenario: counting a search
 
@@ -54,7 +54,8 @@ inside neural search's `vector` and `lexical` objects.
 
 `hirebase#jobs/salary-benchmark` SHALL queue the report, poll the task until it
 is `finished`, and return the report without the task's queue bookkeeping. A
-`failed` or `canceled` task SHALL settle as a provider error with zero usage.
+`failed` or `canceled` task SHALL settle as a provider error with zero usage,
+carrying only `detail`, `error_code` and `retryable`.
 
 #### Scenario: the task finishes
 

@@ -1,5 +1,4 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
-import { LIMIT_MAX } from "../../schema/common.ts";
 import { zJobsNeuralSearchBody } from "./schema/inputs.ts";
 
 /** POST /v2/jobs/neural-search — semantic + filtered job search. */
@@ -42,13 +41,10 @@ export default defineEndpoint({
     },
     request: { method: "POST", path: "/jobs/neural-search" },
     timeouts: { requestMs: 90_000, runMs: 90_000 },
-    // `limit` REQUIRED and CAPPED at the binding (design D25).
+    // `limit` REQUIRED at the binding (design D25).
     input: {
         schema: {
-            body: zJobsNeuralSearchBody.extend({
-                limit: zJobsNeuralSearchBody.shape.limit.unwrap()
-                    .max(LIMIT_MAX),
-            }),
+            body: zJobsNeuralSearchBody.required({ limit: true }),
         },
     },
     usage: {

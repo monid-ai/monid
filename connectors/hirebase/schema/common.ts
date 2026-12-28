@@ -11,9 +11,6 @@ import { z } from "zod";
  * of costing a call.
  */
 
-/** Hirebase's own cap on `limit` for every search endpoint. */
-export const LIMIT_MAX = 100;
-
 export const zLocationType = z.enum(["Remote", "Hybrid", "In-Person"]);
 
 export const zExperience = z.enum([

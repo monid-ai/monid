@@ -84,6 +84,54 @@ Deno.test(`${ID} provider error (recorded 401): data, zero usage, readable messa
     });
 });
 
+Deno.test(`${ID} failed task: provider error, zero usage, no account ids`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}failed.json`);
+    const result = await runEndpoint({
+        unit,
+        input: INPUT,
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 502);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    const detail = "A temporary error on Hirebase's side interrupted this " +
+        "task. Submit it again; nothing was charged.";
+    assertEquals(result.output, {
+        message: detail,
+        raw: { detail, error_code: "temporary", retryable: true },
+    });
+    // the task itself carries both; neither may reach the caller
+    const task = JSON.stringify(fixture.calls[1].res.body);
+    for (const key of ["user_id", "worker_id"]) {
+        assert(task.includes(key));
+        assert(!JSON.stringify(result.output).includes(key));
+    }
+});
+
+Deno.test(`${ID} canceled task: provider error, zero usage, no account ids`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}canceled.json`);
+    const result = await runEndpoint({
+        unit,
+        input: INPUT,
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 409);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.output, {
+        message: "Salary benchmark canceled",
+        raw: {
+            detail: "Salary benchmark canceled",
+            error_code: null,
+            retryable: null,
+        },
+    });
+});
+
 Deno.test(`${ID} schema gate: near-valid inputs fail INVALID_INPUT, the valid twin passes`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}happy.json`);

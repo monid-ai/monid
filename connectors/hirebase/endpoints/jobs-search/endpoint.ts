@@ -1,5 +1,4 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
-import { LIMIT_MAX } from "../../schema/common.ts";
 import { zJobsSearchBody } from "./schema/inputs.ts";
 
 /** POST /v2/jobs/search — filtered job search, billed per job returned. */
@@ -50,13 +49,11 @@ export default defineEndpoint({
         ],
     },
     request: { method: "POST", path: "/jobs/search" },
-    // `limit` REQUIRED and CAPPED at the binding (design D25): it is the
+    // `limit` REQUIRED at the binding (design D25): it is the
     // billing knob — one unit per job returned — so the caller states it.
     input: {
         schema: {
-            body: zJobsSearchBody.extend({
-                limit: zJobsSearchBody.shape.limit.unwrap().max(LIMIT_MAX),
-            }),
+            body: zJobsSearchBody.required({ limit: true }),
         },
     },
     usage: {
