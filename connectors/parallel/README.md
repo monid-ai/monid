@@ -1,32 +1,36 @@
-# Parallel Search MCP
+# Parallel MCP
 
-Free web search and page extraction with no Parallel account or API key. Search
-uses Fast mode on the anonymous
-[Search MCP endpoint](https://docs.parallel.ai/integrations/mcp/search-mcp). The
-free tier is rate limited and intended for exploration and light use.
+Free web search and page extraction with no Parallel account or API key, through
+the anonymous tools of the
+[Parallel MCP server](https://docs.parallel.ai/integrations/mcp/quickstart).
+Search uses Fast mode. The free tier has lower rate limits than a Parallel
+account and suits personal, light use.
 
 From the repository root, with Deno 2.x installed:
 
 ```bash
 deno task check && deno task test
-deno task catalog inspect 'parallel#search'
-deno task engine:run 'parallel#search' --body '{"objective":"Find the official Deno 2 release announcement","search_queries":["Deno 2 release official"],"session_id":"5b160d4d-4dce-4ed3-a459-2eafdd467a47"}'
-deno task engine:run 'parallel#fetch' --body '{"urls":["https://deno.com/blog/v2.0"],"objective":"Deno 2 release features","session_id":"5b160d4d-4dce-4ed3-a459-2eafdd467a47"}'
+deno task catalog inspect 'parallel#mcp/search'
+deno task engine:run 'parallel#mcp/search' --body '{"objective":"Find the official Deno 2 release announcement","search_queries":["Deno 2 release official"]}'
+deno task engine:run 'parallel#mcp/fetch' --body '{"urls":["https://deno.com/blog/v2.0"],"objective":"Deno 2 release features"}'
 ```
 
-Generate a new `session_id` once per conversation and reuse it for related
-search and fetch calls. `model_name` is optional; supply the exact runtime model
-identifier only when known. `parallel#fetch` accepts up to 20 HTTP/HTTPS URLs,
-an optional objective (up to 200 characters), `search_queries`, `full_content`
-and `allow_live_fetch`. Prefer focused excerpts; full markdown can be large.
-Fetch returns successful results and per-URL errors.
+Every result includes a `session_id`. Leave it out on the first call, then pass
+the returned value unchanged to related search and fetch calls in the same
+conversation; do not generate one. `client_model` is optional; supply the exact
+runtime model identifier only when known. `parallel#mcp/fetch` accepts up to 20
+HTTP/HTTPS URLs, an optional objective (up to 200 characters), `search_queries`,
+`full_content` and `allow_live_fetch`. Prefer focused excerpts; full markdown
+can be large. Fetch returns successful results and per-URL errors.
 
 The connector returns each tool's `structuredContent` directly. Both endpoints
 use the FREE usage model and do not forward vendor credentials. Each engine run
-opens its own Streamable HTTP MCP session and terminates it best-effort. JSON
-and finite SSE POST replies are supported. There is no persistent stream, SSE
-reconnection or automatic retry. Request timeout is 30 seconds.
+opens its own Streamable HTTP MCP session and terminates it best-effort. Finite
+SSE POST replies, which Parallel sends, and JSON replies are supported. There is
+no persistent stream, SSE reconnection or automatic retry. Request timeout is 30
+seconds for search and 90 seconds for fetch, because live pages can take up to a
+minute.
 
 Replay tests run offline. The two success fixtures are trimmed recordings of
-anonymous calls on 2026-10-11, with transport session IDs replaced by a fixed
-placeholder. Protocol failures and SSE responses use synthetic test responses.
+anonymous calls on 2026-12-28, with session and result ids replaced by fixed
+placeholders. Protocol failures and JSON responses use synthetic test responses.

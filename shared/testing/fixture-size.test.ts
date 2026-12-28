@@ -419,7 +419,7 @@ Deno.test("MCP recording: live session is forwarded for execution and redacted b
                 },
             }),
         ), sink);
-    const response = await recorded("https://search.parallel.ai/mcp", {
+    const response = await recorded("https://mcp.parallel.ai/mcp", {
         method: "POST",
     });
     assertEquals(

@@ -21,8 +21,32 @@ const anonymousHeaders = (init?: RequestInit) => {
     return headers;
 };
 
+// The recorded SSE reply's JSON-RPC payload.
+const ssePayload = (body: Json | undefined) =>
+    JSON.parse(
+        String(body).split("\r\n").find((line) => line.startsWith("data: "))!
+            .slice("data: ".length),
+    );
+
+// One caller input per tool, continuing an earlier conversation.
+const toolInputs = {
+    search: {
+        objective: "Deno 2",
+        search_queries: ["Deno 2 release"],
+        session_id: "session_earlier",
+        client_model: "test-model-1",
+    },
+    fetch: {
+        urls: ["https://deno.com/blog/v2.0"],
+        objective: "Deno 2",
+        session_id: "session_earlier",
+        client_model: "test-model-1",
+    },
+};
+
 async function execute(
     options: {
+        tool?: keyof typeof toolInputs;
         stage?: string;
         status?: number;
         reply?: Json;
@@ -31,7 +55,11 @@ async function execute(
         session?: boolean;
     } = {},
 ) {
+    const tool = options.tool ?? "search";
     const methods: string[] = [];
+    // Cleanup is best-effort, so the connector swallows a failed assertion in
+    // the DELETE mock. Its headers are checked after the run instead.
+    let cleanup: Headers | undefined;
     const endpoint = await new Engine({
         transport: directTransport({
             params: (_provider, fields) => {
@@ -39,12 +67,17 @@ async function execute(
                 return Promise.resolve({ apiKey: "saved-key-must-not-egress" });
             },
             fetch: (url, init) => {
-                assertEquals(String(url), "https://search.parallel.ai/mcp");
+                assertEquals(String(url), "https://mcp.parallel.ai/mcp");
+                if (init?.method === "DELETE") {
+                    methods.push("DELETE");
+                    cleanup = new Headers(init.headers);
+                    return options.cleanupThrows
+                        ? Promise.reject(new Error("cleanup failed"))
+                        : Promise.resolve(new Response(null, { status: 405 }));
+                }
                 const headers = anonymousHeaders(init);
                 const request = init?.body ? JSON.parse(String(init.body)) : {};
-                const method = init?.method === "DELETE"
-                    ? "DELETE"
-                    : request.method;
+                const method = request.method;
                 methods.push(method);
                 if (method !== "initialize") {
                     assertEquals(
@@ -55,12 +88,6 @@ async function execute(
                         headers.get("mcp-session-id"),
                         options.session === false ? null : "test-session",
                     );
-                }
-                if (method === "DELETE") {
-                    if (options.cleanupThrows) {
-                        return Promise.reject(new Error("cleanup failed"));
-                    }
-                    return Promise.resolve(new Response(null, { status: 405 }));
                 }
                 if (method === options.stage) {
                     return Promise.resolve(
@@ -98,11 +125,8 @@ async function execute(
                         },
                     };
                 if (method === "tools/call") {
-                    assertEquals(request.params.name, "web_search");
-                    assertEquals(request.params.arguments, {
-                        objective: "Deno 2",
-                        search_queries: ["Deno 2 release"],
-                    });
+                    assertEquals(request.params.name, `web_${tool}`);
+                    assertEquals(request.params.arguments, toolInputs[tool]);
                 }
                 const reply = { jsonrpc: "2.0", id: request.id, result };
                 // A comment, a progress notification and a multiline response.
@@ -122,20 +146,37 @@ async function execute(
                 );
             },
         }),
-    }).load(await testSealedUnit("parallel#search"));
-    const result = await endpoint.run({
-        body: { objective: "Deno 2", search_queries: ["Deno 2 release"] },
-    });
+    }).load(await testSealedUnit(`parallel#mcp/${tool}`));
+    const result = await endpoint.run({ body: toolInputs[tool] });
+    if (cleanup) {
+        anonymousHeaders({ headers: cleanup });
+        assertEquals(cleanup.get("mcp-session-id"), "test-session");
+        assertEquals(cleanup.get("mcp-protocol-version"), "2025-03-26");
+    }
     return { result, methods };
 }
 
 Deno.test("parallel: catalog identities, empty credentials and FREE estimates", async () => {
     const bundle = await testBundle();
     for (const tool of ["search", "fetch"]) {
-        const unit = await testSealedUnit(`parallel#${tool}`);
-        assertEquals(unit.doc.request.url, "https://search.parallel.ai/mcp");
+        const unit = await testSealedUnit(`parallel#mcp/${tool}`);
+        assertEquals(unit.doc.request.url, "https://mcp.parallel.ai/mcp");
         assertEquals(unit.doc.usage.model.kind, "FREE");
         assertEquals(unit.doc.auth.credentials.properties, {});
+        // Live pages can take up to a minute; search answers in seconds.
+        assertEquals(
+            unit.doc.timeouts.requestMs,
+            tool === "fetch" ? 90_000 : 30_000,
+        );
+        assertEquals(unit.doc.timeouts.runMs, 120_000);
+        // Tightening a field at the binding drops its description unless the
+        // binding describes it again.
+        const { properties } = unit.doc.input.schema.body as unknown as {
+            properties: Record<string, { description?: string }>;
+        };
+        for (const [field, schema] of Object.entries(properties)) {
+            assert(schema.description, `${tool}.${field} has no description`);
+        }
         assertEquals(
             await estimateEndpoint(unit, {
                 body: tool === "search"
@@ -149,11 +190,11 @@ Deno.test("parallel: catalog identities, empty credentials and FREE estimates", 
                 new URL("../ids.lock.json", import.meta.url),
             ),
         );
-        assert(lock.endpoints.includes(`parallel#${tool}`));
+        assert(lock.endpoints.includes(`parallel#mcp/${tool}`));
     }
     assertEquals(
-        bundle.endpoints["parallel#search"].lifecycle?.start,
-        bundle.endpoints["parallel#fetch"].lifecycle?.start,
+        bundle.endpoints["parallel#mcp/search"].lifecycle?.start,
+        bundle.endpoints["parallel#mcp/fetch"].lifecycle?.start,
     );
     // Existing reference provider still selects its native keyed route.
     assertEquals(
@@ -176,6 +217,15 @@ for (const sse of [false, true]) {
         assert(
             Array.isArray((result.output as { results: unknown[] }).results),
         );
+    });
+}
+
+for (const tool of ["search", "fetch"] as const) {
+    Deno.test(`parallel#mcp/${tool}: forwards session_id and every other argument unchanged`, async () => {
+        // The mock compares the tool name and arguments with toolInputs.
+        const { result, methods } = await execute({ tool });
+        assert(methods.includes("tools/call"));
+        assertEquals(result.isProviderError, false);
     });
 }
 
@@ -202,33 +252,56 @@ for (const stage of ["initialize", "notifications/initialized", "tools/call"]) {
     });
 }
 
+const toolError = {
+    isError: true,
+    content: [{ type: "text", text: "Failed" }],
+};
+const rpcError = { code: -32602, message: "Invalid input" };
+
+// [case, tools/call reply, output the caller must see]
 for (
-    const reply of [
-        {
-            jsonrpc: "2.0",
-            id: 2,
-            error: { code: -32602, message: "Invalid input" },
-        },
-        {
-            jsonrpc: "2.0",
-            id: 2,
-            result: {
-                isError: true,
-                content: [{ type: "text", text: "Failed" }],
+    const [name, reply, output] of [
+        [
+            "JSON-RPC error",
+            { jsonrpc: "2.0", id: 2, error: rpcError },
+            rpcError,
+        ],
+        ["tool error", { jsonrpc: "2.0", id: 2, result: toolError }, toolError],
+        [
+            "tool error with structured content",
+            {
+                jsonrpc: "2.0",
+                id: 2,
+                result: { ...toolError, structuredContent: { results: [] } },
             },
-        },
-        { jsonrpc: "2.0", id: 99, result: {} },
-        { jsonrpc: "2.0", id: 2, result: {} },
-        "not valid SSE",
-    ] as Json[]
+            { ...toolError, structuredContent: { results: [] } },
+        ],
+        ["another request's reply", { jsonrpc: "2.0", id: 99, result: {} }, {
+            message: "Missing matching MCP reply",
+        }],
+        ["reply without a result", { jsonrpc: "2.0", id: 2 }, {
+            message: "Missing MCP result",
+        }],
+        ["result without content", { jsonrpc: "2.0", id: 2, result: {} }, {
+            message: "Missing MCP structured content",
+            raw: {},
+        }],
+        ["text without an SSE event", "not valid SSE", {
+            message: "Missing matching MCP reply",
+        }],
+        ["truncated SSE event", 'data: {"jsonrpc":"2.0","id":2,', {
+            message: "Malformed MCP response",
+        }],
+    ] as [string, Json, Json][]
 ) {
-    Deno.test(`parallel: invalid tool reply ${JSON.stringify(reply)} fails as data`, async () => {
+    Deno.test(`parallel: ${name} fails as data`, async () => {
         const { result, methods } = await execute({
             stage: "tools/call",
             reply,
         });
         assertEquals(result.httpStatus, 502);
         assertEquals(result.isProviderError, true);
+        assertEquals(result.output, output);
         assertEquals(result.usage, { credits: {}, evidence: {} });
         assertEquals(methods.at(-1), "DELETE");
     });
@@ -244,21 +317,34 @@ Deno.test("parallel: unsupported negotiated version prevents tool dispatch", asy
         },
     });
     assertEquals(result.httpStatus, 502);
+    assertEquals(result.output, {
+        message: "Unsupported MCP protocol version",
+    });
     assertEquals(methods, ["initialize", "DELETE"]);
 });
 
 for (
     const [tool, bodies] of [
-        ["search", [{ objective: "test", search_queries: [] }, {
-            search_queries: ["test"],
-        }, { objective: "test", search_queries: ["test"], api_key: "secret" }]],
+        ["search", [
+            { objective: "test", search_queries: [] },
+            {
+                search_queries: ["test"],
+            },
+            { objective: "test", search_queries: ["test"], api_key: "secret" },
+            {
+                objective: "test",
+                search_queries: ["test"],
+                session_id: "x".repeat(1001),
+            },
+            { objective: "test", search_queries: ["test"], model_name: "old" },
+        ]],
         ["fetch", [{ urls: [] }, { urls: ["file:///etc/passwd"] }, {
             urls: Array(21).fill("https://deno.com"),
         }, { urls: ["https://deno.com"], objective: "x".repeat(201) }]],
     ] as [string, Json[]][]
 ) {
-    Deno.test(`parallel#${tool}: input limits reject before egress`, async () => {
-        const unit = await testSealedUnit(`parallel#${tool}`);
+    Deno.test(`parallel#mcp/${tool}: input limits reject before egress`, async () => {
+        const unit = await testSealedUnit(`parallel#mcp/${tool}`);
         for (const body of bodies) {
             await assertRejects(
                 () => runEndpoint({ unit, input: { body }, mode: "replay" }),
@@ -270,7 +356,7 @@ for (
 }
 
 for (const tool of ["search", "fetch"]) {
-    Deno.test(`parallel#${tool}: recorded anonymous protocol chain returns useful output`, async () => {
+    Deno.test(`parallel#mcp/${tool}: recorded anonymous protocol chain returns useful output`, async () => {
         const fixture = await loadFixture(
             new URL(`./fixtures/${tool}.json`, import.meta.url).pathname,
         );
@@ -278,7 +364,7 @@ for (const tool of ["search", "fetch"]) {
             (fixture.calls[2].req.body as { params: { arguments: Json } })
                 .params.arguments;
         const result = await runEndpoint({
-            unit: await testSealedUnit(`parallel#${tool}`),
+            unit: await testSealedUnit(`parallel#mcp/${tool}`),
             input: { body },
             mode: "replay",
             fixture,
@@ -287,14 +373,19 @@ for (const tool of ["search", "fetch"]) {
         assertEquals(result.usage, { credits: {}, evidence: {} });
         const output = result.output as {
             results: { url: string; excerpts: string[] }[];
+            session_id: string;
         };
         assert(output.results.length > 0);
         assert(output.results[0].excerpts[0].length > 30);
+        // Search starts the conversation; fetch continues it.
+        assertEquals(output.session_id, "session_fixture");
+        assertEquals(
+            (body as { session_id?: string }).session_id,
+            tool === "search" ? undefined : output.session_id,
+        );
         assertEquals(
             result.output,
-            (fixture.calls[2].res.body as {
-                result: { structuredContent: Json };
-            }).result.structuredContent,
+            ssePayload(fixture.calls[2].res.body).result.structuredContent,
         );
     });
 }

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { zFetchBody } from "./schema/inputs.ts";
 
 export default defineEndpoint({
-    endpoint: "/fetch",
+    endpoint: "/mcp/fetch",
     meta: {
         displayName: "Parallel Web Fetch",
         summary:
@@ -16,14 +16,21 @@ export default defineEndpoint({
         categories: ["web-scraping"],
     },
     request: { method: "POST", path: "/mcp" },
+    // A live page fetch typically takes 15-60s, and one unresponsive URL holds
+    // back the whole reply. runMs stays at the provider's 120s.
+    timeouts: { requestMs: 90_000 },
     input: {
         schema: {
             body: zFetchBody.extend({
                 urls: z.array(
                     z.url({ protocol: /^https?$/ }).regex(/^https?:\/\//),
-                ).min(1).max(20),
+                ).min(1).max(20).describe(
+                    "HTTP/HTTPS URLs to extract, up to 20.",
+                ),
                 objective: zFetchBody.shape.objective.unwrap().unwrap().max(200)
-                    .nullable().optional(),
+                    .nullable().describe(
+                        "What to extract; up to 200 characters.",
+                    ).optional(),
             }),
         },
         toRequest: ({ data }) => ({

@@ -14,6 +14,11 @@ the response returned to the connector. This is a protocol header rule shared by
 MCP providers; it does not depend on Parallel's host or tool names. Request headers
 remain excluded, and other response headers still require explicit allowlisting.
 
+Parallel replies over SSE, so a recorded body is one string. The default trim cuts
+that string and breaks its JSON payload, and the redaction covers headers only.
+Record with `--no-trim`, then shorten the payload and replace the conversation
+`session_id` and result ids by hand.
+
 The shared recorder change and its regression test are isolated in a prerequisite
 commit. The test verifies that execution receives the live session, disallowed
 headers are dropped, and the persisted fixture contains only the placeholder.

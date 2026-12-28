@@ -2,13 +2,14 @@
 
 ## Why
 
-Add anonymous web search and page extraction through Parallel Search MCP,
+Add anonymous web search and page extraction through the Parallel MCP server,
 using the existing lifecycle HTTP port. No vendor API key is needed.
 
 ## What Changes
 
-- Add `parallel#search` and `parallel#fetch`, both FREE, with faithful MCP
-  tool inputs and no credential fields.
+- Add `parallel#mcp/search` and `parallel#mcp/fetch`, both FREE, with faithful
+  MCP tool inputs and no credential fields. The `mcp/` prefix leaves the plain
+  ids free for Parallel's keyed REST endpoints.
 - Initialize a Streamable HTTP session per run, notify initialized, invoke
   the selected tool, and terminate the session best-effort.
 - Return structured tool results, preserving MCP errors as provider errors.

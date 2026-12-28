@@ -4,8 +4,8 @@
 
 ### Requirement: Anonymous search and fetch
 
-The catalog SHALL expose `parallel#search` and `parallel#fetch` through
-`https://search.parallel.ai/mcp`, without credential fields or auth headers.
+The catalog SHALL expose `parallel#mcp/search` and `parallel#mcp/fetch`
+through `https://mcp.parallel.ai/mcp`, without credential fields or auth headers.
 Both endpoints SHALL use the FREE usage model.
 
 #### Scenario: User selects search
@@ -17,6 +17,11 @@ Both endpoints SHALL use the FREE usage model.
 
 - **WHEN** the caller supplies up to 20 HTTP/HTTPS URLs
 - **THEN** the connector invokes `web_fetch` and returns results and per-URL errors.
+
+#### Scenario: User continues a conversation
+
+- **WHEN** the caller passes the `session_id` returned by an earlier result
+- **THEN** the connector forwards it unchanged in the tool arguments.
 
 ### Requirement: MCP protocol and errors
 
@@ -37,3 +42,9 @@ SHALL NOT replace the tool outcome. Per-request timeouts SHALL remain bounded.
 
 - **WHEN** a protocol request returns 429
 - **THEN** the run returns the provider failure without automatic retries.
+
+#### Scenario: One slow page in a fetch
+
+- **WHEN** one of several URLs is slow or unresponsive
+- **THEN** the fetch request may take up to 90 seconds, and the run returns the
+  pages that succeeded together with per-URL errors.

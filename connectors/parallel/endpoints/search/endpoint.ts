@@ -2,7 +2,7 @@ import { defineEndpoint } from "@shared/core";
 import { zSearchBody } from "./schema/inputs.ts";
 
 export default defineEndpoint({
-    endpoint: "/search",
+    endpoint: "/mcp/search",
     meta: {
         displayName: "Parallel Web Search",
         summary:
@@ -10,7 +10,7 @@ export default defineEndpoint({
         description:
             "Search the live web in Fast mode with a natural-language " +
             "objective and related keyword queries. Returns ranked URLs, titles " +
-            "and excerpts. Use parallel#fetch when excerpts are insufficient " +
+            "and excerpts. Use parallel#mcp/fetch when excerpts are insufficient " +
             "or you need a specific page's content.",
         categories: ["web-search"],
     },

@@ -46,9 +46,10 @@ const start: LifecycleStartFn = async ({ data, utils }) => {
                 if (session) headers["Mcp-Session-Id"] = session;
                 headers["MCP-Protocol-Version"] = "2025-03-26";
             }
-            // The transport buffers the response. Parallel normally returns
-            // JSON; finite SSE POST replies may contain progress notifications
-            // before the matching response. Join multiline data per SSE rules.
+            // The transport buffers the response. Parallel replies with a
+            // finite SSE stream, which may carry progress notifications before
+            // the matching response; plain JSON is accepted too. Join multiline
+            // data per SSE rules.
             let reply;
             try {
                 const messages = typeof res.body === "string"
@@ -175,16 +176,16 @@ export default defineProvider({
     meta: {
         displayName: "Parallel",
         summary:
-            "Free web search and page extraction through Parallel Search MCP.",
+            "Free web search and page extraction through the Parallel MCP server.",
         description:
             "Anonymous web search in Fast mode and focused page excerpts " +
-            "through Parallel Search MCP. No Parallel account or API key required.",
+            "through the Parallel MCP server. No Parallel account or API key required.",
         homepageUrl: "https://parallel.ai",
-        docsUrl: "https://docs.parallel.ai/integrations/mcp/search-mcp",
+        docsUrl: "https://docs.parallel.ai/integrations/mcp/quickstart",
         categories: ["web-search"],
         notes: [
-            "The anonymous free tier is rate limited and intended for exploration and light use.",
-            "Reuse session_id across related search and fetch calls in a conversation. This is separate from the per-run MCP transport session.",
+            "Calls run without a key on Parallel's free tier, which has lower rate limits than a Parallel account and suits personal, light use.",
+            "Results include a session_id. Pass it unchanged to related search and fetch calls in the same conversation, and leave it out on the first call. It is separate from the per-run MCP transport session.",
         ],
     },
     // The contract requires an injector. An empty shape requests no secrets;
@@ -195,7 +196,7 @@ export default defineProvider({
         credentials: z.looseObject({}),
         inject: ({ data }) => data.request,
     },
-    request: { baseUrl: "https://search.parallel.ai" },
+    request: { baseUrl: "https://mcp.parallel.ai" },
     timeouts: { requestMs: 30_000, runMs: 120_000 },
     usage: { model: { kind: UsageModelKind.FREE } },
     lifecycle: { start },

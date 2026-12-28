@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { conversationFields } from "../../../schema/common.ts";
 
-// Mirror of web_fetch tools/list (2026-10-11); limits live at the binding.
+// Mirror of web_fetch tools/list (2026-12-28); limits live at the binding.
 export const zFetchBody = z.strictObject({
     urls: z.array(z.string()).describe("HTTP/HTTPS URLs to extract, up to 20."),
     objective: z.string().nullable().describe(
