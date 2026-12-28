@@ -1,0 +1,38 @@
+{
+    "name": "recorded-2026-12-28-overview-v1",
+    "description": "Public read-only GET /api/v1/overview (schema_version 1.0) captured from live salmo.dev on 2026-12-28; UTF-8; no credentials; zero raw third-party bookmaker odds.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://salmo.dev/api/v1/overview"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "schema_version": "1.0",
+                    "generated_at_utc": "2026-12-28T16:35:53.017Z",
+                    "freshness_note": "Public API overview metadata; edge-cached for 300s (stale-while-revalidate=300).",
+                    "validation_gate": "150-200 settled picks",
+                    "name": "SALMO",
+                    "positioning": "Quantitative Sports Probability & Prediction-Market Calibration Analytics",
+                    "validation_status": "Forward validation toward 150-200 settled picks; paid live signals remain locked (HTTP 503) until validation and provisioning.",
+                    "endpoints": [
+                        "/api/v1/proof",
+                        "/api/v1/leagues",
+                        "/api/v1/overview",
+                        "/api/mcp",
+                        "/openapi.json",
+                        "/llms.txt",
+                        "/.well-known/mcp.json"
+                    ],
+                    "docs_url": "https://salmo.dev/en/api-docs",
+                    "ledger_url": "https://salmo.dev/en/ledger",
+                    "b2b_url": "https://salmo.dev/en/b2b",
+                    "redistribution_policy": "derived_probabilities_and_calibration_only_no_raw_third_party_odds",
+                    "discovery_tier": "$0/call public read-only discovery tier"
+                }
+            }
+        }
+    ]
+}

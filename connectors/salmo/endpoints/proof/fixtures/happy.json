@@ -1,0 +1,100 @@
+{
+    "name": "recorded-2026-12-28-proof-v1",
+    "description": "Public read-only GET /api/v1/proof (schema_version 1.0) captured from live salmo.dev on 2026-12-28; UTF-8; no credentials; zero raw third-party bookmaker odds.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://salmo.dev/api/v1/proof"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "schema_version": "1.0",
+                    "generated_at_utc": "2026-12-28T16:35:51.796Z",
+                    "freshness_note": "Aggregate settled calibration proof; edge-cached for 60s (stale-while-revalidate=300). Null indicates unavailable data.",
+                    "as_of_utc": "2026-12-28T16:35:51.796Z",
+                    "validation_gate": "150-200 settled picks",
+                    "settled_picks": 82,
+                    "pending_picks": 8,
+                    "primary_pinnacle_clv": {
+                        "matched_count": 31,
+                        "settled_count": 82,
+                        "coverage_ratio": 0.378,
+                        "blended": false,
+                        "mean_clv_pct": 3.6014516129032255,
+                        "median_clv_pct": 3.1761,
+                        "beat_close_pct": 70.96774193548387,
+                        "std_error_pct": 1.198664625725214,
+                        "ci_95": [
+                            1.2520689464818058,
+                            5.950834279324646
+                        ]
+                    },
+                    "secondary_bfe_clv": {
+                        "matched_count": 44,
+                        "settled_count": 82,
+                        "coverage_ratio": 0.5366,
+                        "blended": false,
+                        "mean_clv_pct": 3.4413749999999994,
+                        "median_clv_pct": 4.5218,
+                        "beat_close_pct": 68.18181818181819,
+                        "std_error_pct": 1.2237542586317285,
+                        "ci_95": [
+                            1.0428166530818115,
+                            5.839933346918187
+                        ]
+                    },
+                    "sharp_clv_coverage": {
+                        "covered_count": 75,
+                        "settled_count": 82,
+                        "coverage_pct": 91.46341463414635,
+                        "pin_only_count": 31,
+                        "bfe_only_count": 44,
+                        "overlap_count": 0,
+                        "unmatched_count": 7,
+                        "double_count_delta": 0,
+                        "blended": false
+                    },
+                    "brier_score": 0.24392659032929773,
+                    "brier_n": 78,
+                    "market_breakdown": [
+                        {
+                            "market": "Asian Handicap",
+                            "settled_picks": 9,
+                            "mean_clv_pct": 2.6764666666666668
+                        },
+                        {
+                            "market": "Moneyline",
+                            "settled_picks": 68,
+                            "mean_clv_pct": 4.023588235294118
+                        }
+                    ],
+                    "chain_seal_audit": {
+                        "pre_kickoff": {
+                            "batches": 6,
+                            "picks": 22
+                        },
+                        "post_kickoff": {
+                            "batches": 0,
+                            "picks": 0
+                        },
+                        "failed": {
+                            "batches": 0,
+                            "picks": 0
+                        },
+                        "not_configured": {
+                            "batches": 3,
+                            "picks": 12
+                        },
+                        "not_confirmed_pre_kickoff": {
+                            "batches": 3,
+                            "picks": 12
+                        }
+                    },
+                    "data_policy": "derived_probabilities_and_calibration_only_no_raw_third_party_odds"
+                }
+            }
+        }
+    ]
+}
