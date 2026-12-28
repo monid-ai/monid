@@ -1,6 +1,6 @@
 {
     "name": "phron-create-delete-fails",
-    "description": "The delete of a given-up create fails.",
+    "description": "Every delete of a given-up create fails.",
     "calls": [
         {
             "req": {
@@ -22,6 +22,30 @@
                         "costToDate": "0.0031",
                         "currency": "USD"
                     }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/zonhoren.phron.v1.SandboxService/DeleteSandbox"
+            },
+            "res": {
+                "status": 503,
+                "body": {
+                    "code": "unavailable"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/zonhoren.phron.v1.SandboxService/DeleteSandbox"
+            },
+            "res": {
+                "status": 503,
+                "body": {
+                    "code": "unavailable"
                 }
             }
         },

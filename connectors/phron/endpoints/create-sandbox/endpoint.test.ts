@@ -134,14 +134,18 @@ Deno.test("phron#create-sandbox: a Sandbox that cannot be deleted is recorded", 
     assertEquals(stopped.resources?.provisions?.[0].externalId, "sbx-1");
 });
 
-Deno.test("phron#create-sandbox: a cancelled run deletes the Sandbox", async () => {
+/** run() to its give-up: the wait before the first poll is cancelled, or
+ *  the clock is already past runMs. */
+const abandoned = async (fixture: string, how: "cancel" | "timeout") => {
     const unit = await testSealedUnit("phron#create-sandbox");
     const url = unit.doc.request.url;
     const replay = replayFetch(
-        await loadFixture(`${fixtures}synthetic-create-cancelled.json`),
+        await loadFixture(`${fixtures}synthetic-${fixture}.json`),
         { "request.url": url, "request.origin": new URL(url).origin },
     );
     const sent: string[] = [];
+    let naps = 0;
+    let time = 0;
     const engine = new Engine({
         transport: directTransport({
             params: () =>
@@ -154,14 +158,46 @@ Deno.test("phron#create-sandbox: a cancelled run deletes the Sandbox", async () 
         }),
         resources: fixtureReader([]),
         scopeKey: "test-scope",
-        // the wait before the first poll is cut short, as a cancel does
-        sleep: () => Promise.reject(new Error("cancelled")),
+        sleep: () =>
+            how === "cancel" && naps++ === 0
+                ? Promise.reject(new Error("cancelled"))
+                : Promise.resolve(),
+        // timeout: every reading is a runMs later than the one before
+        ...(how === "timeout"
+            ? { now: () => new Date(time += unit.doc.timeouts.runMs + 1) }
+            : {}),
     });
     const endpoint = await engine.load(unit);
-    await assertRejects(
-        () => endpoint.run({ body: { templateId: "tpl-1" } }),
-        Error,
-        "cancelled",
-    );
+    return { sent, run: () => endpoint.run({ body: { templateId: "tpl-1" } }) };
+};
+
+Deno.test("phron#create-sandbox: a cancelled run deletes the Sandbox", async () => {
+    const { sent, run } = await abandoned("create-cancelled", "cancel");
+    await assertRejects(run, Error, "cancelled");
     assertEquals(sent, ["CreateSandbox", "DeleteSandbox"]);
+});
+
+Deno.test("phron#create-sandbox: a cancelled run tries a failing delete three times", async () => {
+    const { sent, run } = await abandoned("create-delete-fails", "cancel");
+    await assertRejects(run, Error, "cancelled");
+    assertEquals(sent, [
+        "CreateSandbox",
+        "DeleteSandbox",
+        "DeleteSandbox",
+        "DeleteSandbox",
+    ]);
+});
+
+Deno.test("phron#create-sandbox: a run out of time fails once the Sandbox is deleted", async () => {
+    const { run } = await abandoned("create-cancelled", "timeout");
+    const result = await run();
+    assertEquals(result.httpStatus, 504);
+    assertEquals(result.resources?.provisions ?? [], []);
+});
+
+Deno.test("phron#create-sandbox: a run out of time records a Sandbox it cannot delete", async () => {
+    const { run } = await abandoned("create-delete-fails", "timeout");
+    const result = await run();
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.resources?.provisions?.[0].externalId, "sbx-1");
 });

@@ -135,11 +135,15 @@ export function directTransport(opts: {
                 for (const value of values) url.searchParams.append(key, value);
             }
 
+            const left = req.timeouts.requestMs - (Date.now() - began);
+            if (left <= 0) {
+                throw new EngineError(
+                    EngineErrorCode.EXECUTION_FAILED,
+                    `no time left to call ${req.provider}`,
+                );
+            }
             const controller = new AbortController();
-            const timer = setTimeout(
-                () => controller.abort(),
-                Math.max(0, req.timeouts.requestMs - (Date.now() - began)),
-            );
+            const timer = setTimeout(() => controller.abort(), left);
             try {
                 const response = await doFetch(url.toString(), {
                     method: req.method,

@@ -23,6 +23,27 @@ const EXPIRY_MARGIN_MS = 60_000;
 /** Used when the issuer names no `expires_in`. */
 const DEFAULT_LIFETIME_S = 300;
 
+/** This caller's bound on a shared exchange, which runs on for the others. */
+function within(
+    exchange: Promise<string>,
+    opts: { provider: string; requestMs: number },
+): Promise<string> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<never>((_, reject) => {
+        timer = setTimeout(
+            () =>
+                reject(
+                    new EngineError(
+                        EngineErrorCode.EXECUTION_FAILED,
+                        `token request timed out for ${opts.provider}`,
+                    ),
+                ),
+            opts.requestMs,
+        );
+    });
+    return Promise.race([exchange, late]).finally(() => clearTimeout(timer));
+}
+
 export function createTokenSource(
     fetchImpl: typeof fetch = (input, init) => fetch(input, init),
     now: () => number = Date.now,
@@ -38,7 +59,7 @@ export function createTokenSource(
             return Promise.resolve(held.token);
         }
         const running = pending.get(key);
-        if (running !== undefined) return running;
+        if (running !== undefined) return within(running, opts);
 
         const exchange = async (): Promise<string> => {
             // RFC 6749 section 2.3.1: each half is form-encoded before the
@@ -107,7 +128,7 @@ export function createTokenSource(
 
         const started = exchange().finally(() => pending.delete(key));
         pending.set(key, started);
-        return started;
+        return within(started, opts);
     };
 }
 

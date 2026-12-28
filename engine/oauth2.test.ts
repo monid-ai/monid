@@ -59,3 +59,24 @@ Deno.test("client credentials: a refusal is a credential error, a server fault i
         assertEquals(error.code, code, String(status));
     }
 });
+
+Deno.test("client credentials: a caller joining an exchange keeps its own deadline", async () => {
+    let answer = (_: Response) => {};
+    const fetchImpl = (() =>
+        new Promise<Response>((resolve) => {
+            answer = resolve;
+        })) as typeof fetch;
+    const tokens = createTokenSource(fetchImpl);
+    const first = tokens(URL_, CLIENT, {
+        provider: "example",
+        requestMs: 5000,
+    });
+    await assertRejects(
+        () => tokens(URL_, CLIENT, { provider: "example", requestMs: 10 }),
+        EngineError,
+        "timed out",
+    );
+    // the exchange was not cancelled for the caller that can still wait
+    answer(new Response(JSON.stringify({ access_token: "t1" })));
+    assertEquals(await first, "t1");
+});
