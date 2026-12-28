@@ -27,7 +27,10 @@ The connector returns each tool's `structuredContent` directly. Both endpoints
 use the FREE usage model and do not forward vendor credentials. Each engine run
 opens its own Streamable HTTP MCP session and terminates it best-effort. Finite
 SSE POST replies, which Parallel sends, and JSON replies are supported. There is
-no persistent stream, SSE reconnection or automatic retry. The tool request
+no persistent stream, SSE reconnection or automatic retry. JSON-RPC and tool
+errors, replies that break the protocol, and results without the fields
+Parallel's output schema requires become 502 provider errors;
+`providerHttpStatus` keeps the status Parallel answered with. The tool request
 timeout is 30 seconds for search and 90 seconds for fetch, because live pages
 can take up to a minute. Session setup and cleanup have shorter timeouts, so a
 whole run stays within 120 seconds.

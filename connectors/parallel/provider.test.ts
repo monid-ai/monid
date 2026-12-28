@@ -46,13 +46,48 @@ const toolInputs = {
     },
 };
 
+// The smallest result each tool's output schema allows.
+const emptyResults = {
+    search: {
+        search_id: "search_test",
+        session_id: "session_test",
+        results: [],
+    },
+    fetch: {
+        extract_id: "extract_test",
+        session_id: "session_test",
+        results: [],
+        errors: [],
+    },
+};
+
+const sseEvent = (reply: Json, eol: string) =>
+    `event: message${eol}data: ${JSON.stringify(reply)}${eol}${eol}`;
+
+// How a server may frame the same JSON-RPC reply.
+const progress = { jsonrpc: "2.0", method: "notifications/progress" };
+const framings: Record<string, (reply: Json) => string> = {
+    "JSON": (reply) => JSON.stringify(reply),
+    // A comment, a progress notification and a multiline response.
+    "SSE": (reply) =>
+        `: keepalive\r\n\r\ndata: ${JSON.stringify(progress)}\r\n\r\n` +
+        `event: message\r\ndata: ${JSON.stringify(reply).slice(0, -1)}\r\n` +
+        "data: }\r\n\r\n",
+    "LF-only SSE": (reply) => sseEvent(reply, "\n"),
+    "CR-only SSE": (reply) => sseEvent(reply, "\r"),
+    "batched JSON": (reply) => JSON.stringify([progress, reply]),
+    "batched SSE": (reply) => sseEvent([progress, reply], "\r\n"),
+};
+
 async function execute(
     options: {
         tool?: keyof typeof toolInputs;
         stage?: string;
         status?: number;
         reply?: Json;
-        sse?: boolean;
+        // The raw body of the `stage` reply, instead of `reply` as JSON.
+        body?: string | null;
+        framing?: string;
         cleanupThrows?: boolean;
         session?: boolean;
     } = {},
@@ -94,9 +129,11 @@ async function execute(
                 if (method === options.stage) {
                     return Promise.resolve(
                         new Response(
-                            JSON.stringify(
-                                options.reply ?? { message: "limited" },
-                            ),
+                            options.body !== undefined
+                                ? options.body
+                                : JSON.stringify(
+                                    options.reply ?? { message: "limited" },
+                                ),
                             {
                                 status: options.status ?? 200,
                                 headers: method === "initialize"
@@ -110,7 +147,7 @@ async function execute(
                     assertEquals(request.id, undefined);
                     return Promise.resolve(new Response(null, { status: 202 }));
                 }
-                const result = method === "initialize"
+                const result: Json = method === "initialize"
                     ? {
                         protocolVersion: "2025-03-26",
                         capabilities: { tools: {} },
@@ -118,6 +155,7 @@ async function execute(
                     }
                     : {
                         structuredContent: {
+                            ...emptyResults[tool],
                             results: [{
                                 url: "https://deno.com/blog/v2.0",
                                 excerpts: [
@@ -131,12 +169,7 @@ async function execute(
                     assertEquals(request.params.arguments, toolInputs[tool]);
                 }
                 const reply = { jsonrpc: "2.0", id: request.id, result };
-                // A comment, a progress notification and a multiline response.
-                const wire = options.sse
-                    ? ': keepalive\r\n\r\ndata: {"jsonrpc":"2.0","method":"notifications/progress"}\r\n\r\nevent: message\r\ndata: ' +
-                        JSON.stringify(reply).slice(0, -1) +
-                        "\r\ndata: }\r\n\r\n"
-                    : JSON.stringify(reply);
+                const wire = framings[options.framing ?? "JSON"](reply);
                 return Promise.resolve(
                     new Response(wire, {
                         status: 200,
@@ -205,9 +238,12 @@ Deno.test("parallel: catalog identities, empty credentials and FREE estimates", 
     );
 });
 
-for (const sse of [false, true]) {
-    Deno.test(`parallel: compiled caller ${sse ? "SSE" : "JSON"} replies and best-effort cleanup`, async () => {
-        const { result, methods } = await execute({ sse, cleanupThrows: true });
+for (const framing of Object.keys(framings)) {
+    Deno.test(`parallel: compiled caller ${framing} replies and best-effort cleanup`, async () => {
+        const { result, methods } = await execute({
+            framing,
+            cleanupThrows: true,
+        });
         assertEquals(methods, [
             "initialize",
             "notifications/initialized",
@@ -216,8 +252,9 @@ for (const sse of [false, true]) {
         ]);
         assertEquals(result.isProviderError, false);
         assertEquals(result.usage, { credits: {}, evidence: {} });
-        assert(
-            Array.isArray((result.output as { results: unknown[] }).results),
+        assertEquals(
+            (result.output as { results: unknown[] }).results.length,
+            1,
         );
     });
 }
@@ -273,17 +310,110 @@ Deno.test("parallel: stateless server omits transport session", async () => {
 });
 
 for (const stage of ["initialize", "notifications/initialized", "tools/call"]) {
-    Deno.test(`parallel: ${stage} 429 is provider error, no retry, zero usage`, async () => {
-        const { result, methods } = await execute({ stage, status: 429 });
-        assertEquals(result.httpStatus, 429);
+    for (const status of [429, 502]) {
+        Deno.test(`parallel: ${stage} ${status} is provider error, no retry, zero usage`, async () => {
+            const { result, methods } = await execute({ stage, status });
+            assertEquals(result.httpStatus, status);
+            // Relayed as is, unlike the 502s the connector sets itself.
+            assertEquals(result.providerHttpStatus, undefined);
+            assertEquals(result.isProviderError, true);
+            assertEquals(result.usage, { credits: {}, evidence: {} });
+            assertEquals(methods.filter((m) => m === stage).length, 1);
+            if (stage !== "tools/call") {
+                assertEquals(methods.includes("tools/call"), false);
+            }
+        });
+    }
+}
+
+const ackError = {
+    jsonrpc: "2.0",
+    error: { code: -32600, message: "Refused" },
+};
+
+for (
+    const [name, status, body, raw] of [
+        ["200 with a JSON-RPC error", 200, JSON.stringify(ackError), ackError],
+        ["202 with a JSON-RPC error", 202, JSON.stringify(ackError), ackError],
+        ["empty 200", 200, null, null],
+        ["204", 204, null, null],
+    ] as [string, number, string | null, Json][]
+) {
+    Deno.test(`parallel: ${name} acknowledgement prevents tool dispatch`, async () => {
+        const { result, methods } = await execute({
+            stage: "notifications/initialized",
+            status,
+            body,
+        });
+        assertEquals(result.httpStatus, 502);
+        assertEquals(result.providerHttpStatus, status);
         assertEquals(result.isProviderError, true);
+        assertEquals(result.output, {
+            message: "Malformed MCP acknowledgement",
+            raw,
+        });
         assertEquals(result.usage, { credits: {}, evidence: {} });
-        assertEquals(methods.filter((m) => m === stage).length, 1);
-        if (stage !== "tools/call") {
-            assertEquals(methods.includes("tools/call"), false);
-        }
+        assertEquals(methods, [
+            "initialize",
+            "notifications/initialized",
+            "DELETE",
+        ]);
     });
 }
+
+const toolReply = (structuredContent: Json) => ({
+    stage: "tools/call",
+    reply: { jsonrpc: "2.0", id: 2, result: { structuredContent } },
+});
+
+for (const tool of ["search", "fetch"] as const) {
+    const complete: Record<string, Json> = emptyResults[tool];
+
+    Deno.test(`parallel#mcp/${tool}: a result without its required fields fails as data`, async () => {
+        const malformed: Json[] = [{}];
+        for (const field of Object.keys(complete)) {
+            const { [field]: value, ...rest } = complete;
+            // Missing, null, and the other type: text for lists, a list for text.
+            malformed.push(rest, { ...complete, [field]: null }, {
+                ...complete,
+                [field]: Array.isArray(value) ? "text" : [],
+            });
+        }
+        for (const structuredContent of malformed) {
+            const { result, methods } = await execute({
+                tool,
+                ...toolReply(structuredContent),
+            });
+            const label = JSON.stringify(structuredContent);
+            assertEquals(result.httpStatus, 502, label);
+            assertEquals(result.providerHttpStatus, 200, label);
+            assertEquals(result.isProviderError, true, label);
+            assertEquals(result.output, {
+                message: "Malformed MCP structured content",
+                raw: { structuredContent },
+            });
+            assertEquals(result.usage, { credits: {}, evidence: {} });
+            assertEquals(methods.at(-1), "DELETE");
+        }
+    });
+
+    Deno.test(`parallel#mcp/${tool}: empty results are a success`, async () => {
+        const { result } = await execute({ tool, ...toolReply(complete) });
+        assertEquals(result.httpStatus, 200);
+        assertEquals(result.isProviderError, false);
+        assertEquals(result.output, complete);
+    });
+}
+
+Deno.test("parallel#mcp/fetch: per-URL errors alone are a success", async () => {
+    const output = {
+        ...emptyResults.fetch,
+        errors: [{ url: "https://deno.com", error_type: "invalid_url" }],
+    };
+    const { result } = await execute({ tool: "fetch", ...toolReply(output) });
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.output, output);
+});
 
 const toolError = {
     isError: true,
@@ -333,6 +463,7 @@ for (
             reply,
         });
         assertEquals(result.httpStatus, 502);
+        assertEquals(result.providerHttpStatus, 200);
         assertEquals(result.isProviderError, true);
         assertEquals(result.output, output);
         assertEquals(result.usage, { credits: {}, evidence: {} });
@@ -350,6 +481,7 @@ Deno.test("parallel: unsupported negotiated version prevents tool dispatch", asy
         },
     });
     assertEquals(result.httpStatus, 502);
+    assertEquals(result.providerHttpStatus, 200);
     assertEquals(result.output, {
         message: "Unsupported MCP protocol version",
     });
@@ -376,6 +508,9 @@ for (
             { urls: ["file:///etc/passwd"] },
             { urls: ["ftp://deno.com"] },
             { urls: ["https:deno.com"] },
+            { urls: ["http://"] },
+            { urls: ["https://?x=1"] },
+            { urls: ["https://bad host/"] },
             { urls: Array(21).fill("https://deno.com") },
             { urls: ["https://deno.com"], objective: "x".repeat(201) },
         ]],
@@ -403,6 +538,9 @@ for (
         ["fetch", [
             { urls: ["http://deno.com"] },
             { urls: ["HTTPS://deno.com"] },
+            { urls: ["https://user@deno.com:8080?x=1#top"] },
+            // Parallel fetches paths that contain spaces.
+            { urls: ["https://deno.com/a page"] },
             { urls: Array(20).fill("https://deno.com") },
             { urls: ["https://deno.com"], objective: "x".repeat(200) },
         ]],

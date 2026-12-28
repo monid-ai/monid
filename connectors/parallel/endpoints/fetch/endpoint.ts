@@ -23,11 +23,14 @@ export default defineEndpoint({
     input: {
         schema: {
             body: zFetchBody.extend({
-                // Schemes are case-insensitive. The compiled pattern drops regex
-                // flags, so the letter classes spell that out.
+                // The compiled schema keeps only this pattern, without flags: a
+                // scheme in any case, then a host without whitespace. Parallel
+                // accepts whitespace in the path.
                 urls: z.array(
                     z.url({ protocol: /^https?$/ })
-                        .regex(/^[Hh][Tt][Tt][Pp][Ss]?:\/\//),
+                        .regex(
+                            /^[Hh][Tt][Tt][Pp][Ss]?:\/\/[^\s\/?#]+([\/?#]|$)/,
+                        ),
                 ).min(1).max(20).describe(
                     "HTTP/HTTPS URLs to extract, up to 20.",
                 ),
