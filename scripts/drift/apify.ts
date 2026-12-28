@@ -566,6 +566,25 @@ async function rescaffold(
     }
 }
 
+// Bound both in-flight reads and retained response bodies. Yield in input
+// order so findings, logs and any scaffold writes stay deterministic.
+async function* pollActors(docs: EndpointDoc[], token: string) {
+    const batchSize = 4;
+    for (let i = 0; i < docs.length; i += batchSize) {
+        const batch = docs.slice(i, i + batchSize);
+        const results = await Promise.all(batch.map(async (doc) => {
+            const pathId = actorPathId(doc);
+            if (!pathId) return { doc, responses: undefined };
+            const responses = await Promise.all([
+                apiGet(`/v2/acts/${pathId}`, token),
+                apiGet(`/v2/acts/${pathId}/builds/default`, token),
+            ]);
+            return { doc, responses };
+        }));
+        yield* results;
+    }
+}
+
 export const apifySuite: DriftSuite = {
     provider: "apify",
     async run(ctx: DriftCtx): Promise<DriftFinding[]> {
@@ -575,9 +594,8 @@ export const apifySuite: DriftSuite = {
         const repins: Repin[] = [];
         const docs = [...ctx.docs]
             .sort((a, b) => a.id.localeCompare(b.id));
-        for (const doc of docs) {
-            const pathId = actorPathId(doc);
-            if (!pathId) {
+        for await (const { doc, responses } of pollActors(docs, token)) {
+            if (!responses) {
                 findings.push({
                     docId: doc.id,
                     check: "url",
@@ -585,10 +603,7 @@ export const apifySuite: DriftSuite = {
                 });
                 continue;
             }
-            const [actor, build] = await Promise.all([
-                apiGet(`/v2/acts/${pathId}`, token),
-                apiGet(`/v2/acts/${pathId}/builds/default`, token),
-            ]);
+            const [actor, build] = responses;
             const docFindings: DriftFinding[] = [];
             let summary = "";
             if (actor.body === undefined) {
