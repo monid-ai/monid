@@ -1,4 +1,4 @@
-import type { Json } from "@shared/core";
+import type { HttpRequestParts, Json } from "@shared/core";
 import { applyAuth, credentialEnvVarsFor, credentialFieldsOf } from "./auth.ts";
 import { EngineError, EngineErrorCode } from "./errors.ts";
 import { createTokenSource, type TokenSource } from "./oauth2.ts";
@@ -109,23 +109,31 @@ export function directTransport(opts: {
             // resolved for it.
             // `requestMs` bounds the whole call, a token exchange included
             const began = Date.now();
-            const authed = req.auth
-                ? await applyAuth(
-                    { ...req, auth: req.auth },
-                    // the DOC states which credential fields exist; the
-                    // resolver reads exactly those variables and no others
-                    await resolveParams(
-                        req.provider,
-                        credentialFieldsOf(req.auth.credentials),
-                    ),
+            const remaining = () =>
+                req.timeouts.requestMs - (Date.now() - began);
+            let authed: HttpRequestParts = {
+                url: req.url,
+                headers: { ...req.headers },
+                query: { ...req.query },
+                ...(req.body !== undefined ? { body: req.body } : {}),
+            };
+            if (req.auth) {
+                // the DOC states which credential fields exist; the
+                // resolver reads exactly those variables and no others
+                const params = await resolveParams(
+                    req.provider,
+                    credentialFieldsOf(req.auth.credentials),
+                );
+                authed = await applyAuth(
+                    {
+                        ...req,
+                        auth: req.auth,
+                        timeouts: { requestMs: Math.max(0, remaining()) },
+                    },
+                    params,
                     tokens,
-                )
-                : {
-                    url: req.url,
-                    headers: { ...req.headers },
-                    query: { ...req.query },
-                    ...(req.body !== undefined ? { body: req.body } : {}),
-                };
+                );
+            }
 
             const url = new URL(authed.url);
             for (const [key, values] of Object.entries(authed.query)) {
@@ -135,7 +143,7 @@ export function directTransport(opts: {
                 for (const value of values) url.searchParams.append(key, value);
             }
 
-            const left = req.timeouts.requestMs - (Date.now() - began);
+            const left = remaining();
             if (left <= 0) {
                 throw new EngineError(
                     EngineErrorCode.EXECUTION_FAILED,
