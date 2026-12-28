@@ -12,7 +12,7 @@ const HERE = fromFileUrl(new URL("./", import.meta.url));
 
 /**
  * Literal rate table aligned with Shapers' published `/openapi.json` rate card
- * (`https://mcp.shapers.si/openapi.json`): $1.25 find-candidates, $0.75
+ * (`https://shapers.si/openapi.json`): $0.35 find-candidates, $0.10
  * find-similar-projects, $0.10 get-profile. Written as literals so any drift in
  * endpoint models or IDs fails loudly.
  */
@@ -28,7 +28,7 @@ const RATE: Record<
                 limit: 2,
             },
         },
-        usage: { credits: { default: 1.25 }, evidence: { RESULT: 1 } },
+        usage: { credits: { default: 0.35 }, evidence: { RESULT: 1 } },
     },
     "shapers#find-similar-projects": {
         input: {
@@ -37,7 +37,7 @@ const RATE: Record<
                 limit: 2,
             },
         },
-        usage: { credits: { default: 0.75 }, evidence: { RESULT: 1 } },
+        usage: { credits: { default: 0.10 }, evidence: { RESULT: 1 } },
     },
     "shapers#get-profile": {
         input: {
@@ -93,7 +93,7 @@ Deno.test("shapers: provenance — shared inject/fromError, synchronous docs", a
             id,
         );
         assertEquals(
-            doc.request.url.startsWith("https://mcp.shapers.si/tools/"),
+            doc.request.url.startsWith("https://shapers.si/tools/"),
             true,
             id,
         );

@@ -3,10 +3,10 @@
 ## ADDED Requirements
 
 ### Requirement: Shapers provider definition
-The shapers provider SHALL declare name `shapers`, `request.baseUrl` `https://mcp.shapers.si`, `auth.inject` via `presets.auth.header("X-API-Key")`, `timeouts` 90 s request / 90 s run, credit pool `default` ("US dollars"), and `output.fromError` mapping `{error, code?}` into `{message, error_code?, raw}`.
+The shapers provider SHALL declare name `shapers`, `request.baseUrl` `https://shapers.si`, `auth.inject` via `presets.auth.header("X-API-Key")`, `timeouts` 90 s request / 90 s run, credit pool `default` ("US dollars"), and `output.fromError` mapping `{error, code?}` into `{message, error_code?, raw}`.
 
 ### Requirement: Published USD pricing and zero-billing on empty or error results
-`shapers#find-candidates` ($1.25), `shapers#find-similar-projects` ($0.75), and `shapers#get-profile` ($0.10) SHALL each declare `UsageModelKind.PER_UNIT` over `Unit.RESULT`, estimate `RESULT: 1`, and settle `RESULT: 0` when the response carries `isError: true`, `coverage: "not_covered"`, `coverage: "enrichment_unavailable"`, `total_count: 0`, an empty primary array/identity, or an HTTP non-2xx status.
+`shapers#find-candidates` ($0.35), `shapers#find-similar-projects` ($0.10), and `shapers#get-profile` ($0.10) SHALL each declare `UsageModelKind.PER_UNIT` over `Unit.RESULT`, estimate `RESULT: 1`, and settle `RESULT: 0` when the response carries `isError: true`, `coverage: "not_covered"`, `coverage: "enrichment_unavailable"`, `total_count: 0`, an empty primary array/identity, or an HTTP non-2xx status.
 
 #### Scenario: Empty or not_covered shortlist settles at zero
 - **WHEN** `POST /tools/find_candidates` returns `candidates: []` with `coverage: "not_covered"`

@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://mcp.shapers.si/tools/find_similar_projects",
+                "url": "https://shapers.si/tools/find_similar_projects",
                 "body": {
                     "repo": "karpathy/llm.c",
                     "limit": 2

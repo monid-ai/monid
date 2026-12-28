@@ -1,13 +1,14 @@
 import { defineProvider, presets } from "@shared/core";
 
 /**
- * Shapers (shapers.si / DevMatch) — evidence-backed technical talent and
- * open-source project discovery over public work artifacts (`https://mcp.shapers.si`).
+ * Shapers — evidence-backed technical talent and
+ * open-source project discovery over public work artifacts (`https://shapers.si`).
  *
  * Three synchronous POST `/tools/*` endpoints authenticated with a personal
- * `X-API-Key` header (`sk_dm_*`), billed in US dollars matching the published
- * `/openapi.json` rate card ($1.25 find_candidates, $0.75
- * find_similar_projects, $0.10 get_profile) and settling at $0 (`RESULT: 0`) on
+ * `X-API-Key` header (`sk_dm_*`), with USD estimates based on public x402 prices in the
+ * `/openapi.json` rate card ($0.35 find_candidates, $0.10
+ * find_similar_projects, $0.10 get_profile). API keys use workspace credits.
+ * The connector reports $0 (`RESULT: 0`) on
  * empty deliveries, `coverage: "not_covered" | "enrichment_unavailable"`,
  * `total_count: 0`, in-body `isError: true`, or HTTP non-2xx errors.
  */
@@ -26,7 +27,7 @@ export default defineProvider({
             "their top contributors, and inspect structured contributor " +
             "profiles with project evidence.",
         homepageUrl: "https://shapers.si",
-        docsUrl: "https://mcp.shapers.si/openapi.json",
+        docsUrl: "https://shapers.si/openapi.json",
         categories: ["people-enrichment", "academic-search"],
         notes: [
             "Authenticate with a Shapers API key (`sk_dm_*`) via the " +
@@ -39,10 +40,10 @@ export default defineProvider({
         ],
     },
     auth: { inject: presets.auth.header("X-API-Key") },
-    request: { baseUrl: "https://mcp.shapers.si" },
+    request: { baseUrl: "https://shapers.si" },
     timeouts: { requestMs: 90_000, runMs: 90_000 },
     usage: {
-        /** Published per-call USD prices aligned with `mcp.shapers.si/openapi.json`. */
+        /** USD estimates based on `shapers.si/openapi.json`. */
         credits: { default: { label: "US dollars" } },
         evidence: () => ({ counts: {} }),
     },

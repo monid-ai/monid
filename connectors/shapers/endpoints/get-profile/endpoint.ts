@@ -12,10 +12,10 @@ export default defineEndpoint({
             "shapers#find-candidates. Returns identity metadata, bio, " +
             "company, location, social links, highest-contribution projects, " +
             "and recent indexed public activity.",
-        docsUrl: "https://mcp.shapers.si/openapi.json",
+        docsUrl: "https://shapers.si/openapi.json",
         categories: ["people-enrichment"],
         notes: [
-            "Billed $0.10 when a contributor profile resolves.",
+            "Monid estimates $0.10 per resolved profile (2 workspace credits).",
             "HTTP 404 misses (`contributor not in index`) and empty/error " +
             "responses settle at $0.",
         ],

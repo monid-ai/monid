@@ -16,10 +16,10 @@ export default defineEndpoint({
             "technical reports, and returns ranked candidates with concrete " +
             "evidence and relevance assessments. Follow up with " +
             "shapers#get-profile for full contributor details.",
-        docsUrl: "https://mcp.shapers.si/openapi.json",
+        docsUrl: "https://shapers.si/openapi.json",
         categories: ["people-enrichment", "academic-search"],
         notes: [
-            "Billed $1.25 per delivered non-empty candidate shortlist.",
+            "Monid estimates $0.35 per non-empty shortlist (15 workspace credits).",
             "Empty deliveries (`candidates: []`, `total_count: 0`, " +
             '`coverage: "not_covered"`, `coverage: "enrichment_unavailable"`, ' +
             "or `isError: true`) settle at $0.",
@@ -35,7 +35,7 @@ export default defineEndpoint({
             label: "shortlists delivered",
             description: "non-empty candidate shortlist delivered ($0 when " +
                 "empty, not covered, or enrichment unavailable)",
-            consumes: { credit: "default", amount: 1.25 },
+            consumes: { credit: "default", amount: 0.35 },
         },
         estimate: () => ({ counts: { RESULT: 1 } }),
         evidence: ({ data, utils }) => {

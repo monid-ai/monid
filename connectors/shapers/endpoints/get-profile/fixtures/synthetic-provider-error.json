@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://mcp.shapers.si/tools/get_profile",
+                "url": "https://shapers.si/tools/get_profile",
                 "body": {
                     "handle": "missing-contributor"
                 }

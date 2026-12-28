@@ -12,7 +12,7 @@ import {
 const ID = "shapers#find-similar-projects";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 
-Deno.test(`${ID} happy: non-empty projects list bills $0.75`, async () => {
+Deno.test(`${ID} happy: non-empty projects list bills $0.10`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
     const result = await runEndpoint({
@@ -30,7 +30,7 @@ Deno.test(`${ID} happy: non-empty projects list bills $0.75`, async () => {
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 0.75 },
+        credits: { default: 0.10 },
         evidence: { RESULT: 1 },
     });
     assertEquals(result.output, fixture.calls[0].res.body);
@@ -84,7 +84,7 @@ Deno.test(`${ID} estimate and schema gates`, async () => {
     const unit = await testSealedUnit(ID);
     assertEquals(
         await estimateEndpoint(unit, { body: { repo: "karpathy/llm.c" } }),
-        { credits: { default: 0.75 }, evidence: { RESULT: 1 } },
+        { credits: { default: 0.10 }, evidence: { RESULT: 1 } },
     );
 
     await assertRejects(

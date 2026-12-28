@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://mcp.shapers.si/tools/find_candidates",
+                "url": "https://shapers.si/tools/find_candidates",
                 "body": {
                     "input": "obscure unindexed proprietary stack role",
                     "limit": 5

@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://mcp.shapers.si/tools/find_candidates",
+                "url": "https://shapers.si/tools/find_candidates",
                 "body": {
                     "input": "Senior Rust systems engineer for query engine internals",
                     "limit": 2

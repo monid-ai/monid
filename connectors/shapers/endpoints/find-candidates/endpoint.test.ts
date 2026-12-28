@@ -12,7 +12,7 @@ import {
 const ID = "shapers#find-candidates";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 
-Deno.test(`${ID} happy: non-empty shortlist bills $1.25`, async () => {
+Deno.test(`${ID} happy: non-empty shortlist bills $0.35`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
     const result = await runEndpoint({
@@ -31,7 +31,7 @@ Deno.test(`${ID} happy: non-empty shortlist bills $1.25`, async () => {
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 1.25 },
+        credits: { default: 0.35 },
         evidence: { RESULT: 1 },
     });
     assertEquals(result.output, fixture.calls[0].res.body);
@@ -85,7 +85,7 @@ Deno.test(`${ID} estimate and schema gates`, async () => {
     const unit = await testSealedUnit(ID);
     assertEquals(
         await estimateEndpoint(unit, { body: { input: "Rust engineer" } }),
-        { credits: { default: 1.25 }, evidence: { RESULT: 1 } },
+        { credits: { default: 0.35 }, evidence: { RESULT: 1 } },
     );
 
     await assertRejects(

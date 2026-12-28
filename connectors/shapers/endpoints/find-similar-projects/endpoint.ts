@@ -13,10 +13,10 @@ export default defineEndpoint({
             "descriptions, star counts, and top contributors. Useful for " +
             "technical due diligence, competitor/ecosystem discovery, and " +
             "expanding a talent search before calling shapers#find-candidates.",
-        docsUrl: "https://mcp.shapers.si/openapi.json",
+        docsUrl: "https://shapers.si/openapi.json",
         categories: ["web-search"],
         notes: [
-            "Billed $0.75 per delivered non-empty similar-projects response.",
+            "Monid estimates $0.10 per non-empty result (3 workspace credits).",
             "Empty deliveries (`projects: []`, `total_count: 0`, " +
             '`coverage: "not_covered"`, or `isError: true`) settle at $0.',
         ],
@@ -31,7 +31,7 @@ export default defineEndpoint({
             label: "landscape lookups delivered",
             description: "non-empty similar-projects response delivered ($0 " +
                 "when empty or not covered)",
-            consumes: { credit: "default", amount: 0.75 },
+            consumes: { credit: "default", amount: 0.10 },
         },
         estimate: () => ({ counts: { RESULT: 1 } }),
         evidence: ({ data, utils }) => {
