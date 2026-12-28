@@ -20,7 +20,8 @@ export default defineEndpoint({
         notes: [
             "Running this SPENDS MONEY until the Sandbox is deleted.",
             "A Sandbox that does not start within two minutes is deleted " +
-            "and the call fails.",
+            "and the call fails. If it cannot be deleted, the call returns " +
+            "it instead, and it is yours.",
         ],
     },
     endpoint: "/create-sandbox",
