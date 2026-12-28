@@ -1,0 +1,41 @@
+{
+    "name": "synthetic-speech-public-voice",
+    "description": "A speech call with a voice the caller does not own: the voice gate reads it once, its name is a public display name, and the call goes out. Synthetic; the voice read has the field set HeyGen returned for this public voice on 2026-12-01.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v3/models/audio/voices/83548de556df48ba8c09c42a57c51d85"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "created_at": 1790654328,
+                        "language": "en",
+                        "mode": "instant",
+                        "name": "Nadine - Calm & Gentle",
+                        "preview_audio_url": "https://files.example.com/synthetic/preview-8354.wav",
+                        "status": "ACTIVE",
+                        "voice_id": "83548de556df48ba8c09c42a57c51d85"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "audio_url": "https://files.example.com/synthetic/speech.wav",
+                        "duration": 40.98396825396826
+                    }
+                }
+            }
+        }
+    ]
+}

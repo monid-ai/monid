@@ -9,21 +9,22 @@ const zBody = zGoogleNewsBody.extend({
 
 export default defineEndpoint({
     meta: {
-        displayName: "cloro Google News",
+        displayName: "Search Google News",
         summary:
             "Scrape Google News results into structured articles for a query, in a chosen country.",
-        description: "Run a Google News search as a real user in a chosen " +
-            "country and device, and get the articles as structured JSON: " +
-            "title, link, snippet, source, date and thumbnail. Up to 10 " +
-            "pages per request. Use it to monitor press coverage of a " +
+        description: "Run a Google News search as a logged-out user in a " +
+            "chosen country and device, and get the articles as structured " +
+            "JSON: title, link, snippet, source, date and thumbnail. Up to " +
+            "10 pages per request. Use it to monitor press coverage of a " +
             "brand or topic. For the Google web SERP use " +
             "cloro#monitor/google.",
         docsUrl:
-            "https://cloro.dev/docs/api-reference/endpoint/monitor-google-news",
+            "https://cloro.com/docs/api-reference/endpoint/monitor-google-news",
         categories: ["news-search"],
         notes: [
             "Billing: 5 credits per request (3 base + 2 sync surcharge), " +
-            "plus 2 credits per page after the first.",
+            "plus 2 credits per page after the first. A search with no " +
+            "articles costs nothing.",
         ],
     },
     request: { method: "POST", path: "/monitor/google/news" },
@@ -41,10 +42,12 @@ export default defineEndpoint({
             kind: UsageModelKind.COMPOSITE,
             components: {
                 call: {
-                    kind: UsageModelKind.PER_CALL,
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.RESULT,
                     label: "base fee",
                     description: "3 base credits + 2 sync surcharge; " +
-                        "includes the first page",
+                        "includes the first page; a search with no " +
+                        "articles is free",
                     consumes: { credit: "default", amount: 5 },
                 },
                 extra_page: {
@@ -59,13 +62,46 @@ export default defineEndpoint({
         estimate: ({ data }) => {
             const pages = data.input.body.pages;
             return {
-                counts: { ...(pages > 1 ? { extra_page: pages - 1 } : {}) },
+                counts: {
+                    call: 1,
+                    ...(pages > 1 ? { extra_page: pages - 1 } : {}),
+                },
             };
         },
-        evidence: ({ data }) => {
+        /** Counts nothing when the search found no articles. */
+        evidence: ({ data, utils }) => {
             const pages = data.input.body.pages;
+            const news = utils.json.optionalGet(
+                data.output,
+                "$.result.newsResults",
+            );
+            if (!Array.isArray(news) || news.length === 0) {
+                return { counts: { call: 0 } };
+            }
             return {
-                counts: { ...(pages > 1 ? { extra_page: pages - 1 } : {}) },
+                counts: {
+                    call: 1,
+                    ...(pages > 1 ? { extra_page: pages - 1 } : {}),
+                },
+            };
+        },
+        /** The receipt, claimed only when there are articles. */
+        consolidate: ({ data, utils }) => {
+            const news = utils.json.optionalGet(
+                data.output,
+                "$.result.newsResults",
+            );
+            const creditsCharged = utils.json.optionalGet(
+                data.lifecycle?.state ?? null,
+                "$.data.creditsCharged",
+            );
+            return {
+                credits: {
+                    ...(Array.isArray(news) && news.length > 0 &&
+                            typeof creditsCharged === "number"
+                        ? { default: creditsCharged }
+                        : {}),
+                },
             };
         },
     },

@@ -328,3 +328,209 @@ Deno.test({
         assert(Array.isArray(output.results));
     },
 });
+
+Deno.test("orbit search waits for completion across queued and pending responses", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-search-async.json`);
+    for (const [index, status] of ["queued", "pending"].entries()) {
+        const body = fixture.calls[index].res.body as Record<string, Json>;
+        body.status = status;
+        delete body.billing;
+    }
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { query: "machine learning engineers", limit: 12 } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals((result.output as Record<string, Json>).status, "completed");
+    assertEquals(result.usage, {
+        credits: { default: 2 },
+        evidence: { CREDIT: 2 },
+    });
+});
+
+Deno.test("orbit#v3/search: `completed_with_errors` on the submit is terminal — the receipt settles 2", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-search-indexed.json`);
+    (fixture.calls[0].res.body as Record<string, Json>).status =
+        "completed_with_errors";
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { query: "machine learning engineers", limit: 12 } },
+        mode: "replay",
+        fixture,
+    });
+    // `SearchSnapshot.status` lists it: the search delivered people and
+    // Orbit charged for them. Polling on would end TIMED_OUT, billed 0.
+    assertEquals(result.httpStatus, 200);
+    assertEquals(
+        (result.output as Record<string, Json>).status,
+        "completed_with_errors",
+    );
+    assertEquals(result.usage, {
+        credits: { default: 2 },
+        evidence: { CREDIT: 2 },
+    });
+});
+
+Deno.test("orbit#v3/search: `completed_with_errors` on a poll is terminal — the receipt settles 2", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-search-async.json`);
+    (fixture.calls[2].res.body as Record<string, Json>).status =
+        "completed_with_errors";
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { query: "machine learning engineers", limit: 12 } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 2 },
+        evidence: { CREDIT: 2 },
+    });
+});
+
+Deno.test("orbit#v3/search: a failed search ends at once, even with its receipt still open", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-search-failed.json`);
+    const body = fixture.calls[1].res.body as Record<string, Json>;
+    body.billing = {
+        ...(body.billing as Record<string, Json>),
+        status: "open",
+    };
+    // The chain holds no further read: polling on would fail the replay.
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            body: {
+                signals: { phone: "+1-555-0100" },
+                candidate_discovery: true,
+            },
+        },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 500);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("orbit#v3/search: a status outside the contract, or none, keeps polling — recorded once per status", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-search-async.json`);
+    const [submit, running, settled] = fixture.calls;
+    const at = (status: string | undefined) => {
+        const call = structuredClone(running);
+        const body = call.res.body as Record<string, Json>;
+        if (status === undefined) delete body.status;
+        else body.status = status;
+        return call;
+    };
+    (submit.res.body as Record<string, Json>).status = "queued";
+    fixture.calls = [
+        submit,
+        at("pending"),
+        at("pending"),
+        at("queued"),
+        at(undefined),
+        settled,
+    ];
+    const input = { body: { query: "machine learning engineers", limit: 12 } };
+    const loaded = await loadEndpoint({
+        unit: await testSealedUnit(ID),
+        input,
+        mode: "replay",
+        fixture,
+    });
+
+    // The run keeps polling through every unlisted status, and the state
+    // records each one once: neither the second `pending` nor the return to
+    // `queued` adds to it. The warning is logged where an entry is added.
+    let tick = await loaded.start(input);
+    const recorded = [];
+    for (let i = 0; i < 5; i++) {
+        assert(tick.kind === "RUNNING", `tick ${i}`);
+        recorded.push(
+            (tick.state.data as Record<string, Json> | undefined)?.unlisted,
+        );
+        tick = await loaded.poll(input, tick.state);
+    }
+    assertEquals(recorded, [
+        ["queued"],
+        ["queued", "pending"],
+        ["queued", "pending"],
+        ["queued", "pending"],
+        ["queued", "pending", null],
+    ]);
+    assert(tick.kind === "COMPLETED");
+    assertEquals(tick.httpStatus, 200);
+    assertEquals(tick.usage, {
+        credits: { default: 2 },
+        evidence: { CREDIT: 2 },
+    });
+});
+
+Deno.test("orbit#v3/search: `running` and a settled delivery record no unlisted status", async () => {
+    const input = { body: { query: "machine learning engineers", limit: 12 } };
+    const loaded = await loadEndpoint({
+        unit: await testSealedUnit(ID),
+        input,
+        mode: "replay",
+        fixture: await loadFixture(`${chains}synthetic-search-async.json`),
+    });
+    let tick = await loaded.start(input);
+    while (tick.kind === "RUNNING") {
+        assertEquals(
+            (tick.state.data as Record<string, Json> | undefined)?.unlisted,
+            undefined,
+        );
+        tick = await loaded.poll(input, tick.state);
+    }
+    assertEquals(tick.httpStatus, 200);
+});
+
+Deno.test("orbit#v3/search: a delivered search without a receipt is read again until the receipt settles", async () => {
+    // queued, no receipt → completed, no receipt → completed, settled 2.
+    // `SearchSnapshot.billing` is optional and the contract never says a
+    // search without one is free, so the second read must not settle.
+    const fixture = await loadFixture(`${chains}synthetic-search-async.json`);
+    const [submit, poll] = fixture.calls;
+    const submitBody = submit.res.body as Record<string, Json>;
+    submitBody.status = "queued";
+    delete submitBody.billing;
+    const pollBody = poll.res.body as Record<string, Json>;
+    pollBody.status = "completed";
+    delete pollBody.billing;
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { query: "machine learning engineers", limit: 12 } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 2 },
+        evidence: { CREDIT: 2 },
+    });
+});
+
+Deno.test("orbit#v3/search: a submit without a receipt, then a receipt status Orbit does not list, keep the search polling", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-search-async.json`);
+    const [submit, poll] = fixture.calls;
+    const submitBody = submit.res.body as Record<string, Json>;
+    submitBody.status = "completed";
+    delete submitBody.billing;
+    const pollBody = poll.res.body as Record<string, Json>;
+    pollBody.status = "completed";
+    pollBody.billing = {
+        ...(pollBody.billing as Record<string, Json>),
+        status: "pending",
+    };
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { query: "machine learning engineers", limit: 12 } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.usage, {
+        credits: { default: 2 },
+        evidence: { CREDIT: 2 },
+    });
+});

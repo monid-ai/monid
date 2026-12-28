@@ -1,7 +1,8 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json } from "@shared/core";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -11,7 +12,7 @@ import {
 const ID = "vaquill#us/statutes/coverage";
 const FIXTURES = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 
-Deno.test(`${ID} happy: free, and the one response with no meter to read`, async () => {
+Deno.test(`${ID} happy: free, and its receipt under meta leaves the payload`, async () => {
     const unit = await testSealedUnit(ID);
     const result = await runEndpoint({
         unit,
@@ -23,16 +24,15 @@ Deno.test(`${ID} happy: free, and the one response with no meter to read`, async
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, { credits: {}, evidence: {} });
-    // the fixture really does carry no receipt, so this is the ABSENT-claim
-    // path rather than a zero one: the provider consolidate omits the entry
-    // and the FREE model settles the run
+    // the fixture carries its receipt under `meta`, not at the root; that
+    // copy leaves the payload too, as every other endpoint's root one does
     const body = result.output as Record<string, Json>;
     assertEquals("creditsConsumed" in body, false);
+    assertEquals(
+        "creditsConsumed" in (body.meta as Record<string, Json>),
+        false,
+    );
     assert(body.data !== undefined);
-    // `pluck` is EXACT, so the receipt this endpoint reports under `meta` is
-    // untouched. That is deliberate: it is documented response data saying
-    // the call was free, not the root receipt the provider settles on.
-    assertEquals((body.meta as Record<string, Json>).creditsConsumed, 0);
 });
 
 Deno.test(`${ID} provider error: a 401 is data, and bills nothing`, async () => {
@@ -50,17 +50,28 @@ Deno.test(`${ID} provider error: a 401 is data, and bills nothing`, async () => 
     assertEquals(result.output, { detail: "Invalid or expired API key" });
 });
 
-/**
- * No schema gate here, and that is the behaviour worth pinning rather than
- * an omission: coverage takes no parameters at all, so the doc declares no
- * input schema and there is nothing for a gate to reject. Every other
- * vaquill endpoint carries one.
- */
-Deno.test(`${ID} takes no input, so it declares no input schema`, async () => {
+Deno.test(`${ID} schema gate: bad input is refused before the wire`, async () => {
     const unit = await testSealedUnit(ID);
-    assertEquals(unit.doc.input.schema.body, undefined);
-    assertEquals(unit.doc.input.schema.queryParams, undefined);
-    assertEquals(unit.doc.input.schema.pathParams, undefined);
+    for (
+        const queryParams of [
+            { "state": "zz" },
+            { "state": "CA" },
+            { "include": [] },
+            { "include": ["courts"] },
+            { "corpusType": "USC" },
+        ] as Record<string, Json>[]
+    ) {
+        await assertRejects(
+            () => estimateEndpoint(unit, { queryParams }),
+            Error,
+            "INVALID_INPUT",
+        );
+    }
+    // the accepted twins
+    await estimateEndpoint(unit, {});
+    await estimateEndpoint(unit, {
+        "queryParams": { "state": "ca", "include": ["codes", "billFacets"] },
+    });
 });
 
 Deno.test({

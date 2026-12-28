@@ -1,0 +1,115 @@
+{
+    "name": "recorded-chatgpt-shopping",
+    "description": "Real recording, 2026-12-13, cut down: 3 products whose offers loaded, so the receipt is 7 + 3 x 0.5 = 8.5. Each product keeps one offer; vendor ids, tracking parameters and image links are removed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.cloro.dev/v1/monitor/chatgpt",
+                "body": {
+                    "prompt": "Recommend exactly 3 running shoes under $150.",
+                    "country": "US",
+                    "include": {
+                        "shopping": true
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "8.5"
+                },
+                "body": {
+                    "success": true,
+                    "result": {
+                        "model": null,
+                        "text": "Here are my top 3 running shoe recommendations under $150, chosen for everyday comfort, cushioning, and versatility.\n\n1. Nike Pegasus 42 — Best overall\n\nBest all-rounder\n\nNike Pegasus 42\n\n$109.97\n\nNike · Rated 4.9/5\n\nResponsive Air Zoom cushioning.\n\nGreat for daily runs and varied paces.\n\nVersatile road-running shoe.\n\n2. ASICS GEL-Cumulus 28 — Best cushioning\n\nASICS GEL-Cumulus 28\n\n$110.00\n\nFleet Feet · Rated 4.7/5\n\nFF BLAST MAX cushioning.\n\nPureGEL technology for softer landings.\n\nExcellent for easy and longer runs.\n\n3. Saucony Ride 19 — Best everyday value\n\nSaucony Ride 19\n\n$115.00\n\nFleet Feet · Rated 4.8/5\n\nResponsive PWRRUN+ cushioning.\n\nLighter, softer daily-training feel.\n\nGood for regular and longer runs.\n\nPrices are listed US prices; availability and pricing can vary by size and color.\n\nMy recommendation\n\nNike Pegasus 42: Best if you want one shoe for almost everything.\n\nASICS GEL-Cumulus 28: Best if comfort and cushioning are your priorities.\n\nSaucony Ride 19: Best if you want a versatile daily trainer.\n\nOne question to narrow it down: What distance do you typically run?\n\n1–3 miles\n\n3–6 miles\n\n6–10 miles\n\nHalf-marathon or longer\n\nI can then identify which of these three is likely to suit your running best.",
+                        "sources": [
+                            {
+                                "position": 1,
+                                "label": "Best Running Shoes Under $150 In 2026: 8 Picks Worth The Money",
+                                "url": "https://runninggearlab.com/best-running-shoes-under-150/",
+                                "footnote": false
+                            },
+                            {
+                                "position": 2,
+                                "label": "Best Running Shoes Under $150 (2026)",
+                                "url": "https://runnertoolkit.com/shoes/best/running-shoes-under-150",
+                                "footnote": false
+                            }
+                        ],
+                        "entities": [
+                            {
+                                "type": "product",
+                                "name": "Nike Pegasus 42"
+                            },
+                            {
+                                "type": "product",
+                                "name": "ASICS GEL-Cumulus 28"
+                            },
+                            {
+                                "type": "product",
+                                "name": "Saucony Ride 19"
+                            }
+                        ],
+                        "map": [],
+                        "shoppingCards": [],
+                        "inlineProducts": [
+                            {
+                                "product": {
+                                    "title": "Nike Men's Pegasus 42 Road Running Shoes in White, Size: 9.5 | IB1873-108",
+                                    "url": "https://www.nike.com/t/pegasus-42-mens-road-running-shoes-S1bYkOza/IB1873-108",
+                                    "price": "$109.97",
+                                    "merchants": "Nike",
+                                    "offers": [
+                                        {
+                                            "merchant_name": "Nike",
+                                            "url": "https://www.nike.com/t/pegasus-42-mens-road-running-shoes-S1bYkOza/IB1873-108",
+                                            "price": "$109.97",
+                                            "details": "In stock"
+                                        }
+                                    ],
+                                    "position": 1
+                                }
+                            },
+                            {
+                                "product": {
+                                    "title": "Men's | ASICS Gel-Cumulus 28",
+                                    "url": "https://www.dickssportinggoods.com/p/asics-mens-gel-cumulus-28-running-shoes-25asimrunnglcmls28uei/25asimrunnglcmls28uei",
+                                    "price": "$110.00",
+                                    "merchants": "Fleet Feet",
+                                    "offers": [
+                                        {
+                                            "merchant_name": "DICK’S Sporting Goods",
+                                            "url": "https://www.dickssportinggoods.com/p/asics-mens-gel-cumulus-28-running-shoes-25asimrunnglcmls28uei/25asimrunnglcmls28uei",
+                                            "price": "$88.97",
+                                            "details": "In stock"
+                                        }
+                                    ],
+                                    "position": 2
+                                }
+                            },
+                            {
+                                "product": {
+                                    "title": "Men's | Saucony Ride 19",
+                                    "url": "https://www.fleetfeet.com/products/mens-saucony-ride-19",
+                                    "price": "$115.00",
+                                    "merchants": "Fleet Feet",
+                                    "offers": [
+                                        {
+                                            "merchant_name": "Fleet Feet",
+                                            "url": "https://www.fleetfeet.com/products/mens-saucony-ride-19",
+                                            "price": "$115.00",
+                                            "details": "In stock"
+                                        }
+                                    ],
+                                    "position": 3
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

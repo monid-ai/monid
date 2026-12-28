@@ -1,0 +1,33 @@
+import { defineEndpoint } from "@shared/core";
+import { zObjectOutput, zTikTokHashtag } from "../../schema/outputs.ts";
+import { zHashtagQueryParams } from "./schema/inputs.ts";
+
+/** GET /tiktok/hashtag (v2: every field TikTok returns) — the provider's flat
+ *  $0.0005 per successful call, empty results included; errors are free. */
+export default defineEndpoint({
+    meta: {
+        displayName: "TikTok Hashtag",
+        summary: "One TikTok hashtag with every field TikTok returns: views, " +
+            "uses and id, by name or ch_id.",
+        description: "Returns one TikTok hashtag: TikTok's full hashtag " +
+            "(challenge) object, every field: id and cid, url, cha_name, desc, " +
+            "view_count, user_count, use_count, cover and share info and the rest. " +
+            "Input: hashtag name (without #) or numeric ch_id; fields=clean for a " +
+            "compact shape. A name must match a hashtag exactly (case-insensitive). " +
+            "For the hashtag's videos use unlimitedscrapers#tiktok/search-hashtag.",
+        docsUrl: "https://unlimitedscrapers.com/docs",
+        categories: ["tiktok"],
+        notes: [
+            "Send hashtag or ch_id; one of them is required (a call with neither " +
+            "returns 400, uncharged).",
+            "A name with no exact match returns 404 not_found, uncharged; a similar " +
+            "hashtag is never substituted.",
+        ],
+    },
+    endpoint: "/tiktok/hashtag",
+    request: { method: "GET", path: "/tiktok/hashtag" },
+    input: { schema: { queryParams: zHashtagQueryParams } },
+    // Passthrough documentation of the v2 envelope (AGENT.md: typed
+    // TikTok fields, every object loose, any record accepted.
+    output: { schema: zObjectOutput(zTikTokHashtag) },
+});

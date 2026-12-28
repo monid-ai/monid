@@ -4,28 +4,28 @@
 
 ### Requirement: cloro provider definition with the header meter
 The cloro provider SHALL declare name `cloro`, `request.baseUrl`
-`https://api.cloro.dev/v1`, auth `presets.auth.bearer()`, timeouts 300 s
-request / 310 s run (cloro stops a sync scrape after 5 minutes), credit pool
-`default` ("cloro credits"), a sync `lifecycle.start` that relays the
-response and puts a valid non-negative integer `X-Credits-Charged` header
-into `state.data.creditsCharged`, a `usage.consolidate` that claims that
-value, and an `output.fromError` that digests `{error: {code, message}}`
-into `{message, code?, raw}`.
+`https://api.cloro.dev/v1`, auth `presets.auth.bearer()`, timeouts 320 s
+request / 330 s run (cloro starts no new attempt after 5 minutes, but one
+already running can still finish), credit pool `default` ("cloro credits"),
+a sync `lifecycle.start` that relays the response and puts a valid
+non-negative decimal `X-Credits-Charged` header into
+`state.data.creditsCharged`, and an `output.fromError` that digests
+`{error: {code, message}}` into `{message, code?, raw}`.
 
 #### Scenario: The claim settles the bill
-- **WHEN** `cloro#monitor/chatgpt` returns 200 with `X-Credits-Charged: 11`
-  for a request with `include.shopping` and `state`
-- **THEN** usage is `{credits: {default: 11}, evidence: {call: 1,
-  raw_data: 1, state_targeting: 1}}` with no `mismatch`
+- **WHEN** `cloro#monitor/chatgpt` returns an answer with
+  `X-Credits-Charged: 9` for a request with `state`
+- **THEN** usage is `{credits: {default: 9}, evidence: {call: 1,
+  state_targeting: 1}}` with no `mismatch`
 
 #### Scenario: A different claim wins
 - **WHEN** the same request returns `X-Credits-Charged: 8`
 - **THEN** credits are `{default: 8}` and `mismatch.derived` is
-  `{default: 11}`
+  `{default: 9}`
 
 #### Scenario: No usable header
-- **WHEN** the header is absent, empty, negative, not a plain integer, or
-  above `Number.MAX_SAFE_INTEGER`
+- **WHEN** the header is absent, empty, negative, not a plain decimal
+  number, or above `Number.MAX_SAFE_INTEGER`
 - **THEN** the claim is omitted and the card settles the run
 
 #### Scenario: Vendor non-2xx is zero-billed data
@@ -34,10 +34,10 @@ into `{message, code?, raw}`.
   `{credits: {}, evidence: {}}`, and the output is `{message, code, raw}`
 
 ### Requirement: Each endpoint states cloro's rate card
-Each endpoint SHALL declare a COMPOSITE model whose `call` line is the base
-credits plus 2 (sync surcharge): ChatGPT 7, Copilot 7, Gemini 6,
-Perplexity 6, AI Mode 6, Google 5, Google News 5. The add-on lines SHALL be
-counted by estimate and evidence as cloro's `calculateCredits` counts them.
+Each endpoint SHALL declare a base line of the base credits plus 2 (sync
+surcharge): ChatGPT 7, Copilot 7, Gemini 6, Perplexity 6, AI Mode 6, Google
+5, Google News 5. The add-on lines SHALL be counted by estimate and evidence
+as cloro's `calculateCredits` counts them.
 
 #### Scenario: Google pages and AI Overview
 - **WHEN** `cloro#monitor/google` runs with `pages: 3` and
@@ -48,13 +48,6 @@ counted by estimate and evidence as cloro's `calculateCredits` counts them.
 #### Scenario: Google url depth
 - **WHEN** `cloro#monitor/google` runs with a `url` whose `num` is 30
 - **THEN** `extra_page` is 2; a `num` of 250 caps at 9 extra pages
-
-#### Scenario: AI Mode products
-- **WHEN** `cloro#monitor/aimode` runs with `include.expandProducts: true`
-- **THEN** the estimate holds 6 `expanded_product` and evidence counts the
-  entries of `result.productResults`
-- **WHEN** `expandProducts` is not set
-- **THEN** `expanded_product` is not counted, whatever the body contains
 
 ### Requirement: Inputs mirror the OpenAPI request bodies
 Every `schema/inputs.ts` SHALL mirror its OpenAPI request body with
@@ -72,15 +65,14 @@ optionality only, as a strict object, because cloro rejects unknown fields.
 - **THEN** the run fails with `INVALID_INPUT` and no request is sent
 
 ### Requirement: Shared fns intern
-The lifecycle relay, the claim and the error digest SHALL intern to one
-fnTable entry each across the 7 docs, and the three endpoints whose only
+The lifecycle relay and the error digest SHALL intern to one fnTable entry
+each across the 7 docs, and the three endpoints whose only
 add-on is state targeting SHALL share one estimate entry.
 
 #### Scenario: One entry per shared fn
 - **WHEN** the bundle is compiled
-- **THEN** the cloro docs carry one distinct key each for
-  `usage.consolidate` and `output.fromError`, and the relay is one key (see
-  the run-mode requirement)
+- **THEN** the cloro docs carry one distinct key for `output.fromError`, and
+  the relay is one key (see the run-mode requirement)
 
 ### Requirement: Run mode follows measured latency
 `cloro#monitor/google`, `cloro#monitor/google/news` and
