@@ -155,15 +155,30 @@ function actorPathId(doc: EndpointDoc): string | undefined {
 async function apiGet(
     path: string,
     token: string,
-): Promise<{ status: number; body: unknown }> {
-    const response = await fetch(`https://api.apify.com${path}`, {
-        headers: { authorization: `Bearer ${token}` },
-    });
-    if (!response.ok) {
-        await response.body?.cancel();
-        return { status: response.status, body: undefined };
+): Promise<{ status: number | string; body: unknown }> {
+    try {
+        const response = await fetch(`https://api.apify.com${path}`, {
+            headers: { authorization: `Bearer ${token}` },
+        });
+        if (!response.ok) {
+            await response.body?.cancel();
+            return { status: response.status, body: undefined };
+        }
+        const body = await response.json();
+        if (body === null || typeof body !== "object" || Array.isArray(body)) {
+            return { status: "invalid response", body: undefined };
+        }
+        return { status: response.status, body };
+    } catch (error) {
+        // Keep the other half of this actor's check and continue the fleet.
+        // Avoid copying request details from transport errors into CI logs.
+        return {
+            status: error instanceof SyntaxError
+                ? "invalid JSON"
+                : "request failed",
+            body: undefined,
+        };
     }
-    return { status: response.status, body: await response.json() };
 }
 
 type PricingInfo = {
