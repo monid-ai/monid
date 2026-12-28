@@ -2,13 +2,11 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
     assertInputAccepted,
+    liveSkip,
     loadFixture,
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
-
-const harborLiveIgnore = Deno.permissions.querySync({ name: "net" }).state !==
-    "granted";
 
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const ID = "harbor#public/sellers";
@@ -70,8 +68,8 @@ Deno.test(`${ID}: rejects limit above the vendor maximum`, async () => {
 });
 
 Deno.test({
-    name: `${ID} live (no API key required)`,
-    ignore: harborLiveIgnore,
+    name: `${ID} live (gated on HARBOR_API_KEY — the host itself takes none)`,
+    ignore: liveSkip("harbor"),
     fn: async () => {
         const unit = await testSealedUnit(ID);
         const result = await runEndpoint({

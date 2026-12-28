@@ -1,9 +1,11 @@
 import { assert, assertEquals } from "@std/assert";
 import { fromFileUrl } from "@std/path";
-import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
-
-const harborLiveIgnore = Deno.permissions.querySync({ name: "net" }).state !==
-    "granted";
+import {
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
 
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const ID = "harbor#public/categories";
@@ -50,8 +52,8 @@ Deno.test(`${ID} declares no input schema`, async () => {
 });
 
 Deno.test({
-    name: `${ID} live (no API key required)`,
-    ignore: harborLiveIgnore,
+    name: `${ID} live (gated on HARBOR_API_KEY — the host itself takes none)`,
+    ignore: liveSkip("harbor"),
     fn: async () => {
         const unit = await testSealedUnit(ID);
         const result = await runEndpoint({ unit, input: {}, mode: "live" });
