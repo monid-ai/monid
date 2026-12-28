@@ -3,12 +3,15 @@ import { fromFileUrl } from "@std/path";
 import type { Json } from "@shared/core";
 import {
     assertInputAccepted,
+    fixtureReader,
     liveSkip,
     loadEndpoint,
     loadFixture,
+    replayFetch,
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
+import { directTransport, Engine } from "@monid/connector-engine";
 
 const fixtures = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 
@@ -103,18 +106,62 @@ Deno.test({
     },
 });
 
-Deno.test("phron#create-sandbox: out of time, it keeps and records the Sandbox", async () => {
+const giveUp = async (fixture: string) => {
+    const input = { body: { templateId: "tpl-1" } };
     const endpoint = await loadEndpoint({
         unit: await testSealedUnit("phron#create-sandbox"),
-        input: { body: { templateId: "tpl-1" } },
+        input,
         mode: "replay",
-        fixture: await loadFixture(`${fixtures}synthetic-create.json`),
+        fixture: await loadFixture(`${fixtures}synthetic-${fixture}.json`),
     });
-    const input = { body: { templateId: "tpl-1" } };
     const started = await endpoint.start(input);
     assert(started.kind === "RUNNING");
     const stopped = await endpoint.stop(input, started.state);
     assert(stopped.kind === "COMPLETED");
+    return stopped;
+};
+
+Deno.test("phron#create-sandbox: given up on, the Sandbox is deleted", async () => {
+    const stopped = await giveUp("create-cancelled");
+    assertEquals(stopped.httpStatus, 504);
+    assertEquals(stopped.resources?.provisions ?? [], []);
+    assertEquals(stopped.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("phron#create-sandbox: a Sandbox that cannot be deleted is recorded", async () => {
+    const stopped = await giveUp("create-delete-fails");
     assertEquals(stopped.httpStatus, 200);
     assertEquals(stopped.resources?.provisions?.[0].externalId, "sbx-1");
+});
+
+Deno.test("phron#create-sandbox: a cancelled run deletes the Sandbox", async () => {
+    const unit = await testSealedUnit("phron#create-sandbox");
+    const url = unit.doc.request.url;
+    const replay = replayFetch(
+        await loadFixture(`${fixtures}synthetic-create-cancelled.json`),
+        { "request.url": url, "request.origin": new URL(url).origin },
+    );
+    const sent: string[] = [];
+    const engine = new Engine({
+        transport: directTransport({
+            params: () =>
+                Promise.resolve({ clientId: "id", clientSecret: "secret" }),
+            tokens: () => Promise.resolve("test-token"),
+            fetch: (input, init) => {
+                sent.push(String(input).split("/").pop()!);
+                return replay(input, init);
+            },
+        }),
+        resources: fixtureReader([]),
+        scopeKey: "test-scope",
+        // the wait before the first poll is cut short, as a cancel does
+        sleep: () => Promise.reject(new Error("cancelled")),
+    });
+    const endpoint = await engine.load(unit);
+    await assertRejects(
+        () => endpoint.run({ body: { templateId: "tpl-1" } }),
+        Error,
+        "cancelled",
+    );
+    assertEquals(sent, ["CreateSandbox", "DeleteSandbox"]);
 });

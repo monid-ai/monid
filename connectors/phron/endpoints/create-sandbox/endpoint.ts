@@ -19,6 +19,8 @@ export default defineEndpoint({
         docsUrl: "https://phron.net/docs/sandboxes/",
         notes: [
             "Running this SPENDS MONEY until the Sandbox is deleted.",
+            "A Sandbox that does not start within two minutes is deleted " +
+            "and the call fails.",
         ],
     },
     endpoint: "/create-sandbox",
@@ -137,8 +139,7 @@ export default defineEndpoint({
                 state: { externalRunId: id, data: { created: created.body } },
             };
         },
-        // the Sandbox exists from here on: a read that fails is tried again,
-        // and every way out answers success, so it is always recorded
+        // the Sandbox exists from here on: a read that fails is tried again
         poll: async ({ data, utils, logger }) => {
             try {
                 const read = await utils.http({
@@ -164,14 +165,44 @@ export default defineEndpoint({
             }
             return { kind: "RUNNING" };
         },
-        // out of runMs: answer what create said and keep the Sandbox
-        stop: ({ data }) => {
+        // out of runMs, or the run was cancelled: the engine drops a
+        // cancelled run's answer, so delete the Sandbox (it costs nothing
+        // while it starts) rather than leave one nobody has a record of
+        stop: async ({ data, utils, logger }) => {
+            const id = data.lifecycle.state.externalRunId!;
+            try {
+                const res = await utils.http({
+                    method: "POST",
+                    path: "/zonhoren.phron.v1.SandboxService/DeleteSandbox",
+                    body: { sandboxId: id },
+                });
+                if (
+                    res.status === 404 ||
+                    (res.status >= 200 && res.status < 300)
+                ) {
+                    return {
+                        kind: "COMPLETED",
+                        httpStatus: 504,
+                        output: {
+                            code: "deadline_exceeded",
+                            message: "The Sandbox did not start in time " +
+                                "and was deleted.",
+                        },
+                    };
+                }
+                logger.warn("phron sandbox delete failed", {
+                    id,
+                    status: res.status,
+                });
+            } catch (error) {
+                logger.warn("phron sandbox delete failed", {
+                    id,
+                    error: String(error),
+                });
+            }
+            // still there: answer what create said, so it is recorded
             const kept = data.lifecycle.state.data as { created: Json };
-            return Promise.resolve({
-                kind: "COMPLETED",
-                httpStatus: 200,
-                output: kept.created,
-            });
+            return { kind: "COMPLETED", httpStatus: 200, output: kept.created };
         },
     },
 });
