@@ -10,7 +10,7 @@ export const zCategoriesQueryParams = z.strictObject({
         "Maximum categories to return. The vendor defaults to 20.",
     ).optional(),
     country: z.string().max(8).describe(
-        "One of us, ca, uk, au. Ranks categories Google uses in this country " +
+        "One of us, ca, uk, au, eu. Ranks categories Google uses in this country " +
             "first and flags rare ones (`rare_in_country`).",
     ).optional(),
 });

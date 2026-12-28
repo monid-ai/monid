@@ -30,7 +30,7 @@ export default defineEndpoint({
             queryParams: zCategoriesQueryParams.extend({
                 q: zCategoriesQueryParams.shape.q.unwrap().min(1),
                 country: zCountry.describe(
-                    "One of us, ca, uk, au. Ranks categories Google uses in " +
+                    "One of us, ca, uk, au, eu. Ranks categories Google uses in " +
                         "this country first and flags rare ones " +
                         "(`rare_in_country`).",
                 ).optional(),

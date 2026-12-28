@@ -6,7 +6,7 @@ export const zCategoriesValidateQueryParams = z.strictObject({
         "The term to check, e.g. 'plumbers' or 'Plumber'.",
     ),
     country: z.string().max(8).describe(
-        "One of us, ca, uk, au. Also reports whether Google rarely uses the " +
+        "One of us, ca, uk, au, eu. Also reports whether Google rarely uses the " +
             "category in this country, with local alternatives.",
     ).optional(),
 });

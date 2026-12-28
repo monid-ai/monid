@@ -26,7 +26,7 @@ export default defineEndpoint({
         schema: {
             queryParams: zCategoriesValidateQueryParams.extend({
                 country: zCountry.describe(
-                    "One of us, ca, uk, au. Also reports whether Google " +
+                    "One of us, ca, uk, au, eu. Also reports whether Google " +
                         "rarely uses the category in this country, with " +
                         "local alternatives.",
                 ).optional(),

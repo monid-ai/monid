@@ -34,7 +34,7 @@ export default defineProvider({
             "category and location.",
         description: "MapsData scrapes Google Maps for every business in a " +
             "category across whole regions or named cities in the US, " +
-            "Canada, the UK and Australia, then visits each business's " +
+            "Canada, the UK, Australia and the EU, then visits each business's " +
             "website to find contact emails and verifies them. The leads " +
             "come as a CSV link, each with the business name, phone, " +
             "address, website, domain, rating, review count, categories, " +

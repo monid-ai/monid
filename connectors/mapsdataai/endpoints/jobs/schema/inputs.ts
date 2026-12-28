@@ -27,7 +27,7 @@ export const zJobsBody = z.strictObject({
             "mapsdataai#categories/validate first.",
     ),
     country: z.string().describe(
-        "One of us, ca, uk, au. The vendor defaults to us.",
+        "One of us, ca, uk, au, eu. The vendor defaults to us.",
     ).optional(),
     states: z.array(z.string().min(1)).max(200).describe(
         "Full region names for the chosen country, e.g. ['Texas']. " +

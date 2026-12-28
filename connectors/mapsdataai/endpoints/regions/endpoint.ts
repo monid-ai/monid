@@ -13,8 +13,10 @@ export default defineEndpoint({
             "country.",
         description: "List the exact region names mapsdataai#jobs accepts in " +
             "`states` for one country: US states, Canadian provinces and " +
-            "territories, UK nations and regions, or Australian states and " +
-            "territories. Submit them verbatim; abbreviations such as 'TX' " +
+            "territories, UK nations and regions, Australian states and " +
+            "territories, or, for `eu`, the countries themselves (the EU " +
+            "members plus Norway, Switzerland, Iceland and " +
+            "Liechtenstein). Submit them verbatim; abbreviations such as 'TX' " +
             "are rejected rather than expanded. Free.",
         categories: ["maps"],
     },
@@ -23,7 +25,7 @@ export default defineEndpoint({
         schema: {
             queryParams: zRegionsQueryParams.extend({
                 country: zCountry.describe(
-                    "One of us, ca, uk, au. The vendor defaults to us.",
+                    "One of us, ca, uk, au, eu. The vendor defaults to us.",
                 ).optional(),
             }),
         },

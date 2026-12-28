@@ -6,8 +6,10 @@ import { zJobsBody } from "./schema/inputs.ts";
 /** The mirror tightened to what a run can use. `states` and `cities` are the
  *  two ways to name the area; the binding takes exactly one. */
 const zBody = zJobsBody.extend({
-    country: zCountry.describe("One of us, ca, uk, au. Defaults to us.")
-        .optional(),
+    country: zCountry.describe(
+        "One of us, ca, uk, au, eu. Defaults to us. With eu, each country is " +
+            "a region: `states: ['Germany', 'France']`.",
+    ).optional(),
     states: zJobsBody.shape.states.unwrap().min(1),
     cities: zJobsBody.shape.cities.unwrap().min(1),
     // MapsData's per-scrape ceiling: it refuses a larger submit, so the
@@ -57,7 +59,8 @@ export default defineEndpoint({
             "category across states or cities, into a CSV.",
         description: "Scrape every Google Maps business in one to three " +
             "categories across whole regions (`states`) or named `cities` " +
-            "in the US, Canada, the UK or Australia, and get a signed link " +
+            "in the US, Canada, the UK, Australia or the EU (plus Norway, " +
+            "Switzerland, Iceland and Liechtenstein), and get a signed link " +
             "to a CSV of the ones with a verified email. One row per email: " +
             "business name, email, phone, address, zip code, website, " +
             "domain, rating, review count, categories, opening hours, " +
