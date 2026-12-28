@@ -1,0 +1,20 @@
+{
+    "name": "not-found",
+    "description": "Recorded 2026-12-28: a symbol TradingView does not have, 404, not billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?symbol=NASDAQ%3AZZQXN"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "code": 404,
+                    "msg": "Not Found",
+                    "data": "tradingview has no symbol NASDAQ:ZZQXN"
+                }
+            }
+        }
+    ]
+}

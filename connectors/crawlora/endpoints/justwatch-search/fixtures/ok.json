@@ -1,0 +1,45 @@
+{
+    "name": "ok",
+    "description": "Recorded 2026-12-28, lists cut to one item and phone numbers replaced.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?query=inception&country=US&limit=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "OK",
+                    "data": {
+                        "query": "inception",
+                        "country": "US",
+                        "language": "en",
+                        "results": [
+                            {
+                                "id": "tm92641",
+                                "object_id": 92641,
+                                "object_type": "MOVIE",
+                                "title": "Inception",
+                                "year": 2010,
+                                "path": "/us/movie/inception",
+                                "url": "https://www.justwatch.com/us/movie/inception",
+                                "poster_url": "https://images.justwatch.com/poster/302449148/s718/inception.jpg",
+                                "offers": [
+                                    {
+                                        "provider_id": 299,
+                                        "provider_short": "stv",
+                                        "monetization_type": "ADS",
+                                        "presentation_type": "SD",
+                                        "url": "https://watch.sling.com/1/program/eebe03331c22d35985971bc2fd129a78/watch"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,178 @@
+{
+    "name": "ok",
+    "description": "Recorded 2026-12-28, lists cut to one item and phone numbers replaced.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=lakers"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "OK",
+                    "data": {
+                        "performers": [
+                            {
+                                "id": 483,
+                                "name": "Los Angeles Lakers",
+                                "category": {
+                                    "id": 3,
+                                    "name": "Sports",
+                                    "organic_url": "/sports/",
+                                    "sub_categories": [
+                                        {
+                                            "id": 3,
+                                            "name": "NBA Basketball",
+                                            "organic_url": "/nba-basketball/"
+                                        }
+                                    ]
+                                },
+                                "master": false,
+                                "organic_url": "/los-angeles-lakers-tickets--sports-nba-basketball/performer/483",
+                                "parking_id": 39315,
+                                "web_path": "/los-angeles-lakers-tickets--sports-nba-basketball/performer/483",
+                                "exclusive_ws_user_id": 0,
+                                "revenue_rank": 8400,
+                                "all_time_revenue_rank": 65850,
+                                "priority": 10,
+                                "url_name": "los-angeles-lakers",
+                                "production_count": 51,
+                                "images": [
+                                    {
+                                        "data_model_name": "MOBILEHEROIMAGE",
+                                        "path": "https://a.vsstatic.com/mobile/app/nba/los-angeles-lakers-3.jpg",
+                                        "size": "MOBILEHERO"
+                                    }
+                                ],
+                                "url": "https://www.vividseats.com/los-angeles-lakers-tickets--sports-nba-basketball/performer/483"
+                            }
+                        ],
+                        "venues": [
+                            {
+                                "id": 74522,
+                                "name": "Sheboygan Lakers Ice Center",
+                                "address1": "1202 S Wildwood Ave",
+                                "address2": "",
+                                "city": "Sheboygan",
+                                "state": "WI",
+                                "postal_code": "53081",
+                                "phone": "555-0100",
+                                "country_code": "US",
+                                "region_id": 46,
+                                "parking_venue_id": 74523,
+                                "timezone": "US/Central",
+                                "latitude": 43.7421242,
+                                "longitude": -87.7431468,
+                                "production_count": 0,
+                                "capacity": 0,
+                                "web_path": "/sheboygan-lakers-ice-center-tickets/venue/74522",
+                                "revenue_rank": 0,
+                                "exclusive_ws_user_id": 0,
+                                "url": "https://www.vividseats.com/sheboygan-lakers-ice-center-tickets/venue/74522"
+                            }
+                        ],
+                        "events": [
+                            {
+                                "id": 7431796,
+                                "local_date": "2026-12-27T18:00:00-08:00[America/Los_Angeles]",
+                                "utc_date": "2026-12-28T02:00:00Z",
+                                "name": "Memphis Grizzlies at Los Angeles Lakers (Austin Reaves Bobblehead Giveaway)",
+                                "venue": {
+                                    "id": 1604,
+                                    "name": "Crypto.com Arena",
+                                    "address1": "1111 S. Figueroa St.",
+                                    "address2": "",
+                                    "city": "Los Angeles",
+                                    "state": "CA",
+                                    "postal_code": "90015",
+                                    "phone": "555-0100",
+                                    "country_code": "US",
+                                    "region_id": 29,
+                                    "parking_venue_id": 13084,
+                                    "timezone": "America/Los_Angeles",
+                                    "latitude": 34.0430175,
+                                    "longitude": -118.2672541,
+                                    "production_count": 149,
+                                    "capacity": 19079,
+                                    "web_path": "/crypto-arena-tickets/venue/1604",
+                                    "organic_url": "/crypto-arena-tickets/venue/1604",
+                                    "revenue_rank": 14159,
+                                    "exclusive_ws_user_id": 0,
+                                    "url": "https://www.vividseats.com/crypto-arena-tickets/venue/1604"
+                                },
+                                "performers": [
+                                    {
+                                        "id": 483,
+                                        "name": "Los Angeles Lakers",
+                                        "category": {
+                                            "id": 3,
+                                            "name": "Sports",
+                                            "organic_url": "/sports/",
+                                            "sub_categories": [
+                                                {
+                                                    "id": 3,
+                                                    "name": "NBA Basketball",
+                                                    "organic_url": "/nba-basketball/"
+                                                }
+                                            ]
+                                        },
+                                        "master": true,
+                                        "organic_url": "/los-angeles-lakers-tickets--sports-nba-basketball/performer/483",
+                                        "parking_id": 39315,
+                                        "web_path": "/los-angeles-lakers-tickets--sports-nba-basketball/performer/483",
+                                        "exclusive_ws_user_id": 0,
+                                        "revenue_rank": 8395,
+                                        "all_time_revenue_rank": 65849,
+                                        "priority": 10,
+                                        "url_name": "los-angeles-lakers",
+                                        "production_count": 51,
+                                        "nickname": "Lakers",
+                                        "url": "https://www.vividseats.com/los-angeles-lakers-tickets--sports-nba-basketball/performer/483"
+                                    }
+                                ],
+                                "min_price": 112.12,
+                                "max_price": 2234,
+                                "avg_price": 311.66,
+                                "median_price": 250,
+                                "min_aip_price": 157,
+                                "max_aip_price": 3085,
+                                "show_aip": true,
+                                "listing_count": 105,
+                                "ticket_count": 236,
+                                "category_id": 3,
+                                "sub_category_id": 3,
+                                "date_tbd": false,
+                                "time_tbd": false,
+                                "if_necessary": false,
+                                "hidden": false,
+                                "onsale_date": "2026-08-26T10:00:00-07:00[America/Los_Angeles]",
+                                "min_onsale_date": "2026-08-13T14:00:00-07:00[America/Los_Angeles]",
+                                "presale1_date": "2026-08-13T14:00:00-07:00[America/Los_Angeles]",
+                                "exclusive_ws_user_id": 0,
+                                "primary_integrated": false,
+                                "similar_production_count": 25,
+                                "production_delay_type": "NONE",
+                                "content_tags": [
+                                    {
+                                        "label": "giveaway",
+                                        "display_name": "Giveaway",
+                                        "search_phrase": "Giveaway",
+                                        "source": "AUTOMATIC"
+                                    }
+                                ],
+                                "static_map_url": "https://d2o50i5c2dr30a.cloudfront.net/03453d23-0393-456c-b4df-5d05eb7667f4.png",
+                                "oss_enabled": false,
+                                "parking_pid": 7431797,
+                                "organic_url": "/sports/los-angeles-lakers-tickets/los-angeles-lakers-12-27-7431796.html",
+                                "web_path": "/los-angeles-lakers-tickets-cryptocom-arena-12-27-2026/production/7431796",
+                                "url": "https://www.vividseats.com/los-angeles-lakers-tickets-cryptocom-arena-12-27-2026/production/7431796"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,26 @@
+{
+    "name": "empty-search",
+    "description": "Recorded 2026-12-28: a search that matches nothing, 200 with an empty list, billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=zzqxnonexistent9471"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "OK",
+                    "data": {
+                        "query": "zzqxnonexistent9471",
+                        "count": 0,
+                        "source_url": "https://api.sofascore.com/api/v1/search/all?q=zzqxnonexistent9471",
+                        "fetched_at": "2026-12-28T02:26:46Z",
+                        "results": []
+                    }
+                }
+            }
+        }
+    ]
+}
