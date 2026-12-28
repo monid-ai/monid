@@ -1,0 +1,19 @@
+{
+    "name": "phron-write-files",
+    "description": "WriteSandboxFiles answers for an owned Sandbox.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.phron.net/zonhoren.phron.v1.SandboxService/WriteSandboxFiles"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "filesWritten": 1,
+                    "bytesWritten": "1"
+                }
+            }
+        }
+    ]
+}

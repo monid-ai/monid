@@ -40,6 +40,25 @@ import { FnInterner } from "./fns.ts";
 
 /** Contract constants — config.yml `schema:`/`compiler:` sections (override-free). */
 const SC = contractConfig.schema;
+
+/** `auth.oauth2` trades `clientId` + `clientSecret` for a token, so the
+ *  declared credential shape has to ask for both. */
+function assertClientCredentials(
+    oauth2: { tokenUrl: string } | undefined,
+    credentials: unknown,
+    where: string,
+): void {
+    if (!oauth2) return;
+    const properties = (credentials as { properties?: Record<string, unknown> })
+        .properties ?? {};
+    if (!("clientId" in properties) || !("clientSecret" in properties)) {
+        throw new CompileError(
+            CompileErrorCode.DOC_MALFORMED,
+            `${where}: auth.oauth2 needs auth.credentials with clientId and ` +
+                `clientSecret`,
+        );
+    }
+}
 const CC = contractConfig.compiler;
 
 /**
@@ -490,6 +509,8 @@ export async function compileBundle(
                     zDefaultCredentials,
                 `${where}: auth.credentials`,
             );
+            const oauth2 = def.auth?.oauth2 ?? provider.auth?.oauth2;
+            assertClientCredentials(oauth2, credentialsSchema, where);
 
             // ---- hooks: FALLBACK (endpoint hook replaces provider's) ------
             const toRequest = resolve(
@@ -1005,6 +1026,7 @@ export async function compileBundle(
                 ...(bindingsSection || updateEstimateEveryMs !== undefined
                     ? [SC.resourcesSince]
                     : []),
+                ...(oauth2 ? [SC.oauth2Since] : []),
             ]);
 
             // ---- assemble + validate --------------------------------------
@@ -1018,6 +1040,7 @@ export async function compileBundle(
                 auth: {
                     inject: injectRef as unknown as Json,
                     credentials: credentialsSchema,
+                    oauth2,
                 },
                 request: {
                     method: def.request.method,
@@ -1317,6 +1340,8 @@ async function compileResource(args: {
         provider.auth?.credentials ?? zDefaultCredentials,
         `${where}: auth.credentials`,
     );
+    const oauth2 = provider.auth?.oauth2;
+    assertClientCredentials(oauth2, credentialsSchema, where);
     const baseUrl = def.request?.baseUrl ?? provider.request?.baseUrl;
     if (baseUrl === undefined) {
         throw new CompileError(
@@ -1484,7 +1509,10 @@ async function compileResource(args: {
         // the family floor rides in explicitly: a minimal resource doc
         // (default-credential provider) might otherwise carry only
         // fnAbiSince-stamped inject
-        minEngineVersion: semverMax([SC.resourcesSince]),
+        minEngineVersion: semverMax([
+            SC.resourcesSince,
+            ...(oauth2 ? [SC.oauth2Since] : []),
+        ]),
         meta,
         data: { schema: dataSchema },
         inputs: inputs && Object.keys(inputs).length > 0 ? inputs : undefined,
@@ -1502,6 +1530,7 @@ async function compileResource(args: {
         auth: {
             inject: injectRef as unknown as Json,
             credentials: credentialsSchema,
+            oauth2,
         },
         request: { url },
         timeouts: {

@@ -52,6 +52,9 @@ export interface PreparedRequest {
     auth?: {
         inject: { ref: FnRef; entry: FnEntry };
         credentials: JsonSchemaDoc;
+        /** Present ⇒ the injector trades the client credentials for an
+         *  access token before `inject` runs. */
+        oauth2?: { tokenUrl: string };
     };
     /** Credential lookup key (provider name). */
     provider: string;

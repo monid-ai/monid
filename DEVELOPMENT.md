@@ -146,6 +146,17 @@ Load gates fail closed in order: `BAD_DOC` → `UNSUPPORTED_DOC` → `UNKNOWN_FN
 process). `start/poll/stop` are Temporal-activity-shaped; `run()` is the only
 sleeper.
 
+## OAuth 2.0 client credentials
+
+A vendor that takes only short-lived access tokens declares
+`auth.oauth2: { tokenUrl }` next to `inject` and a credential shape of
+`{ clientId, clientSecret }`. The injector (never a connector fn) trades them at
+the token URL and hands `inject` the token as `params.apiKey`, so
+`presets.auth.bearer()` is all a provider adds. Tokens are reused until a minute
+before expiry. Fixtures hold no token traffic: the exchange has its own source,
+not the transport's `fetch`. Locally the two secrets come from
+`<NAME>_CREDENTIALS_CLIENT_ID` and `<NAME>_CREDENTIALS_CLIENT_SECRET`.
+
 ## Usage & billing
 
 The definition is the rate card: `usage.credits` names credit pools, and each

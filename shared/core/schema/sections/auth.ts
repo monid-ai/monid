@@ -29,6 +29,12 @@ export const zAuthSection = z.strictObject({
      *  `.default()`; terminal defaults are applied by the COMPILER after
      *  fallback resolution (design D20; pinned by a compiler test). */
     credentials: zSchemaCarrier.optional(),
+    /** OAuth 2.0 client credentials: `credentials` then holds `clientId` and
+     *  `clientSecret`, the injector trades them at `tokenUrl` for an access
+     *  token, and `inject` receives it as `params.apiKey`. */
+    oauth2: z.strictObject({
+        tokenUrl: z.url({ protocol: /^https$/ }),
+    }).optional(),
 });
 export type AuthSection = z.infer<typeof zAuthSection>;
 

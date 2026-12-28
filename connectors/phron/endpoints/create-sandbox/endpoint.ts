@@ -1,0 +1,137 @@
+import { defineEndpoint, type Json, UsageModelKind } from "@shared/core";
+import { zCreateSandboxBody } from "./schema/inputs.ts";
+
+/**
+ * /create-sandbox — the resource's PROVISIONS anchor. `requestId` is derived
+ * from the run id and never taken from the caller: it is Phron's idempotency
+ * key across the one account all workspaces share, so a caller-chosen value
+ * could answer with another workspace's Sandbox.
+ */
+export default defineEndpoint({
+    meta: {
+        displayName: "Create Sandbox",
+        summary: "Start a Linux sandbox that bills by the second.",
+        description:
+            "Create a Sandbox from a template and wait for it to run. It " +
+            "is owned by your workspace and billed while it runs (vCPU, " +
+            "memory and disk) and while it is paused (its kept state), " +
+            "until you delete it or its lifetime ends.",
+        docsUrl: "https://phron.net/docs/sandboxes/",
+        notes: [
+            "Running this SPENDS MONEY until the Sandbox is deleted.",
+        ],
+    },
+    endpoint: "/create-sandbox",
+    request: {
+        method: "POST",
+        path: "/zonhoren.phron.v1.SandboxService/CreateSandbox",
+    },
+    input: { schema: { body: zCreateSandboxBody } },
+    resources: {
+        provisions: [{
+            id: "phron/sandbox",
+            seed: ({ data, utils }) => {
+                const $ = utils.json;
+                const id = $.optionalStr(data.output, "$.sandbox.id");
+                if (id === undefined) {
+                    throw new Error(
+                        "phron returned success but no readable sandbox id",
+                    );
+                }
+                const name = $.optionalStr(data.output, "$.sandbox.name");
+                const location = $.optionalStr(
+                    data.output,
+                    "$.sandbox.location",
+                );
+                const vcpus = $.optionalNum(
+                    data.output,
+                    "$.sandbox.size.vcpus",
+                );
+                const memoryGib = $.optionalNum(
+                    data.output,
+                    "$.sandbox.size.memoryGib",
+                );
+                return {
+                    resource: "phron/sandbox",
+                    externalId: id,
+                    identifier: name ?? id,
+                    data: {
+                        ...(name !== undefined ? { name } : {}),
+                        ...(location !== undefined ? { location } : {}),
+                        ...(vcpus !== undefined ? { vcpus } : {}),
+                        ...(memoryGib !== undefined ? { memoryGib } : {}),
+                    },
+                };
+            },
+        }],
+    },
+    usage: { model: { kind: UsageModelKind.FREE } },
+    lifecycle: {
+        start: async ({ data, utils }) => {
+            const $ = utils.json;
+            const input = data.input.body as Record<string, Json>;
+            // a UUID that is the same for every retry of this run
+            const hex = [0, 1, 2, 3].map((seed) => {
+                let hash = 0x811c9dc5 ^ seed;
+                const id = data.run.runId;
+                for (let i = 0; i < id.length; i++) {
+                    hash = Math.imul(hash ^ id.charCodeAt(i), 0x01000193);
+                }
+                return (hash >>> 0).toString(16).padStart(8, "0");
+            }).join("");
+            const requestId = hex.slice(0, 8) + "-" + hex.slice(8, 12) +
+                "-8" + hex.slice(13, 16) + "-8" + hex.slice(17, 20) + "-" +
+                hex.slice(20);
+            const request: Record<string, Json> = {
+                requestId,
+                templateId: input.templateId,
+                name: input.name,
+                maxLifetimeSeconds: input.lifetimeSeconds,
+            };
+            if (input.location !== undefined) {
+                request.location = input.location;
+            }
+            if (input.idleTimeoutSeconds !== undefined) {
+                request.idleTimeoutSeconds = input.idleTimeoutSeconds;
+            }
+            if (input.vcpus !== undefined && input.memoryGib !== undefined) {
+                request.size = {
+                    vcpus: input.vcpus,
+                    memoryGib: input.memoryGib,
+                };
+            }
+            const created = await utils.http({
+                method: "POST",
+                path: "/zonhoren.phron.v1.SandboxService/CreateSandbox",
+                body: request,
+            });
+            if (created.status < 200 || created.status >= 300) {
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: created.status,
+                    output: created.body,
+                };
+            }
+            const id = $.optionalStr(created.body, "$.sandbox.id");
+            let output = created.body;
+            // the Sandbox exists from here on: a failed read answers with
+            // what create said, so the resource is still recorded
+            for (let attempt = 0; attempt < 60; attempt++) {
+                if (
+                    id === undefined ||
+                    $.optionalStr(output, "$.sandbox.state") !==
+                        "SANDBOX_STATE_CREATING"
+                ) break;
+                await utils.sleep(1000);
+                const read = await utils.http({
+                    method: "POST",
+                    path: "/zonhoren.phron.v1.SandboxService/GetSandbox",
+                    body: { sandboxId: id },
+                });
+                if (read.status < 200 || read.status >= 300) break;
+                output = read.body;
+            }
+            return { kind: "COMPLETED", httpStatus: 200, output };
+        },
+    },
+});

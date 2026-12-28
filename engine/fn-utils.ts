@@ -331,6 +331,7 @@ export function makeLifecycleUtils(opts: {
                     auth: {
                         inject: { ref: doc.auth.inject, entry: injectEntry },
                         credentials: doc.auth.credentials,
+                        ...(doc.auth.oauth2 ? { oauth2: doc.auth.oauth2 } : {}),
                     },
                 }
                 : {}),

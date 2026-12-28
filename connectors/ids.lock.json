@@ -642,6 +642,15 @@
         "pdl#v5/person/enrich",
         "pdl#v5/person/search",
         "perplexity#search",
+        "phron#create-sandbox",
+        "phron#delete-sandbox",
+        "phron#get-sandbox",
+        "phron#list-templates",
+        "phron#pause-sandbox",
+        "phron#read-file",
+        "phron#resume-sandbox",
+        "phron#run-command",
+        "phron#write-files",
         "ploid#v1/agent",
         "ploid#v1/enrich",
         "ploid#v1/linkedin/companies/get",
@@ -863,6 +872,7 @@
     ],
     "resources": [
         "heygen/voice",
+        "phron/sandbox",
         "saperly/phone-number",
         "tilion/browser-session"
     ]

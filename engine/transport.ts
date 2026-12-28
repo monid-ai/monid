@@ -1,6 +1,7 @@
 import type { Json } from "@shared/core";
 import { applyAuth, credentialEnvVarsFor, credentialFieldsOf } from "./auth.ts";
 import { EngineError, EngineErrorCode } from "./errors.ts";
+import { createTokenSource, type TokenSource } from "./oauth2.ts";
 import type {
     ParamsResolver,
     PreparedRequest,
@@ -94,9 +95,13 @@ export function envCredentialsPresent(
 export function directTransport(opts: {
     params?: ParamsResolver;
     fetch?: typeof fetch;
+    /** Token exchange for `auth.oauth2` docs. It does NOT use `fetch`: a
+     *  recording fetch would write access tokens into fixtures. */
+    tokens?: TokenSource;
 } = {}): Transport {
     const resolveParams = opts.params ?? envParamsResolver;
     const doFetch = opts.fetch ?? fetch;
+    const tokens = opts.tokens ?? createTokenSource();
     return {
         async execute(req: PreparedRequest): Promise<TransportResponse> {
             // No auth block ⇒ the request egresses BARE (same-origin
@@ -111,6 +116,7 @@ export function directTransport(opts: {
                         req.provider,
                         credentialFieldsOf(req.auth.credentials),
                     ),
+                    tokens,
                 )
                 : {
                     url: req.url,

@@ -1,0 +1,18 @@
+{
+    "name": "phron-run-command",
+    "description": "RunSandboxCommand answers for an owned Sandbox.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.phron.net/zonhoren.phron.v1.SandboxService/RunSandboxCommand"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "stdout": "Linux\n"
+                }
+            }
+        }
+    ]
+}

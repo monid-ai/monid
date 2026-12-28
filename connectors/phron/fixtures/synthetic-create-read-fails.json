@@ -1,0 +1,41 @@
+{
+    "name": "phron-create-read-fails",
+    "description": "The read after create fails: the create answer is kept.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.phron.net/zonhoren.phron.v1.SandboxService/CreateSandbox"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "sandbox": {
+                        "id": "sbx-1",
+                        "name": "demo",
+                        "location": "fsn1",
+                        "state": "SANDBOX_STATE_CREATING",
+                        "size": {
+                            "vcpus": 2,
+                            "memoryGib": 4
+                        },
+                        "costToDate": "0.0031",
+                        "currency": "USD"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.phron.net/zonhoren.phron.v1.SandboxService/GetSandbox"
+            },
+            "res": {
+                "status": 503,
+                "body": {
+                    "code": "unavailable"
+                }
+            }
+        }
+    ]
+}
