@@ -6,8 +6,9 @@ import { defineProvider, presets } from "@shared/core";
  *
  * Three synchronous POST `/tools/*` endpoints authenticated with a personal
  * `X-API-Key` header (`sk_dm_*`), with USD estimates based on public x402 prices in the
- * `/openapi.json` rate card ($0.35 find_candidates, $0.10
- * find_similar_projects, $0.10 get_profile). API keys use workspace credits.
+ * rate card at https://shapers.si/openapi.json, verified on 2026-12-27.
+ * The estimates are $0.35 for find_candidates and $0.10 each for
+ * find_similar_projects and get_profile. API keys use workspace credits.
  * The connector reports $0 (`RESULT: 0`) on
  * empty deliveries, `coverage: "not_covered" | "enrichment_unavailable"`,
  * `total_count: 0`, in-body `isError: true`, or HTTP non-2xx errors.

@@ -11,10 +11,10 @@ import {
 const HERE = fromFileUrl(new URL("./", import.meta.url));
 
 /**
- * Literal rate table aligned with Shapers' published `/openapi.json` rate card
- * (`https://shapers.si/openapi.json`): $0.35 find-candidates, $0.10
- * find-similar-projects, $0.10 get-profile. Written as literals so any drift in
- * endpoint models or IDs fails loudly.
+ * Verified on 2026-12-27 against https://shapers.si/openapi.json.
+ * The x402 estimates are $0.35 for find-candidates and $0.10 each for
+ * find-similar-projects and get-profile. Literal amounts make pricing
+ * regressions visible independently of the endpoint definitions.
  */
 const RATE: Record<
     string,
