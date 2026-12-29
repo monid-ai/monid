@@ -38,9 +38,11 @@ and settle a zero-billed 500 on `error` or `waiting`.
 `json2video#v2/movies` SHALL submit `POST /v2/movies`, poll
 `GET /v2/movies?project={id}&format=simple`, settle 200 on `done` and a
 zero-billed 500 on `error`, and SHALL NOT resend an unanswered submit. It
-SHALL send every voice element, and every element that names a `connection`,
-with `connection: "none"`, and drop `save-to-media`, so no call reaches the
-operator's saved third-party keys or media library.
+SHALL send every voice element, and every element or `preload` item that names
+a `connection`, with `connection: "none"`, and drop `save-to-media`, so no call
+reaches the operator's saved third-party keys or media library. A 401 on submit
+SHALL end as `code: "account_refused"`, which the provider maps to
+`provider_unavailable`.
 
 #### Scenario: The operator's saved keys are out of reach
 - **WHEN** a voice element has no `connection`, or any element names one

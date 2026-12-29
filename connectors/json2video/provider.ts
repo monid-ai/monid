@@ -79,17 +79,14 @@ export default defineProvider({
             const refusesAccount = code === "insufficient_credits" ||
                 code === "account_suspended" || code === "paid_only" ||
                 code === "unauthorized" ||
+                // a 401 on the render submit (key, plan quota, plan
+                // resolution), named by submitMovie
+                code === "account_refused" ||
                 [
                     "enough credits",
                     "out of credits",
                     "api key",
                     "suspended",
-                    // /v2/movies plan refusals: "You exceeded the quota of
-                    // movies in your plan", "Movie is larger (…) than your
-                    // plan allowance (…)"
-                    "quota of",
-                    "plan allowance",
-                    "your plan",
                 ].some((phrase) => lower.includes(phrase));
             if (refusesAccount) {
                 return {

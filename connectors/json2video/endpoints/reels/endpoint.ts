@@ -10,14 +10,11 @@ import {
 } from "@shared/core";
 import { zReelsBody } from "./schema/inputs.ts";
 
-/** The vendor body, with `type` defaulting to a photo reel. */
-const zReelsCall = zReelsBody.extend({
-    type: zReelsBody.shape.type.unwrap().default("photo"),
-});
-
 /**
  * SUBMIT `POST /v2/reels`. The validated body goes out with
- * `client_request_id` set to the run id: JSON2Video answers the same id
+ * `type: "photo"` (the only type offered; set here rather than as a schema
+ * default, which a union body would not apply) and `client_request_id`
+ * derived from the run id: JSON2Video answers the same id
  * within 24 hours with the same reel and charges nothing again, so a
  * submit that got no answer (lost in transit, 408, 429 without a code,
  * 5xx) is sent again under the same id on the next tick instead of ending
@@ -47,6 +44,7 @@ export const submitReel = async (
             a.toString(16).padStart(8, "0") + b.toString(16).padStart(8, "0");
     }
     const body = Object.assign({}, data.input.body, {
+        type: "photo",
         client_request_id: key,
     });
     const res = await utils.request({ body }).catch((error) => {
@@ -116,6 +114,7 @@ export const pollReel = async (
                 b.toString(16).padStart(8, "0");
         }
         const body = Object.assign({}, data.input.body, {
+            type: "photo",
             client_request_id: key,
         });
         const sent = await utils.request({ body }).catch((error) => {
@@ -221,8 +220,8 @@ export default defineEndpoint({
             // Exactly one of idea or script: one arm per narration source,
             // each without the other field.
             body: z.union([
-                zReelsCall.required({ idea: true }).omit({ script: true }),
-                zReelsCall.required({ script: true }).omit({ idea: true }),
+                zReelsBody.required({ idea: true }).omit({ script: true }),
+                zReelsBody.required({ script: true }).omit({ idea: true }),
             ]),
             queryParams: z.strictObject({}),
         },

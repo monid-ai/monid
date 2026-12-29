@@ -28,7 +28,15 @@ import { zRenderBody } from "./schema/inputs.ts";
  * outside `consumed_credits`. So every voice element, and every element
  * that names a connection, goes out with `connection: "none"`
  * (JSON2Video's own key, metered in credits). `save-to-media` is dropped
- * too: it would fill the operator's media library.
+ * too: it would fill the operator's media library. The same goes for
+ * `preload` items, which can generate or save assets as well.
+ *
+ * A 401 on submit is always about the operator's account (its key, its
+ * render quota, its plan resolution), never the caller's input: it ends
+ * as `code: "account_refused"`, which the provider's `fromError` turns
+ * into the neutral `provider_unavailable`. Matching on the status here
+ * keeps plan wording out of the phrase list, where a 400 that echoes a
+ * caller's text could trip it.
  */
 export const submitMovie = async (
     { data, utils, logger }: {
@@ -38,7 +46,7 @@ export const submitMovie = async (
     },
 ): Promise<LifecycleOutcome> => {
     const body = JSON.parse(JSON.stringify(data.input.body ?? {}));
-    const lists = [body.elements];
+    const lists = [body.elements, body.preload];
     if (Array.isArray(body.scenes)) {
         for (const scene of body.scenes) {
             if (scene !== null && typeof scene === "object") {
@@ -69,6 +77,13 @@ export const submitMovie = async (
                 success: false,
                 message: "JSON2Video did not answer the render request.",
             },
+        };
+    }
+    if (res.status === 401) {
+        return {
+            kind: "COMPLETED",
+            httpStatus: 401,
+            output: { success: false, code: "account_refused" },
         };
     }
     if (res.status < 200 || res.status >= 300) {
