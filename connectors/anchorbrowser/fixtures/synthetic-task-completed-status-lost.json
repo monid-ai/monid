@@ -1,6 +1,6 @@
 {
     "name": "synthetic-task-completed-status-lost",
-    "description": "Synthetic: the task completes and its session ends, the receipt read answers 503, and the next status read answers a hard 401. The run already completed and is billed, so the 401 must not end it as a failure: that tick only waits (the end stays confirmed, so it is not sent again), and the next one reads COMPLETED again and settles on the receipt.",
+    "description": "Synthetic: the task completes and its session ends, the receipt read answers 503, and the next status read answers a hard 401. The run already completed and is billed, so the 401 must not end it as a failure: that tick reads the receipt (which is kept) and waits for the answer, and the next one reads COMPLETED again and settles on the kept receipt with the agent's answer.",
     "calls": [
         {
             "req": {
@@ -119,6 +119,24 @@
         {
             "req": {
                 "method": "GET",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "session_id": "SESSION1",
+                        "status": "completed",
+                        "duration": 12,
+                        "credits_used": "0.11017",
+                        "steps": 2
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
                 "url": "{{request.url}}/WF1/status"
             },
             "res": {
@@ -139,24 +157,6 @@
                             "steps": 2
                         },
                         "sessionId": "SESSION1"
-                    }
-                }
-            }
-        },
-        {
-            "req": {
-                "method": "GET",
-                "url": "{{request.origin}}/v1/sessions/SESSION1"
-            },
-            "res": {
-                "status": 200,
-                "body": {
-                    "data": {
-                        "session_id": "SESSION1",
-                        "status": "completed",
-                        "duration": 12,
-                        "credits_used": "0.11017",
-                        "steps": 2
                     }
                 }
             }

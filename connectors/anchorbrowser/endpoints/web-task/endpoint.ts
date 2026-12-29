@@ -54,13 +54,14 @@ import { zWebTaskBody } from "./schema/inputs.ts";
  * ended also answers, or 404 for a session Anchor no longer knows. The
  * confirmation is kept (`ended: true`), so later ticks and a later stop
  * only read the receipt, and read it again until it is final: a session
- * that still reads "running" reports `credits_used: "0.00000"`. A
- * workflow seen COMPLETED keeps that fact (`stage: "completed"`), so a
- * later status error cannot replace the agent's answer with a failure.
- * The answer itself cannot be kept (the run state holds ids and billing
- * signals, never payloads), so such a run reads the status again for up
- * to twelve ticks and then settles on its receipt, saying the answer
- * could not be read.
+ * that still reads "running" reports `credits_used: "0.00000"`. The
+ * final receipt's three numbers are kept as well (`receipt`), so waiting
+ * for the answer can never cost the receipt. A workflow seen COMPLETED
+ * keeps that fact (`stage: "completed"`), so a later status error cannot
+ * replace the agent's answer with a failure. The answer itself cannot be
+ * kept (the run state holds ids and billing signals, never payloads), so
+ * such a run reads the status again for up to twelve ticks and then
+ * settles on its receipt, saying the answer could not be read.
  *
  * BILLING (design D26/D27): 0.01 credit per browser, 0.05 credit per AI
  * step at the default (Standard tier) model, and 0.05 credit per browser
@@ -172,6 +173,20 @@ export default defineEndpoint({
             misses: z.number().int().describe(
                 "Ticks in a row on which a completed workflow's answer " +
                     "could not be read again.",
+            ).optional(),
+            receipt: z.strictObject({
+                credits: z.number().describe(
+                    "The ended session's credits_used.",
+                ),
+                seconds: z.number().describe(
+                    "The ended session's duration, in seconds.",
+                ),
+                steps: z.number().describe(
+                    "The AI steps the ended session billed.",
+                ),
+            }).describe(
+                "The ended session's receipt, kept once it was read while " +
+                    "the task's answer is still awaited.",
             ).optional(),
         }),
         start: async ({ data, utils, logger }) => {
@@ -484,67 +499,89 @@ export default defineEndpoint({
             }
             // The end is confirmed and stays confirmed: from here a tick
             // only reads, so a later failed DELETE cannot hold up a receipt
-            // that is readable.
-            const next = {
-                pollAfterMs,
-                state: {
-                    ...over,
-                    data: {
-                        sessionId,
-                        ended: true,
-                        ...(misses > 0 ? { misses } : {}),
+            // that is readable. The run settles on the ended session's own
+            // receipt, read as soon as the end is confirmed. Its three
+            // numbers are kept (billing signals are what the run state is
+            // for), so waiting for the answer can never cost the receipt.
+            // A failed or partial read must not settle a guess: it keeps
+            // the run alive and is read again on the next tick.
+            let receipt = state.data?.receipt;
+            if (receipt === undefined) {
+                let session;
+                try {
+                    session = await utils.http({
+                        method: "GET",
+                        path: sessionPath,
+                    });
+                } catch (error) {
+                    logger.warn(
+                        "anchor session receipt read failed, retrying",
+                        { error: String(error) },
+                    );
+                }
+                if (session !== undefined) {
+                    const reported = utils.json.optionalGet(
+                        session.body,
+                        "$.data.credits_used",
+                    );
+                    const creditsUsed =
+                        typeof reported === "string" && reported !== ""
+                            ? Number(reported)
+                            : typeof reported === "number"
+                            ? reported
+                            : Number.NaN;
+                    const seconds = utils.json.optionalGet(
+                        session.body,
+                        "$.data.duration",
+                    );
+                    const steps = utils.json.optionalGet(
+                        session.body,
+                        "$.data.steps",
+                    );
+                    const sessionStatus = utils.json.optionalGet(
+                        session.body,
+                        "$.data.status",
+                    );
+                    if (
+                        session.status >= 200 && session.status < 300 &&
+                        typeof sessionStatus === "string" &&
+                        sessionStatus !== "running" &&
+                        Number.isFinite(creditsUsed) && creditsUsed >= 0 &&
+                        typeof seconds === "number" &&
+                        Number.isFinite(seconds) && seconds >= 0
+                    ) {
+                        receipt = {
+                            credits: creditsUsed,
+                            seconds,
+                            steps: typeof steps === "number" &&
+                                    Number.isFinite(steps) && steps >= 0
+                                ? steps
+                                : 0,
+                        };
+                    } else {
+                        logger.warn(
+                            "anchor session receipt not final, retrying",
+                            { status: session.status },
+                        );
+                    }
+                }
+            }
+            if (answer === undefined || receipt === undefined) {
+                // the receipt, the task's answer or both are still to be
+                // read on a later tick
+                return {
+                    kind: "RUNNING",
+                    pollAfterMs,
+                    state: {
+                        ...over,
+                        data: {
+                            sessionId,
+                            ended: true,
+                            ...(misses > 0 ? { misses } : {}),
+                            ...(receipt !== undefined ? { receipt } : {}),
+                        },
                     },
-                },
-            };
-            if (answer === undefined) {
-                // the browser is ended; the task's answer was not readable
-                // on this tick, so the status is read again on the next
-                return { kind: "RUNNING", ...next };
-            }
-            // The run settles on the ended session's own receipt. A failed
-            // or partial read must not settle a guess, so it keeps the run
-            // alive and is read again on the next tick.
-            let session;
-            try {
-                session = await utils.http({
-                    method: "GET",
-                    path: sessionPath,
-                });
-            } catch (error) {
-                logger.warn("anchor session receipt read failed, retrying", {
-                    error: String(error),
-                });
-                return { kind: "RUNNING", ...next };
-            }
-            const isRead = session.status >= 200 && session.status < 300;
-            const reported = isRead
-                ? utils.json.optionalGet(session.body, "$.data.credits_used")
-                : undefined;
-            const creditsUsed = typeof reported === "string" && reported !== ""
-                ? Number(reported)
-                : typeof reported === "number"
-                ? reported
-                : Number.NaN;
-            const seconds = utils.json.optionalGet(
-                session.body,
-                "$.data.duration",
-            );
-            const steps = utils.json.optionalGet(session.body, "$.data.steps");
-            const sessionStatus = utils.json.optionalGet(
-                session.body,
-                "$.data.status",
-            );
-            if (
-                !isRead || typeof sessionStatus !== "string" ||
-                sessionStatus === "running" ||
-                !Number.isFinite(creditsUsed) || creditsUsed < 0 ||
-                typeof seconds !== "number" || !Number.isFinite(seconds) ||
-                seconds < 0
-            ) {
-                logger.warn("anchor session receipt not final, retrying", {
-                    status: session.status,
-                });
-                return { kind: "RUNNING", ...next };
+                };
             }
             return {
                 kind: "COMPLETED",
@@ -552,12 +589,9 @@ export default defineEndpoint({
                 output: {
                     status: answer.status,
                     result: answer.result,
-                    browser_seconds: seconds,
-                    billed_steps: typeof steps === "number" &&
-                            Number.isFinite(steps) && steps >= 0
-                        ? steps
-                        : 0,
-                    credits_used: creditsUsed,
+                    browser_seconds: receipt.seconds,
+                    billed_steps: receipt.steps,
+                    credits_used: receipt.credits,
                 },
             };
         },
@@ -638,44 +672,61 @@ export default defineEndpoint({
                             }),
                         };
                     }
-                    const session = await utils.http({
-                        method: "GET",
-                        path: sessionPath,
-                        requestMs: 10_000,
-                    });
-                    const isRead = session.status >= 200 &&
-                        session.status < 300;
-                    const reported = isRead
-                        ? utils.json.optionalGet(
+                    // a receipt the poll already read is not read again
+                    let receipt = state.data?.receipt;
+                    if (receipt === undefined) {
+                        const session = await utils.http({
+                            method: "GET",
+                            path: sessionPath,
+                            requestMs: 10_000,
+                        });
+                        const isRead = session.status >= 200 &&
+                            session.status < 300;
+                        const reported = utils.json.optionalGet(
                             session.body,
                             "$.data.credits_used",
-                        )
-                        : undefined;
-                    const creditsUsed =
-                        typeof reported === "string" && reported !== ""
-                            ? Number(reported)
-                            : typeof reported === "number"
-                            ? reported
-                            : Number.NaN;
-                    const seconds = utils.json.optionalGet(
-                        session.body,
-                        "$.data.duration",
-                    );
-                    const steps = utils.json.optionalGet(
-                        session.body,
-                        "$.data.steps",
-                    );
-                    const sessionStatus = utils.json.optionalGet(
-                        session.body,
-                        "$.data.status",
-                    );
-                    if (
-                        isRead && typeof sessionStatus === "string" &&
-                        sessionStatus !== "running" &&
-                        Number.isFinite(creditsUsed) && creditsUsed >= 0 &&
-                        typeof seconds === "number" &&
-                        Number.isFinite(seconds) && seconds >= 0
-                    ) {
+                        );
+                        const creditsUsed =
+                            typeof reported === "string" && reported !== ""
+                                ? Number(reported)
+                                : typeof reported === "number"
+                                ? reported
+                                : Number.NaN;
+                        const seconds = utils.json.optionalGet(
+                            session.body,
+                            "$.data.duration",
+                        );
+                        const steps = utils.json.optionalGet(
+                            session.body,
+                            "$.data.steps",
+                        );
+                        const sessionStatus = utils.json.optionalGet(
+                            session.body,
+                            "$.data.status",
+                        );
+                        if (
+                            isRead && typeof sessionStatus === "string" &&
+                            sessionStatus !== "running" &&
+                            Number.isFinite(creditsUsed) && creditsUsed >= 0 &&
+                            typeof seconds === "number" &&
+                            Number.isFinite(seconds) && seconds >= 0
+                        ) {
+                            receipt = {
+                                credits: creditsUsed,
+                                seconds,
+                                steps: typeof steps === "number" &&
+                                        Number.isFinite(steps) && steps >= 0
+                                    ? steps
+                                    : 0,
+                            };
+                        } else {
+                            last = isRead
+                                ? "the receipt was not final"
+                                : "the receipt answered " +
+                                    String(session.status);
+                        }
+                    }
+                    if (receipt !== undefined) {
                         return {
                             kind: "COMPLETED",
                             httpStatus: 200,
@@ -686,18 +737,12 @@ export default defineEndpoint({
                                     result: reason,
                                     error: reason,
                                 },
-                                browser_seconds: seconds,
-                                billed_steps: typeof steps === "number" &&
-                                        Number.isFinite(steps) && steps >= 0
-                                    ? steps
-                                    : 0,
-                                credits_used: creditsUsed,
+                                browser_seconds: receipt.seconds,
+                                billed_steps: receipt.steps,
+                                credits_used: receipt.credits,
                             },
                         };
                     }
-                    last = isRead
-                        ? "the receipt was not final"
-                        : "the receipt answered " + String(session.status);
                 } catch (error) {
                     last = String(error);
                 }

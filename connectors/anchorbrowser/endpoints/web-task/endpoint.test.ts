@@ -620,6 +620,31 @@ Deno.test(`${ID} stop after the workflow completed: reads the answer once more a
     );
 });
 
+Deno.test(`${ID} stop with a receipt the poll already read: settles on it without reading the session again`, async () => {
+    const run = await engineFor("synthetic-task-completed-status-lost");
+    const started = await run.loaded.start(TASK);
+    assert(started.kind === "RUNNING");
+    // the task completes, the session ends, the receipt read answers 503
+    const first = await run.loaded.poll(TASK, started.state);
+    assert(first.kind === "RUNNING");
+    // the status read answers 401, and the receipt is read and kept
+    const second = await run.loaded.poll(TASK, first.state);
+    assert(second.kind === "RUNNING");
+    const stopped = await run.loaded.stop(TASK, second.state);
+    assert(stopped.kind === "COMPLETED");
+    assertEquals(run.consumed(), run.fixture.calls.length);
+    assertEquals(stopped.usage.credits, { default: 0.11017 });
+    // the receipt was read once, by the poll
+    assertEquals(
+        run.issued.filter((call) => call === `GET ${SESSION}`).length,
+        2,
+    );
+    assertEquals(
+        (stopped.output as Record<string, unknown>).status,
+        "COMPLETED",
+    );
+});
+
 Deno.test(`${ID} a completed run whose status is gone for good: waits twelve ticks for the answer, then settles on the receipt`, async () => {
     // the run state holds ids and billing signals, never the answer, so
     // only a status read can return it
@@ -638,6 +663,10 @@ Deno.test(`${ID} a completed run whose status is gone for good: waits twelve tic
         issued.filter((call) => call.startsWith("DELETE ")).length,
         1,
     );
+    // the receipt is read on the tick after the failed read and kept: the
+    // eleven ticks that only wait for the answer do not read it again
+    assertEquals(issued.filter((call) => call === `GET ${SESSION}`).length, 2);
+    assertEquals(issued[6], `GET ${SESSION}`);
     // the workflow completed: the answer is reported as unreadable, the
     // run is not reported as stopped or failed
     const output = result.output as Record<string, unknown>;
