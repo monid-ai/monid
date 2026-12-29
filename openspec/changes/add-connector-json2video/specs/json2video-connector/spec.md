@@ -40,8 +40,9 @@ id), poll `GET /v2/reels/{id}`, settle 200 on `done`, and settle a zero-billed
 `json2video#v2/movies` SHALL submit `POST /v2/movies`, poll
 `GET /v2/movies?project={id}&format=simple`, settle 200 on `done` and a
 zero-billed 500 on `error`, and SHALL NOT resend an unanswered submit. It
-SHALL send every voice element, and every element or `preload` item that names
-a `connection`, with `connection: "none"`, and drop `save-to-media`, so no call
+SHALL send every voice element, every element whose `type` is a placeholder,
+and every element or `preload` item (movie or scene level) that names a
+`connection`, with `connection: "none"`, and drop `save-to-media`, so no call
 reaches the operator's saved third-party keys or media library. A 401 on submit
 SHALL end as `code: "account_refused"`, which the provider maps to
 `provider_unavailable`.

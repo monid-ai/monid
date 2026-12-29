@@ -149,7 +149,15 @@ Deno.test("json2video wire: the render body keeps the operator's saved keys and 
                 "save-to-media": true,
             }],
             elements: [{ type: "voice", text: "Intro" }],
+            variables: { kind: "voice" },
             scenes: [{
+                preload: [{
+                    id: "music",
+                    type: "audio",
+                    prompt: "calm piano",
+                    connection: "my-elevenlabs",
+                    "save-to-media": true,
+                }],
                 elements: [
                     {
                         type: "voice",
@@ -158,6 +166,8 @@ Deno.test("json2video wire: the render body keeps the operator's saved keys and 
                     },
                     { type: "image", prompt: "a cat", connection: "my-fal" },
                     { type: "text", text: "Hi", "save-to-media": true },
+                    // a placeholder type may resolve to voice
+                    { type: "{{kind}}", text: "Hidden voice" },
                 ],
             }],
         },
@@ -174,11 +184,23 @@ Deno.test("json2video wire: the render body keeps the operator's saved keys and 
             connection: "none",
         }],
         elements: [{ type: "voice", text: "Intro", connection: "none" }],
+        variables: { kind: "voice" },
         scenes: [{
+            preload: [{
+                id: "music",
+                type: "audio",
+                prompt: "calm piano",
+                connection: "none",
+            }],
             elements: [
                 { type: "voice", text: "Hello", connection: "none" },
                 { type: "image", prompt: "a cat", connection: "none" },
                 { type: "text", text: "Hi" },
+                {
+                    type: "{{kind}}",
+                    text: "Hidden voice",
+                    connection: "none",
+                },
             ],
         }],
     });

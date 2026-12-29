@@ -29,7 +29,9 @@ import { zRenderBody } from "./schema/inputs.ts";
  * that names a connection, goes out with `connection: "none"`
  * (JSON2Video's own key, metered in credits). `save-to-media` is dropped
  * too: it would fill the operator's media library. The same goes for
- * `preload` items, which can generate or save assets as well.
+ * `preload` items (movie and scene level), which can generate or save
+ * assets as well. An element whose `type` is a placeholder is treated as
+ * a voice, since it may resolve to one after this point.
  *
  * A 401 on submit is always about the operator's account (its key, its
  * render quota, its plan resolution), never the caller's input: it ends
@@ -50,7 +52,7 @@ export const submitMovie = async (
     if (Array.isArray(body.scenes)) {
         for (const scene of body.scenes) {
             if (scene !== null && typeof scene === "object") {
-                lists.push(scene.elements);
+                lists.push(scene.elements, scene.preload);
             }
         }
     }
@@ -58,7 +60,11 @@ export const submitMovie = async (
         if (!Array.isArray(list)) continue;
         for (const element of list) {
             if (element === null || typeof element !== "object") continue;
-            if (element.type === "voice" || "connection" in element) {
+            // A type that is not a plain word ("{{kind}}") may resolve to
+            // voice after this point, so it is treated as one.
+            const type = element.type;
+            const plainType = typeof type === "string" && !type.includes("{");
+            if (type === "voice" || !plainType || "connection" in element) {
                 element.connection = "none";
             }
             delete element["save-to-media"];
