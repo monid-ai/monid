@@ -1,0 +1,130 @@
+{
+    "name": "synthetic-no-answer",
+    "description": "SYNTHETIC: shaped from the LumisReach OpenAPI document; not verified against real traffic. The call was placed and nobody picked up: the placement fee only.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.lumisreach.com/api/v1/quick/ai-calls",
+                "body": {
+                    "to_numbers": [
+                        "+14155550123"
+                    ],
+                    "goal": "Confirm the 3pm Thursday appointment at Northside Dental.",
+                    "max_call_duration_seconds": 300,
+                    "opening_message": "Hi, this is an AI assistant.",
+                    "instructions": "Never deny being an AI. If the person asks not to be called or wants to stop, apologize and end the call.",
+                    "language": "en",
+                    "retry_attempts": 0,
+                    "voicemail_enabled": false,
+                    "record": false
+                }
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "data": {
+                        "id": "0198a000-0000-7000-8000-000000000001",
+                        "kind": "ai_call",
+                        "status": "running",
+                        "from_number": "+14155550100",
+                        "target_count": 1,
+                        "recipients": [
+                            {
+                                "input": "+14155550123",
+                                "to_number": "+14155550123",
+                                "contact_id": null,
+                                "contact_name": null
+                            }
+                        ],
+                        "status_url": "https://api.lumisreach.com/api/v1/quick/actions/0198a000-0000-7000-8000-000000000001",
+                        "pricing": {
+                            "start_fee_usd": 0.2,
+                            "per_minute_usd": 0.2,
+                            "note": "Each initiated call (retries included) is charged the start fee; conversation time is billed per second at the per-minute rate."
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.lumisreach.com/api/v1/quick/actions/0198a000-0000-7000-8000-000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "0198a000-0000-7000-8000-000000000001",
+                        "kind": "ai_call",
+                        "status": "completed",
+                        "goal": "Confirm the 3pm Thursday appointment at Northside Dental.",
+                        "from_number": "+14155550100",
+                        "config": {
+                            "language": "en",
+                            "retry_attempts": 0,
+                            "record": false
+                        },
+                        "targets": [
+                            {
+                                "to_number": "+14155550123",
+                                "from_number": "+14155550100",
+                                "status": "no_answer",
+                                "live_call_status": null,
+                                "attempts": 1,
+                                "last_attempt_at": "2026-12-28T18:00:00.000Z",
+                                "last_call_id": "0198a000-0000-7000-8000-0000000000c1",
+                                "messages_sent": 0,
+                                "messages_received": 0,
+                                "goal_achieved": false,
+                                "end_reason": "no_answer",
+                                "summary": null
+                            }
+                        ],
+                        "counts": {
+                            "total": 1,
+                            "pending": 0,
+                            "in_progress": 0,
+                            "completed": 0,
+                            "no_answer": 1,
+                            "failed": 0,
+                            "opted_out": 0,
+                            "canceled": 0
+                        },
+                        "created_at": "2026-12-28T17:59:58.000Z",
+                        "completed_at": "2026-12-28T18:01:35.000Z"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.lumisreach.com/api/v1/calls/0198a000-0000-7000-8000-0000000000c1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "0198a000-0000-7000-8000-0000000000c1",
+                        "direction": "outbound",
+                        "status": "no_answer",
+                        "from_number": "+14155550100",
+                        "to_number": "+14155550123",
+                        "started_at": "2026-12-28T18:00:00.000Z",
+                        "ended_at": "2026-12-28T18:01:35.000Z",
+                        "duration_seconds": null,
+                        "summary": null,
+                        "transcript": null,
+                        "transcript_turns": [],
+                        "tags": [],
+                        "has_recording": false,
+                        "recording_url": null,
+                        "created_at": "2026-12-28T17:59:59.000Z"
+                    }
+                }
+            }
+        }
+    ]
+}

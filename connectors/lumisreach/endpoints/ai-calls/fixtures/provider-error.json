@@ -1,0 +1,35 @@
+{
+    "name": "provider-error",
+    "description": "recorded: real 401 from the live API with an invalid key (2026-12-28), headers dropped",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.lumisreach.com/api/v1/quick/ai-calls",
+                "body": {
+                    "to_numbers": [
+                        "+14155550123"
+                    ],
+                    "goal": "Confirm the 3pm Thursday appointment at Northside Dental.",
+                    "max_call_duration_seconds": 300,
+                    "opening_message": "Hi, this is an AI assistant.",
+                    "instructions": "Never deny being an AI. If the person asks not to be called or wants to stop, apologize and end the call.",
+                    "language": "en",
+                    "retry_attempts": 0,
+                    "voicemail_enabled": false,
+                    "record": false
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "unauthorized",
+                        "message": "Invalid API key: keys start with \"lumisreach_\". Copy the whole key from Settings > Developer API.",
+                        "doc_url": "https://docs.lumisreach.com/api-reference/errors#unauthorized"
+                    }
+                }
+            }
+        }
+    ]
+}
