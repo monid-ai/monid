@@ -57,6 +57,10 @@ import { zWebTaskBody } from "./schema/inputs.ts";
  * that still reads "running" reports `credits_used: "0.00000"`. A
  * workflow seen COMPLETED keeps that fact (`stage: "completed"`), so a
  * later status error cannot replace the agent's answer with a failure.
+ * The answer itself cannot be kept (the run state holds ids and billing
+ * signals, never payloads), so such a run reads the status again for up
+ * to twelve ticks and then settles on its receipt, saying the answer
+ * could not be read.
  *
  * BILLING (design D26/D27): 0.01 credit per browser, 0.05 credit per AI
  * step at the default (Standard tier) model, and 0.05 credit per browser
@@ -164,6 +168,10 @@ export default defineEndpoint({
             refused: z.number().int().describe(
                 "The status Anchor refused the task with, kept while the " +
                     "session end is not confirmed yet.",
+            ).optional(),
+            misses: z.number().int().describe(
+                "Ticks in a row on which a completed workflow's answer " +
+                    "could not be read again.",
             ).optional(),
         }),
         start: async ({ data, utils, logger }) => {
@@ -375,11 +383,30 @@ export default defineEndpoint({
                     }
                 }
             }
-            // A workflow seen COMPLETED answers with the agent's result or
-            // not at all: a later status error must not turn it into a
-            // failure, so such a tick only waits.
+            // A workflow seen COMPLETED answers with the agent's result: a
+            // later status error must not turn it into a failure. Such a
+            // tick waits for the answer to be readable again, twelve ticks
+            // at most (a minute, or three while the lookup is down). The
+            // run state holds no payloads, so nothing else can return the
+            // answer: after that the run settles on its receipt and says
+            // the answer could not be read.
+            let misses = 0;
             if (wasCompleted && answer?.status !== "COMPLETED") {
-                answer = undefined;
+                misses = (state.data?.misses ?? 0) + 1;
+                if (misses < 12) {
+                    answer = undefined;
+                } else {
+                    const reason = "The task completed, but its answer " +
+                        "could not be read again.";
+                    answer = {
+                        status: "COMPLETED",
+                        result: {
+                            status: "error",
+                            result: reason,
+                            error: reason,
+                        },
+                    };
+                }
             }
             if (answer === undefined && !wasOver) {
                 // the task is still running; a failed lookup backs off
@@ -430,9 +457,11 @@ export default defineEndpoint({
                         pollAfterMs,
                         state: {
                             ...over,
-                            data: refused === undefined
-                                ? { sessionId }
-                                : { sessionId, refused },
+                            data: {
+                                sessionId,
+                                ...(refused !== undefined ? { refused } : {}),
+                                ...(misses > 0 ? { misses } : {}),
+                            },
                         },
                     };
                 }
@@ -458,7 +487,14 @@ export default defineEndpoint({
             // that is readable.
             const next = {
                 pollAfterMs,
-                state: { ...over, data: { sessionId, ended: true } },
+                state: {
+                    ...over,
+                    data: {
+                        sessionId,
+                        ended: true,
+                        ...(misses > 0 ? { misses } : {}),
+                    },
+                },
             };
             if (answer === undefined) {
                 // the browser is ended; the task's answer was not readable

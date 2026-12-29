@@ -1,6 +1,6 @@
 {
     "name": "synthetic-task-completed-status-gone",
-    "description": "Synthetic: the task completes and its session ends, the receipt read answers 503, and from then on the status read answers 404 for good. The run state holds ids and billing signals, never the answer, so the run keeps waiting for the answer until it is out of time; the stop then reads the status once more (404 again), reads the receipt and settles: what Anchor charged is billed, and the answer is reported as not readable.",
+    "description": "Synthetic: the task completes and its session ends, the receipt read answers 503, and from then on the status read answers 404 for good. The run state holds ids and billing signals, never the answer, so the run reads the status again on twelve ticks; on the twelfth it stops waiting, reads the receipt and settles: what Anchor charged is billed, and the answer is reported as not readable.",
     "calls": [
         {
             "req": {
@@ -101,6 +101,126 @@
                 "status": 503,
                 "body": {
                     "error": "Service unavailable"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
                 }
             }
         },

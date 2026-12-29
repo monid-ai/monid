@@ -50,7 +50,6 @@ async function engineFor(
     name: string,
     failOn?: (call: string) => boolean,
     issued: string[] = [],
-    now?: () => Date,
 ) {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${chains}${name}.json`);
@@ -77,7 +76,6 @@ async function engineFor(
             ++counts.naps > 60
                 ? Promise.reject(new Error("the run did not settle"))
                 : Promise.resolve(),
-        ...(now ? { now } : {}),
     }).load(unit);
     const consumed = () => issued.length - counts.failed;
     return { loaded, fixture, issued, consumed };
@@ -622,29 +620,20 @@ Deno.test(`${ID} stop after the workflow completed: reads the answer once more a
     );
 });
 
-Deno.test(`${ID} a completed run whose status is gone for good: waits for the answer until it is out of time, then settles on the receipt`, async () => {
+Deno.test(`${ID} a completed run whose status is gone for good: waits twelve ticks for the answer, then settles on the receipt`, async () => {
     // the run state holds ids and billing signals, never the answer, so
-    // only a status read can return it. The clock jumps past runMs once
-    // the second status read (the first 404) has been issued.
-    let skew = 0;
-    const issued: string[] = [];
-    const run = await engineFor(
+    // only a status read can return it
+    const { result, issued } = await replay(
         "synthetic-task-completed-status-gone",
-        (call) => {
-            const reads = issued.filter((seen) => seen.endsWith("/status"));
-            if (call.endsWith("/status") && reads.length === 2) {
-                skew = 17 * 60_000;
-            }
-            return false;
-        },
-        issued,
-        () => new Date(Date.now() + skew),
+        TASK,
     );
-    const result = await run.loaded.run(TASK);
-    assertEquals(run.consumed(), run.fixture.calls.length);
-    // what Anchor charged is billed, not dropped at the deadline
+    // what Anchor charged is billed during polling, not left to a stop
     assertEquals(result.httpStatus, 200);
     assertEquals(result.usage.credits, { default: 0.11017 });
+    assertEquals(
+        issued.filter((call) => call.endsWith("/WF1/status")).length,
+        13,
+    );
     assertEquals(
         issued.filter((call) => call.startsWith("DELETE ")).length,
         1,
