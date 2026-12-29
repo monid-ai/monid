@@ -9,8 +9,9 @@ import { defineProvider, presets } from "@shared/core";
  *
  * KEY: a KrillData key (`sc_live_`, https://data.openkrill.app/signup), sent
  * as `x-api-key`. Such a key pays every call from its prepaid balance at the
- * published price (https://api.openkrill.app/v1/prices). A call that fails or
- * is refused answers non-2xx and is not charged.
+ * published price (https://api.openkrill.app/v1/prices, verified
+ * 2026-12-30). A call that fails or is refused answers non-2xx and is not
+ * charged.
  *
  * BILLING: a flat price per call, one pool in US dollars. No response body
  * carries a meter, so there is no `consolidate`.

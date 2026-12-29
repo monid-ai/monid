@@ -11,6 +11,27 @@ import {
 } from "@shared/testing";
 
 const FIXTURES = fromFileUrl(new URL("./fixtures/", import.meta.url));
+const ENDPOINTS = fromFileUrl(new URL("./endpoints/", import.meta.url));
+
+/** Endpoint folder per id. */
+const FOLDERS: Record<string, string> = {
+    "site/ai-crawler-access": "ai-crawler-access",
+    "geo/citation-score": "citation-score",
+    "jobs/company": "company-jobs",
+    "security/cves": "cve-check",
+    "security/dependency-triage": "dependency-triage",
+    "domain/registration": "domain-registration",
+    "security/recently-exploited": "exploited-recent",
+    "site/landing-page": "landing-check",
+    "site/page-tags": "page-tags",
+    "site/trace-redirects": "redirect-trace",
+    "jobs/remote": "remote-jobs-find",
+    "seo/audit-page": "seo-audit-page",
+    "seo/audit-site": "seo-audit-site",
+    "us/class-action-settlements": "settlements-find",
+    "us/vehicle-recalls": "vehicle-recalls",
+    "us/vehicle-report": "vehicle-report",
+};
 
 /** A synthetic answer built in the test. */
 const answered = (status: number, req: Json, body: Json) => ({
@@ -22,7 +43,8 @@ const answered = (status: number, req: Json, body: Json) => ({
     }],
 });
 
-/** Prices as literals, from https://api.openkrill.app/v1/prices. */
+/** Prices as literals, from https://api.openkrill.app/v1/prices, verified
+ *  2026-12-30. */
 const ROWS: { id: string; price: number; body: Record<string, Json> }[] = [
     {
         id: "openkrill#site/ai-crawler-access",
@@ -108,13 +130,30 @@ Deno.test("openkrill: every endpoint has a row", async () => {
     assertEquals(ids.sort(), ROWS.map((row) => row.id).sort());
 });
 
+Deno.test("openkrill: auth and error fns are provider-shared", async () => {
+    const { endpoints } = await testBundle();
+    const first = endpoints[ROWS[0].id];
+    for (const { id } of ROWS) {
+        const doc = endpoints[id];
+        assertEquals(doc.auth.inject.$fn.key, first.auth.inject.$fn.key);
+        assertEquals(
+            doc.output?.fromError?.$fn.key,
+            first.output?.fromError?.$fn.key,
+        );
+    }
+});
+
 for (const row of ROWS) {
     Deno.test(`${row.id} a 200 costs the flat price`, async () => {
         const result = await runEndpoint({
             unit: await testSealedUnit(row.id),
             input: { body: row.body },
             mode: "replay",
-            fixture: await loadFixture(`${FIXTURES}synthetic-ok.json`),
+            fixture: await loadFixture(
+                `${ENDPOINTS}${
+                    FOLDERS[row.id.split("#")[1]]
+                }/fixtures/synthetic-happy.json`,
+            ),
         });
         assertEquals(result.isProviderError, false);
         assertEquals(result.usage.credits, { default: row.price });
@@ -155,7 +194,15 @@ Deno.test("openkrill#jobs/remote drops the quoted post text", async () => {
         mode: "replay",
         fixture: await loadFixture(`${FIXTURES}synthetic-jobs-ok.json`),
     });
-    assertEquals(JSON.stringify(result.output).includes("@"), false);
+    assertEquals(result.output, {
+        country: { code: "IN", name: "India" },
+        jobs: [{
+            title: "Engineer",
+            company: "Example Co",
+            matched: [{ keyword: "rust", field: "description" }],
+        }],
+        more: false,
+    });
 });
 
 const UNREAD: [string, Json][] = [
@@ -190,6 +237,19 @@ const VIETNAM = [
     " viet  nam ",
     "Việt Nam",
     "V.N.",
+    "vnm",
+    "vietnam",
+    "Viet Nam",
+    "Viet-Nam",
+    "VIỆT NAM",
+    "Socialist Republic of Vietnam",
+    "Socialist Republic of Viet Nam",
+    "the socialist  republic of VIET NAM",
+    "Vietnam, Socialist Republic of",
+    "S.R. Vietnam",
+    "Cộng hòa Xã hội Chủ nghĩa Việt Nam",
+    "ＶＮ",
+    "The VN",
 ];
 
 for (const country of VIETNAM) {
@@ -198,7 +258,6 @@ for (const country of VIETNAM) {
             unit: await testSealedUnit("openkrill#jobs/remote"),
             input: { body: { country } },
             mode: "replay",
-            fixture: answered(200, { country }, { jobs: [] }),
         });
         assertEquals(result.httpStatus, 400);
         assertEquals(result.usage, { credits: {}, evidence: {} });

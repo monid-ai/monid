@@ -1,0 +1,27 @@
+{
+    "name": "synthetic-happy",
+    "description": "Synthetic, not recorded: the required fields of a successful answer.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "domain": "example.com"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": "x",
+                    "status": "ok",
+                    "registered": true,
+                    "registry_status": [],
+                    "nameservers": [],
+                    "source": "x",
+                    "as_of": "x"
+                }
+            }
+        }
+    ]
+}

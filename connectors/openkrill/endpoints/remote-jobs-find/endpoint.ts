@@ -19,13 +19,17 @@ export default defineEndpoint({
     input: { schema: { body: zBody } },
     lifecycle: {
         /** A country that names Vietnam is refused before the call. It is
-         *  done here because a schema refusal can only quote a pattern. The
-         *  spellings are the ones the API reads as VN, plus VNM. */
+         *  done here because a schema refusal can only quote a pattern.
+         *  Accents, case, spacing and punctuation are dropped; then VN, VNM
+         *  or any name holding "vietnam" (Socialist Republic of Viet Nam)
+         *  is refused. */
         start: async ({ data, utils }) => {
-            const country = data.input.body.country.normalize("NFD")
-                .replace(/\p{M}|[.'’\s-]/gu, "").toLowerCase()
-                .replace(/^the(?=v)/, "");
-            if (["vn", "vnm", "vietnam"].includes(country)) {
+            const country = data.input.body.country.normalize("NFKD")
+                .toLowerCase().replace(/[^a-z]/g, "").replace(/^the(?=v)/, "");
+            if (
+                country === "vn" || country === "vnm" ||
+                country.includes("vietnam")
+            ) {
                 return {
                     kind: "COMPLETED",
                     httpStatus: 400,

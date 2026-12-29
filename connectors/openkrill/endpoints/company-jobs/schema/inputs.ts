@@ -6,7 +6,7 @@ export const zBody = z.object({
     location: z.string().max(200).optional(),
     remote: z.boolean().optional(),
     department: z.string().max(200).optional(),
-    postedSince: z.string().max(40).optional(),
+    postedSince: z.string().max(40).regex(/^\d{4}-\d{2}-\d{2}/).optional(),
     withSalary: z.boolean().optional(),
     limit: z.number().int().min(1).optional(),
 }).strict();
