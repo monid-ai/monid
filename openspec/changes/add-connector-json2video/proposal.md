@@ -30,7 +30,7 @@ endpoints are start/poll, as in the HeyGen connector.
   `save-to-media`: the operator's saved ElevenLabs or Azure keys and its media
   library stay out of reach, and every generation is metered in credits.
 - **Idempotency.** A reel submit carries `client_request_id` derived from the
-  run id (a hash keeps ids over 64 characters apart), so
+  run id (its first 47 characters and a hash of the whole id), so
   an unanswered submit is sent again on the next tick and JSON2Video returns
   the same reel. `POST /v2/movies` has no idempotency key, so an unanswered
   render submit is NOT resent: the run ends as a zero-billed 502.

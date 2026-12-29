@@ -28,21 +28,18 @@ export const submitReel = async (
         logger: HookLogger;
     },
 ): Promise<LifecycleOutcome> => {
-    // A run id of up to 64 characters is the key as it is; a longer one is
-    // its first 47 characters, "-", and two FNV-1a hashes of the whole id,
-    // so two long ids with the same start never share a key.
+    // Every run id, whatever its length, becomes its first 47 characters,
+    // "-", and two FNV-1a hashes of the whole id (at most 64 characters).
+    // One rule for all ids: no run id can equal another one's key.
     const runId = data.run.runId;
-    let key = runId;
-    if (runId.length > 64) {
-        let a = 0x811c9dc5;
-        let b = 0x050c5d1f;
-        for (let i = 0; i < runId.length; i++) {
-            a = Math.imul(a ^ runId.charCodeAt(i), 0x01000193) >>> 0;
-            b = Math.imul(b ^ runId.charCodeAt(i), 0x01000193) >>> 0;
-        }
-        key = runId.slice(0, 47) + "-" +
-            a.toString(16).padStart(8, "0") + b.toString(16).padStart(8, "0");
+    let a = 0x811c9dc5;
+    let b = 0x050c5d1f;
+    for (let i = 0; i < runId.length; i++) {
+        a = Math.imul(a ^ runId.charCodeAt(i), 0x01000193) >>> 0;
+        b = Math.imul(b ^ runId.charCodeAt(i), 0x01000193) >>> 0;
     }
+    const key = runId.slice(0, 47) + "-" +
+        a.toString(16).padStart(8, "0") + b.toString(16).padStart(8, "0");
     const body = Object.assign({}, data.input.body, {
         type: "photo",
         client_request_id: key,
@@ -101,18 +98,14 @@ export const pollReel = async (
     if (data.lifecycle.state.stage === "submit") {
         // The same key as the first submit (see submitReel).
         const runId = data.run.runId;
-        let key = runId;
-        if (runId.length > 64) {
-            let a = 0x811c9dc5;
-            let b = 0x050c5d1f;
-            for (let i = 0; i < runId.length; i++) {
-                a = Math.imul(a ^ runId.charCodeAt(i), 0x01000193) >>> 0;
-                b = Math.imul(b ^ runId.charCodeAt(i), 0x01000193) >>> 0;
-            }
-            key = runId.slice(0, 47) + "-" +
-                a.toString(16).padStart(8, "0") +
-                b.toString(16).padStart(8, "0");
+        let a = 0x811c9dc5;
+        let b = 0x050c5d1f;
+        for (let i = 0; i < runId.length; i++) {
+            a = Math.imul(a ^ runId.charCodeAt(i), 0x01000193) >>> 0;
+            b = Math.imul(b ^ runId.charCodeAt(i), 0x01000193) >>> 0;
         }
+        const key = runId.slice(0, 47) + "-" +
+            a.toString(16).padStart(8, "0") + b.toString(16).padStart(8, "0");
         const body = Object.assign({}, data.input.body, {
             type: "photo",
             client_request_id: key,

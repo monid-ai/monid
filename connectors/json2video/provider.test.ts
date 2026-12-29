@@ -1,4 +1,9 @@
-import { assert, assertEquals, assertNotEquals } from "@std/assert";
+import {
+    assert,
+    assertEquals,
+    assertMatch,
+    assertNotEquals,
+} from "@std/assert";
 import type { RunInput } from "@shared/core";
 import { testSealedUnit } from "@shared/testing";
 import { directTransport, Engine } from "@monid/connector-engine";
@@ -78,28 +83,31 @@ const reelSubmit = async (runId: string, input: RunInput = { body: IDEA }) => {
 
 Deno.test("json2video wire: a reel goes out as a photo reel keyed on the run", async () => {
     const runId = "6ea118a6-294e-4f88-827b-4a764eb97eda";
-    assertEquals(await reelSubmit(runId), {
-        ...IDEA,
-        type: "photo",
-        client_request_id: runId,
-    });
+    const sent = await reelSubmit(runId);
+    const key = sent.client_request_id as string;
+    // the id, "-", and 16 hex characters of its hash
+    assertMatch(key, /^6ea118a6-294e-4f88-827b-4a764eb97eda-[0-9a-f]{16}$/);
+    assertEquals(sent, { ...IDEA, type: "photo", client_request_id: key });
     const script = ["An octopus has nine brains.", "One in each arm."];
     assertEquals(await reelSubmit(runId, { body: { script } }), {
         script,
         type: "photo",
-        client_request_id: runId,
+        client_request_id: key,
     });
 });
 
-Deno.test("json2video wire: long run ids keep apart in the reel key", async () => {
-    const a = (await reelSubmit("x".repeat(64) + "-a"))
-        .client_request_id as string;
-    const b = (await reelSubmit("x".repeat(64) + "-b"))
-        .client_request_id as string;
+Deno.test("json2video wire: no two run ids share a reel key", async () => {
+    const keyOf = async (runId: string) =>
+        (await reelSubmit(runId)).client_request_id as string;
+    // long ids with the same start
+    const a = await keyOf("x".repeat(64) + "-a");
+    const b = await keyOf("x".repeat(64) + "-b");
     assertEquals(a.length, 64);
     assertEquals(b.length, 64);
     assert(a.startsWith("x".repeat(47) + "-"));
     assertNotEquals(a, b);
+    // a run whose id is another run's key gets a key of its own
+    assertNotEquals(await keyOf(a), a);
 });
 
 Deno.test("json2video wire: a lost reel submit is sent again under the same key", async () => {
