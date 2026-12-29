@@ -595,6 +595,56 @@ Deno.test(`${ID} stop: an ended session whose receipt stays unread is UNRESOLVED
     );
 });
 
+Deno.test(`${ID} stop: a receipt that still reads "running" or answers an error does not settle, the next read does`, async () => {
+    const run = await engineFor("synthetic-task-stop-receipt-not-final");
+    const started = await run.loaded.start(TASK);
+    assert(started.kind === "RUNNING");
+    const stopped = await run.loaded.stop(TASK, started.state);
+    assert(stopped.kind === "COMPLETED");
+    assertEquals(run.consumed(), run.fixture.calls.length);
+    // the "running" receipt reads credits_used "0.00000": settling on it
+    // would bill nothing for a run Anchor charged
+    assertEquals(stopped.usage.credits, { default: 0.11013 });
+    assertEquals(
+        (stopped.output as Record<string, unknown>).status,
+        "STOPPED",
+    );
+    assertEquals(
+        run.issued.filter((call) => call.startsWith("DELETE ")).length,
+        1,
+    );
+    assertEquals(
+        run.issued.filter((call) => call === `GET ${SESSION}`).length,
+        3,
+    );
+});
+
+Deno.test(`${ID} stop on a refused task whose browser was not ended yet: ends it and settles the refusal at zero`, async () => {
+    let ends = 0;
+    const run = await engineFor(
+        "synthetic-task-submit-rejected",
+        // the three attempts in start fail; the stop's attempt goes through
+        (call) => call.startsWith("DELETE ") && ++ends <= 3,
+    );
+    const started = await run.loaded.start(TASK);
+    assert(started.kind === "RUNNING");
+    const stopped = await run.loaded.stop(TASK, started.state);
+    assert(stopped.kind === "COMPLETED");
+    assertEquals(run.consumed(), run.fixture.calls.length);
+    assertEquals(
+        run.issued.filter((call) => call.startsWith("DELETE ")).length,
+        4,
+    );
+    // no receipt is read: a refused task took no step, and the run
+    // answers the refusal's status
+    assertEquals(
+        run.issued.filter((call) => call === `GET ${SESSION}`).length,
+        0,
+    );
+    assertEquals(stopped.httpStatus, 400);
+    assertEquals(stopped.usage, { credits: {}, evidence: {} });
+});
+
 Deno.test(`${ID} stop after the workflow completed: reads the answer once more and the receipt, does not end the session again`, async () => {
     const run = await engineFor("synthetic-task-stop-after-end");
     const started = await run.loaded.start(TASK);
