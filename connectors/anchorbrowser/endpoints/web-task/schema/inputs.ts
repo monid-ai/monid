@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { zHttpUrl } from "../../../schema/common.ts";
 
 /**
  * `POST /v1/tools/perform-web-task` request body — the OpenAPI
@@ -22,12 +23,8 @@ import { z } from "zod";
  * session.
  */
 export const zWebTaskBody = z.object({
-    url: z.url({ protocol: /^https?$/ }).regex(
-        /^[Hh][Tt][Tt][Pp][Ss]?:\/\/[^\s/?#]+\S*$/,
-    )
-        .describe(
-            "The page the agent starts on.",
-        ).meta({ examples: ["https://news.ycombinator.com"] })
+    url: zHttpUrl.describe("The page the agent starts on.")
+        .meta({ examples: ["https://news.ycombinator.com"] })
         .optional(),
     prompt: z.string().min(1).describe(
         "The task to complete, in plain language.",

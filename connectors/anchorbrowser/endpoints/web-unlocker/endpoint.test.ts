@@ -112,6 +112,8 @@ Deno.test(`${ID} input: a non-boolean option, a non-http url or an undocumented 
         },
         { url: "ftp://example.com" },
         { url: "HTTPS:// bad host" },
+        { url: "https://[" },
+        { url: "https://example.com:port/" },
         // the price is one flat rate for the documented call: a key
         // Anchor's page does not list is not forwarded
         { url: "https://example.com", sessionId: "someone-elses-session" },
@@ -138,13 +140,20 @@ Deno.test(`${ID} input: a non-boolean option, a non-http url or an undocumented 
     );
 });
 
-Deno.test(`${ID} input: an upper-case scheme is still a valid url`, async () => {
-    assertEquals(
-        (await estimateEndpoint(await testSealedUnit(ID), {
-            body: { url: "HTTPS://example.com" },
-        })).credits,
-        { default: 0.00095 },
-    );
+Deno.test(`${ID} input: an upper-case scheme, a non-ASCII path and an IPv6 host are still valid urls`, async () => {
+    const unit = await testSealedUnit(ID);
+    for (
+        const url of [
+            "HTTPS://example.com",
+            "https://de.wikipedia.org/wiki/München",
+            "http://[2001:db8::1]:8080/path?q=1#top",
+        ]
+    ) {
+        assertEquals(
+            (await estimateEndpoint(unit, { body: { url } })).credits,
+            { default: 0.00095 },
+        );
+    }
 });
 
 Deno.test({

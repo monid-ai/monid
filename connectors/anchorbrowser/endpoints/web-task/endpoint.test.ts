@@ -50,6 +50,7 @@ async function engineFor(
     name: string,
     failOn?: (call: string) => boolean,
     issued: string[] = [],
+    now?: () => Date,
 ) {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${chains}${name}.json`);
@@ -76,6 +77,7 @@ async function engineFor(
             ++counts.naps > 60
                 ? Promise.reject(new Error("the run did not settle"))
                 : Promise.resolve(),
+        ...(now ? { now } : {}),
     }).load(unit);
     const consumed = () => issued.length - counts.failed;
     return { loaded, fixture, issued, consumed };
@@ -362,18 +364,26 @@ Deno.test(`${ID} status lookup fails at the transport: the run stays alive and s
     assertEquals(result.usage.credits, { default: 0.11019 });
 });
 
-Deno.test(`${ID} submit rejected and the browser cannot be ended: three attempts, then the refusal is relayed`, async () => {
-    const run = await engineFor(
+Deno.test(`${ID} submit rejected and the browser cannot be ended at once: the run stays open until Anchor confirms the end`, async () => {
+    let ends = 0;
+    const { result, issued } = await replay(
         "synthetic-task-submit-rejected",
-        (call) => call.startsWith("DELETE "),
+        TASK,
+        // the three attempts in start fail; the poll's attempt goes through
+        (call) => call.startsWith("DELETE ") && ++ends <= 3,
     );
-    const result = await run.loaded.run(TASK);
-    // no task was attached, so the 2 minute idle timeout ends the browser
+    assertEquals(
+        issued.filter((call) => call.startsWith("DELETE ")).length,
+        4,
+    );
+    // still the refusal's status, settled at zero; no run completes while
+    // its browser may be up
     assertEquals(result.httpStatus, 400);
+    assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals(
-        run.issued.filter((call) => call.startsWith("DELETE ")).length,
-        3,
+        (result.output as Record<string, unknown>).message,
+        "Anchor refused the task, and its browser was ended.",
     );
 });
 
@@ -587,7 +597,7 @@ Deno.test(`${ID} stop: an ended session whose receipt stays unread is UNRESOLVED
     );
 });
 
-Deno.test(`${ID} stop after the poll confirmed the end: reads the receipt, does not end the session again`, async () => {
+Deno.test(`${ID} stop after the workflow completed: reads the answer once more and the receipt, does not end the session again`, async () => {
     const run = await engineFor("synthetic-task-stop-after-end");
     const started = await run.loaded.start(TASK);
     assert(started.kind === "RUNNING");
@@ -602,6 +612,50 @@ Deno.test(`${ID} stop after the poll confirmed the end: reads the receipt, does 
         run.issued.filter((call) => call.startsWith("DELETE ")).length,
         1,
     );
+    // not reported as stopped: the workflow had completed, and the stop
+    // hands back the agent's answer
+    const output = stopped.output as Record<string, unknown>;
+    assertEquals(output.status, "COMPLETED");
+    assertEquals(
+        (output.result as Record<string, unknown>).status,
+        "success",
+    );
+});
+
+Deno.test(`${ID} a completed run whose status is gone for good: waits for the answer until it is out of time, then settles on the receipt`, async () => {
+    // the run state holds ids and billing signals, never the answer, so
+    // only a status read can return it. The clock jumps past runMs once
+    // the second status read (the first 404) has been issued.
+    let skew = 0;
+    const issued: string[] = [];
+    const run = await engineFor(
+        "synthetic-task-completed-status-gone",
+        (call) => {
+            const reads = issued.filter((seen) => seen.endsWith("/status"));
+            if (call.endsWith("/status") && reads.length === 2) {
+                skew = 17 * 60_000;
+            }
+            return false;
+        },
+        issued,
+        () => new Date(Date.now() + skew),
+    );
+    const result = await run.loaded.run(TASK);
+    assertEquals(run.consumed(), run.fixture.calls.length);
+    // what Anchor charged is billed, not dropped at the deadline
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.credits, { default: 0.11017 });
+    assertEquals(
+        issued.filter((call) => call.startsWith("DELETE ")).length,
+        1,
+    );
+    // the workflow completed: the answer is reported as unreadable, the
+    // run is not reported as stopped or failed
+    const output = result.output as Record<string, unknown>;
+    assertEquals(output.status, "COMPLETED");
+    const answer = output.result as Record<string, unknown>;
+    assertEquals(answer.status, "error");
+    assert(String(answer.result).includes("could not be read again"));
 });
 
 Deno.test(`${ID} input: an upper-case scheme is still a valid start page`, async () => {
@@ -627,18 +681,43 @@ Deno.test(`${ID} a completed run survives a later status error and still settles
     );
 });
 
-Deno.test(`${ID} input: a url with whitespace in the host is refused`, async () => {
-    let rejected = false;
-    try {
-        await runEndpoint({
-            unit: await testSealedUnit(ID),
-            input: { body: { ...TASK_BODY, url: "HTTPS:// bad host" } },
+Deno.test(`${ID} input: a url that is not well formed is refused, and the forms a browser opens pass`, async () => {
+    const unit = await testSealedUnit(ID);
+    for (
+        const url of [
+            "HTTPS:// bad host",
+            "https://[",
+            "https://exa[mple.com",
+            "https://example.com:port/",
+            "https://",
+        ]
+    ) {
+        let rejected = false;
+        try {
+            await runEndpoint({
+                unit,
+                input: { body: { ...TASK_BODY, url } },
+                mode: "replay",
+            });
+        } catch (error) {
+            rejected = String(error).includes("INVALID_INPUT");
+        }
+        assert(rejected, `${url} must be rejected`);
+    }
+    for (
+        const url of [
+            "https://de.wikipedia.org/wiki/München",
+            "http://[2001:db8::1]:8080/path?q=1#top",
+            "https://user:secret@example.com/",
+            "https://example.com?q=1",
+        ]
+    ) {
+        await assertInputAccepted({
+            unit,
+            input: { body: { ...TASK_BODY, url } },
             mode: "replay",
         });
-    } catch (error) {
-        rejected = String(error).includes("INVALID_INPUT");
     }
-    assert(rejected, "malformed url must be rejected");
 });
 
 Deno.test(`${ID} a failed session end is retried even while the status read errors`, async () => {

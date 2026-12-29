@@ -1,6 +1,6 @@
 {
     "name": "synthetic-task-stop-after-end",
-    "description": "Synthetic: the task completes and its session ends, the receipt read answers 503, and the run is then stopped (as a run out of time is). The poll had already confirmed the end, so stop does not send it again: it reads the receipt and settles.",
+    "description": "Synthetic: the task completes and its session ends, the receipt read answers 503, and the run is then stopped (as a run out of time is). The workflow had completed, so stop reads its answer once more, and the poll had already confirmed the end, so stop does not send it again: it reads the receipt and settles with the agent's answer.",
     "calls": [
         {
             "req": {
@@ -101,6 +101,33 @@
                 "status": 503,
                 "body": {
                     "error": "Service unavailable"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "COMPLETED",
+                    "result": {
+                        "status": "success",
+                        "result": "Example Domain",
+                        "steps": 2
+                    },
+                    "sessionId": "SESSION1",
+                    "data": {
+                        "status": "COMPLETED",
+                        "result": {
+                            "status": "success",
+                            "result": "Example Domain",
+                            "steps": 2
+                        },
+                        "sessionId": "SESSION1"
+                    }
                 }
             }
         },
