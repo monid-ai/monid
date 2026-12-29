@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-ok",
+    "description": "Synthetic, not recorded: a 200 answer.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "url": "https://example.com"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "url": "https://example.com/",
+                    "reachable": true
+                }
+            }
+        }
+    ]
+}
