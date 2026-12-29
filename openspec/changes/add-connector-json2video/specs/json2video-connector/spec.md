@@ -18,8 +18,9 @@ the operator's own JSON2Video account: its balance, plan or key.
 ### Requirement: Reels endpoint
 `json2video#v2/reels` SHALL accept exactly one of `idea` or `script`, submit
 `POST /v2/reels` with `type: "photo"` and `client_request_id` derived from the
-run id (for every id: its first 47 characters, `-`, and a hash of the whole
-id), poll `GET /v2/reels/{id}`, settle 200 on `done`, and settle a zero-billed
+run id (for every id: its first 47 characters, `-`, and two 32-bit FNV-1a
+hashes of the whole id, offset bases `0x811c9dc5` and `0x050c5d1f`, prime
+`0x01000193`, each as 8 lowercase hex digits), poll `GET /v2/reels/{id}`, settle 200 on `done`, and settle a zero-billed
 500 on `error` or `waiting`.
 
 #### Scenario: No two run ids share a key
