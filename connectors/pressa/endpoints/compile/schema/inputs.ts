@@ -18,6 +18,8 @@ export const zPressaCompileBody = z.object({
         "Defaults to pdflatex. Use xelatex or lualatex for fontspec, " +
             "system fonts, or Chinese, Japanese or Korean text.",
     ),
+    // Pressa refuses a name that starts with _ or -, though its docs do not
+    // say so yet.
     assets: z.record(
         z.string().max(64).regex(
             /^[a-zA-Z0-9][a-zA-Z0-9_-]*\.[a-zA-Z0-9]+$/,

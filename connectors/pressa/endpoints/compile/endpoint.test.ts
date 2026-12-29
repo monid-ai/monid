@@ -184,6 +184,7 @@ Deno.test(`${ID} schema gate: LaTeX only, and nothing from the shared library`, 
             { latex, assets: { "logo.png": 1 } },
             { latex, assets: { "../logo.png": "iVBO" } },
             { latex, assets: { "my logo.png": "iVBO" } },
+            { latex, assets: { "_logo.png": "iVBO" } },
             { latex, assets: { [`${"a".repeat(61)}.png`]: "iVBO" } },
             { latex, use_stored_assets: ["logo.png"] },
         ] as Record<string, Json>[]
