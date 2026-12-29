@@ -1,4 +1,4 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assertEquals, assertNotEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json, RunInput } from "@shared/core";
 import {
@@ -7,6 +7,7 @@ import {
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
+import { pollReel, submitReel } from "./endpoint.ts";
 
 /**
  * Reels: submit, poll, settle on the reel's own credit meter, the
@@ -116,4 +117,56 @@ Deno.test("json2video#reels: the schema gate", async () => {
     await rejects({ ...BODY, length: 91 });
     await rejects({ ...BODY, photos: ["http://example.com/a.jpg"] });
     await rejects({ ...BODY, subtitle_settings: { "font-size": 200 } });
+    // exactly one narration source
+    await rejects({});
+    await rejects({ length: 30 });
+    await rejects({ ...BODY, script: "Said word for word." });
+});
+
+Deno.test("json2video#reels: the idempotency key keeps the whole run id", async () => {
+    const keyFor = async (runId: string, stage?: "submit") => {
+        const sent: Record<string, Json>[] = [];
+        const utils = {
+            request: (overrides: { body: Record<string, Json> }) => {
+                sent.push(overrides.body);
+                return Promise.resolve({
+                    status: 202,
+                    body: { success: true, reel: { id: "r_1" } },
+                });
+            },
+            json: {
+                optionalGet: (value: Record<string, Json>, path: string) =>
+                    path === "$.reel.id"
+                        ? (value.reel as Record<string, Json>).id
+                        : undefined,
+            },
+        };
+        const data = {
+            input: { body: BODY },
+            run: { runId },
+            lifecycle: { state: { stage } },
+        };
+        const ctx = { data, utils, logger: { warn: () => {} } };
+        if (stage === "submit") {
+            await pollReel(ctx as unknown as Parameters<typeof pollReel>[0]);
+        } else {
+            await submitReel(
+                ctx as unknown as Parameters<typeof submitReel>[0],
+            );
+        }
+        assertEquals(sent.length, 1);
+        assertEquals(sent[0].idea, BODY.idea);
+        return sent[0].client_request_id as string;
+    };
+    // a run id that fits is the key as it is
+    const uuid = "6ea118a6-294e-4f88-827b-4a764eb97eda";
+    assertEquals(await keyFor(uuid), uuid);
+    // two long ids with the same first 64 characters get different keys
+    const a = await keyFor("x".repeat(64) + "-a");
+    const b = await keyFor("x".repeat(64) + "-b");
+    assertEquals(a.length, 64);
+    assertEquals(b.length, 64);
+    assertNotEquals(a, b);
+    // the resubmit from the poll uses the same key
+    assertEquals(await keyFor("x".repeat(64) + "-a", "submit"), a);
 });

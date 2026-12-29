@@ -5,23 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://api.json2video.com/v2/movies",
-                "body": {
-                    "resolution": "sd",
-                    "scenes": [
-                        {
-                            "duration": 5,
-                            "background-color": "#1e3a8a",
-                            "elements": [
-                                {
-                                    "type": "text",
-                                    "text": "Hello from Monid",
-                                    "duration": 5
-                                }
-                            ]
-                        }
-                    ]
-                }
+                "url": "{{request.url}}"
             },
             "res": {
                 "status": 200,
@@ -35,7 +19,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.json2video.com/v2/movies?project=YCkplNcz0DiofVST&format=simple"
+                "url": "{{request.origin}}/v2/movies?project=YCkplNcz0DiofVST&format=simple"
             },
             "res": {
                 "status": 200,

@@ -10,15 +10,21 @@ and a provider-level `output.fromError`. No answer SHALL pass on a fact about
 the operator's own JSON2Video account: its balance, plan or key.
 
 #### Scenario: An account refusal is neutral
-- **WHEN** JSON2Video refuses a call for the account's credits, suspension or
-  key
+- **WHEN** JSON2Video refuses a call for the account's credits, suspension,
+  key, plan quota or plan resolution
 - **THEN** the output is `{error: "provider_unavailable", message,
   retryable: true}` and usage is zero
 
 ### Requirement: Reels endpoint
-`json2video#v2/reels` SHALL submit `POST /v2/reels` with `type: "photo"` and
-`client_request_id` set to the run id, poll `GET /v2/reels/{id}`, settle 200 on
-`done`, and settle a zero-billed 500 on `error` or `waiting`.
+`json2video#v2/reels` SHALL accept exactly one of `idea` or `script`, submit
+`POST /v2/reels` with `type: "photo"` and `client_request_id` derived from the
+run id (the id itself up to 64 characters; otherwise its first 47 characters
+and a hash of the whole id), poll `GET /v2/reels/{id}`, settle 200 on `done`,
+and settle a zero-billed 500 on `error` or `waiting`.
+
+#### Scenario: Two long run ids never share a key
+- **WHEN** two run ids are longer than 64 characters and share their start
+- **THEN** their `client_request_id` values differ and are 64 characters
 
 #### Scenario: A finished reel bills what JSON2Video charged
 - **WHEN** the reel ends `done` with `credits: {charged: 100, refunded: 0}`
@@ -31,7 +37,14 @@ the operator's own JSON2Video account: its balance, plan or key.
 ### Requirement: Render endpoint
 `json2video#v2/movies` SHALL submit `POST /v2/movies`, poll
 `GET /v2/movies?project={id}&format=simple`, settle 200 on `done` and a
-zero-billed 500 on `error`, and SHALL NOT resend an unanswered submit.
+zero-billed 500 on `error`, and SHALL NOT resend an unanswered submit. It
+SHALL send every voice element, and every element that names a `connection`,
+with `connection: "none"`, and drop `save-to-media`, so no call reaches the
+operator's saved third-party keys or media library.
+
+#### Scenario: The operator's saved keys are out of reach
+- **WHEN** a voice element has no `connection`, or any element names one
+- **THEN** it is submitted with `connection: "none"`
 
 #### Scenario: The claim is the movie's consumed credits
 - **WHEN** the movie ends `done` with `consumed_credits` of 5 and 10

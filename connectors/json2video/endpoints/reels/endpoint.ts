@@ -10,6 +10,11 @@ import {
 } from "@shared/core";
 import { zReelsBody } from "./schema/inputs.ts";
 
+/** The vendor body, with `type` defaulting to a photo reel. */
+const zReelsCall = zReelsBody.extend({
+    type: zReelsBody.shape.type.unwrap().default("photo"),
+});
+
 /**
  * SUBMIT `POST /v2/reels`. The validated body goes out with
  * `client_request_id` set to the run id: JSON2Video answers the same id
@@ -26,8 +31,23 @@ export const submitReel = async (
         logger: HookLogger;
     },
 ): Promise<LifecycleOutcome> => {
+    // A run id of up to 64 characters is the key as it is; a longer one is
+    // its first 47 characters, "-", and two FNV-1a hashes of the whole id,
+    // so two long ids with the same start never share a key.
+    const runId = data.run.runId;
+    let key = runId;
+    if (runId.length > 64) {
+        let a = 0x811c9dc5;
+        let b = 0x050c5d1f;
+        for (let i = 0; i < runId.length; i++) {
+            a = Math.imul(a ^ runId.charCodeAt(i), 0x01000193) >>> 0;
+            b = Math.imul(b ^ runId.charCodeAt(i), 0x01000193) >>> 0;
+        }
+        key = runId.slice(0, 47) + "-" +
+            a.toString(16).padStart(8, "0") + b.toString(16).padStart(8, "0");
+    }
     const body = Object.assign({}, data.input.body, {
-        client_request_id: data.run.runId.slice(0, 64),
+        client_request_id: key,
     });
     const res = await utils.request({ body }).catch((error) => {
         if (error?.retriable === true) return undefined;
@@ -81,8 +101,22 @@ export const pollReel = async (
     },
 ): Promise<LifecycleOutcome> => {
     if (data.lifecycle.state.stage === "submit") {
+        // The same key as the first submit (see submitReel).
+        const runId = data.run.runId;
+        let key = runId;
+        if (runId.length > 64) {
+            let a = 0x811c9dc5;
+            let b = 0x050c5d1f;
+            for (let i = 0; i < runId.length; i++) {
+                a = Math.imul(a ^ runId.charCodeAt(i), 0x01000193) >>> 0;
+                b = Math.imul(b ^ runId.charCodeAt(i), 0x01000193) >>> 0;
+            }
+            key = runId.slice(0, 47) + "-" +
+                a.toString(16).padStart(8, "0") +
+                b.toString(16).padStart(8, "0");
+        }
         const body = Object.assign({}, data.input.body, {
-            client_request_id: data.run.runId.slice(0, 64),
+            client_request_id: key,
         });
         const sent = await utils.request({ body }).catch((error) => {
             if (error?.retriable === true) return undefined;
@@ -184,9 +218,12 @@ export default defineEndpoint({
     request: { method: "POST", path: "/v2/reels" },
     input: {
         schema: {
-            body: zReelsBody.extend({
-                type: zReelsBody.shape.type.unwrap().default("photo"),
-            }),
+            // Exactly one of idea or script: one arm per narration source,
+            // each without the other field.
+            body: z.union([
+                zReelsCall.required({ idea: true }).omit({ script: true }),
+                zReelsCall.required({ script: true }).omit({ idea: true }),
+            ]),
             queryParams: z.strictObject({}),
         },
     },

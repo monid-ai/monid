@@ -84,6 +84,12 @@ export default defineProvider({
                     "out of credits",
                     "api key",
                     "suspended",
+                    // /v2/movies plan refusals: "You exceeded the quota of
+                    // movies in your plan", "Movie is larger (…) than your
+                    // plan allowance (…)"
+                    "quota of",
+                    "plan allowance",
+                    "your plan",
                 ].some((phrase) => lower.includes(phrase));
             if (refusesAccount) {
                 return {

@@ -5,14 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://api.json2video.com/v2/reels",
-                "body": {
-                    "idea": "Three surprising facts about octopuses",
-                    "length": 15,
-                    "language": "en",
-                    "type": "photo",
-                    "client_request_id": "6ea118a6-294e-4f88-827b-4a764eb97eda"
-                }
+                "url": "{{request.url}}"
             },
             "res": {
                 "status": 202,
@@ -82,7 +75,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.json2video.com/v2/reels/r_hj7nkjjbacls"
+                "url": "{{request.origin}}/v2/reels/r_hj7nkjjbacls"
             },
             "res": {
                 "status": 200,
@@ -189,7 +182,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.json2video.com/v2/reels/r_hj7nkjjbacls"
+                "url": "{{request.origin}}/v2/reels/r_hj7nkjjbacls"
             },
             "res": {
                 "status": 200,

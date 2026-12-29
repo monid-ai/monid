@@ -20,15 +20,43 @@ import { zRenderBody } from "./schema/inputs.ts";
  * be a second charge): the run ends as a synthesized 502, which the
  * engine zero-bills. The render may still have run on the account; that
  * is the operator's cost, never the caller's.
+ *
+ * THE OPERATOR'S SAVED KEYS STAY OUT OF REACH. A voice element with no
+ * `connection` uses the account's starred third-party key (ElevenLabs,
+ * Azure), and any element can name one of the account's saved
+ * connections. Either would bill the operator's own vendor accounts,
+ * outside `consumed_credits`. So every voice element, and every element
+ * that names a connection, goes out with `connection: "none"`
+ * (JSON2Video's own key, metered in credits). `save-to-media` is dropped
+ * too: it would fill the operator's media library.
  */
 export const submitMovie = async (
-    { utils, logger }: {
+    { data, utils, logger }: {
         data: LifecycleStartData;
         utils: LifecycleUtils;
         logger: HookLogger;
     },
 ): Promise<LifecycleOutcome> => {
-    const res = await utils.request().catch((error) => {
+    const body = JSON.parse(JSON.stringify(data.input.body ?? {}));
+    const lists = [body.elements];
+    if (Array.isArray(body.scenes)) {
+        for (const scene of body.scenes) {
+            if (scene !== null && typeof scene === "object") {
+                lists.push(scene.elements);
+            }
+        }
+    }
+    for (const list of lists) {
+        if (!Array.isArray(list)) continue;
+        for (const element of list) {
+            if (element === null || typeof element !== "object") continue;
+            if (element.type === "voice" || "connection" in element) {
+                element.connection = "none";
+            }
+            delete element["save-to-media"];
+        }
+    }
+    const res = await utils.request({ body }).catch((error) => {
         if (error?.retriable === true) return undefined;
         throw error;
     });

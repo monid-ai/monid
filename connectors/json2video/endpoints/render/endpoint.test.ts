@@ -7,6 +7,7 @@ import {
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
+import { submitMovie } from "./endpoint.ts";
 
 /**
  * Render: submit, poll, settle on the movie's consumed_credits, the
@@ -119,6 +120,83 @@ Deno.test("json2video#render: an invalid movie is a 400, and nothing is polled",
     assertEquals(result.httpStatus, 400);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("json2video#render: a refusal of the operator's plan is neutral", async () => {
+    const result = await run(BODY, "synthetic-movie-plan-refused");
+    assertEquals(result.httpStatus, 401);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    // the operator's plan is not the caller's business
+    assertEquals(result.output, {
+        error: "provider_unavailable",
+        message: "The video provider is temporarily unavailable. Try " +
+            "again later.",
+        retryable: true,
+    });
+});
+
+Deno.test("json2video#render: the operator's saved keys and media library stay out of reach", async () => {
+    const sent: Json[] = [];
+    const utils = {
+        request: (overrides: { body: Json }) => {
+            sent.push(overrides.body);
+            return Promise.resolve({
+                status: 200,
+                body: { success: true, project: "p1" },
+            });
+        },
+        json: {
+            optionalGet: (value: Record<string, Json>, path: string) =>
+                path === "$.project" ? value.project : undefined,
+        },
+    };
+    const outcome = await submitMovie(
+        {
+            data: {
+                input: {
+                    body: {
+                        elements: [{ type: "voice", text: "Intro" }],
+                        scenes: [{
+                            elements: [
+                                {
+                                    type: "voice",
+                                    text: "Hello",
+                                    connection: "my-elevenlabs",
+                                },
+                                {
+                                    type: "image",
+                                    prompt: "a cat",
+                                    connection: "my-fal",
+                                },
+                                {
+                                    type: "text",
+                                    text: "Hi",
+                                    "save-to-media": true,
+                                },
+                            ],
+                        }],
+                    },
+                },
+            },
+            utils,
+            logger: { warn: () => {} },
+        } as unknown as Parameters<typeof submitMovie>[0],
+    );
+    assertEquals(outcome, {
+        kind: "RUNNING",
+        state: { externalRunId: "p1" },
+    });
+    assertEquals(sent, [{
+        elements: [{ type: "voice", text: "Intro", connection: "none" }],
+        scenes: [{
+            elements: [
+                { type: "voice", text: "Hello", connection: "none" },
+                { type: "image", prompt: "a cat", connection: "none" },
+                { type: "text", text: "Hi" },
+            ],
+        }],
+    }]);
 });
 
 Deno.test("json2video#render: the estimate sums stated scene durations", async () => {

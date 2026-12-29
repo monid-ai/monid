@@ -25,7 +25,12 @@ endpoints are start/poll, as in the HeyGen connector.
   credits. Render: PER_UNIT SECOND, 1 credit. Both read the vendor's own meter
   (D27): the reel's `credits.charged - credits.refunded`, the movie's
   `consumed_credits` (which also lists AI generation inside a movie).
-- **Idempotency.** A reel submit carries `client_request_id` = the run id, so
+- **Saved keys.** The render submit sends every voice element, and every
+  element that names a connection, with `connection: "none"`, and drops
+  `save-to-media`: the operator's saved ElevenLabs or Azure keys and its media
+  library stay out of reach, and every generation is metered in credits.
+- **Idempotency.** A reel submit carries `client_request_id` derived from the
+  run id (a hash keeps ids over 64 characters apart), so
   an unanswered submit is sent again on the next tick and JSON2Video returns
   the same reel. `POST /v2/movies` has no idempotency key, so an unanswered
   render submit is NOT resent: the run ends as a zero-billed 502.
