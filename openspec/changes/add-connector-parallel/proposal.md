@@ -9,7 +9,8 @@ using the existing lifecycle HTTP port. No vendor API key is needed.
 
 - Add `parallel#mcp/search` and `parallel#mcp/fetch`, both FREE, with faithful
   MCP tool inputs and no credential fields. The `mcp/` prefix leaves the plain
-  ids free for Parallel's keyed REST endpoints.
+  ids free for Parallel's keyed REST endpoints, and the MCP settings are
+  declared per endpoint so those endpoints cannot inherit them.
 - Initialize a Streamable HTTP session per run, notify initialized, invoke
   the selected tool, and terminate the session best-effort.
 - Return structured tool results, preserving MCP errors as provider errors.

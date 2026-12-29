@@ -7,7 +7,9 @@ export const zSearchBody = z.strictObject({
         "Focused natural-language search objective.",
     ),
     search_queries: z.array(z.string()).describe(
-        "Related keyword queries; at least one, preferably 2–3.",
+        "Concise keyword queries, 3–6 words each; at least one, preferably " +
+            "2–3. site: takes a bare domain (site:example.com), never a URL " +
+            "path. No quoted phrases.",
     ),
     ...conversationFields,
 });

@@ -6,7 +6,9 @@
 
 The catalog SHALL expose `parallel#mcp/search` and `parallel#mcp/fetch`
 through `https://mcp.parallel.ai/mcp`, without credential fields or auth headers.
-Both endpoints SHALL use the FREE usage model.
+Both endpoints SHALL use the FREE usage model. The endpoints, not the provider,
+SHALL declare the MCP base URL, anonymous auth, FREE usage, session hook and
+free-tier notes, so that another Parallel endpoint cannot inherit them.
 
 #### Scenario: User selects search
 

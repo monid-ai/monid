@@ -8,7 +8,8 @@ export const zFetchBody = z.strictObject({
         "What to extract; up to 200 characters.",
     ).optional(),
     search_queries: z.array(z.string()).nullable().describe(
-        "Queries that surfaced these URLs.",
+        "Keyword queries, 3–6 words each, that focus the excerpts; pass the " +
+            "ones that surfaced these URLs.",
     ).optional(),
     full_content: z.boolean().describe(
         "Request full markdown as well as focused excerpts; may be large.",

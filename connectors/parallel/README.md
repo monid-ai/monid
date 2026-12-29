@@ -24,16 +24,18 @@ HTTP/HTTPS URLs, an optional objective (up to 200 characters), `search_queries`,
 can be large. Fetch returns successful results and per-URL errors.
 
 The connector returns each tool's `structuredContent` directly. Both endpoints
-use the FREE usage model and do not forward vendor credentials. Each engine run
-opens its own Streamable HTTP MCP session and terminates it best-effort. Finite
-SSE POST replies, which Parallel sends, and JSON replies are supported. There is
-no persistent stream, SSE reconnection or automatic retry. JSON-RPC and tool
-errors, replies that break the protocol, and results without the fields
-Parallel's output schema requires become 502 provider errors;
-`providerHttpStatus` keeps the status Parallel answered with. The tool request
-timeout is 30 seconds for search and 90 seconds for fetch, because live pages
-can take up to a minute. Session setup and cleanup have shorter timeouts, so a
-whole run stays within 120 seconds.
+use the FREE usage model and do not forward vendor credentials. These settings
+and the MCP session live in `schema/mcp.ts`, and each endpoint spreads them.
+Keep them off the provider, or a keyed REST endpoint added later would inherit
+them and run free. Each engine run opens its own Streamable HTTP MCP session and
+terminates it best-effort. Finite SSE POST replies, which Parallel sends, and
+JSON replies are supported. There is no persistent stream, SSE reconnection or
+automatic retry. JSON-RPC and tool errors, replies that break the protocol, and
+results without the fields Parallel's output schema requires become 502 provider
+errors; `providerHttpStatus` keeps the status Parallel answered with. The tool
+request timeout is 30 seconds for search and 90 seconds for fetch, because live
+pages can take up to a minute. Session setup and cleanup have shorter timeouts,
+so a whole run stays within 120 seconds.
 
 Replay tests run offline. The two success fixtures are trimmed recordings of
 anonymous calls on 2026-12-28, with session and result ids replaced by fixed

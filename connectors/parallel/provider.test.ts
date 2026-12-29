@@ -10,6 +10,7 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 import type { Json } from "@shared/core";
+import provider from "./provider.ts";
 
 const anonymousHeaders = (init?: RequestInit) => {
     const headers = new Headers(init?.headers);
@@ -190,6 +191,15 @@ async function execute(
     }
     return { result, methods };
 }
+
+// The compiler falls back from endpoint to provider without a warning, and
+// concatenates notes: anything set there would reach a later keyed endpoint.
+Deno.test("parallel: the provider holds no MCP-only settings", () => {
+    for (const section of ["request", "auth", "usage", "lifecycle"] as const) {
+        assertEquals(provider[section], undefined, section);
+    }
+    assertEquals(provider.meta.notes, undefined);
+});
 
 Deno.test("parallel: catalog identities, empty credentials and FREE estimates", async () => {
     const bundle = await testBundle();

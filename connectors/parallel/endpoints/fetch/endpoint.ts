@@ -1,5 +1,6 @@
 import { defineEndpoint } from "@shared/core";
 import { z } from "zod";
+import { mcp, mcpNotes } from "../../schema/mcp.ts";
 import { zFetchBody } from "./schema/inputs.ts";
 
 export default defineEndpoint({
@@ -14,11 +15,12 @@ export default defineEndpoint({
             "optional search queries to focus extraction. Request full_content " +
             "only when you need complete markdown; responses can be large.",
         categories: ["web-scraping"],
+        notes: mcpNotes,
     },
-    request: { method: "POST", path: "/mcp" },
+    ...mcp,
     // A live page fetch typically takes 15-60s, and one unresponsive URL holds
     // back the whole reply. runMs stays at the provider's 120s, which also has
-    // to fit the session requests in provider.ts.
+    // to fit the session requests in schema/mcp.ts.
     timeouts: { requestMs: 90_000 },
     input: {
         schema: {

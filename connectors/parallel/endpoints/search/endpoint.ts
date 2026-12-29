@@ -1,4 +1,5 @@
 import { defineEndpoint } from "@shared/core";
+import { mcp, mcpNotes } from "../../schema/mcp.ts";
 import { zSearchBody } from "./schema/inputs.ts";
 
 export default defineEndpoint({
@@ -13,8 +14,9 @@ export default defineEndpoint({
             "and excerpts. Use parallel#mcp/fetch when excerpts are insufficient " +
             "or you need a specific page's content.",
         categories: ["web-search"],
+        notes: mcpNotes,
     },
-    request: { method: "POST", path: "/mcp" },
+    ...mcp,
     input: {
         schema: {
             body: zSearchBody.extend({
