@@ -637,6 +637,8 @@
         "outbound-dev#people/enrich/phone",
         "outbound-dev#people/filters",
         "outbound-dev#people/search",
+        "parallel#mcp/fetch",
+        "parallel#mcp/search",
         "pdl#v5/company/enrich",
         "pdl#v5/company/search",
         "pdl#v5/person/enrich",
