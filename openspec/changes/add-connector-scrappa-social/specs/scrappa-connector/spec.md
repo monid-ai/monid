@@ -49,11 +49,11 @@ the vendor's 4xx.
 
 #### Scenario: An undeclared parameter group
 
-- **WHEN** an input fills a parameter group the endpoint declares no schema
-  for
-- **THEN** that group is not validated, because no schema is declared for
-  it, and its keys may still reach the request; callers send only declared
-  groups
+- **WHEN** an input fills `queryParams` or `body` on an endpoint that
+  declares no schema for it
+- **THEN** the engine fails the run with INVALID_INPUT before any request
+  leaves; undeclared `pathParams` never reach the request, because only URL
+  placeholders are substituted
 
 ### Requirement: Crawl states its own card
 
