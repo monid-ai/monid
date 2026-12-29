@@ -1,0 +1,31 @@
+{
+    "name": "success",
+    "description": "Synthetic TrueOpen contract example for success",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://llm.trueopen.ai/v1/images/generations",
+                "body": {
+                    "prompt": "A blue teapot on a wooden table, anime illustration",
+                    "width": 576,
+                    "height": 1024,
+                    "steps": 20,
+                    "model": "onomaai/illustrious-xl-2.0",
+                    "n": 1,
+                    "response_format": "b64_json"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "b64_json": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a/C0AAAAASUVORK5CYII="
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
