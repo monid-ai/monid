@@ -20,8 +20,10 @@ Deno.test("bloomberry: provider-wide fns are shared by every endpoint", async ()
     assertEquals(ids.sort(), [
         "bloomberry#accounts/tech.json",
         "bloomberry#enrichments/tech.json",
+        "bloomberry#signals/jobs.json",
         "bloomberry#signals/tech.json",
         "bloomberry#vendors/all_vendors.json",
+        "bloomberry#vendors/trend.json",
     ]);
     const first = bundle.endpoints[ids[0]];
     for (const id of ids) {

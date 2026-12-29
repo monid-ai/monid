@@ -1,0 +1,106 @@
+{
+    "name": "happy",
+    "description": "raw recording (bloomberry#signals/jobs.json, scenario happy)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.revealera.com/signals/jobs.json?keyword=Snowflake&countries=US%3BGB&active_only=true&limit=2&api_key=test-key"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jobs": [
+                        {
+                            "id": "website_jobs:123906320",
+                            "company_country": "US",
+                            "title": "Strategy & Operations Analyst II",
+                            "normalized_job_title": null,
+                            "regions": [
+                                {
+                                    "city": null,
+                                    "state": null,
+                                    "country": "Poland"
+                                }
+                            ],
+                            "region": "Poland",
+                            "description": "Id: 4879  Title: Strategy & Operations Analyst II  Category: Strategy & Operations  Requisition type: Professional  External posted start date: 2026-12-29T07:00:00+00:00  Job schedule: Full time  External description str: Do strategic analytics excite you? Do you like collaborating across teams to deliver operational excellence? Join our Strategy and Operations Team Our Business Operations, Data & Analytics team partners with the Cloud Technology Group to meet the needs of our customers. We coll",
+                            "url": "https://fa-extu-saasfaprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails?expand=all&onlyData=true&finder=ById;Id=%224879%22,siteNumber=CX",
+                            "displayed_url": "https://fa-extu-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/4879",
+                            "currency_code": null,
+                            "min_salary_range": null,
+                            "max_salary_range": null,
+                            "avg_salary_range": null,
+                            "min_hourly_rate": null,
+                            "max_hourly_rate": null,
+                            "avg_hourly_rate": null,
+                            "min_experience_years": null,
+                            "max_experience_years": null,
+                            "remote": "0",
+                            "snapshot_date": "2026-12-30",
+                            "created_at": "1798588207",
+                            "updated_at": "1798588301",
+                            "linkedin_company_id": "3925",
+                            "inactive": "0",
+                            "company_number_of_employees": 10808,
+                            "company_employee_size_range": "10,001+",
+                            "company_industry": "Technology, Information and Internet",
+                            "company_domain": "akamai.com",
+                            "company_logo": "https://media.licdn.com/dms/image/v2/D4E0BAQHpsdQkVIn86g/company-logo_200_200/B4EZiajPQ8GUAQ-/0/1754939585924/akamai_technologies_logo?e=2147483647&v=beta&t=e0sF1mJX9X0HQCdLE8q1F9z-YCLQNYrCSidFwFBhDd8",
+                            "linkedin_username": "akamai-technologies",
+                            "company_name": "Akamai Technologies",
+                            "company_description": "At Akamai, we make life better for billions of people, trillions of times a day. \n\nEvery day, billions of people around the world connect with their favorite brands to shop online, play the latest video games, log into mobile banking apps, learn remotely, share videos with friends, and so much more. They may not know it, but Akamai is there, powering and protecting life online. \n\nOver 20 years ago, we set out to solve the toughest challenge of the early internet: the “World Wide Wait.” And we’ve"
+                        },
+                        {
+                            "id": "other_website_jobs:92070474",
+                            "company_country": "GB",
+                            "title": "SQL Server DBA Consultant",
+                            "normalized_job_title": null,
+                            "regions": [
+                                {
+                                    "city": "Belfast",
+                                    "state": "Northern Ireland",
+                                    "country": "United Kingdom"
+                                }
+                            ],
+                            "region": "London, Birmingham, Manchester, Newcastle upon Tyne, Edinburgh, Belfast, GB",
+                            "description": "SQL Server DBA Consultant  •    • Full-time • Department: Services Reliability Group            Company Description   Version 1 has celebrated 30 years in business and continues to be trusted by global brands to deliver technology and transformation solutions that drive customer success. Our deep expertise enables our customers to navigate the rapidly evolving technology landscape. We foster strong partnerships with global technology leaders including Anthropic, Microsoft, AWS, Oracle, Red Hat, ",
+                            "url": "https://www.smartrecruiters.com/version1/744000169208141",
+                            "displayed_url": "https://www.smartrecruiters.com/version1/744000169208141",
+                            "currency_code": null,
+                            "min_salary_range": null,
+                            "max_salary_range": null,
+                            "avg_salary_range": null,
+                            "min_hourly_rate": null,
+                            "max_hourly_rate": null,
+                            "avg_hourly_rate": null,
+                            "min_experience_years": "8",
+                            "max_experience_years": "10",
+                            "remote": "0",
+                            "snapshot_date": "2026-12-29",
+                            "created_at": "1798588198",
+                            "updated_at": "1798588385",
+                            "linkedin_company_id": "2424715",
+                            "inactive": "0",
+                            "company_number_of_employees": 48,
+                            "company_employee_size_range": "51-200",
+                            "company_industry": "Business Consulting and Services",
+                            "company_domain": "version1.com",
+                            "company_logo": "https://media.licdn.com/dms/image/v2/C4E0BAQHv-5WvGcf32Q/company-logo_200_200/company-logo_200_200/0/1660919918723/farsight_consulting_ltd_logo?e=2147483647&v=beta&t=e577jVlW-V8iToMrbsPJ5sqOTS0boKwNS3x6YkeGadA",
+                            "linkedin_username": "farsight-consulting-ltd",
+                            "company_name": "Farsight Consulting (Now Version 1)",
+                            "company_description": "As of 24th March 2025, Farsight Consulting will operate under Version 1. The change follows the acquisition of Farsight by Version 1 in April 2024. \n\nPlease feel free to follow the Version 1 page to keep up with latest tech updates."
+                        }
+                    ],
+                    "pagination": {
+                        "page": 1,
+                        "per_page": 2,
+                        "total_pages": 7924,
+                        "total_items": 15848,
+                        "next_token": "eyJzb3J0IjpbMTc5ODU4ODE5OCwiaHR0cHM6Ly93d3cuc21hcnRyZWNydWl0ZXJzLmNvbS92ZXJzaW9uMS83NDQwMDAxNjkyMDgxNDEiXSwicGFnZSI6Mn0="
+                    }
+                }
+            }
+        }
+    ]
+}

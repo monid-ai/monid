@@ -22,7 +22,8 @@ import { defineProvider } from "@shared/core";
  * (docs.bloomberry.com/reference/how-api-credits-are-calculated) is per
  * endpoint and lives in each endpoint's `usage.model`: 1 credit per
  * company enrichment (flat), 10 per tech-stack change returned, 2 per
- * tech-stack customer returned; the vendor catalog is free. No response
+ * tech-stack customer returned, 0.2 per job posting returned;
+ * the vendor catalog, adoption trends and counts (limit 0) are free. No response
  * carries a per-call meter (the `X-Credits-Month-Remaining` header is a
  * balance, not a draw), so there is no `consolidate` — the derived fold is
  * the settle.
@@ -42,7 +43,9 @@ export default defineProvider({
             "current stack; list the companies that just adopted, dropped, " +
             "upgraded or downgraded a given vendor or category (dated " +
             "signals, filterable by size, industry and country); or list " +
-            "every current customer of a vendor. Use it to build prospect " +
+            "every current customer of a vendor; see a vendor's monthly " +
+            "adoption trend; or search job postings that mention a tool " +
+            "or keyword. Use it to build prospect " +
             "lists from the tools a buyer runs, to time outreach to an " +
             "adoption, or to spot a competitor's churn.",
         homepageUrl: "https://bloomberry.com",

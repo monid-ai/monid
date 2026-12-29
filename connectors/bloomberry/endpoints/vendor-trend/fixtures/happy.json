@@ -1,0 +1,29 @@
+{
+    "name": "happy",
+    "description": "raw recording (bloomberry#vendors/trend.json, scenario happy)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.revealera.com/vendors/trend.json?vendor_name=Snowflake&company_country=US&api_key=test-key"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "facets": {
+                        "changes_per_month": [
+                            {
+                                "month": "2026-04",
+                                "count": 10
+                            },
+                            {
+                                "month": "2026-05",
+                                "count": 9
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}
