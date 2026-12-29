@@ -95,12 +95,15 @@ A run SHALL NOT complete until Anchor confirms the session ended (2xx, or
 404 for a session it no longer knows) and the receipt is final: a receipt
 that cannot be read, or whose session still reads "running", SHALL keep the
 run alive and be read again on the next tick. Once a run is over, every tick
-SHALL end the session again before anything else, whatever the status read
-says on that tick, transient errors included. Once the workflow has been
-seen COMPLETED, a later status read that is not COMPLETED SHALL NOT replace
-the agent's result with a failure; the run keeps waiting to settle. `stop`
-SHALL try the session end and the receipt read up to four times and report
-UNRESOLVED when Anchor never confirms the end or the receipt stays unread.
+SHALL first end the session until Anchor has confirmed it, whatever the
+status read says on that tick, transient errors included. The confirmation
+SHALL be kept in the run state, so a later tick and a later `stop` only read
+the receipt and a later failed end cannot hold up a receipt that is
+readable. Once the workflow has been seen COMPLETED, a later status read
+that is not COMPLETED SHALL NOT replace the agent's result with a failure;
+the run keeps waiting to settle. `stop` SHALL try the session end and the
+receipt read up to four times and report UNRESOLVED when Anchor never
+confirms the end or the receipt stays unread.
 
 #### Scenario: A task completes
 - **WHEN** the workflow status reaches `COMPLETED`
@@ -130,8 +133,9 @@ UNRESOLVED when Anchor never confirms the end or the receipt stays unread.
 - **WHEN** session creation succeeds and the task submit fails at the
   transport
 - **THEN** `start` ends the session and returns RUNNING, the submit is not
-  sent again, and the poll ends the session again, reads its receipt and
-  completes with HTTP 200 and `status` "FAILED"
+  sent again, and the poll reads the session's receipt (ending the session
+  first when `start` could not confirm the end) and completes with HTTP 200
+  and `status` "FAILED"
 
 #### Scenario: A run is stopped
 - **WHEN** a running task is stopped
@@ -147,9 +151,21 @@ UNRESOLVED when Anchor never confirms the end or the receipt stays unread.
 
 #### Scenario: A completed run meets a later status error
 - **WHEN** the workflow was COMPLETED, the receipt read failed, and the next
-  status read answers 401 or 503
-- **THEN** that tick still ends the session, the run stays RUNNING, reads
-  COMPLETED again and settles on the receipt with the agent's result
+  status read answers 401
+- **THEN** the run stays RUNNING, reads COMPLETED again and settles on the
+  receipt with the agent's result
+
+#### Scenario: The session end fails and the status read errors next
+- **WHEN** the workflow was COMPLETED, ending the session answered 503, and
+  the next status read answers 401 or 503
+- **THEN** that tick still ends the session, and the tick after reads
+  COMPLETED again and settles on the receipt
+
+#### Scenario: A confirmed end is not sent again
+- **WHEN** the session end was confirmed and the receipt read then fails, or
+  the run is then stopped
+- **THEN** the next tick, or the stop, reads the receipt without ending the
+  session a second time
 
 #### Scenario: A stopped run cannot be settled
 - **WHEN** every session end fails during `stop`, or the session ends and

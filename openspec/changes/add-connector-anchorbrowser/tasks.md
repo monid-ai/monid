@@ -38,8 +38,8 @@
       status, transport failure, a receipt that is not final), a completed
       run surviving a later status error, the session end retried under a
       status error and under a status outage, stop retried, stop
-      unconfirmed and stop with an unread receipt, unlocker out of credits
-      and rate limited
+      unconfirmed, stop with an unread receipt and stop after a confirmed
+      end, unlocker out of credits and rate limited
 - [x] 3.4 Tests: every recorded call is made (the session DELETE and the
       receipt read included), settle on the vendor claim with the derived
       cross-check, out of steps billed, failure and stop billed on the
