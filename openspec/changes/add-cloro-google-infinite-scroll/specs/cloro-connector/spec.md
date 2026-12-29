@@ -15,5 +15,5 @@ and that every result then has `page` 1 and `position` counts on from 1.
 
 #### Scenario: Url depth on a phone
 - **WHEN** `cloro#monitor/google` runs with a `url` whose `num` is 250,
-  `device: "mobile"` and `infiniteScroll: true`
+  `device: "mobile"` and `infiniteScroll: true`, and the search returns results
 - **THEN** `extra_page` caps at 9 and the card is 21
