@@ -1,0 +1,62 @@
+{
+    "name": "users-batch",
+    "description": "Recorded 2026-12-29. One profile found, one input in `errors`: only the found one is charged. The account balance is masked.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "309528017",
+                            "handle": "npmjs",
+                            "name": "npm",
+                            "bio": "The package manager for JavaScript\n\nProblems? Visit https://t.co/WNuo1MMbMP or https://t.co/i3MoAdr5p5",
+                            "location": "",
+                            "url": "http://npmjs.com/",
+                            "avatar_url": "https://pbs.twimg.com/profile_images/1285630920263966721/Uk6O1QGC_normal.jpg",
+                            "banner_url": "https://pbs.twimg.com/profile_banners/309528017/1544147990",
+                            "verified": true,
+                            "protected": false,
+                            "withheld": false,
+                            "followers": 148426,
+                            "following": 142,
+                            "tweets": 4701,
+                            "likes": 672,
+                            "media_count": 1007,
+                            "created_at": "2011-06-02T07:20:53Z",
+                            "collected_at": "2026-12-29T08:10:55Z",
+                            "age_restricted": false,
+                            "verified_type": "business",
+                            "affiliation": {
+                                "description": "GitHub",
+                                "url": "https://twitter.com/github",
+                                "badge_url": "https://pbs.twimg.com/profile_images/2051404708766507008/ATxxTJXO_bigger.jpg"
+                            },
+                            "profile_image_shape": "Square",
+                            "possibly_sensitive": false
+                        }
+                    ],
+                    "errors": [
+                        {
+                            "input": "zz_no_such_acct",
+                            "code": "not_found",
+                            "message": "no such account: it was deleted, or it never existed",
+                            "reason": "nonexistent"
+                        }
+                    ],
+                    "items": 1,
+                    "credits_charged": 1,
+                    "balance_remaining": 10000,
+                    "cache": "miss",
+                    "cache_hits": 0,
+                    "request_id": "cf2d2bf5-95c1-41eb-9822-a69da7804080"
+                }
+            }
+        }
+    ]
+}

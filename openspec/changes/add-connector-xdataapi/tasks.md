@@ -6,11 +6,12 @@
       `items` evidence, error projection
 - [x] 1.2 19 endpoints with strict input mirrors; page size defaults at the
       binding
-- [x] 1.3 Provider-level fixtures: one recorded 401, the others synthetic,
-      written from the vendor's OpenAPI contract
+- [x] 1.3 Provider-level fixtures, recorded 2026-12-29 and trimmed. One is
+      synthetic: an empty search that the vendor charged for
 - [x] 1.4 `provider.test.ts`: one table for the 19 endpoints (wire, usage,
       error, estimate, schema gate, live), plus the cache, empty and error
       cases
 - [x] 1.5 `connectors/ids.lock.json`
-- [ ] 1.6 Live tests, and recorded fixtures in place of the synthetic ones
-      (needs a vendor key)
+- [x] 1.6 Live tests on 2026-12-29: 18 of 19 pass
+- [ ] 1.7 Live test of `tweets/{id}/quotes`: the vendor answered 429 (its
+      search capacity was full)

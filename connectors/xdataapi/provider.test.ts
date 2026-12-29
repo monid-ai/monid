@@ -37,7 +37,7 @@ interface Case {
     claim: number;
     /** A near miss of `input` that must not reach the wire. */
     bad: RunInput;
-    /** A live input where `input` holds synthetic ids. */
+    /** A live input where `input` holds made-up ids or asks for more. */
     live?: RunInput;
 }
 
@@ -46,7 +46,7 @@ const CASES: Record<string, Case> = {
         rate: 1,
         input: { queryParams: { q: "from:github", product: "Latest" } },
         wire: "/tweets/search?q=from%3Agithub&product=Latest&count=20",
-        fixture: "synthetic-tweet-page",
+        fixture: "tweet-page",
         estimate: 20,
         settled: 2,
         claim: 2,
@@ -56,7 +56,7 @@ const CASES: Record<string, Case> = {
         rate: 1,
         input: { pathParams: { id: TWEET } },
         wire: `/tweets/${TWEET}`,
-        fixture: "synthetic-tweet",
+        fixture: "tweet",
         estimate: 1,
         settled: 1,
         claim: 1,
@@ -67,7 +67,7 @@ const CASES: Record<string, Case> = {
         rate: 1,
         input: { body: { ids: [TWEET, "2130000000000000009"] } },
         wire: "/tweets/batch",
-        fixture: "synthetic-tweets-batch",
+        fixture: "tweets-batch",
         estimate: 2,
         settled: 1,
         claim: 1,
@@ -78,8 +78,8 @@ const CASES: Record<string, Case> = {
         rate: 1,
         input: { pathParams: { id: TWEET }, queryParams: {} },
         wire: `/tweets/${TWEET}/thread`,
-        fixture: "synthetic-tweet-page",
-        estimate: 20,
+        fixture: "tweet-page",
+        estimate: 40,
         settled: 2,
         claim: 2,
         bad: { pathParams: { id: TWEET }, queryParams: { count: 5 } },
@@ -89,8 +89,8 @@ const CASES: Record<string, Case> = {
         rate: 1,
         input: { pathParams: { id: TWEET }, queryParams: { cursor: "c1" } },
         wire: `/tweets/${TWEET}/replies?cursor=c1`,
-        fixture: "synthetic-tweet-page",
-        estimate: 20,
+        fixture: "tweet-page",
+        estimate: 40,
         settled: 2,
         claim: 2,
         bad: { pathParams: { id: TWEET }, queryParams: { cursor: "" } },
@@ -100,18 +100,21 @@ const CASES: Record<string, Case> = {
         rate: 1,
         input: { pathParams: { id: TWEET }, queryParams: { count: 50 } },
         wire: `/tweets/${TWEET}/quotes?count=50`,
-        fixture: "synthetic-tweet-page",
+        fixture: "tweet-page",
         estimate: 50,
         settled: 2,
         claim: 2,
         bad: { pathParams: { id: TWEET }, queryParams: { count: 51 } },
-        live: { pathParams: { id: "20" }, queryParams: { count: 1 } },
+        live: {
+            pathParams: { id: "2136161304981176604" },
+            queryParams: { count: 1 },
+        },
     },
     "tweets/{id}/retweeters": {
         rate: 0.5,
         input: { pathParams: { id: TWEET }, queryParams: { count: 200 } },
         wire: `/tweets/${TWEET}/retweeters?count=200`,
-        fixture: "synthetic-retweeter-page",
+        fixture: "retweeter-page",
         estimate: 200,
         settled: 2,
         claim: 1,
@@ -122,7 +125,7 @@ const CASES: Record<string, Case> = {
         rate: 1,
         input: { pathParams: { handle: "github" } },
         wire: "/users/github",
-        fixture: "synthetic-profile",
+        fixture: "profile",
         estimate: 1,
         settled: 1,
         claim: 1,
@@ -132,7 +135,7 @@ const CASES: Record<string, Case> = {
         rate: 1,
         input: { pathParams: { id: USER } },
         wire: `/users/id/${USER}`,
-        fixture: "synthetic-profile",
+        fixture: "profile",
         estimate: 1,
         settled: 1,
         claim: 1,
@@ -143,7 +146,7 @@ const CASES: Record<string, Case> = {
         rate: 1,
         input: { body: { handles: ["example_1", "@example_gone"] } },
         wire: "/users/batch",
-        fixture: "synthetic-users-batch",
+        fixture: "users-batch",
         estimate: 2,
         settled: 1,
         claim: 1,
@@ -154,7 +157,7 @@ const CASES: Record<string, Case> = {
         rate: 1,
         input: { queryParams: { q: "githu" } },
         wire: "/users/typeahead?q=githu",
-        fixture: "synthetic-typeahead",
+        fixture: "typeahead",
         estimate: 1,
         settled: 1,
         claim: 1,
@@ -167,7 +170,7 @@ const CASES: Record<string, Case> = {
             queryParams: { count: 5, replies: true, since_id: TWEET },
         },
         wire: `/users/github/tweets?count=5&replies=true&since_id=${TWEET}`,
-        fixture: "synthetic-tweet-page",
+        fixture: "tweet-page",
         estimate: 5,
         settled: 2,
         claim: 2,
@@ -178,10 +181,10 @@ const CASES: Record<string, Case> = {
         rate: 1,
         input: { body: { ids: [USER, "1000000002"] } },
         wire: "/users/tweets/batch",
-        fixture: "synthetic-timelines-batch",
+        fixture: "timelines-batch",
         estimate: 6,
-        settled: 3,
-        claim: 3,
+        settled: 2,
+        claim: 2,
         bad: { body: { ids: ["github"] } },
         live: { body: { ids: ["783214"], count: 1 } },
     },
@@ -189,7 +192,7 @@ const CASES: Record<string, Case> = {
         rate: 1,
         input: { pathParams: { user: USER }, queryParams: {} },
         wire: `/users/${USER}/mentions?count=20`,
-        fixture: "synthetic-tweet-page",
+        fixture: "tweet-page",
         estimate: 20,
         settled: 2,
         claim: 2,
@@ -200,7 +203,7 @@ const CASES: Record<string, Case> = {
         rate: 0.1,
         input: { pathParams: { user: "github" }, queryParams: {} },
         wire: "/users/github/followers?count=50",
-        fixture: "synthetic-follower-page",
+        fixture: "follower-page",
         estimate: 50,
         settled: 2,
         claim: 0.2,
@@ -211,7 +214,7 @@ const CASES: Record<string, Case> = {
         rate: 0.02,
         input: { pathParams: { user: "github" }, queryParams: {} },
         wire: "/users/github/followers/ids?count=200",
-        fixture: "synthetic-follower-ids",
+        fixture: "follower-ids",
         estimate: 200,
         settled: 2,
         claim: 0.04,
@@ -222,7 +225,7 @@ const CASES: Record<string, Case> = {
         rate: 0.1,
         input: { pathParams: { user: "github" }, queryParams: { count: 10 } },
         wire: "/users/github/following?count=10",
-        fixture: "synthetic-follower-page",
+        fixture: "follower-page",
         estimate: 10,
         settled: 2,
         claim: 0.2,
@@ -236,7 +239,7 @@ const CASES: Record<string, Case> = {
             queryParams: { since: "2026-12-20T14:00:00Z" },
         },
         wire: `/lists/${LIST}/tweets?since=2026-12-20T14%3A00%3A00Z&count=20`,
-        fixture: "synthetic-tweet-page",
+        fixture: "tweet-page",
         estimate: 20,
         settled: 2,
         claim: 2,
@@ -247,7 +250,7 @@ const CASES: Record<string, Case> = {
         rate: 0.1,
         input: { pathParams: { id: LIST }, queryParams: {} },
         wire: `/lists/${LIST}/members?count=50`,
-        fixture: "synthetic-follower-page",
+        fixture: "follower-page",
         estimate: 50,
         settled: 2,
         claim: 0.2,
@@ -320,7 +323,7 @@ Deno.test("xdataapi docs: the table is the catalog, one host, one header, the pu
 for (const [path, spec] of Object.entries(CASES)) {
     const ID = idOf(path);
 
-    Deno.test(`${ID} happy (synthetic): exact wire, whole usage, no billing fields`, async () => {
+    Deno.test(`${ID} happy (recorded): exact wire, whole usage, no billing fields`, async () => {
         const { result, body } = await replay(path);
         assertEquals(result.httpStatus, 200);
         assertEquals(result.isProviderError, false);
@@ -380,13 +383,19 @@ for (const [path, spec] of Object.entries(CASES)) {
 Deno.test("xdataapi billing: a cached page settles at the vendor's half price", async () => {
     const { result } = await replay(
         "tweets/search",
-        "synthetic-tweet-page-cached",
+        "tweet-page-cached",
     );
     assertEquals(result.usage.credits, { default: 1 });
     assertEquals(result.usage.evidence, { RESULT: 2 });
 });
 
-Deno.test("xdataapi billing: an empty search the vendor charged for settles at zero", async () => {
+Deno.test("xdataapi billing: an empty search is free", async () => {
+    const { result } = await replay("tweets/search", "empty-page");
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
+});
+
+Deno.test("xdataapi billing: an empty search the vendor charged for (synthetic) settles at zero", async () => {
     const { result } = await replay(
         "tweets/search",
         "synthetic-empty-page-charged",
@@ -399,16 +408,26 @@ Deno.test("xdataapi billing: an empty search the vendor charged for settles at z
 Deno.test("xdataapi errors: a vendor error about the input keeps its code and reason", async () => {
     const { result, body } = await replay(
         "users/{handle}",
-        "synthetic-not-found",
+        "not-found",
     );
     assertEquals(result.httpStatus, 404);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals(result.output, {
-        message: "the account is suspended",
+        message: "no such account: it was deleted, or it never existed",
         error_code: "not_found",
-        reason: "suspended",
+        reason: "nonexistent",
         raw: body,
     });
+});
+
+Deno.test("xdataapi estimate: `count` caps a search page, so count 1 promises 1", async () => {
+    const unit = await testSealedUnit("xdataapi#tweets/search");
+    assertEquals(
+        (await estimateEndpoint(unit, {
+            queryParams: { q: "from:github", count: 1 },
+        })).evidence,
+        { RESULT: 1 },
+    );
 });
 
 Deno.test("xdataapi users/batch: ids are the other valid arm, and an empty input is neither", async () => {

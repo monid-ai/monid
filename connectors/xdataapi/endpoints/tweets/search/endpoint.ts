@@ -22,9 +22,9 @@ export default defineEndpoint({
         notes: [
             "Returns one page. For more, call again with `cursor` set to " +
             "`next_cursor`; no `next_cursor` means the end.",
-            "The provider currently reads X once per call here, so a page " +
-            "holds about 20 tweets for any `count`. Follow `next_cursor` " +
-            "for more.",
+            "`count` is the most a page holds. The provider currently reads " +
+            "X once per call here, so a `count` above 20 still gives about " +
+            "20 tweets. Follow `next_cursor` for more.",
             '`product: "Top"` is not always available; then the answer is a ' +
             "free 403 `product_unavailable`. Use Latest.",
             "`since:` and `until:` do not cut at UTC midnight. For exact " +

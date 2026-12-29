@@ -1,6 +1,6 @@
 {
-    "name": "synthetic-follower-ids",
-    "description": "Two follower ids, 0.02 credit each.",
+    "name": "follower-ids",
+    "description": "Recorded 2026-12-29. Two ids at 0.02 credit each. The account balance is masked. The ids are placeholders.",
     "calls": [
         {
             "req": {
@@ -14,12 +14,13 @@
                         "1000000001",
                         "1000000002"
                     ],
-                    "collected_at": "2026-12-29T07:00:00Z",
+                    "next_cursor": "g1.2.",
+                    "collected_at": "2026-12-29T08:10:59Z",
                     "items": 2,
                     "credits_charged": 0.04,
-                    "balance_remaining": 79980,
+                    "balance_remaining": 10000,
                     "cache": "miss",
-                    "request_id": "00000000-0000-4000-8000-000000000000"
+                    "request_id": "51441d1f-c799-4de0-9e35-ad44c82e98e7"
                 }
             }
         }

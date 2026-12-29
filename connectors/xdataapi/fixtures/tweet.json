@@ -1,0 +1,117 @@
+{
+    "name": "tweet",
+    "description": "Recorded 2026-12-29. One tweet. The account balance is masked.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "2136161304981176604",
+                        "url": "https://x.com/github/status/2136161304981176604",
+                        "text": "No better time to sit by the (ASCII) fire 🪵 https://t.co/pOwU4fZM9y",
+                        "lang": "en",
+                        "created_at": "2026-12-24T18:05:17Z",
+                        "collected_at": "2026-12-29T08:10:56Z",
+                        "author_id": "13334762",
+                        "author": {
+                            "id": "13334762",
+                            "handle": "github",
+                            "name": "GitHub",
+                            "bio": "The AI-powered software development platform where more than 225M developers and 90% of the Fortune 100 build, collaborate, and turn ideas into trusted software",
+                            "location": "San Francisco, CA",
+                            "url": "http://github.com",
+                            "avatar_url": "https://pbs.twimg.com/profile_images/2051404708766507008/ATxxTJXO_normal.jpg",
+                            "banner_url": "https://pbs.twimg.com/profile_banners/13334762/1797454680",
+                            "verified": true,
+                            "protected": false,
+                            "withheld": false,
+                            "followers": 2770830,
+                            "following": 335,
+                            "tweets": 11176,
+                            "likes": 9199,
+                            "media_count": 3240,
+                            "created_at": "2008-02-11T04:41:50Z",
+                            "collected_at": "2026-12-29T08:10:56Z",
+                            "pinned_tweet_ids": [
+                                "2132874414219727166"
+                            ],
+                            "verified_type": "business",
+                            "profile_image_shape": "Square",
+                            "possibly_sensitive": false
+                        },
+                        "conversation_id": "2136161304981176604",
+                        "replies": 111,
+                        "retweets": 312,
+                        "likes": 3423,
+                        "quotes": 38,
+                        "bookmarks": 510,
+                        "views": 129276,
+                        "media": [
+                            {
+                                "id": "2136161237134155776",
+                                "type": "video",
+                                "url": "https://video.twimg.com/amplify_video/2136161237134155776/vid/avc1/1920x1080/8Ir8Jdd34-mCFK8l.mp4?tag=16",
+                                "width": 3840,
+                                "height": 2160,
+                                "preview_image_url": "https://pbs.twimg.com/amplify_video_thumb/2136161237134155776/img/ZTzx0Kl2I19I_Frq.jpg",
+                                "duration_ms": 32000,
+                                "variants": [
+                                    {
+                                        "content_type": "application/x-mpegURL",
+                                        "url": "https://video.twimg.com/amplify_video/2136161237134155776/pl/MLDwZmGIkg7Voq91.m3u8?tag=16"
+                                    },
+                                    {
+                                        "content_type": "video/mp4",
+                                        "bitrate": 288000,
+                                        "url": "https://video.twimg.com/amplify_video/2136161237134155776/vid/avc1/480x270/hQYkzkfaZu2_UHCj.mp4?tag=16"
+                                    },
+                                    {
+                                        "content_type": "video/mp4",
+                                        "bitrate": 832000,
+                                        "url": "https://video.twimg.com/amplify_video/2136161237134155776/vid/avc1/640x360/AEV2owUN4FkmBb2f.mp4?tag=16"
+                                    },
+                                    {
+                                        "content_type": "video/mp4",
+                                        "bitrate": 2176000,
+                                        "url": "https://video.twimg.com/amplify_video/2136161237134155776/vid/avc1/1280x720/RIQX5VAEDpSzbGKP.mp4?tag=16"
+                                    },
+                                    {
+                                        "content_type": "video/mp4",
+                                        "bitrate": 10368000,
+                                        "url": "https://video.twimg.com/amplify_video/2136161237134155776/vid/avc1/1920x1080/8Ir8Jdd34-mCFK8l.mp4?tag=16"
+                                    }
+                                ]
+                            }
+                        ],
+                        "is_retweet": false,
+                        "is_quote": false,
+                        "is_reply": false,
+                        "possibly_sensitive": false,
+                        "display_text_range": [
+                            0,
+                            43
+                        ],
+                        "edit_history_tweet_ids": [
+                            "2136161304981176604"
+                        ],
+                        "edit_controls": {
+                            "edits_remaining": 5,
+                            "is_edit_eligible": true,
+                            "editable_until": "2026-12-24T19:05:17Z"
+                        }
+                    },
+                    "items": 1,
+                    "credits_charged": 1,
+                    "balance_remaining": 10000,
+                    "cache": "miss",
+                    "request_id": "5e8ceae4-4f70-4517-9e3c-179eae3db642"
+                }
+            }
+        }
+    ]
+}

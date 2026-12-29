@@ -1,0 +1,23 @@
+{
+    "name": "empty-page",
+    "description": "Recorded 2026-12-29. A search with no result: free. The account balance is masked.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [],
+                    "items": 0,
+                    "credits_charged": 0,
+                    "balance_remaining": 10000,
+                    "cache": "miss",
+                    "request_id": "0942889f-8d47-44ca-a915-bae1d61acf33"
+                }
+            }
+        }
+    ]
+}

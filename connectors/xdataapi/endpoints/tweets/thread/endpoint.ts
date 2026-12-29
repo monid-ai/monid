@@ -33,8 +33,9 @@ export default defineEndpoint({
             description: "tweets returned",
             consumes: { credit: "default", amount: 1 },
         },
-        /** The call takes no size. X gives about 20 tweets for one read
-         *  (https://xdataapi.io/docs/pagination), and this is one read. */
-        estimate: () => ({ counts: { RESULT: 20 } }),
+        /** The call takes no size and gives one page of X. Measured on seven
+         *  posts, 2026-12-29: 11 to 37 tweets, so 40 covers a page. The settle
+         *  counts what came back. */
+        estimate: () => ({ counts: { RESULT: 40 } }),
     },
 });
