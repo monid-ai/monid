@@ -133,11 +133,11 @@ enforced by the vendor's 4xx, which costs nothing.
 
 #### Scenario: An undeclared parameter group
 
-- **WHEN** an input fills a parameter group the endpoint declares no schema
-  for (for example `pathParams` on `google/news`)
-- **THEN** that group is not validated, because no schema is declared for
-  it, and its keys may still reach the request; the strict check applies
-  only to declared parameter objects, so callers send only declared groups
+- **WHEN** an input fills `queryParams` or `body` on an endpoint that
+  declares no schema for it
+- **THEN** the engine fails the run with INVALID_INPUT before any request
+  leaves; undeclared `pathParams` never reach the request, because only URL
+  placeholders are substituted
 
 ### Requirement: Errors are digested
 
