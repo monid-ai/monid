@@ -80,8 +80,12 @@ export default defineEndpoint({
                     output: res.body,
                 };
             }
-            const id = utils.json.get(res.body, "$.id");
-            return { kind: "RUNNING", state: { externalRunId: String(id) } };
+            const id = utils.json.optionalGet(res.body, "$.id");
+            if (typeof id !== "string" || id === "") {
+                // Retriable: the same retry key gets the same search back.
+                throw new Error("NamingFox did not return a search id");
+            }
+            return { kind: "RUNNING", state: { externalRunId: id } };
         },
         poll: async ({ data, utils, logger }) => {
             const id = data.lifecycle.state.externalRunId;

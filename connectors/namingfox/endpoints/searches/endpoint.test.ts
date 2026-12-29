@@ -10,7 +10,7 @@ import {
     testBundle,
     testSealedUnit,
 } from "@shared/testing";
-import { directTransport, Engine } from "@monid/connector-engine";
+import { directTransport, Engine, EngineError } from "@monid/connector-engine";
 
 const ID = "namingfox#searches";
 const fixtures = fromFileUrl(new URL("../../fixtures/", import.meta.url));
@@ -153,6 +153,35 @@ Deno.test("namingfox#searches: the submit carries the run's own retry key and th
     assert(gone.kind === "COMPLETED");
     assertEquals(gone.httpStatus, 404);
     assertEquals(gone.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("namingfox#searches: a 2xx submit without a usable id fails the start instead of polling a wrong search", async () => {
+    const unit = await testSealedUnit(ID);
+    const bodies: Json[] = [
+        { status: "running" },
+        { id: null, status: "running" },
+        { id: "", status: "running" },
+        { id: 7, status: "running" },
+    ];
+    for (const body of bodies) {
+        const engine = new Engine({
+            transport: directTransport({
+                params: () => Promise.resolve({ apiKey: "nf_live_test" }),
+                fetch: () =>
+                    Promise.resolve(
+                        new Response(JSON.stringify(body), { status: 202 }),
+                    ),
+            }),
+        });
+        const loaded = await engine.load(unit);
+        const error = await assertRejects(
+            () => loaded.start({ body: { description: DOG } }),
+            EngineError,
+            "NamingFox did not return a search id",
+            JSON.stringify(body),
+        );
+        assertEquals(error.retriable, true);
+    }
 });
 
 Deno.test("namingfox#searches estimate: the level's price for every name asked for", async () => {
