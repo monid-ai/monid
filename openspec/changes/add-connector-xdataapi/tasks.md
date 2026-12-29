@@ -12,6 +12,4 @@
       error, estimate, schema gate, live), plus the cache, empty and error
       cases
 - [x] 1.5 `connectors/ids.lock.json`
-- [x] 1.6 Live tests on 2026-12-29: 18 of 19 pass
-- [ ] 1.7 Live test of `tweets/{id}/quotes`: the vendor answered 429 (its
-      search capacity was full)
+- [x] 1.6 Live tests on 2026-12-29: all 19 pass
