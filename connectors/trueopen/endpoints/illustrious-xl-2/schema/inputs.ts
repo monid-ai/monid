@@ -5,16 +5,16 @@ export const illustrationBody = z.strictObject({
     prompt: z.string().min(1).regex(/\S/).describe(
         "Describe the subject, style and framing. Danbooru tags are supported.",
     ),
-    negative_prompt: z.string().optional().describe(
+    negative_prompt: z.string().describe(
         "Features to avoid in the illustration.",
-    ),
-    width: dimension.default(1024).describe(
+    ).optional(),
+    width: dimension.describe(
         "Width in pixels, in multiples of 64.",
-    ),
-    height: dimension.default(1024).describe(
+    ).optional(),
+    height: dimension.describe(
         "Height in pixels, in multiples of 64.",
-    ),
-    steps: z.number().int().min(1).max(28).default(20).describe(
+    ).optional(),
+    steps: z.number().int().min(1).max(28).describe(
         "Denoising steps per image.",
-    ),
+    ).optional(),
 });

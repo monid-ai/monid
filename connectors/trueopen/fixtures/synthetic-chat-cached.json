@@ -1,0 +1,43 @@
+{
+    "name": "chat-cached",
+    "description": "Synthetic TrueOpen chat response: cached",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": "Say hello."
+                        }
+                    ],
+                    "model": "huihui-ai/huihui-qwen3.8-27b-abliterated",
+                    "max_tokens": 1024,
+                    "stream": false
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "choices": [
+                        {
+                            "message": {
+                                "role": "assistant",
+                                "content": "Hello!"
+                            }
+                        }
+                    ],
+                    "usage": {
+                        "prompt_tokens": 2000,
+                        "completion_tokens": 48,
+                        "prompt_tokens_details": {
+                            "cached_tokens": 1568
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

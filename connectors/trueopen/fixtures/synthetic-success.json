@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://llm.trueopen.ai/v1/images/generations",
+                "url": "{{request.url}}",
                 "body": {
                     "prompt": "A blue teapot on a wooden table, anime illustration",
                     "width": 576,

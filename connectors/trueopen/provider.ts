@@ -5,10 +5,10 @@ export default defineProvider({
     meta: {
         displayName: "TrueOpen",
         summary:
-            "Generate illustrations from text with TrueOpen's direct inference API.",
+            "Generate chat replies and illustrations with TrueOpen's direct inference API.",
         homepageUrl: "https://trueopen.ai",
         docsUrl: "https://platform.trueopen.ai/guides",
-        categories: ["image-generation"],
+        categories: ["text-generation", "image-generation"],
     },
     auth: { inject: presets.auth.bearer() },
     request: { baseUrl: "https://llm.trueopen.ai" },

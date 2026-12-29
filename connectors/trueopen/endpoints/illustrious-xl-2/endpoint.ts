@@ -14,7 +14,13 @@ export default defineEndpoint({
     endpoint: "/v1/images/illustrious-xl-2",
     request: { method: "POST", path: "/v1/images/generations" },
     input: {
-        schema: { body: illustrationBody },
+        schema: {
+            body: illustrationBody.extend({
+                width: illustrationBody.shape.width.unwrap().default(1024),
+                height: illustrationBody.shape.height.unwrap().default(1024),
+                steps: illustrationBody.shape.steps.unwrap().default(20),
+            }),
+        },
         toRequest: ({ data, utils }) => ({
             ...data.input,
             body: utils.json.merge(data.input.body ?? {}, {

@@ -1,12 +1,13 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
+
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
-import { illustrationBody } from "./schema/inputs.ts";
 
 const id = "trueopen#v1/images/illustrious-xl-2";
 const input = {
@@ -42,29 +43,37 @@ for (
         assertEquals(result.httpStatus, status);
         assertEquals(result.isProviderError, status !== 200);
         assertEquals(
-            result.usage.credits,
-            status === 200 ? { default: 0.0025 } : {},
+            result.usage,
+            status === 200
+                ? { credits: { default: 0.0025 }, evidence: { CALL: 1 } }
+                : { credits: {}, evidence: {} },
         );
         if (status === 200) {
             assertEquals(result.output, fixture.calls[0].res.body);
         }
     });
 }
-Deno.test(id + " bounds and single-image pricing", () => {
-    assert(illustrationBody.safeParse(input.body).success);
-    for (
-        const patch of [
-            { prompt: " " },
-            { steps: 29 },
-            { width: 577 },
-            { height: 1088 },
-            { width: 192 },
-            { model: "other" },
-            { n: 2 },
-        ]
-    ) {
-        assert(
-            !illustrationBody.safeParse({ ...input.body, ...patch }).success,
+Deno.test(id + " bounds and single-image pricing", async () => {
+    const unit = await testSealedUnit(id);
+    await estimateEndpoint(unit, input);
+    const invalid: Record<string, string | number | boolean | never[]>[] = [
+        { prompt: " " },
+        { steps: 29 },
+        { width: 577 },
+        { height: 1088 },
+        { width: 192 },
+        { model: "other" },
+        { n: 2 },
+    ];
+    for (const patch of invalid) {
+        await assertRejects(
+            () =>
+                estimateEndpoint(
+                    unit,
+                    { body: { ...input.body, ...patch } },
+                ),
+            Error,
+            "INVALID_INPUT",
         );
     }
 });
@@ -78,6 +87,10 @@ Deno.test({
             mode: "live",
         });
         assertEquals(result.httpStatus, 200);
-        assertEquals(result.usage.credits, { default: 0.0025 });
+        const { data } = result.output as { data: { b64_json: string }[] };
+        assertEquals(data.length, 1);
+        assert(
+            typeof data[0].b64_json === "string" && data[0].b64_json.length > 0,
+        );
     },
 });
