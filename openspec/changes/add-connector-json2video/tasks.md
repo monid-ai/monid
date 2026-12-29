@@ -27,5 +27,7 @@
 
 - [x] 3.1 Replay tests over synthetic fixtures: done, failed, refused,
       resubmitted, AI charges, invalid movie, estimate, schema gate
-- [ ] 3.2 Replace the synthetic fixtures with recordings (`deno task record`)
+- [x] 3.2 Live recordings (`deno task record`) of a done reel and a done
+      render, scrubbed of signed URLs, the account id and the balance; the
+      failure paths stay synthetic, since they cannot be produced on demand
 - [x] 3.3 `deno task ids:check --update`, `check`, `test`

@@ -65,6 +65,35 @@ Deno.test("json2video#render: submit, poll, and settle the movie's charge", asyn
     assertEquals(movie.project, "JkGxEoPRF9EgRb32");
 });
 
+Deno.test("json2video#render: live recording, a 5-second render settles at 5 credits", async () => {
+    const result = await run(
+        {
+            resolution: "sd",
+            scenes: [{
+                duration: 5,
+                "background-color": "#1e3a8a",
+                elements: [{
+                    type: "text",
+                    text: "Hello from Monid",
+                    duration: 5,
+                }],
+            }],
+        },
+        "live-movie-done",
+    );
+    // the live submit answers 200, not 202
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 5 },
+        evidence: { SECOND: 5 },
+    });
+    const movie = result.output as Record<string, Json>;
+    assertEquals(movie.project, "YCkplNcz0DiofVST");
+    // the operator's balance never reaches the caller
+    assertEquals("remaining_quota" in movie, false);
+});
+
 Deno.test("json2video#render: AI generation in the movie is in the claim", async () => {
     const result = await run(BODY, "synthetic-movie-ai");
     assertEquals(result.httpStatus, 200);

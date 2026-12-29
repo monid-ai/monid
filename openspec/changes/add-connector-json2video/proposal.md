@@ -35,8 +35,9 @@ endpoints are start/poll, as in the HeyGen connector.
   provider's `output.fromError` answers refusals of the operator's account
   (credits, suspension, key) with a neutral `provider_unavailable`, reads the
   account-wide reel caps as `capacity_busy`, and drops `balance`.
-- Synthetic fixtures (`synthetic-` prefix) until recordings from production
-  replace them.
+- Live recordings (`live-` prefix) for the success paths of both endpoints;
+  synthetic fixtures (`synthetic-` prefix) for the failure paths, which cannot
+  be produced on demand.
 
 ## Capabilities
 

@@ -47,6 +47,24 @@ Deno.test("json2video#reels: submit, poll, and settle the reel's charge", async 
     );
 });
 
+Deno.test("json2video#reels: live recording, a 15-second reel settles at 100 credits", async () => {
+    const result = await run(
+        {
+            idea: "Three surprising facts about octopuses",
+            length: 15,
+            language: "en",
+        },
+        "live-reel-done",
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage.credits, { default: 100 });
+    const reel = result.output as Record<string, Json>;
+    assertEquals(reel.id, "r_hj7nkjjbacls");
+    assertEquals(reel.status, "done");
+    assertEquals(reel.credits, { charged: 100, refunded: 0 });
+});
+
 Deno.test("json2video#reels: the estimate is one photo reel at 100 credits", async () => {
     const estimate = await estimateEndpoint(await testSealedUnit(ID), {
         body: BODY,
