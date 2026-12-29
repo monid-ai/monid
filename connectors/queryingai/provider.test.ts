@@ -925,35 +925,244 @@ Deno.test("queryingai input gates: rejects invalid bounds, deferred gotoMode and
     await assertRejects(
         () => estimateEndpoint(scrape, { body: { urls: [] } }),
     );
-});
 
-// ---------------------------------------------------------------------------
-// 6. Gated live smoke test (auto-skips without QUERYINGAI_CREDENTIALS_API_KEY)
-// ---------------------------------------------------------------------------
-
-Deno.test({
-    name:
-        "queryingai#search live: returns completed web search with plucked credits",
-    ignore: liveSkip("queryingai"),
-    fn: async () => {
-        const unit = await testSealedUnit(WEB_SEARCH);
-        const result = await runEndpoint({
-            unit,
-            input: {
-                body: {
-                    query: "querying.ai API documentation",
-                    type: "standard",
-                    numResults: 3,
+    // Mutually exclusive selector unions fail locally as INVALID_INPUT.
+    for (
+        const [id, badBodies] of <[string, Record<string, Json>[]][]> [
+            [GOOGLE_AIO, [{}, {
+                query: "shoes",
+                url: "https://www.google.com/search?q=shoes",
+            }]],
+            [GOOGLE_AIMODE, [{}, {
+                query: "shoes",
+                url: "https://www.google.com/search?q=shoes",
+            }]],
+            [GOOGLE_SEARCH, [{}, {
+                query: "shoes",
+                url: "https://www.google.com/search?q=shoes",
+            }]],
+            [GOOGLE_PLACES, [{ query: "Reno attorney", page: 2, limit: 40 }]],
+            [YOUTUBE_TRANSCRIPT, [{}, {
+                videoId: "dQw4w9WgXcQ",
+                url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            }]],
+            [META_ADS, [
+                {},
+                { pageIds: ["12345"] },
+                { pageId: "12345", pageIds: ["67890"] },
+                { query: "shoes", pageId: "12345", pageIds: ["67890"] },
+            ]],
+            [GOOGLE_ADS, [
+                {},
+                {
+                    domain: "nike.com",
+                    advertiserId: "AR16396071307843731457",
                 },
-            },
-            mode: "live",
-        });
-        assertEquals(result.httpStatus, 200);
-        assertEquals(result.isProviderError, false);
-        assert((result.usage.credits.default ?? 0) > 0);
-        assertEquals(
-            "credits" in (result.output as Record<string, Json>),
-            false,
-        );
-    },
+                {
+                    advertiserId: "AR16396071307843731457",
+                    advertiserIds: ["AR16396071307843731457"],
+                },
+            ]],
+            [AMAZON_SEARCH, [{}, {
+                query: "earbuds",
+                url: "https://www.amazon.com/s?k=earbuds",
+            }]],
+            [AMAZON_PRODUCT, [{}, {
+                productId: "B0BQPNMXQV",
+                url: "https://www.amazon.com/dp/B0BQPNMXQV",
+            }]],
+            [REDDIT_SEARCH, [{ query: "!!!" }, { query: "   " }]],
+        ]
+    ) {
+        const unit = await testSealedUnit(id);
+        for (const badBody of badBodies) {
+            await assertRejects(
+                () => estimateEndpoint(unit, { body: badBody }),
+                Error,
+                undefined,
+                `${id} ${JSON.stringify(badBody)}`,
+            );
+        }
+    }
+
+    // Valid selector arms pass local validation & materialize binding defaults.
+    const metaAds = await testSealedUnit(META_ADS);
+    assertEquals(
+        await estimateEndpoint(metaAds, {
+            body: { query: "shoes", pageIds: ["12345"] },
+        }),
+        { credits: { default: 0.5 }, evidence: { RESULT: 30 } },
+    );
+    assertEquals(
+        await estimateEndpoint(metaAds, {
+            body: { pageId: "12345", query: "shoes" },
+        }),
+        { credits: { default: 0.5 }, evidence: { RESULT: 30 } },
+    );
+
+    const reddit = await testSealedUnit(REDDIT_SEARCH);
+    assertEquals(
+        await estimateEndpoint(reddit, { body: { query: "러닝화 추천" } }),
+        { credits: { default: 0.5 }, evidence: { CALL: 1 } },
+    );
 });
+
+Deno.test("queryingai schemas: binding defaults preserve field descriptions", async () => {
+    const bundle = await testBundle();
+    const checkPropDesc = (id: string, prop: string) => {
+        const schema = bundle.endpoints[id].input.schema.body as Record<
+            string,
+            unknown
+        >;
+        const branches = Array.isArray(schema.anyOf)
+            ? schema.anyOf as Record<string, unknown>[]
+            : [schema];
+        const matching = branches.filter((b) => {
+            const props = b.properties as
+                | Record<string, Record<string, unknown>>
+                | undefined;
+            return props !== undefined && prop in props;
+        });
+        assert(matching.length > 0, `${id} missing property ${prop}`);
+        for (const branch of matching) {
+            const props = branch.properties as Record<
+                string,
+                Record<string, unknown>
+            >;
+            assert(
+                typeof props[prop].description === "string" &&
+                    props[prop].description.length > 0,
+                `${id}.${prop} lost its description`,
+            );
+        }
+    };
+    checkPropDesc(GOOGLE_NEWS, "pages");
+    checkPropDesc(GOOGLE_SEARCH, "pages");
+    checkPropDesc(GOOGLE_PLACES, "limit");
+    checkPropDesc(META_ADS, "limit");
+    checkPropDesc(GOOGLE_ADS, "limit");
+});
+
+// ---------------------------------------------------------------------------
+// 6. Gated live tests across all 20 endpoints (auto-skip without key)
+// ---------------------------------------------------------------------------
+
+const liveCases: { id: string; body: Record<string, Json> }[] = [
+    {
+        id: CHATGPT,
+        body: { prompt: "What is the capital of France?", country: "US" },
+    },
+    {
+        id: PERPLEXITY,
+        body: { prompt: "What is the capital of France?", country: "US" },
+    },
+    {
+        id: GEMINI,
+        body: { prompt: "What is the capital of France?", country: "US" },
+    },
+    {
+        id: GOOGLE_AIO,
+        body: { query: "how do heat pumps work", country: "US" },
+    },
+    {
+        id: GOOGLE_AIMODE,
+        body: { query: "how do heat pumps work", country: "US" },
+    },
+    {
+        id: BING_COPILOT,
+        body: { prompt: "What is the capital of France?", country: "US" },
+    },
+    {
+        id: BING_AIMODE,
+        body: { query: "how do heat pumps work", country: "US" },
+    },
+    {
+        id: META_AI,
+        body: { prompt: "What is the capital of France?", country: "US" },
+    },
+    {
+        id: GOOGLE_SEARCH,
+        body: { query: "best running shoes", country: "US" },
+    },
+    {
+        id: GOOGLE_NEWS,
+        body: { query: "semiconductor industry", country: "US" },
+    },
+    {
+        id: GOOGLE_PLACES,
+        body: {
+            query: "coffee shop",
+            city: "San Francisco, California, United States",
+            country: "US",
+        },
+    },
+    {
+        id: WEB_SEARCH,
+        body: {
+            query: "querying.ai API documentation",
+            type: "standard",
+            numResults: 3,
+        },
+    },
+    {
+        id: WEB_SCRAPE,
+        body: { urls: ["https://example.com"], markdown: true },
+    },
+    {
+        id: AMAZON_SEARCH,
+        body: { query: "wireless earbuds", limit: 5 },
+    },
+    {
+        id: AMAZON_PRODUCT,
+        body: { productId: "B0CHWRXH8B" },
+    },
+    {
+        id: GOOGLE_SHOPPING,
+        body: { query: "wireless earbuds", limit: 5 },
+    },
+    {
+        id: YOUTUBE_TRANSCRIPT,
+        body: { videoId: "dQw4w9WgXcQ", languages: ["en"], maxSegments: 10 },
+    },
+    {
+        id: REDDIT_SEARCH,
+        body: { query: "running shoes", limit: 5 },
+    },
+    {
+        id: META_ADS,
+        body: { query: "running shoes", country: "US", limit: 5 },
+    },
+    {
+        id: GOOGLE_ADS,
+        body: { domain: "nike.com", country: "US", limit: 5 },
+    },
+];
+
+for (const live of liveCases) {
+    Deno.test({
+        name: `${live.id} live: executes and settles against rate card`,
+        ignore: liveSkip("queryingai"),
+        fn: async () => {
+            const unit = await testSealedUnit(live.id);
+            const result = await runEndpoint({
+                unit,
+                input: { body: live.body },
+                mode: "live",
+            });
+            assertEquals(result.httpStatus, 200);
+            assertEquals(result.isProviderError, false);
+            assert((result.usage.credits.default ?? 0) > 0);
+            if (live.id !== WEB_SCRAPE) {
+                assertEquals(
+                    "credits" in (result.output as Record<string, Json>),
+                    false,
+                );
+            }
+            assertEquals(
+                result.usage.mismatch,
+                undefined,
+                `${live.id} billing mismatch: ${JSON.stringify(result.usage)}`,
+            );
+        },
+    });
+}

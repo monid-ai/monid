@@ -1,6 +1,14 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { z } from "zod";
 import { TASK_TIMEOUTS, taskLifecycle } from "../../../schema/lifecycle.ts";
-import { zGoogleAdsTransparencySearchBody } from "./schema/inputs.ts";
+import {
+    zGoogleAdsAdvertiserIdArm,
+    zGoogleAdsAdvertiserIdsArm,
+    zGoogleAdsDomainArm,
+    zGoogleAdsLimit,
+} from "./schema/inputs.ts";
+
+const limitBinding = { limit: zGoogleAdsLimit.default(30) };
 
 export default defineEndpoint({
     meta: {
@@ -21,17 +29,19 @@ export default defineEndpoint({
             "Billing: 0.5 credits per 30 ads returned (minimum 0.5 credits), " +
             "plus 0.5 credits per 5 ads detailed when details: true (max " +
             "limit 100 with details: true; max limit 500 without).",
-            "Requires advertiserId, advertiserIds or domain. startDate and " +
-            "endDate must be provided together. Failed tasks cost 0 credits.",
+            "Requires exactly one of advertiserId, advertiserIds or domain. " +
+            "startDate and endDate must be provided together. Failed tasks " +
+            "cost 0 credits.",
         ],
     },
     request: { method: "POST", path: "/ads/google-ads-transparency/search" },
     input: {
         schema: {
-            body: zGoogleAdsTransparencySearchBody.extend({
-                limit: zGoogleAdsTransparencySearchBody.shape.limit.unwrap()
-                    .default(30),
-            }),
+            body: z.union([
+                zGoogleAdsAdvertiserIdArm.extend(limitBinding),
+                zGoogleAdsAdvertiserIdsArm.extend(limitBinding),
+                zGoogleAdsDomainArm.extend(limitBinding),
+            ]),
         },
     },
     timeouts: TASK_TIMEOUTS,
@@ -62,11 +72,14 @@ export default defineEndpoint({
         },
         estimate: ({ data }) => {
             const body = data.input.body;
+            // JSON-Schema defaults inside anyOf arms are documented at the
+            // binding above but not materialized by AJV.
+            const limit = body.limit ?? 30;
             return {
                 counts: {
-                    ad_batch: body.limit,
+                    ad_batch: limit,
                     ...(body.details === true
-                        ? { detailed_ad_batch: body.limit }
+                        ? { detailed_ad_batch: limit }
                         : {}),
                 },
             };

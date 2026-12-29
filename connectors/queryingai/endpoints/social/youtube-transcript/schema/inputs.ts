@@ -1,16 +1,6 @@
 import { z } from "zod";
 
-/**
- * querying.ai POST /v1/social/youtube/transcript request body mirror.
- * Accepts either `videoId` or `url` (mutually exclusive).
- */
-export const zYoutubeTranscriptBody = z.strictObject({
-    videoId: z.string().min(1).max(2048).optional().describe(
-        "YouTube video ID (e.g. dQw4w9WgXcQ) or video URL. Send videoId or url.",
-    ),
-    url: z.url().optional().describe(
-        "YouTube video URL to read captions from in place of videoId.",
-    ),
+const sharedFields = {
     languages: z.array(z.string().min(1)).min(1).max(10).optional().describe(
         'Preferred caption language codes in priority order (e.g. ["en", "ko"], up to 10).',
     ),
@@ -26,4 +16,24 @@ export const zYoutubeTranscriptBody = z.strictObject({
     regionCode: z.string().regex(/^[A-Za-z]{2}$/).optional().describe(
         "Two-letter YouTube region code (e.g. US, KR, JP).",
     ),
-});
+};
+
+/**
+ * querying.ai POST /v1/social/youtube/transcript request body mirror.
+ * Strict union enforces sending either `videoId` or `url`, never neither or
+ * both.
+ */
+export const zYoutubeTranscriptBody = z.union([
+    z.strictObject({
+        videoId: z.string().min(1).max(2048).describe(
+            "YouTube video ID (e.g. dQw4w9WgXcQ) or video URL.",
+        ),
+        ...sharedFields,
+    }),
+    z.strictObject({
+        url: z.url().describe(
+            "YouTube video URL to read captions from in place of videoId.",
+        ),
+        ...sharedFields,
+    }),
+]);

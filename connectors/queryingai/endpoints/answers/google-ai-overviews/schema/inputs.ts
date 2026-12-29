@@ -10,18 +10,7 @@ import {
     zUule,
 } from "../../../../schema/common.ts";
 
-/**
- * querying.ai POST /v1/answers/google-ai-overviews request body mirror.
- * Accepts either `query` or a complete Google search `url` (mutually
- * exclusive; querying.ai returns 422 if neither or both are sent).
- */
-export const zGoogleAiOverviewsBody = z.strictObject({
-    query: zQuery.optional().describe(
-        "Google search query to trigger an AI Overview. Send query or url, not both.",
-    ),
-    url: z.url().optional().describe(
-        "Complete google.com/search URL to read instead of query. Mutually exclusive with query.",
-    ),
+const sharedFields = {
     country: zCountry.optional(),
     hl: zHl.optional(),
     state: zState.optional(),
@@ -46,4 +35,24 @@ export const zGoogleAiOverviewsBody = z.strictObject({
         ),
     }).optional().describe("Optional response fields and add-ons."),
     ...brandAnalysisFields,
-});
+};
+
+/**
+ * querying.ai POST /v1/answers/google-ai-overviews request body mirror.
+ * Strict union enforces sending either `query` or a Google search `url`,
+ * never neither or both.
+ */
+export const zGoogleAiOverviewsBody = z.union([
+    z.strictObject({
+        query: zQuery.describe(
+            "Google search query to trigger an AI Overview.",
+        ),
+        ...sharedFields,
+    }),
+    z.strictObject({
+        url: z.url().describe(
+            "Complete google.com/search URL to read instead of query.",
+        ),
+        ...sharedFields,
+    }),
+]);

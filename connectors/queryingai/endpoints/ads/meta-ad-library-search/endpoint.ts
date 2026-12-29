@@ -1,6 +1,13 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { z } from "zod";
 import { TASK_TIMEOUTS, taskLifecycle } from "../../../schema/lifecycle.ts";
-import { zMetaAdLibrarySearchBody } from "./schema/inputs.ts";
+import {
+    zMetaAdLimit,
+    zMetaAdPageIdArm,
+    zMetaAdQueryArm,
+} from "./schema/inputs.ts";
+
+const limitBinding = { limit: zMetaAdLimit.default(30) };
 
 export default defineEndpoint({
     meta: {
@@ -22,18 +29,18 @@ export default defineEndpoint({
             "credits per completed search). Holds credits based on limit " +
             "(default 30) and settles on actual ads returned via " +
             "credits.creditsCharged.",
-            "Requires query, pageId, or query + pageIds. Failed tasks cost 0 " +
-            "credits.",
+            "Requires query (with optional pageIds) or pageId (with optional " +
+            "query); pageId and pageIds are mutually exclusive. Failed tasks " +
+            "cost 0 credits.",
         ],
     },
     request: { method: "POST", path: "/ads/meta-ad-library/search" },
     input: {
         schema: {
-            body: zMetaAdLibrarySearchBody.extend({
-                limit: zMetaAdLibrarySearchBody.shape.limit.unwrap().default(
-                    30,
-                ),
-            }),
+            body: z.union([
+                zMetaAdQueryArm.extend(limitBinding),
+                zMetaAdPageIdArm.extend(limitBinding),
+            ]),
         },
     },
     timeouts: TASK_TIMEOUTS,
@@ -48,7 +55,9 @@ export default defineEndpoint({
             consumes: { credit: "default", amount: 0.5 },
         },
         estimate: ({ data }) => ({
-            counts: { RESULT: data.input.body.limit },
+            // JSON-Schema defaults inside anyOf arms are documented at the
+            // binding above but not materialized by AJV.
+            counts: { RESULT: data.input.body.limit ?? 30 },
         }),
         evidence: ({ data, utils }) => {
             const returned = utils.json.optionalNum(

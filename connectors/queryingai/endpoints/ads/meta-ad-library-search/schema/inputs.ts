@@ -1,31 +1,18 @@
 import { z } from "zod";
 import { zDateDay } from "../../../../schema/common.ts";
 
-/**
- * querying.ai POST /v1/ads/meta-ad-library/search request body mirror.
- * Requires `query`, `pageId`, or `query` + `pageIds` (`pageId` and `pageIds`
- * are mutually exclusive).
- */
-export const zMetaAdLibrarySearchBody = z.strictObject({
-    query: z.string().min(1).optional().describe(
-        "Keyword query to match in Meta Ad Library ads (required unless pageId is sent; required when pageIds is sent).",
-    ),
-    pageId: z.string().regex(/^\d{1,20}$/).optional().describe(
-        "Single numeric Facebook page ID to list ads for. Mutually exclusive with pageIds.",
-    ),
-    pageIds: z.array(z.string().regex(/^\d{1,20}$/)).min(1).max(10).optional()
-        .describe(
-            "1–10 numeric Facebook page IDs to narrow a keyword query (requires query; mutually exclusive with pageId).",
-        ),
+export const zMetaAdLimit = z.number().int().min(1).max(500).describe(
+    "Maximum ads to return (1–500; default 30). Billed at 0.5 credits per 30 ads (minimum 0.5 credits).",
+);
+
+const sharedFields = {
     country: z.string().regex(/^(?:[A-Za-z]{2}|ALL|all)$/).optional().describe(
         "ISO 3166-1 alpha-2 country code or ALL (default US).",
     ),
     activeStatus: z.enum(["active", "inactive", "all"]).optional().describe(
         "Filter by ad delivery status (default active).",
     ),
-    limit: z.number().int().min(1).max(500).optional().describe(
-        "Maximum ads to return (1–500; default 30). Billed at 0.5 credits per 30 ads (minimum 0.5 credits).",
-    ),
+    limit: zMetaAdLimit.optional(),
     cursor: z.string().min(1).optional().describe(
         "Pagination nextCursor from the previous search response (must match the original search filters).",
     ),
@@ -73,4 +60,38 @@ export const zMetaAdLibrarySearchBody = z.strictObject({
     ]).optional().describe(
         "Result sort order (default impressions_high_to_low).",
     ),
+};
+
+/** Keyword arm: requires `query`, optionally narrows with `pageIds` (excludes `pageId`). */
+export const zMetaAdQueryArm = z.strictObject({
+    query: z.string().min(1).describe(
+        "Keyword query to match in Meta Ad Library ads.",
+    ),
+    pageIds: z.array(z.string().regex(/^\d{1,20}$/)).min(1).max(10).optional()
+        .describe(
+            "1–10 numeric Facebook page IDs to narrow the keyword query.",
+        ),
+    ...sharedFields,
 });
+
+/** Page arm: requires `pageId`, optionally filters with `query` (excludes `pageIds`). */
+export const zMetaAdPageIdArm = z.strictObject({
+    pageId: z.string().regex(/^\d{1,20}$/).describe(
+        "Single numeric Facebook page ID to list ads for.",
+    ),
+    query: z.string().min(1).optional().describe(
+        "Optional keyword filter scoped to this Facebook page.",
+    ),
+    ...sharedFields,
+});
+
+/**
+ * querying.ai POST /v1/ads/meta-ad-library/search request body mirror.
+ * Strict disjoint union enforces `query` (with optional `pageIds`) or `pageId`
+ * (with optional `query`), rejecting empty selectors, `pageIds` without
+ * `query`, and `pageId` + `pageIds` together.
+ */
+export const zMetaAdLibrarySearchBody = z.union([
+    zMetaAdQueryArm,
+    zMetaAdPageIdArm,
+]);

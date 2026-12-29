@@ -27,8 +27,16 @@ export const TASK_TIMEOUTS = {
     pollMs: 3_000,
 } as const;
 
-export const taskStart: LifecycleStartFn = async ({ utils }) => {
-    const res = await utils.request();
+export const taskStart: LifecycleStartFn = async ({ data, utils }) => {
+    // Cap the server's synchronous hold (RFC 7240) below requestMs (65 s) so
+    // long-running tasks return 202 + task.id cleanly for taskPoll instead of
+    // timing out the HTTP socket.
+    const res = await utils.request({
+        headers: {
+            ...data.request.headers,
+            Prefer: "wait=45",
+        },
+    });
     if (res.status < 200 || res.status >= 300) {
         return {
             kind: "COMPLETED",

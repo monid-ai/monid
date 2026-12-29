@@ -1,6 +1,13 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { z } from "zod";
 import { TASK_TIMEOUTS, taskLifecycle } from "../../../schema/lifecycle.ts";
-import { zGoogleSearchBody } from "./schema/inputs.ts";
+import {
+    zGoogleSearchPages,
+    zGoogleSearchQueryArm,
+    zGoogleSearchUrlArm,
+} from "./schema/inputs.ts";
+
+const pageBinding = { pages: zGoogleSearchPages.default(1) };
 
 export default defineEndpoint({
     meta: {
@@ -27,7 +34,17 @@ export default defineEndpoint({
             'default to gotoMode: "live" (2x multiplier: 0.4 credits/page); ' +
             'pass gotoMode: "none" for the 1x base rate (0.2 credits/page).',
             "Standalone aiOverview: true returns only the AI Overview for a " +
-            "flat 1 credit with no live multiplier.",
+            "flat 1 credit with no live multiplier, and cannot be combined " +
+            "with pages > 1, page > 1, non-desktop device, state, location, " +
+            "uule, gotoMode, include.html, include.rawHtml, " +
+            "include.rawResponse or include.aiOverview (vendor returns 422).",
+            "Cross-field rules (enforced by vendor 422): include.html and " +
+            "include.rawHtml are mutually exclusive, cap pages at 10, and " +
+            "cannot be combined with include.rawResponse; render: true " +
+            "requires include.html: true; include.rawResponse applies to " +
+            "page 1 only and cannot be combined with pages > 1, ios/ipad " +
+            "devices, or multi-page mobile/tablet runs; include.aiOverview " +
+            "cannot be combined with page > 1.",
             "Failed tasks and non-2xx responses cost 0 credits. Exact settled " +
             "credits come from credits.creditsCharged.",
         ],
@@ -35,9 +52,10 @@ export default defineEndpoint({
     request: { method: "POST", path: "/serp/google/search" },
     input: {
         schema: {
-            body: zGoogleSearchBody.extend({
-                pages: zGoogleSearchBody.shape.pages.unwrap().default(1),
-            }),
+            body: z.union([
+                zGoogleSearchQueryArm.extend(pageBinding),
+                zGoogleSearchUrlArm.extend(pageBinding),
+            ]),
         },
     },
     timeouts: TASK_TIMEOUTS,
@@ -101,9 +119,12 @@ export default defineEndpoint({
             const renders = body.include?.html === true &&
                 (body.page === undefined || body.page === 1) &&
                 (touch ? body.render !== false : body.render === true);
+            // JSON-Schema defaults inside anyOf arms are documented at the
+            // binding above but not materialized by AJV.
+            const pages = body.pages ?? 1;
             return {
                 counts: {
-                    page: body.pages * mult,
+                    page: pages * mult,
                     ...(hasPlace ? { place_targeting: mult } : {}),
                     ...(body.include?.aiOverview === true
                         ? { ai_overview: mult }
@@ -126,9 +147,12 @@ export default defineEndpoint({
             const renders = body.include?.html === true &&
                 (body.page === undefined || body.page === 1) &&
                 (touch ? body.render !== false : body.render === true);
+            // JSON-Schema defaults inside anyOf arms are documented at the
+            // binding above but not materialized by AJV.
+            const pages = body.pages ?? 1;
             return {
                 counts: {
-                    page: body.pages * mult,
+                    page: pages * mult,
                     ...(hasPlace ? { place_targeting: mult } : {}),
                     ...(body.include?.aiOverview === true
                         ? { ai_overview: mult }

@@ -7,8 +7,11 @@ import {
     zUule,
 } from "../../../../schema/common.ts";
 
-/** querying.ai POST /v1/serp/google/places request body mirror. */
-export const zGooglePlacesBody = z.strictObject({
+export const zGooglePlacesLimit = z.number().int().min(1).max(100).describe(
+    "Maximum places to return (1–100; default 20). Billed at 1 credit per page of 20 places. Mutually exclusive with page.",
+);
+
+const sharedFields = {
     query: zQuery.describe(
         'Local business or places search query (e.g. "Reno attorney" or "specialty coffee").',
     ),
@@ -22,12 +25,6 @@ export const zGooglePlacesBody = z.strictObject({
         "Google Maps zoom level (3–21, e.g. 15). Requires location; cannot be combined with mobile device or include.html.",
     ),
     hl: zHl.optional(),
-    limit: z.number().int().min(1).max(100).optional().describe(
-        "Maximum places to return (1–100; default 20). Billed at 1 credit per page of 20 places. Mutually exclusive with page.",
-    ),
-    page: z.number().int().min(1).max(5).optional().describe(
-        "Single Google Places page to fetch (1–5; 1 credit). Mutually exclusive with limit.",
-    ),
     device: z.enum(["desktop", "mobile", "android"]).optional().describe(
         "Device profile (default desktop).",
     ),
@@ -39,4 +36,27 @@ export const zGooglePlacesBody = z.strictObject({
             "Include the raw upstream response payload.",
         ),
     }).optional().describe("Optional response fields."),
+};
+
+/** Single-page arm: `page` is required and `limit` is excluded. */
+export const zGooglePlacesPageArm = z.strictObject({
+    ...sharedFields,
+    page: z.number().int().min(1).max(5).describe(
+        "Single Google Places page to fetch (1–5; 1 credit). Mutually exclusive with limit.",
+    ),
 });
+
+/** Limit arm: `limit` is optional in the mirror and `page` is excluded. */
+export const zGooglePlacesLimitArm = z.strictObject({
+    ...sharedFields,
+    limit: zGooglePlacesLimit.optional(),
+});
+
+/**
+ * querying.ai POST /v1/serp/google/places request body mirror.
+ * Strict union prevents sending `page` and `limit` together.
+ */
+export const zGooglePlacesBody = z.union([
+    zGooglePlacesPageArm,
+    zGooglePlacesLimitArm,
+]);

@@ -10,18 +10,7 @@ import {
     zUule,
 } from "../../../../schema/common.ts";
 
-/**
- * querying.ai POST /v1/answers/google-ai-mode request body mirror.
- * Accepts either `query` or a complete Google search `url` (mutually
- * exclusive).
- */
-export const zGoogleAiModeBody = z.strictObject({
-    query: zQuery.optional().describe(
-        "Query to ask Google AI Mode. Send query or url, not both.",
-    ),
-    url: z.url().optional().describe(
-        "Complete google.com/search URL to read in AI Mode instead of query. Mutually exclusive with query.",
-    ),
+const sharedFields = {
     country: zCountry.optional(),
     hl: zHl.optional(),
     state: zState.optional(),
@@ -46,4 +35,22 @@ export const zGoogleAiModeBody = z.strictObject({
         ),
     }).optional().describe("Optional response fields and add-ons."),
     ...brandAnalysisFields,
-});
+};
+
+/**
+ * querying.ai POST /v1/answers/google-ai-mode request body mirror.
+ * Strict union enforces sending either `query` or a Google search `url`,
+ * never neither or both.
+ */
+export const zGoogleAiModeBody = z.union([
+    z.strictObject({
+        query: zQuery.describe("Query to ask Google AI Mode."),
+        ...sharedFields,
+    }),
+    z.strictObject({
+        url: z.url().describe(
+            "Complete google.com/search URL to read in AI Mode instead of query.",
+        ),
+        ...sharedFields,
+    }),
+]);

@@ -5,9 +5,9 @@ import { zCountry, zHl, zQuery } from "../../../../schema/common.ts";
 export const zGoogleNewsBody = z.strictObject({
     query: zQuery.describe("Google News search query."),
     country: zCountry.optional(),
-    pages: z.number().int().min(1).max(10).optional().describe(
+    pages: z.number().int().min(1).max(10).describe(
         "Number of Google News pages to read (1–10, ~10 articles per page). Costs 1 credit per page.",
-    ),
+    ).optional(),
     device: z.enum(["desktop", "mobile", "android"]).optional().describe(
         "Device profile (default desktop).",
     ),

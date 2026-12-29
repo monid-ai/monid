@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** querying.ai POST /v1/social/reddit/search request body mirror. */
 export const zRedditSearchBody = z.strictObject({
-    query: z.string().min(1).max(500).describe(
+    query: z.string().min(1).max(500).regex(/[\p{L}\p{N}]/u).describe(
         "Search query string (1–500 characters; must contain at least one letter or digit).",
     ),
     subreddit: z.string().min(2).max(200).optional().describe(
