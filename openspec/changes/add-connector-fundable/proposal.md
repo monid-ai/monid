@@ -25,7 +25,7 @@ engine capability.
   - 5 flat lookups (`GET /deals/{id}`, `/deals/{id}/investors`, `/company`,
     `/investor`, `/person`): PER_CALL at 1 credit.
   - 3 fuzzy resolvers (`GET /company/search` `/investor/search`
-    `/person/search`): PER_CALL at 0.1 credit (charged on zero results).
+    `/person/search`): PER_UNIT·RESULT at 0.1 credit per call with matches.
   - 2 permalink resolvers (`GET /industry/search` `/location/search`): FREE.
 - Public identities: every doc's id is its native path except the two
   `{id}` endpoints, pinned to `/deal` and `/deal/investors` (design D1).

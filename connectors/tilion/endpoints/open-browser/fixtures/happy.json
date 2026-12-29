@@ -1,0 +1,57 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: a datacenter session in us (201). Tokens in connect_url and playwright_url were REDACTED at capture. Hand-adjusted 2026-12-08 for the residential-by-default connector: the request body carries residential true (added by toRequest) and the response exit_tier is residential, exit redacted; the rest of the body is the captured 201.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session",
+                "body": {
+                    "region": "us",
+                    "residential": true
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "state": "ready",
+                    "mode": "ephemeral",
+                    "verification": null,
+                    "region": "us",
+                    "exit": "REDACTED",
+                    "exit_tier": "residential",
+                    "exit_state": null,
+                    "exit_error": null,
+                    "exit_session": null,
+                    "owner": "REDACTED",
+                    "created_at": 1796626755.4034765,
+                    "last_active": 1796626755.413898,
+                    "idle_timeout": 300.0,
+                    "ttl": 3600.0,
+                    "expires_at": 1796627055.413898,
+                    "connect_url": "wss://east.back.tilion.dev/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/cdp?token=REDACTED",
+                    "connect_expires_in": 1800.0,
+                    "playwright_url": "wss://east.back.tilion.dev/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/playwright?token=REDACTED",
+                    "persona": "tenant-314e5055eb398f3f9fd71446",
+                    "device": {
+                        "platform": "Win32",
+                        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046B3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+                        "screen": "1536x864",
+                        "class": "windows-low"
+                    },
+                    "site_check": null,
+                    "full_browser": false,
+                    "geo_applied": null,
+                    "geo_unsupported": null,
+                    "replay_url": null,
+                    "fast_input": false,
+                    "ignored_fields": null,
+                    "profile": null,
+                    "end_user_ref": null,
+                    "protected": false
+                }
+            }
+        }
+    ]
+}

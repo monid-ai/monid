@@ -1,0 +1,28 @@
+{
+    "name": "synthetic-402-insufficient-credits",
+    "description": "SYNTHETIC, from docs.tilion.dev/account/billing: the wallet answer (402 insufficient_credits with required, balance and redeem_url). Under Monid's key it is Monid's wallet, so the buyer gets a neutral answer.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session",
+                "body": {
+                    "region": "us",
+                    "residential": true
+                }
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "detail": {
+                        "error": "insufficient_credits",
+                        "message": "Not enough credits: top up to continue.",
+                        "required": 4,
+                        "balance": 1.5,
+                        "redeem_url": "https://tilion.com/redeem"
+                    }
+                }
+            }
+        }
+    ]
+}

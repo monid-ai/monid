@@ -62,6 +62,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Person data: profiles, contact discovery, and enrichment.",
     },
     {
+        id: "influencers",
+        displayName: "Influencers",
+        description: "Influencer and creator data: discovery, audience " +
+            "analytics, contacts, and brand collaborations.",
+    },
+    {
         id: "linkedin",
         displayName: "LinkedIn",
         description: "LinkedIn data: profiles, jobs, posts, and companies.",
@@ -339,8 +345,7 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         id: "legal-research",
         displayName: "Legal Research",
         description:
-            "Primary law: statutes, regulations, court rules, constitutions, " +
-            "and the citations between them.",
+            "Tools to pull US primary law and case law, including statutes, regulations, court rules, court opinions, judges, dockets, citation lookups, amendment history, and more.",
     },
     {
         id: "app-stores",
@@ -390,5 +395,14 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description:
             "Tools to pull public government records, including financial " +
             "disclosures, filings, registries, and more.",
+    },
+    {
+        // Cloud browsers an agent opens and drives: sessions, page actions,
+        // captcha solving (tilion).
+        id: "browser-automation",
+        displayName: "Browser Automation",
+        description:
+            "Cloud browsers an agent opens and drives: sessions, page " +
+            "navigation and actions, and captcha solving.",
     },
 ]);

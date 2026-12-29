@@ -1,0 +1,120 @@
+{
+    "name": "cl-case-statutes-ok",
+    "description": "Statutes Cited by Case: recorded live 2026-12-13.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/cases/USCASE_D6761FFD30B3C775F6EB/statutes?limit=100"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 6,
+                    "limit": 100,
+                    "offset": 0,
+                    "hasMore": false,
+                    "creditsConsumed": 1,
+                    "processingTimeMs": 5210.5,
+                    "caseId": "USCASE_D6761FFD30B3C775F6EB",
+                    "results": [
+                        {
+                            "actId": "USC_T29_C28_S2613",
+                            "citation": "29 U.S.C. § 2613",
+                            "citationText": "29 U.S.C. § 2613(c)(1)",
+                            "corpusType": "statute",
+                            "jurisdiction": "US",
+                            "pinpoints": [
+                                "(a)",
+                                "(c)",
+                                "(c)(1)",
+                                "(e)"
+                            ],
+                            "subsections": [
+                                "a"
+                            ],
+                            "mentionCount": 6,
+                            "resolutionStatus": "resolved"
+                        },
+                        {
+                            "actId": "USC_T28_C83_S1291",
+                            "citation": "28 U.S.C. § 1291",
+                            "citationText": "28 U.S.C. § 1291",
+                            "corpusType": "statute",
+                            "jurisdiction": "US",
+                            "pinpoints": [],
+                            "subsections": [],
+                            "mentionCount": 1,
+                            "resolutionStatus": "resolved"
+                        },
+                        {
+                            "actId": "CFR_T29_P825_S825_115",
+                            "citation": "29 C.F.R. § 825.115",
+                            "citationText": "29 C.F.R. § 825.115(a)",
+                            "corpusType": "regulation",
+                            "jurisdiction": "US",
+                            "pinpoints": [
+                                "(a)"
+                            ],
+                            "subsections": [
+                                "a"
+                            ],
+                            "mentionCount": 1,
+                            "resolutionStatus": "resolved"
+                        },
+                        {
+                            "actId": "CFR_T29_P825_S825_308",
+                            "citation": "29 C.F.R. § 825.308",
+                            "citationText": "29 C.F.R. § 825.308(c)(3)",
+                            "corpusType": "regulation",
+                            "jurisdiction": "US",
+                            "pinpoints": [
+                                "(c)(3)"
+                            ],
+                            "subsections": [
+                                "c.3"
+                            ],
+                            "mentionCount": 1,
+                            "resolutionStatus": "resolved"
+                        },
+                        {
+                            "actId": "USC_T29_C28_S2611",
+                            "citation": "29 U.S.C. § 2611",
+                            "citationText": "29 U.S.C. § 2611(11)",
+                            "corpusType": "statute",
+                            "jurisdiction": "US",
+                            "pinpoints": [
+                                "(11)"
+                            ],
+                            "subsections": [
+                                "11"
+                            ],
+                            "mentionCount": 1,
+                            "resolutionStatus": "resolved"
+                        },
+                        {
+                            "actId": "USC_T29_C28_S2612",
+                            "citation": "29 U.S.C. § 2612",
+                            "citationText": "29 U.S.C. § 2612(a)(1)(D)",
+                            "corpusType": "statute",
+                            "jurisdiction": "US",
+                            "pinpoints": [
+                                "(a)(1)(D)"
+                            ],
+                            "subsections": [
+                                "a.1.D"
+                            ],
+                            "mentionCount": 1,
+                            "resolutionStatus": "resolved"
+                        }
+                    ],
+                    "coverage": {
+                        "complete": true,
+                        "checkedAt": "2026-12-14T00:50:40.863930Z",
+                        "message": null
+                    }
+                }
+            }
+        }
+    ]
+}
