@@ -189,6 +189,19 @@ confirms the end or the receipt stays unread.
 - **THEN** the next tick, or the stop, reads the receipt without ending the
   session a second time
 
+#### Scenario: A stop reads a receipt that is not final
+- **WHEN** a run is stopped, the session ends, the first receipt read still
+  reads "running" with `credits_used` "0.00000" and the second answers 503
+- **THEN** stop settles on neither, reads again without ending the session
+  a second time, and returns a COMPLETED outcome with the final receipt's
+  `credits_used`
+
+#### Scenario: A refused task is stopped before its browser ended
+- **WHEN** the task submit was refused, `start` could not confirm the
+  session end, and the run is stopped
+- **THEN** stop ends the session and returns a COMPLETED outcome with the
+  refusal's status at zero usage, without reading a receipt
+
 #### Scenario: A stopped run cannot be settled
 - **WHEN** every session end fails during `stop`, or the session ends and
   every receipt read fails
