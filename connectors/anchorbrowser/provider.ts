@@ -112,7 +112,13 @@ export default defineProvider({
          *      rate and the per-key request rate.
          *    - the key or the account (401, 402, 403): a missing or wrong
          *      key, "Insufficient credits balance", "Project cost limit
-         *      reached", "User is locked". */
+         *      reached", "User is locked".
+         *
+         *  One answer has no vendor wording to match. A web task Anchor
+         *  refused at submit, whose browser could not be ended at once, is
+         *  answered after the browser ended, and the run state kept only
+         *  the refusal's status. The lifecycle puts that status in the
+         *  body as `refused`, and it is classified the same way. */
         fromError: ({ data, utils }) => {
             const error = utils.json.optionalGet(data.output, "$.error");
             const nested = error !== null && typeof error === "object"
@@ -129,12 +135,14 @@ export default defineProvider({
                 ? data.output
                 : "Anchor Browser API error";
             const said = message.toLowerCase();
-            const isBusy = [
+            const refused = utils.json.optionalGet(data.output, "$.refused");
+            const isBusy = refused === 429 || [
                 "browser quota",
                 "rate limit exceeded",
                 "too many requests",
             ].some((phrase) => said.includes(phrase));
-            const isAccount = [
+            const isAccount = refused === 401 || refused === 402 ||
+                refused === 403 || [
                 "invalid api key",
                 "unauthorized, please log in",
                 "insufficient credits",

@@ -385,6 +385,44 @@ Deno.test(`${ID} submit rejected and the browser cannot be ended at once: the ru
     );
 });
 
+Deno.test(`${ID} submit rate limited: the operator's limit reads as provider_unavailable, at once and when the browser ends later`, async () => {
+    const neutral = {
+        code: "provider_unavailable",
+        message: "Anchor Browser is at capacity. Retry in a minute.",
+    };
+    // the browser ends at once: Anchor's own words are classified
+    const atOnce = await replay("synthetic-task-submit-rate-limited", TASK);
+    assertEquals(atOnce.result.httpStatus, 429);
+    assertEquals(atOnce.result.usage, { credits: {}, evidence: {} });
+    assertEquals(atOnce.result.output, neutral);
+
+    // the three attempts in start fail and the poll ends the browser: only
+    // the status was kept, and the answer is the same, with no `raw`
+    let ends = 0;
+    const later = await replay(
+        "synthetic-task-submit-rate-limited",
+        TASK,
+        (call) => call.startsWith("DELETE ") && ++ends <= 3,
+    );
+    assertEquals(later.result.httpStatus, 429);
+    assertEquals(later.result.usage, { credits: {}, evidence: {} });
+    assertEquals(later.result.output, neutral);
+
+    // and the same when the run is stopped instead
+    ends = 0;
+    const run = await engineFor(
+        "synthetic-task-submit-rate-limited",
+        (call) => call.startsWith("DELETE ") && ++ends <= 3,
+    );
+    const started = await run.loaded.start(TASK);
+    assert(started.kind === "RUNNING");
+    const stopped = await run.loaded.stop(TASK, started.state);
+    assert(stopped.kind === "COMPLETED");
+    assertEquals(stopped.httpStatus, 429);
+    assertEquals(stopped.usage, { credits: {}, evidence: {} });
+    assertEquals(stopped.output, neutral);
+});
+
 Deno.test(`${ID} estimate: max_steps + 1 steps, the browser, and the 15 minute session cap`, async () => {
     const unit = await testSealedUnit(ID);
     const usage = await estimateEndpoint(unit, TASK);
@@ -593,6 +631,19 @@ Deno.test(`${ID} stop: an ended session whose receipt stays unread is UNRESOLVED
         run.issued.filter((call) => call === `GET ${SESSION}`).length,
         4,
     );
+    // the confirmed end is handed back for whoever reconciles: a second
+    // stop only reads the receipt
+    assertEquals(stopped.state.data, { sessionId: "SESSION1", ended: true });
+    const again = await run.loaded.stop(TASK, stopped.state);
+    assert(again.kind === "UNRESOLVED");
+    assertEquals(
+        run.issued.filter((call) => call.startsWith("DELETE ")).length,
+        1,
+    );
+    assertEquals(
+        run.issued.filter((call) => call === `GET ${SESSION}`).length,
+        8,
+    );
 });
 
 Deno.test(`${ID} stop: a receipt that still reads "running" or answers an error does not settle, the next read does`, async () => {
@@ -643,6 +694,53 @@ Deno.test(`${ID} stop on a refused task whose browser was not ended yet: ends it
     );
     assertEquals(stopped.httpStatus, 400);
     assertEquals(stopped.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test(`${ID} stop after the workflow failed: reports FAILED, not a stop, and settles on the receipt`, async () => {
+    const run = await engineFor(
+        "synthetic-task-workflow-failed",
+        once((call) => call.startsWith("DELETE ")),
+    );
+    const started = await run.loaded.start(TASK);
+    assert(started.kind === "RUNNING");
+    // the workflow reads FAILED and the session end fails: the run is
+    // over and only waits to end its browser
+    const polled = await run.loaded.poll(TASK, started.state);
+    assert(polled.kind === "RUNNING");
+    const stopped = await run.loaded.stop(TASK, polled.state);
+    assert(stopped.kind === "COMPLETED");
+    assertEquals(run.consumed(), run.fixture.calls.length);
+    assertEquals(stopped.usage.credits, { default: 0.2106 });
+    const output = stopped.output as Record<string, unknown>;
+    assertEquals(output.status, "FAILED");
+    assertEquals(
+        (output.result as Record<string, unknown>).result,
+        "The task did not complete, so its browser was ended.",
+    );
+});
+
+Deno.test(`${ID} stop after an unanswered submit: reports FAILED and settles on the receipt without ending the session again`, async () => {
+    const run = await engineFor(
+        "synthetic-task-submit-throws",
+        (call) => call.includes("/perform-web-task?sessionId="),
+    );
+    const started = await run.loaded.start(TASK);
+    assert(started.kind === "RUNNING");
+    const stopped = await run.loaded.stop(TASK, started.state);
+    assert(stopped.kind === "COMPLETED");
+    assertEquals(run.consumed(), run.fixture.calls.length);
+    assertEquals(stopped.usage.credits, { default: 0.01003 });
+    assertEquals(
+        run.issued.filter((call) => call.startsWith("DELETE ")).length,
+        1,
+    );
+    const output = stopped.output as Record<string, unknown>;
+    assertEquals(output.status, "FAILED");
+    assert(
+        String((output.result as Record<string, unknown>).result).includes(
+            "did not confirm the task submit",
+        ),
+    );
 });
 
 Deno.test(`${ID} stop after the workflow completed: reads the answer once more and the receipt, does not end the session again`, async () => {

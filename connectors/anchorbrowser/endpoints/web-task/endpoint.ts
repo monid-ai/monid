@@ -40,13 +40,17 @@ import { zWebTaskBody } from "./schema/inputs.ts";
  *     workflow had COMPLETED (it was only waiting to settle) reads
  *     "COMPLETED", with the agent's answer when one more status read
  *     returns it: the run state holds ids and billing signals, never
- *     the answer itself.
+ *     the answer itself. A run stopped after the poll had found it over
+ *     without an answer reads "FAILED", as the poll would have said.
  * A run settles at zero in two cases only: no browser was created (Anchor
  * refused the session), or Anchor refused the task at submit, where the
  * answer is Anchor's own error and the operator keeps the 0.01 credit of
  * the browser it had created. A refused task whose browser could not be
  * ended at once stays open until Anchor confirms the end, then answers
  * the same status: no run completes while its browser may still be up.
+ * Only that status is kept, so it rides in the late answer as `refused`,
+ * and a refusal about the operator's key, account or rate limit (401,
+ * 402, 403, 429) reads `provider_unavailable` there too.
  *
  * Once a run is over (`stage` "completed" or "ended"), every tick first
  * ends the browser until Anchor confirms it, whatever the status read
@@ -489,11 +493,16 @@ export default defineEndpoint({
                 return {
                     kind: "COMPLETED",
                     httpStatus: refused,
-                    // merge() types the literal as Json beside the settled
-                    // output's shape
+                    // Only the refusal's status was kept, so it rides in
+                    // the body: `fromError` gets no HTTP status, and with
+                    // it a refusal about the operator's key, account or
+                    // rate limit reads `provider_unavailable`, as one
+                    // relayed at once does. merge() types the literal as
+                    // Json beside the settled output's shape.
                     output: utils.json.merge({}, {
                         error: "Anchor refused the task, and its browser " +
                             "was ended.",
+                        refused,
                     }),
                 };
             }
@@ -608,15 +617,27 @@ export default defineEndpoint({
             // cap is the last backstop).
             const state = data.lifecycle.state;
             const sessionPath = "/v1/sessions/" + encodeURIComponent(sessionId);
-            // WHAT THE STOP SAYS ABOUT THE TASK. A workflow that had already
-            // COMPLETED was only waiting to settle: it is not reported as
-            // stopped, and its answer is read once more. The run state
-            // holds ids and billing signals, never the answer itself.
+            // WHAT THE STOP SAYS ABOUT THE TASK. A run the poll had already
+            // found over was only waiting to settle, so it is not reported
+            // as stopped. A workflow that had COMPLETED reads "COMPLETED",
+            // and its answer is read once more: the run state holds ids
+            // and billing signals, never the answer itself. A run that was
+            // over without an answer (`stage: "ended"`: the workflow
+            // failed, its status could not be read, or the submit was
+            // never answered) reads "FAILED", as the poll would have
+            // answered it; the vendor's words for the failure are not kept.
             let status = "STOPPED";
             let reason = "The run was stopped before the task finished, " +
                 "so its browser was ended.";
             let answer;
             const workflowId = state.externalRunId;
+            if (state.stage === "ended") {
+                status = "FAILED";
+                reason = workflowId === undefined
+                    ? "Anchor did not confirm the task submit, so its " +
+                        "browser was ended."
+                    : "The task did not complete, so its browser was ended.";
+            }
             if (state.stage === "completed" && workflowId !== undefined) {
                 status = "COMPLETED";
                 reason = "The task completed, but its answer could not be " +
@@ -662,13 +683,16 @@ export default defineEndpoint({
                         }
                     }
                     if (state.data?.refused !== undefined) {
-                        // a task Anchor refused at submit settles at zero
+                        // a task Anchor refused at submit settles at zero;
+                        // the status rides in the body for `fromError`,
+                        // as in the poll
                         return {
                             kind: "COMPLETED",
                             httpStatus: state.data.refused,
                             output: utils.json.merge({}, {
                                 error: "Anchor refused the task, and its " +
                                     "browser was ended.",
+                                refused: state.data.refused,
                             }),
                         };
                     }
@@ -755,6 +779,22 @@ export default defineEndpoint({
                         ? " ended, but its receipt was not read ("
                         : " not confirmed ended (") +
                     last + ")",
+                // A confirmed end is kept for whoever reconciles (WHOLE-STATE:
+                // the full next state), so a later stop only reads the
+                // receipt.
+                ...(isEnded
+                    ? {
+                        state: {
+                            ...(workflowId !== undefined
+                                ? { externalRunId: workflowId }
+                                : {}),
+                            ...(state.stage !== undefined
+                                ? { stage: state.stage }
+                                : {}),
+                            data: { ...state.data, sessionId, ended: true },
+                        },
+                    }
+                    : {}),
             };
         },
     },
