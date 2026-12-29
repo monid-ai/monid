@@ -13,7 +13,10 @@ An answer about the operator's key or account SHALL NOT reach the caller:
 for a missing or wrong key, "Insufficient credits balance", "Project cost
 limit reached", "User is locked", the browser quota and the rate limits,
 `fromError` SHALL answer `{code: "provider_unavailable", message}` with no
-`raw`. Every other error SHALL pass through as `{message, raw}`.
+`raw`. Every other error SHALL pass through as `{message, raw}`. A web task
+refusal that is answered after its browser ended carries the refusal's
+status as `refused` instead of Anchor's words; `fromError` SHALL classify
+401, 402, 403 and 429 there the same way.
 
 #### Scenario: A vendor error about the call is data
 - **WHEN** Web Unlocker answers 422 `{"error":"Could not resolve host"}`
@@ -67,6 +70,13 @@ SHALL NOT carry the session id, a CDP URL or a live-view URL.
   and once Anchor confirms the end the run completes with that status at
   zero usage
 
+#### Scenario: The task submit is rate limited
+- **WHEN** session creation succeeds and the task submit answers 429 with
+  the request rate limit
+- **THEN** the run completes with 429 at zero usage and the output is
+  `{code: "provider_unavailable", message}` with no `raw`, whether the
+  session end is confirmed at once, on a later tick or in `stop`
+
 #### Scenario: A price, tenancy or secrecy control is sent
 - **WHEN** the body carries `model`, `agent`, `provider`,
   `human_intervention`, `secret_values`, `tags` or `sessionId`, or the
@@ -95,7 +105,10 @@ and `steps`, and complete with HTTP 200, output
   return a COMPLETED outcome with `status` "STOPPED". When the workflow had
   already been seen COMPLETED, `status` SHALL be "COMPLETED" and `stop`
   SHALL read the status once more for the agent's `result`; the run state
-  holds ids and billing signals, never the answer.
+  holds ids and billing signals, never the answer. When the poll had
+  already found the run over without an answer (the workflow failed, its
+  status could not be read, or the submit was never answered), `status`
+  SHALL be "FAILED", as the poll would have answered.
 
 A run SHALL NOT complete until Anchor confirms the session ended (2xx, or
 404 for a session it no longer knows) and the receipt is final: a receipt
@@ -189,6 +202,13 @@ confirms the end or the receipt stays unread.
 - **THEN** the next tick, or the stop, reads the receipt without ending the
   session a second time
 
+#### Scenario: A failed run is stopped before it settled
+- **WHEN** the workflow read FAILED, ending the session failed, and the run
+  is then stopped
+- **THEN** stop ends the session, reads its receipt and returns a COMPLETED
+  outcome with `status` "FAILED" and usage credits equal to the session's
+  `credits_used`
+
 #### Scenario: A stop reads a receipt that is not final
 - **WHEN** a run is stopped, the session ends, the first receipt read still
   reads "running" with `credits_used` "0.00000" and the second answers 503
@@ -205,7 +225,9 @@ confirms the end or the receipt stays unread.
 #### Scenario: A stopped run cannot be settled
 - **WHEN** every session end fails during `stop`, or the session ends and
   every receipt read fails
-- **THEN** stop reports UNRESOLVED naming the session
+- **THEN** stop reports UNRESOLVED naming the session, and when the end was
+  confirmed it returns that in the run state, so a later stop only reads
+  the receipt
 
 ### Requirement: Web task usage
 The web task model SHALL be COMPOSITE: `browser` PER_CALL 0.01,

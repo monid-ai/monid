@@ -33,7 +33,8 @@
       run whose browser ended under the agent, a wrong key on both
       endpoints
 - [x] 3.3 Synthetic: workflow FAILED, task status unreadable, browser limit
-      at creation, submit rejected, submit failing at the transport,
+      at creation, submit rejected, submit rate limited, submit failing at
+      the transport,
       transient status lookup, session end and receipt read retried (error
       status, transport failure, a receipt that is not final), a completed
       run surviving a later status error, a completed run whose answer
