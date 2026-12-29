@@ -1,0 +1,50 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: the tab's cookies (values REDACTED at capture; the cookie array is trimmed to the fixture diet's 2 entries).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/context"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "context": {
+                        "url": "https://httpbin.org/cookies",
+                        "cookies": [
+                            {
+                                "name": "WMF-Last-Access",
+                                "value": "REDACTED",
+                                "path": "/",
+                                "secure": true,
+                                "httpOnly": true,
+                                "url": "https://en.wikipedia.org/",
+                                "expires": 1799374212.972272,
+                                "sourcePort": 443,
+                                "priority": "Medium",
+                                "sourceScheme": "Secure"
+                            },
+                            {
+                                "name": "WMF-Last-Access-Global",
+                                "value": "REDACTED",
+                                "path": "/",
+                                "secure": true,
+                                "httpOnly": true,
+                                "domain": ".wikipedia.org",
+                                "expires": 1799374212.972396,
+                                "sourcePort": 443,
+                                "priority": "Medium",
+                                "sourceScheme": "Secure"
+                            }
+                        ],
+                        "localStorage": {},
+                        "sessionStorage": {}
+                    },
+                    "cookies": 18
+                }
+            }
+        }
+    ]
+}

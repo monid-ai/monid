@@ -1,0 +1,102 @@
+{
+    "name": "cl-case-citations-ok",
+    "description": "Case Citations: recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/cases/USCASE_0317200C1D24FE400868/citations?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "caseId": "USCASE_0317200C1D24FE400868",
+                    "results": [
+                        {
+                            "case": {
+                                "caseId": "USCASE_93E3DC88851F1114F5FE",
+                                "caseName": "Planned Parenthood of Southeastern Pa. v. Casey",
+                                "caseNameShort": "Casey",
+                                "caseNameFull": "PLANNED PARENTHOOD OF SOUTHEASTERN PENNSYLVANIA Et Al. v. CASEY, GOVERNOR OF PENNSYLVANIA, Et Al.",
+                                "docketNumber": "91-744",
+                                "court": {
+                                    "courtId": "US_FED_SCOTUS",
+                                    "name": "Supreme Court of the United States",
+                                    "shortName": "Supreme Court",
+                                    "level": "supreme",
+                                    "stateCode": null
+                                },
+                                "decisionDate": "1992-06-29",
+                                "decisionDatePrecision": "day",
+                                "publicationStatus": "published",
+                                "citations": [
+                                    "505 U.S. 833",
+                                    "112 S. Ct. 2791",
+                                    "120 L. Ed. 2d 674"
+                                ],
+                                "sourceUrl": null,
+                                "citedByCount": 2926,
+                                "outcome": null,
+                                "addedAt": "2026-11-21T11:39:36.746892Z",
+                                "updatedAt": "2026-12-05T06:08:39.056741Z",
+                                "firstSeenAt": null,
+                                "sourcePublishedDate": null,
+                                "citeable": "unknown",
+                                "leadOpinionId": "USOP_D1C42AE62D749DB74DD2",
+                                "status": null
+                            },
+                            "mentionCount": 345,
+                            "treatment": "limited",
+                            "category": "caution",
+                            "confidence": 0.76,
+                            "isPartial": false
+                        },
+                        {
+                            "case": {
+                                "caseId": "USCASE_E0C40BBA405395B23437",
+                                "caseName": "Planned Parenthood Association v. Fitzpatrick",
+                                "caseNameShort": "Fitzpatrick",
+                                "caseNameFull": "PLANNED PARENTHOOD ASSOCIATION Et Al., Plaintiffs, Obstetrical Society of Philadelphia, Intervenor-Plaintiff, v. F. Emmett FITZPATRICK, Jr., and Frank S. Beal, Defendants, and Robert P. Kane and the Commonwealth of Pennsylvania, IntervenorDefendants",
+                                "docketNumber": "Civ. A. 74-2440",
+                                "court": {
+                                    "courtId": "US_FED_PAED",
+                                    "name": "District Court, E.D. Pennsylvania",
+                                    "shortName": "E.D. Pennsylvania",
+                                    "level": "trial",
+                                    "stateCode": "PA"
+                                },
+                                "decisionDate": "1975-09-04",
+                                "decisionDatePrecision": "day",
+                                "publicationStatus": "published",
+                                "citations": [
+                                    "401 F. Supp. 554"
+                                ],
+                                "sourceUrl": null,
+                                "citedByCount": 54,
+                                "outcome": null,
+                                "addedAt": "2026-11-21T11:39:36.746892Z",
+                                "updatedAt": "2026-11-25T07:33:58.969485Z",
+                                "firstSeenAt": null,
+                                "sourcePublishedDate": null,
+                                "citeable": "unknown",
+                                "leadOpinionId": "USOP_D296F402A7175F338CBB",
+                                "status": null
+                            },
+                            "mentionCount": 141,
+                            "treatment": "cited",
+                            "category": "neutral",
+                            "confidence": 0.9,
+                            "isPartial": false
+                        }
+                    ],
+                    "count": 2,
+                    "limit": 2,
+                    "offset": 0,
+                    "hasMore": true,
+                    "creditsConsumed": 1,
+                    "processingTimeMs": 4531.3
+                }
+            }
+        }
+    ]
+}

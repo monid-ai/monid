@@ -11,9 +11,9 @@ and that every result then has `page` 1 and `position` counts on from 1.
 #### Scenario: Ten pages on a phone
 - **WHEN** `cloro#monitor/google` runs with `device: "ios"`, `pages: 10` and
   `infiniteScroll: true`
-- **THEN** evidence is `{call: 1, extra_page: 9}` and the card is 23
+- **THEN** evidence is `{call: 1, extra_page: 9}` and the card is 21
 
 #### Scenario: Url depth on a phone
 - **WHEN** `cloro#monitor/google` runs with a `url` whose `num` is 250,
   `device: "mobile"` and `infiniteScroll: true`
-- **THEN** `extra_page` caps at 9 and the card is 23
+- **THEN** `extra_page` caps at 9 and the card is 21

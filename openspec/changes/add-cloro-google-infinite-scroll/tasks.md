@@ -14,5 +14,5 @@
 ## 3. Tests
 
 - [x] 3.1 `provider.test.ts`: the `num=250` card on a phone with
-      `infiniteScroll`, and 10 pages with `infiniteScroll` cost 23
+      `infiniteScroll`, and 10 pages with `infiniteScroll` cost 21
 - [x] 3.2 `deno task check` and `deno test -A connectors/cloro` pass

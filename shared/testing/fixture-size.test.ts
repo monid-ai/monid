@@ -319,6 +319,52 @@ Deno.test("scrubUrlCredentials: query VALUES redacted, url shape intact", () => 
     assertEquals(scrubUrlCredentials("/relative/path"), "/relative/path");
 });
 
+Deno.test("scrubUrlCredentials: userinfo and fragments are redacted without a query", () => {
+    for (
+        const input of [
+            "https://demo:example-password@api.test/file",
+            "https://demo@api.test/file",
+            "https://api.test/file#access_token=example-token",
+        ]
+    ) {
+        const scrubbed = new URL(scrubUrlCredentials(input));
+        assertEquals(scrubbed.username, "");
+        assertEquals(scrubbed.password, "");
+        assertEquals(scrubbed.origin, "https://api.test");
+        assertEquals(scrubbed.pathname, "/file");
+        assertEquals(scrubbed.search, "");
+        assertEquals(
+            scrubbed.hash,
+            input.includes("#") ? `#${REDACTED_QUERY_VALUE}` : "",
+        );
+    }
+});
+
+Deno.test("scrubCalls: redirect credentials are removed and repeated query keys survive", () => {
+    const location = "https://demo:example-password@api.test/file" +
+        "?part=one&other=two&part=three#access_token=example-token";
+    const calls = [{
+        req: { method: "GET", url: "https://api.test/download" },
+        res: { status: 302, headers: { location }, body: null },
+    }];
+    const result = scrubCalls(calls);
+    const scrubbed = new URL(result[0].res.headers!.location);
+    assertEquals(scrubbed.username, "");
+    assertEquals(scrubbed.password, "");
+    assertEquals(scrubbed.hash, `#${REDACTED_QUERY_VALUE}`);
+    assertEquals([...scrubbed.searchParams], [
+        ["part", REDACTED_QUERY_VALUE],
+        ["other", REDACTED_QUERY_VALUE],
+        ["part", REDACTED_QUERY_VALUE],
+    ]);
+    assertEquals(result[0].req, calls[0].req);
+    assertEquals(
+        calls[0].res.headers.location,
+        location,
+        "input is not mutated",
+    );
+});
+
 Deno.test("scrubCalls: a recorded presigned location is redacted before disk", () => {
     const calls = [{
         req: { method: "GET", url: "https://api.test/models/j1/download" },
@@ -360,4 +406,31 @@ Deno.test("zRecordedCall: response headers outside the allowlist are rejected", 
         },
     };
     assertEquals(zRecordedCall.safeParse(smuggled).success, false);
+});
+
+Deno.test("MCP recording: live session is forwarded for execution and redacted before disk", async () => {
+    const sink: Parameters<typeof scrubCalls>[0] = [];
+    const recorded = recordingFetch(() =>
+        Promise.resolve(
+            new Response("{}", {
+                headers: {
+                    "mcp-session-id": "live-opaque-session-token",
+                    "set-cookie": "secret",
+                },
+            }),
+        ), sink);
+    const response = await recorded("https://mcp.parallel.ai/mcp", {
+        method: "POST",
+    });
+    assertEquals(
+        response.headers.get("mcp-session-id"),
+        "live-opaque-session-token",
+    );
+    assertEquals(response.headers.get("set-cookie"), null);
+    assertEquals(scrubCalls(sink)[0].res.headers, {
+        "mcp-session-id": "fixture-session",
+    });
+    assertEquals(zRecordedCall.parse(scrubCalls(sink)[0]).res.headers, {
+        "mcp-session-id": "fixture-session",
+    });
 });

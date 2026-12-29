@@ -23,7 +23,7 @@ https://cloro.com/docs/api-reference/endpoint/monitor-google#results-past-page-3
   to 3 pages, or up to 10 on a phone with `infiniteScroll`.
 - **Tests**: the `num=250` url card now runs on a phone with
   `infiniteScroll`. A new card checks that 10 pages with `infiniteScroll`
-  cost the same as 10 pages (23).
+  cost the same as 10 pages (21).
 
 ## Impact
 
