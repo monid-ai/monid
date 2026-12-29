@@ -13,11 +13,12 @@ const INPUT = { "video": "dQw4w9WgXcQ" };
 const chains = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 
 Deno.test(`${ID} happy (recorded): the receipt settles and leaves the output`, async () => {
+    const fixture = await loadFixture(`${chains}youtube-transcript-ok.json`);
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: { body: INPUT },
         mode: "replay",
-        fixture: await loadFixture(`${chains}youtube-transcript-ok.json`),
+        fixture,
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
@@ -25,9 +26,11 @@ Deno.test(`${ID} happy (recorded): the receipt settles and leaves the output`, a
         credits: { default: 0.001 },
         evidence: { CALL: 1 },
     });
-    const output = result.output as Record<string, unknown>;
-    assertEquals("cost_usd" in output, false);
-    assert((output.data as Record<string, unknown>).text);
+    const { cost_usd: _, ...body } = fixture.calls[0].res.body as Record<
+        string,
+        Json
+    >;
+    assertEquals(result.output, body);
 });
 
 Deno.test(`${ID} recorded 404: free`, async () => {
@@ -66,6 +69,13 @@ Deno.test(`${ID} schema gate: strict input`, async () => {
             "INVALID_INPUT",
         );
     }
+    const near = await runEndpoint({
+        unit,
+        input: { body: { "video": "a", "language": "pt-BR" } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(near.isProviderError, false);
 });
 
 Deno.test({
@@ -82,5 +92,9 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
+        const data = (result.output as Record<string, unknown>)
+            .data as Record<string, unknown>;
+        assert("text" in data);
+        assert("segments" in data);
     },
 });

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { zAmazonCountry } from "../../../schema/common.ts";
+import { zAmazonCountry, zCursor } from "../../../schema/common.ts";
 
 /** `/v1/scrape` options of the `amazon/search` site tool. */
 export const zAmazonSearchBody = z.object({
@@ -7,4 +7,5 @@ export const zAmazonSearchBody = z.object({
         "What to search for.",
     ),
     country: zAmazonCountry.optional(),
+    cursor: zCursor.optional(),
 }).strict();

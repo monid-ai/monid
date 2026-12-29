@@ -1,4 +1,5 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { z } from "zod";
 import { zSearchBody } from "./schema/inputs.ts";
 
 /** `POST /v1/search`. $0.001 per call that returns results; an empty list is free. */
@@ -15,7 +16,15 @@ export default defineEndpoint({
     },
     request: { method: "POST", path: "/v1/search" },
     input: {
-        schema: { body: zSearchBody },
+        schema: {
+            /** Stophy takes up to 100 results, and each further 10 is one
+             *  more call; the cap here keeps one run at one call. */
+            body: zSearchBody.extend({
+                limit: z.number().int().min(1).max(10).describe(
+                    "Results to return, up to 10 (vendor default 10).",
+                ).optional(),
+            }),
+        },
     },
     usage: {
         model: {

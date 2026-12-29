@@ -1,7 +1,7 @@
 import { assertEquals } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import { directTransport, Engine } from "@monid/connector-engine";
-import { loadFixture, testSealedUnit } from "@shared/testing";
+import { loadFixture, testBundle, testSealedUnit } from "@shared/testing";
 
 const chains = fromFileUrl(new URL("./fixtures/", import.meta.url));
 
@@ -49,3 +49,24 @@ for (const [id, provider, capability, options] of TOOLS) {
         ]]);
     });
 }
+
+Deno.test("stophy: all 11 endpoints share the provider's auth, receipt and error fns", async () => {
+    const bundle = await testBundle();
+    const docs = Object.entries(bundle.endpoints)
+        .filter(([id]) => id.startsWith("stophy#"));
+    assertEquals(docs.length, 11);
+    const [, first] = docs[0];
+    for (const [id, doc] of docs) {
+        assertEquals(doc.auth.inject.$fn.key, first.auth.inject.$fn.key, id);
+        assertEquals(
+            doc.usage.consolidate?.$fn.key,
+            first.usage.consolidate?.$fn.key,
+            id,
+        );
+        assertEquals(
+            doc.output.fromError?.$fn.key,
+            first.output.fromError?.$fn.key,
+            id,
+        );
+    }
+});
