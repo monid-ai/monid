@@ -12,6 +12,22 @@ import {
 const ID = "pressa#public_templates";
 const FIXTURES = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 
+Deno.test(`${ID} account: a field that is not on the list stays out`, async () => {
+    const fixture = await loadFixture(`${FIXTURES}templates-ok.json`);
+    const body = fixture.calls[0].res.body as {
+        templates: Record<string, Json>[];
+    };
+    Object.assign(body, { usage: { plan: "pro" } });
+    Object.assign(body.templates[0], { studio_url: "/studio/x" });
+    const { output } = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {},
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(/usage|studio_url/.test(JSON.stringify(output)), false);
+});
+
 Deno.test(`${ID} happy: the gallery is free, and leaves out Pressa's own render address`, async () => {
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),

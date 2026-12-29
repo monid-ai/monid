@@ -18,9 +18,15 @@ export const zPressaCompileBody = z.object({
         "Defaults to pdflatex. Use xelatex or lualatex for fontspec, " +
             "system fonts, or Chinese, Japanese or Korean text.",
     ),
-    assets: z.record(z.string(), z.string()).optional().describe(
-        "Images the source includes (png, jpg, pdf or svg): plain file " +
-            'name, no folders, to base64 content, e.g. {"logo.png": "iVBORw0..."} for ' +
+    assets: z.record(
+        z.string().max(64).regex(
+            /^[a-zA-Z0-9][a-zA-Z0-9_-]*\.[a-zA-Z0-9]+$/,
+        ),
+        z.string(),
+    ).optional().describe(
+        "Images the source includes (png, jpg, pdf or svg): a plain file " +
+            "name (letters, digits, - and _, no folders) to base64 content, " +
+            'e.g. {"logo.png": "iVBORw0..."} for ' +
             "\\includegraphics{logo.png}. Up to 20 files, 25 MB together.",
     ),
 }).strict();

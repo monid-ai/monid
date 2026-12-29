@@ -3,7 +3,7 @@ import { zTemplateSlugPathParams } from "../../schema/common.ts";
 
 /**
  * `GET /public_templates/{slug}`: what a caller needs before rendering.
- * `render_url` is left out for the reason given in ../templates/endpoint.ts.
+ * The allowlist of ../templates/endpoint.ts, plus what only one template has.
  */
 export default defineEndpoint({
     meta: {
@@ -22,7 +22,33 @@ export default defineEndpoint({
     input: { schema: { pathParams: zTemplateSlugPathParams } },
     usage: { model: { kind: UsageModelKind.FREE } },
     output: {
-        fromResponse: ({ data, utils }) =>
-            utils.json.omit(data.output, ["render_url", "render_hint"]),
+        fromResponse: ({ data, utils }) => {
+            const $ = utils.json;
+            const shown = [
+                "slug",
+                "title",
+                "category",
+                "summary",
+                "pairs_with",
+                "document",
+                "design",
+                "colors",
+                "page_url",
+                "preview_image_url",
+                "description",
+                "instructions",
+                "compiler",
+                "schema",
+                "sample_data",
+                "latex_with_placeholders",
+                "license",
+            ];
+            return {
+                template: $.pick(
+                    $.get(data.output, "$.template"),
+                    shown.map((key) => `$.${key}`),
+                ),
+            };
+        },
     },
 });

@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.pressa.dev/api/v1/public_templates/nope"
+                "url": "{{request.origin}}/api/v1/public_templates/nope"
             },
             "res": {
                 "status": 404,

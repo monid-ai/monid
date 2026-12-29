@@ -182,6 +182,9 @@ Deno.test(`${ID} schema gate: LaTeX only, and nothing from the shared library`, 
             { latex: "" },
             { latex, compiler: "context" },
             { latex, assets: { "logo.png": 1 } },
+            { latex, assets: { "../logo.png": "iVBO" } },
+            { latex, assets: { "my logo.png": "iVBO" } },
+            { latex, assets: { [`${"a".repeat(61)}.png`]: "iVBO" } },
             { latex, use_stored_assets: ["logo.png"] },
         ] as Record<string, Json>[]
     ) {
@@ -193,7 +196,11 @@ Deno.test(`${ID} schema gate: LaTeX only, and nothing from the shared library`, 
     }
     // the accepted twin, quoted at one document before it runs
     const quoted = await estimateEndpoint(unit, {
-        body: { latex, compiler: "xelatex", assets: { "logo.png": "iVBO" } },
+        body: {
+            latex,
+            compiler: "xelatex",
+            assets: { "logo-2_b.PNG": "iVBO" },
+        },
     });
     assertEquals(quoted.credits, { default: 1 });
 });

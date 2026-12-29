@@ -14,6 +14,11 @@ const FIXTURES = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 
 Deno.test(`${ID} happy: schema, sample and instructions, for free`, async () => {
     const fixture = await loadFixture(`${FIXTURES}template-ok.json`);
+    const body = fixture.calls[0].res.body as Record<string, Json>;
+    body.usage = { plan: "pro" };
+    Object.assign(body.template as Record<string, Json>, {
+        studio_url: "/studio/x",
+    });
     const result = await runEndpoint({
         unit: await testSealedUnit(ID),
         input: { pathParams: { slug: "classic-invoice" } },
@@ -24,9 +29,10 @@ Deno.test(`${ID} happy: schema, sample and instructions, for free`, async () => 
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, { credits: {}, evidence: {} });
+    // the account's fields are not on the list, wherever they appear
     const recorded = (fixture.calls[0].res.body as Record<string, Json>)
         .template as Record<string, Json>;
-    const { render_url, ...shown } = recorded;
+    const { render_url, studio_url: _, ...shown } = recorded;
     assert(typeof render_url === "string");
     assertEquals(result.output, { template: shown });
 });

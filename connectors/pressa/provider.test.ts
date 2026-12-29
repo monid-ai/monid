@@ -30,11 +30,10 @@ Deno.test("pressa: four endpoints, one auth fn, one error digest", async () => {
     }
 });
 
-Deno.test("pressa: the two calls that make a PDF share one output hook, and so do the two that read", async () => {
+Deno.test("pressa: the two calls that make a PDF share one output hook", async () => {
     const { endpoints } = await testBundle();
     const hook = (id: string) => endpoints[id].output.fromResponse?.$fn.key;
     assertEquals(hook(RENDER), hook(COMPILE));
-    assertEquals(hook(READ), hook(LIST));
 });
 
 Deno.test("pressa: a call that makes a PDF outlives Pressa's own 60 s limit", async () => {

@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://api.pressa.dev/api/v1/public_templates/classic-invoice"
+                "url": "{{request.origin}}/api/v1/public_templates/classic-invoice"
             },
             "res": {
                 "status": 200,

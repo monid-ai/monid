@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://api.pressa.dev/api/v1/public_templates/classic-invoice/render",
+                "url": "{{request.origin}}/api/v1/public_templates/classic-invoice/render",
                 "body": {
                     "data": {
                         "seller": {
