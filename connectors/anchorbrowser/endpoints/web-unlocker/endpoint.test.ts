@@ -158,6 +158,9 @@ Deno.test({
         });
         assertEquals(result.httpStatus, 200, JSON.stringify(result.output));
         assert(String(result.output).includes("Example Domain"));
-        assertEquals(result.usage.credits, { default: 0.00095 });
+        // the flat rate is pinned by the replay and estimate tests: here,
+        // that one call settled on the pool
+        assertEquals(result.usage.evidence, { CALL: 1 });
+        assertEquals(typeof result.usage.credits.default, "number");
     },
 });

@@ -1,6 +1,6 @@
 {
     "name": "synthetic-task-end-retried-under-status-error",
-    "description": "Synthetic: the task completes, ending its session answers 503, and the next status read answers a hard 401. That tick still retries the session end (200) before waiting; the following tick reads COMPLETED, ends the session again (200), and settles on the receipt.",
+    "description": "Synthetic: the task completes, ending its session answers 503, and the next status read answers a hard 401. The run is over, so that tick still ends the session instead of only waiting for the status; the tick after reads COMPLETED again and settles on the receipt.",
     "calls": [
         {
             "req": {
@@ -139,20 +139,6 @@
                             "steps": 2
                         },
                         "sessionId": "SESSION1"
-                    }
-                }
-            }
-        },
-        {
-            "req": {
-                "method": "DELETE",
-                "url": "{{request.origin}}/v1/sessions/SESSION1"
-            },
-            "res": {
-                "status": 200,
-                "body": {
-                    "data": {
-                        "status": "success"
                     }
                 }
             }

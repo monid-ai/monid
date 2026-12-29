@@ -139,20 +139,6 @@
         },
         {
             "req": {
-                "method": "DELETE",
-                "url": "{{request.origin}}/v1/sessions/SESSION1"
-            },
-            "res": {
-                "status": 200,
-                "body": {
-                    "data": {
-                        "status": "success"
-                    }
-                }
-            }
-        },
-        {
-            "req": {
                 "method": "GET",
                 "url": "{{request.origin}}/v1/sessions/SESSION1"
             },

@@ -1,6 +1,6 @@
 {
     "name": "synthetic-task-submit-throws",
-    "description": "Synthetic: the session is created, then the task submit fails at the transport (no answer at all; the test's transport throws for it, so it is not in the chain). Anchor may have accepted the task, so start ends the session at once and keeps the run open instead of failing as retriable. The poll ends the session again (200, as a second DELETE answers), reads the receipt, and the run answers 200 with status FAILED.",
+    "description": "Synthetic: the session is created, then the task submit fails at the transport (no answer at all; the test's transport throws for it, so it is not in the chain). Anchor may have accepted the task, so start ends the session at once and keeps the run open instead of failing as retriable. The poll reads the receipt, and the run answers 200 with status FAILED.",
     "calls": [
         {
             "req": {
@@ -24,20 +24,6 @@
                     "data": {
                         "id": "SESSION1",
                         "hardware": "cloud"
-                    }
-                }
-            }
-        },
-        {
-            "req": {
-                "method": "DELETE",
-                "url": "{{request.origin}}/v1/sessions/SESSION1"
-            },
-            "res": {
-                "status": 200,
-                "body": {
-                    "data": {
-                        "status": "success"
                     }
                 }
             }

@@ -43,13 +43,14 @@ import { zWebTaskBody } from "./schema/inputs.ts";
  * the browser it had created.
  *
  * Once a run is over (`stage` "completed" or "ended"), every tick first
- * ends the browser again until Anchor confirms it, whatever the status
- * read says on that tick: 2xx, which a second DELETE on an ended session
- * also answers, or 404 for a session Anchor no longer knows. Only then is
- * the receipt read, and read again until it is final: a session that
- * still reads "running" reports `credits_used: "0.00000"`. A workflow
- * seen COMPLETED keeps that fact (`stage: "completed"`), so a later
- * status error cannot replace the agent's answer with a failure.
+ * ends the browser until Anchor confirms it, whatever the status read
+ * says on that tick: 2xx, which a DELETE on a session that had already
+ * ended also answers, or 404 for a session Anchor no longer knows. The
+ * confirmation is kept (`ended: true`), so later ticks and a later stop
+ * only read the receipt, and read it again until it is final: a session
+ * that still reads "running" reports `credits_used: "0.00000"`. A
+ * workflow seen COMPLETED keeps that fact (`stage: "completed"`), so a
+ * later status error cannot replace the agent's answer with a failure.
  *
  * BILLING (design D26/D27): 0.01 credit per browser, 0.05 credit per AI
  * step at the default (Standard tier) model, and 0.05 credit per browser
@@ -150,6 +151,10 @@ export default defineEndpoint({
             sessionId: z.string().describe(
                 "The browser session this run created and must end.",
             ),
+            ended: z.boolean().describe(
+                "Set once Anchor confirmed the session ended: from then on " +
+                    "only its receipt is read.",
+            ).optional(),
         }),
         start: async ({ data, utils, logger }) => {
             const created = await utils.http({
@@ -231,16 +236,26 @@ export default defineEndpoint({
             // idempotency key, so a retriable failure here could start the
             // task a second time. The run stays open instead: end the
             // browser now (an accepted task stops with it) and let the poll
-            // confirm the end and settle on the receipt.
+            // settle on the receipt, ending the browser first if this
+            // attempt was not confirmed.
+            let isEnded = false;
             try {
-                await utils.http({ method: "DELETE", path: sessionPath });
+                const gone = await utils.http({
+                    method: "DELETE",
+                    path: sessionPath,
+                });
+                isEnded = (gone.status >= 200 && gone.status < 300) ||
+                    gone.status === 404;
             } catch (_error) {
                 // the poll ends it
             }
             return {
                 kind: "RUNNING",
                 pollAfterMs: 1_000,
-                state: { stage: "ended", data: { sessionId } },
+                state: {
+                    stage: "ended",
+                    data: isEnded ? { sessionId, ended: true } : { sessionId },
+                },
             };
         },
         poll: async ({ data, utils, logger }) => {
@@ -353,42 +368,54 @@ export default defineEndpoint({
             // THE RUN IS OVER. Keep that across ticks (WHOLE-STATE
             // semantics: the full next state, ids included), and end the
             // browser before anything else: a browser still up keeps
-            // billing time. Any failure keeps the run alive, and the next
+            // billing time. A failed end keeps the run alive, and the next
             // tick tries again (bounded by runMs).
-            const next = {
-                pollAfterMs: isLookupDown ? 15_000 : 5_000,
-                state: {
-                    ...(workflowId !== undefined
-                        ? { externalRunId: workflowId }
-                        : {}),
-                    stage: wasCompleted || answer?.status === "COMPLETED"
-                        ? "completed"
-                        : "ended",
-                    data: { sessionId },
-                },
+            const pollAfterMs = isLookupDown ? 15_000 : 5_000;
+            const over = {
+                ...(workflowId !== undefined
+                    ? { externalRunId: workflowId }
+                    : {}),
+                stage: wasCompleted || answer?.status === "COMPLETED"
+                    ? "completed"
+                    : "ended",
             };
             const sessionPath = "/v1/sessions/" + encodeURIComponent(sessionId);
-            let ended;
-            try {
-                ended = await utils.http({
-                    method: "DELETE",
-                    path: sessionPath,
-                });
-            } catch (error) {
-                logger.warn("anchor session end failed, retrying", {
-                    error: String(error),
-                });
-                return { kind: "RUNNING", ...next };
+            if (state.data?.ended !== true) {
+                let ended;
+                try {
+                    ended = await utils.http({
+                        method: "DELETE",
+                        path: sessionPath,
+                    });
+                } catch (error) {
+                    logger.warn("anchor session end failed, retrying", {
+                        error: String(error),
+                    });
+                }
+                if (
+                    ended === undefined ||
+                    (!(ended.status >= 200 && ended.status < 300) &&
+                        ended.status !== 404)
+                ) {
+                    if (ended !== undefined) {
+                        logger.warn("anchor session end failed, retrying", {
+                            status: ended.status,
+                        });
+                    }
+                    return {
+                        kind: "RUNNING",
+                        pollAfterMs,
+                        state: { ...over, data: { sessionId } },
+                    };
+                }
             }
-            if (
-                !(ended.status >= 200 && ended.status < 300) &&
-                ended.status !== 404
-            ) {
-                logger.warn("anchor session end failed, retrying", {
-                    status: ended.status,
-                });
-                return { kind: "RUNNING", ...next };
-            }
+            // The end is confirmed and stays confirmed: from here a tick
+            // only reads, so a later failed DELETE cannot hold up a receipt
+            // that is readable.
+            const next = {
+                pollAfterMs,
+                state: { ...over, data: { sessionId, ended: true } },
+            };
             if (answer === undefined) {
                 // the browser is ended; the task's answer was not readable
                 // on this tick, so the status is read again on the next
@@ -466,7 +493,8 @@ export default defineEndpoint({
             // reconciles before money settles (the session's own 15 minute
             // cap is the last backstop).
             const sessionPath = "/v1/sessions/" + encodeURIComponent(sessionId);
-            let isEnded = false;
+            // an end the poll already confirmed is not sent again
+            let isEnded = data.lifecycle.state.data?.ended === true;
             let last = "no attempt";
             for (let attempt = 0; attempt < 4; attempt++) {
                 if (attempt > 0) await utils.sleep(1_000);
