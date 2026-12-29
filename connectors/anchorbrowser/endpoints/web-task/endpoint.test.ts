@@ -1,4 +1,9 @@
-import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
+import {
+    assert,
+    assertAlmostEquals,
+    assertEquals,
+    assertThrows,
+} from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json, RunInput } from "@shared/core";
 import { directTransport, Engine } from "@monid/connector-engine";
@@ -36,14 +41,16 @@ const LONG_TASK: RunInput = {
 
 /**
  * Replay a chain and record every call the lifecycle actually issues, with
- * the body it sent. The shared replay transport fails on an UNEXPECTED call
- * but not on a call left unmade, and the whole point of this lifecycle is
- * the session DELETE and the receipt read at the end, so `replay` asserts
- * the chain was consumed in full. `consumed` counts the calls the chain
- * served: the lifecycle survives a failed call, so a call the replay
- * refused must not count as a recorded call made. `failOn` makes the
- * transport throw for a call (a connection reset) without consuming the
- * chain; it is asked once per call, so it may count.
+ * the body it sent. The whole point of this lifecycle is the session DELETE
+ * and the receipt read at the end, so a test must know that the lifecycle
+ * made every recorded call and no other. The shared replay transport alone
+ * cannot say so: it does not fail on a call left unmade, and the call it
+ * refuses (one the chain does not hold, or one out of order) only rejects,
+ * which this lifecycle survives like any failed call. `assertConsumed`
+ * checks both: the replay refused no call, and it served the whole chain.
+ * `failOn` makes the transport throw for a call (a connection reset)
+ * without consuming the chain; such a deliberate failure is not a refused
+ * call. It is asked once per call, so it may count.
  *
  * The lifecycle keeps a run alive through a failed call, and replay naps are
  * instant, so a chain that no longer matches would spin until `runMs`. The
@@ -62,6 +69,7 @@ async function engineFor(
         "request.origin": new URL(url).origin,
     });
     const counts = { served: 0, naps: 0 };
+    const refused: string[] = [];
     const bodies: unknown[] = [];
     const loaded = await new Engine({
         transport: directTransport({
@@ -75,9 +83,14 @@ async function engineFor(
                         : undefined,
                 );
                 if (failOn?.(call)) throw new TypeError("connection reset");
-                const response = await served(target, init);
-                counts.served++;
-                return response;
+                try {
+                    const response = await served(target, init);
+                    counts.served++;
+                    return response;
+                } catch (error) {
+                    refused.push(`${call}: ${String(error)}`);
+                    throw error;
+                }
             },
         }),
         sleep: () =>
@@ -85,8 +98,19 @@ async function engineFor(
                 ? Promise.reject(new Error("the run did not settle"))
                 : Promise.resolve(),
     }).load(unit);
-    const consumed = () => counts.served;
-    return { loaded, fixture, issued, bodies, consumed };
+    const assertConsumed = () => {
+        assertEquals(
+            refused,
+            [],
+            "the lifecycle issued a call the chain does not hold",
+        );
+        assertEquals(
+            counts.served,
+            fixture.calls.length,
+            `every recorded call must be made, got: ${issued.join(", ")}`,
+        );
+    };
+    return { loaded, fixture, issued, bodies, assertConsumed };
 }
 
 async function replay(
@@ -97,11 +121,7 @@ async function replay(
 ) {
     const run = await engineFor(name, failOn, issued);
     const result = await run.loaded.run(input);
-    assertEquals(
-        run.consumed(),
-        run.fixture.calls.length,
-        `every recorded call must be made, got: ${issued.join(", ")}`,
-    );
+    run.assertConsumed();
     return { result, issued, bodies: run.bodies };
 }
 
@@ -123,6 +143,33 @@ function assertNoLeak(output: Json) {
         assert(!text.includes(leak), `output must not carry ${leak}`);
     }
 }
+
+Deno.test(`${ID} the replay check: a call the chain does not hold fails it, also when the lifecycle survives the call`, async () => {
+    // This chain ends at the session DELETE. Without the transport failure
+    // its test injects, the stop's receipt reads are calls the chain does
+    // not hold: the replay refuses each, the lifecycle survives that like
+    // any failed call, and every recorded call was still made.
+    const run = await engineFor("synthetic-task-stop-receipt-unread");
+    const started = await run.loaded.start(TASK);
+    assert(started.kind === "RUNNING");
+    const stopped = await run.loaded.stop(TASK, started.state);
+    assert(stopped.kind === "UNRESOLVED");
+    assertEquals(run.issued.length, run.fixture.calls.length + 4);
+    assertThrows(
+        () => run.assertConsumed(),
+        Error,
+        "the lifecycle issued a call the chain does not hold",
+    );
+
+    // and a recorded call left unmade fails it as well
+    const short = await engineFor("task-stopped");
+    await short.loaded.start(LONG_TASK);
+    assertThrows(
+        () => short.assertConsumed(),
+        Error,
+        "every recorded call must be made",
+    );
+});
 
 Deno.test(`${ID} succeeded (recorded 2026-12-07): ends its browser, settles on the session's own credits_used`, async () => {
     const body = {
@@ -233,7 +280,7 @@ Deno.test(`${ID} stop (recorded 2026-12-29): ends the browser and settles what A
     assert(started.kind === "RUNNING");
     const stopped = await run.loaded.stop(LONG_TASK, started.state);
     assert(stopped.kind === "COMPLETED", "a stop settles, it is not void");
-    assertEquals(run.consumed(), run.fixture.calls.length);
+    run.assertConsumed();
     assertEquals(run.issued.slice(-2), [`DELETE ${SESSION}`, `GET ${SESSION}`]);
     assertEquals(stopped.httpStatus, 200);
     assertEquals(stopped.isProviderError, false);
@@ -491,6 +538,7 @@ Deno.test(`${ID} submit rate limited: the operator's limit reads as provider_una
     assert(started.kind === "RUNNING");
     const stopped = await run.loaded.stop(TASK, started.state);
     assert(stopped.kind === "COMPLETED");
+    run.assertConsumed();
     assertEquals(stopped.httpStatus, 429);
     assertEquals(stopped.usage, { credits: {}, evidence: {} });
     assertEquals(stopped.output, neutral);
@@ -733,7 +781,7 @@ Deno.test(`${ID} stop: retries the session end until Anchor confirms it, then se
     const stopped = await run.loaded.stop(TASK, started.state);
     assert(stopped.kind === "COMPLETED");
     assertEquals(stopped.usage.credits, { default: 0.11013 });
-    assertEquals(run.consumed(), run.fixture.calls.length);
+    run.assertConsumed();
     assertEquals(
         run.issued.filter((call) => call.startsWith("DELETE ")).length,
         2,
@@ -749,6 +797,7 @@ Deno.test(`${ID} stop: a session end never confirmed is UNRESOLVED, not silently
     assert(started.kind === "RUNNING");
     const stopped = await run.loaded.stop(TASK, started.state);
     assert(stopped.kind === "UNRESOLVED");
+    run.assertConsumed();
     assert(String(stopped.reason).includes("SESSION1"));
     assert(String(stopped.reason).includes("not confirmed ended"));
     assertEquals(
@@ -767,7 +816,7 @@ Deno.test(`${ID} stop: an ended session whose receipt stays unread is UNRESOLVED
     const stopped = await run.loaded.stop(TASK, started.state);
     assert(stopped.kind === "UNRESOLVED");
     assert(String(stopped.reason).includes("receipt was not read"));
-    assertEquals(run.consumed(), run.fixture.calls.length);
+    run.assertConsumed();
     // the end was confirmed once and is not sent again
     assertEquals(
         run.issued.filter((call) => call.startsWith("DELETE ")).length,
@@ -799,7 +848,7 @@ Deno.test(`${ID} stop: a receipt that still reads "running" or answers an error 
     assert(started.kind === "RUNNING");
     const stopped = await run.loaded.stop(TASK, started.state);
     assert(stopped.kind === "COMPLETED");
-    assertEquals(run.consumed(), run.fixture.calls.length);
+    run.assertConsumed();
     // the "running" receipt reads credits_used "0.00000": settling on it
     // would bill nothing for a run Anchor charged
     assertEquals(stopped.usage.credits, { default: 0.11013 });
@@ -828,7 +877,7 @@ Deno.test(`${ID} stop on a refused task whose browser was not ended yet: ends it
     assert(started.kind === "RUNNING");
     const stopped = await run.loaded.stop(TASK, started.state);
     assert(stopped.kind === "COMPLETED");
-    assertEquals(run.consumed(), run.fixture.calls.length);
+    run.assertConsumed();
     assertEquals(
         run.issued.filter((call) => call.startsWith("DELETE ")).length,
         4,
@@ -856,7 +905,7 @@ Deno.test(`${ID} stop after the workflow failed: reports FAILED, not a stop, and
     assert(polled.kind === "RUNNING");
     const stopped = await run.loaded.stop(TASK, polled.state);
     assert(stopped.kind === "COMPLETED");
-    assertEquals(run.consumed(), run.fixture.calls.length);
+    run.assertConsumed();
     assertEquals(stopped.usage.credits, { default: 0.2106 });
     const output = stopped.output as Record<string, unknown>;
     assertEquals(output.status, "FAILED");
@@ -875,7 +924,7 @@ Deno.test(`${ID} stop after an unanswered submit: reports FAILED and settles on 
     assert(started.kind === "RUNNING");
     const stopped = await run.loaded.stop(TASK, started.state);
     assert(stopped.kind === "COMPLETED");
-    assertEquals(run.consumed(), run.fixture.calls.length);
+    run.assertConsumed();
     assertEquals(stopped.usage.credits, { default: 0.01003 });
     assertEquals(
         run.issued.filter((call) => call.startsWith("DELETE ")).length,
@@ -900,7 +949,7 @@ Deno.test(`${ID} stop after the workflow completed: reads the answer once more a
     const stopped = await run.loaded.stop(TASK, polled.state);
     assert(stopped.kind === "COMPLETED");
     assertEquals(stopped.usage.credits, { default: 0.11017 });
-    assertEquals(run.consumed(), run.fixture.calls.length);
+    run.assertConsumed();
     assertEquals(
         run.issued.filter((call) => call.startsWith("DELETE ")).length,
         1,
@@ -928,7 +977,7 @@ Deno.test(`${ID} stop after the workflow completed, its answer unreadable: still
     assert(polled.kind === "RUNNING");
     const stopped = await run.loaded.stop(TASK, polled.state);
     assert(stopped.kind === "COMPLETED");
-    assertEquals(run.consumed(), run.fixture.calls.length);
+    run.assertConsumed();
     assertEquals(stopped.usage.credits, { default: 0.11017 });
     const output = stopped.output as Record<string, unknown>;
     assertEquals(output.status, "COMPLETED");
@@ -953,7 +1002,7 @@ Deno.test(`${ID} stop with a receipt the poll already read: settles on it withou
     assert(second.kind === "RUNNING");
     const stopped = await run.loaded.stop(TASK, second.state);
     assert(stopped.kind === "COMPLETED");
-    assertEquals(run.consumed(), run.fixture.calls.length);
+    run.assertConsumed();
     assertEquals(stopped.usage.credits, { default: 0.11017 });
     // the receipt was read once, by the poll
     assertEquals(
