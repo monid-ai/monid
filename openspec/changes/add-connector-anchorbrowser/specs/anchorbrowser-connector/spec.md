@@ -105,7 +105,11 @@ SHALL first end the session until Anchor has confirmed it, whatever the
 status read says on that tick, transient errors included. The confirmation
 SHALL be kept in the run state, so a later tick and a later `stop` only read
 the receipt and a later failed end cannot hold up a receipt that is
-readable. Once the workflow has been seen COMPLETED, a later status read
+readable. The receipt SHALL be read on the tick the end is confirmed, also
+when the task's answer is not readable on that tick, and its
+`credits_used`, `duration` and `steps` SHALL be kept in the run state, so a
+later tick or `stop` settles on them without reading the session again.
+Once the workflow has been seen COMPLETED, a later status read
 that is not COMPLETED SHALL NOT replace the agent's result with a failure:
 the run reads the status again for up to twelve ticks and then settles on
 the receipt with a `result` that says the answer could not be read again.
@@ -161,8 +165,9 @@ confirms the end or the receipt stays unread.
 #### Scenario: A completed run meets a later status error
 - **WHEN** the workflow was COMPLETED, the receipt read failed, and the next
   status read answers 401
-- **THEN** the run stays RUNNING, reads COMPLETED again and settles on the
-  receipt with the agent's result
+- **THEN** that tick reads the receipt and keeps it, the run stays RUNNING,
+  reads COMPLETED again and settles on the kept receipt with the agent's
+  result
 
 #### Scenario: The session end fails and the status read errors next
 - **WHEN** the workflow was COMPLETED, ending the session answered 503, and
@@ -173,10 +178,10 @@ confirms the end or the receipt stays unread.
 #### Scenario: A completed run whose status stays unreadable
 - **WHEN** the workflow was COMPLETED, the receipt read failed, and every
   later status read answers 404
-- **THEN** the run reads the status again on twelve ticks, then reads the
-  receipt and completes with HTTP 200, `status` "COMPLETED", a `result`
-  that says the answer could not be read again, and usage credits equal to
-  the session's `credits_used`
+- **THEN** the next tick reads the receipt and keeps it, the run reads the
+  status again on twelve ticks, and then completes with HTTP 200, `status`
+  "COMPLETED", a `result` that says the answer could not be read again, and
+  usage credits equal to the session's `credits_used`
 
 #### Scenario: A confirmed end is not sent again
 - **WHEN** the session end was confirmed and the receipt read then fails, or
