@@ -32,7 +32,8 @@ limit reached", "User is locked", the browser quota and the rate limits,
 ### Requirement: Web Unlocker endpoint
 The connector SHALL provide `POST /v1/tools/fetch/webpage` as
 `anchorbrowser#tools/fetch/webpage` in `web-scraping`, with body `url`
-(http or https, required) and `options.return_partial_on_timeout`
+(http or https, well formed, required) and
+`options.return_partial_on_timeout`
 (boolean, optional), timeouts 150 s / 160 s, and a PER_CALL model of
 0.00095 Anchor credit. The body and `options` SHALL be strict, so a key
 Anchor's page does not document is refused rather than forwarded.
@@ -61,8 +62,10 @@ SHALL NOT carry the session id, a CDP URL or a live-view URL.
 #### Scenario: The task submit is rejected
 - **WHEN** session creation succeeds and the task submit answers non-2xx
 - **THEN** up to three session ends are attempted and the run completes
-  with the submit's status at zero usage. If all three fail, the 2 minute
-  idle timeout ends the browser, since no task was attached
+  with the submit's status at zero usage. If all three fail, the run stays
+  RUNNING with that status in its state, the poll keeps ending the session,
+  and once Anchor confirms the end the run completes with that status at
+  zero usage
 
 #### Scenario: A price, tenancy or secrecy control is sent
 - **WHEN** the body carries `model`, `agent`, `provider`,
@@ -89,7 +92,10 @@ and `steps`, and complete with HTTP 200, output
   as retriable, since Anchor may have accepted the task and a retry would
   start it a second time; the poll then completes with `status` "FAILED";
 - the run is stopped: `stop` SHALL end the session, read its receipt and
-  return a COMPLETED outcome with `status` "STOPPED".
+  return a COMPLETED outcome with `status` "STOPPED". When the workflow had
+  already been seen COMPLETED, `status` SHALL be "COMPLETED" and `stop`
+  SHALL read the status once more for the agent's `result`; the run state
+  holds ids and billing signals, never the answer.
 
 A run SHALL NOT complete until Anchor confirms the session ended (2xx, or
 404 for a session it no longer knows) and the receipt is final: a receipt
@@ -160,6 +166,14 @@ confirms the end or the receipt stays unread.
   the next status read answers 401 or 503
 - **THEN** that tick still ends the session, and the tick after reads
   COMPLETED again and settles on the receipt
+
+#### Scenario: A completed run whose status stays unreadable
+- **WHEN** the workflow was COMPLETED, the receipt read failed, and every
+  later status read answers 404
+- **THEN** the run stays RUNNING until it is out of time, and the stop reads
+  the receipt and completes with HTTP 200, `status` "COMPLETED", a `result`
+  that says the answer could not be read again, and usage credits equal to
+  the session's `credits_used`
 
 #### Scenario: A confirmed end is not sent again
 - **WHEN** the session end was confirmed and the receipt read then fails, or
