@@ -353,6 +353,31 @@ Deno.test(`${ID} transient status lookup: the run stays alive and still settles`
     });
 });
 
+Deno.test(`${ID} status lookup fails at the transport: the run stays alive and still settles`, async () => {
+    const { result } = await replay(
+        "task-succeeded",
+        TASK,
+        once((call) => call.endsWith("/WF1/status")),
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.credits, { default: 0.11019 });
+});
+
+Deno.test(`${ID} submit rejected and the browser cannot be ended: three attempts, then the refusal is relayed`, async () => {
+    const run = await engineFor(
+        "synthetic-task-submit-rejected",
+        (call) => call.startsWith("DELETE "),
+    );
+    const result = await run.loaded.run(TASK);
+    // no task was attached, so the 2 minute idle timeout ends the browser
+    assertEquals(result.httpStatus, 400);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(
+        run.issued.filter((call) => call.startsWith("DELETE ")).length,
+        3,
+    );
+});
+
 Deno.test(`${ID} estimate: max_steps + 1 steps, the browser, and the 15 minute session cap`, async () => {
     const unit = await testSealedUnit(ID);
     const usage = await estimateEndpoint(unit, TASK);
