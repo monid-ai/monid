@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-empty-page-charged",
+    "description": "An empty search above the vendor's 100 free ones in 24 hours: the vendor charges 1 credit, the run settles at zero.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [],
+                    "items": 0,
+                    "credits_charged": 1,
+                    "balance_remaining": 79980,
+                    "cache": "miss",
+                    "request_id": "00000000-0000-4000-8000-000000000000"
+                }
+            }
+        }
+    ]
+}

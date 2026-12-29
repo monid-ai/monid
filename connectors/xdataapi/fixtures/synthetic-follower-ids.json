@@ -1,0 +1,27 @@
+{
+    "name": "synthetic-follower-ids",
+    "description": "Two follower ids, 0.02 credit each.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        "1000000001",
+                        "1000000002"
+                    ],
+                    "collected_at": "2026-12-29T07:00:00Z",
+                    "items": 2,
+                    "credits_charged": 0.04,
+                    "balance_remaining": 79980,
+                    "cache": "miss",
+                    "request_id": "00000000-0000-4000-8000-000000000000"
+                }
+            }
+        }
+    ]
+}

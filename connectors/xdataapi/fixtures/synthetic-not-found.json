@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-not-found",
+    "description": "A profile 404 with the reason, free.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "code": "not_found",
+                        "message": "the account is suspended",
+                        "reason": "suspended"
+                    },
+                    "request_id": "00000000-0000-4000-8000-000000000000"
+                }
+            }
+        }
+    ]
+}
