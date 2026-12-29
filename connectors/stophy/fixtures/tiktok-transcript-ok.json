@@ -1,0 +1,52 @@
+{
+    "name": "tiktok-transcript-ok",
+    "description": "Stophy tiktok/transcript, recorded 2026-12-29. Lists cut to 2 items; authors, cursors and request id are placeholders. Costs $0.001.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "tool": {
+                        "provider": "tiktok",
+                        "capability": "transcript",
+                        "options": {
+                            "video": "https://www.tiktok.com/@nasa/video/7722259756647288077"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "available": [
+                            "eng-US"
+                        ],
+                        "duration_seconds": 144,
+                        "generated": true,
+                        "id": "7722259756647288077",
+                        "language": "eng-US",
+                        "segments": [
+                            {
+                                "end": 3.82,
+                                "start": 0.56,
+                                "text": "R s 25 engines lit"
+                            },
+                            {
+                                "end": 5.96,
+                                "start": 4.48,
+                                "text": "4 3"
+                            }
+                        ],
+                        "text": "R s 25 engines lit 4 3",
+                        "url": "https://www.tiktok.com/@nasa/video/7722259756647288077"
+                    },
+                    "cost_usd": 0.001,
+                    "request_id": "req_placeholder"
+                }
+            }
+        }
+    ]
+}

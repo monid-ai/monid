@@ -16,11 +16,11 @@
 
 ## 3. Endpoints (7)
 
-- [x] 3.1 `chatgpt`: call + raw_data + state_targeting
+- [x] 3.1 `chatgpt`: call + shopping_product + state_targeting
 - [x] 3.2 `gemini`, `copilot`, `perplexity`: call + state_targeting
 - [x] 3.3 `google`: call + extra_page + ai_overview, url depth rule
 - [x] 3.4 `google-news`: call + extra_page, `pages` default 1
-- [x] 3.5 `aimode`: call + expanded_product
+- [x] 3.5 `aimode`: one flat line
 - [x] 3.6 Add the 7 ids to `connectors/ids.lock.json`
 
 ## 4. Fixtures and tests

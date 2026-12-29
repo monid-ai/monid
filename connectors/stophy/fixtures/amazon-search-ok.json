@@ -1,0 +1,79 @@
+{
+    "name": "amazon-search-ok",
+    "description": "Stophy amazon/search, recorded 2026-12-29. Lists cut to 2 items; authors, cursors and request id are placeholders. Costs $0.001.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "tool": {
+                        "provider": "amazon",
+                        "capability": "search",
+                        "options": {
+                            "query": "usb c cable"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "filters": [
+                            {
+                                "group": "Delivery Day",
+                                "label": "Get It by Tomorrow",
+                                "value": "p_90:8308921011"
+                            },
+                            {
+                                "group": "Free Shipping Eligible",
+                                "label": "Free Shipping",
+                                "value": "p_n_free_shipping_afn_mfn:23598027011"
+                            }
+                        ],
+                        "items": [
+                            {
+                                "asin": "B088NRLMPV",
+                                "badges": [
+                                    "Overall Pick"
+                                ],
+                                "bought_past_month": 10000,
+                                "details": "for iPhone 18/17 Series, iPad mini 6, and More",
+                                "image": "https://m.media-amazon.com/images/I/71k0d1eTetL._AC_UY218_.jpg",
+                                "price": {
+                                    "amount": 9.99,
+                                    "currency": "USD"
+                                },
+                                "rating": 4.7,
+                                "rating_count": 94188,
+                                "title": "Anker USB C to USB C Cable, 60W Fast Charging Cable (2-Pack, 6 ft, Black)",
+                                "url": "https://www.amazon.com/dp/B088NRLMPV"
+                            },
+                            {
+                                "asin": "B0C69HB8PM",
+                                "badges": [],
+                                "bought_past_month": 10000,
+                                "details": "Type C Chagrer Fast Charging with 6FT USBC to C Charger Cable for iPhone 18 17 16 15/Pro/Pro Max/iPad",
+                                "image": "https://m.media-amazon.com/images/I/616DMGhopPL._AC_UY218_.jpg",
+                                "price": {
+                                    "amount": 9.99,
+                                    "currency": "USD"
+                                },
+                                "rating": 4.6,
+                                "rating_count": 12676,
+                                "title": "iPhone 18 17 16 15 Charger Fast Charging 2Pack Apple USB C Charger Block",
+                                "url": "https://www.amazon.com/dp/B0C69HB8PM"
+                            }
+                        ],
+                        "next_cursor": "cursor-placeholder",
+                        "total": 86348
+                    },
+                    "cost_usd": 0.001,
+                    "request_id": "req_placeholder"
+                }
+            }
+        }
+    ]
+}

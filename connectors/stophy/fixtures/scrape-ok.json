@@ -1,0 +1,35 @@
+{
+    "name": "scrape-ok",
+    "description": "Stophy scrape, recorded 2026-12-29. Lists cut to 2 items; authors, cursors and request id are placeholders. Costs $0.001.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "url": "https://example.com"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "markdown": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\n\nهذا النطاق مُخصص للاستخدام في أمثلة التوثي",
+                        "metadata": {
+                            "title": "Example Domain",
+                            "language": "en",
+                            "url": "https://example.com/",
+                            "source_url": "https://example.com",
+                            "status_code": 200,
+                            "content_type": "text/html; charset=utf-8",
+                            "proxy_used": "standard"
+                        }
+                    },
+                    "cost_usd": 0.001,
+                    "request_id": "req_placeholder"
+                }
+            }
+        }
+    ]
+}

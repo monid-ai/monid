@@ -1,0 +1,92 @@
+import type { Json } from "@shared/core";
+import { assert, assertEquals, assertRejects } from "@std/assert";
+import { fromFileUrl } from "@std/path";
+import {
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
+
+const ID = "stophy#youtube/search";
+const INPUT = { "query": "rust programming" };
+const chains = fromFileUrl(new URL("../../fixtures/", import.meta.url));
+
+Deno.test(`${ID} happy (recorded): the receipt settles and leaves the output`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: INPUT },
+        mode: "replay",
+        fixture: await loadFixture(`${chains}youtube-search-ok.json`),
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 0.001 },
+        evidence: { RESULT: 1 },
+    });
+    const output = result.output as Record<string, unknown>;
+    assertEquals("cost_usd" in output, false);
+    assert((output.data as Record<string, unknown>).items);
+});
+
+Deno.test(`${ID} empty list: free`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: INPUT },
+        mode: "replay",
+        fixture: await loadFixture(`${chains}empty.json`),
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage.evidence, { RESULT: 0 });
+    assertEquals(result.usage.credits.default ?? 0, 0);
+});
+
+Deno.test(`${ID} recorded 401: free`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: INPUT },
+        mode: "replay",
+        fixture: await loadFixture(`${chains}provider-error.json`),
+    });
+    assertEquals(result.httpStatus, 401);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test(`${ID} schema gate: strict input`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${chains}youtube-search-ok.json`);
+    const bad: Json[] = [
+        {},
+        { "query": "" },
+        { "query": "a", "type": "movie" },
+        { "query": "a", "tpye": "video" },
+    ];
+    for (const body of bad) {
+        await assertRejects(
+            () =>
+                runEndpoint({ unit, input: { body }, mode: "replay", fixture }),
+            Error,
+            "INVALID_INPUT",
+        );
+    }
+});
+
+Deno.test({
+    name: `${ID} live (gated on STOPHY_API_KEY)`,
+    ignore: liveSkip("stophy"),
+    fn: async () => {
+        const result = await runEndpoint({
+            unit: await testSealedUnit(ID),
+            input: { body: INPUT },
+            mode: "live",
+        });
+        assertEquals(
+            result.isProviderError,
+            false,
+            JSON.stringify(result.output),
+        );
+    },
+});

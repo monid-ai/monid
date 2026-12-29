@@ -1,0 +1,64 @@
+{
+    "name": "youtube-search-ok",
+    "description": "Stophy youtube/search, recorded 2026-12-29. Lists cut to 2 items; authors, cursors and request id are placeholders. Costs $0.001.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "tool": {
+                        "provider": "youtube",
+                        "capability": "search",
+                        "options": {
+                            "query": "rust programming"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "items": [
+                            {
+                                "author": {
+                                    "name": "Example Person"
+                                },
+                                "description": "Rust is a memory-safe compiled programming language for building high-performance systems. It has the simplicity of high-level ...",
+                                "duration_seconds": 149,
+                                "id": "5C_HPTJg5ek",
+                                "live": false,
+                                "published": "5 years ago",
+                                "thumbnail": "https://i.ytimg.com/vi/5C_HPTJg5ek/hq720.jpg?sqp=-oaymwEnCNAFEJQDSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLDZlM8Wf5pa8ZJ7dPm0tFMkbdoG4w",
+                                "title": "Rust in 100 Seconds",
+                                "type": "video",
+                                "url": "https://www.youtube.com/watch?v=5C_HPTJg5ek",
+                                "views": 2799764
+                            },
+                            {
+                                "author": {
+                                    "name": "Example Person"
+                                },
+                                "description": "Join the Rust Live Accelerator waitlist: https://letsgetrusty.com/join/ov-0y6RKiIk6cs Let's Get Rusty is the #1 Rust education ...",
+                                "duration_seconds": 750,
+                                "id": "0y6RKiIk6cs",
+                                "live": false,
+                                "published": "1 year ago",
+                                "thumbnail": "https://i.ytimg.com/vi/0y6RKiIk6cs/hq720.jpg?sqp=-oaymwEnCNAFEJQDSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLBI6djtvjQ_E7XcLfgFQO6WcM2JVA",
+                                "title": "Rust for Dummies in 12 Minutes",
+                                "type": "video",
+                                "url": "https://www.youtube.com/watch?v=0y6RKiIk6cs",
+                                "views": 648274
+                            }
+                        ],
+                        "next_cursor": "cursor-placeholder"
+                    },
+                    "cost_usd": 0.001,
+                    "request_id": "req_placeholder"
+                }
+            }
+        }
+    ]
+}

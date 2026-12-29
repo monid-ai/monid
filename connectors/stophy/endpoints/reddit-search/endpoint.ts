@@ -1,51 +1,49 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zRedditSearchBody } from "./schema/inputs.ts";
 
-/**
- * `POST /v1/reddit/search` — Reddit posts, subreddits or users for a
- * query. 1 unit per call, billed only when `results` is non-empty ⇒ leaf
- * PER_UNIT counted off the response.
- */
+/** `POST /v1/scrape` with the `reddit/search` site tool. $0.001 per call that returns results; an empty list is free. */
 export default defineEndpoint({
+    endpoint: "/reddit/search",
     meta: {
         displayName: "Stophy Reddit Search",
-        summary: "Search Reddit posts, subreddits or users.",
-        description: "Search Reddit and get posts (`postId`, `postUrl`, " +
-            "`title`, `text`, `subreddit`, `authorUsername`, `score`, " +
-            "`upvotePercent`, `comments`, `publishedAt`), or subreddits " +
-            "or users with `type`. Narrow with `subreddit`, `sort` and " +
-            "`time`. With a sort other than relevance, a query of several " +
-            "words matches that exact phrase. Page by sending back the " +
-            "response's `cursor`. Best for discussion and opinions.",
-        docsUrl: "https://docs.stophy.dev/api-reference/endpoint/reddit-search",
+        summary: "Find Reddit posts, communities or users.",
+        description:
+            "Find Reddit posts by topic, with title, text, score and comment count. Set `type` for communities or users, or `subreddit` to look in one place. For a post's comments, use `stophy#reddit/post`.",
+        docsUrl: "https://docs.stophy.dev/site-tools",
         categories: ["reddit"],
-        notes: [
-            "1 Stophy call when results come back; an empty answer is free.",
-        ],
+        notes: ["$0.001 per call that returns results; an empty list is free."],
     },
-    request: { method: "POST", path: "/reddit/search" },
-    input: { schema: { body: zRedditSearchBody } },
+    request: { method: "POST", path: "/v1/scrape" },
+    input: {
+        schema: { body: zRedditSearchBody },
+        /** Every site tool shares `POST /v1/scrape`: the caller sends the
+         *  tool's options, and its name is added here. */
+        toRequest: ({ data }) => ({
+            ...data.input,
+            body: {
+                tool: {
+                    provider: "reddit",
+                    capability: "search",
+                    options: data.input.body ?? {},
+                },
+            },
+        }),
+    },
     usage: {
         model: {
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.RESULT,
-            label: "searches with results",
+            label: "calls with results",
             description: "one call that returned at least one result",
-            consumes: { credit: "default", amount: 1 },
+            consumes: { credit: "default", amount: 0.001 },
         },
         estimate: () => ({ counts: { RESULT: 1 } }),
-        /** Bills only when `results` is non-empty — Stophy charges nothing
-         *  for an empty answer. */
+        /** An empty list is free. */
         evidence: ({ data, utils }) => {
-            const results = utils.json.optionalGet(
-                data.output,
-                "$.data.results",
-            );
+            const found = utils.json.optionalGet(data.output, "$.data.items");
             return {
                 counts: {
-                    RESULT: Array.isArray(results) && results.length > 0
-                        ? 1
-                        : 0,
+                    RESULT: Array.isArray(found) && found.length > 0 ? 1 : 0,
                 },
             };
         },

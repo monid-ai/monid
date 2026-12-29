@@ -2,65 +2,26 @@
 
 ## ADDED Requirements
 
-### Requirement: Stophy provider definition
-The stophy provider SHALL declare name `stophy`, `request.baseUrl`
-`https://api.stophy.dev/v1`, auth `presets.auth.bearer()`, a single
-`default` pool labelled "Stophy calls", a provider-level
-`usage.consolidate` that lifts `creditsUsed` out of the response, and a
-provider-level `output.fromError` that reads `$.error.message`.
+### Requirement: The receipt settles the run
+The provider SHALL lift `cost_usd` out of the answer and claim it on the
+`default` US dollar pool. When it is not a number, the claim SHALL be
+omitted so the derived fold decides.
 
-#### Scenario: Catalog surface
-- **WHEN** the bundle is compiled
-- **THEN** exactly `stophy#google/search`, `stophy#google/news`,
-  `stophy#reddit/search`, `stophy#youtube/transcript`,
-  `stophy#youtube/comments`, `stophy#google/maps/search`,
-  `stophy#google/maps/reviews` and `stophy#x/profile` exist
+#### Scenario: A call that returns data
+- **WHEN** any endpoint answers 200 with `cost_usd: 0.001`
+- **THEN** the run settles at 0.001 and the output has no `cost_usd`
 
-### Requirement: Per-call billing, free when nothing is found
-Every endpoint SHALL consume 1 `default` unit per call. The list
-endpoints (`google/search`, `google/news`, `reddit/search`,
-`youtube/comments`, `google/maps/search`, `google/maps/reviews`) SHALL
-bill that unit only when `data.results` is non-empty. `youtube/transcript`
-and `x/profile` SHALL be flat PER_CALL. `google/search` SHALL be a
-COMPOSITE of a `call` component and a `read_page` PER_UNIT component
-(1 unit per result that came back with a non-empty `markdown`), whose
-estimate is `scrapeLimit` (vendor default 3) when `scrapeResults` is on.
+#### Scenario: Nothing found
+- **WHEN** a list endpoint answers 200 with an empty list, or any endpoint
+  answers 404
+- **THEN** the run settles at zero
 
-#### Scenario: Flat settle
-- **WHEN** a `stophy#reddit/search` run returns 200 with results
-- **THEN** it bills 1 unit, evidenced `RESULT: 1`
+### Requirement: Callers send only a tool's options
+The nine site tool endpoints SHALL take the tool's options as the body and
+SHALL send `POST /v1/scrape` with `tool.provider`, `tool.capability` and
+`tool.options`.
 
-#### Scenario: Pages read
-- **WHEN** a `stophy#google/search` run with `scrapeResults: true` returns
-  three results, two carrying `markdown`
-- **THEN** it bills 3 units, evidenced `call: 1, read_page: 2`
-
-#### Scenario: Empty results are free
-- **WHEN** a list endpoint returns 200 with `data.results: []`
-- **THEN** it bills nothing
-
-#### Scenario: Errors are free
-- **WHEN** the vendor answers 401
-- **THEN** the run completes as provider-error data and bills nothing
-
-### Requirement: The vendor meter wins when it reports usage
-`usage.consolidate` SHALL remove `creditsUsed` from the output and SHALL
-report it as the `default` claim only when it is a number above zero; a
-zero SHALL be omitted so the derived fold decides.
-
-#### Scenario: Meter lifted out
-- **WHEN** any run returns 200
-- **THEN** the output has keys `success`, `data` and `requestId`, and no
-  `creditsUsed`
-
-### Requirement: Faithful, strict input mirrors
-Every body SHALL mirror the vendor's endpoint catalog with optionality
-only and SHALL be strict — an unknown key fails INVALID_INPUT. Where the
-vendor takes one of two identifiers (`videoUrl`/`videoId`,
-`placeUrl`/`placeId`, `profileUrl`/`username`, `query`/`topic`), the
-binding SHALL accept exactly one.
-
-#### Scenario: Both identifiers rejected
-- **WHEN** a caller sends both `videoId` and `videoUrl` to
-  `stophy#youtube/transcript`
-- **THEN** the run fails with INVALID_INPUT before any network call
+#### Scenario: A YouTube transcript
+- **WHEN** a caller runs `stophy#youtube/transcript` with `{"video": "x"}`
+- **THEN** the request body is `{"tool": {"provider": "youtube",
+  "capability": "transcript", "options": {"video": "x"}}}`

@@ -105,6 +105,25 @@ Deno.test("selectPricing: an all-past history selects its last entry, upcoming e
     assertEquals(upcoming, []);
 });
 
+Deno.test("selectPricing: order by instant across offsets and unordered history", () => {
+    const legacy = { pricingModel: "legacy" };
+    const active = { startedAt: "2026-09-09T01:00:00+01:00" };
+    const earlier = { startedAt: "2026-09-08T23:59:59Z" };
+    const future = { startedAt: "2026-09-08T20:00:01-04:00" };
+    for (
+        const infos of [
+            [future, active, earlier, legacy],
+            [legacy, earlier, active, future],
+        ]
+    ) {
+        assertEquals(selectPricing(infos, NOW), {
+            effective: active,
+            upcoming: [future],
+        });
+    }
+    assertEquals(selectPricing([future, legacy], NOW).effective, legacy);
+});
+
 // ---------------------------------------------------------------------------
 // checkPricing (D29): scheduled-pin reconciliation + the coverage check
 // ---------------------------------------------------------------------------
@@ -320,4 +339,38 @@ Deno.test("checkPricing (D2): pinning only the FIRST of two joined events is a r
     assertEquals(findings.map((finding) => finding.check), ["rate"]);
     assert(findings[0].message.includes("apify-actor-start + actor_start"));
     assertEquals(repins.map((repin) => repin.live), [0.00006]);
+});
+
+Deno.test("checkPricing: scheduled totals use all events from the same pricing card", () => {
+    const history = [
+        { startedAt: "2026-06-01", a: 0.01, b: 0.02 },
+        { startedAt: "2026-10-01", a: 0.03, b: 0.04 },
+    ].map(({ startedAt, a, b }) => ({
+        startedAt,
+        pricingModel: "PAY_PER_EVENT",
+        pricingPerEvent: {
+            actorChargeEvents: {
+                "apify-actor-start": gold(a),
+                actor_start: gold(b),
+            },
+        },
+    }));
+    for (const amount of [0.07, 0.05]) {
+        const repins: Repin[] = [];
+        const { findings } = checkPricing(
+            docWith({ actor_start: { kind: "PER_CALL", amount } }),
+            actorBody(history),
+            NOW,
+            repins,
+            () => {},
+        );
+        assertEquals(
+            findings.map((f) => f.check),
+            amount === 0.07 ? [] : ["rate"],
+        );
+        assertEquals(
+            repins[0]?.effectiveAt,
+            amount === 0.07 ? "2026-10-01" : undefined,
+        );
+    }
 });

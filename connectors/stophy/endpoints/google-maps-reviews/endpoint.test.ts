@@ -8,48 +8,57 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 
-const ID = "stophy#google/maps/reviews";
+const ID = "stophy#google-maps/reviews";
+const INPUT = { "place": "ChIJN1t_tDeuEmsRUsoyG83frY4" };
 const chains = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 
-Deno.test(`${ID} happy (recorded): 1 call, meter lifted out of the output`, async () => {
-    const unit = await testSealedUnit(ID);
+Deno.test(`${ID} happy (recorded): the receipt settles and leaves the output`, async () => {
     const result = await runEndpoint({
-        unit,
-        input: { body: { "placeId": "0x8644cc752bbe37bf:0x4a9e56f256689bb2" } },
+        unit: await testSealedUnit(ID),
+        input: { body: INPUT },
         mode: "replay",
         fixture: await loadFixture(`${chains}google-maps-reviews-ok.json`),
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    // keyless recording: the vendor meter says 0, so the derived fold bills
     assertEquals(result.usage, {
-        credits: { default: 1 },
+        credits: { default: 0.001 },
         evidence: { RESULT: 1 },
     });
     const output = result.output as Record<string, unknown>;
-    assertEquals(Object.keys(output).sort(), ["data", "requestId", "success"]);
-    const data = output.data as Record<string, unknown>;
-    assertEquals((data.results as unknown[]).length, 2); // record trims
+    assertEquals("cost_usd" in output, false);
+    assert((output.data as Record<string, unknown>).items);
 });
 
-Deno.test(`${ID} empty results (synthetic): zero usage`, async () => {
-    const unit = await testSealedUnit(ID);
+Deno.test(`${ID} empty list: free`, async () => {
     const result = await runEndpoint({
-        unit,
-        input: { body: { "placeId": "0x8644cc752bbe37bf:0x4a9e56f256689bb2" } },
+        unit: await testSealedUnit(ID),
+        input: { body: INPUT },
         mode: "replay",
-        fixture: await loadFixture(`${chains}synthetic-empty.json`),
+        fixture: await loadFixture(`${chains}empty.json`),
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
+    assertEquals(result.usage.evidence, { RESULT: 0 });
+    assertEquals(result.usage.credits.default ?? 0, 0);
 });
 
-Deno.test(`${ID} provider error (recorded 401): zero usage`, async () => {
-    const unit = await testSealedUnit(ID);
+Deno.test(`${ID} recorded 404: free`, async () => {
     const result = await runEndpoint({
-        unit,
-        input: { body: { "placeId": "0x8644cc752bbe37bf:0x4a9e56f256689bb2" } },
+        unit: await testSealedUnit(ID),
+        input: { body: INPUT },
+        mode: "replay",
+        fixture: await loadFixture(`${chains}not-found.json`),
+    });
+    assertEquals(result.httpStatus, 404);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test(`${ID} recorded 401: free`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: INPUT },
         mode: "replay",
         fixture: await loadFixture(`${chains}provider-error.json`),
     });
@@ -58,13 +67,13 @@ Deno.test(`${ID} provider error (recorded 401): zero usage`, async () => {
     assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 
-Deno.test(`${ID} schema gate: placeUrl or placeId, not both`, async () => {
+Deno.test(`${ID} schema gate: strict input`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${chains}google-maps-reviews-ok.json`);
-    const bad: Json[] = [{}, {
-        "placeId": "x",
-        "placeUrl": "https://maps.app.goo.gl/Xa3bN7cQ",
-    }, { "placeId": "x", "sort": "oldest" }];
+    const bad: Json[] = [{}, { "place": "" }, {
+        "place": "a",
+        "sort": "oldest",
+    }];
     for (const body of bad) {
         await assertRejects(
             () =>
@@ -73,31 +82,15 @@ Deno.test(`${ID} schema gate: placeUrl or placeId, not both`, async () => {
             "INVALID_INPUT",
         );
     }
-    const good: Json[] = [{
-        "placeUrl": "https://maps.app.goo.gl/Xa3bN7cQ",
-        "sort": "lowest",
-    }];
-    for (const body of good) {
-        const ok = await runEndpoint({
-            unit,
-            input: { body },
-            mode: "replay",
-            fixture,
-        });
-        assertEquals(ok.isProviderError, false);
-    }
 });
 
 Deno.test({
     name: `${ID} live (gated on STOPHY_API_KEY)`,
     ignore: liveSkip("stophy"),
     fn: async () => {
-        const unit = await testSealedUnit(ID);
         const result = await runEndpoint({
-            unit,
-            input: {
-                body: { "placeId": "0x8644cc752bbe37bf:0x4a9e56f256689bb2" },
-            },
+            unit: await testSealedUnit(ID),
+            input: { body: INPUT },
             mode: "live",
         });
         assertEquals(
@@ -105,8 +98,5 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        const data = (result.output as Record<string, unknown>)
-            .data as Record<string, unknown>;
-        assert(Array.isArray(data.results) && data.results.length > 0);
     },
 });

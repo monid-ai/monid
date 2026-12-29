@@ -1,0 +1,25 @@
+{
+    "name": "cl-case-citations-empty-ok",
+    "description": "Case Citations: nothing matched.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/cases/USCASE_0317200C1D24FE400868/citations?offset=10000"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "caseId": "USCASE_0317200C1D24FE400868",
+                    "results": [],
+                    "count": 0,
+                    "limit": 20,
+                    "offset": 10000,
+                    "hasMore": false,
+                    "creditsConsumed": 1,
+                    "processingTimeMs": 525.4
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,42 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded. The documented v2 success envelope for GET /v2/tiktok/hashtag (https://api.unlimitedscrapers.com/openapi.json): data is TikTok's own objects plus the vendor's id/url, credits_used 1; every value is a placeholder, no real account data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?hashtag=pasta"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": {
+                        "id": "20431",
+                        "url": "https://www.tiktok.com/tag/pasta",
+                        "cid": "20431",
+                        "cha_name": "pasta",
+                        "desc": "Example hashtag",
+                        "view_count": 1000000,
+                        "user_count": 1000,
+                        "use_count": 1000
+                    },
+                    "cursor": null,
+                    "has_more": false,
+                    "credits_used": 1,
+                    "credits_remaining": 99999,
+                    "request_id": "00000000-0000-4000-8000-000000000001",
+                    "endpoint": "hashtag",
+                    "target": {
+                        "hashtag": "example",
+                        "ch_id": "1000001"
+                    },
+                    "meta": {
+                        "attempts": 1,
+                        "duration_ms": 1200
+                    }
+                }
+            }
+        }
+    ]
+}
