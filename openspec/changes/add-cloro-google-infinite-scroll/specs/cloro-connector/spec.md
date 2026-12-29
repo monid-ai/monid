@@ -10,7 +10,7 @@ and that every result then has `page` 1 and `position` counts on from 1.
 
 #### Scenario: Ten pages on a phone
 - **WHEN** `cloro#monitor/google` runs with `device: "ios"`, `pages: 10` and
-  `infiniteScroll: true`
+  `infiniteScroll: true`, and the search returns results
 - **THEN** evidence is `{call: 1, extra_page: 9}` and the card is 21
 
 #### Scenario: Url depth on a phone
