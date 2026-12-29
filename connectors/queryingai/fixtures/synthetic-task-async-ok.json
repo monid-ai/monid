@@ -1,0 +1,90 @@
+{
+    "name": "queryingai task async poll completed (synthetic)",
+    "description": "Synthetic hybrid sync-to-async chain: POST returns 202 PENDING with task.id, first GET /v1/async/task/{id} returns PROCESSING, second GET returns 200 COMPLETED with credits.creditsCharged.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "headers": {
+                    "location": "/v1/async/task/task-async-001"
+                },
+                "body": {
+                    "success": true,
+                    "task": {
+                        "id": "task-async-001",
+                        "taskType": "CHATGPT",
+                        "status": "PENDING",
+                        "priority": 5,
+                        "createdAt": "2026-12-29T12:00:00.000Z",
+                        "latencyMs": null
+                    },
+                    "credits": {
+                        "creditsToCharge": 0,
+                        "creditsCharged": 0
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/async/task/task-async-001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "task": {
+                        "id": "task-async-001",
+                        "taskType": "CHATGPT",
+                        "status": "PROCESSING",
+                        "priority": 5,
+                        "createdAt": "2026-12-29T12:00:00.000Z",
+                        "latencyMs": null
+                    },
+                    "credits": {
+                        "creditsToCharge": 0,
+                        "creditsCharged": 0
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/async/task/task-async-001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "task": {
+                        "id": "task-async-001",
+                        "taskType": "CHATGPT",
+                        "status": "COMPLETED",
+                        "priority": 5,
+                        "createdAt": "2026-12-29T12:00:00.000Z",
+                        "latencyMs": 56100
+                    },
+                    "credits": {
+                        "creditsToCharge": 1,
+                        "creditsCharged": 1
+                    },
+                    "response": {
+                        "text": "Example Corp builds developer infrastructure tools.",
+                        "sources": [
+                            {
+                                "url": "https://example.com",
+                                "title": "Example Corp"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,35 @@
+{
+    "name": "queryingai scrape ok (synthetic)",
+    "description": "Synthetic POST /v1/scrape 200 response in Exa contents shape ({ requestId, results, statuses, searchTime }) with no credits receipt.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "requestId": "req-scrape-001",
+                    "results": [
+                        {
+                            "id": "https://example.com/guide",
+                            "url": "https://example.com/guide",
+                            "title": "Example Guide",
+                            "statusCode": 200,
+                            "markdown": "# Example Guide\n\nStructured markdown output."
+                        }
+                    ],
+                    "statuses": [
+                        {
+                            "id": "https://example.com/guide",
+                            "status": "success",
+                            "source": "crawled"
+                        }
+                    ],
+                    "searchTime": 842
+                }
+            }
+        }
+    ]
+}

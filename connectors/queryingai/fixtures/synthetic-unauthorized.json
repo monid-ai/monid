@@ -1,0 +1,23 @@
+{
+    "name": "queryingai unauthorized (synthetic)",
+    "description": "Synthetic querying.ai 401 error body ({ success: false, error: { code, message, timestamp } }).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "success": false,
+                    "error": {
+                        "code": "INVALID_API_KEY",
+                        "message": "Invalid or expired API key",
+                        "timestamp": "2026-12-29T12:00:00.000Z"
+                    }
+                }
+            }
+        }
+    ]
+}
