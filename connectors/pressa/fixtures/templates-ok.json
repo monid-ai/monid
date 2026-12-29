@@ -1,0 +1,58 @@
+{
+    "name": "templates-ok",
+    "description": "The public gallery, recorded from production and trimmed to its first two templates.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "templates": [
+                        {
+                            "slug": "invoice",
+                            "title": "Bold invoice",
+                            "category": "invoice",
+                            "summary": "A branded invoice with a colour header, itemised table and automatic totals and tax.",
+                            "pairs_with": [
+                                "purchase-order",
+                                "packing-slip"
+                            ],
+                            "document": "invoice",
+                            "design": "Bold",
+                            "colors": [
+                                "indigo",
+                                "navy"
+                            ],
+                            "page_url": "https://pressa.dev/templates/invoice",
+                            "preview_image_url": "https://pressa.dev/template-previews/invoice.png",
+                            "render_url": "https://api.pressa.dev/api/v1/public_templates/invoice/render"
+                        },
+                        {
+                            "slug": "classic-invoice",
+                            "title": "Classic invoice",
+                            "category": "invoice",
+                            "summary": "A traditional serif invoice with ruled lines and small-caps labels. Calm and formal.",
+                            "pairs_with": [
+                                "purchase-order",
+                                "packing-slip"
+                            ],
+                            "document": "invoice",
+                            "design": "Classic",
+                            "colors": [
+                                "navy",
+                                "burgundy"
+                            ],
+                            "page_url": "https://pressa.dev/templates/invoice?design=classic-invoice",
+                            "preview_image_url": "https://pressa.dev/template-previews/classic-invoice.png",
+                            "render_url": "https://api.pressa.dev/api/v1/public_templates/classic-invoice/render"
+                        }
+                    ],
+                    "render_hint": "POST /api/v1/public_templates/{slug}/render with {\"data\": {...}} matching the template's schema returns a PDF. Every resume template takes the same data, so the same payload works with any of them."
+                }
+            }
+        }
+    ]
+}

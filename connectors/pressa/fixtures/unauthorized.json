@@ -1,0 +1,22 @@
+{
+    "name": "unauthorized",
+    "description": "A refused key, recorded from production: a 401, no document, nothing billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "latex": "x"
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "unauthorized",
+                    "message": "Invalid or revoked API key."
+                }
+            }
+        }
+    ]
+}

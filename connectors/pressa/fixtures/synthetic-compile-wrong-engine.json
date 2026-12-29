@@ -1,0 +1,38 @@
+{
+    "name": "synthetic-compile-wrong-engine",
+    "description": "Recorded from a local run of Pressa's own API code on a Pro account; ids, host and signature replaced, long text trimmed. Lua code sent to pdflatex: a 422 whose fix mentions a plan.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "latex": "\\documentclass{article}\\usepackage{fontspec}\\begin{document}\\directlua{tex.print(\"x\")}\\end{document}"
+                }
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "error": "compilation_failed",
+                    "message": "This document needs the xelatex or lualatex engine but was compiled with pdflatex.",
+                    "log": "This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex)\nentering extended mode\n(./document.tex\nLaTeX2e <2025-11-01>\nL3 programming layer <2026-01-19>\n(/usr/local/texlive/2025/texmf-dist/tex/latex/base/article.cls\nDocument Class: article 2025/01/22 v1.4n Standard LaTeX document class\n(/usr/local/texlive/2025/texmf-dist/tex/latex/base/size10.clo))\n(/usr/local/texlive/2025/texmf-dist/tex/latex/fontspec/fontspec.sty\n(/usr/local/texlive/2025/texmf-dist/tex/latex/l3",
+                    "line": 101,
+                    "plan": "pro",
+                    "usage": {
+                        "plan": "pro",
+                        "compilations_this_month": 6,
+                        "monthly_limit": 2000
+                    },
+                    "diagnosis": {
+                        "error_class": "wrong_engine",
+                        "summary": "This document needs the xelatex or lualatex engine but was compiled with pdflatex.",
+                        "suggested_fix": "Retry the SAME source with \"compiler\": \"xelatex\" (or \"lualatex\"). Packages such as fontspec and unicode-math only work under those engines; no change to the document is needed. Without an API key, use xelatex: lualatex needs a Pro or Business plan.",
+                        "retryable": true
+                    },
+                    "retryable": true,
+                    "agent_hint": "Retry the SAME source with \"compiler\": \"xelatex\" (or \"lualatex\"). Packages such as fontspec and unicode-math only work under those engines; no change to the document is needed. Without an API key, use xelatex: lualatex needs a Pro or Business plan. Apply this fix to the LaTeX source and call compile again yourself - do not ask the user to fix LaTeX."
+                }
+            }
+        }
+    ]
+}

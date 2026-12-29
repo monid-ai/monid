@@ -1,0 +1,40 @@
+{
+    "name": "synthetic-compile-truncated",
+    "description": "Recorded from a local run of Pressa's own API code on a Pro account; ids, host and signature replaced, long text trimmed. A 104-page document delivered as its first 100, with a warning that names the plan.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "latex": "\\documentclass{article}\\usepackage{pgffor}\\begin{document}\\foreach \\n in {1,...,104}{Page \\n\\newpage}\\end{document}"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "job_id": "00000000-0000-4000-8000-000000000001",
+                    "pdf_url": "https://api.pressa.dev/api/v1/pdfs/00000000-0000-4000-8000-000000000001?sig=REDACTED&exp=1798653338",
+                    "expires_at": "2026-12-30T17:55:38Z",
+                    "pages": 100,
+                    "compilation_time_ms": 473,
+                    "assets_count": 0,
+                    "assets_total_bytes": 0,
+                    "stored_assets_used": [],
+                    "ephemeral_assets_used": [],
+                    "usage": {
+                        "plan": "pro",
+                        "compilations_this_month": 2,
+                        "monthly_limit": 2000
+                    },
+                    "total_pages": 104,
+                    "preview": true,
+                    "truncated": true,
+                    "plan_required": "business",
+                    "warning": "Your document has 104 pages and 0 KB of source. The pro plan delivers the first 100 pages; the whole document needs the business plan. Upgrade at https://pressa.dev/pricing.",
+                    "upgrade_url": "https://pressa.dev/pricing"
+                }
+            }
+        }
+    ]
+}

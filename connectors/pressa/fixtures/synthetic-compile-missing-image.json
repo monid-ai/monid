@@ -1,0 +1,39 @@
+{
+    "name": "synthetic-compile-missing-image",
+    "description": "Recorded from a local run of Pressa's own API code on a Pro account; ids, host and signature replaced, long text trimmed. An image the source names but the request did not send: a 422 whose fix mentions an API key.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "latex": "\\documentclass{article}\\usepackage{graphicx}\\begin{document}\\includegraphics{logo.png}\\end{document}"
+                }
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "error": "compilation_failed",
+                    "message": "The file 'logo.png' was referenced but not supplied to the compiler.",
+                    "log": "This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex)\nentering extended mode\n(./document.tex\nLaTeX2e <2025-11-01>\nL3 programming layer <2026-01-19>\n(/usr/local/texlive/2025/texmf-dist/tex/latex/base/article.cls\nDocument Class: article 2025/01/22 v1.4n Standard LaTeX document class\n(/usr/local/texlive/2025/texmf-dist/tex/latex/base/size10.clo))\n(/usr/local/texlive/2025/texmf-dist/tex/latex/graphics/graphicx.sty\n(/usr/local/texlive/2025/texmf-dist/tex/latex/gr",
+                    "line": 1,
+                    "plan": "pro",
+                    "usage": {
+                        "plan": "pro",
+                        "compilations_this_month": 6,
+                        "monthly_limit": 2000
+                    },
+                    "diagnosis": {
+                        "error_class": "missing_asset",
+                        "summary": "The file 'logo.png' was referenced but not supplied to the compiler.",
+                        "suggested_fix": "Send the file in the request's `assets` object as {\"logo.png\": \"<base64>\"} (API key required), or remove the \\includegraphics reference to it.",
+                        "symbol": "logo.png",
+                        "retryable": true
+                    },
+                    "retryable": true,
+                    "agent_hint": "Send the file in the request's `assets` object as {\"logo.png\": \"<base64>\"} (API key required), or remove the \\includegraphics reference to it. Apply this fix to the LaTeX source and call compile again yourself - do not ask the user to fix LaTeX."
+                }
+            }
+        }
+    ]
+}

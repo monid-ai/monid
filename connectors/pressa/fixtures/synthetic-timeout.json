@@ -1,0 +1,30 @@
+{
+    "name": "synthetic-timeout",
+    "description": "A compile stopped at the time limit, written from Pressa's code; the font hint is shortened.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "latex": "x"
+                }
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "error": "compilation_timeout",
+                    "message": "Compilation timed out after 60 seconds. Try simplifying the document or upgrade for a longer timeout. The document asks for \"Foo Sans\".",
+                    "timeout_seconds": 60,
+                    "plan": "pro",
+                    "upgrade_url": "https://pressa.dev/pricing",
+                    "usage": {
+                        "plan": "pro",
+                        "compilations_this_month": 1,
+                        "monthly_limit": 2000
+                    }
+                }
+            }
+        }
+    ]
+}

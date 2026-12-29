@@ -1,0 +1,19 @@
+{
+    "name": "template-not-found",
+    "description": "An unknown slug, recorded from production: a 404 with Pressa's `{error, message}` body.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.pressa.dev/api/v1/public_templates/nope"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "not_found",
+                    "message": "No public template named 'nope'. GET /api/v1/public_templates lists them."
+                }
+            }
+        }
+    ]
+}
