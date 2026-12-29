@@ -38,11 +38,31 @@ const estimate = async (body: Record<string, Json>) =>
 Deno.test(`${ID}: a rendered scrape is the browser rate, the default`, async () => {
     const body = { url: "https://scrapingsandbox.com", fields: FIELDS };
     assertEquals(await estimate(body), BROWSER);
-    assertEquals((await run(body)).usage, BROWSER);
+    const result = await run(body);
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, BROWSER);
+    const fixture = await loadFixture(`${FIXTURES}synthetic-scrape-ok.json`);
+    assertEquals(result.output, fixture.calls[0].res.body);
     assertEquals(
         (await run({ ...body, render: true })).usage,
         BROWSER,
     );
+});
+
+Deno.test(`${ID}: a provider error is data and is not billed`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { url: "https://scrapingsandbox.com", fields: FIELDS } },
+        mode: "replay",
+        fixture: await loadFixture(`${FIXTURES}synthetic-provider-error.json`),
+    });
+    assertEquals(result.httpStatus, 400);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.output, {
+        message: "Status: 403",
+        raw: { message: "Status: 403" },
+    });
 });
 
 Deno.test(`${ID}: render false is a plain fetch at 1 credit`, async () => {
