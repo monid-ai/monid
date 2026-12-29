@@ -31,10 +31,12 @@ import { zWebTaskBody } from "./schema/inputs.ts";
  *     still completes, with `result.status` "error" and the reason.
  *   - the workflow FAILED, or its status can no longer be read: `status`
  *     is "FAILED" and `result` holds the reason.
- *   - the submit was never answered: Anchor may have accepted the task,
- *     so the run stays open instead of failing as retriable (a retry
- *     would start the task a second time). The browser is ended and the
- *     run answers `status` "FAILED".
+ *   - the submit got no verdict (no answer, a 408 or a 5xx, which a hop
+ *     in front of Anchor can send after the task was accepted, or an
+ *     answer that names no task): Anchor may have accepted the task, so
+ *     the run stays open instead of failing as retriable (a retry would
+ *     start the task a second time). The browser is ended and the run
+ *     answers `status` "FAILED".
  *   - the run was stopped: `status` is "STOPPED". A stop that returned
  *     nothing would read as nothing owed. A run stopped after its
  *     workflow had COMPLETED (it was only waiting to settle) reads
@@ -43,29 +45,35 @@ import { zWebTaskBody } from "./schema/inputs.ts";
  *     the answer itself. A run stopped after the poll had found it over
  *     without an answer reads "FAILED", as the poll would have said.
  * A run settles at zero in two cases only: no browser was created (Anchor
- * refused the session), or Anchor refused the task at submit, where the
- * answer is Anchor's own error and the operator keeps the 0.01 credit of
- * the browser it had created. A refused task whose browser could not be
- * ended at once stays open until Anchor confirms the end, then answers
- * the same status: no run completes while its browser may still be up.
- * Only that status is kept, so it rides in the late answer as `refused`,
- * and a refusal about the operator's key, account or rate limit (401,
- * 402, 403, 429) reads `provider_unavailable` there too.
+ * refused the session), or Anchor refused the task at submit (a 4xx
+ * other than 408), where the answer is Anchor's own error and the
+ * operator keeps the 0.01 credit of the browser it had created. A
+ * refused task whose browser could not be ended at once stays open until
+ * Anchor confirms the end, then answers the same status: no run
+ * completes while its browser may still be up. Every refusal carries
+ * its status in the body as `refused`, because `fromError` gets no HTTP
+ * status: with it a refusal about the operator's key, account or rate
+ * limit (401, 402, 403, 429) reads `provider_unavailable` whatever its
+ * wording, at once or late. Anchor's words are not relayed when they
+ * name the session, which a 410 does.
  *
- * Once a run is over (`stage` "completed" or "ended"), every tick first
- * ends the browser until Anchor confirms it, whatever the status read
- * says on that tick: 2xx, which a DELETE on a session that had already
- * ended also answers, or 404 for a session Anchor no longer knows. The
- * confirmation is kept (`ended: true`), so later ticks and a later stop
- * only read the receipt, and read it again until it is final: a session
- * that still reads "running" reports `credits_used: "0.00000"`. The
- * final receipt's three numbers are kept as well (`receipt`), so waiting
- * for the answer can never cost the receipt. A workflow seen COMPLETED
- * keeps that fact (`stage: "completed"`), so a later status error cannot
- * replace the agent's answer with a failure. The answer itself cannot be
- * kept (the run state holds ids and billing signals, never payloads), so
- * such a run reads the status again for up to twelve ticks and then
- * settles on its receipt, saying the answer could not be read.
+ * A tick of a run that is already over (`stage` "completed" or "ended")
+ * ends the browser before it reads anything else, and returns at once
+ * while Anchor has not confirmed the end: 2xx, which a DELETE on a
+ * session that had already ended also answers, or 404 for a session
+ * Anchor no longer knows. The confirmation is kept (`ended: true`), so
+ * later ticks and a later stop only read the receipt, and read it again
+ * until it is final: a session that still reads "running" reports
+ * `credits_used: "0.00000"`. The final receipt's three numbers are kept
+ * as well (`receipt`), so waiting for the answer can never cost the
+ * receipt. A workflow seen COMPLETED keeps that fact (`stage:
+ * "completed"`), so a later status error cannot replace the agent's
+ * answer with a failure. The answer itself cannot be kept (the run state
+ * holds ids and billing signals, never payloads), so such a run reads
+ * the status again on up to twelve ticks after its browser ended and
+ * then settles on its receipt, saying the answer could not be read. A
+ * run that was over without an answer (`stage: "ended"`) does not wait
+ * for one.
  *
  * BILLING (design D26/D27): 0.01 credit per browser, 0.05 credit per AI
  * step at the default (Standard tier) model, and 0.05 credit per browser
@@ -175,8 +183,8 @@ export default defineEndpoint({
                     "session end is not confirmed yet.",
             ).optional(),
             misses: z.number().int().describe(
-                "Ticks in a row on which a completed workflow's answer " +
-                    "could not be read again.",
+                "Ticks in a row, after the browser ended, on which a " +
+                    "completed workflow's answer could not be read again.",
             ).optional(),
             receipt: z.strictObject({
                 credits: z.number().describe(
@@ -205,12 +213,19 @@ export default defineEndpoint({
                 },
             });
             if (created.status < 200 || created.status >= 300) {
-                // 402 out of credits, 403 cost limit, 429 browser limit or
-                // creation rate: DATA, zero-billed, no browser exists
+                // 401 wrong key, 402 out of credits, 403 cost limit, 429
+                // browser limit or creation rate: DATA, zero-billed, no
+                // browser exists. `fromError` gets no HTTP status, so the
+                // status rides in the body as `refused`.
                 return {
                     kind: "COMPLETED",
                     httpStatus: created.status,
-                    output: created.body,
+                    output: utils.json.merge(
+                        typeof created.body === "string"
+                            ? { error: created.body }
+                            : created.body,
+                        { refused: created.status },
+                    ),
                 };
             }
             const sessionId = utils.json.optionalGet(created.body, "$.data.id");
@@ -218,6 +233,21 @@ export default defineEndpoint({
                 throw new Error("Anchor did not return a session id");
             }
             const sessionPath = "/v1/sessions/" + encodeURIComponent(sessionId);
+            // Ends the browser once. True when Anchor confirms it: 2xx, or
+            // 404 for a session it no longer knows.
+            const endBrowser = async () => {
+                try {
+                    const gone = await utils.http({
+                        method: "DELETE",
+                        path: sessionPath,
+                        requestMs: 10_000,
+                    });
+                    return (gone.status >= 200 && gone.status < 300) ||
+                        gone.status === 404;
+                } catch (_error) {
+                    return false;
+                }
+            };
             let res;
             try {
                 res = await utils.request({ queryParams: { sessionId } });
@@ -226,26 +256,20 @@ export default defineEndpoint({
                     error: String(error),
                 });
             }
-            if (res !== undefined && (res.status < 200 || res.status >= 300)) {
+            if (
+                res !== undefined && res.status >= 400 && res.status < 500 &&
+                res.status !== 408
+            ) {
                 // Anchor refused the task, so nothing runs in the browser.
-                // End it, retrying a transient failure (404 means it is
-                // already gone), and relay the refusal as data.
+                // End it, retrying a transient failure, and relay the
+                // refusal as data.
                 logger.warn("anchor task rejected, ending its browser", {
                     status: res.status,
                 });
                 let isEnded = false;
                 for (let attempt = 0; attempt < 3 && !isEnded; attempt++) {
                     if (attempt > 0) await utils.sleep(1_000);
-                    try {
-                        const gone = await utils.http({
-                            method: "DELETE",
-                            path: sessionPath,
-                        });
-                        isEnded = (gone.status >= 200 && gone.status < 300) ||
-                            gone.status === 404;
-                    } catch (_error) {
-                        // transport failure: try again
-                    }
+                    isEnded = await endBrowser();
                 }
                 if (!isEnded) {
                     // The browser may still be up, so the run does not
@@ -265,39 +289,51 @@ export default defineEndpoint({
                         },
                     };
                 }
+                // Anchor's own words, unless they name the session, which
+                // the caller never receives (measured 2026-12-29: a submit
+                // into an ended session answers 410 "Session <id> is not
+                // running").
+                const said = typeof res.body === "string"
+                    ? { error: res.body }
+                    : res.body;
                 return {
                     kind: "COMPLETED",
                     httpStatus: res.status,
-                    output: res.body,
+                    output: utils.json.merge(
+                        JSON.stringify(said ?? null).includes(sessionId)
+                            ? {
+                                error: "Anchor refused the task, and its " +
+                                    "browser was ended.",
+                            }
+                            : said,
+                        { refused: res.status },
+                    ),
                 };
             }
-            const workflowId = res === undefined
-                ? undefined
-                : utils.json.optionalGet(res.body, "$.data.workflow_id");
+            const workflowId =
+                res !== undefined && res.status >= 200 && res.status < 300
+                    ? utils.json.optionalGet(res.body, "$.data.workflow_id")
+                    : undefined;
             if (typeof workflowId === "string" && workflowId !== "") {
                 return {
                     kind: "RUNNING",
                     state: { externalRunId: workflowId, data: { sessionId } },
                 };
             }
-            // The submit was not answered, or was answered without naming
-            // the task. Anchor may have accepted it, and the call takes no
-            // idempotency key, so a retriable failure here could start the
-            // task a second time. The run stays open instead: end the
-            // browser now (an accepted task stops with it) and let the poll
-            // settle on the receipt, ending the browser first if this
-            // attempt was not confirmed.
-            let isEnded = false;
-            try {
-                const gone = await utils.http({
-                    method: "DELETE",
-                    path: sessionPath,
+            // THE SUBMIT GOT NO VERDICT: no answer, an answer that names no
+            // task, or a 408 or 5xx, which a hop in front of Anchor can
+            // send after the task was accepted. Anchor may have accepted
+            // it, and the call takes no idempotency key, so a retriable
+            // failure here could start the task a second time. The run
+            // stays open instead: end the browser now (an accepted task
+            // stops with it) and let the poll settle on the receipt,
+            // ending the browser first if this attempt was not confirmed.
+            if (res !== undefined) {
+                logger.warn("anchor task submit answered without a verdict", {
+                    status: res.status,
                 });
-                isEnded = (gone.status >= 200 && gone.status < 300) ||
-                    gone.status === 404;
-            } catch (_error) {
-                // the poll ends it
             }
+            const isEnded = await endBrowser();
             return {
                 kind: "RUNNING",
                 pollAfterMs: 1_000,
@@ -319,18 +355,72 @@ export default defineEndpoint({
             const workflowId = state.externalRunId;
             const wasCompleted = state.stage === "completed";
             const wasOver = wasCompleted || state.stage === "ended";
-            // WHAT THE TASK SAYS ON THIS TICK. `answer` stays undefined
-            // while the task runs and when the lookup itself fails: a
-            // failed lookup says nothing about the task.
+            const refused = state.data?.refused;
+            const sessionPath = "/v1/sessions/" + encodeURIComponent(sessionId);
+            // Ends the browser once. True when Anchor confirms it: 2xx, or
+            // 404 for a session it no longer knows.
+            const endBrowser = async () => {
+                try {
+                    const gone = await utils.http({
+                        method: "DELETE",
+                        path: sessionPath,
+                    });
+                    if (
+                        (gone.status >= 200 && gone.status < 300) ||
+                        gone.status === 404
+                    ) {
+                        return true;
+                    }
+                    logger.warn("anchor session end failed, retrying", {
+                        status: gone.status,
+                    });
+                } catch (error) {
+                    logger.warn("anchor session end failed, retrying", {
+                        error: String(error),
+                    });
+                }
+                return false;
+            };
+            // A RUN THAT IS ALREADY OVER ENDS ITS BROWSER BEFORE ANYTHING
+            // ELSE. A browser still up keeps billing time, and an agent
+            // still in it keeps taking steps. Until Anchor confirms the end
+            // nothing else is read: the tick returns, the state is carried
+            // forward as it is, and the next tick tries again (bounded by
+            // runMs).
+            let isEnded = state.data?.ended === true;
+            if (wasOver && !isEnded) {
+                isEnded = await endBrowser();
+                if (!isEnded) return { kind: "RUNNING", pollAfterMs: 5_000 };
+            }
+            if (refused !== undefined && isEnded) {
+                // Anchor had refused the task at submit and start could not
+                // confirm the browser ended. It is ended now, so the run
+                // answers the refusal: non-2xx, settled at zero, as a
+                // refusal whose browser ended at once is. Only its status
+                // was kept, and it rides in the body for `fromError`.
+                // merge() types the literal as Json beside the settled
+                // output's shape.
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: refused,
+                    output: utils.json.merge({}, {
+                        error: "Anchor refused the task, and its browser " +
+                            "was ended.",
+                        refused,
+                    }),
+                };
+            }
+            // WHAT THE TASK SAYS ON THIS TICK. `answer` is the agent's
+            // result of a COMPLETED workflow; `reason` says why the run is
+            // over without one. Both stay undefined while the task runs
+            // and when the lookup itself fails: a failed lookup says
+            // nothing about the task.
             let answer;
+            let reason;
             let isLookupDown = false;
             if (workflowId === undefined) {
-                const reason = "Anchor did not confirm the task submit, " +
-                    "so its browser was ended.";
-                answer = {
-                    status: "FAILED",
-                    result: { status: "error", result: reason, error: reason },
-                };
+                reason = "Anchor did not confirm the task submit, so its " +
+                    "browser was ended.";
             } else {
                 let res;
                 try {
@@ -360,16 +450,8 @@ export default defineEndpoint({
                     // a refused call). The vendor's words stay out of the
                     // answer: a refusal here can be about the operator's
                     // account.
-                    const reason = "Anchor answered " + String(res.status) +
+                    reason = "Anchor answered " + String(res.status) +
                         " for the task's status, so its browser was ended.";
-                    answer = {
-                        status: "FAILED",
-                        result: {
-                            status: "error",
-                            result: reason,
-                            error: reason,
-                        },
-                    };
                 } else {
                     const status = utils.json.optionalGet(
                         res.body,
@@ -384,48 +466,50 @@ export default defineEndpoint({
                             ) ?? null,
                         };
                     } else if (status !== undefined && status !== "RUNNING") {
+                        // FAILED, the only other status Anchor documents.
+                        // Its own words are the reason, unless they name
+                        // the session.
                         const said = utils.json.optionalGet(
                             res.body,
                             "$.data.error",
                         );
-                        const reason = typeof said === "string" && said !== ""
+                        reason = typeof said === "string" && said !== "" &&
+                                !said.includes(sessionId)
                             ? said
                             : "Anchor web task " + String(status);
-                        answer = {
-                            status: "FAILED",
-                            result: {
-                                status: "error",
-                                result: reason,
-                                error: reason,
-                            },
-                        };
                     }
                 }
             }
+            // A run that was already over without an answer does not wait
+            // for one: a tick that learns nothing new answers as stop would.
+            if (
+                wasOver && !wasCompleted && answer === undefined &&
+                reason === undefined
+            ) {
+                reason = "The task did not complete, so its browser was " +
+                    "ended.";
+            }
             // A workflow seen COMPLETED answers with the agent's result: a
             // later status error must not turn it into a failure. Such a
-            // tick waits for the answer to be readable again, twelve ticks
-            // at most (a minute, or three while the lookup is down). The
-            // run state holds no payloads, so nothing else can return the
-            // answer: after that the run settles on its receipt and says
-            // the answer could not be read.
+            // tick waits for the answer to be readable again, on twelve
+            // ticks at most (a minute, or three while the lookup is down),
+            // counted once the browser has ended. The run state holds no
+            // payloads, so nothing else can return the answer: after that
+            // the run settles on its receipt and says the answer could not
+            // be read.
             let misses = 0;
-            if (wasCompleted && answer?.status !== "COMPLETED") {
+            if (wasCompleted && answer === undefined) {
                 misses = (state.data?.misses ?? 0) + 1;
-                if (misses < 12) {
-                    answer = undefined;
-                } else {
-                    const reason = "The task completed, but its answer " +
-                        "could not be read again.";
-                    answer = {
-                        status: "COMPLETED",
-                        result: {
-                            status: "error",
-                            result: reason,
-                            error: reason,
-                        },
-                    };
-                }
+                reason = misses < 12
+                    ? undefined
+                    : "The task completed, but its answer could not be " +
+                        "read again.";
+            }
+            if (reason !== undefined) {
+                answer = {
+                    status: wasCompleted ? "COMPLETED" : "FAILED",
+                    result: { status: "error", result: reason, error: reason },
+                };
             }
             if (answer === undefined && !wasOver) {
                 // the task is still running; a failed lookup backs off
@@ -434,10 +518,9 @@ export default defineEndpoint({
                     : { kind: "RUNNING" };
             }
             // THE RUN IS OVER. Keep that across ticks (WHOLE-STATE
-            // semantics: the full next state, ids included), and end the
-            // browser before anything else: a browser still up keeps
-            // billing time. A failed end keeps the run alive, and the next
-            // tick tries again (bounded by runMs).
+            // semantics: the full next state, ids included). The tick that
+            // finds it over ends the browser at once; a failed end keeps
+            // the run alive, and the next tick starts with it.
             const pollAfterMs = isLookupDown ? 15_000 : 5_000;
             const over = {
                 ...(workflowId !== undefined
@@ -447,64 +530,15 @@ export default defineEndpoint({
                     ? "completed"
                     : "ended",
             };
-            const refused = state.data?.refused;
-            const sessionPath = "/v1/sessions/" + encodeURIComponent(sessionId);
-            if (state.data?.ended !== true) {
-                let ended;
-                try {
-                    ended = await utils.http({
-                        method: "DELETE",
-                        path: sessionPath,
-                    });
-                } catch (error) {
-                    logger.warn("anchor session end failed, retrying", {
-                        error: String(error),
-                    });
-                }
-                if (
-                    ended === undefined ||
-                    (!(ended.status >= 200 && ended.status < 300) &&
-                        ended.status !== 404)
-                ) {
-                    if (ended !== undefined) {
-                        logger.warn("anchor session end failed, retrying", {
-                            status: ended.status,
-                        });
-                    }
+            if (!isEnded) {
+                isEnded = await endBrowser();
+                if (!isEnded) {
                     return {
                         kind: "RUNNING",
                         pollAfterMs,
-                        state: {
-                            ...over,
-                            data: {
-                                sessionId,
-                                ...(refused !== undefined ? { refused } : {}),
-                                ...(misses > 0 ? { misses } : {}),
-                            },
-                        },
+                        state: { ...over, data: { sessionId } },
                     };
                 }
-            }
-            if (refused !== undefined) {
-                // Anchor had refused the task at submit and start could not
-                // confirm the browser ended. It is ended now, so the run
-                // answers the refusal: non-2xx, settled at zero, as a
-                // refusal whose browser ended at once is.
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: refused,
-                    // Only the refusal's status was kept, so it rides in
-                    // the body: `fromError` gets no HTTP status, and with
-                    // it a refusal about the operator's key, account or
-                    // rate limit reads `provider_unavailable`, as one
-                    // relayed at once does. merge() types the literal as
-                    // Json beside the settled output's shape.
-                    output: utils.json.merge({}, {
-                        error: "Anchor refused the task, and its browser " +
-                            "was ended.",
-                        refused,
-                    }),
-                };
             }
             // The end is confirmed and stays confirmed: from here a tick
             // only reads, so a later failed DELETE cannot hold up a receipt
@@ -605,7 +639,8 @@ export default defineEndpoint({
             };
         },
         stop: async ({ data, utils, logger }) => {
-            const sessionId = data.lifecycle.state.data?.sessionId;
+            const state = data.lifecycle.state;
+            const sessionId = state.data?.sessionId;
             if (sessionId === undefined) return;
             // A stopped run may still have an agent driving the browser, so
             // the idle timeout will not end it: end it here, then read its
@@ -615,7 +650,6 @@ export default defineEndpoint({
             // or the receipt stays unread, report UNRESOLVED so the host
             // reconciles before money settles (the session's own 15 minute
             // cap is the last backstop).
-            const state = data.lifecycle.state;
             const sessionPath = "/v1/sessions/" + encodeURIComponent(sessionId);
             // WHAT THE STOP SAYS ABOUT THE TASK. A run the poll had already
             // found over was only waiting to settle, so it is not reported

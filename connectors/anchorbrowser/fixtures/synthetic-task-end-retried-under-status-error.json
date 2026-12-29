@@ -1,6 +1,6 @@
 {
     "name": "synthetic-task-end-retried-under-status-error",
-    "description": "Synthetic: the task completes, ending its session answers 503, and the next status read answers a hard 401. The run is over, so that tick still ends the session instead of only waiting for the status, and reads the receipt, which is kept; the tick after reads COMPLETED again and settles on it.",
+    "description": "Synthetic: the task completes, ending its session answers 503, and the next status read answers a hard 401. The run is over, so that tick ends the session before it reads the status, and then reads the receipt, which is kept; the tick after reads COMPLETED again and settles on it.",
     "calls": [
         {
             "req": {
@@ -92,18 +92,6 @@
         },
         {
             "req": {
-                "method": "GET",
-                "url": "{{request.url}}/WF1/status"
-            },
-            "res": {
-                "status": 401,
-                "body": {
-                    "error": "Invalid API Key"
-                }
-            }
-        },
-        {
-            "req": {
                 "method": "DELETE",
                 "url": "{{request.origin}}/v1/sessions/SESSION1"
             },
@@ -113,6 +101,18 @@
                     "data": {
                         "status": "success"
                     }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "Invalid API Key"
                 }
             }
         },

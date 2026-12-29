@@ -1,0 +1,258 @@
+{
+    "name": "synthetic-task-completed-end-late-status-gone",
+    "description": "Synthetic: the task completes, ending its session gets no answer on three ticks (the test's transport throws for those DELETEs, which are not in the chain), and from then on the status read answers 404 for good. A tick that only retries the end reads no status, so the wait for the answer starts when the end is confirmed: the receipt is read and kept on that tick, and the run settles on it after twelve status reads.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/sessions",
+                "body": {
+                    "session": {
+                        "recording": {
+                            "active": false
+                        },
+                        "timeout": {
+                            "max_duration": 15,
+                            "idle_timeout": 2
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "SESSION1",
+                        "hardware": "cloud"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?sessionId=SESSION1",
+                "body": {
+                    "url": "https://example.com",
+                    "prompt": "Return the main heading of this page.",
+                    "max_steps": 5,
+                    "async": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "running",
+                    "workflow_id": "WF1",
+                    "data": {
+                        "status": "running",
+                        "workflow_id": "WF1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "COMPLETED",
+                    "result": {
+                        "status": "success",
+                        "result": "Example Domain",
+                        "steps": 2
+                    },
+                    "sessionId": "SESSION1",
+                    "data": {
+                        "status": "COMPLETED",
+                        "result": {
+                            "status": "success",
+                            "result": "Example Domain",
+                            "steps": 2
+                        },
+                        "sessionId": "SESSION1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "status": "success"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "session_id": "SESSION1",
+                        "status": "completed",
+                        "duration": 12,
+                        "credits_used": "0.11017",
+                        "steps": 2
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "Workflow not found"
+                }
+            }
+        }
+    ]
+}

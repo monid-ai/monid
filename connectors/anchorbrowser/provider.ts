@@ -104,38 +104,35 @@ export default defineProvider({
          *  key. Vendor non-2xx is DATA — the engine zero-bills it.
          *
          *  `fromError` does not receive the HTTP status, so the answers
-         *  about the operator's key and account are matched on Anchor's
-         *  documented wording. Each phrase carries a space, so a URL quoted
-         *  in an error about the call cannot match.
-         *    - no capacity on the shared key (429): the browser limit
+         *  about the operator's key and account are recognised two ways.
+         *    - By status, where a lifecycle knows it. The web task puts the
+         *      status of every refusal in the body as `refused`: 429 is no
+         *      capacity on the shared key, 401, 402 and 403 are the key or
+         *      the account. `refused` is taken out again before the body
+         *      is relayed.
+         *    - By Anchor's documented wording, which is all the Web
+         *      Unlocker's declarative call has: the browser limit
          *      ("Project ID exceeded browser quota"), the session creation
-         *      rate and the per-key request rate.
-         *    - the key or the account (401, 402, 403): a missing or wrong
-         *      key, "Insufficient credits balance", "Project cost limit
-         *      reached", "User is locked".
-         *
-         *  One answer has no vendor wording to match. A web task Anchor
-         *  refused at submit, whose browser could not be ended at once, is
-         *  answered after the browser ended, and the run state kept only
-         *  the refusal's status. The lifecycle puts that status in the
-         *  body as `refused`, and it is classified the same way. */
+         *      rate and the per-key request rate for no capacity; a
+         *      missing or wrong key, "Insufficient credits balance",
+         *      "Project cost limit reached" and "User is locked" for the
+         *      key or the account. Each phrase carries a space, so a URL
+         *      quoted in an error about the call cannot match. */
         fromError: ({ data, utils }) => {
-            const error = utils.json.optionalGet(data.output, "$.error");
-            const nested = error !== null && typeof error === "object"
-                ? utils.json.optionalGet(data.output, "$.error.message")
-                : undefined;
-            const bare = utils.json.optionalGet(data.output, "$.message");
-            const message = typeof error === "string" && error !== ""
-                ? error
-                : typeof nested === "string" && nested !== ""
-                ? nested
-                : typeof bare === "string" && bare !== ""
-                ? bare
-                : typeof data.output === "string" && data.output !== ""
-                ? data.output
-                : "Anchor Browser API error";
+            const { value: refused, rest } = utils.json.pluck(
+                data.output,
+                "$.refused",
+            );
+            const message = String(
+                [
+                    utils.json.optionalGet(rest, "$.error"),
+                    utils.json.optionalGet(rest, "$.error.message"),
+                    utils.json.optionalGet(rest, "$.message"),
+                    rest,
+                ].find((text) => typeof text === "string" && text !== "") ??
+                    "Anchor Browser API error",
+            );
             const said = message.toLowerCase();
-            const refused = utils.json.optionalGet(data.output, "$.refused");
             const isBusy = refused === 429 || [
                 "browser quota",
                 "rate limit exceeded",
@@ -157,7 +154,7 @@ export default defineProvider({
             return {
                 ...(neutral !== undefined
                     ? { code: "provider_unavailable" }
-                    : { raw: data.output }),
+                    : { raw: rest }),
                 message: neutral ?? message,
             };
         },
