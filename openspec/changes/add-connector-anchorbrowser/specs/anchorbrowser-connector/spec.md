@@ -106,8 +106,11 @@ status read says on that tick, transient errors included. The confirmation
 SHALL be kept in the run state, so a later tick and a later `stop` only read
 the receipt and a later failed end cannot hold up a receipt that is
 readable. Once the workflow has been seen COMPLETED, a later status read
-that is not COMPLETED SHALL NOT replace the agent's result with a failure;
-the run keeps waiting to settle. `stop` SHALL try the session end and the
+that is not COMPLETED SHALL NOT replace the agent's result with a failure:
+the run reads the status again for up to twelve ticks and then settles on
+the receipt with a `result` that says the answer could not be read again.
+The run state holds ids and billing signals, so the answer itself is never
+kept there. `stop` SHALL try the session end and the
 receipt read up to four times and report UNRESOLVED when Anchor never
 confirms the end or the receipt stays unread.
 
@@ -170,8 +173,8 @@ confirms the end or the receipt stays unread.
 #### Scenario: A completed run whose status stays unreadable
 - **WHEN** the workflow was COMPLETED, the receipt read failed, and every
   later status read answers 404
-- **THEN** the run stays RUNNING until it is out of time, and the stop reads
-  the receipt and completes with HTTP 200, `status` "COMPLETED", a `result`
+- **THEN** the run reads the status again on twelve ticks, then reads the
+  receipt and completes with HTTP 200, `status` "COMPLETED", a `result`
   that says the answer could not be read again, and usage credits equal to
   the session's `credits_used`
 
