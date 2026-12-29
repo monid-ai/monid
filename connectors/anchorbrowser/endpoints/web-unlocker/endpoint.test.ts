@@ -49,6 +49,43 @@ Deno.test(`${ID} unresolved host (recorded 2026-12-07): 422 is data, settles at 
     );
 });
 
+Deno.test(`${ID} errors about the operator's key or account read as provider_unavailable, with no raw body`, async () => {
+    const unit = await testSealedUnit(ID);
+    // a wrong key (recorded 2026-12-29), and the two bodies Anchor documents
+    // for an account out of credits and a rate-limited key
+    const cases: [string, number, string][] = [
+        [
+            "unlocker-wrong-key",
+            401,
+            "Service temporarily unavailable. Retry later.",
+        ],
+        [
+            "synthetic-unlocker-no-credits",
+            402,
+            "Service temporarily unavailable. Retry later.",
+        ],
+        [
+            "synthetic-unlocker-rate-limited",
+            429,
+            "Anchor Browser is at capacity. Retry in a minute.",
+        ],
+    ];
+    for (const [name, status, message] of cases) {
+        const result = await runEndpoint({
+            unit,
+            input: { body: { url: "https://example.com" } },
+            mode: "replay",
+            fixture: await loadFixture(`${chains}${name}.json`),
+        });
+        assertEquals(result.httpStatus, status);
+        assertEquals(result.isProviderError, true);
+        assertEquals(result.usage, { credits: {}, evidence: {} });
+        // the whole output: relayed, the vendor's words would tell an agent
+        // to fix a key or top up a wallet that is not its user's
+        assertEquals(result.output, { code: "provider_unavailable", message });
+    }
+});
+
 Deno.test(`${ID} estimate: one flat page, whatever the options`, async () => {
     const unit = await testSealedUnit(ID);
     const bodies: Json[] = [
@@ -66,7 +103,7 @@ Deno.test(`${ID} estimate: one flat page, whatever the options`, async () => {
     }
 });
 
-Deno.test(`${ID} input: a non-boolean option or a non-http url is refused`, async () => {
+Deno.test(`${ID} input: a non-boolean option, a non-http url or an undocumented key is refused`, async () => {
     const unit = await testSealedUnit(ID);
     const bad: Json[] = [
         {
@@ -75,6 +112,10 @@ Deno.test(`${ID} input: a non-boolean option or a non-http url is refused`, asyn
         },
         { url: "ftp://example.com" },
         { url: "HTTPS:// bad host" },
+        // the price is one flat rate for the documented call: a key
+        // Anchor's page does not list is not forwarded
+        { url: "https://example.com", sessionId: "someone-elses-session" },
+        { url: "https://example.com", options: { proxy: "residential" } },
     ];
     for (const body of bad) {
         let rejected = false;

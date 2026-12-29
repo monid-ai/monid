@@ -1,0 +1,87 @@
+{
+    "name": "task-stopped",
+    "description": "Perform Web Task stopped while its agent was working (recorded live 2026-12-29 through start and stop, ids replaced, the ended session cut to the fields the fns read): stop ends the session and reads its receipt, so the run settles what Anchor charged for the steps already taken. 5 billed steps, 23 s, 0.26146 credits claimed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/sessions",
+                "body": {
+                    "session": {
+                        "recording": {
+                            "active": false
+                        },
+                        "timeout": {
+                            "max_duration": 15,
+                            "idle_timeout": 2
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "SESSION1",
+                        "hardware": "cloud"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?sessionId=SESSION1",
+                "body": {
+                    "url": "https://books.toscrape.com",
+                    "prompt": "Open the first ten books on this page one after another, and for each one return its title, price, availability and the full product description.",
+                    "max_steps": 30,
+                    "async": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "running",
+                    "workflow_id": "WF1",
+                    "data": {
+                        "status": "running",
+                        "workflow_id": "WF1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "status": "success"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "session_id": "SESSION1",
+                        "status": "completed",
+                        "duration": 23,
+                        "credits_used": "0.26146",
+                        "steps": 5
+                    }
+                }
+            }
+        }
+    ]
+}

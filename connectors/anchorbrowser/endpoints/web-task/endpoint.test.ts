@@ -1,9 +1,4 @@
-import {
-    assert,
-    assertAlmostEquals,
-    assertEquals,
-    assertRejects,
-} from "@std/assert";
+import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json, RunInput } from "@shared/core";
 import { directTransport, Engine } from "@monid/connector-engine";
@@ -11,6 +6,7 @@ import {
     assertInputAccepted,
     estimateEndpoint,
     liveSkip,
+    loadEndpoint,
     loadFixture,
     replayFetch,
     runEndpoint,
@@ -19,6 +15,7 @@ import {
 
 const ID = "anchorbrowser#tools/perform-web-task";
 const chains = fromFileUrl(new URL("../../fixtures/", import.meta.url));
+const SESSION = "https://api.anchorbrowser.io/v1/sessions/SESSION1";
 
 const TASK_BODY = {
     url: "https://example.com",
@@ -26,14 +23,28 @@ const TASK_BODY = {
     max_steps: 5,
 };
 const TASK: RunInput = { body: TASK_BODY };
+/** The task of the two chains recorded on 2026-12-29. */
+const LONG_TASK: RunInput = {
+    body: {
+        url: "https://books.toscrape.com",
+        prompt: "Open the first ten books on this page one after another, " +
+            "and for each one return its title, price, availability and " +
+            "the full product description.",
+        max_steps: 30,
+    },
+};
 
 /**
  * Replay a chain and record every call the lifecycle actually issues. The
  * shared replay transport fails on an UNEXPECTED call but not on a call left
- * unmade, and the whole point of this lifecycle is the session DELETE at the
- * end, so `replay` asserts the chain was consumed in full. `failOn` makes the
- * transport throw for a call (a connection reset) without consuming the
- * chain; it is asked once per call, so it may count.
+ * unmade, and the whole point of this lifecycle is the session DELETE and the
+ * receipt read at the end, so `replay` asserts the chain was consumed in
+ * full. `failOn` makes the transport throw for a call (a connection reset)
+ * without consuming the chain; it is asked once per call, so it may count.
+ *
+ * The lifecycle keeps a run alive through a failed call, and replay naps are
+ * instant, so a chain that no longer matches would spin until `runMs`. The
+ * nap counter ends such a run after 60 ticks instead.
  */
 async function engineFor(
     name: string,
@@ -47,7 +58,7 @@ async function engineFor(
         "request.url": url,
         "request.origin": new URL(url).origin,
     });
-    const counts = { failed: 0 };
+    const counts = { failed: 0, naps: 0 };
     const loaded = await new Engine({
         transport: directTransport({
             params: () => Promise.resolve({ apiKey: "test-key" }),
@@ -61,7 +72,10 @@ async function engineFor(
                 return served(target, init);
             },
         }),
-        sleep: () => Promise.resolve(),
+        sleep: () =>
+            ++counts.naps > 60
+                ? Promise.reject(new Error("the run did not settle"))
+                : Promise.resolve(),
     }).load(unit);
     const consumed = () => issued.length - counts.failed;
     return { loaded, fixture, issued, consumed };
@@ -93,6 +107,15 @@ function once(match: (call: string) => boolean) {
     };
 }
 
+/** Nothing that reaches the session may be handed to the caller, and the
+ *  receipt is plucked out of the output. */
+function assertNoLeak(output: Json) {
+    const text = JSON.stringify(output);
+    for (const leak of ["credits_used", "SESSION1", "sessionId", "cdp_url"]) {
+        assert(!text.includes(leak), `output must not carry ${leak}`);
+    }
+}
+
 Deno.test(`${ID} succeeded (recorded 2026-12-07): ends its browser, settles on the session's own credits_used`, async () => {
     const { result, issued } = await replay("task-succeeded", {
         body: {
@@ -107,10 +130,7 @@ Deno.test(`${ID} succeeded (recorded 2026-12-07): ends its browser, settles on t
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     // the session was ended BEFORE its cost was read
-    assertEquals(issued.slice(-2), [
-        "DELETE https://api.anchorbrowser.io/v1/sessions/SESSION1",
-        "GET https://api.anchorbrowser.io/v1/sessions/SESSION1",
-    ]);
+    assertEquals(issued.slice(-2), [`DELETE ${SESSION}`, `GET ${SESSION}`]);
     // the vendor's claim wins; the modeled lines are the cross-check
     assertEquals(result.usage.credits, { default: 0.11019 });
     assertEquals(result.usage.evidence, {
@@ -121,20 +141,16 @@ Deno.test(`${ID} succeeded (recorded 2026-12-07): ends its browser, settles on t
     const derived = result.usage.mismatch?.derived?.default;
     assert(derived !== undefined, "derived fold reported");
     assertAlmostEquals(derived, 0.01 + 2 * 0.05 + 13 * 0.05 / 3600, 1e-12);
-    assert(Math.abs(derived - 0.11019) < 0.0001, "within rounding");
+    assert(Math.abs(derived - 0.11019) < 0.0001, "example.com: no data");
 
     const output = result.output as Record<string, unknown>;
     assertEquals(output.status, "COMPLETED");
     assertEquals(output.browser_seconds, 13);
+    assertEquals(output.billed_steps, 2);
     const answer = output.result as Record<string, unknown>;
     assertEquals(answer.status, "success");
     assertEquals(answer.result, '{"heading": "Example Domain"}');
-    // the receipt is plucked, and nothing that reaches the session is handed
-    // to the caller
-    const text = JSON.stringify(output);
-    for (const leak of ["credits_used", "SESSION1", "sessionId", "cdp_url"]) {
-        assert(!text.includes(leak), `output must not carry ${leak}`);
-    }
+    assertNoLeak(result.output);
 });
 
 Deno.test(`${ID} out of steps (recorded 2026-12-07): the workflow completes with result.status "error" and is billed`, async () => {
@@ -159,22 +175,101 @@ Deno.test(`${ID} out of steps (recorded 2026-12-07): the workflow completes with
     assert(String(answer.result).includes("one-step limit"));
 });
 
-Deno.test(`${ID} workflow failed: the browser is still ended, the run settles at zero`, async () => {
+Deno.test(`${ID} the browser ends under the agent (recorded 2026-12-29): the steps come from the session's receipt, not the task`, async () => {
+    const { result, issued } = await replay("task-browser-ended", LONG_TASK);
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    // the workflow still COMPLETES, with an error result and no steps of
+    // its own: only the session says what was billed
+    const output = result.output as Record<string, unknown>;
+    assertEquals(output.status, "COMPLETED");
+    assertEquals(output.result, {
+        status: "error",
+        result: "The session ended while the agent was running",
+        error: "The session ended while the agent was running",
+    });
+    assertEquals(output.billed_steps, 6);
+    assertEquals(result.usage.credits, { default: 0.31189 });
+    assertEquals(result.usage.evidence, {
+        ai_step: 6,
+        browser_time: 26,
+        browser: 1,
+    });
+    // on pages with images the claim runs above the three lines: the
+    // receipt carries data transfer, which no line models
+    const derived = result.usage.mismatch?.derived?.default;
+    assert(derived !== undefined, "derived fold reported");
+    assertAlmostEquals(0.31189 - derived, 0.00153, 0.00001);
+    // the session had already ended: the DELETE answers 200 all the same
+    assertEquals(issued.slice(-2), [`DELETE ${SESSION}`, `GET ${SESSION}`]);
+    assertNoLeak(result.output);
+});
+
+Deno.test(`${ID} stop (recorded 2026-12-29): ends the browser and settles what Anchor charged for the steps taken`, async () => {
+    const run = await engineFor("task-stopped");
+    const started = await run.loaded.start(LONG_TASK);
+    assert(started.kind === "RUNNING");
+    const stopped = await run.loaded.stop(LONG_TASK, started.state);
+    assert(stopped.kind === "COMPLETED", "a stop settles, it is not void");
+    assertEquals(run.consumed(), run.fixture.calls.length);
+    assertEquals(run.issued.slice(-2), [`DELETE ${SESSION}`, `GET ${SESSION}`]);
+    assertEquals(stopped.httpStatus, 200);
+    assertEquals(stopped.isProviderError, false);
+    assertEquals(stopped.usage.credits, { default: 0.26146 });
+    assertEquals(stopped.usage.evidence, {
+        ai_step: 5,
+        browser_time: 23,
+        browser: 1,
+    });
+    const output = stopped.output as Record<string, unknown>;
+    assertEquals(output.status, "STOPPED");
+    assertEquals(
+        (output.result as Record<string, unknown>).status,
+        "error",
+    );
+    assertEquals(output.billed_steps, 5);
+    assertNoLeak(stopped.output);
+});
+
+Deno.test(`${ID} workflow failed: the browser is ended and the run settles what the session cost`, async () => {
     const { result, issued } = await replay(
         "synthetic-task-workflow-failed",
         TASK,
     );
-    assertEquals(result.httpStatus, 500);
-    assertEquals(result.isProviderError, true);
-    assertEquals(result.usage, { credits: {}, evidence: {} });
-    assertEquals(
-        (result.output as Record<string, unknown>).message,
-        "Maximum number of steps exceeded",
-    );
-    assert(issued.some((call) => call.startsWith("DELETE ")));
+    // Anchor charges per session, so a failed workflow is billed like any
+    // other; a non-2xx here would force the run to zero
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage.credits, { default: 0.2106 });
+    assertEquals(result.usage.evidence, {
+        ai_step: 4,
+        browser_time: 40,
+        browser: 1,
+    });
+    const output = result.output as Record<string, unknown>;
+    assertEquals(output.status, "FAILED");
+    assertEquals(output.result, {
+        status: "error",
+        result: "Maximum number of steps exceeded",
+        error: "Maximum number of steps exceeded",
+    });
+    assertEquals(issued.slice(-2), [`DELETE ${SESSION}`, `GET ${SESSION}`]);
 });
 
-Deno.test(`${ID} browser limit: no browser was created, nothing else is called`, async () => {
+Deno.test(`${ID} status unreadable: the run is over, the browser is ended and its receipt settles`, async () => {
+    const { result } = await replay("synthetic-task-status-unreadable", TASK);
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.credits, { default: 0.06009 });
+    const output = result.output as Record<string, unknown>;
+    assertEquals(output.status, "FAILED");
+    const answer = output.result as Record<string, unknown>;
+    assertEquals(answer.status, "error");
+    assert(String(answer.result).includes("404"));
+    // the vendor's words stay out: a refusal can be about the operator
+    assert(!String(answer.result).includes("Workflow not found"));
+});
+
+Deno.test(`${ID} browser limit: no browser was created, nothing else is called, the operator's limit stays private`, async () => {
     const { result, issued } = await replay(
         "synthetic-task-browser-limit",
         TASK,
@@ -183,10 +278,22 @@ Deno.test(`${ID} browser limit: no browser was created, nothing else is called`,
     assertEquals(result.httpStatus, 429);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
-    assertEquals(
-        (result.output as Record<string, unknown>).message,
-        "Project ID exceeded browser quota",
-    );
+    // the whole output: no `raw`, no word of the operator's quota
+    assertEquals(result.output, {
+        code: "provider_unavailable",
+        message: "Anchor Browser is at capacity. Retry in a minute.",
+    });
+});
+
+Deno.test(`${ID} wrong key (recorded 2026-12-29): the operator's key problem reads as provider_unavailable`, async () => {
+    const { result, issued } = await replay("task-wrong-key", TASK);
+    assertEquals(issued.length, 1);
+    assertEquals(result.httpStatus, 401);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.output, {
+        code: "provider_unavailable",
+        message: "Service temporarily unavailable. Retry later.",
+    });
 });
 
 Deno.test(`${ID} submit rejected: the browser it created is ended before the error returns`, async () => {
@@ -196,9 +303,42 @@ Deno.test(`${ID} submit rejected: the browser it created is ended before the err
     );
     assertEquals(result.httpStatus, 400);
     assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(issued.at(-1), `DELETE ${SESSION}`);
+    // an error about the call itself passes through
     assertEquals(
-        issued.at(-1),
-        "DELETE https://api.anchorbrowser.io/v1/sessions/SESSION1",
+        (result.output as Record<string, unknown>).message,
+        "Invalid request",
+    );
+});
+
+Deno.test(`${ID} submit fails at the transport: the run stays open, ends the browser and settles, and the task is never sent twice`, async () => {
+    const { result, issued } = await replay(
+        "synthetic-task-submit-throws",
+        TASK,
+        (call) => call.includes("/perform-web-task?sessionId="),
+    );
+    // not a retriable failure: Anchor may have accepted the task, and a
+    // retry would start it a second time
+    assertEquals(issued, [
+        "POST https://api.anchorbrowser.io/v1/sessions",
+        "POST https://api.anchorbrowser.io/v1/tools/perform-web-task?sessionId=SESSION1",
+        `DELETE ${SESSION}`,
+        `DELETE ${SESSION}`,
+        `GET ${SESSION}`,
+    ]);
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.credits, { default: 0.01003 });
+    assertEquals(result.usage.evidence, {
+        ai_step: 0,
+        browser_time: 2,
+        browser: 1,
+    });
+    const output = result.output as Record<string, unknown>;
+    assertEquals(output.status, "FAILED");
+    assert(
+        String((output.result as Record<string, unknown>).result).includes(
+            "did not confirm the task submit",
+        ),
     );
 });
 
@@ -224,7 +364,7 @@ Deno.test(`${ID} estimate: max_steps + 1 steps, the browser, and the 15 minute s
     );
 });
 
-Deno.test(`${ID} input: max_steps is required and capped at 120`, async () => {
+Deno.test(`${ID} input: max_steps is required, capped at 120, and described in the compiled doc`, async () => {
     const unit = await testSealedUnit(ID);
     for (const max_steps of [undefined, 0, 121]) {
         const body: Record<string, Json> = {
@@ -240,32 +380,56 @@ Deno.test(`${ID} input: max_steps is required and capped at 120`, async () => {
         }
         assert(rejected, `max_steps ${max_steps} must be rejected`);
     }
+    // the binding unwraps the mirror's optional field, which drops a
+    // description written on the wrapper: the one required, cost-setting
+    // field must not reach the catalog as a bare integer
+    const body = unit.doc.input.schema.body as unknown as {
+        properties: Record<string, { description?: string }>;
+    };
+    assert(
+        body.properties.max_steps.description?.includes("from 1 to 120"),
+        "max_steps keeps a description in the compiled doc",
+    );
+    for (const [field, schema] of Object.entries(body.properties)) {
+        assert(schema.description, `${field} is described`);
+    }
 });
 
-Deno.test(`${ID} input: fields that would break tenancy or pricing are refused, not forwarded`, async () => {
+Deno.test(`${ID} input: fields that would break tenancy, pricing or secrecy are refused, not forwarded`, async () => {
     const unit = await testSealedUnit(ID);
     const extras: Record<string, Json> = {
         model: "gpt-5.6-sol",
         agent: "anthropic-cua",
         provider: "openai",
         human_intervention: true,
+        secret_values: { password: "hunter2" },
+        tags: ["mine"],
         sessionId: "someone-elses-session",
     };
-    for (const [field, value] of Object.entries(extras)) {
+    const inputs: RunInput[] = [
+        ...Object.entries(extras).map(([field, value]) => ({
+            body: { ...TASK_BODY, [field]: value },
+        })),
+        // the query parameter the vendor reads the session from
+        { body: TASK_BODY, queryParams: { sessionId: "someone-elses" } },
+    ];
+    for (const input of inputs) {
         let rejected = false;
         try {
-            await runEndpoint({
-                unit,
-                input: { body: { ...TASK_BODY, [field]: value } },
-                mode: "replay",
-            });
+            await runEndpoint({ unit, input, mode: "replay" });
         } catch (error) {
             rejected = String(error).includes("INVALID_INPUT");
         }
-        assert(rejected, `${field} must be rejected`);
+        assert(rejected, `${JSON.stringify(input)} must be rejected`);
     }
-    // the plain task is the passing near-twin
+    // the passing near-twins: the plain task, and a vendor field that
+    // changes neither price nor tenancy
     await assertInputAccepted({ unit, input: TASK, mode: "replay" });
+    await assertInputAccepted({
+        unit,
+        input: { body: { ...TASK_BODY, llm_timeout: 120 } },
+        mode: "replay",
+    });
 });
 
 Deno.test(`${ID} input: the start page must be http or https`, async () => {
@@ -301,21 +465,20 @@ Deno.test(`${ID} receipt read fails once: never settled on a guess, read again`,
     assertEquals(result.usage.evidence.browser_time, 12);
 });
 
-Deno.test(`${ID} submit fails at the transport: the session is ended before the error propagates`, async () => {
-    const issued: string[] = [];
-    await assertRejects(() =>
-        replay(
-            "synthetic-task-submit-throws",
-            TASK,
-            (call) => call.includes("/perform-web-task?sessionId="),
-            issued,
-        )
+Deno.test(`${ID} receipt not final: a session that still reads "running" does not settle the run`, async () => {
+    const { result, issued } = await replay(
+        "synthetic-task-receipt-not-final",
+        TASK,
     );
-    assertEquals(issued, [
-        "POST https://api.anchorbrowser.io/v1/sessions",
-        "POST https://api.anchorbrowser.io/v1/tools/perform-web-task?sessionId=SESSION1",
-        "DELETE https://api.anchorbrowser.io/v1/sessions/SESSION1",
-    ]);
+    assertEquals(result.httpStatus, 200);
+    // the "0.00000" of the running session would have settled the
+    // derived fold with no browser time
+    assertEquals(result.usage.credits, { default: 0.11017 });
+    assertEquals(result.usage.evidence.browser_time, 12);
+    assertEquals(
+        issued.filter((call) => call === `GET ${SESSION}`).length,
+        2,
+    );
 });
 
 Deno.test(`${ID} ending the session fails at the transport: the run stays alive and retries`, async () => {
@@ -332,20 +495,19 @@ Deno.test(`${ID} receipt read fails at the transport: the run stays alive and re
     const { result } = await replay(
         "synthetic-task-receipt-throws",
         TASK,
-        once((call) =>
-            call === "GET https://api.anchorbrowser.io/v1/sessions/SESSION1"
-        ),
+        once((call) => call === `GET ${SESSION}`),
     );
     assertEquals(result.httpStatus, 200);
     assertEquals(result.usage.credits, { default: 0.11017 });
 });
 
-Deno.test(`${ID} stop: retries the session end until Anchor confirms it`, async () => {
+Deno.test(`${ID} stop: retries the session end until Anchor confirms it, then settles on the receipt`, async () => {
     const run = await engineFor("synthetic-task-stop-retry");
     const started = await run.loaded.start(TASK);
     assert(started.kind === "RUNNING");
     const stopped = await run.loaded.stop(TASK, started.state);
-    assertEquals(stopped.kind, "STOPPED_UNSETTLED");
+    assert(stopped.kind === "COMPLETED");
+    assertEquals(stopped.usage.credits, { default: 0.11013 });
     assertEquals(run.consumed(), run.fixture.calls.length);
     assertEquals(
         run.issued.filter((call) => call.startsWith("DELETE ")).length,
@@ -361,14 +523,34 @@ Deno.test(`${ID} stop: a session end never confirmed is UNRESOLVED, not silently
     const started = await run.loaded.start(TASK);
     assert(started.kind === "RUNNING");
     const stopped = await run.loaded.stop(TASK, started.state);
-    assertEquals(stopped.kind, "UNRESOLVED");
-    assert(
-        stopped.kind === "UNRESOLVED" &&
-            String(stopped.reason).includes("SESSION1"),
-    );
+    assert(stopped.kind === "UNRESOLVED");
+    assert(String(stopped.reason).includes("SESSION1"));
+    assert(String(stopped.reason).includes("not confirmed ended"));
     assertEquals(
         run.issued.filter((call) => call.startsWith("DELETE ")).length,
-        3,
+        4,
+    );
+});
+
+Deno.test(`${ID} stop: an ended session whose receipt stays unread is UNRESOLVED, not nothing owed`, async () => {
+    const run = await engineFor(
+        "synthetic-task-stop-receipt-unread",
+        (call) => call === `GET ${SESSION}`,
+    );
+    const started = await run.loaded.start(TASK);
+    assert(started.kind === "RUNNING");
+    const stopped = await run.loaded.stop(TASK, started.state);
+    assert(stopped.kind === "UNRESOLVED");
+    assert(String(stopped.reason).includes("receipt was not read"));
+    assertEquals(run.consumed(), run.fixture.calls.length);
+    // the end was confirmed once and is not sent again
+    assertEquals(
+        run.issued.filter((call) => call.startsWith("DELETE ")).length,
+        1,
+    );
+    assertEquals(
+        run.issued.filter((call) => call === `GET ${SESSION}`).length,
+        4,
     );
 });
 
@@ -388,6 +570,11 @@ Deno.test(`${ID} a completed run survives a later status error and still settles
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage.credits, { default: 0.11017 });
+    // the agent's answer, not a failure made of the 401
+    assertEquals(
+        (result.output as Record<string, unknown>).status,
+        "COMPLETED",
+    );
 });
 
 Deno.test(`${ID} input: a url with whitespace in the host is refused`, async () => {
@@ -412,10 +599,19 @@ Deno.test(`${ID} a failed session end is retried even while the status read erro
     assertEquals(result.httpStatus, 200);
     assertEquals(result.usage.credits, { default: 0.11017 });
     // the 401 tick still ended the browser instead of only waiting
-    assertEquals(
-        issued[5],
-        "DELETE https://api.anchorbrowser.io/v1/sessions/SESSION1",
+    assertEquals(issued[5], `DELETE ${SESSION}`);
+});
+
+Deno.test(`${ID} a failed session end is retried even while the status lookup is down`, async () => {
+    const { result, issued } = await replay(
+        "synthetic-task-end-retried-under-status-outage",
+        TASK,
     );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.credits, { default: 0.11017 });
+    // the 503 tick still ended the browser instead of only backing off
+    assert(issued[4].endsWith("/WF1/status"));
+    assertEquals(issued[5], `DELETE ${SESSION}`);
 });
 
 Deno.test({
@@ -430,9 +626,48 @@ Deno.test({
         assertEquals(result.httpStatus, 200, JSON.stringify(result.output));
         const claimed = result.usage.credits.default;
         assert(claimed !== undefined && claimed > 0, "session cost settled");
+        const output = result.output as Record<string, unknown>;
+        assertEquals(output.status, "COMPLETED");
+        // the session's own count, one above the agent's
+        assert(Number(output.billed_steps) >= 2, "billed steps read");
+        assertEquals(result.usage.evidence.ai_step, output.billed_steps);
         assert(
             !JSON.stringify(result.output).includes("credits_used"),
             "receipt plucked",
+        );
+        assert(
+            !/[0-9a-f]{8}-[0-9a-f]{4}-/.test(JSON.stringify(result.output)),
+            "no session or workflow id in the output",
+        );
+    },
+});
+
+Deno.test({
+    name: `${ID} live stop (gated on ANCHORBROWSER_API_KEY)`,
+    ignore: liveSkip("anchorbrowser"),
+    fn: async () => {
+        const loaded = await loadEndpoint({
+            unit: await testSealedUnit(ID),
+            input: LONG_TASK,
+            mode: "live",
+        });
+        const started = await loaded.start(LONG_TASK);
+        assert(started.kind === "RUNNING", JSON.stringify(started));
+        // let the agent take a step or two, as a run stopped by its host has
+        await new Promise((done) => setTimeout(done, 15_000));
+        const stopped = await loaded.stop(LONG_TASK, started.state);
+        assert(stopped.kind === "COMPLETED", JSON.stringify(stopped));
+        assertEquals(stopped.httpStatus, 200);
+        assertEquals(
+            (stopped.output as Record<string, unknown>).status,
+            "STOPPED",
+        );
+        // at least the browser and its 15 seconds
+        const claimed = stopped.usage.credits.default;
+        assert(claimed !== undefined && claimed > 0.01, "the stop settled");
+        assert(
+            !/[0-9a-f]{8}-[0-9a-f]{4}-/.test(JSON.stringify(stopped.output)),
+            "no session or workflow id in the output",
         );
     },
 });

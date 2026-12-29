@@ -1,6 +1,6 @@
 {
     "name": "synthetic-task-receipt-throws",
-    "description": "Synthetic: the task completes and its session ends, then the receipt read fails at the transport (the test's transport throws for it, so it is not in the chain). The run stays alive; the next tick ends the session again (404, already ended) and reads the receipt.",
+    "description": "Synthetic: the task completes and its session ends, then the receipt read fails at the transport (the test's transport throws for it, so it is not in the chain). The run stays alive; the next tick ends the session again (200, as a second DELETE answers) and reads the receipt.",
     "calls": [
         {
             "req": {
@@ -125,11 +125,10 @@
                 "url": "{{request.origin}}/v1/sessions/SESSION1"
             },
             "res": {
-                "status": 404,
+                "status": 200,
                 "body": {
-                    "error": {
-                        "code": 404,
-                        "message": "Session not found"
+                    "data": {
+                        "status": "success"
                     }
                 }
             }

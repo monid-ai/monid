@@ -12,38 +12,65 @@ import { zWebTaskBody } from "./schema/inputs.ts";
  * caller of the key. So the lifecycle owns the browser end to end:
  *   start: create a session (recording off, 15 minute hard cap, 2 minute
  *          idle timeout), then submit the task into it with `async: true`.
- *   poll:  read `/perform-web-task/{workflowId}/status`; on a terminal
- *          status, END the session (retried on the next tick until Anchor
- *          confirms it, 404 counting as already ended), then, for a billed
- *          run, read the ended session's `credits_used` and `duration`
- *          (also retried until readable, never settled on a guess).
- *   stop:  end the session.
+ *   poll:  read `/perform-web-task/{workflowId}/status` until the run is
+ *          over, then END the session, read the ended session's receipt
+ *          (`credits_used`, `duration`, `steps`) and settle on it.
+ *   stop:  end the session, read its receipt and settle on it.
  * The caller never receives the session id, its CDP URL or its live-view
- * URL. Verified live 2026-12-07: the chain above ran end to end and the
- * account showed zero running sessions afterwards.
+ * URL.
  *
- * BILLING (design D26/D27): Anchor bills a task as the browser plus the work
- * done in it: 0.01 credit per browser, 0.05 credit per AI step at the default
- * (Standard tier) model, and 0.05 credit per browser hour, pro-rated by the
- * second (docs.anchorbrowser.io/pricing). The ended session reports the
- * exact total as `credits_used`, which settles the run as the vendor's
- * claim; the three modeled lines are the cross-check. The two can differ by
- * well under 0.0001 credit, because the session reports whole seconds and
- * the claim carries five decimals.
+ * EVERY RUN THAT USED A BROWSER SETTLES ON THAT BROWSER'S RECEIPT. Anchor
+ * charges per session, not per task: the ended session's `credits_used`
+ * covers the browser, its time, its data transfer and every AI step taken
+ * in it, whether or not the task finished (recorded 2026-12-29: a run
+ * stopped while its agent was still working read `steps: 5` and
+ * `credits_used: "0.26146"` at once). So every way a run can end after
+ * its task was sent ends the browser, reads the receipt and answers 200:
+ *   - the workflow COMPLETED: `result` is the agent's answer. An agent
+ *     that stops short (it ran out of steps, the browser ended under it)
+ *     still completes, with `result.status` "error" and the reason.
+ *   - the workflow FAILED, or its status can no longer be read: `status`
+ *     is "FAILED" and `result` holds the reason.
+ *   - the submit was never answered: Anchor may have accepted the task,
+ *     so the run stays open instead of failing as retriable (a retry
+ *     would start the task a second time). The browser is ended and the
+ *     run answers `status` "FAILED".
+ *   - the run was stopped: `status` is "STOPPED". A stop that returned
+ *     nothing would read as nothing owed.
+ * A run settles at zero in two cases only: no browser was created (Anchor
+ * refused the session), or Anchor refused the task at submit, where the
+ * answer is Anchor's own error and the operator keeps the 0.01 credit of
+ * the browser it had created.
+ *
+ * Once a run is over (`stage` "completed" or "ended"), every tick first
+ * ends the browser again until Anchor confirms it, whatever the status
+ * read says on that tick: 2xx, which a second DELETE on an ended session
+ * also answers, or 404 for a session Anchor no longer knows. Only then is
+ * the receipt read, and read again until it is final: a session that
+ * still reads "running" reports `credits_used: "0.00000"`. A workflow
+ * seen COMPLETED keeps that fact (`stage: "completed"`), so a later
+ * status error cannot replace the agent's answer with a failure.
+ *
+ * BILLING (design D26/D27): 0.01 credit per browser, 0.05 credit per AI
+ * step at the default (Standard tier) model, and 0.05 credit per browser
+ * hour (docs.anchorbrowser.io/pricing). The receipt charges browser time
+ * by the second: a session that lived 1 s read `credits_used: "0.01002"`
+ * (measured 2026-12-29). The receipt settles the run as the vendor's
+ * claim; the three modeled lines are the cross-check. The receipt also
+ * carries data transfer (0.2 credit per GB without the Anchor proxy),
+ * which no response reports in bytes and no line models. On example.com
+ * the claim and the lines agree to 0.00001 credit (recorded 2026-12-07);
+ * on pages with images the claim ran 0.0011 and 0.0015 credit above them
+ * in the two runs recorded on 2026-12-29.
  *
  * `max_steps` is REQUIRED at the binding (vendor default 200) and capped at
- * 120, Anchor's documented per-task maximum on every self-serve plan. The
- * billed step count runs one above the agent's own: every run recorded on
- * 2026-12-07 reported `agents[0].steps: 1` and billed `steps: 2`, including
- * one with `max_steps: 1`. So the estimate holds `max_steps + 1` steps, plus
- * the full 15 minute cap the lifecycle sets on the session.
- *
- * Two different ways a task can end without an answer:
- *   - the agent stops short (for example it runs out of steps): the workflow
- *     still COMPLETES, `result.status` is "error" and `result.result` says
- *     why. Anchor bills it, so it settles as a normal 200 (recorded live).
- *   - the workflow itself FAILS: it completes here as a synthesized 500 and
- *     settles at zero, as Firecrawl's failed jobs do.
+ * 120, the "Max AI steps per task" of Anchor's Free, Starter and Team
+ * plans. The billed step count runs one above the agent's own: every run
+ * recorded on 2026-12-07 reported `agents[0].steps: 1` and billed
+ * `steps: 2`, including one with `max_steps: 1`. So the estimate holds
+ * `max_steps + 1` steps, plus the full 15 minute cap the lifecycle sets on
+ * the session. Evidence counts the session's own `steps`, the billed
+ * count, which is there whether or not the task reported one.
  */
 export default defineEndpoint({
     meta: {
@@ -57,33 +84,56 @@ export default defineEndpoint({
             "when the answer needs interaction (search boxes, filters, " +
             "pagination, multi-page flows); when you only need one page's " +
             "HTML, Anchor Web Unlocker is faster and cheaper. Each run gets " +
-            "its own fresh browser, ended when the task finishes, so there " +
-            "is no saved login or state between runs. Billed per AI step " +
-            "(0.05 credit) plus 0.01 credit for the browser and 0.05 credit " +
-            "per browser hour; `max_steps` is required and caps the cost. " +
-            "Simple tasks finish in 10 to 30 seconds; a run is limited to 15 " +
-            "minutes. If the agent cannot finish, for example because it ran " +
-            "out of steps, the answer still comes back with " +
-            '`result.status` set to "error" and the reason in ' +
-            "`result.result`, and the steps it took are billed.",
+            "its own fresh browser, ended when the run ends, so there is " +
+            "no saved login or state between runs. The answer is " +
+            "`{status, result, browser_seconds, billed_steps}`, with the " +
+            "agent's answer in `result.result`. Billed from Anchor's " +
+            "receipt for the browser: 0.05 credit per AI step, 0.01 " +
+            "credit for the browser, 0.05 credit per browser hour, and " +
+            "data transfer at 0.2 credit per GB. `max_steps` is required " +
+            "and bounds the step cost.",
+        notes: [
+            "Simple tasks finish in 10 to 30 seconds. A run is limited to " +
+            "15 minutes.",
+            "Check `result.status` (`success`, `partial` or `error`) " +
+            "before using `result.result`. A task that could not finish, " +
+            "for example because it ran out of steps or its run was " +
+            'stopped, still answers 200 with `result.status` "error" ' +
+            "and the reason in `result.result`, and the steps it took " +
+            "are billed.",
+            "Anchor bills one step more than the agent counts, so a run " +
+            "can bill up to `max_steps` + 1 steps. `billed_steps` is the " +
+            "number that was billed.",
+            "The estimate covers the browser, `max_steps` + 1 steps and " +
+            "15 minutes of browser time. Data transfer is billed on top " +
+            "of it, about 0.001 credit for a task that loads a few pages.",
+        ],
         docsUrl: "https://docs.anchorbrowser.io/agentic-browser-control/" +
             "ai-task-completion",
-        categories: ["agents"],
+        categories: ["agents", "browser-automation"],
     },
     request: { method: "POST", path: "/tools/perform-web-task" },
     input: {
         schema: {
             // STRICT: an unknown key is refused, not forwarded. Without it the
-            // compiled schema admits `model`, `agent`, `provider` and
-            // `human_intervention`, and toRequest would send them to Anchor,
-            // undoing the price pinning the input mirror exists for.
+            // compiled schema admits `model`, `agent`, `provider`,
+            // `human_intervention` and `secret_values`, and toRequest would
+            // send them to Anchor, undoing what the input mirror leaves out.
             body: zWebTaskBody.extend({
                 // PRIMARY limiting knob: required so the estimate is the
                 // caller's own ceiling, and capped at Anchor's documented
                 // per-task maximum (docs.anchorbrowser.io/pricing, "Max AI
-                // steps per task: 120" on every self-serve plan).
+                // steps per task: 120" on the Free, Starter and Team plans).
+                // Described HERE: `.unwrap()` keeps only the inner schema,
+                // and the mirror's text ("vendor default 200") is not true
+                // of the bound field.
                 max_steps: zWebTaskBody.shape.max_steps.unwrap().min(1).max(
                     120,
+                ).describe(
+                    "The most steps the agent may take, from 1 to 120. " +
+                        "Each step is billed, and Anchor bills one step " +
+                        "more than the agent counts, so this bounds the " +
+                        "step cost at `max_steps` + 1 steps.",
                 ),
             }).strict(),
         },
@@ -99,11 +149,6 @@ export default defineEndpoint({
         state: z.strictObject({
             sessionId: z.string().describe(
                 "The browser session this run created and must end.",
-            ),
-            completed: z.boolean().optional().describe(
-                "Set once the workflow was seen COMPLETED: from then on the " +
-                    "run only waits to settle, whatever a later status read " +
-                    "says.",
             ),
         }),
         start: async ({ data, utils, logger }) => {
@@ -131,136 +176,197 @@ export default defineEndpoint({
                 throw new Error("Anchor did not return a session id");
             }
             const sessionPath = "/v1/sessions/" + encodeURIComponent(sessionId);
-            // End the browser, retrying a transient failure; 404 means it is
-            // already gone. After a non-2xx submit no task is attached, so if
-            // every attempt fails the 2 minute idle timeout ends it. After a
-            // transport failure Anchor may still have accepted the task, which
-            // can keep the browser busy until the session's 15 minute cap.
-            const abandon = async () => {
-                for (let attempt = 0; attempt < 3; attempt++) {
+            let res;
+            try {
+                res = await utils.request({ queryParams: { sessionId } });
+            } catch (error) {
+                logger.warn("anchor task submit unanswered", {
+                    error: String(error),
+                });
+            }
+            if (res !== undefined && (res.status < 200 || res.status >= 300)) {
+                // Anchor refused the task, so nothing runs in the browser.
+                // End it, retrying a transient failure (404 means it is
+                // already gone; if every attempt fails, the 2 minute idle
+                // timeout ends it), and relay the refusal as data.
+                logger.warn("anchor task rejected, ending its browser", {
+                    status: res.status,
+                });
+                let isEnded = false;
+                for (let attempt = 0; attempt < 3 && !isEnded; attempt++) {
+                    if (attempt > 0) await utils.sleep(1_000);
                     try {
                         const gone = await utils.http({
                             method: "DELETE",
                             path: sessionPath,
                         });
-                        if (
-                            (gone.status >= 200 && gone.status < 300) ||
-                            gone.status === 404
-                        ) return;
+                        isEnded = (gone.status >= 200 && gone.status < 300) ||
+                            gone.status === 404;
                     } catch (_error) {
                         // transport failure: try again
                     }
-                    await utils.sleep(1_000);
                 }
-                logger.warn("anchor session end failed after 3 attempts");
-            };
-            let res;
-            try {
-                res = await utils.request({ queryParams: { sessionId } });
-            } catch (error) {
-                await abandon();
-                throw error;
-            }
-            if (res.status < 200 || res.status >= 300) {
-                logger.warn("anchor task rejected, ending its browser", {
-                    status: res.status,
-                });
-                await abandon();
+                if (!isEnded) {
+                    logger.warn("anchor session end failed after 3 attempts", {
+                        sessionId,
+                    });
+                }
                 return {
                     kind: "COMPLETED",
                     httpStatus: res.status,
                     output: res.body,
                 };
             }
-            const workflowId = utils.json.optionalGet(
-                res.body,
-                "$.data.workflow_id",
-            );
-            if (typeof workflowId !== "string" || workflowId === "") {
-                await abandon();
-                throw new Error("Anchor did not return a workflow id");
+            const workflowId = res === undefined
+                ? undefined
+                : utils.json.optionalGet(res.body, "$.data.workflow_id");
+            if (typeof workflowId === "string" && workflowId !== "") {
+                return {
+                    kind: "RUNNING",
+                    state: { externalRunId: workflowId, data: { sessionId } },
+                };
+            }
+            // The submit was not answered, or was answered without naming
+            // the task. Anchor may have accepted it, and the call takes no
+            // idempotency key, so a retriable failure here could start the
+            // task a second time. The run stays open instead: end the
+            // browser now (an accepted task stops with it) and let the poll
+            // confirm the end and settle on the receipt.
+            try {
+                await utils.http({ method: "DELETE", path: sessionPath });
+            } catch (_error) {
+                // the poll ends it
             }
             return {
                 kind: "RUNNING",
-                state: { externalRunId: workflowId, data: { sessionId } },
+                pollAfterMs: 1_000,
+                state: { stage: "ended", data: { sessionId } },
             };
         },
         poll: async ({ data, utils, logger }) => {
-            const workflowId = data.lifecycle.state.externalRunId;
-            const sessionId = data.lifecycle.state.data?.sessionId;
-            if (workflowId === undefined || sessionId === undefined) {
+            const state = data.lifecycle.state;
+            const sessionId = state.data?.sessionId;
+            if (sessionId === undefined) {
                 throw Object.assign(
-                    new Error("anchor poll without workflow or session id"),
+                    new Error("anchor poll without a session id"),
                     { retriable: false },
                 );
             }
-            // Every call in this tick can fail at the transport. None of
-            // those failures says anything about the task, and the browser
-            // may still be up, so each keeps the run alive for the next
-            // tick rather than ending it unsettled.
-            let res;
-            try {
-                res = await utils.http({
-                    method: "GET",
-                    url: data.request.url + "/" +
-                        encodeURIComponent(workflowId) + "/status",
-                });
-            } catch (error) {
-                logger.warn("anchor task status lookup failed", {
-                    error: String(error),
-                });
-                return { kind: "RUNNING", pollAfterMs: 15_000 };
-            }
-            if ([408, 429, 500, 502, 503, 504].includes(res.status)) {
-                // the status LOOKUP failed, not the task: the browser is
-                // still running, so keep the run alive and back off
-                logger.warn("anchor task status lookup transient", {
-                    workflowId,
-                    status: res.status,
-                });
-                return { kind: "RUNNING", pollAfterMs: 15_000 };
-            }
-            const ok = res.status >= 200 && res.status < 300;
-            const status = ok
-                ? utils.json.optionalGet(res.body, "$.data.status")
-                : undefined;
-            const completedBefore = data.lifecycle.state.data?.completed ===
-                true;
-            if (completedBefore && status !== "COMPLETED") {
-                // A billed run already finished; an unrelated status error now
-                // must not turn it into an unbilled error. Still try to end
-                // the browser this tick (an earlier end may have failed), then
-                // read the status again on the next one.
-                logger.warn("anchor completed task status unreadable", {
-                    status: res.status,
-                });
+            const workflowId = state.externalRunId;
+            const wasCompleted = state.stage === "completed";
+            const wasOver = wasCompleted || state.stage === "ended";
+            // WHAT THE TASK SAYS ON THIS TICK. `answer` stays undefined
+            // while the task runs and when the lookup itself fails: a
+            // failed lookup says nothing about the task.
+            let answer;
+            let isLookupDown = false;
+            if (workflowId === undefined) {
+                const reason = "Anchor did not confirm the task submit, " +
+                    "so its browser was ended.";
+                answer = {
+                    status: "FAILED",
+                    result: { status: "error", result: reason, error: reason },
+                };
+            } else {
+                let res;
                 try {
-                    await utils.http({
-                        method: "DELETE",
-                        path: "/v1/sessions/" + encodeURIComponent(sessionId),
+                    res = await utils.http({
+                        method: "GET",
+                        url: data.request.url + "/" +
+                            encodeURIComponent(workflowId) + "/status",
                     });
-                } catch (_error) {
-                    // retried on the next tick
+                } catch (error) {
+                    logger.warn("anchor task status lookup failed", {
+                        error: String(error),
+                    });
                 }
-                return { kind: "RUNNING", pollAfterMs: 5_000 };
-            }
-            if (ok && (status === undefined || status === "RUNNING")) {
-                return { kind: "RUNNING" };
-            }
-            // Once COMPLETED is seen, keep that fact across ticks (WHOLE-STATE
-            // semantics: the full next state, ids included).
-            const settling = status === "COMPLETED"
-                ? {
-                    state: {
-                        externalRunId: workflowId,
-                        data: { sessionId, completed: true },
-                    },
+                if (
+                    res === undefined ||
+                    [408, 429, 500, 502, 503, 504].includes(res.status)
+                ) {
+                    isLookupDown = true;
+                    if (res !== undefined) {
+                        logger.warn("anchor task status lookup transient", {
+                            workflowId,
+                            status: res.status,
+                        });
+                    }
+                } else if (res.status < 200 || res.status >= 300) {
+                    // The status can no longer be read (an unknown workflow,
+                    // a refused call). The vendor's words stay out of the
+                    // answer: a refusal here can be about the operator's
+                    // account.
+                    const reason = "Anchor answered " + String(res.status) +
+                        " for the task's status, so its browser was ended.";
+                    answer = {
+                        status: "FAILED",
+                        result: {
+                            status: "error",
+                            result: reason,
+                            error: reason,
+                        },
+                    };
+                } else {
+                    const status = utils.json.optionalGet(
+                        res.body,
+                        "$.data.status",
+                    );
+                    if (status === "COMPLETED") {
+                        answer = {
+                            status: "COMPLETED",
+                            result: utils.json.optionalGet(
+                                res.body,
+                                "$.data.result",
+                            ) ?? null,
+                        };
+                    } else if (status !== undefined && status !== "RUNNING") {
+                        const said = utils.json.optionalGet(
+                            res.body,
+                            "$.data.error",
+                        );
+                        const reason = typeof said === "string" && said !== ""
+                            ? said
+                            : "Anchor web task " + String(status);
+                        answer = {
+                            status: "FAILED",
+                            result: {
+                                status: "error",
+                                result: reason,
+                                error: reason,
+                            },
+                        };
+                    }
                 }
-                : {};
-            // Terminal. End the browser before completing: a browser still up
-            // keeps billing time. 404 means it is already gone. Any other
-            // failure keeps the run alive, and the next tick, which reads
-            // the same terminal status, tries again (bounded by runMs).
+            }
+            // A workflow seen COMPLETED answers with the agent's result or
+            // not at all: a later status error must not turn it into a
+            // failure, so such a tick only waits.
+            if (wasCompleted && answer?.status !== "COMPLETED") {
+                answer = undefined;
+            }
+            if (answer === undefined && !wasOver) {
+                // the task is still running; a failed lookup backs off
+                return isLookupDown
+                    ? { kind: "RUNNING", pollAfterMs: 15_000 }
+                    : { kind: "RUNNING" };
+            }
+            // THE RUN IS OVER. Keep that across ticks (WHOLE-STATE
+            // semantics: the full next state, ids included), and end the
+            // browser before anything else: a browser still up keeps
+            // billing time. Any failure keeps the run alive, and the next
+            // tick tries again (bounded by runMs).
+            const next = {
+                pollAfterMs: isLookupDown ? 15_000 : 5_000,
+                state: {
+                    ...(workflowId !== undefined
+                        ? { externalRunId: workflowId }
+                        : {}),
+                    stage: wasCompleted || answer?.status === "COMPLETED"
+                        ? "completed"
+                        : "ended",
+                    data: { sessionId },
+                },
+            };
             const sessionPath = "/v1/sessions/" + encodeURIComponent(sessionId);
             let ended;
             try {
@@ -272,7 +378,7 @@ export default defineEndpoint({
                 logger.warn("anchor session end failed, retrying", {
                     error: String(error),
                 });
-                return { kind: "RUNNING", pollAfterMs: 5_000, ...settling };
+                return { kind: "RUNNING", ...next };
             }
             if (
                 !(ended.status >= 200 && ended.status < 300) &&
@@ -281,34 +387,16 @@ export default defineEndpoint({
                 logger.warn("anchor session end failed, retrying", {
                     status: ended.status,
                 });
-                return { kind: "RUNNING", pollAfterMs: 5_000, ...settling };
+                return { kind: "RUNNING", ...next };
             }
-            if (!ok) {
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: res.status,
-                    output: res.body,
-                };
+            if (answer === undefined) {
+                // the browser is ended; the task's answer was not readable
+                // on this tick, so the status is read again on the next
+                return { kind: "RUNNING", ...next };
             }
-            if (status !== "COMPLETED") {
-                const message = utils.json.optionalGet(
-                    res.body,
-                    "$.data.error",
-                );
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: 500,
-                    providerHttpStatus: 200,
-                    output: utils.json.merge({}, {
-                        error: typeof message === "string" && message !== ""
-                            ? message
-                            : "Anchor web task " + String(status),
-                    }),
-                };
-            }
-            // A billed run settles on the ended session's own receipt. A
-            // failed or partial read must not settle a guess, so it keeps
-            // the run alive and is read again on the next tick.
+            // The run settles on the ended session's own receipt. A failed
+            // or partial read must not settle a guess, so it keeps the run
+            // alive and is read again on the next tick.
             let session;
             try {
                 session = await utils.http({
@@ -319,12 +407,13 @@ export default defineEndpoint({
                 logger.warn("anchor session receipt read failed, retrying", {
                     error: String(error),
                 });
-                return { kind: "RUNNING", pollAfterMs: 5_000, ...settling };
+                return { kind: "RUNNING", ...next };
             }
-            const reported = session.status >= 200 && session.status < 300
+            const isRead = session.status >= 200 && session.status < 300;
+            const reported = isRead
                 ? utils.json.optionalGet(session.body, "$.data.credits_used")
                 : undefined;
-            const creditsUsed = typeof reported === "string"
+            const creditsUsed = typeof reported === "string" && reported !== ""
                 ? Number(reported)
                 : typeof reported === "number"
                 ? reported
@@ -333,20 +422,34 @@ export default defineEndpoint({
                 session.body,
                 "$.data.duration",
             );
-            if (!Number.isFinite(creditsUsed) || typeof seconds !== "number") {
-                logger.warn("anchor session receipt unreadable, retrying", {
+            const steps = utils.json.optionalGet(session.body, "$.data.steps");
+            const sessionStatus = utils.json.optionalGet(
+                session.body,
+                "$.data.status",
+            );
+            if (
+                !isRead || typeof sessionStatus !== "string" ||
+                sessionStatus === "running" ||
+                !Number.isFinite(creditsUsed) || creditsUsed < 0 ||
+                typeof seconds !== "number" || !Number.isFinite(seconds) ||
+                seconds < 0
+            ) {
+                logger.warn("anchor session receipt not final, retrying", {
                     status: session.status,
                 });
-                return { kind: "RUNNING", pollAfterMs: 5_000, ...settling };
+                return { kind: "RUNNING", ...next };
             }
             return {
                 kind: "COMPLETED",
                 httpStatus: 200,
                 output: {
-                    status: "COMPLETED",
-                    result: utils.json.optionalGet(res.body, "$.data.result") ??
-                        null,
+                    status: answer.status,
+                    result: answer.result,
                     browser_seconds: seconds,
+                    billed_steps: typeof steps === "number" &&
+                            Number.isFinite(steps) && steps >= 0
+                        ? steps
+                        : 0,
                     credits_used: creditsUsed,
                 },
             };
@@ -355,34 +458,106 @@ export default defineEndpoint({
             const sessionId = data.lifecycle.state.data?.sessionId;
             if (sessionId === undefined) return;
             // A stopped run may still have an agent driving the browser, so
-            // the idle timeout will not end it. Retry the end; 404 means it
-            // is already gone. If every attempt fails, report UNRESOLVED so
-            // the host reconciles before money settles (the session's own
-            // 15 minute cap is the last backstop).
+            // the idle timeout will not end it: end it here, then read its
+            // receipt, so what Anchor charged for the steps already taken
+            // settles with the stop. Each call gets 10 seconds and the two
+            // are tried up to four times. If Anchor never confirms the end,
+            // or the receipt stays unread, report UNRESOLVED so the host
+            // reconciles before money settles (the session's own 15 minute
+            // cap is the last backstop).
+            const sessionPath = "/v1/sessions/" + encodeURIComponent(sessionId);
+            let isEnded = false;
             let last = "no attempt";
-            for (let attempt = 0; attempt < 3; attempt++) {
+            for (let attempt = 0; attempt < 4; attempt++) {
+                if (attempt > 0) await utils.sleep(1_000);
                 try {
-                    const gone = await utils.http({
-                        method: "DELETE",
-                        path: "/v1/sessions/" + encodeURIComponent(sessionId),
+                    if (!isEnded) {
+                        const gone = await utils.http({
+                            method: "DELETE",
+                            path: sessionPath,
+                            requestMs: 10_000,
+                        });
+                        isEnded = (gone.status >= 200 && gone.status < 300) ||
+                            gone.status === 404;
+                        if (!isEnded) {
+                            last = "the end answered " + String(gone.status);
+                            continue;
+                        }
+                    }
+                    const session = await utils.http({
+                        method: "GET",
+                        path: sessionPath,
+                        requestMs: 10_000,
                     });
+                    const isRead = session.status >= 200 &&
+                        session.status < 300;
+                    const reported = isRead
+                        ? utils.json.optionalGet(
+                            session.body,
+                            "$.data.credits_used",
+                        )
+                        : undefined;
+                    const creditsUsed =
+                        typeof reported === "string" && reported !== ""
+                            ? Number(reported)
+                            : typeof reported === "number"
+                            ? reported
+                            : Number.NaN;
+                    const seconds = utils.json.optionalGet(
+                        session.body,
+                        "$.data.duration",
+                    );
+                    const steps = utils.json.optionalGet(
+                        session.body,
+                        "$.data.steps",
+                    );
+                    const sessionStatus = utils.json.optionalGet(
+                        session.body,
+                        "$.data.status",
+                    );
                     if (
-                        (gone.status >= 200 && gone.status < 300) ||
-                        gone.status === 404
-                    ) return;
-                    last = "status " + String(gone.status);
+                        isRead && typeof sessionStatus === "string" &&
+                        sessionStatus !== "running" &&
+                        Number.isFinite(creditsUsed) && creditsUsed >= 0 &&
+                        typeof seconds === "number" &&
+                        Number.isFinite(seconds) && seconds >= 0
+                    ) {
+                        const reason = "The run was stopped before the " +
+                            "task finished, so its browser was ended.";
+                        return {
+                            kind: "COMPLETED",
+                            httpStatus: 200,
+                            output: {
+                                status: "STOPPED",
+                                result: {
+                                    status: "error",
+                                    result: reason,
+                                    error: reason,
+                                },
+                                browser_seconds: seconds,
+                                billed_steps: typeof steps === "number" &&
+                                        Number.isFinite(steps) && steps >= 0
+                                    ? steps
+                                    : 0,
+                                credits_used: creditsUsed,
+                            },
+                        };
+                    }
+                    last = isRead
+                        ? "the receipt was not final"
+                        : "the receipt answered " + String(session.status);
                 } catch (error) {
                     last = String(error);
                 }
-                await utils.sleep(1_000);
             }
-            logger.warn("anchor session end failed after 3 attempts", {
-                last,
-            });
+            logger.warn("anchor stop could not settle", { isEnded, last });
             return {
                 kind: "UNRESOLVED",
                 reason: "Anchor session " + sessionId +
-                    " not confirmed ended (" + last + ")",
+                    (isEnded
+                        ? " ended, but its receipt was not read ("
+                        : " not confirmed ended (") +
+                    last + ")",
             };
         },
     },
@@ -409,25 +584,26 @@ export default defineEndpoint({
                     unit: Unit.SECOND,
                     label: "browser time",
                     description: "browser time at 0.05 credit per hour, " +
-                        "pro-rated by the second",
+                        "charged by the second",
                     consumes: { credit: "default", amount: 0.05 / 3600 },
                 },
             },
         },
         /** The caller's step ceiling plus the one extra step Anchor
          *  counts, and the full 15 minute session cap the lifecycle sets:
-         *  the most this run can cost. */
+         *  the most the three lines can come to. Data transfer, which the
+         *  receipt bills at 0.2 credit per GB, is not in it. */
         estimate: ({ data }) => ({
             counts: {
                 ai_step: data.input.body.max_steps + 1,
                 browser_time: 900,
             },
         }),
-        /** Steps the task reported and seconds the ended session ran. */
+        /** Steps the ended session billed and seconds it ran. */
         evidence: ({ data, utils }) => ({
             counts: {
                 ai_step:
-                    utils.json.optionalNum(data.output, "$.result.steps") ??
+                    utils.json.optionalNum(data.output, "$.billed_steps") ??
                         0,
                 browser_time:
                     utils.json.optionalNum(data.output, "$.browser_seconds") ??

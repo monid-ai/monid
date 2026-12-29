@@ -1,6 +1,6 @@
 {
     "name": "synthetic-task-workflow-failed",
-    "description": "Synthetic, from the OpenAPI example: the workflow itself FAILS. The session is still ended (nothing is read after, since the run is not billed), and the run completes as a synthesized 500 that settles at zero.",
+    "description": "Synthetic, the FAILED body from the OpenAPI example, the receipt made up: the workflow itself FAILS after the agent took steps. Anchor charges per session, so the session is ended and its receipt read like any other: the run answers 200 with status FAILED and the vendor's reason, and settles what the session cost.",
     "calls": [
         {
             "req": {
@@ -76,6 +76,24 @@
                 "body": {
                     "data": {
                         "status": "success"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "session_id": "SESSION1",
+                        "status": "completed",
+                        "duration": 40,
+                        "credits_used": "0.21060",
+                        "steps": 4
                     }
                 }
             }

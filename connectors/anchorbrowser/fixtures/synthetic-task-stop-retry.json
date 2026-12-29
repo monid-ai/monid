@@ -1,6 +1,6 @@
 {
     "name": "synthetic-task-stop-retry",
-    "description": "Synthetic: a run is stopped while its task is running. The first session end answers 503, the second succeeds: stop confirms the browser ended.",
+    "description": "Synthetic: a run is stopped while its task is running. The first session end answers 503, the second succeeds, and stop then reads the ended session's receipt, so the steps already taken settle with the stop.",
     "calls": [
         {
             "req": {
@@ -73,6 +73,24 @@
                 "body": {
                     "data": {
                         "status": "success"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "session_id": "SESSION1",
+                        "status": "completed",
+                        "duration": 9,
+                        "credits_used": "0.11013",
+                        "steps": 2
                     }
                 }
             }

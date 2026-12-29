@@ -1,0 +1,29 @@
+{
+    "name": "task-wrong-key",
+    "description": "Perform Web Task with a wrong key (recorded live 2026-12-29): session creation answers 401 {\"error\":\"Invalid API Key\"}. No browser exists, nothing else is called, and the caller sees a neutral provider_unavailable.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/sessions",
+                "body": {
+                    "session": {
+                        "recording": {
+                            "active": false
+                        },
+                        "timeout": {
+                            "max_duration": 15,
+                            "idle_timeout": 2
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "Invalid API Key"
+                }
+            }
+        }
+    ]
+}

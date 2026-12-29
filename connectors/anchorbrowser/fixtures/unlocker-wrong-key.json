@@ -1,0 +1,21 @@
+{
+    "name": "unlocker-wrong-key",
+    "description": "Web Unlocker called with a wrong key (recorded live 2026-12-29): 401 {\"error\":\"Invalid API Key\"}. The answer is about the operator's key, so the caller sees a neutral provider_unavailable.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "url": "https://example.com"
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "Invalid API Key"
+                }
+            }
+        }
+    ]
+}

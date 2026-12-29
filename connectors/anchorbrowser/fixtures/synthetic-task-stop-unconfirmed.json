@@ -1,6 +1,6 @@
 {
     "name": "synthetic-task-stop-unconfirmed",
-    "description": "Synthetic: a run is stopped and every session end fails at the transport (the test's transport throws for each DELETE, so none is in the chain). Stop reports UNRESOLVED after three attempts.",
+    "description": "Synthetic: a run is stopped and every session end fails at the transport (the test's transport throws for each DELETE, so none is in the chain). Stop reports UNRESOLVED after four attempts.",
     "calls": [
         {
             "req": {

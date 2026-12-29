@@ -1,0 +1,24 @@
+{
+    "name": "synthetic-unlocker-rate-limited",
+    "description": "Synthetic, the body Anchor documents for a rate-limited route (docs.anchorbrowser.io/errors): the shared key's request rate is used up. The caller sees a neutral provider_unavailable that says to retry.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "url": "https://example.com"
+                }
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "error": {
+                        "code": 429,
+                        "message": "Too many requests, please try again later."
+                    }
+                }
+            }
+        }
+    ]
+}

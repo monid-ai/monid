@@ -1,6 +1,6 @@
 {
     "name": "synthetic-task-end-retry",
-    "description": "Synthetic: the task completes but ending its session answers 503. The run stays alive; the next tick reads the same terminal status, the DELETE now answers 404 (already ended, which counts as ended), and the receipt settles the run.",
+    "description": "Synthetic: the task completes but ending its session answers 503. The run stays alive; the next tick reads the same terminal status, and the DELETE now answers 404, which stands for a session Anchor no longer knows and counts as ended. The receipt settles the run.",
     "calls": [
         {
             "req": {
