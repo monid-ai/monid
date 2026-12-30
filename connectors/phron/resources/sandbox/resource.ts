@@ -16,7 +16,9 @@ export default defineResource({
         description:
             "A Phron Sandbox owned by your workspace. Billed by the second " +
             "while it runs, for its vCPUs, memory and disk, and for its kept " +
-            "state while paused. Commands and file calls cost nothing extra.",
+            "state while paused. Commands and file calls cost nothing extra. " +
+            "The card price is a Standard Sandbox; a Devbox costs more " +
+            "(https://phron.net/pricing/devbox/).",
         docsUrl: "https://phron.net/docs/sandboxes/billing/",
     },
     data: z.strictObject({
@@ -28,13 +30,15 @@ export default defineResource({
     usage: {
         period: { unit: "MONTH", count: 1, anchor: "CREATION_TIME" },
         lines: {
-            // for the card: an hour of 2 vCPU, 4 GiB and 16 GiB of disk. The
-            // reconcile bills each Sandbox's own cost.
+            // for the card: an hour of a Standard Sandbox with 2 vCPU, 4 GiB
+            // and 16 GiB of disk. A Devbox of that size costs more (0.011
+            // Standard, 0.0152 Performance). The reconcile bills each
+            // Sandbox's own cost.
             sandbox: {
                 price: {
                     unit: Unit.SECOND,
                     every: 3600,
-                    consumes: { credit: "default", amount: 0.0065 },
+                    consumes: { credit: "default", amount: 0.0073 },
                 },
             },
         },

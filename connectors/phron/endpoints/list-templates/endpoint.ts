@@ -7,7 +7,8 @@ export default defineEndpoint({
         summary: "The templates a Sandbox can be created from.",
         description:
             "List the templates a Sandbox can start from, with their ids. " +
-            "The ready templates named base, code and agent suit most work.",
+            "The ready templates named base, code and agent suit most work; " +
+            "computer is the Devbox template.",
         docsUrl:
             "https://phron.net/docs/sandboxes/api-reference/sandbox-service/",
     },

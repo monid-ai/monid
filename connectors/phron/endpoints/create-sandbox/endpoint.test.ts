@@ -201,3 +201,46 @@ Deno.test("phron#create-sandbox: a run out of time records a Sandbox it cannot d
     assertEquals(result.httpStatus, 200);
     assertEquals(result.resources?.provisions?.[0].externalId, "sbx-1");
 });
+
+/** The CreateSandbox body a run of `body` sends. */
+const sentCreate = async (body: Record<string, Json>) => {
+    const unit = await testSealedUnit("phron#create-sandbox");
+    const url = unit.doc.request.url;
+    const replay = replayFetch(
+        await loadFixture(`${fixtures}synthetic-create.json`),
+        { "request.url": url, "request.origin": new URL(url).origin },
+    );
+    const bodies: Json[] = [];
+    const engine = new Engine({
+        transport: directTransport({
+            params: () =>
+                Promise.resolve({ clientId: "id", clientSecret: "secret" }),
+            tokens: () => Promise.resolve("test-token"),
+            fetch: (input, init) => {
+                bodies.push(JSON.parse(String(init?.body)));
+                return replay(input, init);
+            },
+        }),
+        resources: fixtureReader([]),
+        scopeKey: "test-scope",
+        sleep: () => Promise.resolve(),
+    });
+    await (await engine.load(unit)).run({ body });
+    return bodies[0] as Record<string, Json>;
+};
+
+Deno.test("phron#create-sandbox: a Performance Devbox is asked for by cpu", async () => {
+    const sent = await sentCreate({
+        templateId: "tpl-1",
+        cpu: "SANDBOX_CPU_PERFORMANCE",
+        vcpus: 24,
+        memoryGib: 96,
+    });
+    assertEquals(sent.cpu, "SANDBOX_CPU_PERFORMANCE");
+    assertEquals(sent.size, { vcpus: 24, memoryGib: 96 });
+});
+
+Deno.test("phron#create-sandbox: no cpu is sent unless asked for", async () => {
+    const sent = await sentCreate({ templateId: "tpl-1" });
+    assertEquals("cpu" in sent, false);
+});

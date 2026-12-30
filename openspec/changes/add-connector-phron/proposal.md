@@ -15,6 +15,10 @@ processes and files kept, billed by the second while they run.
 
 ## Decisions
 
+- **Three types, one endpoint**: the template and `cpu` choose Standard
+  Sandbox, Standard Devbox or Performance Devbox; the default stays the
+  Standard Sandbox. The card price is the Standard Sandbox's and says so;
+  the reconcile bills the vendor's figure, right for every type.
 - **One Phron account serves every workspace**, so each Sandbox is an owned
   resource and `requestId` is derived from the run id, never taken from the
   caller.

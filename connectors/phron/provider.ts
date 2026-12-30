@@ -16,9 +16,12 @@ export default defineProvider({
         summary:
             "Cloud sandboxes for agents that pause with memory, processes and files kept.",
         description:
-            "Phron Sandboxes are isolated Linux environments for agents. " +
-            "Create one from a template, run shell commands, read and write " +
-            "files, then pause it: memory, running processes and files are " +
+            "Phron Sandboxes come in three types: the Standard Sandbox, an " +
+            "isolated environment for running code; the Standard Devbox, a " +
+            "full Linux machine with its own kernel, Docker, systemd and a " +
+            "desktop; and the Performance Devbox, the same on faster " +
+            "processors. Create one from a template, run shell commands, " +
+            "read and write files, then pause it: memory, running processes and files are " +
             "normally kept, and resuming picks up where it left off. Billed " +
             "by the second while running, and for the kept state while paused.",
         homepageUrl: "https://phron.net",

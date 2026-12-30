@@ -12,11 +12,18 @@ export default defineEndpoint({
         displayName: "Create Sandbox",
         summary: "Start a Linux sandbox that bills by the second.",
         description:
-            "Create a Sandbox from a template and wait for it to run. It " +
+            "Create a Sandbox from a template and wait for it to run. " +
+            "Three types: a Standard Sandbox (an isolated environment for " +
+            "running code; the base template), a Standard Devbox (a full " +
+            "Linux machine with its own kernel, Docker, systemd and a " +
+            "desktop; the computer template) and a Performance Devbox (the " +
+            "same on faster processors, computer with cpu " +
+            "SANDBOX_CPU_PERFORMANCE, Germany only). A Devbox costs more " +
+            "while it runs: https://phron.net/pricing/devbox/ . It " +
             "is owned by your workspace and billed while it runs (vCPU, " +
             "memory and disk) and while it is paused (its kept state), " +
             "until you delete it or its lifetime ends.",
-        docsUrl: "https://phron.net/docs/sandboxes/",
+        docsUrl: "https://phron.net/docs/sandboxes/types/",
         notes: [
             "Running this SPENDS MONEY until the Sandbox is deleted.",
             "A Sandbox that does not start within two minutes is deleted " +
@@ -105,6 +112,7 @@ export default defineEndpoint({
             if (input.location !== undefined) {
                 request.location = input.location;
             }
+            if (input.cpu !== undefined) request.cpu = input.cpu;
             if (input.idleTimeoutSeconds !== undefined) {
                 request.idleTimeoutSeconds = input.idleTimeoutSeconds;
             }
