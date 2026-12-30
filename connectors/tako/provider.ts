@@ -25,14 +25,18 @@ import { defineProvider, presets } from "@shared/core";
  *
  * ONE REQUEST, through a single-shot `lifecycle.start` (mapsdataai,
  * dataforseo), because only a lifecycle fn sees the status and the headers:
- *   - 402 (Tako balance empty) and 429 `BUDGET_EXCEEDED` (a spend budget on
- *     the key) refuse Monid's account, not the caller: they answer
- *     503 with a neutral body and an ERROR log, the real status kept as
- *     `providerHttpStatus` (mapsdataai rewrites its account refusal's
- *     status the same way).
- *   - 429 `RATE_LIMIT_EXCEEDED` gains `retryAfterSeconds` from its
- *     `Retry-After` header. Seconds only: a closed-term fn has no `Date` to
- *     read the HTTP-date form with.
+ *   - 401 (the key is missing or invalid), 402 (Tako balance empty) and 429
+ *     `BUDGET_EXCEEDED` (a spend budget on the key) refuse Monid's account,
+ *     not the caller: Monid sends the key, so the caller can do nothing
+ *     about them, and Tako's text would read as the caller's own key, tell
+ *     them to top up or name the budget. They answer 503 with a neutral
+ *     body and an ERROR log, the real status kept as `providerHttpStatus`
+ *     (mapsdataai rewrites its account refusal's status the same way).
+ *   - 429 `RATE_LIMIT_EXCEEDED` and 503 gain the wait of their `Retry-After`
+ *     header as `retryAfterSeconds`: Tako's OpenAPI tells a caller to wait
+ *     it out on both, and no response header reaches the caller. A 529
+ *     stays as sent, since Tako asks not to retry it automatically. Seconds
+ *     only: a closed-term fn has no `Date` to read the HTTP-date form with.
  *   - A 2xx without a receipt is logged as a WARN.
  * Every other answer is relayed as Tako sent it; non-2xx bills nothing.
  */
@@ -78,14 +82,14 @@ export default defineProvider({
             const res = await utils.request();
             const body = res.body;
             if (
-                res.status === 402 ||
+                res.status === 401 || res.status === 402 ||
                 (res.status === 429 &&
                     utils.json.optionalGet(body, "$.error_type") ===
                         "BUDGET_EXCEEDED")
             ) {
                 logger.error(
-                    "Tako refused Monid's account: top up the Tako " +
-                        "balance or raise the key's budget",
+                    "Tako refused Monid's account: check the key, top up " +
+                        "the Tako balance or raise the key's budget",
                     { status: res.status, error: body },
                 );
                 return {
@@ -101,7 +105,7 @@ export default defineProvider({
             }
             const wait = res.headers["retry-after"];
             if (
-                res.status === 429 && body !== null &&
+                (res.status === 429 || res.status === 503) && body !== null &&
                 typeof body === "object" && !Array.isArray(body) &&
                 wait !== undefined && /^\d+(\.\d+)?$/.test(wait.trim())
             ) {

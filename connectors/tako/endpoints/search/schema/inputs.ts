@@ -2,9 +2,10 @@ import { z } from "zod";
 
 export const zDataSourceSettings = z.object({
     count: z.number().int().min(1).max(20).nullable().describe(
-        "Maximum number of data cards to return, 1 to 20. Defaults to 5. " +
-            "Fast and instant return at most 4 cards, and deep at most 8, " +
-            "whatever count you send.",
+        "Maximum data cards to return, 1-20. Omit it for Tako's default: " +
+            "5, or output_settings.flat_results.max_results (at most 20) " +
+            "when that is set. fast and instant return at most 4 cards, " +
+            "deep at most 8, whatever count says.",
     ).optional(),
     include_contents: z.boolean().describe(
         "Inline each card's underlying data in the response, billed at the " +
@@ -38,7 +39,9 @@ export const zDataSourceSettings = z.object({
 
 export const zWebSourceSettings = z.object({
     count: z.number().int().min(1).max(20).nullable().describe(
-        "Maximum number of web results to return, 1 to 20. Defaults to 5.",
+        "Maximum web results to return, 1-20. Omit it for Tako's default: " +
+            "5, or output_settings.flat_results.max_results (at most 20) " +
+            "when that is set.",
     ).optional(),
     include_contents: z.boolean().describe(
         "Inline the page text of each web result in the response, free of " +

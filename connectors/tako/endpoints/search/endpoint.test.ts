@@ -219,9 +219,13 @@ Deno.test("tako#v3/search holds the base price, the deep line, the per-unit cap 
             sources: { data: { max_variable_cost_usd: 0 } },
         }, 7_000],
         ["web only", { query: "q", sources: { web: {} } }, 7_000],
-        // 4 cards (count 5 capped at 4) × 20 rows: 0.25 + 0.004 + 0.128.
+        // 4 cards × 20 rows: 0.25 + 0.004 + 0.128.
         ["inline, 4 cards x 20 rows", inline({ count: 4 }), 389_000],
-        ["inline, default count", inline({}), 389_000],
+        // Without a count, the effort's card cap: 4 at fast.
+        ["inline, no count", inline({}), 389_000],
+        // Deep without a count: Tako's 8-card cap × 20 rows, $0.012 +
+        // $0.25 + $0.008 + 160 × $0.0016 = $0.526.
+        ["deep, inline, no count", inline({}, "deep"), 526_000],
         ["inline, cap 0", inline({ max_variable_cost_usd: 0 }), 139_000],
         // 8 cards × 500 rows asks 4,000; the budget is 2,000 + 160.
         [
@@ -305,7 +309,6 @@ Deno.test("tako#v3/search sends the binding defaults to Tako", async () => {
         effort: "fast",
         sources: {
             data: {
-                count: 5,
                 include_contents: false,
                 max_rows: 20,
                 max_variable_cost_usd: 0.25,
@@ -326,7 +329,6 @@ Deno.test("tako#v3/search keeps a caller's sources as sent, defaults filled in",
             effort: "fast",
             sources: {
                 data: {
-                    count: 5,
                     include_contents: true,
                     max_rows: 20,
                     max_variable_cost_usd: 0.25,
@@ -335,6 +337,35 @@ Deno.test("tako#v3/search keeps a caller's sources as sent, defaults filled in",
             },
         },
     );
+});
+
+Deno.test("tako#v3/search sends count only as the caller sets it, so flat_results.max_results can size retrieval; max_rows still defaults to 20", async () => {
+    const flat = {
+        query: "q",
+        effort: "deep",
+        output_settings: { flat_results: { max_results: 20 } },
+    };
+    const cases: Array<[Json, unknown, unknown]> = [
+        // [sources.data sent by the caller, count sent, max_rows sent]
+        [{ include_contents: true }, undefined, 20],
+        [
+            { include_contents: true, count: null, max_rows: null },
+            undefined,
+            20,
+        ],
+        [{ include_contents: true, count: 7, max_rows: 50 }, 7, 50],
+    ];
+    for (const [data, count, maxRows] of cases) {
+        const wire = await sentBody({ ...flat, sources: { data } }) as {
+            sources: { data: Record<string, unknown> };
+            output_settings: unknown;
+        };
+        const label = JSON.stringify(data);
+        assertEquals("count" in wire.sources.data, count !== undefined, label);
+        assertEquals(wire.sources.data.count, count, label);
+        assertEquals(wire.sources.data.max_rows, maxRows, label);
+        assertEquals(wire.output_settings, flat.output_settings, label);
+    }
 });
 
 Deno.test("tako#v3/search compiled schema carries the binding defaults", async () => {
@@ -361,7 +392,7 @@ Deno.test("tako#v3/search compiled schema carries the binding defaults", async (
     assertEquals(sources.description, SOURCES_DESCRIPTION);
     assertEquals(sources.properties.data.description, DATA_SOURCE_DESCRIPTION);
     assertEquals(sources.properties.web.description, WEB_SOURCE_DESCRIPTION);
-    assertEquals(sources.properties.data.properties.count.default, 5);
+    assertEquals("default" in sources.properties.data.properties.count, false);
     assertEquals(
         sources.properties.data.properties.max_variable_cost_usd.default,
         0.25,

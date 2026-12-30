@@ -22,25 +22,37 @@ and claim nothing otherwise. It SHALL declare no `output.fromError`.
 
 ### Requirement: Monid's account failures answer 503
 The provider's `lifecycle.start` SHALL send the declared request once. A
-402, or a 429 whose `error_type` is `BUDGET_EXCEEDED`, SHALL complete as
-HTTP 503 with `providerHttpStatus` the real status, the output
-`{error_type: "SERVICE_UNAVAILABLE", error_message: "The provider is
-temporarily unavailable. Please try again later."}`, and an ERROR log.
+401, a 402, or a 429 whose `error_type` is `BUDGET_EXCEEDED`, SHALL
+complete as HTTP 503 with `providerHttpStatus` the real status, the
+output `{error_type: "SERVICE_UNAVAILABLE", error_message: "The provider
+is temporarily unavailable. Please try again later."}`, and an ERROR log
+that names the key, the top-up and the budget.
 
 #### Scenario: Monid's balance is empty
 - **WHEN** Tako returns 402
 - **THEN** the run completes as HTTP 503, `providerHttpStatus` 402,
   `isProviderError` true, usage `{credits: {}, evidence: {}}`
 
-### Requirement: A rate limit carries its wait
-Any other 429 with an object body and a `Retry-After` in seconds SHALL
-complete as 429 with Tako's body plus `retryAfterSeconds`, the seconds
-rounded up.
+#### Scenario: Monid's key is refused
+- **WHEN** Tako returns 401
+- **THEN** the run completes as HTTP 503, `providerHttpStatus` 401, with
+  the neutral output and an ERROR log
+
+### Requirement: A 429 or a 503 carries its wait
+Any other 429, or a 503, with an object body and a `Retry-After` in
+seconds SHALL complete with its status and Tako's body plus
+`retryAfterSeconds`, the seconds rounded up. A 529 SHALL be relayed as
+sent.
 
 #### Scenario: Retry-After is three seconds
 - **WHEN** Tako returns 429 `RATE_LIMIT_EXCEEDED` with `Retry-After: 3`
 - **THEN** the run completes as HTTP 429 and the output is Tako's body
   with `retryAfterSeconds: 3`
+
+#### Scenario: A 503 carries its wait, a 529 does not
+- **WHEN** Tako returns 503 with `Retry-After: 30`, or 529 with it
+- **THEN** the 503's output is Tako's body with `retryAfterSeconds: 30`,
+  and the 529's output is Tako's body as sent
 
 ### Requirement: Other answers are relayed as sent
 Every other answer SHALL complete as Tako sent it. A 2xx without a
@@ -82,7 +94,8 @@ The search estimate SHALL hold `call`, `deep` at effort deep, and in
 `metered` `ceil(max_variable_cost_usd × 100000)` when the data source is
 present, plus `100 × cards + min(cards × max_rows, 2000 + 20 × cards) ×
 160` when `sources.data.include_contents` is true, where cards is
-min(`sources.data.count`, 4, or 8 at deep).
+min(`sources.data.count`, 4, or 8 at deep), and without a `count` that
+cap.
 
 #### Scenario: A bare query holds the default cap
 - **WHEN** the input is `{query}` alone
@@ -93,15 +106,22 @@ min(`sources.data.count`, 4, or 8 at deep).
 - **THEN** the estimate is $0.007 + $0.25 + 4 × $0.001 + 80 × $0.0016,
   $0.389
 
+#### Scenario: Deep without a count holds 8 cards
+- **WHEN** effort is `deep` and `sources` is
+  `{data: {include_contents: true}}`
+- **THEN** the estimate is $0.012 + $0.25 + 8 × $0.001 + 160 × $0.0016,
+  $0.526
+
 #### Scenario: A web-only search holds the base price
 - **WHEN** `sources` is `{web: {}}`
 - **THEN** the estimate is $0.007
 
 ### Requirement: Search binding defaults reach the wire
 A bare `{query}` SHALL send `effort: "fast"` and `sources` with
-`data: {count: 5, include_contents: false, max_rows: 20,
-max_variable_cost_usd: 0.25}` and `web: {highlights: true}`. A caller's
-`sources` SHALL keep only the keys it sent, with defaults filled in.
+`data: {include_contents: false, max_rows: 20, max_variable_cost_usd:
+0.25}` and `web: {highlights: true}`; `sources.data.count` SHALL be sent
+only when the caller sets it. A caller's `sources` SHALL keep only the
+keys it sent, with defaults filled in.
 `variable_cost`, `zdr`, `sources.tako`, `sources.data.mode`,
 `output_settings.force_refresh`, and an empty `sources` object SHALL
 fail INVALID_INPUT.
@@ -125,13 +145,13 @@ binding default filling in where there is one. Contents
 SHALL fail INVALID_INPUT.
 
 #### Scenario: A null with a default sends the default
-- **WHEN** `sources.data` is `{include_contents: true, count: null}`
-- **THEN** the body sent carries `count` 5 and the estimate is $0.389
+- **WHEN** `sources.data` is `{include_contents: true, max_rows: null}`
+- **THEN** the body sent carries `max_rows` 20 and the estimate is $0.389
 
 #### Scenario: A null without a default is not sent
-- **WHEN** a search sets `location`, `sources.web.category` or
-  `output_settings.flat_results` to null, or an export sets `max_rows`
-  or `highlights` to null
+- **WHEN** a search sets `sources.data.count`, `location`,
+  `sources.web.category` or `output_settings.flat_results` to null, or
+  an export sets `max_rows` or `highlights` to null
 - **THEN** the body sent to Tako has no such key
 
 #### Scenario: A required or non-nullable field rejects null

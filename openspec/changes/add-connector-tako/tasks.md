@@ -33,6 +33,14 @@
       endpoints that null reads as omitted, and the
       `max_variable_cost_usd` description says an omitted or null cap is
       0.25
+- [x] 2.4 From the review of this PR (owner, 2026-12-30): a 401 joins
+      the account failures → 503, and the ERROR log names the key; a 503
+      gains `retryAfterSeconds` like a 429, a 529 does not;
+      `sources.data.count` has no default and goes out only as the
+      caller sets it, so an omitted count holds the effort's card cap
+      (deep with `include_contents`: $0.427 → $0.526); `max_rows` 20 is
+      still sent, and its description says what a people or company
+      list card inlines
 
 ## 3. Fixtures and tests
 

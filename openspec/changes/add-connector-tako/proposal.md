@@ -23,14 +23,21 @@ markets. No connector in the catalog searches structured statistics.
 - **One request through a single-shot `lifecycle.start`** on the
   provider (the mapsdataai and dataforseo shape), because only a
   lifecycle fn sees the status and the headers:
-  - 402 (Tako balance empty) and 429 `BUDGET_EXCEEDED` (a spend budget
-    on the key) are Monid's account, not the caller's: they answer 503
-    with a neutral `{error_type: "SERVICE_UNAVAILABLE", error_message}`,
-    the real status as `providerHttpStatus`, and an ERROR log
-    (mapsdataai rewrites its account refusal's status the same way).
-  - 429 `RATE_LIMIT_EXCEEDED` keeps its status and gains
-    `retryAfterSeconds` from the `Retry-After` header, in seconds. A
-    closed-term fn has no `Date`, so the HTTP-date form is not read.
+  - 401 (the key is missing or invalid), 402 (Tako balance empty) and
+    429 `BUDGET_EXCEEDED` (a spend budget on the key) are Monid's
+    account, not the caller's: Monid sends the key, so the caller can do
+    nothing about them. They answer 503 with a neutral
+    `{error_type: "SERVICE_UNAVAILABLE", error_message}`, the real status
+    as `providerHttpStatus`, and an ERROR log that names the key, the
+    top-up and the budget (mapsdataai rewrites its account refusal's
+    status the same way; the 401: owner, 2026-12-30, from the review of
+    this PR).
+  - 429 `RATE_LIMIT_EXCEEDED` and 503 keep their status and gain
+    `retryAfterSeconds` from the `Retry-After` header, in seconds: Tako's
+    OpenAPI tells a caller to retry both after it, and no header reaches
+    the caller (the 503: owner, 2026-12-30, from the review of this PR).
+    A 529 stays as sent, since Tako asks not to retry it automatically.
+    A closed-term fn has no `Date`, so the HTTP-date form is not read.
   - A 2xx without a receipt is logged as a WARN.
   - Every other answer is relayed as Tako sent it. No `fromError`.
 - **Billing settles on Tako's own receipt, markup 0.** Every metered Tako
@@ -65,7 +72,8 @@ markets. No connector in the catalog searches structured statistics.
     `sources.data.max_variable_cost_usd` (default $0.25) when the data
     source is present. With `sources.data.include_contents`, also $0.001
     per card and $1.60 per 1,000 rows for min(`count`, 4 at fast and
-    instant, 8 at deep) cards, and at most 2,000 rows plus a 20-row
+    instant, 8 at deep) cards, the effort's cap without a `count`, and at
+    most 2,000 rows plus a 20-row
     preview per card, never more than cards × `max_rows`. The cards of
     one response share a budget of 2,000 billable rows, spent in card
     order; a card past it still returns a short preview, billed too, or
@@ -88,15 +96,26 @@ markets. No connector in the catalog searches structured statistics.
   - Search: `effort` defaults to `fast` (Tako's default);
     `sources` defaults to `{data: {}, web: {}}`, which is what Tako
     searches when `sources` is omitted, so the data defaults apply;
-    `sources.data.count` defaults to 5, `sources.data.include_contents`
-    to `false`, and `sources.data.max_rows` to 20 (Tako's defaults for
-    this account), so the estimate prices the values Tako uses;
-    `sources.web.highlights` defaults to `true`. Tako's API defaults
+    `sources.data.include_contents` defaults to `false` and
+    `sources.data.max_rows` to 20, so the estimate prices the values Tako
+    uses; `sources.web.highlights` defaults to `true`. Tako's API defaults
     highlights to `false` for direct callers; for gateway users,
     highlights give better results, because the agent reads the
     snippet instead of fetching the page.
   - Search: `max_variable_cost_usd` defaults to $0.25, because Tako
     leaves per-unit data uncapped when it is absent.
+  - Search: `sources.data.count` has no default and goes out only as the
+    caller sets it (owner, 2026-12-30, from the review of this PR).
+    Without it Tako takes 5, or as many as
+    `output_settings.flat_results.max_results` asks (at most 20), while
+    a sent `count` always stands: sending 5 would hold a deep search
+    with `max_results` above 5 to 5 of its 8 cards. The hold takes the
+    effort's card cap instead: deep with `include_contents` and no
+    `count` holds $0.526, not $0.427. `max_rows` 20 is still sent:
+    without it Tako inlines up to the account's inline row cap, which is
+    not measured, so the hold could only take the worst case. Its
+    description says that a people or company list inlines up to that
+    many rows of the list's export, the default 20 included.
   - Search: `variable_cost` (both spellings) isn't exposed. Tako
     rejects it next to a cap, and the cap always has a value.
   - Search: `sources.data.mode`, `output_settings.force_refresh` and
@@ -124,8 +143,8 @@ markets. No connector in the catalog searches structured statistics.
   - Search and contents: where Tako's OpenAPI types a field
     `anyOf: [..., null]`, null is accepted and read as absent (owner,
     2026-12-23, from the review of this PR): the binding default is sent
-    (`count` 5, `max_rows` 20, `max_variable_cost_usd` 0.25), a field
-    without one is not sent, and the hold and the charge are the ones
+    (`max_rows` 20, `max_variable_cost_usd` 0.25), a field without one,
+    `count` included, is not sent, and the hold and the charge are the ones
     without the field. The 19 fields: search `sources.data` `count`,
     `max_rows`, `max_variable_cost_usd`; `sources.web` `count`,
     `category`, `snippet_max_chars`, `published_after`,

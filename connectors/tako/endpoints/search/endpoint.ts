@@ -9,22 +9,31 @@ import {
     zWebSourceSettings,
 } from "./schema/inputs.ts";
 
+/** `count` keeps the mirror's optional field, with no default: Tako's own
+ *  default for a missing count follows `flat_results.max_results`, and a
+ *  sent count always stands (owner decision 2026-12-30, from the review of
+ *  PR #255). `max_rows` 20 is always sent: without it Tako inlines up to
+ *  the account's inline row cap, which is not measured, so the hold could
+ *  only take the worst case (owner decision 2026-12-30). */
 const zDataSourceBinding = zDataSourceSettings.omit({ variable_cost: true })
     .extend({
-        count: zDataSourceSettings.shape.count.unwrap().default(5),
         include_contents: zDataSourceSettings.shape.include_contents.unwrap()
             .default(false),
         max_rows: zDataSourceSettings.shape.max_rows.unwrap().default(20)
             .describe(
                 "Maximum rows to inline per card when include_contents is " +
                     "true (default 20). A card returns at most this many " +
-                    "rows, and every row returned is billed. The cards of " +
-                    "one response share a budget of 2,000 billable rows, " +
-                    "spent in card order: once it is spent, a later card " +
-                    "returns a short preview, billed too, or no rows, with " +
-                    "content.truncated true. Three cards asked for 1,000 " +
-                    "rows each returned 1,000, 1,000 and 20 rows. Export a " +
-                    "card's webpage_url for the rest of its rows.",
+                    "rows, and every row returned is billed. A people or " +
+                    "company list shows its top matches: a max_rows past " +
+                    "them, the default 20 included, inlines up to that many " +
+                    "rows of the list's export instead, billed at the " +
+                    "list's row rate. The cards of one response share a " +
+                    "budget of 2,000 billable rows, spent in card order: " +
+                    "once it is spent, a later card returns a short " +
+                    "preview, billed too, or no rows, with content.truncated " +
+                    "true. Three cards asked for 1,000 rows each returned " +
+                    "1,000, 1,000 and 20 rows. Export a card's webpage_url " +
+                    "for the rest of its rows.",
             ),
         max_variable_cost_usd: zDataSourceSettings.shape.max_variable_cost_usd
             .unwrap().default(0.25).describe(
@@ -123,9 +132,9 @@ export default defineEndpoint({
         },
         /** Null reads as absent where Tako's OpenAPI types a field
          *  nullable (the schema takes null nowhere else): a null
-         *  `sources.data` count, max_rows or max_variable_cost_usd sends the
+         *  `sources.data` max_rows or max_variable_cost_usd sends the
          *  binding default above, as the estimate reads it, and any other
-         *  null field is not sent. */
+         *  null field, `count` included, is not sent. */
         toRequest: ({ data, utils }) => {
             const body = data.input.body ?? {};
             const source = utils.json.optionalGet(body, "$.sources.data");
@@ -134,8 +143,6 @@ export default defineEndpoint({
                 {
                     sources: {
                         data: {
-                            count: utils.json.optionalGet(source, "$.count") ??
-                                5,
                             max_rows:
                                 utils.json.optionalGet(source, "$.max_rows") ??
                                     20,
@@ -193,7 +200,9 @@ export default defineEndpoint({
          *  rows, $0.001 a card and $1.60 per 1,000 rows (the sum of every
          *  paid feed's row rate, as Tako stated it; the dearest recorded
          *  row was $1.50). Tako returns at most 4 cards at fast and instant
-         *  and 8 at deep, whatever `count` says.
+         *  and 8 at deep, whatever `count` says; without a `count` the hold
+         *  takes that cap, since Tako may size the search by
+         *  `flat_results.max_results` instead.
          *  Rows per response: Tako's docs disagree. The OpenAPI
          *  (`ContentItem.truncated`) says the cards "share a
          *  2,000-billable-row budget and a 20,000-row budget"; the pricing
@@ -209,9 +218,9 @@ export default defineEndpoint({
          *  at 2,000 too is inferred, not recorded. Change these numbers
          *  when Tako's pricing page names a dearer feed or another row
          *  budget.
-         *  A null count, max_rows or max_variable_cost_usd reads as its
-         *  default, as `toRequest` sends it. The cap is read at 6 decimals
-         *  so 0.07 is 7,000 credits, not 7,001. */
+         *  A null max_rows or max_variable_cost_usd reads as its default,
+         *  as `toRequest` sends it, and a null count as no count. The cap
+         *  is read at 6 decimals so 0.07 is 7,000 credits, not 7,001. */
         estimate: ({ data }) => {
             const model = data.usage.model;
             if (model.kind !== "COMPOSITE") return { counts: {} };
@@ -226,7 +235,8 @@ export default defineEndpoint({
                 const cap = source.max_variable_cost_usd ?? 0.25;
                 above += Math.ceil(Number((cap / unit).toFixed(6)));
                 if (source.include_contents) {
-                    const cards = Math.min(source.count ?? 5, deep ? 8 : 4);
+                    const most = deep ? 8 : 4;
+                    const cards = Math.min(source.count ?? most, most);
                     const rows = Math.min(
                         cards * (source.max_rows ?? 20),
                         2_000 + 20 * cards,

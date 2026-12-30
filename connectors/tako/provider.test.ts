@@ -51,14 +51,31 @@ async function replay(id: string, body: Json, fixture: Fixture) {
     return { result, logged: logged.filter((l) => l.level !== "debug") };
 }
 
+/** One answer of `status` with `upstream` as its body. */
+function answer(
+    status: number,
+    upstream: Json,
+    headers?: Record<string, string>,
+): Fixture {
+    return {
+        name: "in-memory",
+        description: "A test's own answer.",
+        calls: [{
+            req: { method: "POST", url: "{{request.url}}" },
+            res: { status, ...(headers ? { headers } : {}), body: upstream },
+        }],
+    };
+}
+
 const NEUTRAL = {
     error_type: "SERVICE_UNAVAILABLE",
     error_message:
         "The provider is temporarily unavailable. Please try again later.",
 };
 
-Deno.test("tako: 402 and 429 BUDGET_EXCEEDED refuse Monid's account: 503 with a neutral body and an ERROR log, unbilled", async () => {
+Deno.test("tako: 401, 402 and 429 BUDGET_EXCEEDED refuse Monid's account: 503 with a neutral body and an ERROR log, unbilled", async () => {
     const cases: Array<[string, number]> = [
+        ["synthetic-unauthorized.json", 401],
         ["synthetic-payment-required.json", 402],
         ["synthetic-budget-exceeded.json", 429],
     ];
@@ -76,6 +93,8 @@ Deno.test("tako: 402 and 429 BUDGET_EXCEEDED refuse Monid's account: 503 with a 
             assertEquals(result.output, NEUTRAL, label);
             assertEquals(result.usage, { credits: {}, evidence: {} }, label);
             assertEquals(logged.map((l) => l.level), ["error"], label);
+            assert(logged[0].message.includes("check the key"), label);
+            assert(logged[0].message.includes("top up the Tako balance"));
         }
     }
 });
@@ -103,32 +122,57 @@ Deno.test("tako: 429 RATE_LIMIT_EXCEEDED keeps its status and gains retryAfterSe
     }
 });
 
-Deno.test("tako: any other refusal is relayed as sent, unbilled", async () => {
-    const unauthorized = await loadFixture(
-        `${chains}synthetic-unauthorized.json`,
-    );
+Deno.test("tako: a 503 gains retryAfterSeconds from Retry-After like a 429; a 529 stays as sent", async () => {
+    const upstream = {
+        error_type: "SERVICE_UNAVAILABLE",
+        error_message: "An upstream data provider is temporarily unavailable.",
+    };
+    const wait = { "retry-after": "30" };
     for (const [id, body] of ENDPOINTS) {
-        const { result, logged } = await replay(id, body, unauthorized);
-        assertEquals(result.httpStatus, 401, id);
-        assertEquals(result.providerHttpStatus, undefined, id);
-        assertEquals(result.output, unauthorized.calls[0].res.body, id);
-        assertEquals(result.usage, { credits: {}, evidence: {} }, id);
-        assertEquals(logged, [], id);
+        const sent = await replay(id, body, answer(503, upstream, wait));
+        assertEquals(sent.result.httpStatus, 503, id);
+        assertEquals(sent.result.providerHttpStatus, undefined, id);
+        assertEquals(sent.result.output, {
+            ...upstream,
+            retryAfterSeconds: 30,
+        }, id);
+        assertEquals(sent.result.usage, { credits: {}, evidence: {} }, id);
+        assertEquals(sent.logged, [], id);
+        const bare = await replay(id, body, answer(503, upstream));
+        assertEquals(bare.result.output, upstream, id);
+        // Tako asks a caller not to retry a 529 automatically.
+        const overloaded = await replay(id, body, answer(529, upstream, wait));
+        assertEquals(overloaded.result.httpStatus, 529, id);
+        assertEquals(overloaded.result.output, upstream, id);
+    }
+});
+
+Deno.test("tako: any other refusal is relayed as sent, unbilled", async () => {
+    for (const [id, body] of ENDPOINTS) {
+        for (const status of [400, 403, 404, 408, 409, 410, 500, 503, 529]) {
+            const label = `${id} ${status}`;
+            const upstream = {
+                error_type: "BAD_REQUEST",
+                error_message: `Fixture ${status}`,
+            };
+            const { result, logged } = await replay(
+                id,
+                body,
+                answer(status, upstream),
+            );
+            assertEquals(result.httpStatus, status, label);
+            assertEquals(result.providerHttpStatus, undefined, label);
+            assertEquals(result.output, upstream, label);
+            assertEquals(result.usage, { credits: {}, evidence: {} }, label);
+            assertEquals(logged, [], label);
+        }
     }
 });
 
 Deno.test("tako: a 2xx without usage.total_cost_usd is logged as a WARN; one with a receipt, $0 included, is not", async () => {
-    const answer = (upstream: Json): Fixture => ({
-        name: "in-memory",
-        description: "A test's own answer.",
-        calls: [{
-            req: { method: "POST", url: "{{request.url}}" },
-            res: { status: 200, body: upstream },
-        }],
-    });
     for (const [id, body] of ENDPOINTS) {
         for (const upstream of [{}, { usage: {} }, [], "text"] as Json[]) {
-            const { logged } = await replay(id, body, answer(upstream));
+            const { logged } = await replay(id, body, answer(200, upstream));
             assertEquals(
                 logged.map((l) => l.level),
                 ["warn"],
@@ -139,7 +183,7 @@ Deno.test("tako: a 2xx without usage.total_cost_usd is logged as a WARN; one wit
             const { logged } = await replay(
                 id,
                 body,
-                answer({ usage: { total_cost_usd: total } }),
+                answer(200, { usage: { total_cost_usd: total } }),
             );
             assertEquals(logged, [], `${id} ${total}`);
         }
