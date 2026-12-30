@@ -103,5 +103,35 @@ export default defineEndpoint({
                 counts: { result_found: body.maxPosts + comments + analytics },
             };
         },
+        /** OVERRIDES the provider evidence: outputFormat "threads" saves
+         *  one dataset row per post with its comments nested in comments[].
+         *  Each nested comment is still one result-found event. Flat rows
+         *  have no comments array, so they count as one each. */
+        evidence: ({ data }) => {
+            const rows = Array.isArray(data.output) ? data.output : [];
+            const nested = (value: unknown): number => {
+                if (!Array.isArray(value)) return 0;
+                let n = 0;
+                for (const item of value) {
+                    n += 1;
+                    if (item && typeof item === "object") {
+                        const rec = item as Record<string, unknown>;
+                        n += nested(rec.comments);
+                        n += nested(rec.replies);
+                    }
+                }
+                return n;
+            };
+            let result_found = 0;
+            for (const row of rows) {
+                result_found += 1;
+                if (row && typeof row === "object") {
+                    result_found += nested(
+                        (row as Record<string, unknown>).comments,
+                    );
+                }
+            }
+            return { counts: { result_found } };
+        },
     },
 });

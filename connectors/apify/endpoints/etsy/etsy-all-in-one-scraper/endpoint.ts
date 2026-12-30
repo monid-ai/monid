@@ -135,22 +135,47 @@ export default defineEndpoint({
                 },
             };
         },
-        /** OVERRIDES the provider evidence: delivered rows bill on the
-         *  product line the details switch selects. Review and review-
-         *  history rows cannot be told apart from product rows without a
-         *  published output schema, so they are counted on that line too. */
+        /** OVERRIDES the provider evidence: each row's scrape_mode selects
+         *  its charge event. "product" bills product-detail, "review_history"
+         *  bills review-history, and "listing", "shop" and "shop_summary"
+         *  bill result-item. Product review rows (scrape_mode "review") are
+         *  saved without a charge. Rows with no scrape_mode, such as the
+         *  shared test chain, stay on the line the details switch selects. */
         evidence: ({ data, utils }) => {
             const rows = Array.isArray(data.output) ? data.output : [];
             const body = data.input.body ?? {};
             const details =
                 utils.json.optionalGet(body, "$.includeProductDetails") ===
                     true;
+            let result_item = 0;
+            let product_detail = 0;
+            let review_history = 0;
+            for (const row of rows) {
+                const mode = utils.json.optionalStr(row, "$.scrape_mode") ?? "";
+                if (mode === "review") {
+                    continue;
+                }
+                if (mode === "review_history") {
+                    review_history++;
+                    continue;
+                }
+                if (mode === "product") {
+                    product_detail++;
+                    continue;
+                }
+                if (
+                    mode === "listing" || mode === "shop" ||
+                    mode === "shop_summary"
+                ) {
+                    result_item++;
+                    continue;
+                }
+                if (details) {
+                    product_detail++;
+                } else result_item++;
+            }
             return {
-                counts: {
-                    result_item: details ? 0 : rows.length,
-                    product_detail: details ? rows.length : 0,
-                    review_history: 0,
-                },
+                counts: { result_item, product_detail, review_history },
             };
         },
     },

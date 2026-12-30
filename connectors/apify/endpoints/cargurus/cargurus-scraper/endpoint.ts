@@ -94,16 +94,18 @@ export default defineEndpoint({
             };
         },
         /** OVERRIDES the provider evidence: every dataset row is one billed
-         *  listing; details_added is counted at its upper bound (every row)
-         *  when the switch is on, since the actor bills it only where
-         *  details were found. */
-        evidence: ({ data }) => {
+         *  listing. details-added is charged only where details were found,
+         *  which the row marks with detailsAdded=true. */
+        evidence: ({ data, utils }) => {
             const rows = Array.isArray(data.output) ? data.output : [];
             const body = data.input.body;
+            const detailed = rows.filter((row) =>
+                utils.json.optionalGet(row, "$.detailsAdded") === true
+            ).length;
             return {
                 counts: {
                     listing_scraped: rows.length,
-                    details_added: body.includeDetails ? rows.length : 0,
+                    details_added: body.includeDetails ? detailed : 0,
                 },
             };
         },

@@ -172,29 +172,55 @@ export default defineEndpoint({
             };
         },
         /** OVERRIDES the provider evidence: every dataset row is one billed
-         *  result on the mode's line; the per-mark extras skip CLEAR and
-         *  REVIEW rows (matchFound=false) and count the rest at their
-         *  upper bound when the switch is on. */
+         *  result on the mode's line. Email, phone and document add-ons
+         *  count only marks where that data was found. pro-se-flag is one
+         *  event per mark when its switch is on, including marks whose
+         *  noAttorneyOfRecord is false. CLEAR and REVIEW rows
+         *  (matchFound=false) are excluded from the add-ons. */
         evidence: ({ data, utils }) => {
             const rows = Array.isArray(data.output) ? data.output : [];
             const body = data.input.body;
             const marks = rows.filter((row) =>
                 utils.json.optionalGet(row, "$.matchFound") !== false
-            ).length;
+            );
             const feed = body.monitorNewFilings;
             const proSe = body.includeProSeFlag || body.onlySelfFilers;
+            const emailFound = (row: (typeof rows)[number]): boolean => {
+                const emails = utils.json.optionalGet(
+                    row,
+                    "$.correspondentEmails",
+                );
+                const attorney = utils.json.optionalGet(row, "$.attorneyEmail");
+                return (Array.isArray(emails) && emails.length > 0) ||
+                    (typeof attorney === "string" && attorney.length > 0);
+            };
+            const phoneFound = (row: (typeof rows)[number]): boolean => {
+                const phone = utils.json.optionalGet(
+                    row,
+                    "$.correspondentPhone",
+                );
+                return typeof phone === "string" && phone.length > 0;
+            };
+            const docsFound = (row: (typeof rows)[number]): boolean => {
+                const count = utils.json.optionalGet(row, "$.documentCount");
+                if (typeof count === "number") return count > 0;
+                const docs = utils.json.optionalGet(row, "$.documents");
+                return Array.isArray(docs) && docs.length > 0;
+            };
             return {
                 counts: {
                     trademark_result: feed ? 0 : rows.length,
                     new_filing_found: feed ? rows.length : 0,
                     contact_email_found: body.includeCorrespondentEmail
-                        ? marks
+                        ? marks.filter(emailFound).length
                         : 0,
                     contact_phone_found: body.includeCorrespondentPhone
-                        ? marks
+                        ? marks.filter(phoneFound).length
                         : 0,
-                    pro_se_flag: proSe ? marks : 0,
-                    document_list_found: body.includeDocumentList ? marks : 0,
+                    pro_se_flag: proSe ? marks.length : 0,
+                    document_list_found: body.includeDocumentList
+                        ? marks.filter(docsFound).length
+                        : 0,
                 },
             };
         },

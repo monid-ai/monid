@@ -86,5 +86,16 @@ export default defineEndpoint({
                 },
             };
         },
+        /** OVERRIDES the provider evidence: a row whose profile page was
+         *  not sent is saved with enrichmentStatus "unavailable" and is not
+         *  charged. "enriched" and "not_requested" rows are charged. */
+        evidence: ({ data, utils }) => {
+            const rows = Array.isArray(data.output) ? data.output : [];
+            const charged = rows.filter((row) =>
+                utils.json.optionalStr(row, "$.enrichmentStatus") !==
+                    "unavailable"
+            ).length;
+            return { counts: { profile_scraped: charged } };
+        },
     },
 });

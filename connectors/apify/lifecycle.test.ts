@@ -1267,6 +1267,203 @@ Deno.test("apify estimates: khadinakbar spot checks", async () => {
     }
 });
 
+// Settlement checks for the six billing-evidence findings on
+// add-apify-khadinakbar-actors. Rows are typed from the small live runs
+// saved under the task _runs folder, with personal fields removed.
+const settleWithRows = async (
+    id: string,
+    body: RunInput["body"],
+    rows: unknown[],
+) => {
+    const fixture = structuredClone(
+        await loadFixture(HERE + "fixtures/run-succeeded.json"),
+    );
+    const dataset = fixture.calls.find((call) =>
+        call.req.url.includes("/items")
+    );
+    if (!dataset) throw new Error("run-succeeded fixture has no dataset call");
+    dataset.res.body = rows as typeof dataset.res.body;
+    return await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: { body },
+        mode: "replay",
+        fixture,
+    });
+};
+
+Deno.test("apify#khadinakbar/x-twitter-search-scraper: replies and followers settle on their own lines", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/x-twitter-search-scraper",
+        { queries: ["ai agents"], maxResults: 2 },
+        [
+            { recordType: "tweet", tweetId: "1" },
+            { recordType: "tweet", tweetId: "2" },
+            { recordType: "reply", parentTweetId: "1", tweetId: "3" },
+            { recordType: "reply", parentTweetId: "1", tweetId: "4" },
+            { recordType: "follower", targetHandle: "apify" },
+            { recordType: "following", targetHandle: "apify" },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 0.00005 + 2 * 0.002 + 2 * 0.001 + 2 * 0.0002 },
+        evidence: {
+            actor_start: 1,
+            x_search_result: 2,
+            x_reply: 2,
+            x_follower: 2,
+            x_trend: 0,
+        },
+    });
+});
+
+Deno.test("apify#khadinakbar/reddit-posts-comments-scraper: threaded comments settle as results", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/reddit-posts-comments-scraper",
+        {
+            subredditUrls: ["https://www.reddit.com/r/MachineLearning"],
+            maxPosts: 2,
+            maxCommentsPerPost: 2,
+            outputFormat: "threads",
+        },
+        [
+            {
+                type: "thread",
+                comment_count: 2,
+                comments: [{ type: "comment" }, { type: "comment" }],
+            },
+            {
+                type: "thread",
+                comment_count: 2,
+                comments: [{ type: "comment" }, { type: "comment" }],
+            },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 0.005 + 6 * 0.0012 },
+        evidence: { actor_start: 1, result_found: 6 },
+    });
+});
+
+Deno.test("apify#khadinakbar/uspto-trademark-batch-search: add-ons settle only when found", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/uspto-trademark-batch-search",
+        {
+            searchTerms: ["just do it"],
+            maxResultsPerTerm: 2,
+            maxResults: 2,
+            includeCorrespondentEmail: true,
+            includeCorrespondentPhone: true,
+            includeProSeFlag: true,
+            includeDocumentList: true,
+        },
+        [
+            {
+                matchFound: true,
+                correspondentEmails: ["[redacted]", "[redacted]"],
+                attorneyEmail: "[redacted]",
+                correspondentPhone: "[redacted]",
+                noAttorneyOfRecord: false,
+                documentCount: 7,
+            },
+            {
+                matchFound: true,
+                correspondentEmails: ["[redacted]"],
+                attorneyEmail: null,
+                correspondentPhone: null,
+                noAttorneyOfRecord: true,
+                documentCount: 11,
+            },
+            { matchFound: false, recordStatus: "CLEAR" },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, {
+        actor_start: 1,
+        trademark_result: 3,
+        new_filing_found: 0,
+        contact_email_found: 2,
+        contact_phone_found: 1,
+        pro_se_flag: 2,
+        document_list_found: 2,
+    });
+});
+
+Deno.test("apify#khadinakbar/cargurus-scraper: details settle only where detailsAdded", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/cargurus-scraper",
+        {
+            country: "US",
+            postalCode: "10001",
+            maxResults: 3,
+            includeDetails: true,
+        },
+        [
+            { listingId: "1", detailsAdded: true, detailsStatus: "added" },
+            {
+                listingId: "2",
+                detailsAdded: false,
+                detailsStatus: "unavailable",
+            },
+            { listingId: "3", detailsAdded: true, detailsStatus: "added" },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, {
+        actor_start: 1,
+        listing_scraped: 3,
+        details_added: 2,
+    });
+});
+
+Deno.test("apify#khadinakbar/etsy-all-in-one-scraper: scrape_mode assigns each billing line", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/etsy-all-in-one-scraper",
+        {
+            startUrls: [{ url: "https://www.etsy.com/shop/ExampleShop" }],
+            maxResults: 2,
+            includeProductDetails: true,
+            includeReviews: true,
+            includeShopSummary: true,
+            includeFullReviewHistory: true,
+        },
+        [
+            { scrape_mode: "shop_summary" },
+            { scrape_mode: "product", listing_id: "1" },
+            { scrape_mode: "review", listing_id: "1" },
+            { scrape_mode: "product", listing_id: "2" },
+            { scrape_mode: "review", listing_id: "2" },
+            { scrape_mode: "review_history", review_id: "h1" },
+            { scrape_mode: "review_history", review_id: "h2" },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, {
+        actor_start: 1,
+        result_item: 1,
+        product_detail: 2,
+        review_history: 2,
+    });
+});
+
+Deno.test("apify#khadinakbar/importyeti-scraper: unavailable profile rows are not charged", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/importyeti-scraper",
+        { searchQueries: ["Patagonia"], maxResultsPerQuery: 2 },
+        [
+            { enrichmentStatus: "enriched", companyName: "Example" },
+            { enrichmentStatus: "unavailable", companyName: "Example" },
+            { enrichmentStatus: "not_requested", companyName: "Example" },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, {
+        actor_start: 1,
+        profile_scraped: 2,
+    });
+});
+
 // ---------------------------------------------------------------------------
 // typed state: the doc's stateSchema rejects malformed state.data per tick
 // ---------------------------------------------------------------------------

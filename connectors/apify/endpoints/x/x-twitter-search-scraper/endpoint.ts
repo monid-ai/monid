@@ -141,24 +141,31 @@ export default defineEndpoint({
                 },
             };
         },
-        /** OVERRIDES the provider evidence: rows are split by their
-         *  recordType; unknown or missing types count as search results. */
+        /** OVERRIDES the provider evidence: live rows use recordType
+         *  "tweet", "reply", "follower" and "following". Reply rows also
+         *  carry parentTweetId; follower rows carry targetHandle. Search
+         *  tweets in the captured run had neither field. */
         evidence: ({ data, utils }) => {
             const rows = Array.isArray(data.output) ? data.output : [];
-            const types = rows.map((row) =>
-                utils.json.optionalStr(row, "$.recordType") ?? ""
-            );
-            const replies = types.filter((t) => ["reply"].includes(t))
-                .length;
-            const followers = types.filter((t) =>
-                ["follower", "following"].includes(t)
-            )
-                .length;
-            const trends = types.filter((t) => ["trend"].includes(t))
-                .length;
+            let replies = 0;
+            let followers = 0;
+            let trends = 0;
+            let search = 0;
+            for (const row of rows) {
+                const type = utils.json.optionalStr(row, "$.recordType") ?? "";
+                const parent = utils.json.optionalStr(row, "$.parentTweetId");
+                const target = utils.json.optionalStr(row, "$.targetHandle");
+                if (type === "reply" || (type === "" && parent)) replies++;
+                else if (
+                    type === "follower" || type === "following" ||
+                    (type === "" && target)
+                ) followers++;
+                else if (type === "trend") trends++;
+                else search++;
+            }
             return {
                 counts: {
-                    x_search_result: rows.length - replies - followers - trends,
+                    x_search_result: search,
                     x_reply: replies,
                     x_follower: followers,
                     x_trend: trends,
