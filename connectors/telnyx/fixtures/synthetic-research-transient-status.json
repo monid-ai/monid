@@ -1,0 +1,72 @@
+{
+    "name": "synthetic-research-transient-status",
+    "description": "Hand-built: the status read fails twice (a 429, then a 502 with the service's {error: {message}} envelope) before a completed poll. A failed status READ says nothing about the task, which keeps running and will bill, so the poll must stay RUNNING and the run settles on the completed answer.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "task_id": "TASK1",
+                        "status": "pending"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/TASK1"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "error": {
+                        "message": "Too many requests"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/TASK1"
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "error": {
+                        "message": "Provider request failed"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/TASK1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "task_id": "TASK1",
+                        "status": "completed",
+                        "answer": "SIP trunking carries calls over IP; PSTN uses circuit-switched lines [[1]].",
+                        "citations": [
+                            {
+                                "url": "https://www.siptrunk.com/blog/pstn/",
+                                "title": "SIP vs PSTN: What Businesses Need to Know in 2026"
+                            }
+                        ],
+                        "error": null
+                    }
+                }
+            }
+        }
+    ]
+}

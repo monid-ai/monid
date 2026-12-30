@@ -1,0 +1,38 @@
+{
+    "name": "synthetic-research-no-answer",
+    "description": "Hand-built: the poll reports status completed but carries no answer. That breaks the vendor contract, so the poll settles a synthesized 502 (provider status 200) that bills nothing.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "task_id": "TASK1",
+                        "status": "pending"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/TASK1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "task_id": "TASK1",
+                        "status": "completed",
+                        "citations": [],
+                        "error": null
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,35 @@
+{
+    "name": "synthetic-research-task-expired",
+    "description": "Hand-built: the submit parks a task, then the poll answers 404 with the body recorded live on 2026-12-08 for an unknown task id ({error: {message: \"Task not found\"}}). Telnyx documents a 404 as final for that id, so the run settles as a 404 error at zero usage instead of polling on.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "task_id": "TASK1",
+                        "status": "pending"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/TASK1"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "message": "Task not found"
+                    }
+                }
+            }
+        }
+    ]
+}
