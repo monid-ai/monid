@@ -1,0 +1,20 @@
+{
+    "name": "jobspipe#apply/liveness liveness (synthetic)",
+    "description": "Synthetic /v1/apply/liveness answer shaped after the published response.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobspipe.dev/v1/apply/liveness?url=https%3A%2F%2Fboards.example.com%2Fexample-corp%2Fjobs%2F1001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "url": "https://boards.example.com/example-corp/jobs/1001",
+                    "status": "open",
+                    "ats": "greenhouse"
+                }
+            }
+        }
+    ]
+}

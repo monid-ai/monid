@@ -1,0 +1,41 @@
+{
+    "name": "jobspipe#jobs/plan plan (synthetic)",
+    "description": "Synthetic /v1/jobs/plan answer shaped after the published response: one planned search as /jobs/search filters.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/jobs/plan",
+                "body": {
+                    "query": "senior backend engineer in Berlin, hybrid ok"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "intent": {
+                        "role": "backend engineer",
+                        "place": "Berlin"
+                    },
+                    "searches": [
+                        {
+                            "label": "backend engineer, Berlin",
+                            "filters": {
+                                "job_title_or": [
+                                    "backend engineer"
+                                ],
+                                "city_or": [
+                                    "Berlin"
+                                ],
+                                "job_country_code_or": [
+                                    "DE"
+                                ]
+                            }
+                        }
+                    ],
+                    "notes": []
+                }
+            }
+        }
+    ]
+}

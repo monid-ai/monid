@@ -1,0 +1,26 @@
+{
+    "name": "jobspipe#insights/industries insight (synthetic)",
+    "description": "Synthetic /v1/insights/industries answer shaped after the published response. JobsPipe sends no receipt here.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobspipe.dev/v1/insights/industries?window_days=30"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "window_days": 30,
+                    "industries": [
+                        {
+                            "division": "62",
+                            "label": "Computer programming",
+                            "postings": 9000,
+                            "share": 0.12
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
