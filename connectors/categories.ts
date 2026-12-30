@@ -405,4 +405,11 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Cloud browsers an agent opens and drives: sessions, page " +
             "navigation and actions, and captcha solving.",
     },
+    {
+        id: "real-estate",
+        displayName: "Real Estate",
+        description:
+            "Tools to pull property data, including listings, valuations, " +
+            "mortgage rates, and commercial real estate.",
+    },
 ]);

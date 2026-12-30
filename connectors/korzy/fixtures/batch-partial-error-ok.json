@@ -1,0 +1,147 @@
+{
+    "name": "batch-partial-error-ok",
+    "description": "Two-item batch where one address succeeds and one fails (refunded): charged 4, refunded 2, net 2 credits.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "items": [
+                        {
+                            "address": "714 Mordecai Towne Pl, Raleigh, NC"
+                        },
+                        {
+                            "address": "9999999 Nonexistent Fake Blvd, Nowhere, ZZ 00000"
+                        }
+                    ],
+                    "at": [
+                        "parcel",
+                        "zoning"
+                    ],
+                    "near": {}
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "point": {
+                                "longitude": -78.62699852674214,
+                                "latitude": 35.799874406853775
+                            },
+                            "address": {
+                                "input": "714 Mordecai Towne Pl, Raleigh, NC",
+                                "matched": "714 MORDECAI TOWNE PL, RALEIGH, NC 27604",
+                                "match": "exact",
+                                "candidates": [
+                                    {
+                                        "address": "714 MORDECAI TOWNE PL, RALEIGH, NC 27604",
+                                        "point": {
+                                            "longitude": -78.62699852674214,
+                                            "latitude": 35.799874406853775
+                                        },
+                                        "score": 1
+                                    }
+                                ]
+                            },
+                            "at": {
+                                "parcel": [
+                                    {
+                                        "id": "parcel:37183-e810c74fe63e0db2923d",
+                                        "name": "714 MORDECAI TOWNE PL",
+                                        "props": {
+                                            "korzy_id": "37183-e810c74fe63e0db2923d",
+                                            "parcelid": "1714066205",
+                                            "alternate_parcel_number": "0364254",
+                                            "statefp": "37",
+                                            "geoid": "37183",
+                                            "countyname": "Wake County",
+                                            "updated": "2026-12-15",
+                                            "parceladdr": "714 MORDECAI TOWNE PL",
+                                            "parcelcity": "RALEIGH",
+                                            "situs_state": "NC",
+                                            "situs_zip": "27604",
+                                            "municipality": "Raleigh",
+                                            "subdivision": null,
+                                            "legal_description": "LO4 MORDECAI TOWNS AT COURTLAND DRIVE BM2007 -01069",
+                                            "longitude": -78.62699852674214,
+                                            "latitude": 35.799874406853775,
+                                            "taxacres": 0.030000000000000002,
+                                            "land_use_code": "RHS",
+                                            "usedesc": "R",
+                                            "zoning_code": "R-10",
+                                            "zoning_description": null,
+                                            "yearbuilt": 2009,
+                                            "bldgsqft": 2393,
+                                            "living_area_sqft": 2393,
+                                            "building_count": 1,
+                                            "totalvalue": 662832,
+                                            "land_value_usd": 135000,
+                                            "improvement_value_usd": 527832,
+                                            "assessed_value_usd": null,
+                                            "market_value_usd": null,
+                                            "taxable_value_usd": null,
+                                            "tax_year": null,
+                                            "tax_amount_usd": null,
+                                            "saledate": "2025-07-10",
+                                            "saleamt": 740000,
+                                            "last_sale_document": "Deed Book/Page 019954/02049",
+                                            "zoning_status": "zoned",
+                                            "zoning_status_basis": "zoning_code"
+                                        },
+                                        "as_of": "2026-12-16"
+                                    }
+                                ],
+                                "zoning": [
+                                    {
+                                        "id": "zoning:zoning_nc_city_of_raleigh_21633455:1163453",
+                                        "name": "R-10-CU",
+                                        "props": {
+                                            "name": "Residential-10",
+                                            "code": "R-10-CU",
+                                            "description": "Residential-10",
+                                            "state": "NC",
+                                            "geoid": null,
+                                            "source_release": "8a0fa1c9fe6b439c2e5546607fb738b96bdac18e40fb5c34bc86db53340c3b32",
+                                            "source_date": "2026-12-10",
+                                            "area_m2": 4939.944582633674
+                                        },
+                                        "as_of": "2026-12-10",
+                                        "at_point": true,
+                                        "overlap": {
+                                            "acres": 0.033,
+                                            "share": 1
+                                        }
+                                    }
+                                ]
+                            },
+                            "at_basis": {
+                                "zoning": {
+                                    "basis": "parcel",
+                                    "count": 1,
+                                    "overlap_acres": 0.033
+                                }
+                            },
+                            "near": {},
+                            "coverage": {}
+                        },
+                        {
+                            "error": {
+                                "code": "invalid_request",
+                                "detail": "Unrecognized address; use 'street, city, state'"
+                            }
+                        }
+                    ],
+                    "credits": {
+                        "charged": 4,
+                        "refunded": 2
+                    },
+                    "credits_url": "/v1/layers#attribution",
+                    "request_id": "cdc9b62d-a971-4a3e-a9d5-767457ef7bbd"
+                }
+            }
+        }
+    ]
+}

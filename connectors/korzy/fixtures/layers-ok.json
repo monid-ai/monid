@@ -1,0 +1,145 @@
+{
+    "name": "layers-ok",
+    "description": "Free GET /v1/layers catalog response (credits: {charged: 0, refunded: 0}).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "lookup": {
+                        "credits": 1,
+                        "max_parcels": 20,
+                        "max_at_items": 20,
+                        "batch_max_items": 25,
+                        "owner_multiplier": 2
+                    },
+                    "parcel": {
+                        "field_groups": {
+                            "identity": [
+                                "korzy_id",
+                                "parcelid"
+                            ],
+                            "address": [
+                                "parceladdr",
+                                "parcelcity"
+                            ],
+                            "location": [
+                                "longitude",
+                                "latitude"
+                            ],
+                            "land": [
+                                "taxacres",
+                                "land_use_code"
+                            ],
+                            "building": [
+                                "yearbuilt",
+                                "bldgsqft"
+                            ],
+                            "value": [
+                                "totalvalue",
+                                "land_value_usd"
+                            ],
+                            "sale": [
+                                "saledate",
+                                "saleamt"
+                            ],
+                            "owner": [
+                                "owner_name",
+                                "owner_name_additional"
+                            ]
+                        },
+                        "owner_group": "owner",
+                        "default_field_groups": [
+                            "identity",
+                            "address"
+                        ],
+                        "includes": {
+                            "shape": {
+                                "credits": 0
+                            },
+                            "terrain": {
+                                "credits": 2
+                            }
+                        }
+                    },
+                    "layers": [
+                        {
+                            "id": "parcel",
+                            "title": "Parcel",
+                            "description": "Tax parcels whose boundary covers the point, with the requested field groups (parcel.fields) and includes (parcel.include: shape, terrain). When the lookup returns parcels, every other at layer but the jurisdictions, statistical areas and freight regions is answered for the parcels' shape: a feature is listed when it holds the point, or reaches more than 2 m inside the parcels and covers at least 10 square metres of them over all its pieces (on a parcel too narrow to reach 2 m inside, at least 2",
+                            "group": "parcel",
+                            "relations": [
+                                "at"
+                            ],
+                            "geometry": "polygon",
+                            "credits": 0,
+                            "source": "Composite: county and state parcel and assessor records, a national parcel dataset and local zoning maps",
+                            "coverage": "partial",
+                            "near": null,
+                            "fields": [],
+                            "as_of": "2026-12-16",
+                            "version": "587b3e2e07806622e4fff7f9aa107a37382e6fc2719e060aefea9b38233c178e"
+                        },
+                        {
+                            "id": "addresses",
+                            "title": "Addresses",
+                            "description": "Nearest street addresses (reverse geocode), nearest first.",
+                            "group": "addresses",
+                            "relations": [
+                                "near"
+                            ],
+                            "geometry": "point",
+                            "credits": 1,
+                            "source": "Parcel situs addresses from the parcel inventory",
+                            "coverage": "partial",
+                            "near": {
+                                "default_radius_km": 0.5,
+                                "max_radius_km": 5,
+                                "default_limit": 3,
+                                "max_limit": 10
+                            },
+                            "fields": [
+                                {
+                                    "name": "formatted_address",
+                                    "type": "string",
+                                    "description": "Full address"
+                                },
+                                {
+                                    "name": "address",
+                                    "type": "string",
+                                    "description": "House number and street"
+                                }
+                            ],
+                            "as_of": null,
+                            "version": null
+                        }
+                    ],
+                    "records": {
+                        "credits": 1
+                    },
+                    "ask": {
+                        "credits": 10,
+                        "per_org_per_minute": 6,
+                        "per_org_per_day": 200
+                    },
+                    "support": {
+                        "credits": 0,
+                        "per_org_per_hour": 10,
+                        "per_org_per_day": 30,
+                        "message_max": 4000
+                    },
+                    "credits": {
+                        "charged": 0,
+                        "refunded": 0
+                    },
+                    "credits_url": "/v1/layers#attribution",
+                    "request_id": "0ba25634-09ed-4988-babe-818bfdedafff"
+                }
+            }
+        }
+    ]
+}

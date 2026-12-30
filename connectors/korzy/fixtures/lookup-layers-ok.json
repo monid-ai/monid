@@ -1,0 +1,234 @@
+{
+    "name": "lookup-layers-ok",
+    "description": "Address lookup with 3 paid at layers and 1 near layer: 5 credits.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "address": "714 Mordecai Towne Pl, Raleigh, NC",
+                    "at": [
+                        "parcel",
+                        "water_service",
+                        "sewer_service",
+                        "flood_zone"
+                    ],
+                    "near": {
+                        "treatment_plants": {}
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "point": {
+                        "longitude": -78.62699852674214,
+                        "latitude": 35.799874406853775
+                    },
+                    "address": {
+                        "input": "714 Mordecai Towne Pl, Raleigh, NC",
+                        "matched": "714 MORDECAI TOWNE PL, RALEIGH, NC 27604",
+                        "match": "exact",
+                        "candidates": [
+                            {
+                                "address": "714 MORDECAI TOWNE PL, RALEIGH, NC 27604",
+                                "point": {
+                                    "longitude": -78.62699852674214,
+                                    "latitude": 35.799874406853775
+                                },
+                                "score": 1
+                            }
+                        ]
+                    },
+                    "at": {
+                        "parcel": [
+                            {
+                                "id": "parcel:37183-e810c74fe63e0db2923d",
+                                "name": "714 MORDECAI TOWNE PL",
+                                "props": {
+                                    "korzy_id": "37183-e810c74fe63e0db2923d",
+                                    "parcelid": "1714066205",
+                                    "alternate_parcel_number": "0364254",
+                                    "statefp": "37",
+                                    "geoid": "37183",
+                                    "countyname": "Wake County",
+                                    "updated": "2026-12-15",
+                                    "parceladdr": "714 MORDECAI TOWNE PL",
+                                    "parcelcity": "RALEIGH",
+                                    "situs_state": "NC",
+                                    "situs_zip": "27604",
+                                    "municipality": "Raleigh",
+                                    "subdivision": null,
+                                    "legal_description": "LO4 MORDECAI TOWNS AT COURTLAND DRIVE BM2007 -01069",
+                                    "longitude": -78.62699852674214,
+                                    "latitude": 35.799874406853775,
+                                    "taxacres": 0.030000000000000002,
+                                    "land_use_code": "RHS",
+                                    "usedesc": "R",
+                                    "zoning_code": "R-10",
+                                    "zoning_description": null,
+                                    "yearbuilt": 2009,
+                                    "bldgsqft": 2393,
+                                    "living_area_sqft": 2393,
+                                    "building_count": 1,
+                                    "totalvalue": 662832,
+                                    "land_value_usd": 135000,
+                                    "improvement_value_usd": 527832,
+                                    "assessed_value_usd": null,
+                                    "market_value_usd": null,
+                                    "taxable_value_usd": null,
+                                    "tax_year": null,
+                                    "tax_amount_usd": null,
+                                    "saledate": "2025-07-10",
+                                    "saleamt": 740000,
+                                    "last_sale_document": "Deed Book/Page 019954/02049",
+                                    "zoning_status": "zoned",
+                                    "zoning_status_basis": "zoning_code"
+                                },
+                                "as_of": "2026-12-16"
+                            }
+                        ],
+                        "water_service": [
+                            {
+                                "id": "water_service:water:29943",
+                                "name": "RALEIGH, CITY OF",
+                                "props": {
+                                    "name": "RALEIGH, CITY OF",
+                                    "operator": null,
+                                    "status": null,
+                                    "boundary_basis": "System Sourced",
+                                    "state": "NC",
+                                    "city": null,
+                                    "category": "Municipality",
+                                    "population": 640000,
+                                    "connections": 200114,
+                                    "source_date": "2007-03-06"
+                                },
+                                "as_of": "2007-03-06",
+                                "at_point": true,
+                                "overlap": {
+                                    "acres": 0.033,
+                                    "share": 1
+                                }
+                            }
+                        ],
+                        "sewer_service": [
+                            {
+                                "id": "sewer_service:sewer:2161",
+                                "name": "NEUSE RIVER RESOURCE RECOVERY FACILITY",
+                                "props": {
+                                    "name": "NEUSE RIVER RESOURCE RECOVERY FACILITY",
+                                    "operator": null,
+                                    "status": null,
+                                    "boundary_basis": "Sourced",
+                                    "state": "NC",
+                                    "city": "Raleigh",
+                                    "category": null,
+                                    "population": 570019,
+                                    "source_date": "2022"
+                                },
+                                "as_of": "2026-11-05",
+                                "at_point": true,
+                                "overlap": {
+                                    "acres": 0.033,
+                                    "share": 1
+                                }
+                            }
+                        ],
+                        "flood_zone": [
+                            {
+                                "name": "X",
+                                "props": {
+                                    "flood_zone": "X",
+                                    "zone_subtype": "AREA OF MINIMAL FLOOD HAZARD",
+                                    "sfha": false,
+                                    "base_flood_elevation": null,
+                                    "elevation_unit": "",
+                                    "vertical_datum": "",
+                                    "state": "NC",
+                                    "source_date": "2026-10-22"
+                                },
+                                "as_of": "2026-10-22",
+                                "at_point": true,
+                                "overlap": {
+                                    "acres": 0.033,
+                                    "share": 1
+                                }
+                            }
+                        ]
+                    },
+                    "at_basis": {
+                        "water_service": {
+                            "basis": "parcel",
+                            "count": 1,
+                            "overlap_acres": 0.033
+                        },
+                        "sewer_service": {
+                            "basis": "parcel",
+                            "count": 1,
+                            "overlap_acres": 0.033
+                        },
+                        "flood_zone": {
+                            "basis": "parcel",
+                            "count": 1,
+                            "overlap_acres": 0.033
+                        }
+                    },
+                    "near": {
+                        "treatment_plants": {
+                            "radius_km": 25,
+                            "limit": 3,
+                            "truncated": true,
+                            "items": [
+                                {
+                                    "id": "treatment_plants:treatment:7989",
+                                    "name": "NORTH CARY WWTP",
+                                    "props": {
+                                        "name": "NORTH CARY WWTP",
+                                        "operator": "TOWN OF CARY",
+                                        "status": null,
+                                        "state": "NC",
+                                        "city": "Cary",
+                                        "category": "Treatment Plant",
+                                        "treatment_level": null,
+                                        "design_flow_mgd": null,
+                                        "permit_id": "NC0048879",
+                                        "source_date": "2022"
+                                    },
+                                    "as_of": "2026-11-05",
+                                    "distance_km": 14.118
+                                },
+                                {
+                                    "id": "treatment_plants:treatment:15459",
+                                    "name": "Smith Creek Resource Recovery Facility",
+                                    "props": {
+                                        "name": "Smith Creek Resource Recovery Facility",
+                                        "operator": "City of Raleigh",
+                                        "status": null,
+                                        "state": "NC",
+                                        "city": "Wake Forest",
+                                        "category": "Treatment Plant",
+                                        "treatment_level": null,
+                                        "design_flow_mgd": null,
+                                        "permit_id": "NC0030759",
+                                        "source_date": "2022"
+                                    },
+                                    "as_of": "2026-11-05",
+                                    "distance_km": 14.641
+                                }
+                            ]
+                        }
+                    },
+                    "coverage": {},
+                    "credits": {
+                        "charged": 5,
+                        "refunded": 0
+                    },
+                    "credits_url": "/v1/layers#attribution",
+                    "request_id": "a9d2dc60-bbe2-4fd3-bf5c-17629889ffed"
+                }
+            }
+        }
+    ]
+}

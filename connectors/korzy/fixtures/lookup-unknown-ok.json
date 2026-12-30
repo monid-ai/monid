@@ -1,0 +1,125 @@
+{
+    "name": "lookup-unknown-ok",
+    "description": "Lookup where partial-coverage layers return unknown (charged, not refunded): 3 credits.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "address": "714 Mordecai Towne Pl, Raleigh, NC",
+                    "at": [
+                        "parcel",
+                        "wetlands"
+                    ],
+                    "near": {
+                        "grid_capacity": {}
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "point": {
+                        "longitude": -78.62699852674214,
+                        "latitude": 35.799874406853775
+                    },
+                    "address": {
+                        "input": "714 Mordecai Towne Pl, Raleigh, NC",
+                        "matched": "714 MORDECAI TOWNE PL, RALEIGH, NC 27604",
+                        "match": "exact",
+                        "candidates": [
+                            {
+                                "address": "714 MORDECAI TOWNE PL, RALEIGH, NC 27604",
+                                "point": {
+                                    "longitude": -78.62699852674214,
+                                    "latitude": 35.799874406853775
+                                },
+                                "score": 1
+                            }
+                        ]
+                    },
+                    "at": {
+                        "parcel": [
+                            {
+                                "id": "parcel:37183-e810c74fe63e0db2923d",
+                                "name": "714 MORDECAI TOWNE PL",
+                                "props": {
+                                    "korzy_id": "37183-e810c74fe63e0db2923d",
+                                    "parcelid": "1714066205",
+                                    "alternate_parcel_number": "0364254",
+                                    "statefp": "37",
+                                    "geoid": "37183",
+                                    "countyname": "Wake County",
+                                    "updated": "2026-12-15",
+                                    "parceladdr": "714 MORDECAI TOWNE PL",
+                                    "parcelcity": "RALEIGH",
+                                    "situs_state": "NC",
+                                    "situs_zip": "27604",
+                                    "municipality": "Raleigh",
+                                    "subdivision": null,
+                                    "legal_description": "LO4 MORDECAI TOWNS AT COURTLAND DRIVE BM2007 -01069",
+                                    "longitude": -78.62699852674214,
+                                    "latitude": 35.799874406853775,
+                                    "taxacres": 0.030000000000000002,
+                                    "land_use_code": "RHS",
+                                    "usedesc": "R",
+                                    "zoning_code": "R-10",
+                                    "zoning_description": null,
+                                    "yearbuilt": 2009,
+                                    "bldgsqft": 2393,
+                                    "living_area_sqft": 2393,
+                                    "building_count": 1,
+                                    "totalvalue": 662832,
+                                    "land_value_usd": 135000,
+                                    "improvement_value_usd": 527832,
+                                    "assessed_value_usd": null,
+                                    "market_value_usd": null,
+                                    "taxable_value_usd": null,
+                                    "tax_year": null,
+                                    "tax_amount_usd": null,
+                                    "saledate": "2025-07-10",
+                                    "saleamt": 740000,
+                                    "last_sale_document": "Deed Book/Page 019954/02049",
+                                    "zoning_status": "zoned",
+                                    "zoning_status_basis": "zoning_code"
+                                },
+                                "as_of": "2026-12-16"
+                            }
+                        ]
+                    },
+                    "at_basis": {
+                        "wetlands": {
+                            "basis": "parcel",
+                            "count": 0,
+                            "overlap_acres": null
+                        }
+                    },
+                    "near": {},
+                    "coverage": {
+                        "wetlands": {
+                            "status": "unknown",
+                            "note": "Korzy's wetlands data is published where available and maps none on the parcel; that is unknown, not an absence.",
+                            "relations": [
+                                "at"
+                            ]
+                        },
+                        "grid_capacity": {
+                            "status": "unknown",
+                            "note": "Korzy's grid capacity data is published where available and maps none within the radius; that is unknown, not an absence.",
+                            "relations": [
+                                "near"
+                            ]
+                        }
+                    },
+                    "credits": {
+                        "charged": 3,
+                        "refunded": 0
+                    },
+                    "credits_url": "/v1/layers#attribution",
+                    "request_id": "6c1021b1-eb30-4fb7-8582-8c4983040cc7"
+                }
+            }
+        }
+    ]
+}
