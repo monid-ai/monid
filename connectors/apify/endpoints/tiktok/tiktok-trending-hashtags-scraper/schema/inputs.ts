@@ -1,0 +1,142 @@
+import { z } from "zod";
+
+/**
+ * khadinakbar/tiktok-trending-hashtags-scraper — actor input schema, scaffolded from the actor's PUBLISHED
+ * input schema (GET /v2/acts/khadinakbar~tiktok-trending-hashtags-scraper/builds/default →
+ * actorDefinition.input) on 2026-12-30 via scripts/apify-scaffold.ts; curated
+ * by hand thereafter (re-run the script to refresh; the drift suite
+ * flags divergence — deno task drift). Non-strict by policy: the actor
+ * accepts supersets — unknown fields pass through.
+ */
+export const zTiktokTrendingHashtagsScraperBody = z.object({
+    timePeriod: z.enum(["7", "30", "90"]).describe(
+        "Trending window supported by TikTok One Trends. Use 7 days for the latest trends, 30 days for monthly trends, or 90 days for a longer view.",
+    ).optional(),
+    country: z.enum([
+        "US",
+        "GB",
+        "IN",
+        "BR",
+        "MX",
+        "ID",
+        "JP",
+        "KR",
+        "DE",
+        "FR",
+        "TR",
+        "RU",
+        "ES",
+        "IT",
+        "CA",
+        "AU",
+        "AR",
+        "CO",
+        "TH",
+        "VN",
+        "NL",
+        "PL",
+        "SA",
+        "AE",
+        "SG",
+        "PH",
+        "MY",
+        "NG",
+        "ZA",
+        "CL",
+        "PE",
+        "TW",
+        "PK",
+        "BD",
+        "EG",
+        "AT",
+        "BE",
+        "BG",
+        "BY",
+        "CZ",
+        "DK",
+        "FI",
+        "GR",
+        "HU",
+        "IE",
+        "IL",
+        "IQ",
+        "IS",
+        "KH",
+        "KW",
+        "LB",
+        "LT",
+        "LV",
+        "MA",
+        "MM",
+        "NO",
+        "NZ",
+        "OM",
+        "PT",
+        "QA",
+        "RO",
+        "SK",
+        "SE",
+        "CH",
+        "UA",
+        "UZ",
+    ]).describe(
+        "Filter trending hashtags by country. Choose the country where you want to research trends. The default is the United States.",
+    ).optional(),
+    countries: z.array(z.string()).describe(
+        "Use this to compare several markets in one run. Enter up to 10 two-letter country codes such as US, GB and DE. When set, it replaces Country, and Max Hashtags applies to each country. Leave empty to use the single Country field.",
+    ).optional(),
+    industry: z.enum([
+        "All Industries",
+        "Gaming",
+        "Beauty & Personal Care",
+        "Food & Beverage",
+        "Health & Fitness",
+        "Entertainment",
+        "Sports & Outdoors",
+        "Education",
+        "Travel",
+        "Fashion & Apparel",
+        "Technology",
+        "Home & Décor",
+        "Parenting & Kids",
+        "Media & Entertainment",
+        "News & Information",
+        "Vehicles & Transportation",
+        "Financial Services",
+        "Household Appliances",
+        "Household Products",
+        "Pets",
+        "Apps",
+        "Business Services",
+        "Life Services",
+    ]).describe(
+        "Filter by industry vertical. Use this when the user mentions a niche like 'beauty', 'gaming', 'fashion', or 'fitness'. Leave as 'All Industries' for the overall list. Entertainment, Media & Entertainment and News & Information are the same TikTok list. To combine every industry list, turn on Comb...",
+    ).optional(),
+    maxResults: z.number().int().min(1).max(100).describe(
+        "Maximum number of trending hashtags to return per country (1–100). TikTok publishes only about 3 public hashtags per list, so one industry returns about 3 rows. Turn on Combine all industry lists to get about 40–55 per country. You are charged only for records written to the dataset.",
+    ).optional(),
+    allIndustryLists: z.boolean().describe(
+        "When true, reads the overall list plus every industry list TikTok publishes for each country and merges them without duplicates. This returns about 40–55 hashtags per country instead of about 3. Each row shows the list where the hashtag ranks best in industry_name and TikTok's own industry tags i...",
+    ).optional(),
+    fullRankings: z.boolean().describe(
+        "When true, returns the full ranked list of up to 100 hashtags for the chosen country, industry and time period, instead of the 3 hashtags TikTok shows publicly. Use Max Hashtags to choose how many. Cannot be combined with Combine all industry lists. If it is unavailable, the run stops before char...",
+    ).optional(),
+    risingOnly: z.boolean().describe(
+        "When true, keeps only hashtags whose trend_stage is 'rising' (popularity climbing at the end of the window). Applied before Max Hashtags.",
+    ).optional(),
+    minPosts: z.number().int().min(0).describe(
+        "Keep only hashtags with at least this many posts (post_count). 0 turns the filter off. Hashtags with no post count are dropped when this is above 0.",
+    ).optional(),
+    minViews: z.number().int().min(0).describe(
+        "Keep only hashtags with at least this many total video views (video_views). 0 turns the filter off. Hashtags with no view count are dropped when this is above 0.",
+    ).optional(),
+    onlyNewSinceLastRun: z.boolean().describe(
+        "When true, returns only hashtags that were not in the list at your previous run with the same country, time period and industry setting, and charges only for those. The first run returns everything and saves a baseline. Memory is kept in a key-value store named 'trending-hashtags-seen' in your ow...",
+    ).optional(),
+    deepDive: z.boolean().describe(
+        "Off by default. When on, each hashtag (up to Deep dive limit) also gets a deep_dive object: audience age split, top countries by interest, daily popularity curve, total posts and views, and up to 10 top video IDs. Charged per hashtag that receives a deep dive, only when the deep dive is listed in...",
+    ).optional(),
+    deepDiveMax: z.number().int().min(1).max(100).describe(
+        "Most hashtags that get a deep dive in this run (1 to 100). The first hashtags in the results get it first. Only used when Add hashtag deep dive is on.",
+    ).optional(),
+});

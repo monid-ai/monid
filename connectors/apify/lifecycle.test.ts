@@ -164,6 +164,76 @@ const CHAIN_COUNTS: Record<string, Record<string, number>> = {
         videoprocessed: 2,
         default_dataset_item: 2,
     },
+    // ---- khadinakbar actors (add-apify-khadinakbar-actors): the shared
+    // chain's two {id,title} rows land on the main line; input-gated
+    // add-on lines stay 0 (their switches are off in test-inputs.json)
+    "khadinakbar/aliexpress-all-in-one-scraper": {
+        result: 2,
+        detailed_result: 0,
+    },
+    "khadinakbar/cargurus-scraper": { listing_scraped: 2, details_added: 0 },
+    "khadinakbar/etsy-all-in-one-scraper": {
+        result_item: 2,
+        product_detail: 0,
+        review_history: 0,
+    },
+    "khadinakbar/foundit-jobs-scraper": { job_found: 2, job_enriched: 0 },
+    "khadinakbar/github-deep-scraper": { result: 2, deep_result: 0 },
+    "khadinakbar/google-patents-scraper": {
+        patent_found: 2,
+        patent_detailed: 0,
+    },
+    "khadinakbar/instagram-highlights-scraper": {
+        story_item: 2,
+        highlight_found: 0,
+        active_story_lookup: 0,
+    },
+    "khadinakbar/monster-jobs-scraper": {
+        job_found: 2,
+        job_detail_enriched: 0,
+    },
+    "khadinakbar/myntra-product-scraper": {
+        product_scraped: 2,
+        product_detailed: 0,
+    },
+    "khadinakbar/search-bluesky-posts": {
+        post_scraped: 2,
+        profile_scraped: 0,
+        follower_scraped: 0,
+    },
+    "khadinakbar/telegram-channel-scraper": { message: 2, channel_info: 0 },
+    "khadinakbar/tiktok-shop-creators-scraper": {
+        showcase_checked: 2,
+        creator_scraped: 2,
+        profile_enriched: 0,
+    },
+    "khadinakbar/tiktok-trending-hashtags-scraper": {
+        hashtag_extracted: 2,
+        hashtag_deep_dive: 0,
+    },
+    "khadinakbar/uspto-trademark-batch-search": {
+        trademark_result: 2,
+        new_filing_found: 0,
+        contact_email_found: 0,
+        contact_phone_found: 0,
+        pro_se_flag: 0,
+        document_list_found: 0,
+    },
+    "khadinakbar/visa-sponsored-jobs-scraper": {
+        job_found: 2,
+        job_fit_scored: 0,
+        resume_matched: 0,
+    },
+    "khadinakbar/walmart-reviews-scraper": {
+        review_extracted: 2,
+        product_summary: 0,
+    },
+    "khadinakbar/x-twitter-search-scraper": {
+        x_search_result: 2,
+        x_reply: 0,
+        x_follower: 0,
+        x_trend: 0,
+    },
 };
 
 const inputFor = (id: string): RunInput => {
@@ -1028,6 +1098,511 @@ Deno.test("apify#johnvc/apple-app-store-reviews-api: a rating sort bills iOS row
             setup: 1,
         },
     });
+});
+
+// khadinakbar actors (add-apify-khadinakbar-actors): one estimate spot check
+// per doc, deduced from the bounded knobs; gated add-on lines appear only
+// when their switch is on
+Deno.test("apify estimates: khadinakbar spot checks", async () => {
+    const cases: Array<[string, RunInput["body"], Record<string, number>]> = [
+        ["instagram-highlights-scraper", {
+            usernames: ["instagram", "natgeo"],
+            maxHighlightsPerUser: 3,
+            maxStoriesPerHighlight: 5,
+            maxTotalItems: 100,
+        }, { story_item: 30, highlight_found: 0, active_story_lookup: 0 }],
+        ["tiktok-trending-hashtags-scraper", {
+            countries: ["US", "GB"],
+            maxResults: 5,
+            deepDive: true,
+            deepDiveMax: 3,
+        }, { hashtag_extracted: 10, hashtag_deep_dive: 3 }],
+        ["tiktok-trending-videos-scraper", {
+            regions: ["US", "GB"],
+            maxResults: 5,
+        }, { trending_video: 10 }],
+        ["amazon-bestsellers-scraper", {
+            chartType: "bestsellers",
+            categories: ["electronics", "books"],
+            maxItemsPerCategory: 5,
+        }, { bestseller_product: 10 }],
+        ["aliexpress-all-in-one-scraper", {
+            searchQueries: ["phone case", "usb c cable"],
+            maxResults: 5,
+            includeReviews: true,
+            maxReviews: 3,
+        }, { result: 40, detailed_result: 0 }],
+        ["google-patents-scraper", {
+            mode: "search",
+            searchQueries: ["perovskite solar cell", "sodium ion battery"],
+            enrichmentDepth: "deep",
+            maxResults: 30,
+        }, { patent_found: 0, patent_detailed: 30 }],
+        ["telegram-channel-scraper", {
+            channels: ["durov", "telegram"],
+            postUrls: ["https://t.me/durov/123"],
+            maxMessagesPerChannel: 5,
+            includeChannelInfo: true,
+        }, { message: 11, channel_info: 2 }],
+        ["pinterest-profile-scraper", {
+            usernames: ["nike", "ikea", "marthastewart"],
+            maxItems: 2,
+        }, { profile_scraped: 2 }],
+        ["cargurus-scraper", {
+            country: "US",
+            postalCodes: ["10001", "60601"],
+            maxResults: 5,
+            includeDetails: true,
+        }, { listing_scraped: 5, details_added: 5 }],
+        ["uspto-trademark-batch-search", {
+            searchTerms: ["star wars", "just do it", "nike"],
+            maxResultsPerTerm: 4,
+            includeProSeFlag: true,
+        }, {
+            trademark_result: 12,
+            new_filing_found: 0,
+            contact_email_found: 0,
+            contact_phone_found: 0,
+            pro_se_flag: 12,
+            document_list_found: 0,
+        }],
+        ["tiktok-ads-scraper", { keyword: "skincare", maxResults: 25 }, {
+            ad_scraped: 25,
+        }],
+        ["walmart-reviews-scraper", {
+            itemIds: ["17835006350", "17835006351"],
+            maxReviewsPerProduct: 5,
+            includeProductSummary: true,
+        }, { review_extracted: 10, product_summary: 2 }],
+        ["importyeti-scraper", {
+            searchQueries: ["Patagonia", "Nike"],
+            hsCodes: ["6110"],
+            startUrls: [{
+                url: "https://www.importyeti.com/company/patagonia",
+            }],
+            maxResultsPerQuery: 5,
+        }, { profile_scraped: 16 }],
+        ["myntra-product-scraper", {
+            search: "nike running shoes",
+            productIds: ["1234567"],
+            maxItems: 5,
+        }, { product_scraped: 4, product_detailed: 1 }],
+        ["tiktok-shop-creators-scraper", {
+            searchQueries: ["tiktok shop finds", "amazon finds"],
+            maxProfilesPerQuery: 5,
+            maxProfilesScanned: 8,
+            maxTotalCreators: 3,
+            enrichProfiles: true,
+        }, { showcase_checked: 8, creator_scraped: 3, profile_enriched: 3 }],
+        ["foundit-jobs-scraper", { keywords: "data engineer", maxResults: 5 }, {
+            job_found: 5,
+            job_enriched: 0,
+        }],
+        ["visa-sponsored-jobs-scraper", {
+            searchQuery: "engineer",
+            aiFitCheck: true,
+            maxResults: 5,
+        }, { job_found: 5, job_fit_scored: 5, resume_matched: 0 }],
+        ["search-bluesky-posts", {
+            searchQuery: "open source",
+            searchQueries: ["bluesky"],
+            sort: "top",
+            maxResults: 150,
+            authorHandles: ["bsky.app"],
+            profileHandles: ["bsky.app"],
+            peopleSearch: ["journalist"],
+            maxPeople: 10,
+            followersOf: ["bsky.app"],
+            maxFollowers: 20,
+        }, { post_scraped: 350, profile_scraped: 11, follower_scraped: 20 }],
+        ["vk-groups-scraper", {
+            targets: ["vk", "club1"],
+            searchQueries: ["gaming"],
+            maxGroups: 10,
+            maxGroupsPerSearch: 5,
+        }, { group_scraped: 7 }],
+        ["telegram-keyword-search-scraper", {
+            queries: ["bitcoin", "ethereum"],
+            maxResultsPerQuery: 5,
+        }, { result_found: 10 }],
+        ["github-deep-scraper", {
+            mode: "code-search",
+            query: "mcp server",
+            maxResults: 5,
+        }, { result: 0, deep_result: 5 }],
+        ["etsy-all-in-one-scraper", {
+            searchQueries: ["vintage lamp"],
+            maxResults: 5,
+            includeProductDetails: true,
+            includeReviews: true,
+            maxReviewsPerProduct: 3,
+        }, { result_item: 0, product_detail: 5, review_history: 0 }],
+        ["monster-jobs-scraper", {
+            searchQuery: "registered nurse",
+            maxResults: 5,
+            enrichDetails: true,
+        }, { job_found: 5, job_detail_enriched: 5 }],
+        ["reddit-posts-comments-scraper", {
+            subredditUrls: ["r/MachineLearning", "r/Python"],
+            maxPosts: 5,
+            maxCommentsPerPost: 3,
+        }, { result_found: 22 }],
+        ["x-twitter-search-scraper", {
+            queries: ["ai agents"],
+            maxResults: 10,
+            includeReplies: true,
+            maxRepliesPerTweet: 3,
+            followerHandles: ["openai"],
+            maxFollowersPerHandle: 50,
+            maxExtraRows: 40,
+        }, { x_search_result: 10, x_reply: 30, x_follower: 10, x_trend: 0 }],
+    ];
+    assertEquals(cases.length, 25);
+    for (const [slug, body, metered] of cases) {
+        assertEquals(
+            (await estimateFor(`apify#khadinakbar/${slug}`, body)).evidence,
+            { ...metered, actor_start: 1 },
+            slug,
+        );
+    }
+});
+
+// Settlement checks for the six billing-evidence findings on
+// add-apify-khadinakbar-actors. Rows are typed from the small live runs
+// saved under the task _runs folder, with personal fields removed.
+const settleWithRows = async (
+    id: string,
+    body: RunInput["body"],
+    rows: unknown[],
+) => {
+    const fixture = structuredClone(
+        await loadFixture(HERE + "fixtures/run-succeeded.json"),
+    );
+    const dataset = fixture.calls.find((call) =>
+        call.req.url.includes("/items")
+    );
+    if (!dataset) throw new Error("run-succeeded fixture has no dataset call");
+    dataset.res.body = rows as typeof dataset.res.body;
+    return await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: { body },
+        mode: "replay",
+        fixture,
+    });
+};
+
+Deno.test("apify#khadinakbar/x-twitter-search-scraper: replies and followers settle on their own lines", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/x-twitter-search-scraper",
+        { queries: ["ai agents"], maxResults: 2 },
+        [
+            { recordType: "tweet", tweetId: "1" },
+            { recordType: "tweet", tweetId: "2" },
+            { recordType: "reply", parentTweetId: "1", tweetId: "3" },
+            { recordType: "reply", parentTweetId: "1", tweetId: "4" },
+            { recordType: "follower", targetHandle: "apify" },
+            { recordType: "following", targetHandle: "apify" },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 0.00005 + 2 * 0.002 + 2 * 0.001 + 2 * 0.0002 },
+        evidence: {
+            actor_start: 1,
+            x_search_result: 2,
+            x_reply: 2,
+            x_follower: 2,
+            x_trend: 0,
+        },
+    });
+});
+
+Deno.test("apify#khadinakbar/reddit-posts-comments-scraper: threaded comments settle as results", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/reddit-posts-comments-scraper",
+        {
+            subredditUrls: ["https://www.reddit.com/r/MachineLearning"],
+            maxPosts: 2,
+            maxCommentsPerPost: 2,
+            outputFormat: "threads",
+        },
+        [
+            {
+                type: "thread",
+                comment_count: 2,
+                comments: [{ type: "comment" }, { type: "comment" }],
+            },
+            {
+                type: "thread",
+                comment_count: 2,
+                comments: [{ type: "comment" }, { type: "comment" }],
+            },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 0.005 + 6 * 0.0012 },
+        evidence: { actor_start: 1, result_found: 6 },
+    });
+});
+
+Deno.test("apify#khadinakbar/uspto-trademark-batch-search: add-ons settle only when found", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/uspto-trademark-batch-search",
+        {
+            searchTerms: ["just do it"],
+            maxResultsPerTerm: 2,
+            maxResults: 2,
+            includeCorrespondentEmail: true,
+            includeCorrespondentPhone: true,
+            includeProSeFlag: true,
+            includeDocumentList: true,
+        },
+        [
+            {
+                matchFound: true,
+                correspondentEmails: ["[redacted]", "[redacted]"],
+                attorneyEmail: "[redacted]",
+                correspondentPhone: "[redacted]",
+                noAttorneyOfRecord: false,
+                documentCount: 7,
+            },
+            {
+                matchFound: true,
+                correspondentEmails: ["[redacted]"],
+                attorneyEmail: null,
+                correspondentPhone: null,
+                noAttorneyOfRecord: true,
+                documentCount: 11,
+            },
+            { matchFound: false, recordStatus: "CLEAR" },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, {
+        actor_start: 1,
+        trademark_result: 3,
+        new_filing_found: 0,
+        contact_email_found: 2,
+        contact_phone_found: 1,
+        pro_se_flag: 2,
+        document_list_found: 2,
+    });
+});
+
+Deno.test("apify#khadinakbar/cargurus-scraper: details settle only where detailsAdded", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/cargurus-scraper",
+        {
+            country: "US",
+            postalCode: "10001",
+            maxResults: 3,
+            includeDetails: true,
+        },
+        [
+            { listingId: "1", detailsAdded: true, detailsStatus: "added" },
+            {
+                listingId: "2",
+                detailsAdded: false,
+                detailsStatus: "unavailable",
+            },
+            { listingId: "3", detailsAdded: true, detailsStatus: "added" },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, {
+        actor_start: 1,
+        listing_scraped: 3,
+        details_added: 2,
+    });
+});
+
+Deno.test("apify#khadinakbar/etsy-all-in-one-scraper: scrape_mode assigns each billing line", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/etsy-all-in-one-scraper",
+        {
+            startUrls: [{ url: "https://www.etsy.com/shop/ExampleShop" }],
+            maxResults: 2,
+            includeProductDetails: true,
+            includeReviews: true,
+            includeShopSummary: true,
+            includeFullReviewHistory: true,
+        },
+        [
+            { scrape_mode: "shop_summary" },
+            { scrape_mode: "product", listing_id: "1" },
+            { scrape_mode: "review", listing_id: "1" },
+            { scrape_mode: "product", listing_id: "2" },
+            { scrape_mode: "review", listing_id: "2" },
+            { scrape_mode: "review_history", review_id: "h1" },
+            { scrape_mode: "review_history", review_id: "h2" },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, {
+        actor_start: 1,
+        result_item: 1,
+        product_detail: 2,
+        review_history: 2,
+    });
+});
+
+Deno.test("apify#khadinakbar/importyeti-scraper: unavailable profile rows are not charged", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/importyeti-scraper",
+        { searchQueries: ["Patagonia"], maxResultsPerQuery: 2 },
+        [
+            { enrichmentStatus: "enriched", companyName: "Example" },
+            { enrichmentStatus: "enriched", companyName: "Example" },
+            { enrichmentStatus: "enriched", companyName: "Example" },
+            { enrichmentStatus: "unavailable", companyName: "Example" },
+            { enrichmentStatus: "not_requested", companyName: "Example" },
+            { enrichmentStatus: "not_requested", companyName: "Example" },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, {
+        actor_start: 1,
+        profile_scraped: 5,
+    });
+});
+
+// Review follow-ups on add-apify-khadinakbar-actors: free rows are not
+// billed, mixed Bluesky runs bill each row type on its own line, and
+// estimates with no source or only extras count no search results.
+Deno.test("apify#khadinakbar/telegram-channel-scraper: free summary rows are not billed as messages", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/telegram-channel-scraper",
+        { channels: ["durov"], maxMessagesPerChannel: 5 },
+        [
+            { record_type: "message", message_id: 1 },
+            { record_type: "message", message_id: 2 },
+            { record_type: "channel_summary" },
+            { record_type: "contacts_summary" },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, {
+        actor_start: 1,
+        message: 2,
+        channel_info: 0,
+    });
+});
+
+Deno.test("apify#khadinakbar/github-deep-scraper: notice rows are not billed", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/github-deep-scraper",
+        { mode: "repo", repos: ["facebook/react", "bad entry"], maxResults: 2 },
+        [
+            { fullName: "facebook/react" },
+            { _note: "bad entry", _status: 404 },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, {
+        actor_start: 1,
+        result: 1,
+        deep_result: 0,
+    });
+});
+
+Deno.test("apify#khadinakbar/amazon-bestsellers-scraper: note rows are not billed", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/amazon-bestsellers-scraper",
+        {
+            startUrls: [{
+                url: "https://www.amazon.com/gp/bestsellers/electronics",
+            }],
+            includeNoteRows: true,
+            maxItemsTotal: 5,
+        },
+        [
+            { recordType: "product", rank: 1 },
+            { recordType: "product", rank: 2 },
+            { recordType: "note" },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, {
+        actor_start: 1,
+        bestseller_product: 2,
+    });
+});
+
+Deno.test("apify#khadinakbar/search-bluesky-posts: mixed profile and follower runs bill each row type", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/search-bluesky-posts",
+        { profileHandles: ["bsky.app"], followersOf: ["bsky.app"] },
+        [
+            { recordType: "profile", handle: "bsky.app" },
+            { recordType: "follower", relation: "follower", handle: "a" },
+            { recordType: "follower", relation: "follower", handle: "b" },
+            { recordType: "follower", relation: "follower", handle: "c" },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, {
+        actor_start: 1,
+        post_scraped: 0,
+        profile_scraped: 1,
+        follower_scraped: 3,
+    });
+});
+
+Deno.test("apify estimates: empty Etsy sources and extras-only X requests count no results", async () => {
+    const etsy = await estimateFor(
+        "apify#khadinakbar/etsy-all-in-one-scraper",
+        {
+            searchQueries: [],
+            startUrls: [],
+        },
+    );
+    assertEquals(etsy.evidence.result_item, 0);
+    assertEquals(etsy.evidence.product_detail, 0);
+    const x = await estimateFor("apify#khadinakbar/x-twitter-search-scraper", {
+        queries: [],
+        followerHandles: ["openai"],
+        maxResults: 1000,
+        maxFollowersPerHandle: 1,
+        maxExtraRows: 1,
+    });
+    assertEquals(x.evidence.x_search_result, 0);
+    assertEquals(x.evidence.x_follower, 1);
+});
+
+Deno.test("apify estimates: Amazon subcategoryDepth 0 wins over includeSubcategories", async () => {
+    const base = {
+        startUrls: [{
+            url: "https://www.amazon.com/gp/bestsellers/electronics",
+        }],
+        maxItemsPerCategory: 1,
+        maxItemsTotal: 1000,
+        subcategoryDepth: 0,
+    };
+    const off = await estimateFor(
+        "apify#khadinakbar/amazon-bestsellers-scraper",
+        { ...base, includeSubcategories: false },
+    );
+    const on = await estimateFor(
+        "apify#khadinakbar/amazon-bestsellers-scraper",
+        { ...base, includeSubcategories: true },
+    );
+    assertEquals(off.evidence.bestseller_product, 1);
+    assertEquals(on.evidence.bestseller_product, 1);
+});
+
+Deno.test("apify estimates: Instagram live stories take the shared cap first", async () => {
+    const result = await estimateFor(
+        "apify#khadinakbar/instagram-highlights-scraper",
+        {
+            usernames: ["natgeo"],
+            includeStories: false,
+            includeActiveStories: true,
+            maxTotalItems: 1,
+        },
+    );
+    assertEquals(result.evidence.story_item, 1);
+    assertEquals(result.evidence.highlight_found, 0);
 });
 
 // ---------------------------------------------------------------------------
