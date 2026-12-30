@@ -69,6 +69,21 @@ export const QUERY_NOTES = [
     "missing or null is the last page.",
 ];
 
+/** Metix labels the researcher, paper and institution datasets Experimental:
+ *  every route carries `maturity: experimental` in `GET /contract`. */
+export const EXPERIMENTAL_NOTE =
+    "Experimental dataset: the route and the field names are stable, while " +
+    "the data behind them and the ranking can still change.";
+
+/** Result order on the research searches. The values are listed, not pinned:
+ *  Metix refuses one it does not know before anything is charged, and a pin
+ *  would refuse a new one here. */
+export const orderBy = (values: string) =>
+    z.string().nullable().describe(
+        `Order of the results: ${values}. Highest or latest first, missing ` +
+            "values last. Defaults to relevance.",
+    ).optional();
+
 /** Maximum IDs to return. Tightened to REQUIRED at every search binding. */
 export const zSize = z.number().int().min(1).max(10000).describe(
     "Maximum IDs to return, 1 to 10000. The vendor returns 100 when it is " +

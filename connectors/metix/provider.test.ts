@@ -25,19 +25,25 @@ async function answer(fixture: Fixture) {
     });
 }
 
-Deno.test("metix: seven sync docs, one pool, block rates 25 and 5, one composite", async () => {
+Deno.test("metix: thirteen sync docs, one pool, block rates 25 and 5, one composite", async () => {
     const bundle = await testBundle();
     const ids = Object.keys(bundle.endpoints).filter((id) =>
         id.startsWith("metix#")
     ).sort();
     assertEquals(ids, [
         "metix#entity/v1/companies/detail-by-id",
+        "metix#entity/v1/institutions/detail-by-id",
         "metix#entity/v1/jobs/detail-by-id",
+        "metix#entity/v1/papers/detail-by-id",
         "metix#entity/v1/profiles/detail-by-id",
+        "metix#entity/v1/researchers/detail-by-id",
         "metix#v1/companies/query",
+        "metix#v1/institutions/query",
         "metix#v1/jobs/query",
+        "metix#v1/papers/query",
         "metix#v1/people-search",
         "metix#v1/people/query",
+        "metix#v1/researchers/query",
     ]);
 
     // Every doc: POST, one credit pool, no vendor meter to read, no success
@@ -68,39 +74,42 @@ Deno.test("metix: seven sync docs, one pool, block rates 25 and 5, one composite
     assertEquals(errorKeys.size, 1);
     assert(!errorKeys.has(undefined), "every endpoint projects its errors");
 
-    // The three searches and the three reads are each one interned
-    // estimate fn per FAMILY? No: each reads a differently-named field, so
-    // the searches share one source (body.size) and the reads differ by the
-    // id array's name. What must hold is that the two size-reading
-    // searches over `size` intern together.
-    const queryEstimates = new Set([
-        "metix#v1/people/query",
-        "metix#v1/jobs/query",
-        "metix#v1/companies/query",
-    ].map((id) => bundle.endpoints[id].usage.estimate.$fn.key));
-    assertEquals(queryEstimates.size, 1, "the three query estimates intern");
-
-    // Block rates are the vendor's published ones: 25 IDs per credit on a
-    // search, 5 records per credit on a read.
-    const blocks: Record<string, number> = {
-        "metix#v1/people/query": 25,
-        "metix#v1/jobs/query": 25,
-        "metix#v1/companies/query": 25,
-        "metix#entity/v1/profiles/detail-by-id": 5,
-        "metix#entity/v1/jobs/detail-by-id": 5,
-        "metix#entity/v1/companies/detail-by-id": 5,
+    // Block rates and credits per block, as GET /contract publishes them:
+    // 25 IDs on a search, 5 records on a read, and three times the credits
+    // on the research datasets.
+    const blocks: Record<string, [every: number, amount: number]> = {
+        "metix#v1/people/query": [25, 1],
+        "metix#v1/jobs/query": [25, 1],
+        "metix#v1/companies/query": [25, 1],
+        "metix#v1/researchers/query": [25, 3],
+        "metix#v1/papers/query": [25, 3],
+        "metix#v1/institutions/query": [25, 3],
+        "metix#entity/v1/profiles/detail-by-id": [5, 1],
+        "metix#entity/v1/jobs/detail-by-id": [5, 1],
+        "metix#entity/v1/companies/detail-by-id": [5, 1],
+        "metix#entity/v1/researchers/detail-by-id": [5, 3],
+        "metix#entity/v1/papers/detail-by-id": [5, 3],
+        "metix#entity/v1/institutions/detail-by-id": [5, 3],
     };
-    for (const [id, every] of Object.entries(blocks)) {
+    for (const [id, [every, amount]] of Object.entries(blocks)) {
         const model = bundle.endpoints[id].usage.model;
         assertEquals(model.kind, "PER_UNIT", id);
         assertEquals("every" in model ? model.every : undefined, every, id);
         assertEquals("unit" in model ? model.unit : undefined, "RESULT", id);
         assertEquals(
             "consumes" in model ? model.consumes : undefined,
-            { credit: "default", amount: 1 },
+            { credit: "default", amount },
             id,
         );
     }
+
+    // Every search counts `body.size`, so the six share one estimate fn.
+    const queryEstimates = new Set(
+        Object.keys(blocks).filter((id) => id.endsWith("/query")).map((id) =>
+            bundle.endpoints[id].usage.estimate.$fn.key
+        ),
+    );
+    assertEquals(queryEstimates.size, 1, "the query estimates intern");
 
     // The natural-language search is the one composite: a flat base of 5
     // AND the same per-25 line.
@@ -129,9 +138,12 @@ Deno.test("metix: seven sync docs, one pool, block rates 25 and 5, one composite
         assert(leaves.length > 0, `${id} declares a category`);
         for (const leaf of leaves) {
             assert(
-                ["people-enrichment", "company-enrichment", "jobs"].includes(
-                    leaf,
-                ),
+                [
+                    "people-enrichment",
+                    "company-enrichment",
+                    "jobs",
+                    "academic-search",
+                ].includes(leaf),
                 `${id} leaf ${leaf}`,
             );
         }

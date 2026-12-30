@@ -62,7 +62,12 @@ export default defineProvider({
             "records.",
         homepageUrl: "https://platform.metix.ai",
         docsUrl: "https://platform.metix.ai/docs/api",
-        categories: ["people-enrichment", "company-enrichment", "jobs"],
+        categories: [
+            "people-enrichment",
+            "company-enrichment",
+            "jobs",
+            "academic-search",
+        ],
         notes: [
             "Every search returns encrypted string IDs and no record data. " +
             "Reading records is a second call to the matching detail " +
@@ -140,6 +145,7 @@ export default defineProvider({
                 "invalid_cursor",
                 "request_too_large",
                 "dsl_generation_invalid",
+                "paper_condition_too_broad",
             ];
             if (typeof code !== "string" || !aboutTheRequest.includes(code)) {
                 return {
@@ -185,6 +191,9 @@ export default defineProvider({
                     "$.data.profile_ids",
                     "$.data.job_ids",
                     "$.data.company_ids",
+                    "$.data.researcher_ids",
+                    "$.data.paper_ids",
+                    "$.data.institution_ids",
                 ]
             ) {
                 const length = utils.json.optionalLen(data.output, path);

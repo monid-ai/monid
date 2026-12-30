@@ -1,0 +1,95 @@
+{
+    "name": "recorded-papers-detail-ok",
+    "description": "RECORDED against production 2026-12-30 with `deno task record`, then hand-minimized per fixture strategy v2. Headers are never captured, so no credential can be in here. The two papers that search returned, with a `_source` selection. Authors are the public bylines, capped at two by the recorder; an author the dataset does not know carries a null researcher id.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "paper_ids": [
+                        "bTk_pKfd8wJxt4Bz3ce4kA",
+                        "VZo7fuxh4YxYYSCelPPb3Q"
+                    ],
+                    "_source": [
+                        "id",
+                        "title",
+                        "authors",
+                        "year",
+                        "venue",
+                        "type",
+                        "field",
+                        "citations",
+                        "doi",
+                        "arxiv_id"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "ok",
+                    "data": {
+                        "total": 2,
+                        "found": 2,
+                        "not_found": [],
+                        "results": [
+                            {
+                                "id": "bTk_pKfd8wJxt4Bz3ce4kA",
+                                "title": "Attention Is All You Need",
+                                "authors": [
+                                    {
+                                        "name": "Ashish Vaswani",
+                                        "researcher": {
+                                            "id": "YITWWx4TNLLlbijfGB-cQw"
+                                        },
+                                        "institution_ids": [
+                                            "hx_7Lr7B1gnXSUE1nMvMGA"
+                                        ]
+                                    },
+                                    {
+                                        "name": "Noam Shazeer",
+                                        "researcher": {
+                                            "id": "vpNsh1Dy94FxMdOKKiKM8w"
+                                        },
+                                        "institution_ids": [
+                                            "hx_7Lr7B1gnXSUE1nMvMGA"
+                                        ]
+                                    }
+                                ],
+                                "year": 2025,
+                                "venue": "NIPS",
+                                "type": "preprint",
+                                "field": "Computer Science",
+                                "citations": 293298,
+                                "doi": "10.65215/2q58a426",
+                                "arxiv_id": "1706.03762"
+                            },
+                            {
+                                "id": "VZo7fuxh4YxYYSCelPPb3Q",
+                                "title": "Attentionisallyouneed",
+                                "authors": [
+                                    {
+                                        "name": "A Vaswanietal",
+                                        "researcher": {
+                                            "id": null
+                                        },
+                                        "institution_ids": []
+                                    }
+                                ],
+                                "year": 2017,
+                                "venue": "Proc. 31st Int. Conf. Neural Inf. Process. Syst 30, 6000-6010",
+                                "type": null,
+                                "field": null,
+                                "citations": 124,
+                                "doi": null,
+                                "arxiv_id": null
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

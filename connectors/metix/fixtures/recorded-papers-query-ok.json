@@ -1,0 +1,39 @@
+{
+    "name": "recorded-papers-query-ok",
+    "description": "RECORDED against production 2026-12-30 with `deno task record`, then hand-minimized per fixture strategy v2. Headers are never captured, so no credential can be in here. Papers whose whole title is Attention Is All You Need, most cited first: two of four, so a `next` cursor is present.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "where": {
+                        "all": [
+                            {
+                                "field": "title",
+                                "eq": "Attention Is All You Need"
+                            }
+                        ]
+                    },
+                    "order_by": "citations",
+                    "size": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "ok",
+                    "data": {
+                        "paper_ids": [
+                            "bTk_pKfd8wJxt4Bz3ce4kA",
+                            "VZo7fuxh4YxYYSCelPPb3Q"
+                        ],
+                        "total": 4,
+                        "next": "eyJhZnRlciI6WzEyNCwiaDRDUGZBVVV6eGZHQi1LWWlDZkQ4QSJdLCJzZWFyY2giOiJkQ3ZRbm04X3RnV2tWdkN6N3ltc3lQTzEtdHVqbzg1MWcxTDdmYkFmMzNkcTFxWU1pczdFUVVzNWFadnE2ODdvIn0"
+                    }
+                }
+            }
+        }
+    ]
+}
