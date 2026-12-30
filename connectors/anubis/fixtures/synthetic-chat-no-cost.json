@@ -1,0 +1,36 @@
+{
+    "name": "synthetic-chat-no-cost",
+    "description": "SYNTHETIC: a 200 without usage.cost, as a key with no prepaid USD balance returns. The lifecycle turns it into a zero-billed 502.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "chatcmpl-synthetic-1",
+                    "object": "chat.completion",
+                    "created": 1796000000,
+                    "model": "anthropic/claude-sonnet-5.5",
+                    "choices": [
+                        {
+                            "index": 0,
+                            "message": {
+                                "role": "assistant",
+                                "content": "Paris is the capital of France."
+                            },
+                            "finish_reason": "stop"
+                        }
+                    ],
+                    "usage": {
+                        "prompt_tokens": 21,
+                        "completion_tokens": 9,
+                        "total_tokens": 30
+                    }
+                }
+            }
+        }
+    ]
+}

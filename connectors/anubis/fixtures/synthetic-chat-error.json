@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-chat-error",
+    "description": "SYNTHETIC: Anubis rejects an unknown model with the OpenAI error envelope; zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "message": "Model not found or not enabled",
+                        "type": "invalid_request_error"
+                    }
+                }
+            }
+        }
+    ]
+}

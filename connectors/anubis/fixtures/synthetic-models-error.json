@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-models-error",
+    "description": "SYNTHETIC: Anubis rejects an invalid key on /v1/models with the OpenAI error envelope; zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "message": "Invalid API key",
+                        "type": "authentication_error"
+                    }
+                }
+            }
+        }
+    ]
+}
