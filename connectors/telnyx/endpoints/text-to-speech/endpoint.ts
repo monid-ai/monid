@@ -9,7 +9,7 @@ import { zTelnyxTextToSpeechBody } from "./schema/inputs.ts";
  * VOICE-DEPENDENT RATE AS A COMPOSITE (design D5, D19): one PER_UNIT
  * line per Telnyx pricing row, and the fns route the character count to
  * the line the `voice` prefix names. The schema's voice pattern admits
- * only these families, so the last branch is Inworld Max or TTS2.
+ * only these families, so the last branch is Inworld Max.
  *
  * Rates come from the live pricing API, `GET /v2/pricing/products/
  * voice-api` (read 2026-12-09); each line cites its row. The response
@@ -20,17 +20,17 @@ export default defineEndpoint({
     meta: {
         displayName: "Telnyx Text to Speech",
         summary: "Turn up to 500 characters of text into speech with a " +
-            "Telnyx Ultra, Inworld or xAI voice, returned as base64 audio.",
+            "Telnyx Ultra or Inworld voice, returned as base64 audio.",
         description: "Synthesize speech from 1 to 500 characters of text " +
             "(about 30 seconds of audio) and get the audio back inline as " +
             "`base64_audio`. Pick a voice from GET " +
-            "/v2/text-to-speech/voices by its full id; the voice family " +
+            "/v2/text-to-speech/voices by its full id, such as " +
+            "`Inworld.Mini.Aanya` or `Inworld.Max.Hank`; the voice family " +
             "sets the price per character: Telnyx Ultra $0.000032, Inworld " +
-            "Max and TTS2 $0.00001, Inworld Mini $0.0000055, xAI " +
-            "$0.000045. Ultra voices return raw 16-bit little-endian mono " +
+            "Max $0.00001, Inworld Mini $0.0000055. Ultra voices return raw 16-bit little-endian mono " +
             "PCM with no header, at `telnyx.sampling_rate` (24000 Hz by " +
             "default), and accept speed, volume and emotion settings. " +
-            "Inworld and xAI voices return MP3. Returns no hosted URL and " +
+            "Inworld voices return MP3. Returns no hosted URL and " +
             "no word timings. For longer text, split it into several " +
             "calls; for a downloadable file link, use a text-to-speech " +
             "endpoint that returns a URL.",
@@ -76,12 +76,11 @@ export default defineEndpoint({
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.CHARACTER,
                     // pricing row "Call Control Features Inworldmax
-                    // Text-To-Speech - per character": 1e-05, which
-                    // covers the Inworld.Max and Inworld.TTS2 voices
+                    // Text-To-Speech - per character": 1e-05
                     consumes: { credit: "default", amount: 0.00001 },
                     label: "Inworld Max characters",
                     description:
-                        "characters spoken by an Inworld.Max or Inworld.TTS2 voice ($0.00001 each)",
+                        "characters spoken by an Inworld.Max voice ($0.00001 each)",
                 },
                 inworld_mini_character: {
                     kind: UsageModelKind.PER_UNIT,
@@ -92,17 +91,6 @@ export default defineEndpoint({
                     label: "Inworld Mini characters",
                     description:
                         "characters spoken by an Inworld.Mini voice ($0.0000055 each)",
-                },
-                generative_character: {
-                    kind: UsageModelKind.PER_UNIT,
-                    unit: Unit.CHARACTER,
-                    // pricing row "Call Control Features Generative
-                    // Text-To-Speech - per character": 4.5e-05, which
-                    // covers the XAI voices (no row names xAI)
-                    consumes: { credit: "default", amount: 0.000045 },
-                    label: "xAI characters",
-                    description:
-                        "characters spoken by an XAI voice ($0.000045 each)",
                 },
             },
         },
@@ -117,14 +105,14 @@ export default defineEndpoint({
                     ? { "ultra_character": chars }
                     : voice.startsWith("Inworld.Mini.")
                     ? { "inworld_mini_character": chars }
-                    : voice.startsWith("XAI.")
-                    ? { "generative_character": chars }
                     : { "inworld_max_character": chars },
             };
         },
         /** Same count on a 2xx: the response reports no character
-         *  meter, so the count is the text that was sent. */
-        evidence: ({ data }) => {
+         *  meter, so the count is the text that was sent. A 2xx without
+         *  audio fails loud instead of billing it. */
+        evidence: ({ data, utils }) => {
+            utils.json.str(data.output, "$.base64_audio");
             const voice = data.input.body.voice;
             const chars = [...data.input.body.text].length;
             return {
@@ -132,8 +120,6 @@ export default defineEndpoint({
                     ? { "ultra_character": chars }
                     : voice.startsWith("Inworld.Mini.")
                     ? { "inworld_mini_character": chars }
-                    : voice.startsWith("XAI.")
-                    ? { "generative_character": chars }
                     : { "inworld_max_character": chars },
             };
         },

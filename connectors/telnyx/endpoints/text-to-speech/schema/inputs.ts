@@ -8,8 +8,9 @@ import { z } from "zod";
  * VOICE IS THE PRICE: Telnyx bills each voice family at its own
  * per-character rate, so `voice` is the pricing selector and admits only
  * the families whose live pricing-API row is confirmed for this endpoint
- * (checked 2026-12-09): `Telnyx.Ultra.*`, `Inworld.Max.*`,
- * `Inworld.TTS2.*`, `Inworld.Mini.*` and the five `XAI.*` voices.
+ * (checked 2026-12-30): `Telnyx.Ultra.*`, `Inworld.Max.*` and
+ * `Inworld.Mini.*`. `Inworld.TTS2.*` and `XAI.*` have no row of their
+ * own, so they are left out too.
  * Other families (Minimax, Google Gemini, Resemble, AWS, Azure,
  * FishAudio, Bayan, Sukhan, KokoroTTS, Qwen3TTS, Soniox, Natural and
  * NaturalHD, LibriTTS, Humain, Rime, ElevenLabs) are left out until
@@ -27,24 +28,21 @@ import { z } from "zod";
 
 /** Text ceiling. Output is inline base64 audio: 500 characters is about
  *  30 seconds of speech and about 2 MB of base64 for an Ultra voice at
- *  24 kHz PCM. The slowest family kept here (Inworld TTS2) took 14 s for
- *  1,000 characters against a gateway that gives up near 15 s. */
+ *  24 kHz PCM. At 1,000 characters the slowest Inworld model took 14 s
+ *  against a gateway that gives up near 15 s. */
 export const MAX_TTS_CHARS = 500;
 
 /** Voice families with a confirmed rate (see the header). The voice part
  *  admits accented names (`Inworld.Max.Hélène`). */
 export const TTS_VOICE_PATTERN =
-    "^(Telnyx\\.Ultra\\.[^.\\s]+|Inworld\\.(Max|Mini|TTS2)\\.[^.\\s]+|" +
-    "XAI\\.(eve|ara|rex|sal|leo))$";
+    "^(Telnyx\\.Ultra\\.[^.\\s]+|Inworld\\.(Max|Mini)\\.[^.\\s]+)$";
 
 export const zTelnyxTextToSpeechBody = z.strictObject({
     voice: z.string().regex(new RegExp(TTS_VOICE_PATTERN)).describe(
         "Voice id exactly as GET /v2/text-to-speech/voices lists it, and " +
             "the voice family sets the price per character: " +
-            "`Telnyx.Ultra.<uuid>` ($0.000032), `Inworld.Max.<name>` and " +
-            "`Inworld.TTS2.<name>` ($0.00001), `Inworld.Mini.<name>` " +
-            "($0.0000055), or `XAI.eve` / `XAI.ara` / `XAI.rex` / " +
-            "`XAI.sal` / `XAI.leo` ($0.000045).",
+            "`Telnyx.Ultra.<uuid>` ($0.000032), `Inworld.Max.<name>` " +
+            "($0.00001) or `Inworld.Mini.<name>` ($0.0000055).",
     ).optional(),
     text: z.string().min(1).max(MAX_TTS_CHARS).describe(
         `Text to speak, 1 to ${MAX_TTS_CHARS} characters. Every ` +
@@ -63,11 +61,11 @@ export const zTelnyxTextToSpeechBody = z.strictObject({
             "same voice and text. A cached result costs the same.",
     ).optional(),
     telnyx: z.strictObject({
-        voice_speed: z.number().min(0.5).max(2).describe(
-            "Speed multiplier, 0.5 to 2.0. Default 1.0.",
+        voice_speed: z.number().min(0.6).max(1.5).describe(
+            "Speed multiplier, 0.6 to 1.5. Default 1.0.",
         ).optional(),
-        volume: z.number().min(0).max(2).describe(
-            "Volume, 0.0 to 2.0. Default 1.0.",
+        volume: z.number().min(0.5).max(2).describe(
+            "Volume, 0.5 to 2.0. Default 1.0.",
         ).optional(),
         emotion: z.enum([
             "neutral",

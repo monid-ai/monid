@@ -17,8 +17,8 @@ and two multilingual ones. It joins Octen as the catalog's second
 
 Telnyx text-to-speech (https://developers.telnyx.com/docs/voice/tts)
 runs on the same API key and base URL, and gives agents short spoken
-audio from Telnyx's own Ultra voices and from partner voices (Inworld,
-xAI) at per-character rates.
+audio from Telnyx's own Ultra voices and from Inworld partner voices at
+per-character rates.
 
 ## What Changes
 
@@ -44,8 +44,8 @@ xAI) at per-character rates.
     `volume`, `emotion`, `sampling_rate`) optional. `output_type` is
     pinned to `base64_output`, the one value that answers JSON
     (`{base64_audio}`); the default answers raw audio bytes. `voice`
-    admits only `Telnyx.Ultra.*`, `Inworld.Max.*`, `Inworld.TTS2.*`,
-    `Inworld.Mini.*`, and the five `XAI.*` voices.
+    admits only `Telnyx.Ultra.*`, `Inworld.Max.*` and `Inworld.Mini.*`
+    voices.
   - `telnyx#web_search/contents` (`POST /v2/web_search/contents`):
     `urls` (1 to 20) required; `formats` (`html` / `markdown` /
     `metadata`, up to 3), `crawl_timeout` (1 to 60 s), `max_age`
@@ -78,8 +78,8 @@ xAI) at per-character rates.
     and are not yet in the pricing API or on the product page.
   - text-to-speech: COMPOSITE, one PER_UNIT CHARACTER line per Telnyx
     pricing row, the count routed by the `voice` prefix: Ultra
-    $0.000032, Inworld Max (also TTS2) $0.00001, Inworld Mini
-    $0.0000055, xAI ("Generative" row) $0.000045, each read from the
+    $0.000032, Inworld Max $0.00001, Inworld Mini
+    $0.0000055, each read from the
     live `GET /v2/pricing/products/voice-api` rows on 2026-12-09.
 - **Embeddings billing**: a leaf PER_UNIT line in `TOKEN`s, 0.0000001
   per token, linear: $0.0001 per 1,000 tokens, the "Inference API -
@@ -133,10 +133,11 @@ Three stacked PRs, merged in order:
 - Speech-to-text, `POST /v2/ai/audio/transcriptions`. The engine could
   send it (it accepts a JSON body with `file_url`); it follows once its
   per-minute rate is published in the pricing API.
-- Text-to-speech voice families beyond Telnyx Ultra, Inworld, and xAI
-  (Minimax, Google Gemini, Resemble, AWS, Azure, FishAudio, Bayan,
-  Sukhan, KokoroTTS, Qwen3TTS, Soniox). They follow once their rates and
-  output formats are confirmed for this endpoint.
+- Text-to-speech voice families beyond Telnyx Ultra and Inworld Max and
+  Mini (Inworld TTS2, xAI, Minimax, Google Gemini, Resemble, AWS,
+  Azure, FishAudio, Bayan, Sukhan, KokoroTTS, Qwen3TTS, Soniox). They
+  follow once their rates and output formats are confirmed for this
+  endpoint.
 - Streaming text-to-speech over WebSocket (`GET
   /v2/text-to-speech/speech`) and the voice list (`GET
   /v2/text-to-speech/voices`).

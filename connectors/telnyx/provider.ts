@@ -27,7 +27,7 @@ export default defineProvider({
             "OpenAI-compatible endpoint on a standard Telnyx API key: " +
             "an English model and two multilingual ones, billed per token." +
             " Telnyx text-to-speech turns short text into speech with " +
-            "Telnyx Ultra, Inworld, or xAI voices, priced per character " +
+            "Telnyx Ultra or Inworld voices, priced per character " +
             "by voice family and returned as base64 audio.",
         homepageUrl: "https://telnyx.com",
         docsUrl: "https://developers.telnyx.com",

@@ -86,19 +86,19 @@ body unchanged.
 The connector SHALL provide `POST /text-to-speech/speech` as
 `telnyx#text-to-speech/speech`, category `speech`, with a strict body:
 `voice` required and matching
-`^(Telnyx\.Ultra\.[^.\s]+|Inworld\.(Max|Mini|TTS2)\.[^.\s]+|XAI\.(eve|ara|rex|sal|leo))$`;
+`^(Telnyx\.Ultra\.[^.\s]+|Inworld\.(Max|Mini)\.[^.\s]+)$`;
 `text` required (1 to 500 characters); `language` (string),
-`disable_cache` (boolean), and `telnyx` (strict: `voice_speed` 0.5 to
-2, `volume` 0 to 2, `emotion` enum, `sampling_rate` 8000 / 16000 /
+`disable_cache` (boolean), and `telnyx` (strict: `voice_speed` 0.6 to
+1.5, `volume` 0.5 to 2, `emotion` enum, `sampling_rate` 8000 / 16000 /
 24000) optional; `output_type` the constant `base64_output`, defaulted
-when omitted. Usage SHALL be COMPOSITE with four PER_UNIT CHARACTER
+when omitted. Usage SHALL be COMPOSITE with three PER_UNIT CHARACTER
 lines from pool `default`: `ultra_character` 0.000032,
-`inworld_max_character` 0.00001, `inworld_mini_character` 0.0000055,
-and `generative_character` 0.000045. The estimate and the evidence
+`inworld_max_character` 0.00001, and `inworld_mini_character`
+0.0000055. The estimate and the evidence
 SHALL both count the Unicode code points of `text` onto the one line
 the `voice` prefix selects (`Telnyx.Ultra.` to ultra, `Inworld.Mini.`
-to inworld mini, `XAI.` to generative, `Inworld.Max.` and
-`Inworld.TTS2.` to inworld max).
+to inworld mini, `Inworld.Max.` to inworld max). A 200 without
+`base64_audio` SHALL fail the run.
 
 #### Scenario: A synthesis bills its characters on the voice's line
 - **WHEN** `POST /text-to-speech/speech` returns 200 for voice
