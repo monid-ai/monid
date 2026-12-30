@@ -10,7 +10,8 @@ The telnyx provider SHALL declare name `telnyx`, `request.baseUrl`
 `data` member when present and the body unchanged otherwise, and its
 `output.fromError` SHALL return
 `{message, raw}` with `message` taken from `errors[0].detail`, then
-`errors[0].title`, then `error.message`.
+`errors[0].title`, then the first field of an `errors` map, then
+`detail[0].msg`, then `error.message`.
 
 #### Scenario: A 401 from the gateway is data, zero usage
 - **WHEN** an endpoint is called with a malformed API key
@@ -53,8 +54,8 @@ body: `input` (a string, or an array of 1 to 128 strings) and `model`
 optional. Usage SHALL be PER_UNIT in `TOKEN`, `every` 1, 0.0000001 from
 pool `default` per token, with no `usage.consolidate`. The estimate
 SHALL count the UTF-8 bytes of every input string plus 3 per item, and
-the evidence SHALL read `usage.total_tokens` from the response, 0 when
-absent. The endpoint's `output.fromResponse` SHALL return the response
+the evidence SHALL read `usage.total_tokens` from the response and
+fail the run when it is absent. The endpoint's `output.fromResponse` SHALL return the response
 body unchanged.
 
 #### Scenario: A batch bills its total tokens and keeps the OpenAI body

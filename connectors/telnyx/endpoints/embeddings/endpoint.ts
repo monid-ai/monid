@@ -88,12 +88,11 @@ export default defineEndpoint({
             }
             return { counts: { TOKEN: tokens } };
         },
+        /** Strict: a 200 without the meter fails loud rather than
+         *  settling an embedding job at zero. */
         evidence: ({ data, utils }) => ({
             counts: {
-                TOKEN: utils.json.optionalNum(
-                    data.output,
-                    "$.usage.total_tokens",
-                ) ?? 0,
+                TOKEN: utils.json.num(data.output, "$.usage.total_tokens"),
             },
         }),
     },

@@ -209,6 +209,58 @@ Deno.test("telnyx#ai/openai/embeddings 400 (recorded): item past the 512-token c
     );
 });
 
+Deno.test("telnyx#ai/openai/embeddings: every Telnyx error shape yields its message", async () => {
+    const unit = await testSealedUnit(ID);
+    const cases: [Json, string][] = [
+        [{ errors: [{ title: "Bad Request" }] }, "Bad Request"],
+        [{ errors: { input: ["is invalid"] } }, "input: is invalid"],
+        [
+            {
+                detail: [{
+                    loc: ["body", "input"],
+                    msg: "field required",
+                    type: "missing",
+                }],
+            },
+            "field required",
+        ],
+        [{ error: { message: "upstream failed" } }, "upstream failed"],
+        ["<html>Bad Gateway</html>", "Telnyx error"],
+    ];
+    for (const [body, message] of cases) {
+        const fixture = await loadFixture(`${FIXTURES}unauthorized.json`);
+        fixture.calls[0].res = { status: 422, body };
+        const result = await runEndpoint({
+            unit,
+            input: { body: { input: "x", model: "thenlper/gte-large" } },
+            mode: "replay",
+            fixture,
+        });
+        assertEquals(result.usage, { credits: {}, evidence: {} });
+        assertEquals(result.output, { message, raw: body });
+    }
+});
+
+Deno.test("telnyx#ai/openai/embeddings: a 200 without usage.total_tokens fails instead of settling at zero", async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${FIXTURES}embeddings-dimensions.json`);
+    fixture.calls[0].res.body = { object: "list", data: [] };
+    await assertRejects(() =>
+        runEndpoint({
+            unit,
+            input: {
+                body: {
+                    input: "bonjour le monde",
+                    model: "Qwen/Qwen3-Embedding-8B",
+                    dimensions: 8,
+                },
+            },
+            mode: "replay",
+            fixture,
+        })
+    );
+});
+
 Deno.test("telnyx#ai/openai/embeddings: schema bounds are enforced before the wire", async () => {
     const unit = await testSealedUnit(ID);
     const model = "thenlper/gte-large";
