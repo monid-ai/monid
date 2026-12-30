@@ -1,0 +1,199 @@
+{
+    "name": "recorded-bing",
+    "description": "Real recording, 2026-12-13, cut down: 2 pages with the AI Overview, receipt 5 + 2 + 2 = 9. All 9 organic results keep their position and page; the ads, related searches, stories and overview are shortened, and tracking parameters and images are removed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.cloro.dev/v1/monitor/bing",
+                "body": {
+                    "query": "how to remove rust from cast iron",
+                    "country": "US",
+                    "pages": 2,
+                    "include": {
+                        "aioverview": {
+                            "markdown": true
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "9"
+                },
+                "body": {
+                    "success": true,
+                    "result": {
+                        "organicResults": [
+                            {
+                                "position": 1,
+                                "title": "How to Clean a Rusty Cast-Iron Skillet - Martha Stewart",
+                                "link": "https://www.marthastewart.com/how-to-clean-rusty-cast-iron-skillet-8408007",
+                                "snippet": "To remove rust, scrub the skillet with steel wool, soak it in a vinegar solution, and re-season it afterward. Prevent rust …",
+                                "page": 1,
+                                "date": "Aug 2, 2026",
+                                "siteName": "Martha Stewart"
+                            },
+                            {
+                                "position": 2,
+                                "title": "How To Clean Rust Off A Cast-Iron Pan - Southern Living",
+                                "link": "https://www.southernliving.com/how-to-clean-rust-off-a-cast-iron-pan-11856490",
+                                "snippet": "Scrub rust with vinegar or baking soda, then wash and dry the pan thoroughly. Re-season the pan by applying oil and …",
+                                "page": 1,
+                                "date": "May 20, 2026",
+                                "siteName": "Southern Living"
+                            },
+                            {
+                                "position": 3,
+                                "title": "How To: Remove Rust from Cast Iron - Bob Vila",
+                                "link": "https://www.bobvila.com/articles/how-to-remove-rust-from-cast-iron/",
+                                "snippet": "Soak cast iron in a 50/50 vinegar and water solution, then scrub with steel wool and re-season. For furniture, use …",
+                                "page": 1,
+                                "date": "Oct 23, 2020",
+                                "siteName": "Bob Vila"
+                            },
+                            {
+                                "position": 4,
+                                "title": "How Do You Remove Rust from Cast Iron Without …",
+                                "link": "https://ironpatina.com/how-to-remove-rust-from-cast-iron-cookware-complete-guide-proven-techniques/",
+                                "snippet": "Remove rust from cast iron: step-by-step removal, restoration, proven techniques, seasoning …",
+                                "page": 2,
+                                "date": "Dec 1, 2025",
+                                "siteName": "ironpatina.com"
+                            },
+                            {
+                                "position": 5,
+                                "title": "How To Remove Heavy Rust From Cast Iron – Restore Your Tools",
+                                "link": "https://thejimbosliceworkshop.com/how-to-remove-heavy-rust-from-cast-iron/",
+                                "snippet": "To remove heavy rust from cast iron, the most effective DIY methods are electrolysis or using a chemical rust remover …",
+                                "page": 2,
+                                "date": "Apr 21, 2026",
+                                "siteName": "thejimbosliceworkshop.com"
+                            },
+                            {
+                                "position": 6,
+                                "title": "How to Clean Rust Off Cast Iron: Your Complete …",
+                                "link": "https://everydaycleaningtips.com/clean-rust-off-cast-iron/",
+                                "snippet": "Learn how to clean rust off cast iron cookware and tools with proven methods. Our step-by …",
+                                "page": 2,
+                                "date": "Aug 27, 2025",
+                                "siteName": "everydaycleaningtips.com"
+                            },
+                            {
+                                "position": 7,
+                                "title": "8 DIY Solutions For Removing Rust From A Cast Iron",
+                                "link": "https://www.housedigest.com/2049857/diy-solutions-remove-rust-cast-iron/",
+                                "snippet": "The items that can be used to scrub away and loosen rust from a cast iron pan include aluminum foil, vinegar, salt, …",
+                                "page": 2,
+                                "date": "Dec 15, 2025",
+                                "siteName": "House Digest"
+                            },
+                            {
+                                "position": 8,
+                                "title": "How To Remove Rust From Cast Iron: Fast 2026 Guide",
+                                "link": "https://thekitchenly.com/how-to-remove-rust-from-cast-iron/",
+                                "snippet": "Learn how to remove rust from cast iron with quick steps, tools, and seasoning tips. Save your skillet today and …",
+                                "page": 2,
+                                "date": "Apr 23, 2026",
+                                "siteName": "thekitchenly.com"
+                            },
+                            {
+                                "position": 9,
+                                "title": "How to Remove Rust from Cast Iron | Field Company",
+                                "link": "https://fieldcompany.com/pages/how-to-remove-rust-from-a-cast-iron-skillet",
+                                "snippet": "How to remove rust from a cast iron skillet In most cases, the rust you’re trying to remove from cast iron will only be on the surface, …",
+                                "page": 2,
+                                "siteName": "The Field Company"
+                            }
+                        ],
+                        "ads": [
+                            {
+                                "position": 1,
+                                "blockPosition": "middle",
+                                "title": "Impresa Cast Iron Rust Remover Erasers, 2-Pack XL - 4.75 X 2 X 1 Inch, Black Abrasive Rubber - Rust Remover For Cast Iron Skillets & Cookware -",
+                                "page": 1,
+                                "type": "SHOPPING_CARD",
+                                "price": {
+                                    "value": 13.99,
+                                    "currency": "$",
+                                    "raw": "$13.99"
+                                },
+                                "store": "Amazon.com",
+                                "url": "https://www.amazon.com/Pack-Rust-Eraser-Cast-Cookware/dp/B0CPT9S7Y2/ref=asc_df_B0CPT9S7Y2"
+                            },
+                            {
+                                "position": 2,
+                                "blockPosition": "middle",
+                                "title": "Lodge Rust Eraser Cast Iron Restoration Cleaning Block For Cookware | Cast Iron Rust Restoration Cleaning Block For Removing Rust From Skillets,",
+                                "page": 1,
+                                "type": "SHOPPING_CARD",
+                                "price": {
+                                    "value": 9.88,
+                                    "currency": "$",
+                                    "raw": "$9.88"
+                                },
+                                "store": "Amazon.com",
+                                "url": "https://www.amazon.com/Lodge-Rust-Eraser-Size-Black/dp/B0958H3TWC/ref=asc_df_B0958H3TWC"
+                            }
+                        ],
+                        "relatedSearches": [
+                            {
+                                "query": "cast iron rust removal vinegar"
+                            },
+                            {
+                                "query": "cast iron rust removal baking soda"
+                            }
+                        ],
+                        "topStories": [
+                            {
+                                "position": 1,
+                                "title": "How to restore an old cast iron skillet to cooking condition",
+                                "link": "https://www.msn.com/en-us/food-and-drink/recipes/how-to-restore-an-old-cast-iron-skillet-to-cooking-condition/vi-AA2j3kPW",
+                                "source": "Martha Stewart (English) on MSN",
+                                "date": "6d"
+                            }
+                        ],
+                        "searchInformation": {
+                            "totalResults": 9290000
+                        },
+                        "aioverview": {
+                            "text": "Rust can be safely removed from cast iron using abrasives, vinegar, or salt, followed by thorough drying and re-seasoning to restore its non-stick surface.",
+                            "sources": [
+                                {
+                                    "label": "How Do You Remove Rust from Cast Iron Without Damaging It?",
+                                    "url": "https://ironpatina.com/how-to-remove-rust-from-cast-iron-cookware-complete-guide-proven-techniques/",
+                                    "description": null,
+                                    "position": 1
+                                },
+                                {
+                                    "label": "How to Remove Rust from a Cast Iron Skillet: 11 Steps",
+                                    "url": "https://www.wikihow.com/Remove-Rust-from-a-Cast-Iron-Skillet",
+                                    "description": null,
+                                    "position": 2
+                                }
+                            ],
+                            "citationPills": [
+                                {
+                                    "label": "How Do You Remove Rust from Cast Iron Without Damaging It?",
+                                    "citationPillId": 1,
+                                    "url": "https://ironpatina.com/how-to-remove-rust-from-cast-iron-cookware-complete-guide-proven-techniques/",
+                                    "domain": "ironpatina.com",
+                                    "position": 1
+                                },
+                                {
+                                    "label": "How to Remove Rust from a Cast Iron Skillet: 11 Steps",
+                                    "citationPillId": 1,
+                                    "url": "https://www.wikihow.com/Remove-Rust-from-a-Cast-Iron-Skillet",
+                                    "domain": "wikihow.com",
+                                    "position": 2
+                                }
+                            ],
+                            "markdown": "## **Rust can be safely removed from cast iron using abrasives, vinegar, or salt, followed by thorough drying and re-seasoning to restore its non-stick surface.**"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

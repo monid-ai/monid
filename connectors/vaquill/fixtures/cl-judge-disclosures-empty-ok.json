@@ -1,0 +1,25 @@
+{
+    "name": "cl-judge-disclosures-empty-ok",
+    "description": "Judge Financial Disclosures: nothing matched.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/judges/USJDG_3BAB374AFEC35377BAA5/disclosures?offset=10000"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 0,
+                    "limit": 20,
+                    "offset": 10000,
+                    "hasMore": false,
+                    "creditsConsumed": 1,
+                    "processingTimeMs": 608.5,
+                    "judgeId": "USJDG_3BAB374AFEC35377BAA5",
+                    "results": []
+                }
+            }
+        }
+    ]
+}

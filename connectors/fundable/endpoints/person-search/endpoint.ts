@@ -1,7 +1,7 @@
-import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zPersonSearchQueryParams } from "./schema/inputs.ts";
 
-/** GET /person/search — the cheap fuzzy resolver, flat per call. */
+/** GET /person/search — one charge per search with matches. */
 export default defineEndpoint({
     meta: {
         displayName: "Look Up Person",
@@ -10,9 +10,9 @@ export default defineEndpoint({
             "URL, a Crunchbase URL, or a Twitter URL (exactly one) across " +
             "investors and non-investor people, optionally restricted to " +
             "one pool. Returns up to ten candidates with id, name, " +
-            "LinkedIn/Crunchbase/Twitter URLs, and person_type. Flat price " +
-            "per call, charged on zero results too. Suited as the cheap " +
-            "first step before the person profile, person deals, or " +
+            "LinkedIn/Crunchbase/Twitter URLs, and person_type. Searches " +
+            "with matches cost 0.1 credit. Suited as the first step before " +
+            "the person profile, person deals, or " +
             "people-id filters that need a UUID.",
         docsUrl: "https://docs.tryfundable.ai/api-reference/people/search",
         categories: ["funding-data", "people-enrichment"],
@@ -20,15 +20,25 @@ export default defineEndpoint({
     request: { method: "GET", path: "/person/search" },
     input: { schema: { queryParams: zPersonSearchQueryParams } },
     usage: {
-        /** 0.1 credit per call, charged on zero results — the vendor's
-         *  published rate card ("0.1 credit/call" on the search
-         *  resolvers; everything bills the ONE Fundable credit system).
-         *  The provider consolidate claims the response's own 0.1 stamp,
-         *  which matches this fold exactly. */
         model: {
-            kind: UsageModelKind.PER_CALL,
-            label: "search",
+            kind: UsageModelKind.PER_UNIT,
+            unit: Unit.RESULT,
+            label: "search with matches",
             consumes: { credit: "default", amount: 0.1 },
+        },
+        estimate: () => ({ counts: { RESULT: 1 } }),
+        evidence: ({ data, utils }) => {
+            const matches = utils.json.optionalGet(
+                data.output,
+                "$.data.people",
+            );
+            return {
+                counts: {
+                    RESULT: Array.isArray(matches) && matches.length > 0
+                        ? 1
+                        : 0,
+                },
+            };
         },
     },
 });
