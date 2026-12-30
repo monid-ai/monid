@@ -256,7 +256,7 @@ Deno.test("telnyx#ai/typesafe/v1/systemone: the schema gate, with passing near-t
         { questions: { q: NOUL } },
         { ...BODY, state: 5 },
         { ...BODY, state: null },
-        // a name the service would answer with Pro
+        // only the two priced model names are admitted
         { ...BODY, model: "decision-flash" },
         { ...BODY, model: "telnyx/decision-max" },
         { ...BODY, temperature: 0 },

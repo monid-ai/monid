@@ -46,9 +46,8 @@ export default defineEndpoint({
     request: { method: "POST", path: "/ai/typesafe/v1/systemone" },
     input: {
         schema: {
-            // `model` sets the price, so it is always sent. A request
-            // without it, or with a name the service does not know, was
-            // answered by Pro (checked live 2026-12-30).
+            // `model` sets the price, so it is always sent, and only the
+            // two priced names are admitted.
             body: zTelnyxDecisionBody.extend({
                 model: zTelnyxDecisionBody.shape.model.unwrap()
                     .default("telnyx/decision-flash"),
