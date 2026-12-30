@@ -17,9 +17,9 @@ export default defineEndpoint({
             "and headquarters location. Filters are AND-combined and list " +
             "values OR-combined. Built for building target account lists " +
             "and market maps. `data.data` holds the companies, " +
-            "`data.metadata.count` the total and " +
-            "`data.metadata.nextCursor` the next page. Size a query for " +
-            "free with `reversecontact#v2/search/companies/count`; " +
+            "`data.metadata.count` the number of companies on this page " +
+            "and `data.metadata.nextCursor` the next page. For the total, " +
+            "call `reversecontact#v2/search/companies/count` first, free; " +
             "pass the returned `id`s as `currentCompanyId` to " +
             "`reversecontact#v2/search/people` to find who works there. " +
             "1 credit per company delivered; an empty page costs " +

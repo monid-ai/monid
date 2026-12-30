@@ -33,7 +33,7 @@ export default defineEndpoint({
             "elsewhere. 1 credit per verdict, an `invalid` verdict " +
             "included; a check that fails before its verdict is refunded. " +
             "To find an address rather than check one, use " +
-            "`reversecontact#v2/contact/email/work`.",
+            "`reversecontact#v2/contact/email`.",
         docsUrl:
             "https://docs.reversecontact.com/endpoints/contact-email-verify",
         categories: ["people-enrichment"],

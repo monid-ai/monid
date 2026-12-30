@@ -137,6 +137,18 @@ Deno.test(`${ID} any, professional only: settles at 3, not at the 5 debited upfr
     });
 });
 
+Deno.test(`${ID} personal: settles at the receipt's 5`, async () => {
+    const result = await run("synthetic-contact-email-personal-found", {
+        ...URL_BODY,
+        emailType: "personal",
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 5 },
+        evidence: { CREDIT: 5 },
+    });
+});
+
 Deno.test(`${ID} upstream failure: fetch-data-error is a retriable 502, zero usage`, async () => {
     const result = await run("synthetic-contact-fetch-error");
     assertEquals(result.httpStatus, 502);

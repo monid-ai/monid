@@ -7,14 +7,13 @@ import { defineProvider, presets } from "@shared/core";
  * `https://api.reversecontact.com/openapi.json`; docs:
  * `https://docs.reversecontact.com`.
  *
- * Twenty-three endpoints. Eighteen are one synchronous exchange (fetch,
- * availability check, enrich, search, count, filter helpers). The five
- * contact endpoints (email and its work and personal presets, email
- * verification, phone) are asynchronous upstream: the submit answers a job
- * acknowledgement and the result is read from
- * `GET /v2/webhooks/{webhookId}`, which each of them polls in its own
- * lifecycle (none on the provider, which would replace the declarative path
- * of the synchronous eighteen).
+ * Seventeen endpoints. Fourteen are one synchronous exchange (fetch,
+ * availability check, enrich, search, count, filter auto-completion). The
+ * three contact endpoints (email, email verification, phone) are
+ * asynchronous upstream: the submit answers a job acknowledgement and the
+ * result is read from `GET /v2/webhooks/{webhookId}`, which each of them
+ * polls in its own lifecycle (none on the provider, which would replace the
+ * declarative path of the synchronous fourteen).
  *
  * THE RECEIPT SETTLES EVERY RUN. Every v2 success envelope reports what the
  * call drew, in Reverse Contact credits:
@@ -26,7 +25,7 @@ import { defineProvider, presets } from "@shared/core";
  * `quotas.creditsConsumed` is computed by the same function the gateway
  * bills with: 1 per delivered search result, 2 per enrichment, 1 per fetch,
  * the prompt searches' base credit, 0 on an empty page, 0 for the counts,
- * the availability checks and the filter helpers. The rate card is the
+ * the availability checks and the auto-completion. The rate card is the
  * Classic one, the broker account's:
  * `https://docs.reversecontact.com/pricing/classic` (read 2026-12-22). So
  * every billed doc here is a leaf `PER_UNIT` in `CREDIT` units at amount 1, the provider's
@@ -52,6 +51,8 @@ import { defineProvider, presets } from "@shared/core";
  *   - Lists (`/v2/lists/**`): durable workspace state. On a broker every
  *     caller shares one workspace, so one caller's list is every caller's.
  *   - `GET /v2/usage`: the broker account's balance, nothing a caller owns.
+ *   - The filter catalogs (`GET .../available-fields` on both searches):
+ *     the search inputs already state the filters.
  */
 export default defineProvider({
     name: "reversecontact",
@@ -76,8 +77,8 @@ export default defineProvider({
             "lookalikes of a seed profile. Reach: find a work email, a " +
             "personal email or a phone number, and verify an email before" +
             " sending. Free first steps: count a search, check whether a " +
-            "profile is held and how fresh it is, and autocomplete or " +
-            "list filter values, so an agent sizes and validates a query " +
+            "profile is held and how fresh it is, and autocomplete " +
+            "filter values, so an agent sizes and validates a query " +
             "before it pays. Enrichments, fetches and email or phone " +
             "lookups that find nothing cost nothing, and searches bill " +
             "only the results delivered. Reach for it for lead " +

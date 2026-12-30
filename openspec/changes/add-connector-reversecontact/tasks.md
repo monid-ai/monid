@@ -25,7 +25,7 @@
 - [x] 2.2 Shared fragments in `schema/`: URL and id patterns, pagination,
       People and Organization filters, the finders' body
 
-## 3. Endpoints (15, then 23 in section 10)
+## 3. Endpoints (15, then 17 after sections 10 and 11)
 
 - [x] 3.1 Fetch person and company, their availability checks, enrich
       person and company
@@ -54,7 +54,7 @@
 - [x] 5.2 `deno task test`: full suite green
 - [x] 5.3 `deno task version:check`: no contract-surface change
 - [x] 5.4 `deno task catalog endpoints --provider reversecontact` lists all
-      23
+      17
 
 ## 6. Vendor contract revision (2026-10-27)
 
@@ -106,12 +106,25 @@
 
 - [x] 10.1 Company Search on `/v2/search/companies`, ids included
 - [x] 10.2 Presets: work and personal email, enrich by email and by name
+      (removed by 11.3)
 - [x] 10.3 Email verifier on the shared contact job
       (`schema/contact-job.ts`)
 - [x] 10.4 Free filter helpers: People auto-completion, People and Company
-      filter catalogs
+      filter catalogs (the catalogs removed by 11.3)
 - [x] 10.5 Search filters aligned on the catalogs the helpers return
 - [x] 10.6 Replay tests: the presets' pinned `emailType` on the wire, a
       billed `invalid` verdict, a failed check refunded, the new filters
 - [x] 10.7 The lookalike estimate reads the vendor's page size of 25 when
       `perPage` is absent, instead of failing `FN_CONTRACT`
+
+## 11. Maintainer review (2026-12-29)
+
+- [x] 11.1 Multi-value filters take one value or a list (`zOneOrMany`), on
+      both searches and their counts, `location` included
+- [x] 11.2 `data.metadata.count` described as the page's count, with the
+      fixtures corrected to match
+- [x] 11.3 The four presets and the two filter catalogs removed, with their
+      ids and fixtures
+- [x] 11.4 Replay tests: a prompt search's filters sent back unchanged to
+      the search and its count, and every multi-value filter in both
+      shapes, both failing on the previous list-only schemas

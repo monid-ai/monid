@@ -1,17 +1,17 @@
 import { z } from "zod";
-import { zLocation, zRange, zValues } from "./common.ts";
+import { zLocation, zOneOrMany, zRange, zValues } from "./common.ts";
 
 /**
  * The People filters, shared by `search/people` and `search/people/count`
  * (the gateway's `PeopleFilterFields`, public v2, 2026-12-22). Filters are
  * AND-combined and only narrow the result set.
  *
- * Multi-value fields are LISTS here. The gateway also takes a bare string,
- * but one shape per field is what a caller should see. The function and
- * seniority taxonomies and the eight contract types are closed upstream
- * (an off-list value answers 422 `INVALID_FILTER_VALUE`), so they are
- * enums; sub-functions and industries are long sealed lists, validated
- * upstream, described here.
+ * Multi-value fields take one value or a list, as the gateway does, so the
+ * filters a prompt search returns can be sent back as they are. The function
+ * and seniority taxonomies and the eight contract types are closed upstream
+ * (an off-list value answers 422 `INVALID_FILTER_VALUE`), so they are enums;
+ * sub-functions and industries are long sealed lists, validated upstream,
+ * described here.
  *
  * Cross-field rules the gateway enforces (documented in the endpoint
  * notes): at least one filter, `excludeLanguages` and the two contract-type
@@ -127,36 +127,36 @@ export const peopleFilterFields = {
     excludePositionTitle: zValues(
         "Job titles, current or past, to exclude.",
     ).optional(),
-    currentFunction: z.array(zFunction).min(1).max(20).describe(
+    currentFunction: zOneOrMany(zFunction).describe(
         "Functions of the current position.",
     ).optional(),
-    excludeCurrentFunction: z.array(zFunction).min(1).max(20).describe(
+    excludeCurrentFunction: zOneOrMany(zFunction).describe(
         "Functions of the current position to exclude.",
     ).optional(),
     currentSubFunction: zValues(SUB_FUNCTION_HINT).optional(),
     excludeCurrentSubFunction: zValues(
         `${SUB_FUNCTION_HINT} Excluded.`,
     ).optional(),
-    currentSeniority: z.array(zSeniority).min(1).max(20).describe(
+    currentSeniority: zOneOrMany(zSeniority).describe(
         "Seniority of the current position.",
     ).optional(),
-    excludeCurrentSeniority: z.array(zSeniority).min(1).max(20).describe(
+    excludeCurrentSeniority: zOneOrMany(zSeniority).describe(
         "Seniority levels of the current position to exclude.",
     ).optional(),
-    currentContractType: z.array(zContractType).min(1).max(20).describe(
+    currentContractType: zOneOrMany(zContractType).describe(
         "Contract types of the current position, OR-matched. A position " +
             "that declares no contract type never matches.",
     ).optional(),
-    excludeCurrentContractType: z.array(zContractType).min(1).max(20)
+    excludeCurrentContractType: zOneOrMany(zContractType)
         .describe(
             "Contract types of the current position to exclude; people " +
                 "whose current position declares no contract type are " +
                 "left out too. Needs another, positive filter.",
         ).optional(),
-    contractType: z.array(zContractType).min(1).max(20).describe(
+    contractType: zOneOrMany(zContractType).describe(
         "Contract types of any position, current or past, OR-matched.",
     ).optional(),
-    excludeContractType: z.array(zContractType).min(1).max(20).describe(
+    excludeContractType: zOneOrMany(zContractType).describe(
         "Contract types to exclude, any position, current or past; " +
             "people with no contract type on record are kept. Needs " +
             "another, positive filter.",

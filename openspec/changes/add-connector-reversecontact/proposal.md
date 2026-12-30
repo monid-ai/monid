@@ -18,20 +18,19 @@ nothing is inferred from the payload.
 
 ## What Changes
 
-- **connectors/reversecontact**: 23 endpoints against
+- **connectors/reversecontact**: 17 endpoints against
   `https://api.reversecontact.com`, bearer auth (`rc_...` keys), one credit
   pool, a provider-level `output.fromError`, and no provider lifecycle.
-  - 18 synchronous: fetch a person or a company by profile URL or id, check
+  - 14 synchronous: fetch a person or a company by profile URL or id, check
     for free whether either is held and how fresh it is, enrich
     a person (email, or name and company) and a company (domain), People and
     Company Search, their free counts, their prompt variants, People
-    lookalikes, and the free filter helpers (see the discover pass).
-  - 5 asynchronous: the email finder and its work and personal presets,
-    the email verifier, and the phone finder. The submit acknowledges a
-    job; each endpoint carries a lifecycle that long-polls
+    lookalikes, and the free People filter auto-completion.
+  - 3 asynchronous: the email finder, the email verifier and the phone
+    finder. The submit acknowledges a job; each endpoint carries a lifecycle that long-polls
     `GET /v2/webhooks/{webhookId}?wait=20` (free upstream: the read answers
     as soon as the job ends, or after 20 s with the job still running)
-    until the job ends. The five lifecycles are identical and intern to
+    until the job ends. The three lifecycles are identical and intern to
     one fnTable entry. The email finder takes `emailType` (`professional`,
     the default, `personal` or `any`).
 - **The receipt is the evidence.** Every billed endpoint is a leaf
@@ -84,7 +83,7 @@ nothing is inferred from the payload.
   binding), `perPage + 1` per prompt search, 3, 5 or 8 per email lookup
   by `emailType` (`professional`, `personal`, `any`: the most it can
   cost), 20 per phone lookup.
-- 31 synthetic fixture chains and 29 tests, plus one live test gated
+- 35 synthetic fixture chains and 34 tests, plus one live test gated
   on `REVERSECONTACT_API_KEY` that runs a free count.
 - **Revised 2026-10-27** to the vendor's current contract: `emailType` on
   the email finder (vendor changelog v2.36.0), the long poll (v2.38.0),
@@ -111,6 +110,12 @@ nothing is inferred from the payload.
   every caller's.
 - **`GET /v2/usage`** is held back: it reports the broker account's balance,
   nothing a caller owns.
+- **The filter catalogs** (`GET /v2/search/people/available-fields` and
+  `GET /v2/search/companies/available-fields`) are held back: the search
+  inputs already state the filters.
+- **Presets over a shared path** (work and personal email, enrich by email
+  and by name) are held back: `contact/email` takes `emailType` and
+  `enrich/persons` takes either identity, so they add no capability.
 - **Withheld fields.** `issuer` (an attribution label for Reverse Contact's
   own surfaces) and the finders' `webhookUrl` (it pushes the result to a URL
   the caller names, outside the run that paid for it) are absent from every
@@ -122,7 +127,7 @@ nothing is inferred from the payload.
 
 ## Impact
 
-New connector tree and 23 lines in `connectors/ids.lock.json`. No new
+New connector tree and 17 lines in `connectors/ids.lock.json`. No new
 `Unit`, preset, hook, category or compiler change, and no engine bump.
 Fixtures carry the `synthetic-` prefix until they are recorded against the
 provider key.
@@ -136,21 +141,12 @@ before a paid one.
 - **Company Search moves to `/v2/search/companies`.** The vendor serves it
   there since 2026-11-23; every `/v2/search/organizations` route answers a
   308 to its companies twin. The ids follow the path.
-- **Job-shaped presets over a shared path (D22, the contactout twins and
-  the keenable presets):** `contact/email/work` and
-  `contact/email/personal` pin `emailType` in `input.toRequest`, so each
-  shows one price;
-  `enrich/persons/by-email` (reverse email lookup) and
-  `enrich/persons/by-name` (the company required) bind one arm of the
-  enrichment body each. Same jobs, receipts and lifecycle as the docs they
-  wrap.
 - **`contact/email/verify`:** the vendor's verifier, the same asynchronous
   contact job (1 credit per verdict, refunded when the check fails before
-  it). The finders' lifecycle and receipt pair now live once in
+  it). The lifecycle and receipt pair it shares with the finders live in
   `schema/contact-job.ts`.
-- **Free filter helpers:** `search/people/auto-completion-fields`,
-  `search/people/available-fields` and
-  `search/companies/available-fields`, so an agent builds valid filters
+- **Free filter auto-completion:**
+  `search/people/auto-completion-fields`, so an agent builds valid filters
   before the paid search instead of failing on a 422.
 - **Copy:** every summary names the job and its price, free steps first;
   the provider states the coverage published at
@@ -158,10 +154,21 @@ before a paid one.
   active companies, 249 countries, snapshot of 2026-12-13) and gains the
   `linkedin` category.
 
-- **Filters follow the vendor's current contract**, so what the helpers
-  list is what the searches take: `location.area` on both searches,
+- **Filters follow the vendor's current contract**: `location.area` on both searches,
   `connectionsCount`, `schoolId` and `schoolLinkedinId` on People Search,
   and `changedJobsWithinDays` up to 730.
 
 Prices are unchanged: the credits in this connector are the rate card of
 the broker account.
+
+## Maintainer review (2026-12-29)
+
+- **A multi-value filter takes one value or a list**, on both searches and
+  their counts, `location` included, as the vendor does. The prompt searches
+  answer a filter holding a single value as that bare value, so their
+  `data.interpretation.filters` now goes back into the search and its count
+  unchanged. `experience`, a list of requirements, stays a list.
+- **`data.metadata.count` is described as what it is**, the number of
+  results on the page; the total comes from the free counts.
+- **Six endpoints left out**: the four presets and the two filter catalogs
+  of the discover pass (see Non-goals).

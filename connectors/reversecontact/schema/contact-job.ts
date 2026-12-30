@@ -1,10 +1,10 @@
 import { defineEndpoint } from "@shared/core";
 
 /**
- * The asynchronous contact job shared by `contact/email` (and its work and
- * personal presets), `contact/email/verify` and `contact/phone`: the submit
- * answers a job acknowledgement (`data.webhookId`) and debits at once, the
- * lifecycle long-polls `GET /v2/webhooks/{webhookId}?wait=20` until the job
+ * The asynchronous contact job shared by `contact/email`,
+ * `contact/email/verify` and `contact/phone`: the submit answers a job
+ * acknowledgement (`data.webhookId`) and debits at once, the lifecycle
+ * long-polls `GET /v2/webhooks/{webhookId}?wait=20` until the job
  * ends, and the poll's `data.creditsConsumed`, net of any refund, settles
  * the run. The full rationale (idempotent submit, failed reads held open,
  * an unreadable job failed as a 502, the 30-minute budget) is in the header

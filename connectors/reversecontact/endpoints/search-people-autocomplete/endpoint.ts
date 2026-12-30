@@ -30,8 +30,8 @@ export default defineEndpoint({
             "`industry` in `currentCompanyIndustry` or " +
             "`companyIndustry`; `countryCode`, `area`, `region` and " +
             "`city` inside `location`; every other field in the filter " +
-            "of the same name. Every filter takes a list, except " +
-            "`currentCompanyName`, a string.",
+            "of the same name. Every filter takes one value or a list, " +
+            "except `currentCompanyName`, one value only.",
             "A query shorter than the field's minimum answers 422, free.",
         ],
     },

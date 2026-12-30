@@ -73,10 +73,19 @@ export const zRange = (max: number, unit: string) =>
         ).optional(),
     }).strict();
 
-/** A multi-value filter: a list, always (a record matches any value). */
+/** A multi-value filter in the two shapes the gateway takes: one value, or a
+ *  list of 1 to 20 (a record matches any of them). Both are accepted here
+ *  because the prompt searches answer a filter holding a single value as
+ *  that bare value (`data.interpretation.filters`), and those filters are
+ *  meant to go straight back into the search and its count. */
+export const zOneOrMany = <T extends z.ZodType>(value: T) =>
+    z.union([value, z.array(value).min(1).max(20)]);
+
+/** `zOneOrMany` over free text, which says so in its description. */
 export const zValues = (describe: string) =>
-    z.array(z.string().min(1)).min(1).max(20).describe(
-        `${describe} A list of 1 to 20 values; a record matches any of them.`,
+    zOneOrMany(z.string().min(1)).describe(
+        `${describe} One value, or a list of 1 to 20; a record matches any ` +
+            "of them.",
     );
 
 /** A location filter, shared by the people and company filters. */
@@ -85,15 +94,16 @@ export const zLocation = (describe: string) =>
         country: zValues(
             "Country names in English, e.g. 'France'. Never an ISO code.",
         ).optional(),
-        countryCode: z.array(z.string().length(2)).min(1).max(20).describe(
-            "ISO 3166-1 alpha-2 country codes, e.g. 'FR' or 'US'.",
+        countryCode: zOneOrMany(z.string().length(2)).describe(
+            "ISO 3166-1 alpha-2 country codes, e.g. 'FR' or 'US'. One " +
+                "value, or a list of 1 to 20.",
         ).optional(),
-        area: z.array(z.string().regex(/^(MR|GR|GSR|MC|IG):[A-Z]+$/)).min(1)
-            .max(20).describe(
+        area: zOneOrMany(z.string().regex(/^(MR|GR|GSR|MC|IG):[A-Z]+$/))
+            .describe(
                 "Zone ids covering several countries, e.g. 'MR:EMEA', " +
                     "'MC:DACH' or 'IG:EU'. Full ids only, never 'DACH' " +
                     "alone. Zones add up with each other and with " +
-                    "`countryCode`. A list of 1 to 20 values.",
+                    "`countryCode`. One value, or a list of 1 to 20.",
             ).optional(),
         region: zValues("Regions or states, e.g. 'California'.").optional(),
         city: zValues("Cities, e.g. 'Paris'.").optional(),

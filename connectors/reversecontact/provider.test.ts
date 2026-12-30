@@ -1,10 +1,12 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
+import { directTransport, Engine } from "@monid/connector-engine";
 import type { Json, RunInput } from "@shared/core";
 import {
     estimateEndpoint,
     liveSkip,
     loadFixture,
+    replayFetch,
     runEndpoint,
     testBundle,
     testSealedUnit,
@@ -100,63 +102,22 @@ const RATE: Record<
         input: { body: { prompt: "SaaS companies in France" } },
         usage: { credits: { default: 3 }, evidence: { CREDIT: 3 } },
     },
-    "reversecontact#v2/enrich/persons/by-email": {
-        fixture: "synthetic-enrich-person",
-        input: { body: { email: "jane.doe@example.com" } },
-        usage: { credits: { default: 2 }, evidence: { CREDIT: 2 } },
-    },
-    "reversecontact#v2/enrich/persons/by-name": {
-        fixture: "synthetic-enrich-person",
-        input: {
-            body: {
-                firstName: "Jane",
-                lastName: "Doe",
-                companyDomain: "example.com",
-            },
-        },
-        usage: { credits: { default: 2 }, evidence: { CREDIT: 2 } },
-    },
     "reversecontact#v2/search/people/auto-completion-fields": {
         fixture: "synthetic-autocomplete",
         input: { body: { field: "industry", query: "softw" } },
         usage: { credits: {}, evidence: {} },
     },
-    "reversecontact#v2/search/people/available-fields": {
-        fixture: "synthetic-people-fields",
-        input: {},
-        usage: { credits: {}, evidence: {} },
-    },
-    "reversecontact#v2/search/companies/available-fields": {
-        fixture: "synthetic-companies-fields",
-        input: {},
-        usage: { credits: {}, evidence: {} },
-    },
 };
 
-/** The free synchronous docs: counts, availability checks, and the filter
- *  helpers (auto-completion and field catalogs). */
+/** The free synchronous docs: counts, availability checks and the filter
+ *  auto-completion. */
 const FREE_SYNC = (id: string) =>
     id.endsWith("/count") || id.endsWith("/check") ||
-    id.endsWith("/available-fields") ||
     id.endsWith("/auto-completion-fields");
-
-/** The filter catalogs are the only GET reads. */
-const GET_IDS = [
-    "reversecontact#v2/search/companies/available-fields",
-    "reversecontact#v2/search/people/available-fields",
-];
-
-/** The email presets alone rewrite the request: they pin `emailType`. */
-const PRESET_IDS = [
-    "reversecontact#v2/contact/email/personal",
-    "reversecontact#v2/contact/email/work",
-];
 
 const CONTACT_IDS = [
     "reversecontact#v2/contact/email",
-    "reversecontact#v2/contact/email/personal",
     "reversecontact#v2/contact/email/verify",
-    "reversecontact#v2/contact/email/work",
     "reversecontact#v2/contact/phone",
 ];
 
@@ -176,7 +137,7 @@ const BILLED_SYNC = Object.keys(RATE).filter((id) => !FREE_SYNC(id));
 
 Deno.test("reversecontact: the rate table and the contact finders cover exactly the compiled endpoints", async () => {
     const ids = await providerIds();
-    assertEquals(ids.length, 23);
+    assertEquals(ids.length, 17);
     assertEquals(ids, [...Object.keys(RATE), ...CONTACT_IDS].sort());
 });
 
@@ -285,6 +246,171 @@ Deno.test("reversecontact: the contract-type, school, connections and area filte
         });
         assertEquals(result.httpStatus, 200, id);
         assertEquals(result.isProviderError, false, id);
+    }
+});
+
+/** The filters a prompt search answered on its fixture chain. */
+const interpretedFilters = async (fixture: string) => {
+    const body = (await chain(fixture)).calls[0].res.body as Json;
+    const interpretation = asRecord(
+        asRecord(asRecord(body).data).interpretation,
+    );
+    return interpretation.filters as Record<string, Json>;
+};
+
+Deno.test("reversecontact: the filters a prompt search returns go back into the search and its count as they are", async () => {
+    for (
+        const [prompt, search, page] of [
+            [
+                "synthetic-people-prompt-page",
+                "reversecontact#v2/search/people",
+                "synthetic-people-page",
+            ],
+            [
+                "synthetic-organizations-prompt-page",
+                "reversecontact#v2/search/companies",
+                "synthetic-organizations-page",
+            ],
+        ]
+    ) {
+        const filters = await interpretedFilters(prompt);
+        // the gateway answers a single value bare: the case under test
+        assertEquals(
+            Object.values(filters).some((value) => typeof value === "string"),
+            true,
+            prompt,
+        );
+        for (
+            const [id, fixture, extra] of [
+                [search, page, { perPage: 25 }],
+                [`${search}/count`, "synthetic-count", {}],
+            ] as const
+        ) {
+            const unit = await testSealedUnit(id);
+            const requestUrl = unit.doc.request.url;
+            const replay = replayFetch(await chain(fixture), {
+                "request.url": requestUrl,
+                "request.origin": new URL(requestUrl).origin,
+            });
+            const sent: Json[] = [];
+            const loaded = await new Engine({
+                transport: directTransport({
+                    params: () => Promise.resolve({ apiKey: "test-key" }),
+                    fetch: (input, init) => {
+                        sent.push(JSON.parse(String(init?.body)));
+                        return replay(input, init);
+                    },
+                }),
+                sleep: () => Promise.resolve(),
+            }).load(unit);
+            const result = await loaded.run({ body: filters });
+            assertEquals(result.httpStatus, 200, id);
+            assertEquals(sent, [{ ...filters, ...extra }], id);
+        }
+    }
+});
+
+Deno.test("reversecontact: every multi-value filter takes one value or a list, on the searches and their counts", async () => {
+    const place = {
+        country: "France",
+        countryCode: "FR",
+        area: "MC:DACH",
+        region: "California",
+        city: "Paris",
+    };
+    const cases: Array<[string, Record<string, string>]> = [
+        ["reversecontact#v2/search/people", {
+            currentPositionTitle: "CTO",
+            excludeCurrentPositionTitle: "Intern",
+            positionTitle: "CTO",
+            excludePositionTitle: "Intern",
+            currentFunction: "Sales",
+            excludeCurrentFunction: "Legal",
+            currentSubFunction: "Account Executive",
+            excludeCurrentSubFunction: "Brand Marketing",
+            currentSeniority: "VP",
+            excludeCurrentSeniority: "Intern",
+            currentContractType: "freelance",
+            excludeCurrentContractType: "internship",
+            contractType: "freelance",
+            excludeContractType: "internship",
+            currentCompanyId: "com_01jexample0company0000000",
+            excludeCurrentCompanyId: "com_01jexample0company0000000",
+            currentCompanyLinkedinId: "1441",
+            excludeCurrentCompanyLinkedinId: "1441",
+            currentCompanyPublicId: "stripe",
+            excludeCurrentCompanyPublicId: "stripe",
+            currentCompanyIndustry: "Software Development",
+            companyName: "Stripe",
+            excludeCompanyName: "Stripe",
+            companyId: "com_01jexample0company0000000",
+            excludeCompanyId: "com_01jexample0company0000000",
+            companyLinkedinId: "1441",
+            excludeCompanyLinkedinId: "1441",
+            companyPublicId: "stripe",
+            excludeCompanyPublicId: "stripe",
+            companyIndustry: "Software Development",
+            excludeCompanyIndustry: "Financial Services",
+            schoolName: "HEC Paris",
+            schoolId: "sch_01jexample0school00000000",
+            schoolLinkedinId: "1792",
+            skills: "Java",
+            languages: "German",
+            excludeLanguages: "French",
+        }],
+        ["reversecontact#v2/search/companies", {
+            industry: "Software Development",
+            specialities: "Payments",
+        }],
+    ];
+    const listOf = (values: Record<string, string>) =>
+        Object.fromEntries(
+            Object.entries(values).map(([key, value]) => [key, [value]]),
+        );
+    for (const [search, filters] of cases) {
+        for (
+            const [id, fixture] of [
+                [search, RATE[search].fixture],
+                [`${search}/count`, "synthetic-count"],
+            ]
+        ) {
+            for (
+                const body of [
+                    { ...filters, location: place },
+                    { ...listOf(filters), location: listOf(place) },
+                ]
+            ) {
+                const result = await runEndpoint({
+                    unit: await testSealedUnit(id),
+                    input: { body },
+                    mode: "replay",
+                    fixture: await chain(fixture),
+                });
+                assertEquals(result.httpStatus, 200, id);
+                assertEquals(result.isProviderError, false, id);
+            }
+        }
+    }
+    // no filter of the compiled schemas is a list only, `experience` aside
+    // (a list of requirements, which upstream takes as a list too)
+    const bundle = await testBundle();
+    for (const [search] of cases) {
+        for (const id of [search, `${search}/count`]) {
+            const body = JSON.parse(
+                JSON.stringify(bundle.endpoints[id].input.schema.body),
+            );
+            const listOnly = Object.entries({
+                ...body.properties,
+                ...body.properties.location.properties,
+            }).filter(([, field]) =>
+                (field as { type?: string }).type === "array"
+            ).map(([key]) => key);
+            assertEquals(
+                listOnly,
+                search.endsWith("/people") ? ["experience"] : [],
+                id,
+            );
+        }
     }
 });
 
@@ -432,19 +558,7 @@ Deno.test("reversecontact: estimates are the pre-run ceilings, with the vendor's
         }),
         { default: 25 },
     );
-    // the presets price their one kind, and the verifier one verdict
-    assertEquals(
-        await estimate("reversecontact#v2/contact/email/work", {
-            body: { url: PERSON_URL },
-        }),
-        { default: 3 },
-    );
-    assertEquals(
-        await estimate("reversecontact#v2/contact/email/personal", {
-            body: { url: PERSON_URL },
-        }),
-        { default: 5 },
-    );
+    // the verifier prices one verdict
     assertEquals(
         await estimate("reversecontact#v2/contact/email/verify", {
             body: { email: "jane.doe@example.com" },
@@ -463,19 +577,6 @@ Deno.test("reversecontact: estimates are the pre-run ceilings, with the vendor's
 
 Deno.test("reversecontact: inputs the gateway would refuse, or that this connector withholds, are rejected before the wire", async () => {
     const rejected: Array<[string, Record<string, Json>]> = [
-        // a preset's kind is pinned, and the name lookup needs a company
-        ["reversecontact#v2/contact/email/work", {
-            url: PERSON_URL,
-            emailType: "personal",
-        }],
-        ["reversecontact#v2/enrich/persons/by-name", {
-            firstName: "Jane",
-            lastName: "Doe",
-        }],
-        ["reversecontact#v2/enrich/persons/by-email", {
-            email: "jane.doe@example.com",
-            firstName: "Jane",
-        }],
         ["reversecontact#v2/search/people/auto-completion-fields", {
             field: "jobTitle",
             query: "head",
@@ -499,9 +600,20 @@ Deno.test("reversecontact: inputs the gateway would refuse, or that this connect
         }],
         // closed taxonomies and vocabularies
         ["reversecontact#v2/search/people", { currentSeniority: ["Boss"] }],
+        ["reversecontact#v2/search/people", { currentSeniority: "Boss" }],
+        // a list holds 1 to 20 values, and one value is not an empty one
+        ["reversecontact#v2/search/people", { languages: [] }],
+        ["reversecontact#v2/search/people", { languages: "" }],
+        ["reversecontact#v2/search/people", {
+            skills: Array.from({ length: 21 }, (_, i) => `skill ${i}`),
+        }],
+        ["reversecontact#v2/search/people", {
+            location: { countryCode: "France" },
+        }],
         ["reversecontact#v2/search/people", { changedJobsWithinDays: 45 }],
         // an acronym is not a zone id
         ["reversecontact#v2/search/people", { location: { area: ["DACH"] } }],
+        ["reversecontact#v2/search/people", { location: { area: "DACH" } }],
         ["reversecontact#v2/search/people", {
             currentContractType: ["cdi"],
         }],
@@ -581,16 +693,8 @@ Deno.test("reversecontact: fn provenance, one inject, one fromError, one receipt
             true,
             id,
         );
-        assertEquals(
-            doc.request.method,
-            GET_IDS.includes(id) ? "GET" : "POST",
-            id,
-        );
-        assertEquals(
-            doc.input.toRequest !== undefined,
-            PRESET_IDS.includes(id),
-            id,
-        );
+        assertEquals(doc.request.method, "POST", id);
+        assertEquals(doc.input.toRequest, undefined, id);
         assertEquals(doc.output.fromResponse, undefined, id);
     }
     for (const id of BILLED_SYNC) {

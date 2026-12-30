@@ -25,9 +25,10 @@ export default defineEndpoint({
             "AND-combined and list values OR-combined. Built for " +
             "prospect list building, account mapping and sourcing. " +
             "`data.data` holds the profiles, `data.metadata.count` the " +
-            "total and `data.metadata.nextCursor` the next page. Size a " +
-            "query for free with `reversecontact#v2/search/people/count` " +
-            "first; for a plain-language query, use " +
+            "number of profiles on this page and " +
+            "`data.metadata.nextCursor` the next page. For the total, " +
+            "call `reversecontact#v2/search/people/count` first, free; " +
+            "for a plain-language query, use " +
             "`reversecontact#v2/search/people/prompt`. 1 credit per " +
             "profile delivered; an empty page costs nothing.",
         docsUrl: "https://docs.reversecontact.com/endpoints/search-people",

@@ -98,21 +98,22 @@
                         ],
                         "metadata": {
                             "perPage": 25,
-                            "count": 1840,
+                            "count": 2,
                             "nextCursor": "eyJwYWdlIjoyfQ"
                         },
                         "interpretation": {
                             "filters": {
-                                "currentSeniority": [
-                                    "VP"
+                                "currentPositionTitle": [
+                                    "VP Sales",
+                                    "Vice President of Sales"
                                 ],
-                                "currentFunction": [
-                                    "Sales"
-                                ],
+                                "currentCompanyIndustry": "Software Development",
+                                "languages": "German",
+                                "currentContractType": "full-time",
                                 "location": {
-                                    "countryCode": [
-                                        "FR"
-                                    ]
+                                    "area": "MC:DACH",
+                                    "countryCode": "FR",
+                                    "city": "Paris"
                                 }
                             },
                             "warnings": []

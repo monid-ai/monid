@@ -8,7 +8,7 @@ The reversecontact provider SHALL declare name `reversecontact`,
 `presets.auth.bearer()`, and the single credit pool `default` ("Reverse
 Contact credits"). It SHALL declare a provider-level `output.fromError` and
 SHALL NOT declare a lifecycle, because a provider-level `start` would
-replace the declarative execution of the eighteen synchronous endpoints.
+replace the declarative execution of the fourteen synchronous endpoints.
 
 #### Scenario: Vendor non-2xx is zero-billed data
 - **WHEN** any endpoint receives a 402
@@ -25,8 +25,8 @@ units at amount 1, and the provider SHALL declare `usage.evidence` reading
 same figure when it is positive. On a billed endpoint the evidence SHALL
 read the receipt with `utils.json.num`, so a billed success without one
 fails `FN_CONTRACT`. Free endpoints (the two counts, the two
-availability checks and the three filter helpers) SHALL declare a `FREE` model, and their evidence
-counts nothing without reading the receipt.
+availability checks and the filter auto-completion) SHALL declare a `FREE`
+model, and their evidence counts nothing without reading the receipt.
 
 #### Scenario: A prompt search bills its base credit
 - **WHEN** a People Search by prompt returns two profiles with a receipt
@@ -61,7 +61,7 @@ success output, and `output.fromError` SHALL remove it from `raw`.
 - **THEN** no `quotas` key is present in the output or in `output.raw`
 
 ### Requirement: The finders run to a finished job
-`reversecontact#v2/contact/email`, its `/work` and `/personal` presets,
+`reversecontact#v2/contact/email`,
 `reversecontact#v2/contact/email/verify` and
 `reversecontact#v2/contact/phone` SHALL each carry a lifecycle whose `start` submits the body and keeps
 `data.webhookId` as `externalRunId`, and whose `poll` long-polls
@@ -74,7 +74,7 @@ submit SHALL carry `Idempotency-Key: {runId}:submit`, the same on every
 start of one run, so a resend is the same request upstream. A submit lost
 in transit SHALL fail the start as a retriable `EXECUTION_FAILED`, and so
 SHALL a 409 `IDEMPOTENCY_KEY_IN_USE`. A 2xx acknowledgement without a
-`webhookId` SHALL be a non-retriable infrastructure failure. All five
+`webhookId` SHALL be a non-retriable infrastructure failure. All three
 SHALL carry a 30-minute `runMs`. Their lifecycles SHALL intern to one
 fnTable entry.
 
@@ -124,12 +124,6 @@ fnTable entry.
 - **THEN** the run settles 404, zero usage, with `code` `email-not-found`
   and a message saying nothing was billed
 
-#### Scenario: A preset pins its kind of email
-- **WHEN** `reversecontact#v2/contact/email/personal` runs with a profile
-  URL only
-- **THEN** the submit to `/v2/contact/email` carries `emailType: personal`,
-  and a body naming another kind fails `INVALID_INPUT`
-
 #### Scenario: An invalid verdict is billed
 - **WHEN** an email verification succeeds with `status: invalid`
 - **THEN** the run settles 200 at 1 credit; a check that ends `errored`
@@ -150,9 +144,18 @@ enrichment; exactly one of `url` or `id` on the lookalike; `url`,
 `fullName` + `companyDomain`, or `firstName` + `lastName` + `companyDomain`
 on the finders. `emailType` SHALL be accepted on the email finder only.
 The People filters SHALL carry the contract-type filters as the vendor's
-closed list of eight values and SHALL NOT carry `email`. `perPage` SHALL
+closed list of eight values and SHALL NOT carry `email`. A multi-value
+filter SHALL take one value or a list of 1 to 20, `location` fields
+included, on both searches and their counts. `perPage` SHALL
 default to the vendor's 25 at the binding. No mirror SHALL expose `issuer`,
 `webhookUrl` or `fullProfile`.
+
+#### Scenario: A prompt search's filters are reused
+- **WHEN** a prompt search answers `data.interpretation.filters` with a
+  single value bare (`"languages": "German"`) and those filters are sent to
+  the matching search or its count
+- **THEN** the input passes the schema gate and reaches Reverse Contact
+  unchanged
 
 #### Scenario: A withheld field is rejected at the gate
 - **WHEN** a finder body carries `webhookUrl`, or a search body `issuer`

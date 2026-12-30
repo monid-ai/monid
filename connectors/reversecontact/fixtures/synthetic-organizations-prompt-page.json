@@ -64,17 +64,20 @@
                         ],
                         "metadata": {
                             "perPage": 25,
-                            "count": 312,
+                            "count": 2,
                             "nextCursor": "eyJwYWdlIjoyfQ"
                         },
                         "interpretation": {
                             "filters": {
-                                "industry": [
-                                    "Software Development"
-                                ],
+                                "industry": "Software Development",
+                                "specialities": "Payments",
                                 "employeeCountRange": {
                                     "min": 50,
                                     "max": 200
+                                },
+                                "location": {
+                                    "area": "MC:DACH",
+                                    "countryCode": "FR"
                                 }
                             },
                             "warnings": []

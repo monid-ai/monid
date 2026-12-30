@@ -2,10 +2,9 @@ import { z } from "zod";
 import { zCompanyDomain, zPersonUrl } from "./common.ts";
 
 /**
- * The contact finders' body, shared by `contact/phone`, the work and
- * personal email presets and, with `emailType`, `contact/email`
- * (the gateway's contact body, public v2, 2026-10-27), without
- * `webhookUrl`: the lifecycle reads the result itself.
+ * The contact finders' body, shared by `contact/phone` and, with
+ * `emailType`, `contact/email` (the gateway's contact body, public v2,
+ * 2026-10-27), without `webhookUrl`: the lifecycle reads the result itself.
  */
 export const zContactBody = z.object({
     url: zPersonUrl.optional(),
