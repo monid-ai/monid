@@ -1,0 +1,25 @@
+{
+    "name": "synthetic-refused",
+    "description": "written by hand after answers of the Kavela pages API",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.kavela.ai/api/v3/pages/publish",
+                "body": {
+                    "html": "<input type=password>",
+                    "renews": true
+                }
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "error": {
+                        "code": "asks_secrets",
+                        "message": "A page published here cannot ask for passwords, card numbers or one-time codes."
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,13 @@
+import { z } from "zod";
+import { zHtml, zSiteId, zUpdateFiles } from "../../../schema/common.ts";
+
+/** One change a call: Kavela answers 400 to none or several. */
+export const zUpdateBody = z.strictObject({
+    siteId: zSiteId,
+    html: zHtml.optional(),
+    files: zUpdateFiles.optional(),
+    rollbackVersion: z.int().min(1).optional().describe(
+        "Put this earlier version back online.",
+    ),
+    offline: z.literal(true).optional().describe("Take the page offline."),
+});

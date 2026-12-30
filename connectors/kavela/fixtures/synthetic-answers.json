@@ -1,0 +1,34 @@
+{
+    "name": "synthetic-answers",
+    "description": "written by hand after answers of the Kavela pages API",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.kavela.ai/api/v3/pages/submissions",
+                "body": {
+                    "site_id": "d580027c-967c-435e-a459-ceee1f31feb7",
+                    "since": "2026-12-30T08:00:00Z",
+                    "cursor": "50"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "submissions": [
+                        {
+                            "id": "4e436998-d006-4db2-8ad3-9812fe3f7f07",
+                            "created_at": "2026-12-30T09:09:29.877Z",
+                            "data": {
+                                "email": "ana@example.com"
+                            }
+                        }
+                    ],
+                    "total_count": 51,
+                    "next_cursor": null,
+                    "charged_usd": 0
+                }
+            }
+        }
+    ]
+}

@@ -412,4 +412,11 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to pull pay data, including salary by company and " +
             "level, benefits, visa filings, and more.",
     },
+    {
+        // Pages, sites, forms and apps an agent puts online (kavela).
+        id: "web-hosting",
+        displayName: "Web Hosting",
+        description:
+            "Publish, deploy, and host live HTML pages, static websites, landing pages, reports, dashboards, waitlists, RSVPs, surveys, and multi-user web apps with sign-in, saved tables, server routes, and AI at shareable HTTPS URLs.",
+    },
 ]);

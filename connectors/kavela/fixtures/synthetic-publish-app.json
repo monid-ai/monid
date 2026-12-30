@@ -1,0 +1,39 @@
+{
+    "name": "synthetic-publish-app",
+    "description": "written by hand after answers of the Kavela pages API",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.kavela.ai/api/v3/pages/publish-app",
+                "body": {
+                    "files": [
+                        {
+                            "path": "index.html",
+                            "content": "<!doctype html><title>Q4 report</title><h1>Q4 report</h1>"
+                        },
+                        {
+                            "path": "kapp.json",
+                            "content": "{}"
+                        }
+                    ],
+                    "slug": "q4-report",
+                    "renews": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "url": "https://q4-report-sej6.kavela.app/",
+                    "site_id": "d580027c-967c-435e-a459-ceee1f31feb7",
+                    "manage_token": "kpm_x",
+                    "version": 1,
+                    "paid_until": "2027-01-30T09:46:56Z",
+                    "claim_url": "https://kavela.ai/claim?page=x",
+                    "claim_note": "Give the user claim_url.",
+                    "charged_usd": 4.49
+                }
+            }
+        }
+    ]
+}

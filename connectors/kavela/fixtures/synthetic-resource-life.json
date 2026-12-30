@@ -1,0 +1,69 @@
+{
+    "name": "synthetic-resource-life",
+    "description": "written by hand after answers of the Kavela pages API",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.kavela.ai/api/v3/pages/get",
+                "body": {
+                    "site_id": "d580027c-967c-435e-a459-ceee1f31feb7"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "site_id": "d580027c-967c-435e-a459-ceee1f31feb7",
+                    "url": "https://q4-report-sej6.kavela.app/",
+                    "form": true,
+                    "version": 1,
+                    "app": false,
+                    "rent_usd": 1.2,
+                    "status": "live",
+                    "paid_until": "2027-01-30T09:46:56Z",
+                    "charged_usd": 0
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.kavela.ai/api/v3/pages/get",
+                "body": {
+                    "site_id": "d580027c-967c-435e-a459-ceee1f31feb7"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "site_id": "d580027c-967c-435e-a459-ceee1f31feb7",
+                    "url": "https://q4-report-sej6.kavela.app/",
+                    "form": false,
+                    "version": 1,
+                    "app": false,
+                    "rent_usd": 0.2,
+                    "status": "live",
+                    "paid_until": "2027-01-30T09:46:56Z",
+                    "charged_usd": 0
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.kavela.ai/api/v3/pages/release",
+                "body": {
+                    "site_id": "d580027c-967c-435e-a459-ceee1f31feb7"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "site_id": "d580027c-967c-435e-a459-ceee1f31feb7",
+                    "status": "released",
+                    "charged_usd": 0
+                }
+            }
+        }
+    ]
+}
