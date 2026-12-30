@@ -1,0 +1,60 @@
+{
+    "name": "compare-employment",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: Portugal and Spain, employment (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/compare/employment?countries=PT%2CES"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "countries": [
+                            {
+                                "iso_alpha2": "PT",
+                                "iso_alpha3": "PRT",
+                                "name": "Portugal",
+                                "sovereign": true,
+                                "fields": {
+                                    "minimum_wage_monthly": {
+                                        "value": 1073,
+                                        "display": "EUR 1,073 a month",
+                                        "unit": "month",
+                                        "currency": "EUR",
+                                        "as_of": "2026-10-12",
+                                        "qualifier": "Paid 14 times a year; the figure is the annual total spread over 12 months."
+                                    }
+                                }
+                            },
+                            {
+                                "iso_alpha2": "ES",
+                                "iso_alpha3": "ESP",
+                                "name": "Spain",
+                                "sovereign": true,
+                                "fields": {
+                                    "minimum_wage_monthly": {
+                                        "value": 1425,
+                                        "display": "EUR 1,425 a month",
+                                        "unit": "month",
+                                        "currency": "EUR",
+                                        "as_of": "2026-10-12",
+                                        "qualifier": "Paid 14 times a year; the figure is the annual total spread over 12 months."
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "topic": "employment",
+                        "compared": 2,
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

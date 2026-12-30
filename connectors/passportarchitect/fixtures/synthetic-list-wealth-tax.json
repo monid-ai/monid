@@ -1,0 +1,58 @@
+{
+    "name": "list-wealth-tax",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list wealth-tax (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/wealth-tax?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AR",
+                            "iso_alpha3": "ARG",
+                            "name": "Argentina",
+                            "sovereign": true,
+                            "fields": {
+                                "wealth_tax": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "The personal assets tax on net wealth, being phased down: rates of 0.50% and 0.75% for 2026, and a single lower rate from 2027. Non-residents pay only on assets in Argentina."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "LI",
+                            "iso_alpha3": "LIE",
+                            "name": "Liechtenstein",
+                            "sovereign": true,
+                            "fields": {
+                                "wealth_tax": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "The wealth tax is part of the income tax: 4% of net wealth is added to taxable income each year as a notional return."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "wealth-tax",
+                        "field": "wealth_tax",
+                        "returned": 2,
+                        "matched": 9,
+                        "not_verified": [],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,60 @@
+{
+    "name": "list-no-corporate-tax",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list no-corporate-tax (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/no-corporate-tax?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AI",
+                            "iso_alpha3": "AIA",
+                            "name": "Anguilla",
+                            "sovereign": false,
+                            "fields": {
+                                "corporate_tax_pct": {
+                                    "value": 0,
+                                    "display": "0%",
+                                    "unit": "percent",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "No corporate income tax."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "BS",
+                            "iso_alpha3": "BHS",
+                            "name": "Bahamas",
+                            "sovereign": true,
+                            "fields": {
+                                "corporate_tax_pct": {
+                                    "value": 0,
+                                    "display": "0%",
+                                    "unit": "percent",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "No corporate income tax. A 15% minimum tax applies to large multinational groups."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "no-corporate-tax",
+                        "field": "corporate_tax_pct",
+                        "returned": 2,
+                        "matched": 7,
+                        "not_verified": [],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

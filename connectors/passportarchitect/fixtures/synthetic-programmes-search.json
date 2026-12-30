@@ -1,0 +1,57 @@
+{
+    "name": "programmes-search",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the open retirement programmes.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/programmes/search?type=retirement&status=open&limit=10"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "programme_id": "ae-retirement",
+                            "country_iso2": "AE",
+                            "country_name": "United Arab Emirates",
+                            "programme_name": "Residence for retirees",
+                            "programme_type": "retirement",
+                            "programme_status": "open",
+                            "summary": "A five-year, renewable residence for retirees aged 55 or over who meet one financial test.",
+                            "last_verified": "2026-10-13"
+                        },
+                        {
+                            "programme_id": "cr-pensionado",
+                            "country_iso2": "CR",
+                            "country_name": "Costa Rica",
+                            "programme_name": "Pensionado temporary residence",
+                            "programme_type": "retirement",
+                            "programme_status": "open",
+                            "summary": "Temporary residence for people with a guaranteed lifetime pension.",
+                            "last_verified": "2026-10-13"
+                        },
+                        {
+                            "programme_id": "pa-pensionado",
+                            "country_iso2": "PA",
+                            "country_name": "Panama",
+                            "programme_name": "Permanent residence for retirees and pensioners (Pensionado)",
+                            "programme_type": "retirement",
+                            "programme_status": "open",
+                            "summary": "Permanent residence for people with a lifetime pension.",
+                            "last_verified": "2026-10-13"
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "returned": 3,
+                        "total": 3,
+                        "coverage_note": "Programme records cover selected named programmes in the countries listed. They are not an exhaustive list of every residence route in every country, and a country without a record may still offer comparable routes. Each record holds only what was verified; anything not verified is null.",
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

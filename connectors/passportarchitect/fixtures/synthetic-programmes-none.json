@@ -1,0 +1,26 @@
+{
+    "name": "programmes-none",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: a country with no record: an empty list and the note that it proves nothing.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/programmes?country=FR"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "returned": 0,
+                        "total": 0,
+                        "coverage_note": "Programme records cover selected named programmes in the countries listed. They are not an exhaustive list of every residence route in every country, and a country without a record may still offer comparable routes. Each record holds only what was verified; anything not verified is null.",
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

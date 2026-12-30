@@ -1,0 +1,56 @@
+{
+    "name": "list-eu-and-schengen",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list eu-and-schengen (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/eu-and-schengen?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AT",
+                            "iso_alpha3": "AUT",
+                            "name": "Austria",
+                            "sovereign": true,
+                            "fields": {
+                                "bloc": {
+                                    "value": "EU & Schengen",
+                                    "display": "EU & Schengen",
+                                    "as_of": "2026-10-11"
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "BG",
+                            "iso_alpha3": "BGR",
+                            "name": "Bulgaria",
+                            "sovereign": true,
+                            "fields": {
+                                "bloc": {
+                                    "value": "EU & Schengen",
+                                    "display": "EU & Schengen",
+                                    "as_of": "2026-10-11"
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "eu-and-schengen",
+                        "field": "bloc",
+                        "returned": 2,
+                        "matched": 23,
+                        "not_verified": [],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

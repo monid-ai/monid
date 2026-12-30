@@ -1,0 +1,69 @@
+{
+    "name": "compare",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: three countries, one field, in the order asked.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/compare?countries=PT%2CES%2CIT&fields=capital_gains_tax_pct"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "countries": [
+                            {
+                                "iso_alpha2": "PT",
+                                "iso_alpha3": "PRT",
+                                "name": "Portugal",
+                                "sovereign": true,
+                                "fields": {
+                                    "capital_gains_tax_pct": {
+                                        "value": 28,
+                                        "display": "28%",
+                                        "unit": "percent",
+                                        "as_of": "2026-10-12"
+                                    }
+                                }
+                            },
+                            {
+                                "iso_alpha2": "ES",
+                                "iso_alpha3": "ESP",
+                                "name": "Spain",
+                                "sovereign": true,
+                                "fields": {
+                                    "capital_gains_tax_pct": {
+                                        "value": 30,
+                                        "display": "30%",
+                                        "unit": "percent",
+                                        "as_of": "2026-10-12"
+                                    }
+                                }
+                            },
+                            {
+                                "iso_alpha2": "IT",
+                                "iso_alpha3": "ITA",
+                                "name": "Italy",
+                                "sovereign": true,
+                                "fields": {
+                                    "capital_gains_tax_pct": {
+                                        "value": 26,
+                                        "display": "26%",
+                                        "unit": "percent",
+                                        "as_of": "2026-10-12"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "compared": 3,
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

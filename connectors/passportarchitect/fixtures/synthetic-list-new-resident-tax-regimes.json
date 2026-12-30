@@ -1,0 +1,58 @@
+{
+    "name": "list-new-resident-tax-regimes",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list new-resident-tax-regimes (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/new-resident-tax-regimes?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AT",
+                            "iso_alpha3": "AUT",
+                            "name": "Austria",
+                            "sovereign": true,
+                            "fields": {
+                                "special_tax_regime": {
+                                    "value": true,
+                                    "display": "Yes",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "Scientists and researchers whose move is in the public interest can claim a 30% allowance on their research income for up to five years, on application within six months."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "CY",
+                            "iso_alpha3": "CYP",
+                            "name": "Cyprus",
+                            "sovereign": true,
+                            "fields": {
+                                "special_tax_regime": {
+                                    "value": true,
+                                    "display": "Yes",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "Residents who are not domiciled in Cyprus pay no defence contribution on dividends and interest, for up to 17 years."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "new-resident-tax-regimes",
+                        "field": "special_tax_regime",
+                        "returned": 2,
+                        "matched": 19,
+                        "not_verified": [],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

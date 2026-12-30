@@ -1,0 +1,58 @@
+{
+    "name": "list-exit-tax",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list exit-tax (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/exit-tax?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AU",
+                            "iso_alpha3": "AUS",
+                            "name": "Australia",
+                            "sovereign": true,
+                            "fields": {
+                                "exit_tax": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "All assets except Australian real property are treated as sold at market value when residence ends, unless the leaver elects to defer the tax until each asset is sold."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "AT",
+                            "iso_alpha3": "AUT",
+                            "name": "Austria",
+                            "sovereign": true,
+                            "fields": {
+                                "exit_tax": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "Leaving for a country outside the EU or the EEA triggers 27.5% tax on unrealised gains in financial assets at once; within the EU or the EEA the tax is assessed but collected only on a later sale."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "exit-tax",
+                        "field": "exit_tax",
+                        "returned": 2,
+                        "matched": 11,
+                        "not_verified": [],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

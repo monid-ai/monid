@@ -1,0 +1,34 @@
+{
+    "name": "screen-none",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: a condition no country meets: an empty list.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/screen?where=income_tax_top_pct%3E99&limit=10"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "conditions": [
+                            {
+                                "field": "income_tax_top_pct",
+                                "op": ">",
+                                "value": 99
+                            }
+                        ],
+                        "returned": 0,
+                        "matched": 0,
+                        "not_verified": [],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

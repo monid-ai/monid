@@ -1,0 +1,58 @@
+{
+    "name": "list-digital-nomad-visa",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list digital-nomad-visa (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/digital-nomad-visa?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AL",
+                            "iso_alpha3": "ALB",
+                            "name": "Albania",
+                            "sovereign": true,
+                            "fields": {
+                                "digital_nomad_visa": {
+                                    "value": true,
+                                    "display": "Yes",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "A unique permit for digital mobile workers, who work remotely for employers or clients abroad: one year, renewable."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "AD",
+                            "iso_alpha3": "AND",
+                            "name": "Andorra",
+                            "sovereign": true,
+                            "fields": {
+                                "digital_nomad_visa": {
+                                    "value": true,
+                                    "display": "Yes",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "A digital nomad residence permit, within an annual quota, for people whose work does not depend on a place: two years at first, renewable, with proof of sufficient income and at least 90 days a year in Andorra."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "digital-nomad-visa",
+                        "field": "digital_nomad_visa",
+                        "returned": 2,
+                        "matched": 32,
+                        "not_verified": [],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

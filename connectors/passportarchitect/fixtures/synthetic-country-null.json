@@ -1,0 +1,37 @@
+{
+    "name": "country-null",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: a country whose field holds a null value beside its display.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/matrix/countries/BM?fields=vat_standard_pct"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "iso_alpha2": "BM",
+                        "iso_alpha3": "BMU",
+                        "name": "Bermuda",
+                        "sovereign": false,
+                        "fields": {
+                            "vat_standard_pct": {
+                                "value": null,
+                                "display": "No VAT",
+                                "unit": "percent",
+                                "as_of": "2026-10-11",
+                                "qualifier": "No VAT or general sales tax."
+                            }
+                        }
+                    },
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

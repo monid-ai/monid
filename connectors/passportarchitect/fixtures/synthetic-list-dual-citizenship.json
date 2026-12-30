@@ -1,0 +1,58 @@
+{
+    "name": "list-dual-citizenship",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list dual-citizenship (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/dual-citizenship?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AL",
+                            "iso_alpha3": "ALB",
+                            "name": "Albania",
+                            "sovereign": true,
+                            "fields": {
+                                "dual_citizenship": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "Multiple citizenship is permitted, and a foreigner who naturalises is not asked to give up an existing one, under the citizenship law adopted in 2020."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "AI",
+                            "iso_alpha3": "AIA",
+                            "name": "Anguilla",
+                            "sovereign": false,
+                            "fields": {
+                                "dual_citizenship": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "The route is naturalisation as a British Overseas Territories citizen, and British nationality law does not require giving up another nationality. Local belonger status is a separate matter."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "dual-citizenship",
+                        "field": "dual_citizenship",
+                        "returned": 2,
+                        "matched": 39,
+                        "not_verified": [],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

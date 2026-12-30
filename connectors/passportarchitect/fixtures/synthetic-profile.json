@@ -1,0 +1,53 @@
+{
+    "name": "profile",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: Portugal, profile (fields trimmed to two).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/countries/PT/profile"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "iso_alpha2": "PT",
+                        "iso_alpha3": "PRT",
+                        "name": "Portugal",
+                        "sovereign": true,
+                        "fields": {
+                            "income_tax_top_pct": {
+                                "value": 48,
+                                "display": "48%",
+                                "unit": "percent",
+                                "as_of": "2026-10-11",
+                                "qualifier": "48% top bracket, plus a solidarity surtax of 2.5% above EUR 80,000 and 5% above EUR 250,000."
+                            },
+                            "income_tax_bands": {
+                                "value": [
+                                    "EUR 0 to 8,342: 12.5%",
+                                    "EUR 8,342 to 12,587: 15.7%",
+                                    "EUR 12,587 to 17,838: 21.2%",
+                                    "EUR 17,838 to 23,089: 24.1%",
+                                    "EUR 23,089 to 29,397: 31.1%",
+                                    "EUR 29,397 to 43,090: 34.9%",
+                                    "EUR 43,090 to 46,566: 43.1%",
+                                    "EUR 46,566 to 86,634: 44.6%",
+                                    "Over EUR 86,634: 48%"
+                                ],
+                                "display": "EUR 0 to 8,342: 12.5%; EUR 8,342 to 12,587: 15.7%; EUR 12,587 to 17,838: 21.2%; EUR 17,838 to 23,089: 24.1%; EUR 23,089 to 29,397: 31.1%; EUR 29,397 to 43,090: 34.9%; EUR 43,090 to 46,566: 43.1%; EUR 46,566 to 86,634: 44.6%; Over EUR 86,634: 48%",
+                                "as_of": "2026-10-12",
+                                "qualifier": "Residents, 2026; a solidarity rate of 2.5% applies above EUR 80,000 and 5% above EUR 250,000."
+                            }
+                        }
+                    },
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

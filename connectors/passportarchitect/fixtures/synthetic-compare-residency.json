@@ -1,0 +1,62 @@
+{
+    "name": "compare-residency",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: Portugal and Spain, residency (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/compare/residency?countries=PT%2CES"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "countries": [
+                            {
+                                "iso_alpha2": "PT",
+                                "iso_alpha3": "PRT",
+                                "name": "Portugal",
+                                "sovereign": true,
+                                "fields": {
+                                    "special_programmes": {
+                                        "value": [
+                                            "D7 visa",
+                                            "D8 digital nomad visa",
+                                            "Golden Visa (ARI)"
+                                        ],
+                                        "display": "D7 visa; D8 digital nomad visa; Golden Visa (ARI)",
+                                        "as_of": "2026-10-11",
+                                        "qualifier": "The D7 visa requires passive income of at least EUR 920 a month in 2026, the minimum wage; the D8 visa requires remote-work income of four times that, EUR 3,680. The Golden Visa no longer accepts real estate: its routes include EUR 500,000 in investment funds, EUR 250,000 in cultural projects, or the creation of ten jobs."
+                                    }
+                                }
+                            },
+                            {
+                                "iso_alpha2": "ES",
+                                "iso_alpha3": "ESP",
+                                "name": "Spain",
+                                "sovereign": true,
+                                "fields": {
+                                    "special_programmes": {
+                                        "value": [
+                                            "Digital nomad residence"
+                                        ],
+                                        "display": "Digital nomad residence",
+                                        "as_of": "2026-10-11",
+                                        "qualifier": "For international teleworking: a consular visa, or a three-year residence authorisation applied for inside Spain."
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "topic": "residency",
+                        "compared": 2,
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

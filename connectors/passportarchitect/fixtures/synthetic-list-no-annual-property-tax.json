@@ -1,0 +1,56 @@
+{
+    "name": "list-no-annual-property-tax",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list no-annual-property-tax (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/no-annual-property-tax?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "BH",
+                            "iso_alpha3": "BHR",
+                            "name": "Bahrain",
+                            "sovereign": true,
+                            "fields": {
+                                "annual_property_tax": {
+                                    "value": "No",
+                                    "display": "No",
+                                    "as_of": "2026-10-12"
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "KY",
+                            "iso_alpha3": "CYM",
+                            "name": "Cayman Islands",
+                            "sovereign": false,
+                            "fields": {
+                                "annual_property_tax": {
+                                    "value": "No",
+                                    "display": "No",
+                                    "as_of": "2026-10-12"
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "no-annual-property-tax",
+                        "field": "annual_property_tax",
+                        "returned": 2,
+                        "matched": 12,
+                        "not_verified": [],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

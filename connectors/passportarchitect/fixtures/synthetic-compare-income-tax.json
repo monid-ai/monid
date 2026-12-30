@@ -1,0 +1,60 @@
+{
+    "name": "compare-income-tax",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: Portugal and Spain, income-tax (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/compare/income-tax?countries=PT%2CES"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "countries": [
+                            {
+                                "iso_alpha2": "PT",
+                                "iso_alpha3": "PRT",
+                                "name": "Portugal",
+                                "sovereign": true,
+                                "fields": {
+                                    "income_tax_top_pct": {
+                                        "value": 48,
+                                        "display": "48%",
+                                        "unit": "percent",
+                                        "as_of": "2026-10-11",
+                                        "qualifier": "48% top bracket, plus a solidarity surtax of 2.5% above EUR 80,000 and 5% above EUR 250,000."
+                                    }
+                                }
+                            },
+                            {
+                                "iso_alpha2": "ES",
+                                "iso_alpha3": "ESP",
+                                "name": "Spain",
+                                "sovereign": true,
+                                "fields": {
+                                    "income_tax_top_pct": {
+                                        "value": 53.85,
+                                        "display": "45% to 53.85%",
+                                        "unit": "percent",
+                                        "as_of": "2026-10-11",
+                                        "qualifier": "The highest combined rate in force. The state scale tops at 24.5% above EUR 300,000 and each autonomous community adds its own scale: from 20.5% in Madrid, 45% combined, to 29.35% in the Valencian Community, 53.85% combined, for 2026. Navarre and the Basque Country apply their own scales.",
+                                        "range_min": 45,
+                                        "range_max": 53.85
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "topic": "income-tax",
+                        "compared": 2,
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,21 @@
+{
+    "name": "compare-repeated",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: a repeated country, refused with 400.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/compare?countries=PT%2CPT&fields=bloc"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "code": "invalid_request",
+                        "message": "Name each country once."
+                    }
+                }
+            }
+        }
+    ]
+}

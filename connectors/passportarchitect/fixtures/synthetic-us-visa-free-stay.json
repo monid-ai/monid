@@ -1,0 +1,38 @@
+{
+    "name": "us-visa-free-stay",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: Portugal, us-visa-free-stay (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/countries/PT/us-visa-free-stay"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "iso_alpha2": "PT",
+                        "iso_alpha3": "PRT",
+                        "name": "Portugal",
+                        "sovereign": true,
+                        "fields": {
+                            "us_visa_free_days": {
+                                "value": 90,
+                                "display": "90 days",
+                                "unit": "days",
+                                "as_of": "2026-10-11",
+                                "qualifier": "Schengen: 90 days in any 180-day period across all 29 Schengen states. EES biometric registration applies at external borders. ETIAS is not yet operational and not currently required."
+                            }
+                        }
+                    },
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "topic": "us-visa-free-stay",
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

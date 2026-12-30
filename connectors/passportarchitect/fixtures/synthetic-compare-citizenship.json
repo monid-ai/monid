@@ -1,0 +1,58 @@
+{
+    "name": "compare-citizenship",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: Portugal and Spain, citizenship (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/compare/citizenship?countries=PT%2CES"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "countries": [
+                            {
+                                "iso_alpha2": "PT",
+                                "iso_alpha3": "PRT",
+                                "name": "Portugal",
+                                "sovereign": true,
+                                "fields": {
+                                    "citizenship_years": {
+                                        "value": 10,
+                                        "display": "10 years",
+                                        "unit": "years",
+                                        "as_of": "2026-10-11",
+                                        "qualifier": "10 years' legal residence, summed within a 12-year window; 7 years for nationals of Portuguese-speaking countries and EU states. The requirement was raised from 5 years in May 2026."
+                                    }
+                                }
+                            },
+                            {
+                                "iso_alpha2": "ES",
+                                "iso_alpha3": "ESP",
+                                "name": "Spain",
+                                "sovereign": true,
+                                "fields": {
+                                    "citizenship_years": {
+                                        "value": 10,
+                                        "display": "10 years",
+                                        "unit": "years",
+                                        "as_of": "2026-10-11",
+                                        "qualifier": "10 years' residence; 5 for refugees; 2 for nationals of Ibero-American countries, Andorra, the Philippines, Equatorial Guinea and Portugal, and for Sephardim."
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "topic": "citizenship",
+                        "compared": 2,
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

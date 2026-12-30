@@ -1,0 +1,58 @@
+{
+    "name": "list-dollar-pegged-currency",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list dollar-pegged-currency (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/dollar-pegged-currency?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AI",
+                            "iso_alpha3": "AIA",
+                            "name": "Anguilla",
+                            "sovereign": false,
+                            "fields": {
+                                "currency_peg": {
+                                    "value": "USD",
+                                    "display": "US dollar",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "The East Caribbean dollar is fixed at 2.70 to the US dollar."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "AG",
+                            "iso_alpha3": "ATG",
+                            "name": "Antigua & Barbuda",
+                            "sovereign": true,
+                            "fields": {
+                                "currency_peg": {
+                                    "value": "USD",
+                                    "display": "US dollar",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "The East Caribbean dollar is fixed at 2.70 to the US dollar."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "dollar-pegged-currency",
+                        "field": "currency_peg",
+                        "returned": 2,
+                        "matched": 17,
+                        "not_verified": [],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

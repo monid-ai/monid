@@ -1,0 +1,42 @@
+{
+    "name": "schema",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: field definitions (rows trimmed to two).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/matrix/schema"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "income_tax_top_pct",
+                            "label": "Top marginal personal income tax rate",
+                            "type": "percent",
+                            "unit": "percent",
+                            "field_class": "indicator",
+                            "family": "tax",
+                            "description": "The highest statutory marginal rate of the personal income tax. Where regions, entities or local units set part or all of that tax, the value is the highest rate in force anywhere in the country, `range_min` and `range_max` give the spread, and the qualifier states where each applies. Where a sub-national income tax is levied separately (US states, Canadian provinces, Swiss cantons), the national figure is given and the qualifier states that further tax applies. Surcharges and social levies are noted in the qualifier, not added to the value."
+                        },
+                        {
+                            "id": "income_tax_bands",
+                            "label": "Personal income tax bands",
+                            "type": "textlist",
+                            "unit": null,
+                            "field_class": "indicator",
+                            "family": "tax",
+                            "description": "The national (federal or central) personal income tax bands for a resident individual, lowest first, in local currency, for the latest tax year available. `value` is a list of bands, each reading \"CUR from to to: rate\"; a flat tax reads \"All income: rate\". Regional, state, local and solidarity taxes and the tax year are given in the qualifier. An empty list, displayed \"No personal income tax\", where there is none."
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

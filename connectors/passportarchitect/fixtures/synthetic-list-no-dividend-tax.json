@@ -1,0 +1,64 @@
+{
+    "name": "list-no-dividend-tax",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list no-dividend-tax (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/no-dividend-tax?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AD",
+                            "iso_alpha3": "AND",
+                            "name": "Andorra",
+                            "sovereign": true,
+                            "fields": {
+                                "dividend_tax_pct": {
+                                    "value": 0,
+                                    "display": "0%",
+                                    "unit": "percent",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "Dividends from foreign companies are taxed as savings income at up to 10%."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "AI",
+                            "iso_alpha3": "AIA",
+                            "name": "Anguilla",
+                            "sovereign": false,
+                            "fields": {
+                                "dividend_tax_pct": {
+                                    "value": 0,
+                                    "display": "0%",
+                                    "unit": "percent",
+                                    "as_of": "2026-10-12"
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "no-dividend-tax",
+                        "field": "dividend_tax_pct",
+                        "returned": 2,
+                        "matched": 22,
+                        "not_verified": [
+                            "BA",
+                            "DM",
+                            "IE",
+                            "MX"
+                        ],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

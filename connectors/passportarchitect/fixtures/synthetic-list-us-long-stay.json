@@ -1,0 +1,63 @@
+{
+    "name": "list-us-long-stay",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list us-long-stay (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/us-long-stay?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AL",
+                            "iso_alpha3": "ALB",
+                            "name": "Albania",
+                            "sovereign": true,
+                            "fields": {
+                                "us_visa_free_days": {
+                                    "value": 365,
+                                    "display": "365 days",
+                                    "unit": "days",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "Up to 1 year from date of first entry; longer stays need a residence permit."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "GE",
+                            "iso_alpha3": "GEO",
+                            "name": "Georgia",
+                            "sovereign": true,
+                            "fields": {
+                                "us_visa_free_days": {
+                                    "value": 365,
+                                    "display": "365 days",
+                                    "unit": "days",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "Visa-free for up to 365 days, including for work or study."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "us-long-stay",
+                        "field": "us_visa_free_days",
+                        "returned": 2,
+                        "matched": 13,
+                        "not_verified": [],
+                        "not_comparable": [
+                            "PR",
+                            "US"
+                        ],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,62 @@
+{
+    "name": "list-fast-citizenship",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list fast-citizenship (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/fast-citizenship?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AR",
+                            "iso_alpha3": "ARG",
+                            "name": "Argentina",
+                            "sovereign": true,
+                            "fields": {
+                                "citizenship_years": {
+                                    "value": 2,
+                                    "display": "2 years",
+                                    "unit": "years",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "2 years' continuous legal residence immediately before applying, with no trips abroad in that time, under rules in force since May 2025. A separate investment route does not depend on residence."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "SG",
+                            "iso_alpha3": "SGP",
+                            "name": "Singapore",
+                            "sovereign": true,
+                            "fields": {
+                                "citizenship_years": {
+                                    "value": 2,
+                                    "display": "2 years after permanent residence",
+                                    "unit": "years",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "Singapore permanent resident for at least 2 years and aged 21 or over. Permanent residence has no fixed qualifying period, and both steps are discretionary."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "fast-citizenship",
+                        "field": "citizenship_years",
+                        "returned": 2,
+                        "matched": 17,
+                        "not_verified": [
+                            "AI"
+                        ],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

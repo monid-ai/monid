@@ -1,0 +1,21 @@
+{
+    "name": "programme-unknown",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: an unknown programme id, 404.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/programmes/pt-none"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "code": "unknown_programme",
+                        "message": "No programme with id 'pt-none'."
+                    }
+                }
+            }
+        }
+    ]
+}

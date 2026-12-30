@@ -1,0 +1,56 @@
+{
+    "name": "compare-property",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: Portugal and Spain, property (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/compare/property?countries=PT%2CES"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "countries": [
+                            {
+                                "iso_alpha2": "PT",
+                                "iso_alpha3": "PRT",
+                                "name": "Portugal",
+                                "sovereign": true,
+                                "fields": {
+                                    "foreign_property_ownership": {
+                                        "value": "Yes",
+                                        "display": "Yes",
+                                        "as_of": "2026-10-11",
+                                        "qualifier": "No restriction and no special permit for foreign nationals buying residential property."
+                                    }
+                                }
+                            },
+                            {
+                                "iso_alpha2": "ES",
+                                "iso_alpha3": "ESP",
+                                "name": "Spain",
+                                "sovereign": true,
+                                "fields": {
+                                    "foreign_property_ownership": {
+                                        "value": "Yes",
+                                        "display": "Yes",
+                                        "as_of": "2026-10-11",
+                                        "qualifier": "No nationality restriction on buying a home. Non-EU buyers need authorisation in certain restricted zones, where foreign ownership is capped. A proposal to tax purchases by non-resident non-EU buyers at 100% had not been debated or enacted by March 2026."
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "topic": "property",
+                        "compared": 2,
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

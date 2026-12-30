@@ -1,0 +1,56 @@
+{
+    "name": "list-no-inheritance-tax",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list no-inheritance-tax (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/no-inheritance-tax?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AD",
+                            "iso_alpha3": "AND",
+                            "name": "Andorra",
+                            "sovereign": true,
+                            "fields": {
+                                "inheritance_tax": {
+                                    "value": "No",
+                                    "display": "No",
+                                    "as_of": "2026-10-12"
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "AI",
+                            "iso_alpha3": "AIA",
+                            "name": "Anguilla",
+                            "sovereign": false,
+                            "fields": {
+                                "inheritance_tax": {
+                                    "value": "No",
+                                    "display": "No",
+                                    "as_of": "2026-10-12"
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "no-inheritance-tax",
+                        "field": "inheritance_tax",
+                        "returned": 2,
+                        "matched": 36,
+                        "not_verified": [],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

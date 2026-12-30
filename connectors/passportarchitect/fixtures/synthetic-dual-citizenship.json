@@ -1,0 +1,37 @@
+{
+    "name": "dual-citizenship",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: Portugal, dual-citizenship (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/countries/PT/dual-citizenship"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "iso_alpha2": "PT",
+                        "iso_alpha3": "PRT",
+                        "name": "Portugal",
+                        "sovereign": true,
+                        "fields": {
+                            "dual_citizenship": {
+                                "value": "Yes",
+                                "display": "Yes",
+                                "as_of": "2026-10-11",
+                                "qualifier": "Dual citizenship is permitted and naturalisation does not require giving up another citizenship."
+                            }
+                        }
+                    },
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "topic": "dual-citizenship",
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,63 @@
+{
+    "name": "list-no-crypto-tax",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list no-crypto-tax (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/no-crypto-tax?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AI",
+                            "iso_alpha3": "AIA",
+                            "name": "Anguilla",
+                            "sovereign": false,
+                            "fields": {
+                                "crypto_gains_tax": {
+                                    "value": "No",
+                                    "display": "No",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "No personal income tax."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "AG",
+                            "iso_alpha3": "ATG",
+                            "name": "Antigua & Barbuda",
+                            "sovereign": true,
+                            "fields": {
+                                "crypto_gains_tax": {
+                                    "value": "No",
+                                    "display": "No",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "No personal income tax."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "no-crypto-tax",
+                        "field": "crypto_gains_tax",
+                        "returned": 2,
+                        "matched": 26,
+                        "not_verified": [
+                            "DO",
+                            "GR",
+                            "TR",
+                            "UY"
+                        ],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}
