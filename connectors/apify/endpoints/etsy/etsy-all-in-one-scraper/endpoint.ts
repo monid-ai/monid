@@ -27,8 +27,8 @@ export default defineEndpoint({
         categories: ["etsy"],
         notes: [
             "includeProductDetails bills each product as a product-detail " +
-            "row; includeReviews (needs details) adds result-item review " +
-            "rows; includeFullReviewHistory adds review-history rows per shop " +
+            "row; includeReviews (needs details) adds product review rows at no " +
+            "extra charge; includeFullReviewHistory adds review-history rows per shop " +
             "URL; includeShopSummary adds one result-item row per shop URL. " +
             "All four default off here (the actor's own default for the shop " +
             "summary is on).",
@@ -85,8 +85,7 @@ export default defineEndpoint({
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.RESULT,
                     label: "products",
-                    description:
-                        "listing, shop-summary and product-review rows",
+                    description: "listing and shop-summary rows",
                     // vendor charge event: "result-item"
                     // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-12-24 GOLD tier
                     consumes: { credit: "default", amount: 0.0024 },
@@ -118,16 +117,12 @@ export default defineEndpoint({
             const shops = (body.startUrls ?? []).filter((source) =>
                 source.url.includes("/shop/")
             ).length;
-            // reviews need details: maxReviewsPerProduct per product
-            const reviews = details && body.includeReviews
-                ? body.maxResults * body.maxReviewsPerProduct
-                : 0;
+            // product review rows (includeReviews) are saved without a charge
             // one summary row per shop URL, outside maxResults
             const summaries = body.includeShopSummary ? shops : 0;
             return {
                 counts: {
-                    result_item: (details ? 0 : body.maxResults) + reviews +
-                        summaries,
+                    result_item: (details ? 0 : body.maxResults) + summaries,
                     product_detail: details ? body.maxResults : 0,
                     review_history: body.includeFullReviewHistory
                         ? shops * body.maxReviewHistoryPerShop

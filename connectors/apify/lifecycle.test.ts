@@ -1236,7 +1236,7 @@ Deno.test("apify estimates: khadinakbar spot checks", async () => {
             includeProductDetails: true,
             includeReviews: true,
             maxReviewsPerProduct: 3,
-        }, { result_item: 15, product_detail: 5, review_history: 0 }],
+        }, { result_item: 0, product_detail: 5, review_history: 0 }],
         ["monster-jobs-scraper", {
             searchQuery: "registered nurse",
             maxResults: 5,
