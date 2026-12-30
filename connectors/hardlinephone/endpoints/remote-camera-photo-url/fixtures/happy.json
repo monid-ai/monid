@@ -1,0 +1,44 @@
+{
+    "name": "happy",
+    "description": "hardlinephone#remote_camera_photo_url, a successful hosted-url photo",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "remote_camera_photo_url",
+                        "arguments": { "hardware_id": 101 }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "isError": false,
+                        "content": [
+                            {
+                                "type": "resource_link",
+                                "uri": "https://hardlinephone.com/mcp/screenshots/def456.jpg",
+                                "name": "camera-Pixel 7a #1.jpg",
+                                "description": "Camera photo of Pixel 7a #1",
+                                "mimeType": "image/jpeg"
+                            },
+                            {
+                                "type": "text",
+                                "text": "![Camera photo of Pixel 7a #1](https://hardlinephone.com/mcp/screenshots/def456.jpg)"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

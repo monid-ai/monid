@@ -1,0 +1,39 @@
+{
+    "name": "device-offline",
+    "description": "hardlinephone#remote_wake when the device is offline -- a tool-level failure, not a transport error, so it settles as a normal 200 with isError:true and output.fromResponse surfaces ok:false",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "remote_wake",
+                        "arguments": {
+                            "hardware_id": 101
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "isError": true,
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Device is offline."
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

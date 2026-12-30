@@ -1,0 +1,39 @@
+{
+    "name": "happy",
+    "description": "hardlinephone#cancel_subscription, a successful cancellation",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "cancel_subscription",
+                        "arguments": {
+                            "subscription_id": 55
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "isError": false,
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Subscription 55 has been cancelled."
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

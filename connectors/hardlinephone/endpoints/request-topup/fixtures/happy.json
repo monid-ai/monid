@@ -1,0 +1,40 @@
+{
+    "name": "happy",
+    "description": "hardlinephone#request_topup, a successful deposit-address response",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "request_topup",
+                        "arguments": {
+                            "amount_usd": 100,
+                            "crypto": "bitcoin"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "isError": false,
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "To add $100 to your account via Bitcoin, send:\n\n  Amount:  0.00123456\n  Address: bc1qexampleaddressxxxxxxxxxxxxxxxxxxxxxxxxxx\n\nOur team has been notified. Once you've sent payment, call confirm_topup_sent with the amount so we know to check for it and credit your balance."
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

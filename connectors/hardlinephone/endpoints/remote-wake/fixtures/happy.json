@@ -1,0 +1,39 @@
+{
+    "name": "happy",
+    "description": "hardlinephone#remote_wake, a successful wake",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "remote_wake",
+                        "arguments": {
+                            "hardware_id": 101
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "isError": false,
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Woke screen on Pixel 7a #1."
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

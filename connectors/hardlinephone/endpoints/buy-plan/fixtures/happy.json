@@ -1,0 +1,39 @@
+{
+    "name": "happy",
+    "description": "hardlinephone#buy_plan, a successful purchase",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "buy_plan",
+                        "arguments": {
+                            "plan": "remote-android"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "isError": false,
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Subscription activated!\n\nPlan: US Remote Access Android\nPhone number: +1 (555) 010-1234\nSubscription ID: 55\nNext billing: in 30 days"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

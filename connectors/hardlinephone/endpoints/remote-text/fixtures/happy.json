@@ -1,0 +1,40 @@
+{
+    "name": "happy",
+    "description": "hardlinephone#remote_text, a successful text entry",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "remote_text",
+                        "arguments": {
+                            "hardware_id": 101,
+                            "text": "hello world"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "isError": false,
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Typed \"hello world\" on Pixel 7a #1."
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

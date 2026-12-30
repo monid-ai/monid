@@ -1,0 +1,37 @@
+{
+    "name": "happy",
+    "description": "hardlinephone#list_remote_androids returning one device",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "list_remote_androids",
+                        "arguments": {}
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "isError": false,
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Your remote Android devices:\n\nhardware_id 101: Pixel 7a #1 | online | +1 (555) 010-1234 | screen 1080x2400 | no camera"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

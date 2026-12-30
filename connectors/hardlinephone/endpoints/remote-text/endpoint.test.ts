@@ -1,0 +1,49 @@
+import { assertEquals } from "@std/assert";
+import { fromFileUrl } from "@std/path";
+import {
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
+
+const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+
+Deno.test("hardlinephone#remote_text happy: unwraps the MCP text block", async () => {
+    const unit = await testSealedUnit("hardlinephone#remote_text");
+    const fixture = await loadFixture(`${fixturesDir}happy.json`);
+    const result = await runEndpoint({
+        unit,
+        input: { body: { hardware_id: 101, text: "hello world" } },
+        mode: "replay",
+        fixture,
+    });
+
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    const output = result.output as Record<string, unknown>;
+    assertEquals(output.ok, true);
+    assertEquals(output.message, 'Typed "hello world" on Pixel 7a #1.');
+});
+
+Deno.test({
+    name:
+        "hardlinephone#remote_text live (gated on HARDLINEPHONE_API_KEY + HARDLINEPHONE_TEST_HARDWARE_ID)",
+    ignore: liveSkip("hardlinephone"),
+    fn: async () => {
+        const hardwareId = Number(
+            Deno.env.get("HARDLINEPHONE_TEST_HARDWARE_ID") ?? "0",
+        );
+        const unit = await testSealedUnit("hardlinephone#remote_text");
+        const result = await runEndpoint({
+            unit,
+            input: { body: { hardware_id: hardwareId, text: "test" } },
+            mode: "live",
+        });
+        assertEquals(
+            result.isProviderError,
+            false,
+            JSON.stringify(result.output),
+        );
+    },
+});

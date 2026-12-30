@@ -1,0 +1,41 @@
+{
+    "name": "happy",
+    "description": "hardlinephone#remote_tap, a successful tap",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "remote_tap",
+                        "arguments": {
+                            "hardware_id": 101,
+                            "x": 540,
+                            "y": 1200
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "isError": false,
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Tapped (540, 1200) on Pixel 7a #1."
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

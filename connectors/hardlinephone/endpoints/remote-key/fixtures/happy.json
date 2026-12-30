@@ -1,0 +1,40 @@
+{
+    "name": "happy",
+    "description": "hardlinephone#remote_key, a successful key press",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "remote_key",
+                        "arguments": {
+                            "hardware_id": 101,
+                            "key": "back"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "isError": false,
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Pressed back on Pixel 7a #1."
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

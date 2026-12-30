@@ -1,0 +1,40 @@
+{
+    "name": "happy",
+    "description": "hardlinephone#confirm_topup_sent, a successful top-up confirmation",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "confirm_topup_sent",
+                        "arguments": {
+                            "amount_usd": 100,
+                            "crypto": "bitcoin"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "isError": false,
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Thanks! We'll confirm the transaction and credit your balance shortly. No need to call confirm_topup_sent again -- crediting is done manually by our team. Check get_balance periodically to see when it's been credited."
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

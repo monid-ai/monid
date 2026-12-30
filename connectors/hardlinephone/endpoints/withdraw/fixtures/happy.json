@@ -1,0 +1,39 @@
+{
+    "name": "happy",
+    "description": "hardlinephone#withdraw, a successful withdrawal request",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "withdraw",
+                        "arguments": {
+                            "amount_usd": 20
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "isError": false,
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Withdrawal of $20 requested. Our team will email you at user@example.com to confirm payment details."
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

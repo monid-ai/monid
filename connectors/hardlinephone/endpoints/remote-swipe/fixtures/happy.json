@@ -1,0 +1,44 @@
+{
+    "name": "happy",
+    "description": "hardlinephone#remote_swipe, a successful swipe",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "remote_swipe",
+                        "arguments": {
+                            "hardware_id": 101,
+                            "x1": 540,
+                            "y1": 2300,
+                            "x2": 540,
+                            "y2": 1400,
+                            "duration_ms": 1800
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "isError": false,
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Swiped (540, 2300) to (540, 1400) on Pixel 7a #1."
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

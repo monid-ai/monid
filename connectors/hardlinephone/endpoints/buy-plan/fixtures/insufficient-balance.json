@@ -1,0 +1,39 @@
+{
+    "name": "insufficient-balance",
+    "description": "hardlinephone#buy_plan when the balance is too low -- a tool-level failure (HTTP 200, isError:true)",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "buy_plan",
+                        "arguments": {
+                            "plan": "remote-android-camera"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "isError": true,
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Insufficient balance. You need $40.00 more. Call request_topup to add funds."
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

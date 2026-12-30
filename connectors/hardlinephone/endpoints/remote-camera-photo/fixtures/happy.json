@@ -1,0 +1,38 @@
+{
+    "name": "happy",
+    "description": "hardlinephone#remote_camera_photo, a successful inline-base64 photo",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "remote_camera_photo",
+                        "arguments": { "hardware_id": 101 }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "isError": false,
+                        "content": [
+                            {
+                                "type": "image",
+                                "data": "/9j/4AAQSkZJRgABAQAAAQABAAD//examplebase64jpegdata==",
+                                "mimeType": "image/jpeg"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

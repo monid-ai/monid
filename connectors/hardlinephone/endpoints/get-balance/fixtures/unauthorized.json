@@ -1,0 +1,32 @@
+{
+    "name": "unauthorized",
+    "description": "missing/invalid bearer token -> HTTP 401 with a JSON-RPC error envelope",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get_balance",
+                        "arguments": {}
+                    }
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "error": {
+                        "code": -32001,
+                        "message": "Unauthorized"
+                    }
+                }
+            }
+        }
+    ]
+}

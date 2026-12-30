@@ -1,0 +1,39 @@
+{
+    "name": "insufficient-balance",
+    "description": "hardlinephone#withdraw when the requested amount exceeds the balance -- a tool-level failure (HTTP 200, isError:true)",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "withdraw",
+                        "arguments": {
+                            "amount_usd": 1000
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "isError": true,
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Insufficient balance. You have $42.00 available."
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}
