@@ -91,11 +91,34 @@ export default defineEndpoint({
     timeouts: { requestMs: 30_000, runMs: 600_000, pollMs: 5_000 },
     lifecycle: {
         start: async ({ data, utils, logger }) => {
+            // A submit lost in transit, or a 2xx without a task id, may
+            // still have created a billed task. There is no idempotency
+            // key, so answer it here as a 502: a thrown transport failure
+            // is retriable, and a retry could pay twice.
+            const unusable = (providerStatus?: number) => ({
+                kind: "COMPLETED" as const,
+                httpStatus: 502,
+                ...(providerStatus === undefined
+                    ? {}
+                    : { providerHttpStatus: providerStatus }),
+                output: {
+                    error: {
+                        message: "Telnyx did not return a research task",
+                    },
+                },
+            });
             const res = await utils.request({
                 body: utils.json.merge(data.input.body ?? {}, {
                     background: true,
                 }),
+            }).catch((error) => {
+                if (error?.retriable === true) return undefined;
+                throw error;
             });
+            if (res === undefined) {
+                logger.error("telnyx research submit got no answer", {});
+                return unusable();
+            }
             if (res.status < 200 || res.status >= 300) {
                 // validation 400, gateway 401, upstream 502/504: no task
                 // was created, nothing bills. DATA, not an exception.
@@ -107,12 +130,10 @@ export default defineEndpoint({
             }
             const taskId = utils.json.optionalGet(res.body, "$.data.task_id");
             if (typeof taskId !== "string" || taskId === "") {
-                // a 2xx background submit without a task id breaks the
-                // vendor contract; retrying cannot fix it
-                throw Object.assign(
-                    new Error("Telnyx research submit returned no task_id"),
-                    { retriable: false },
-                );
+                logger.error("telnyx research submit returned no task_id", {
+                    status: res.status,
+                });
+                return unusable(res.status);
             }
             const status = utils.json.optionalGet(res.body, "$.data.status");
             logger.debug("telnyx research task submitted", { taskId });
@@ -142,7 +163,8 @@ export default defineEndpoint({
                 throw error;
             });
             if (
-                res === undefined || res.status === 429 || res.status >= 500
+                res === undefined || res.status >= 500 ||
+                [408, 425, 429].includes(res.status)
             ) {
                 // OUR status read failed, not the task: it is very likely
                 // still running upstream. Keep the run alive and back off;

@@ -9,10 +9,11 @@ import { z } from "zod";
  * error.
  */
 export const zTelnyxContentsBody = z.object({
-    urls: z.array(z.url()).min(1).max(20).describe(
-        "The pages to fetch, 1 to 20 absolute URLs. A URL that cannot be " +
-            "fetched is left out of `results` rather than failing the call.",
-    ),
+    urls: z.array(z.url().regex(/^[Hh][Tt][Tt][Pp][Ss]?:\/\/\S+$/)).min(1)
+        .max(20).describe(
+            "The pages to fetch, 1 to 20 absolute http or https URLs. A URL that cannot be " +
+                "fetched is left out of `results` rather than failing the call.",
+        ),
     formats: z.array(z.enum(["html", "markdown", "metadata"])).max(3)
         .describe(
             "Which content to return per page: `html`, `markdown`, " +

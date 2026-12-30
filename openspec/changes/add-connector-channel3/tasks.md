@@ -224,10 +224,10 @@ in the same commit.
       provider-sync board
 - [ ] 9.3 The vendor's credit for an empty page is no longer visible on
       the run. Decide where the host records the absorbed cost
-- [ ] 9.4 Engine: input in a location a doc does not declare is
-      forwarded rather than refused. Propose the rule in its own change;
-      until then `zNoQuery` is the per-connector answer and a stray body
-      on a GET endpoint has none
+- [x] 9.4 Engine: input in a location a doc does not declare is
+      forwarded rather than refused. Proposed and done in
+      `reject-undeclared-input`: undeclared query and body now fail
+      `INVALID_INPUT`; `zNoQuery` stays as the explicit doc statement
 - [ ] 9.5 Candidates for a later change:
       `GET /v1/products/{id}/reviews` (free, read-only),
       `POST /experimental/sticker` (one credit),

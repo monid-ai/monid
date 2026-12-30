@@ -10,7 +10,8 @@ The telnyx provider SHALL declare name `telnyx`, `request.baseUrl`
 `data` member when present and the body unchanged otherwise, and its
 `output.fromError` SHALL return
 `{message, raw}` with `message` taken from `errors[0].detail`, then
-`errors[0].title`, then `error.message`.
+`errors[0].title`, then the first field of an `errors` map, then
+`detail[0].msg`, then `error.message`.
 
 #### Scenario: A 401 from the gateway is data, zero usage
 - **WHEN** an endpoint is called with a malformed API key
@@ -53,8 +54,8 @@ body: `input` (a string, or an array of 1 to 128 strings) and `model`
 optional. Usage SHALL be PER_UNIT in `TOKEN`, `every` 1, 0.0000001 from
 pool `default` per token, with no `usage.consolidate`. The estimate
 SHALL count the UTF-8 bytes of every input string plus 3 per item, and
-the evidence SHALL read `usage.total_tokens` from the response, 0 when
-absent. The endpoint's `output.fromResponse` SHALL return the response
+the evidence SHALL read `usage.total_tokens` from the response and
+fail the run when it is absent. The endpoint's `output.fromResponse` SHALL return the response
 body unchanged.
 
 #### Scenario: A batch bills its total tokens and keeps the OpenAI body
@@ -85,19 +86,19 @@ body unchanged.
 The connector SHALL provide `POST /text-to-speech/speech` as
 `telnyx#text-to-speech/speech`, category `speech`, with a strict body:
 `voice` required and matching
-`^(Telnyx\.Ultra\.[^.\s]+|Inworld\.(Max|Mini|TTS2)\.[^.\s]+|XAI\.(eve|ara|rex|sal|leo))$`;
+`^(Telnyx\.Ultra\.[^.\s]+|Inworld\.(Max|Mini)\.[^.\s]+)$`;
 `text` required (1 to 500 characters); `language` (string),
-`disable_cache` (boolean), and `telnyx` (strict: `voice_speed` 0.5 to
-2, `volume` 0 to 2, `emotion` enum, `sampling_rate` 8000 / 16000 /
+`disable_cache` (boolean), and `telnyx` (strict: `voice_speed` 0.6 to
+1.5, `volume` 0.5 to 2, `emotion` enum, `sampling_rate` 8000 / 16000 /
 24000) optional; `output_type` the constant `base64_output`, defaulted
-when omitted. Usage SHALL be COMPOSITE with four PER_UNIT CHARACTER
+when omitted. Usage SHALL be COMPOSITE with three PER_UNIT CHARACTER
 lines from pool `default`: `ultra_character` 0.000032,
-`inworld_max_character` 0.00001, `inworld_mini_character` 0.0000055,
-and `generative_character` 0.000045. The estimate and the evidence
+`inworld_max_character` 0.00001, and `inworld_mini_character`
+0.0000055. The estimate and the evidence
 SHALL both count the Unicode code points of `text` onto the one line
 the `voice` prefix selects (`Telnyx.Ultra.` to ultra, `Inworld.Mini.`
-to inworld mini, `XAI.` to generative, `Inworld.Max.` and
-`Inworld.TTS2.` to inworld max).
+to inworld mini, `Inworld.Max.` to inworld max). A 200 without
+`base64_audio` SHALL fail the run.
 
 #### Scenario: A synthesis bills its characters on the voice's line
 - **WHEN** `POST /text-to-speech/speech` returns 200 for voice
@@ -121,7 +122,7 @@ to inworld mini, `XAI.` to generative, `Inworld.Max.` and
 ### Requirement: Contents endpoint
 The connector SHALL provide `POST /web_search/contents` as
 `telnyx#web_search/contents`, category `web-scraping`, timeouts 90 s /
-90 s, with a strict body: `urls` required (1 to 20 URLs); `formats`
+90 s, with a strict body: `urls` required (1 to 20 http or https URLs); `formats`
 (up to 3 of `html` / `markdown` / `metadata`), `crawl_timeout`
 (integer 1 to 60), and `max_age` (integer >= 0 or null) optional.
 Usage SHALL be PER_UNIT `PAGE` at 0.001 from pool `default`: the
@@ -147,7 +148,9 @@ with a strict body: `query` (1 to 2000 characters) and
 It SHALL run as an async lifecycle with no stop: `lifecycle.start`
 sends the caller's body plus `background: true` and parks on the
 returned `task_id` (as `externalRunId`); `lifecycle.poll` reads
-`GET {request.url}/{task_id}` every 5 s within a 600 s run budget.
+`GET {request.url}/{task_id}` every 5 s within a 600 s run budget. A
+submit lost in transit, or a 2xx without a `task_id`, SHALL settle 502
+at zero usage without submitting again.
 Usage SHALL be COMPOSITE with PER_UNIT `RESULT` lines `lite`,
 `standard`, and `deep` at 0.012, 0.05, and 0.10 from pool `default`;
 estimate and evidence count 1 on the line `research_effort` selects.
@@ -163,8 +166,8 @@ estimate and evidence count 1 on the line `research_effort` selects.
   200, zero usage, and `message` equal to the task's `error`
 
 #### Scenario: A failed status read does not end the run
-- **WHEN** the status read answers 429 or 5xx, or gets no answer because
-  the connection failed or timed out
+- **WHEN** the status read answers 408, 425, 429 or 5xx, or gets no
+  answer because the connection failed or timed out
 - **THEN** the run stays RUNNING on the same task and polls again after
   15 s, without submitting again
 

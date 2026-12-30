@@ -114,6 +114,8 @@ Deno.test("telnyx#web_search/contents: schema bounds are enforced before the wir
         { urls: [] },
         { urls: twentyOne },
         { urls: ["not a url"] },
+        { urls: ["ftp://example.com/file"] },
+        { urls: ["file:///etc/hosts"] },
         { urls: ["https://example.com"], formats: ["pdf"] },
         {
             urls: ["https://example.com"],

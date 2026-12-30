@@ -1,6 +1,6 @@
 {
     "name": "contents",
-    "description": "Recorded live 2026-12-08: POST /v2/web_search/contents for two URLs, example.com and an unresolvable .invalid host, asking for markdown and metadata. The unfetchable URL is DROPPED from `results` (not returned with an error), so one page comes back and one page bills. `metadata.site_name` is empty, as the docs warn. Markdown trimmed to its first paragraph.",
+    "description": "Recorded live 2026-12-08: POST /v2/web_search/contents for two URLs, example.com and an unresolvable .invalid host, asking for markdown and metadata. The unfetchable URL is DROPPED from `results` (not returned with an error), so one page comes back, and both requested URLs bill. `metadata.site_name` is empty, as the docs warn. Markdown trimmed to its first paragraph.",
     "calls": [
         {
             "req": {

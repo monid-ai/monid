@@ -85,7 +85,13 @@ Deno.test("telnyx#web_search/research: compiled wire form, async lifecycle, one 
 
 Deno.test("telnyx#web_search/research: the sync Telnyx endpoints carry no lifecycle", async () => {
     const bundle = await testBundle();
-    for (const id of ["telnyx#web_search", "telnyx#web_search/contents"]) {
+    const sync = [
+        "telnyx#web_search",
+        "telnyx#web_search/contents",
+        "telnyx#ai/openai/embeddings",
+        "telnyx#text-to-speech/speech",
+    ];
+    for (const id of sync) {
         assertEquals(bundle.endpoints[id].lifecycle, undefined, id);
     }
 });
@@ -192,6 +198,53 @@ Deno.test("telnyx#web_search/research transient status reads keep the run alive"
         credits: { default: RATES.lite },
         evidence: { lite: 1 },
     });
+});
+
+Deno.test("telnyx#web_search/research: a 408 or 425 status read keeps the run alive", async () => {
+    const fixture = await loadFixture(
+        `${FIXTURES}synthetic-research-transient-status.json`,
+    );
+    fixture.calls[1].res.status = 408;
+    fixture.calls[2].res.status = 425;
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: INPUT,
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, { lite: 1 });
+});
+
+Deno.test("telnyx#web_search/research: a submit with no usable answer settles 502 once, never resubmits", async () => {
+    const unit = await testSealedUnit(ID);
+    const cases: [() => Promise<Response>, number | undefined][] = [
+        [() => Promise.reject(new TypeError("connection reset")), undefined],
+        [() => Promise.resolve(Response.json({ data: {} })), 200],
+    ];
+    for (const [answer, providerStatus] of cases) {
+        let calls = 0;
+        const engine = new Engine({
+            transport: directTransport({
+                params: () => Promise.resolve({ apiKey: "test-key" }),
+                fetch: () => {
+                    calls++;
+                    return answer();
+                },
+            }),
+            sleep: () => Promise.resolve(),
+        });
+        const result = await (await engine.load(unit)).run(INPUT);
+
+        assertEquals(calls, 1);
+        assertEquals(result.httpStatus, 502);
+        assertEquals(result.providerHttpStatus, providerStatus);
+        assertEquals(result.usage, { credits: {}, evidence: {} });
+        assertEquals(
+            (result.output as { message: string }).message,
+            "Telnyx did not return a research task",
+        );
+    }
 });
 
 Deno.test("telnyx#web_search/research: a status read lost in transit keeps the task, never resubmits", async () => {

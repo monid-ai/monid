@@ -136,7 +136,7 @@ Deno.test("telnyx#web_search: schema bounds are enforced before the wire", async
         { query: "x", count: 100 },
         { query: "x", country: "us", safesearch: "strict" },
         { query: "x", include_domains: ["arxiv.org"], livecrawl: true },
-        { query: "x", exclude_domains: ["example.com"], freshness: "pw" },
+        { query: "x", exclude_domains: ["example.com"], freshness: "week" },
     ];
     for (const body of good) {
         await estimateEndpoint(unit, { body });

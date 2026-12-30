@@ -23,8 +23,8 @@ export default defineEndpoint({
             "`safesearch`, and a `freshness` window (`day`, `week`, " +
             "`month`, `year`). Set `livecrawl` to fetch pages at query " +
             "time instead of from the index. Returns snippets, not full " +
-            "pages: fetch a result URL with a content-extraction " +
-            "endpoint when you need the whole text.",
+            "pages: pass a result URL to `telnyx#web_search/contents` " +
+            "when you need the whole text.",
         docsUrl: "https://developers.telnyx.com/docs/web-search/web-search",
         categories: ["web-search", "news-search"],
         notes: [

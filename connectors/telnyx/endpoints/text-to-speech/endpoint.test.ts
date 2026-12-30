@@ -61,7 +61,6 @@ Deno.test("telnyx#text-to-speech/speech: compiled wire form and per-voice-family
         ultra_character: ["CHARACTER", "default", 0.000032],
         inworld_max_character: ["CHARACTER", "default", 0.00001],
         inworld_mini_character: ["CHARACTER", "default", 0.0000055],
-        generative_character: ["CHARACTER", "default", 0.000045],
     });
     // no vendor meter on the wire: the derived fold is the bill
     assertEquals(unit.doc.usage.consolidate, undefined);
@@ -111,9 +110,8 @@ Deno.test("telnyx#text-to-speech/speech: the voice prefix routes the count to it
     const cases: [string, string, number][] = [
         [ULTRA, "ultra_character", 0.000032],
         ["Inworld.Max.Aanya", "inworld_max_character", 0.00001],
-        ["Inworld.TTS2.Hélène", "inworld_max_character", 0.00001],
+        ["Inworld.Max.Hélène", "inworld_max_character", 0.00001],
         ["Inworld.Mini.Aanya", "inworld_mini_character", 0.0000055],
-        ["XAI.eve", "generative_character", 0.000045],
     ];
     for (const [voice, line, rate] of cases) {
         const estimate = await estimateFor({ voice, text: "Hello there." });
@@ -178,14 +176,18 @@ Deno.test("telnyx#text-to-speech/speech: unpriced voices and bad bounds fail bef
         { voice: "Google.gemini-2.5-flash-tts.Achernar", text: "Hi" },
         { voice: "Telnyx.Qwen3TTS.9950aef7", text: "Hi" },
         { voice: "Telnyx.KokoroTTS.af_alloy", text: "Hi" },
-        { voice: "XAI.someone", text: "Hi" },
+        { voice: "XAI.eve", text: "Hi" },
+        { voice: "Inworld.TTS2.Aanya", text: "Hi" },
         // the pricing selector is case-exact
         { voice: "telnyx.ultra.abc", text: "Hi" },
         { voice: ULTRA, text: "" },
         { voice: ULTRA, text: "x".repeat(MAX_TTS_CHARS + 1) },
         { voice: ULTRA, text: "Hi", output_type: "binary_output" },
         { voice: ULTRA, text: "Hi", provider: "minimax" },
-        { voice: ULTRA, text: "Hi", telnyx: { voice_speed: 3 } },
+        { voice: ULTRA, text: "Hi", telnyx: { voice_speed: 0.5 } },
+        { voice: ULTRA, text: "Hi", telnyx: { voice_speed: 1.6 } },
+        { voice: ULTRA, text: "Hi", telnyx: { volume: 0.4 } },
+        { voice: ULTRA, text: "Hi", telnyx: { volume: 2.1 } },
         { voice: ULTRA, text: "Hi", telnyx: { sampling_rate: 44100 } },
         { voice: ULTRA, text: "Hi", telnyx: { response_format: "mp3" } },
     ];
@@ -207,19 +209,67 @@ Deno.test("telnyx#text-to-speech/speech: unpriced voices and bad bounds fail bef
     const good: Record<string, Json>[] = [
         { voice: ULTRA, text: "x".repeat(MAX_TTS_CHARS) },
         { voice: "Inworld.Max.Aanya", text: "Hi" },
-        { voice: "Inworld.TTS2.Aanya", text: "Hi" },
         { voice: "Inworld.Mini.Aanya", text: "Hi" },
-        { voice: "XAI.eve", text: "Hi" },
         { voice: ULTRA, text: "Hi", output_type: "base64_output" },
         {
             voice: ULTRA,
             text: "Hi",
-            telnyx: { voice_speed: 2, volume: 0, sampling_rate: 24000 },
+            telnyx: { voice_speed: 1.5, volume: 0.5, sampling_rate: 24000 },
+        },
+        {
+            voice: ULTRA,
+            text: "Hi",
+            telnyx: { voice_speed: 0.6, volume: 2 },
         },
     ];
     for (const body of good) {
         await estimateEndpoint(unit, { body });
     }
+});
+
+Deno.test("telnyx#text-to-speech/speech: output_type is sent on the wire, and a 200 without audio fails", async () => {
+    const unit = await testSealedUnit(ID);
+    const sent: Json[] = [];
+    const answer = (body: Json) =>
+        new Engine({
+            transport: directTransport({
+                params: () => Promise.resolve({ apiKey: "test-key" }),
+                fetch: (_input, init) => {
+                    sent.push(JSON.parse(String(init?.body)));
+                    return Promise.resolve(Response.json(body));
+                },
+            }),
+        }).load(unit);
+    const input = { body: { voice: ULTRA, text: "Hi" } };
+
+    const result = await (await answer({ base64_audio: "AAAA" })).run(input);
+    assertEquals(result.usage.evidence, { ultra_character: 2 });
+    // without it Telnyx answers raw audio bytes instead of JSON
+    assertEquals(sent[0], {
+        voice: ULTRA,
+        text: "Hi",
+        output_type: "base64_output",
+    });
+
+    const silent = await answer({});
+    await assertRejects(() => silent.run(input));
+});
+
+Deno.test("telnyx#text-to-speech/speech 422: the field-map error is digested, zero usage", async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${FIXTURES}unauthorized.json`);
+    // the body the service answered live for a non-string `text`
+    const body = { errors: { text: ["is invalid"] } };
+    fixture.calls[0].res = { status: 422, body };
+    const result = await runEndpoint({
+        unit,
+        input: { body: { voice: ULTRA, text: "Hello." } },
+        mode: "replay",
+        fixture,
+    });
+
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.output, { message: "text: is invalid", raw: body });
 });
 
 Deno.test({

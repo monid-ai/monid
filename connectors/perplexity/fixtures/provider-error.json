@@ -1,0 +1,26 @@
+{
+    "name": "provider-error",
+    "description": "Perplexity /search 401 authentication error envelope ({error: {message, type, code}}), recorded with deno task record. Zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "query": "anything",
+                    "search_type": "web"
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "message": "Invalid API key provided. You can find your API key at https://console.perplexity.ai.",
+                        "type": "invalid_api_key",
+                        "code": 401
+                    }
+                }
+            }
+        }
+    ]
+}
