@@ -116,7 +116,8 @@ export default defineEndpoint({
         estimate: ({ data }) => {
             const body = data.input.body;
             // "Maximum rows to save across all searches and lookups" — a run
-            // total (an upper bound when only extras are requested)
+            // total; a request with only extras (replies or followers) has
+            // no search results
             const replyPosts = (body.includeReplies ? body.maxResults : 0) +
                 (body.replyTweetUrls ?? []).length;
             const lists = body.followDirection === "both" ? 2 : 1;
@@ -132,9 +133,23 @@ export default defineEndpoint({
                 followerRows,
                 body.maxExtraRows - replies,
             );
+            const searches = (body.queries ?? []).length +
+                (body.fromUsers ?? []).length +
+                (body.toUsers ?? []).length +
+                (body.mentioningUsers ?? []).length +
+                (body.anyWords ?? []).length +
+                (body.hashtags ?? []).length +
+                (body.tweetUrls ?? []).length +
+                (body.listUrls ?? []).length +
+                (body.communityUrls ?? []).length +
+                (body.retweetersOfTweetUrls ?? []).length +
+                (body.quotesOfTweetUrls ?? []).length +
+                (body.accountHandles ?? []).length +
+                (body.exactPhrase ? 1 : 0) +
+                (body.conversationId ? 1 : 0);
             return {
                 counts: {
-                    x_search_result: body.maxResults,
+                    x_search_result: searches > 0 ? body.maxResults : 0,
                     x_reply: replies,
                     x_follower: followers,
                     x_trend: 0,

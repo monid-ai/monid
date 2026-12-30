@@ -108,10 +108,10 @@ export default defineEndpoint({
          *  carry a deep_dive object, at most deepDiveMax. */
         evidence: ({ data, utils }) => {
             const rows = Array.isArray(data.output) ? data.output : [];
-            const body = data.input.body ?? {};
+            const body = data.input.body;
             const on = utils.json.optionalGet(body, "$.deepDive") === true;
             const max = Number(
-                utils.json.optionalGet(body, "$.deepDiveMax") ?? 10,
+                utils.json.optionalGet(body, "$.deepDiveMax"),
             );
             const dived = rows.filter((row) => {
                 const dive = utils.json.optionalGet(row, "$.deep_dive");

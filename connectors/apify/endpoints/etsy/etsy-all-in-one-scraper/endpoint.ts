@@ -120,10 +120,15 @@ export default defineEndpoint({
             // product review rows (includeReviews) are saved without a charge
             // one summary row per shop URL, outside maxResults
             const summaries = body.includeShopSummary ? shops : 0;
+            // no search query and no start URL means no product rows;
+            // maxResults is a cap, not a quantity
+            const sources = (body.searchQueries ?? []).length +
+                (body.startUrls ?? []).length;
+            const products = sources > 0 ? body.maxResults : 0;
             return {
                 counts: {
-                    result_item: (details ? 0 : body.maxResults) + summaries,
-                    product_detail: details ? body.maxResults : 0,
+                    result_item: (details ? 0 : products) + summaries,
+                    product_detail: details ? products : 0,
                     review_history: body.includeFullReviewHistory
                         ? shops * body.maxReviewHistoryPerShop
                         : 0,

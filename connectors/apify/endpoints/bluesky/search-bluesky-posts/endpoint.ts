@@ -124,8 +124,12 @@ export default defineEndpoint({
             };
         },
         /** OVERRIDES the provider evidence (per-line story for this card):
-         *  rows that carry post text are posts; other rows are profiles or
-         *  follower rows, told apart by which modes the input asked for. */
+         *  profile rows carry recordType "profile" and follower and
+         *  following rows carry recordType "follower" (published dataset
+         *  schema), so mixed profile and follower runs bill each row on its
+         *  own line. Post rows carry text and no recordType. Rows with
+         *  neither, such as the shared test chain, fall back to which modes
+         *  the input asked for. */
         evidence: ({ data, utils }) => {
             const body = data.input.body ?? {};
             const rows = Array.isArray(data.output) ? data.output : [];
@@ -139,7 +143,14 @@ export default defineEndpoint({
             let profiles = 0;
             let followers = 0;
             for (const row of rows) {
-                if (typeof utils.json.optionalGet(row, "$.text") === "string") {
+                const type = utils.json.optionalStr(row, "$.recordType");
+                if (type === "profile") {
+                    profiles += 1;
+                } else if (type === "follower") {
+                    followers += 1;
+                } else if (
+                    typeof utils.json.optionalGet(row, "$.text") === "string"
+                ) {
                     posts += 1;
                 } else if (wantsFollowers && !wantsProfiles) {
                     followers += 1;

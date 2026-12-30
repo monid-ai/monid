@@ -98,7 +98,7 @@ export default defineEndpoint({
          *  the enrichment line only when the switch is on. */
         evidence: ({ data, utils }) => {
             const rows = Array.isArray(data.output) ? data.output : [];
-            const body = data.input.body ?? {};
+            const body = data.input.body;
             const enrich =
                 utils.json.optionalGet(body, "$.enrichDetails") === true;
             return {

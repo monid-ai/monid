@@ -30,9 +30,8 @@ export default defineEndpoint({
             "trackChanges defaults to off here (the actor defaults it on and " +
             "keeps history in a named store in the caller's account).",
             "includeNoteRows (off by default) pushes free recordType 'note' " +
-            "rows for empty or failed charts; they are never charged but the " +
-            "generic evidence counts every dataset item, so leave it off for " +
-            "exact usage.",
+            "rows for empty or failed charts; they are never charged and " +
+            "are not counted in usage.",
         ],
     },
     endpoint: "/khadinakbar/amazon-bestsellers-scraper",
@@ -57,8 +56,7 @@ export default defineEndpoint({
                 // in the caller's account); off unless asked
                 trackChanges: zAmazonBestsellersScraperBody.shape.trackChanges
                     .unwrap().default(false),
-                // free note rows would inflate the generic item-count
-                // evidence; off unless asked (published default false)
+                // free note rows; off unless asked (published default false)
                 includeNoteRows: zAmazonBestsellersScraperBody.shape
                     .includeNoteRows.unwrap().default(false),
             }),
@@ -104,8 +102,12 @@ export default defineEndpoint({
                 (body.categorySlug ? 1 : 0) +
                 (body.browseNodeIds ?? []).length;
             const departments = body.allDepartments ? 40 * types : 0;
-            const subcategories = (body.subcategoryDepth ?? 0) > 0 ||
-                    body.includeSubcategories
+            // "Subcategory depth wins when set": the legacy switch only
+            // applies when subcategoryDepth is absent
+            const followsSubcategories = body.subcategoryDepth !== undefined
+                ? body.subcategoryDepth > 0
+                : body.includeSubcategories;
+            const subcategories = followsSubcategories
                 ? body.maxSubcategories ?? 50
                 : 0;
             const charts = (urls > 0 ? urls : types * Math.max(1, targets)) +
@@ -118,6 +120,16 @@ export default defineEndpoint({
                     ),
                 },
             };
+        },
+        /** OVERRIDES the provider evidence: free recordType "note" rows
+         *  (includeNoteRows) are not charged, so only the other rows count
+         *  as products. */
+        evidence: ({ data, utils }) => {
+            const rows = Array.isArray(data.output) ? data.output : [];
+            const products = rows.filter((row) =>
+                utils.json.optionalGet(row, "$.recordType") !== "note"
+            ).length;
+            return { counts: { bestseller_product: products } };
         },
     },
 });

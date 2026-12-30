@@ -97,20 +97,34 @@ export default defineEndpoint({
                 },
             };
         },
-        /** OVERRIDES the provider evidence: channel_info rows (at most one
+        /** OVERRIDES the provider evidence: each row's record_type selects
+         *  its line. "message" bills message and "channel_info" bills
+         *  channel_info. The free contacts_summary, channel_summary,
+         *  channel_error, discovered_channel and run_summary rows are not
+         *  counted. Rows with no record_type, such as the shared test
+         *  chain, keep the earlier split: channel_info rows (at most one
          *  per requested channel, only when the switch is on) are split
-         *  off; every other row is counted as a billed message. */
-        evidence: ({ data }) => {
+         *  off and every other row counts as a message. */
+        evidence: ({ data, utils }) => {
             const rows = Array.isArray(data.output) ? data.output : [];
             const body = data.input.body;
             const channels = (body.channels ?? []).length;
+            let message = 0;
+            let channel_info = 0;
+            let untyped = 0;
+            for (const row of rows) {
+                const type = utils.json.optionalStr(row, "$.record_type");
+                if (type === undefined) untyped++;
+                else if (type === "message") message++;
+                else if (type === "channel_info") channel_info++;
+            }
             const info = body.includeChannelInfo
-                ? Math.min(channels, rows.length)
+                ? Math.min(channels, untyped)
                 : 0;
             return {
                 counts: {
-                    message: rows.length - info,
-                    channel_info: info,
+                    message: message + untyped - info,
+                    channel_info: channel_info + info,
                 },
             };
         },

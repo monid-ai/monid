@@ -129,10 +129,13 @@ export default defineEndpoint({
             };
         },
         /** OVERRIDES the provider evidence: every delivered row bills on the
-         *  line the mode and switches select (notice rows cannot be told
-         *  apart without a published output schema, so they are counted). */
+         *  line the mode and switches select, except free notice rows,
+         *  which carry a _note field (published dataset schema). */
         evidence: ({ data, utils }) => {
-            const rows = Array.isArray(data.output) ? data.output : [];
+            const rows = (Array.isArray(data.output) ? data.output : [])
+                .filter((row) =>
+                    utils.json.optionalGet(row, "$._note") === undefined
+                );
             const body = data.input.body ?? {};
             const on = (key: string) =>
                 utils.json.optionalGet(body, `$.${key}`) === true;

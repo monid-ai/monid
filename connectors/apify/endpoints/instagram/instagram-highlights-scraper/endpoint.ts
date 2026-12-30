@@ -131,8 +131,10 @@ export default defineEndpoint({
             const liveRows = body.includeActiveStories
                 ? users * body.maxActiveStoriesPerUser
                 : 0;
-            const saved = Math.min(highlightRows, body.maxTotalItems);
-            const live = Math.min(liveRows, body.maxTotalItems - saved);
+            // live stories bill at least as much as highlights, so they
+            // take the shared cap first to keep the estimate an upper bound
+            const live = Math.min(liveRows, body.maxTotalItems);
+            const saved = Math.min(highlightRows, body.maxTotalItems - live);
             return {
                 counts: {
                     story_item: (body.includeStories ? saved : 0) + live,

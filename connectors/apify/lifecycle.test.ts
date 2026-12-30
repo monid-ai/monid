@@ -1467,6 +1467,144 @@ Deno.test("apify#khadinakbar/importyeti-scraper: unavailable profile rows are no
     });
 });
 
+// Review follow-ups on add-apify-khadinakbar-actors: free rows are not
+// billed, mixed Bluesky runs bill each row type on its own line, and
+// estimates with no source or only extras count no search results.
+Deno.test("apify#khadinakbar/telegram-channel-scraper: free summary rows are not billed as messages", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/telegram-channel-scraper",
+        { channels: ["durov"], maxMessagesPerChannel: 5 },
+        [
+            { record_type: "message", message_id: 1 },
+            { record_type: "message", message_id: 2 },
+            { record_type: "channel_summary" },
+            { record_type: "contacts_summary" },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, {
+        actor_start: 1,
+        message: 2,
+        channel_info: 0,
+    });
+});
+
+Deno.test("apify#khadinakbar/github-deep-scraper: notice rows are not billed", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/github-deep-scraper",
+        { mode: "repo", repos: ["facebook/react", "bad entry"], maxResults: 2 },
+        [
+            { fullName: "facebook/react" },
+            { _note: "bad entry", _status: 404 },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, {
+        actor_start: 1,
+        result: 1,
+        deep_result: 0,
+    });
+});
+
+Deno.test("apify#khadinakbar/amazon-bestsellers-scraper: note rows are not billed", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/amazon-bestsellers-scraper",
+        {
+            startUrls: [{
+                url: "https://www.amazon.com/gp/bestsellers/electronics",
+            }],
+            includeNoteRows: true,
+            maxItemsTotal: 5,
+        },
+        [
+            { recordType: "product", rank: 1 },
+            { recordType: "product", rank: 2 },
+            { recordType: "note" },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, {
+        actor_start: 1,
+        bestseller_product: 2,
+    });
+});
+
+Deno.test("apify#khadinakbar/search-bluesky-posts: mixed profile and follower runs bill each row type", async () => {
+    const result = await settleWithRows(
+        "apify#khadinakbar/search-bluesky-posts",
+        { profileHandles: ["bsky.app"], followersOf: ["bsky.app"] },
+        [
+            { recordType: "profile", handle: "bsky.app" },
+            { recordType: "follower", relation: "follower", handle: "a" },
+            { recordType: "follower", relation: "follower", handle: "b" },
+            { recordType: "follower", relation: "follower", handle: "c" },
+        ],
+    );
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage.evidence, {
+        actor_start: 1,
+        post_scraped: 0,
+        profile_scraped: 1,
+        follower_scraped: 3,
+    });
+});
+
+Deno.test("apify estimates: empty Etsy sources and extras-only X requests count no results", async () => {
+    const etsy = await estimateFor(
+        "apify#khadinakbar/etsy-all-in-one-scraper",
+        {
+            searchQueries: [],
+            startUrls: [],
+        },
+    );
+    assertEquals(etsy.evidence.result_item, 0);
+    assertEquals(etsy.evidence.product_detail, 0);
+    const x = await estimateFor("apify#khadinakbar/x-twitter-search-scraper", {
+        queries: [],
+        followerHandles: ["openai"],
+        maxResults: 1000,
+        maxFollowersPerHandle: 1,
+        maxExtraRows: 1,
+    });
+    assertEquals(x.evidence.x_search_result, 0);
+    assertEquals(x.evidence.x_follower, 1);
+});
+
+Deno.test("apify estimates: Amazon subcategoryDepth 0 wins over includeSubcategories", async () => {
+    const base = {
+        startUrls: [{
+            url: "https://www.amazon.com/gp/bestsellers/electronics",
+        }],
+        maxItemsPerCategory: 1,
+        maxItemsTotal: 1000,
+        subcategoryDepth: 0,
+    };
+    const off = await estimateFor(
+        "apify#khadinakbar/amazon-bestsellers-scraper",
+        { ...base, includeSubcategories: false },
+    );
+    const on = await estimateFor(
+        "apify#khadinakbar/amazon-bestsellers-scraper",
+        { ...base, includeSubcategories: true },
+    );
+    assertEquals(off.evidence.bestseller_product, 1);
+    assertEquals(on.evidence.bestseller_product, 1);
+});
+
+Deno.test("apify estimates: Instagram live stories take the shared cap first", async () => {
+    const result = await estimateFor(
+        "apify#khadinakbar/instagram-highlights-scraper",
+        {
+            usernames: ["natgeo"],
+            includeStories: false,
+            includeActiveStories: true,
+            maxTotalItems: 1,
+        },
+    );
+    assertEquals(result.evidence.story_item, 1);
+    assertEquals(result.evidence.highlight_found, 0);
+});
+
 // ---------------------------------------------------------------------------
 // typed state: the doc's stateSchema rejects malformed state.data per tick
 // ---------------------------------------------------------------------------
