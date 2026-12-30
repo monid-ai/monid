@@ -1,0 +1,69 @@
+{
+    "name": "synthetic-task-stop-receipt-unread",
+    "description": "Synthetic: a run is stopped, its session ends, but the receipt read fails at the transport every time (the test's transport throws for it, so it is not in the chain). The browser is ended and what it cost is unknown: stop reports UNRESOLVED rather than read as nothing owed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/sessions",
+                "body": {
+                    "session": {
+                        "recording": {
+                            "active": false
+                        },
+                        "timeout": {
+                            "max_duration": 15,
+                            "idle_timeout": 2
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "SESSION1",
+                        "hardware": "cloud"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?sessionId=SESSION1",
+                "body": {
+                    "url": "https://example.com",
+                    "prompt": "Return the main heading of this page.",
+                    "max_steps": 5,
+                    "async": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "running",
+                    "workflow_id": "WF1",
+                    "data": {
+                        "status": "running",
+                        "workflow_id": "WF1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "status": "success"
+                    }
+                }
+            }
+        }
+    ]
+}

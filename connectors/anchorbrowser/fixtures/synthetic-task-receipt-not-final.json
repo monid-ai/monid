@@ -1,0 +1,159 @@
+{
+    "name": "synthetic-task-receipt-not-final",
+    "description": "Synthetic, the running-session body as read live 2026-12-29 (a session that still reads \"running\" reports credits_used \"0.00000\" and duration 0): the receipt read after the end is not final yet. The run does not settle on it; the next tick reads the receipt again and settles on the final one.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/sessions",
+                "body": {
+                    "session": {
+                        "recording": {
+                            "active": false
+                        },
+                        "timeout": {
+                            "max_duration": 15,
+                            "idle_timeout": 2
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "SESSION1",
+                        "hardware": "cloud"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?sessionId=SESSION1",
+                "body": {
+                    "url": "https://example.com",
+                    "prompt": "Return the main heading of this page.",
+                    "max_steps": 5,
+                    "async": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "running",
+                    "workflow_id": "WF1",
+                    "data": {
+                        "status": "running",
+                        "workflow_id": "WF1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "COMPLETED",
+                    "result": {
+                        "status": "success",
+                        "result": "Example Domain",
+                        "steps": 2
+                    },
+                    "sessionId": "SESSION1",
+                    "data": {
+                        "status": "COMPLETED",
+                        "result": {
+                            "status": "success",
+                            "result": "Example Domain",
+                            "steps": 2
+                        },
+                        "sessionId": "SESSION1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "status": "success"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "session_id": "SESSION1",
+                        "status": "running",
+                        "duration": 0,
+                        "credits_used": "0.00000",
+                        "steps": 0
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "COMPLETED",
+                    "result": {
+                        "status": "success",
+                        "result": "Example Domain",
+                        "steps": 2
+                    },
+                    "sessionId": "SESSION1",
+                    "data": {
+                        "status": "COMPLETED",
+                        "result": {
+                            "status": "success",
+                            "result": "Example Domain",
+                            "steps": 2
+                        },
+                        "sessionId": "SESSION1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "session_id": "SESSION1",
+                        "status": "completed",
+                        "duration": 12,
+                        "credits_used": "0.11017",
+                        "steps": 2
+                    }
+                }
+            }
+        }
+    ]
+}

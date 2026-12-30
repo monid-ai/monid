@@ -1,0 +1,85 @@
+{
+    "name": "synthetic-task-submit-unnamed",
+    "description": "Synthetic: the browser is created and the task submit answers 200 without a workflow id. Nothing names a task to poll, and Anchor may have started one, so the session is ended and the run settles on its receipt as a FAILED run.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/sessions",
+                "body": {
+                    "session": {
+                        "recording": {
+                            "active": false
+                        },
+                        "timeout": {
+                            "max_duration": 15,
+                            "idle_timeout": 2
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "SESSION1",
+                        "hardware": "cloud"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?sessionId=SESSION1",
+                "body": {
+                    "url": "https://example.com",
+                    "prompt": "Return the main heading of this page.",
+                    "max_steps": 5,
+                    "async": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "running",
+                    "data": {
+                        "status": "running"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "status": "success"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "session_id": "SESSION1",
+                        "status": "completed",
+                        "duration": 2,
+                        "credits_used": "0.01003",
+                        "steps": 0
+                    }
+                }
+            }
+        }
+    ]
+}

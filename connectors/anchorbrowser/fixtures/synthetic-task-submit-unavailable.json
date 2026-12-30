@@ -1,0 +1,82 @@
+{
+    "name": "synthetic-task-submit-unavailable",
+    "description": "Synthetic: the browser is created and the task submit answers 503. A 5xx can come from a hop in front of Anchor after the task was accepted, so it is no verdict: the run is not failed as retriable (a retry could start the task twice) and not closed at zero. The session is ended and the run settles on its receipt as a FAILED run, here the browser and two seconds of its time.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/sessions",
+                "body": {
+                    "session": {
+                        "recording": {
+                            "active": false
+                        },
+                        "timeout": {
+                            "max_duration": 15,
+                            "idle_timeout": 2
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "SESSION1",
+                        "hardware": "cloud"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?sessionId=SESSION1",
+                "body": {
+                    "url": "https://example.com",
+                    "prompt": "Return the main heading of this page.",
+                    "max_steps": 5,
+                    "async": true
+                }
+            },
+            "res": {
+                "status": 503,
+                "body": {
+                    "error": "Service unavailable"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "status": "success"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "session_id": "SESSION1",
+                        "status": "completed",
+                        "duration": 2,
+                        "credits_used": "0.01003",
+                        "steps": 0
+                    }
+                }
+            }
+        }
+    ]
+}

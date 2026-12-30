@@ -1,0 +1,165 @@
+{
+    "name": "synthetic-task-end-retried-under-status-outage",
+    "description": "Synthetic: the task completes, ending its session answers 503, and on the next tick the status lookup itself answers 503. The run is over, so that tick ends the session before it reads the status, and then reads the receipt, which is kept; the tick after reads COMPLETED again and settles on it.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/sessions",
+                "body": {
+                    "session": {
+                        "recording": {
+                            "active": false
+                        },
+                        "timeout": {
+                            "max_duration": 15,
+                            "idle_timeout": 2
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "SESSION1",
+                        "hardware": "cloud"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?sessionId=SESSION1",
+                "body": {
+                    "url": "https://example.com",
+                    "prompt": "Return the main heading of this page.",
+                    "max_steps": 5,
+                    "async": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "running",
+                    "workflow_id": "WF1",
+                    "data": {
+                        "status": "running",
+                        "workflow_id": "WF1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "COMPLETED",
+                    "result": {
+                        "status": "success",
+                        "result": "Example Domain",
+                        "steps": 2
+                    },
+                    "sessionId": "SESSION1",
+                    "data": {
+                        "status": "COMPLETED",
+                        "result": {
+                            "status": "success",
+                            "result": "Example Domain",
+                            "steps": 2
+                        },
+                        "sessionId": "SESSION1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 503,
+                "body": {
+                    "error": "Service unavailable"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "status": "success"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 503,
+                "body": {
+                    "error": "Service unavailable"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "session_id": "SESSION1",
+                        "status": "completed",
+                        "duration": 12,
+                        "credits_used": "0.11017",
+                        "steps": 2
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "COMPLETED",
+                    "result": {
+                        "status": "success",
+                        "result": "Example Domain",
+                        "steps": 2
+                    },
+                    "sessionId": "SESSION1",
+                    "data": {
+                        "status": "COMPLETED",
+                        "result": {
+                            "status": "success",
+                            "result": "Example Domain",
+                            "steps": 2
+                        },
+                        "sessionId": "SESSION1"
+                    }
+                }
+            }
+        }
+    ]
+}

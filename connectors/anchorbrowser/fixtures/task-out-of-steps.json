@@ -1,0 +1,157 @@
+{
+    "name": "task-out-of-steps",
+    "description": "Perform Web Task where the agent runs out of steps (recorded live 2026-12-07 with max_steps 1, ids replaced): the WORKFLOW still completes, result.status is \"error\" with the reason, and Anchor bills the steps, so the run settles as a billed 200.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/sessions",
+                "body": {
+                    "session": {
+                        "recording": {
+                            "active": false
+                        },
+                        "timeout": {
+                            "max_duration": 15,
+                            "idle_timeout": 2
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "SESSION1",
+                        "hardware": "cloud"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?sessionId=SESSION1",
+                "body": {
+                    "url": "https://example.com",
+                    "prompt": "Click the Learn more link, then open three more pages from there and return the title of the last one.",
+                    "max_steps": 1,
+                    "async": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "running",
+                    "workflow_id": "WF1",
+                    "data": {
+                        "status": "running",
+                        "workflow_id": "WF1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "RUNNING",
+                    "sessionId": "SESSION1",
+                    "data": {
+                        "status": "RUNNING",
+                        "sessionId": "SESSION1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/WF1/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "COMPLETED",
+                    "result": {
+                        "status": "error",
+                        "result": "I could not complete the request within the one-step limit. The starting page at https://example.com/ displayed a “Learn more” link, but it was not opened; consequently, three more pages were not opened and the title of the last page could not be determined.",
+                        "usage": {
+                            "inputTokens": 6564,
+                            "outputTokens": 218
+                        },
+                        "agents": [
+                            {
+                                "agent": "browser-use",
+                                "model": "gpt-5.6-luna",
+                                "provider": "openai",
+                                "steps": 1
+                            }
+                        ],
+                        "steps": 2,
+                        "error": "I could not complete the request within the one-step limit. The starting page at https://example.com/ displayed a “Learn more” link, but it was not opened; consequently, three more pages were not opened and the title of the last page could not be determined."
+                    },
+                    "sessionId": "SESSION1",
+                    "data": {
+                        "status": "COMPLETED",
+                        "result": {
+                            "status": "error",
+                            "result": "I could not complete the request within the one-step limit. The starting page at https://example.com/ displayed a “Learn more” link, but it was not opened; consequently, three more pages were not opened and the title of the last page could not be determined.",
+                            "usage": {
+                                "inputTokens": 6564,
+                                "outputTokens": 218
+                            },
+                            "agents": [
+                                {
+                                    "agent": "browser-use",
+                                    "model": "gpt-5.6-luna",
+                                    "provider": "openai",
+                                    "steps": 1
+                                }
+                            ],
+                            "steps": 2,
+                            "error": "I could not complete the request within the one-step limit. The starting page at https://example.com/ displayed a “Learn more” link, but it was not opened; consequently, three more pages were not opened and the title of the last page could not be determined."
+                        },
+                        "sessionId": "SESSION1"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "status": "success"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/sessions/SESSION1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "session_id": "SESSION1",
+                        "status": "completed",
+                        "duration": 10,
+                        "credits_used": "0.11015",
+                        "steps": 2
+                    }
+                }
+            }
+        }
+    ]
+}

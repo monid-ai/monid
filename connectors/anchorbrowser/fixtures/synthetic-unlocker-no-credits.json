@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-unlocker-no-credits",
+    "description": "Synthetic, the body Anchor documents for 402 (docs.anchorbrowser.io/errors): the operator's account is out of credits. The answer is about the operator, so the caller sees a neutral provider_unavailable.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "url": "https://example.com"
+                }
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "error": "Insufficient credits balance"
+                }
+            }
+        }
+    ]
+}
