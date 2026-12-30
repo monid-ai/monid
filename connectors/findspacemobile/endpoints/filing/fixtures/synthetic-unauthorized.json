@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-unauthorized",
+    "description": "Synthetic 401 on a filing read: vendor error is data and settles at zero.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://findspacemobile.com/api/monid/v1/filings/SAT-STA-20261202-00472?page=1&pageSize=8000"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "Invalid or missing API key",
+                    "code": "UNAUTHORIZED"
+                }
+            }
+        }
+    ]
+}

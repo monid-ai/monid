@@ -1,0 +1,33 @@
+{
+    "name": "synthetic-happy",
+    "description": "Synthetic filing with stored document text on page 1. Bills $0.03 because hasStoredText is true.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://findspacemobile.com/api/monid/v1/filings/SAT-STA-20261202-00472?page=1&pageSize=8000"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "SAT-STA-20261202-00472",
+                    "title": "STA Renewal - Test Operations in 902-928 MHz",
+                    "filer": "AST & Science, LLC",
+                    "company": "AST SpaceMobile",
+                    "filedAt": "2026-12-02",
+                    "source": "ICFS",
+                    "kind": "STA",
+                    "status": "Granted — temporary authorization, not a commercial grant.",
+                    "fileNumber": "SAT-STA-20261202-00472",
+                    "hasStoredText": true,
+                    "textUnavailable": false,
+                    "text": "AST & Science, LLC requests renewal of special temporary authority to conduct test operations in the 902-928 MHz band.",
+                    "textPage": 1,
+                    "textPageSize": 8000,
+                    "textPageCount": 1,
+                    "hasMoreText": false
+                }
+            }
+        }
+    ]
+}

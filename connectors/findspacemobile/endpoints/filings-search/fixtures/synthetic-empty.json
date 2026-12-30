@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-empty",
+    "description": "Synthetic empty search page: a completed 2xx with no hits still bills the flat $0.01 search fee.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://findspacemobile.com/api/monid/v1/filings?query=zzqxv&page=1&pageSize=25"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [],
+                    "page": 1,
+                    "pageSize": 25,
+                    "total": 0,
+                    "hasMore": false
+                }
+            }
+        }
+    ]
+}

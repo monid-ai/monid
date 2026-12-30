@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-unauthorized",
+    "description": "Synthetic 401 on a regulatory profile: vendor error is data and settles at zero.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://findspacemobile.com/api/monid/v1/profiles?company=AST+SpaceMobile&system=SpaceMobile"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "Invalid or missing API key",
+                    "code": "UNAUTHORIZED"
+                }
+            }
+        }
+    ]
+}

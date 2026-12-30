@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-unauthorized",
+    "description": "Synthetic 401: vendor error is data and settles at zero.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://findspacemobile.com/api/monid/v1/filings?query=STA&company=AST&page=1&pageSize=25"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "Invalid or missing API key",
+                    "code": "UNAUTHORIZED"
+                }
+            }
+        }
+    ]
+}
