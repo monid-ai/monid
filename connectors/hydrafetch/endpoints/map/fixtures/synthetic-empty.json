@@ -1,0 +1,27 @@
+{
+    "name": "synthetic-empty",
+    "description": "SYNTHETIC, not recorded. A site where no URLs were found: 201 with an empty links list, which Hydrafetch does not charge.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.hydrafetch.com/v1/web/map",
+                "body": {
+                    "url": "https://empty.example"
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "data": {
+                        "url": "https://empty.example",
+                        "links": [],
+                        "count": 0,
+                        "total": 0,
+                        "truncated": false
+                    }
+                }
+            }
+        }
+    ]
+}

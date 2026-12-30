@@ -1,0 +1,38 @@
+{
+    "name": "synthetic-job-failed",
+    "description": "SYNTHETIC, not recorded. A read that outlasted the 90 s inline answer and then failed: 202 with a job id, then failed with the error the call would have answered (422 BLOCKED). Never charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "jobId": "JOB1",
+                    "status": "running",
+                    "poll": "/v1/web/jobs/JOB1"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/web/jobs/JOB1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jobId": "JOB1",
+                    "status": "failed",
+                    "error": {
+                        "code": "BLOCKED",
+                        "message": "The site refused to serve this page",
+                        "status": 422
+                    }
+                }
+            }
+        }
+    ]
+}

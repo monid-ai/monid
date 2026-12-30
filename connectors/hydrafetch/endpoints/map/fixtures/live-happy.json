@@ -1,0 +1,37 @@
+{
+    "name": "live-happy",
+    "description": "Recorded live from hydrafetch#map on 2026-12-19, trimmed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.hydrafetch.com/v1/web/map",
+                "body": {
+                    "url": "https://example.com",
+                    "limit": 5
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "data": {
+                        "url": "https://example.com",
+                        "links": [
+                            {
+                                "url": "https://example.com/",
+                                "lastmod": null
+                            },
+                            {
+                                "url": "https://www.example.com/?param=1",
+                                "lastmod": null
+                            }
+                        ],
+                        "count": 5,
+                        "total": 6,
+                        "truncated": false
+                    }
+                }
+            }
+        }
+    ]
+}

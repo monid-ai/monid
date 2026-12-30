@@ -1,0 +1,43 @@
+{
+    "name": "live-happy",
+    "description": "Recorded live from hydrafetch#news on 2026-12-19, trimmed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.hydrafetch.com/v1/web/news",
+                "body": {
+                    "query": "web scraping",
+                    "limit": 3
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "data": {
+                        "query": "web scraping",
+                        "status": "ok",
+                        "results": [
+                            {
+                                "title": "Google limits Search results beyond third page for logged-out users",
+                                "url": "https://news24online.com/tech/google-limits-search-results-logged-out-users/964287/",
+                                "source": "News24",
+                                "publishedAt": "2026-12-18T20:02:00.000Z",
+                                "snippet": "Google is requiring desktop users to sign in to access more than thirty Search results to fight scraping. Mobile searches remain unaffected for now.",
+                                "data": null
+                            },
+                            {
+                                "title": "Google Adds Sign-In Requirement to Limit Search Scraping – DTH",
+                                "url": "https://dailytechnewsshow.com/2026/12/18/google-adds-sign-in-requirement-to-limit-search-scraping-dth/",
+                                "source": "Daily Tech News Show",
+                                "publishedAt": "2026-12-18T10:04:00.000Z",
+                                "snippet": "OpenAI Delays Smart Speaker Launch Until 2027, US Plans to Require AI Chips to Include Remote Kill Switches, and Louisiana Approves Seven Gas Plants to Power Meta Data Center. Download MP3 ...",
+                                "data": null
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

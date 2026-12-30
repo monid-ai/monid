@@ -1,0 +1,41 @@
+{
+    "name": "live-happy",
+    "description": "Recorded live from hydrafetch#search on 2026-12-19, trimmed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.hydrafetch.com/v1/web/search",
+                "body": {
+                    "query": "open source vector databases",
+                    "limit": 3
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "data": {
+                        "query": "open source vector databases",
+                        "status": "ok",
+                        "results": [
+                            {
+                                "title": "9 Best Open Source Vector Databases in 2026 (Tested) - Geekflare",
+                                "url": "https://geekflare.com/open-source/vector-database/",
+                                "snippet": "Open source / Vector Databases Best Open Source Vector Databases in 2026 I looked at 31 open source vector databases, Postgres extensions and search engines with vector search, and ranked the ones I'd go with a production RAG or search system. Then I loaded the 100,000 OpenAI embeddings into Qdrant, Milvus, Weaviate, Chroma and pgvector on one cloud server and ran 1,000 searches on each.",
+                                "rank": 1,
+                                "data": null
+                            },
+                            {
+                                "title": "Popular Vector Databases - GeeksforGeeks",
+                                "url": "https://www.geeksforgeeks.org/dbms/popular-vector-databases/",
+                                "snippet": "Weaviate Weaviate is an open-source vector database that stores objects and their vector representations. It provides vector and semantic search capabilities for AI applications. Supports vector and semantic search. Allows metadata filtering along with vector queries. Provides features for building AI-powered applications.",
+                                "rank": 2,
+                                "data": null
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,60 @@
+{
+    "name": "live-happy",
+    "description": "Recorded live from hydrafetch#styleguide on 2026-12-19, trimmed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.hydrafetch.com/v1/web/styleguide?domain=example.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "colors": [
+                            {
+                                "hex": "#eeeeee",
+                                "name": "White",
+                                "role": "background"
+                            },
+                            {
+                                "hex": "#000000",
+                                "name": "Black",
+                                "role": "text"
+                            }
+                        ],
+                        "typography": [],
+                        "mode": "light",
+                        "contrast": {
+                            "textOnBackground": 18.1,
+                            "meetsAA": true
+                        },
+                        "dark": {
+                            "colors": [
+                                {
+                                    "hex": "#222222",
+                                    "name": "Charcoal",
+                                    "role": "background"
+                                },
+                                {
+                                    "hex": "#ffffff",
+                                    "name": "White",
+                                    "role": "text"
+                                }
+                            ],
+                            "contrast": {
+                                "textOnBackground": 15.91,
+                                "meetsAA": true
+                            }
+                        },
+                        "domain": "example.com",
+                        "resolvedAt": "2026-12-19T08:36:13.772Z",
+                        "css": ":root {\n  --color-background: #eeeeee;\n  --color-text: #000000;\n}\n\n@media (prefers-color-scheme: dark) {\n  :root {\n    --color-background: #222222;\n    --color-text: #ffffff;\n  }\n}",
+                        "tailwind": "@import \"tailwindcss\";\n\n@theme {\n  --color-background: #eeeeee;\n  --color-text: #000000;\n}\n\n@media (prefers-color-scheme: dark) {\n  :root {\n    --color-background: #222222;\n    --color-text: #ffffff;\n  }\n}",
+                        "shadcn": ":root {\n  --background: #eeeeee;\n  --foreground: #000000;\n  --card-foreground: #000000;\n  --popover-foreground: #000000;\n  --secondary-foreground: #000000;\n  --accent-foreground: #000000;\n}\n\n.dark {\n  --background: #222222;\n  --foreground: #ffffff;\n  --card-foreground: #ffffff;\n  --popover-foreground: #ffffff;\n  --secondary-foreground: #ffffff;\n  --accent-foreground: #ffffff;\n}"
+                    }
+                }
+            }
+        }
+    ]
+}

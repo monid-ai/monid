@@ -1,0 +1,28 @@
+{
+    "name": "synthetic-blocked",
+    "description": "SYNTHETIC, not recorded. The documented error envelope for a page that could not be read (422 BLOCKED); errors are never charged. Shared by markdown and scrape.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "url": "https://blocked.example"
+                }
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "success": false,
+                    "error": {
+                        "code": "BLOCKED",
+                        "message": "The site refused to serve this page"
+                    },
+                    "meta": {
+                        "requestId": "REQ1"
+                    }
+                }
+            }
+        }
+    ]
+}

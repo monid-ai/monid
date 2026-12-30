@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-empty",
+    "description": "SYNTHETIC, not recorded. A site whose design system could not be read: 200 with data null, which Hydrafetch does not charge.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.hydrafetch.com/v1/web/styleguide?domain=unreadable.example"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": null
+                }
+            }
+        }
+    ]
+}

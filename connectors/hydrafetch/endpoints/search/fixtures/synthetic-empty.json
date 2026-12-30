@@ -1,0 +1,25 @@
+{
+    "name": "synthetic-empty",
+    "description": "SYNTHETIC, not recorded. A search that found nothing: 201 with an empty results list, which Hydrafetch does not charge.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.hydrafetch.com/v1/web/search",
+                "body": {
+                    "query": "zzqxv no such phrase anywhere"
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "data": {
+                        "query": "zzqxv no such phrase anywhere",
+                        "status": "ok",
+                        "results": []
+                    }
+                }
+            }
+        }
+    ]
+}

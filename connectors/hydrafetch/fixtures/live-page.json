@@ -1,0 +1,53 @@
+{
+    "name": "live-page",
+    "description": "Recorded live from hydrafetch#markdown on 2026-12-19: one page read, 201 with the page and its receipt (creditsUsed 1). Shared by markdown and scrape. The workspace balance is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "url": "https://example.com",
+                    "maxAge": 0,
+                    "timeout": 80000
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "data": {
+                        "url": "https://example.com/",
+                        "finalUrl": "https://example.com/",
+                        "redirected": false,
+                        "status": 200,
+                        "cached": false,
+                        "metadata": {
+                            "title": "Example Domain",
+                            "structure": "markdown",
+                            "pageType": "listing",
+                            "wordCount": 154,
+                            "description": null,
+                            "language": "en",
+                            "author": null,
+                            "siteName": "example.com",
+                            "publishedTime": null,
+                            "modifiedTime": null,
+                            "image": null
+                        },
+                        "quality": {
+                            "confidence": 1,
+                            "complete": true,
+                            "blocked": false
+                        },
+                        "markdown": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\n\nهذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُرجى تجنب الاعتماد عليها لأغراض الاختبار والمراقبة.\n\n该域名仅用于文档示例，无需获得许可。这并非一项服务，请勿将其用于测试和监控目的。\n\nL’usage de ce domaine est réservé à des exemples de documentation, sans autorisation préalable. Il ne s’agit pas d’un service ; son utilisation à des fins de test ou d",
+                        "usage": {
+                            "creditsUsed": 1,
+                            "creditsRemaining": 9999,
+                            "freshness": "fresh"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
