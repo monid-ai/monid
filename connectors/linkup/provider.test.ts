@@ -312,6 +312,32 @@ Deno.test("linkup: a 2xx that is not Linkup's answer, or no answer, is a free 50
     });
 });
 
+Deno.test("linkup#fetch: the log of an unusable answer says whether a schema was charged, and not the schema", async () => {
+    const schema = { type: "object", properties: { title: {} } };
+    const cases: [Json, boolean][] = [
+        [{ schema }, true],
+        [{ schema: JSON.stringify(schema) }, true],
+        [{ schema: null }, false],
+        [{}, false],
+    ];
+    for (const [extra, hasSchema] of cases) {
+        for (const answer of [json(200, []), "lost"] as Answer[]) {
+            const { loaded, errors } = await harness(FETCH, [answer]);
+            const result = await loaded.run({
+                body: { url: "https://example.com", ...extra as object },
+            });
+            const label = `${JSON.stringify(extra)} ${JSON.stringify(answer)}`;
+            assertEquals(result.httpStatus, 502, label);
+            assertEquals(result.usage, FREE, label);
+            assertEquals(errors().map((log) => log.fields), [{
+                url: "https://api.linkup.so/v1/fetch",
+                status: answer === "lost" ? 0 : 200,
+                price: { mode: "standard", renderJs: false, hasSchema },
+            }], label);
+        }
+    }
+});
+
 Deno.test("linkup#research: 10 s between reads, 30 s after one that failed", async () => {
     const processing = json(200, { id: TASK_ID, status: "processing" });
     const failedReads: Answer[] = [

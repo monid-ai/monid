@@ -205,13 +205,24 @@ export default defineProvider({
                     {
                         url: data.request.url,
                         status: res?.status ?? 0,
-                        price: utils.json.pick(body, [
-                            "$.depth",
-                            "$.outputType",
-                            "$.mode",
-                            "$.renderJs",
-                            "$.reasoningDepth",
-                        ]),
+                        price: {
+                            ...utils.json.pick(body, [
+                                "$.depth",
+                                "$.outputType",
+                                "$.mode",
+                                "$.renderJs",
+                                "$.reasoningDepth",
+                            ]),
+                            // a fetch pays for having a schema, whatever it is
+                            ...(data.request.url.endsWith("/fetch")
+                                ? {
+                                    hasSchema: utils.json.optionalGet(
+                                        body,
+                                        "$.schema",
+                                    ) !== undefined,
+                                }
+                                : {}),
+                        },
                     },
                 );
                 return {

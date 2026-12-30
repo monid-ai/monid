@@ -149,3 +149,8 @@ sent again.
 #### Scenario: Cut-off JSON
 - **WHEN** Linkup answers a search 200 with truncated JSON
 - **THEN** the caller gets 502 `INCOMPLETE_ANSWER` and pays nothing
+
+#### Scenario: Cut-off fetch with a schema
+- **WHEN** a fetch with a `schema` gets no usable answer
+- **THEN** the caller pays nothing
+- **AND** the ERROR has `hasSchema: true`, without the schema itself
