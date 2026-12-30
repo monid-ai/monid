@@ -263,7 +263,8 @@ export default defineProvider({
             };
             let isCancelAnswered = false;
             // Hooks have no clock, so the bound is a count: 30 s of waiting,
-            // plus at most 5 s for each of two calls a round (100 s in all).
+            // plus two calls a round, each request timing out after 5 s
+            // (resolving credentials is outside that timeout).
             for (let attempt = 0; attempt < 7; attempt++) {
                 if (attempt > 0) await utils.sleep(5_000);
                 // A call lost in transit must not end the stop: a throw

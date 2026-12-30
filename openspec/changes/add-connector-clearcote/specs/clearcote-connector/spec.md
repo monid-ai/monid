@@ -56,9 +56,10 @@ An ended run SHALL settle as 200 when it `succeeded` or its
 #### Scenario: Stopped
 - **WHEN** a run is stopped
 - **THEN** it is cancelled and read until it ends, and settles by the same
-  rule as a polled run; one that has not ended after seven reads, five
-  seconds apart, is UNRESOLVED (30 seconds of waiting, and at most 100
-  seconds when every call uses its full five-second timeout)
+  rule as a polled run; one that has not ended after seven attempts, with
+  a five-second pause after each attempt but the last, is UNRESOLVED (30
+  seconds of pauses, plus the calls themselves: each request times out
+  after five seconds, and resolving credentials comes on top)
 
 #### Scenario: The estimate
 - **WHEN** a run is estimated with `maxGb` 0.02 and no `maxSteps`
