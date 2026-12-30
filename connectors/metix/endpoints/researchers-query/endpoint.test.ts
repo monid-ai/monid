@@ -64,6 +64,7 @@ Deno.test("metix#v1/researchers/query too broad (recorded 400): the caller is to
         "recorded-paper-condition-too-broad",
     );
     assertEquals(result.httpStatus, 400);
+    assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     const refusal = recorded as Record<string, Json>;
     assertEquals(result.output, {

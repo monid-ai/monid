@@ -214,6 +214,5 @@ Deno.test({
         >;
         assertEquals(typeof data.found, "number");
         assertEquals(result.usage.evidence.RESULT, data.found);
-        assertEquals(result.usage.credits.default, 1);
     },
 });

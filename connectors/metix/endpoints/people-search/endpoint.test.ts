@@ -163,7 +163,5 @@ Deno.test({
             "profile_ids",
         ]);
         assertEquals(result.usage.evidence.ai_search_base, 1);
-        // The base is 5 whatever comes back, so the floor is 5.
-        assertEquals(result.usage.credits.default >= 5, true);
     },
 });

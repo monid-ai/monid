@@ -200,7 +200,6 @@ Deno.test({
             JSON.stringify(result.output),
         );
         assertEquals(Object.keys(result.usage.evidence), ["RESULT"]);
-        assertEquals(result.usage.credits.default, 1);
         const data = (result.output as Record<string, Json>).data as Record<
             string,
             Json

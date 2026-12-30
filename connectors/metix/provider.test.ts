@@ -181,6 +181,7 @@ Deno.test("metix errors about the account: neutral, whatever Metix wrote", async
     );
     const result = await answer(fixture);
     assertEquals(result.httpStatus, 402);
+    assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals(result.output, neutral);
 
@@ -212,6 +213,7 @@ Deno.test("metix rate limited: the delay reaches the caller, the account's limit
     );
     const result = await answer(fixture);
     assertEquals(result.httpStatus, 429);
+    assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     const limited = {
         code: "rate_limited",

@@ -161,6 +161,7 @@ Deno.test("metix#v1/contact/unlock without a receipt: the per-field charges sett
 Deno.test("metix#v1/contact/unlock provider error (401): neutral, zero usage", async () => {
     const { result } = await replay(ID, body, "recorded-unauthorized");
     assertEquals(result.httpStatus, 401);
+    assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals(result.output, PROVIDER_UNAVAILABLE);
 });
@@ -235,7 +236,6 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(result.usage.credits, {});
         const { data } = result.output as {
             data: { items: { status: string }[] };
         };

@@ -70,6 +70,7 @@ Deno.test("metix#v1/contact/probe nobody answered: bills 0", async () => {
 Deno.test("metix#v1/contact/probe provider error (401): neutral, zero usage", async () => {
     const { result } = await replay(ID, body, "recorded-unauthorized");
     assertEquals(result.httpStatus, 401);
+    assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals(result.output, PROVIDER_UNAVAILABLE);
 });

@@ -50,6 +50,7 @@ Deno.test("metix#entity/v1/researchers/detail-by-id provider error (401): neutra
         "recorded-unauthorized",
     );
     assertEquals(result.httpStatus, 401);
+    assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals(result.output, PROVIDER_UNAVAILABLE);
 });
@@ -116,9 +117,12 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(result.usage, {
-            credits: { default: 3 },
-            evidence: { RESULT: 1 },
-        });
+        // Shape, not amounts: the replay and estimate tests pin those.
+        const { data } = result.output as {
+            data: { found: number; results: Json[] };
+        };
+        assertEquals(typeof data.found, "number");
+        assertEquals(data.results.length, data.found);
+        assertEquals(result.usage.evidence.RESULT, data.found);
     },
 });
