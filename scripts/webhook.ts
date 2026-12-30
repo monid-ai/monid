@@ -292,6 +292,25 @@ interface CloudflaredChild {
     status: Promise<Deno.CommandStatus>;
 }
 
+const TUNNEL_CLEANUP_TIMEOUT_MS = 100;
+
+async function settlesWithin(
+    promise: Promise<unknown>,
+    timeoutMs: number,
+): Promise<boolean> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+        return await Promise.race([
+            promise.then(() => true),
+            new Promise<boolean>((resolve) => {
+                timer = setTimeout(() => resolve(false), timeoutMs);
+            }),
+        ]);
+    } finally {
+        if (timer !== undefined) clearTimeout(timer);
+    }
+}
+
 async function readBeforeDeadline(
     reader: ReadableStreamDefaultReader<Uint8Array>,
     deadline: number,
@@ -333,19 +352,12 @@ export function cloudflaredTunnel(
         try {
             child.kill("SIGTERM");
         } catch (error) {
-            let timer: ReturnType<typeof setTimeout> | undefined;
-            try {
-                const exited = await Promise.race([
-                    childStatus.then(() => true),
-                    new Promise<boolean>((resolve) => {
-                        timer = setTimeout(() => resolve(false), 100);
-                    }),
-                ]);
-                if (!exited) throw error;
-            } finally {
-                if (timer !== undefined) clearTimeout(timer);
-            }
+            if (
+                !await settlesWithin(childStatus, TUNNEL_CLEANUP_TIMEOUT_MS)
+            ) throw error;
+            return;
         }
+        await settlesWithin(childStatus, TUNNEL_CLEANUP_TIMEOUT_MS);
     }
 
     return {
@@ -392,23 +404,54 @@ export function cloudflaredTunnel(
                 );
             } catch (error) {
                 const cleanupErrors: unknown[] = [];
+                let cancellation: Promise<void> | undefined;
+                let cancellationFailed = false;
+                let cancellationError: unknown;
+                let cancellationSettled = false;
                 if (reader) {
                     try {
-                        await reader.cancel();
-                    } catch (cleanupError) {
-                        cleanupErrors.push(cleanupError);
+                        cancellation = reader.cancel().catch((cancelError) => {
+                            cancellationFailed = true;
+                            cancellationError = cancelError;
+                        });
+                        cancellationSettled = await settlesWithin(
+                            cancellation,
+                            TUNNEL_CLEANUP_TIMEOUT_MS,
+                        );
+                    } catch (cancelError) {
+                        cleanupErrors.push(cancelError);
                     }
-                    try {
-                        reader.releaseLock();
-                    } catch (cleanupError) {
-                        cleanupErrors.push(cleanupError);
-                    }
-                    reader = undefined;
                 }
                 try {
                     await terminateChild();
                 } catch (cleanupError) {
                     cleanupErrors.push(cleanupError);
+                }
+                if (reader) {
+                    if (cancellation && !cancellationSettled) {
+                        cancellationSettled = await settlesWithin(
+                            cancellation,
+                            TUNNEL_CLEANUP_TIMEOUT_MS,
+                        );
+                    }
+                    if (cancellationFailed) {
+                        cleanupErrors.push(cancellationError);
+                    }
+                    if (cancellation && !cancellationSettled) {
+                        cleanupErrors.push(
+                            new Error(
+                                "cloudflared stderr cancellation timed out",
+                            ),
+                        );
+                    }
+                    if (!cancellation || cancellationSettled) {
+                        try {
+                            reader.releaseLock();
+                        } catch (cleanupError) {
+                            cleanupErrors.push(cleanupError);
+                        }
+                    }
+                    reader = undefined;
                 }
                 if (cleanupErrors.length > 0) {
                     throw new AggregateError(

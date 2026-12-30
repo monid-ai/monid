@@ -89,6 +89,86 @@ Deno.test("cloudflared startup: EOF without a URL terminates the child", async (
     stderr.getReader().releaseLock();
 });
 
+Deno.test("cloudflared startup: waits for child exit after successful termination", async () => {
+    let resolveStatus!: (status: Deno.CommandStatus) => void;
+    let statusResolved = false;
+    const status = new Promise<Deno.CommandStatus>((resolve) => {
+        resolveStatus = resolve;
+    }).then((result) => {
+        statusResolved = true;
+        return result;
+    });
+    const stderr = new ReadableStream<Uint8Array>({
+        start(controller) {
+            controller.close();
+        },
+    });
+    const tunnel = cloudflaredTunnel(() => ({
+        stderr,
+        status,
+        kill() {
+            setTimeout(() => {
+                resolveStatus({
+                    success: true,
+                    code: 0,
+                    signal: null,
+                });
+            }, 5);
+        },
+    }));
+
+    await assertRejects(
+        () => tunnel.start(8080),
+        Error,
+        "printed no trycloudflare.com URL",
+    );
+    assert(statusResolved);
+    stderr.getReader().releaseLock();
+});
+
+Deno.test("cloudflared startup: continues child cleanup when reader cancellation stalls", async () => {
+    let resolveCancellation!: () => void;
+    let resolveStatus!: (status: Deno.CommandStatus) => void;
+    let killed = false;
+    const stderr = new ReadableStream<Uint8Array>({
+        start(controller) {
+            controller.enqueue(
+                new TextEncoder().encode("INF Starting tunnel\n"),
+            );
+        },
+        cancel() {
+            return new Promise<void>((resolve) => {
+                resolveCancellation = resolve;
+            });
+        },
+    });
+    const tunnel = cloudflaredTunnel(
+        () => ({
+            stderr,
+            status: new Promise<Deno.CommandStatus>((resolve) => {
+                resolveStatus = resolve;
+            }),
+            kill() {
+                killed = true;
+                resolveStatus({
+                    success: true,
+                    code: 0,
+                    signal: null,
+                });
+            },
+        }),
+        10,
+    );
+
+    await assertRejects(
+        () => tunnel.start(8080),
+        AggregateError,
+        "cleanup also failed",
+    );
+    assert(killed);
+    resolveCancellation();
+});
+
 Deno.test("cloudflared startup: accepts child exit racing with termination", async () => {
     let resolveStatus!: (status: Deno.CommandStatus) => void;
     const status = new Promise<Deno.CommandStatus>((resolve) => {
