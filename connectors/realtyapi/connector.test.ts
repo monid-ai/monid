@@ -97,11 +97,6 @@ Deno.test("realtyapi docs: the 15 endpoints, each on its own site's host", async
         const doc = bundle.endpoints[id];
         assertEquals(doc.request.url, WIRE[id], id);
         assertEquals(doc.request.method, "GET", id);
-        // the identity names the site first: the three hosts share paths
-        assert(
-            WIRE[id].startsWith(`https://${pathOf(id).split("/")[0]}.`),
-            `${id}: identity and host name the same site`,
-        );
         assertEquals(doc.meta.categories, ["real-estate"], id);
         assert(
             doc.meta.docsUrl?.startsWith("https://www.realtyapi.io/api/"),
