@@ -1,0 +1,39 @@
+{
+    "name": "synthetic-indices-bars",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/indices/agg/US500/1/day/2026-12-21/2026-12-29?limit=2&sort=desc"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "symbol": "US500",
+                    "results_count": 2,
+                    "total_count": 6,
+                    "results": [
+                        {
+                            "o": 7406.85009765625,
+                            "h": 7418.02978515625,
+                            "l": 7376.740234375,
+                            "c": 7393.39990234375,
+                            "v": 1845033000,
+                            "t": 1798502400000
+                        },
+                        {
+                            "o": 7395,
+                            "h": 7422.5498046875,
+                            "l": 7379.10009765625,
+                            "c": 7418.97021484375,
+                            "v": 3919760000,
+                            "t": 1798416000000
+                        }
+                    ],
+                    "next_offset": 2
+                }
+            }
+        }
+    ]
+}

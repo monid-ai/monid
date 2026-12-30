@@ -1,0 +1,39 @@
+{
+    "name": "synthetic-crypto-bars",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/crypto/agg/BTCUSD/1/day/2026-12-21/2026-12-29?limit=2&sort=desc"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "symbol": "BTCUSD",
+                    "results_count": 2,
+                    "total_count": 9,
+                    "results": [
+                        {
+                            "o": 49024.36,
+                            "h": 49299.99,
+                            "l": 47735.6,
+                            "c": 48074.98,
+                            "v": 18623.52194,
+                            "t": 1798502400000
+                        },
+                        {
+                            "o": 49282.2,
+                            "h": 49442.39,
+                            "l": 47676.34,
+                            "c": 49024.35,
+                            "v": 19941.53217,
+                            "t": 1798416000000
+                        }
+                    ],
+                    "next_offset": 2
+                }
+            }
+        }
+    ]
+}

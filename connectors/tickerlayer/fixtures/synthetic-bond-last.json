@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-bond-last",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/bond/last/US%3A10Y"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "symbol": "US:10Y",
+                    "rate": 5.07,
+                    "unit": "percent",
+                    "date": "2026-12-29",
+                    "timestamp": 1798502400000
+                }
+            }
+        }
+    ]
+}

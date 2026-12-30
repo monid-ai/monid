@@ -1,0 +1,31 @@
+{
+    "name": "synthetic-commodities-symbols",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30, cut to three rows.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/commodities/symbols"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "symbols": [
+                        {
+                            "symbol": "BRENTUSD",
+                            "name": "Brent crude oil"
+                        },
+                        {
+                            "symbol": "CANOLAUSD",
+                            "name": "Canola / rapeseed"
+                        },
+                        {
+                            "symbol": "COCOAUSD",
+                            "name": "Cocoa"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

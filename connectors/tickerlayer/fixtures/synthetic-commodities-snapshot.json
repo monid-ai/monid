@@ -1,0 +1,27 @@
+{
+    "name": "synthetic-commodities-snapshot",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/commodities/snapshot/XAUUSD"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "symbol": "XAUUSD",
+                    "bid": 3548.84625,
+                    "ask": 3549.53625,
+                    "bid_size": 50,
+                    "ask_size": 35,
+                    "last_price": 3549.19,
+                    "last_timestamp": 1798601772359,
+                    "prev_close": 3543.53,
+                    "change": 5.66,
+                    "change_percent": 0.1597
+                }
+            }
+        }
+    ]
+}

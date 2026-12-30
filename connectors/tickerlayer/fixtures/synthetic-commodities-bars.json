@@ -1,0 +1,39 @@
+{
+    "name": "synthetic-commodities-bars",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/commodities/agg/XAUUSD/1/day/2026-12-21/2026-12-29?limit=2&sort=desc"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "symbol": "XAUUSD",
+                    "results_count": 2,
+                    "total_count": 7,
+                    "results": [
+                        {
+                            "o": 3603.01,
+                            "h": 3623.86,
+                            "l": 3537.24,
+                            "c": 3540.74,
+                            "v": 175587,
+                            "t": 1798502400000
+                        },
+                        {
+                            "o": 3622.26,
+                            "h": 3642.86,
+                            "l": 3581.39,
+                            "c": 3602.95,
+                            "v": 198826,
+                            "t": 1798416000000
+                        }
+                    ],
+                    "next_offset": 2
+                }
+            }
+        }
+    ]
+}

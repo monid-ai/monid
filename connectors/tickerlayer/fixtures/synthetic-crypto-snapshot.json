@@ -1,0 +1,28 @@
+{
+    "name": "synthetic-crypto-snapshot",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/crypto/snapshot/BTCUSD"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "symbol": "BTCUSD",
+                    "bid": 48140.19,
+                    "ask": 48140.2,
+                    "bid_size": 7.5718,
+                    "ask_size": 4.85107,
+                    "last_price": 48136.9,
+                    "last_size": 0.542191,
+                    "last_timestamp": 1798601776430,
+                    "prev_close": 48074.98,
+                    "change": 61.92,
+                    "change_percent": 0.1288
+                }
+            }
+        }
+    ]
+}

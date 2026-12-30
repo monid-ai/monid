@@ -1,0 +1,45 @@
+{
+    "name": "synthetic-markets-sessions",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/markets/sessions?asset=stocks&symbol=US%3AKO&date=2026-12-30"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "market": "US",
+                    "date": "2026-12-30",
+                    "timezone": "America/New_York",
+                    "is_open": true,
+                    "holiday": null,
+                    "sessions": [
+                        {
+                            "phase": "pre_market",
+                            "status": "available",
+                            "start": "2026-12-30T09:00:00.000Z",
+                            "end": "2026-12-30T14:30:00.000Z"
+                        },
+                        {
+                            "phase": "primary",
+                            "status": "open",
+                            "start": "2026-12-30T14:30:00.000Z",
+                            "end": "2026-12-30T21:00:00.000Z"
+                        },
+                        {
+                            "phase": "post_market",
+                            "status": "available",
+                            "start": "2026-12-30T21:00:00.000Z",
+                            "end": "2026-12-31T01:00:00.000Z"
+                        }
+                    ],
+                    "meta": {
+                        "calendar_version": "v1-static-2026-2027"
+                    }
+                }
+            }
+        }
+    ]
+}

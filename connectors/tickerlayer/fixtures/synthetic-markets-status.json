@@ -1,0 +1,32 @@
+{
+    "name": "synthetic-markets-status",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/markets/status?asset=forex&symbol=EURUSD"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "asset": "forex",
+                    "market": "FOREX",
+                    "status": "open",
+                    "is_open": true,
+                    "phase": "primary",
+                    "reason": "Forex session (UTC schedule)",
+                    "timestamp": "2026-12-30T03:36:18.166Z",
+                    "timezone": "UTC",
+                    "local_time": "2026-12-30T03:36:18.166Z",
+                    "meta": {
+                        "calendar_version": "v1-static-2026-2027",
+                        "data_notice": "Market status and holiday calendars are indicative and provided for informational and integration use only. Calendars may change due to local rules, special closures, early closes, or operational events."
+                    },
+                    "symbol": "EURUSD",
+                    "next_close": "2026-12-31T22:00:00.000Z"
+                }
+            }
+        }
+    ]
+}

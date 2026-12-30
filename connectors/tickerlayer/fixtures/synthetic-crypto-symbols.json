@@ -1,0 +1,35 @@
+{
+    "name": "synthetic-crypto-symbols",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30, cut to three rows.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/crypto/symbols"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "symbol": "0GUSD",
+                            "name": "0G",
+                            "type": "crypto"
+                        },
+                        {
+                            "symbol": "1INCHUSD",
+                            "name": "1INCH",
+                            "type": "crypto"
+                        },
+                        {
+                            "symbol": "2ZUSD",
+                            "name": "DoubleZero USD Price",
+                            "type": "crypto"
+                        }
+                    ],
+                    "count": 3
+                }
+            }
+        }
+    ]
+}

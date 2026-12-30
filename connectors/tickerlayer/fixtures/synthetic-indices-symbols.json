@@ -1,0 +1,34 @@
+{
+    "name": "synthetic-indices-symbols",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30, cut to three rows.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/indices/symbols"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "symbols": [
+                        {
+                            "symbol": "AEDXB",
+                            "name": "Dubai General",
+                            "aggregates": true
+                        },
+                        {
+                            "symbol": "AR40",
+                            "name": "Argentina 40",
+                            "aggregates": true
+                        },
+                        {
+                            "symbol": "AT20",
+                            "name": "Austria 20",
+                            "aggregates": true
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
