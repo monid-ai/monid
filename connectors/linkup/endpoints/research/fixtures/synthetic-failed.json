@@ -1,0 +1,54 @@
+{
+    "name": "synthetic-failed",
+    "description": "linkup#research: the task is created, then Linkup reports it failed",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "00000000-0000-4000-8000-000000000000",
+                    "type": "research",
+                    "status": "pending",
+                    "createdAt": "2026-01-01T00:00:00.000Z",
+                    "updatedAt": "2026-01-01T00:00:00.000Z",
+                    "input": {
+                        "q": "What does example.com say?",
+                        "mode": "auto",
+                        "outputType": "sourcedAnswer",
+                        "reasoningDepth": "S"
+                    },
+                    "output": null,
+                    "error": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/00000000-0000-4000-8000-000000000000"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "00000000-0000-4000-8000-000000000000",
+                    "type": "research",
+                    "status": "failed",
+                    "createdAt": "2026-01-01T00:00:00.000Z",
+                    "updatedAt": "2026-01-01T00:00:00.000Z",
+                    "input": {
+                        "q": "What does example.com say?",
+                        "mode": "auto",
+                        "outputType": "sourcedAnswer",
+                        "reasoningDepth": "S"
+                    },
+                    "output": null,
+                    "error": "The research could not be completed"
+                }
+            }
+        }
+    ]
+}
