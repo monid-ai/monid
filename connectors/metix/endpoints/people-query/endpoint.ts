@@ -1,4 +1,5 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { QUERY_NOTES } from "../../schema/common.ts";
 import { zMetixPeopleQueryBody } from "./schema/inputs.ts";
 
 /** POST /v1/people/query — structured search over people, one credit per
@@ -24,6 +25,13 @@ export default defineEndpoint({
             "IDs returned.",
         docsUrl: "https://platform.metix.ai/docs/api/people",
         categories: ["people-enrichment"],
+        notes: [
+            ...QUERY_NOTES,
+            "`current_seniority` takes one of Intern, Specialist, Senior, " +
+            "Manager, Head, Director, Vice President, President/Vice " +
+            "President, C-Level, Partner, Founder, Owner. A lower-case " +
+            "spelling matches nothing rather than erroring.",
+        ],
     },
     request: { method: "POST", path: "/v1/people/query" },
     // `size` REQUIRED at the binding (design D25 — the mirror stays the

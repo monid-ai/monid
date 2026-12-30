@@ -1,5 +1,29 @@
 import { assert, assertEquals } from "@std/assert";
-import { testBundle } from "@shared/testing";
+import type { Fixture } from "@shared/testing";
+import {
+    loadFixture,
+    runEndpoint,
+    testBundle,
+    testSealedUnit,
+} from "@shared/testing";
+import { fromFileUrl } from "@std/path";
+
+const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+
+/** Any endpoint answers for all of them: they share one `fromError`. */
+async function answer(fixture: Fixture) {
+    return await runEndpoint({
+        unit: await testSealedUnit("metix#v1/people/query"),
+        input: {
+            body: {
+                where: { all: [{ field: "skills", match: "x" }] },
+                size: 1,
+            },
+        },
+        mode: "replay",
+        fixture,
+    });
+}
 
 Deno.test("metix: seven sync docs, one pool, block rates 25 and 5, one composite", async () => {
     const bundle = await testBundle();
@@ -16,8 +40,8 @@ Deno.test("metix: seven sync docs, one pool, block rates 25 and 5, one composite
         "metix#v1/people/query",
     ]);
 
-    // Every doc: POST, one credit pool, no vendor meter to read, no error
-    // or output rewriting, and no async lifecycle.
+    // Every doc: POST, one credit pool, no vendor meter to read, no success
+    // rewriting, and no async lifecycle.
     for (const id of ids) {
         const doc = bundle.endpoints[id];
         assertEquals(doc.request.method, "POST", id);
@@ -27,17 +51,22 @@ Deno.test("metix: seven sync docs, one pool, block rates 25 and 5, one composite
         );
         assertEquals(Object.keys(doc.usage.credits), ["default"], id);
         assertEquals(doc.usage.consolidate, undefined, id);
-        assertEquals(doc.output?.fromError, undefined, id);
         assertEquals(doc.output?.fromResponse, undefined, id);
         assertEquals(doc.input.toRequest, undefined, id);
         assertEquals(doc.lifecycle, undefined, id);
     }
 
-    // One auth fn across the provider, interned once.
+    // One auth fn and one error projection across the provider, each
+    // interned once.
     const authKeys = new Set(
         ids.map((id) => bundle.endpoints[id].auth.inject.$fn.key),
     );
     assertEquals(authKeys.size, 1);
+    const errorKeys = new Set(
+        ids.map((id) => bundle.endpoints[id].output?.fromError?.$fn.key),
+    );
+    assertEquals(errorKeys.size, 1);
+    assert(!errorKeys.has(undefined), "every endpoint projects its errors");
 
     // The three searches and the three reads are each one interned
     // estimate fn per FAMILY? No: each reads a differently-named field, so
@@ -107,4 +136,57 @@ Deno.test("metix: seven sync docs, one pool, block rates 25 and 5, one composite
             );
         }
     }
+});
+
+Deno.test("metix errors about the account: neutral, whatever Metix wrote", async () => {
+    const neutral = {
+        code: "provider_unavailable",
+        message: "Service temporarily unavailable. Retry later.",
+    };
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-out-of-credits.json`,
+    );
+    const result = await answer(fixture);
+    assertEquals(result.httpStatus, 402);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.output, neutral);
+
+    // Fails closed: a disabled key, a server fault, a code this connector
+    // has never seen, and a body that is not Metix's envelope at all.
+    for (
+        const [status, body] of [
+            [403, {
+                code: 403,
+                msg: "API key is disabled",
+                error_code: "forbidden",
+            }],
+            [500, { code: 500, msg: "boom", error_code: "internal_error" }],
+            [400, { code: 400, msg: "new", error_code: "some_future_code" }],
+            [502, "<html>Bad gateway</html>"],
+        ] as const
+    ) {
+        const changed = structuredClone(fixture);
+        changed.calls[0].res = { status, body };
+        const other = await answer(changed);
+        assertEquals(other.httpStatus, status);
+        assertEquals(other.output, neutral);
+    }
+});
+
+Deno.test("metix rate limited: the delay reaches the caller, the account's limit does not", async () => {
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-rate-limited.json`,
+    );
+    const result = await answer(fixture);
+    assertEquals(result.httpStatus, 429);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    const limited = {
+        code: "rate_limited",
+        message: "Too many requests right now. Retry later.",
+    };
+    assertEquals(result.output, { ...limited, retry_after_seconds: 7 });
+
+    const bare = structuredClone(fixture);
+    bare.calls[0].res.body = { code: 429, error_code: "rate_limited" };
+    assertEquals((await answer(bare)).output, limited);
 });

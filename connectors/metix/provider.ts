@@ -19,28 +19,26 @@ import { defineProvider, presets } from "@shared/core";
  * block with `dynamicCost.formula` (the settle), `preflightMaxCost.formula`
  * (the estimate), `resultPath` (what to count) and `priceVersion`. The
  * models below are a transcription of that block at
- * `usage-pricing-v2026-09-20`, not an interpretation of prose.
+ * `usage-pricing-v2026-11-30`, not an interpretation of prose.
  *
  * NO `usage.consolidate` (design D27 — it is optional, and pdl, clay and
  * tinyfish ship without one). Metix reports no meter the fns can read:
  * the success envelope is `{code, msg, data}` with the IDs, a `total` and
  * a `next` cursor and no billing field, and the response headers carry
- * only `x-mira-request-id` and `x-trace-id` (plus `Retry-After` on a 429).
+ * request ids and the rate limit but no charge.
  * There is no claim to lift, so the derived fold settles every run. The
  * contact endpoints, which DO report `summary.charged_credits`, are a
  * later phase and will bring a consolidate with them.
  *
- * NO `output.fromError` either: refusals are real HTTP statuses (401 on a
- * missing or invalid key, 400 on a query the vocabulary refuses, 429 with
- * `Retry-After`), and the body's `code` only mirrors the status line. The
- * engine zero-bills every non-2xx envelope on its own.
+ * ERRORS are real HTTP statuses, and `output.fromError` splits them by whose
+ * problem they are. One operator key serves every caller, so an error about
+ * the ACCOUNT (401, 402, 403, and anything unrecognized) must not reach the
+ * caller as Metix wrote it: the 402 message carries the account's balance and
+ * a link to top it up. An error about the REQUEST keeps its code, message and
+ * docs link, which is what an agent repairs the call with.
  *
- * NO `output.fromResponse`: the `{code, msg, data}` envelope rides through
- * untouched, which is what Metix's own MCP server does. Lifting `$.data`
- * on success would cost a refusal its `error_code` and `docs_url` — the
- * two fields the vendor designs for an agent to recover from a 4xx by
- * fetching the named page as markdown — or make the output shape depend
- * on the status, which is worse than two redundant keys.
+ * NO `output.fromResponse`: the `{code, msg, data}` envelope of a success
+ * rides through untouched, as it does through Metix's own MCP server.
  *
  * `usage.evidence` below is the provider-wide default for the six leaf
  * PER_UNIT docs: count the one result array the response carries, which
@@ -69,32 +67,16 @@ export default defineProvider({
             "Every search returns encrypted string IDs and no record data. " +
             "Reading records is a second call to the matching detail " +
             "endpoint, capped at 100 IDs per request.",
-            "A leaf in the `where` tree carries exactly one operator, so a " +
-            "bounded range is an `all` of two leaves. This is a cross-field " +
-            "rule and cannot be expressed in the compiled schema.",
-            "Category fields are matched exactly, including case: " +
-            "`current_seniority` takes one of Intern, Specialist, Senior, " +
-            "Manager, Head, Director, Vice President, President/Vice " +
-            "President, C-Level, Partner, Founder, Owner, and a lower-case " +
-            "spelling matches nothing rather than erroring.",
-            "The live field vocabulary is GET /contract " +
-            "(querySpecByEntity), which also states the operators each " +
-            "field accepts. A field name outside that list is refused with " +
-            "HTTP 400 error_code query_spec, before anything is charged.",
-            "Read `total` before paging. It says whether a filter is narrow " +
-            "enough to be worth walking, and looking at it costs nothing. " +
-            'It is an exact integer below 100000 and the string "100000+" ' +
-            "at or above it, so code that assumes a number breaks on the " +
-            "banded form.",
             "An ID this API did not issue is refused with HTTP 400 " +
-            "error_code invalid_id naming the offending index, NOT " +
+            "`invalid_id` naming the offending index, NOT " +
             "reported as not found, and it costs nothing. Sending one " +
             "dataset's ID to another dataset's read is the same refusal, " +
             "so IDs are not interchangeable between people, jobs and " +
             "companies.",
-            "Rate limits are 60 requests per minute per key and 120 per " +
-            "client address, answered past either with HTTP 429 and a " +
-            "Retry-After header in seconds.",
+            "`provider_unavailable` means the service cannot take the call " +
+            "right now, not that the request is wrong: retry later. " +
+            "`rate_limited` carries `retry_after_seconds` when it is known. " +
+            "Neither is charged.",
         ],
     },
     auth: {
@@ -124,6 +106,58 @@ export default defineProvider({
     // Nothing here is near the 60 s line where an async lifecycle would be
     // the right shape instead.
     timeouts: { requestMs: 60_000, runMs: 60_000 },
+    output: {
+        /** `{code, message}`, plus `docs_url` when the caller can act on it.
+         *  An ALLOWLIST keyed on Metix's stable `error_code`, so a code this
+         *  connector has not met fails closed to the neutral answer. The
+         *  HTTP status stays Metix's own: this hook cannot change it. */
+        fromError: ({ data, utils }) => {
+            const code = utils.json.optionalGet(data.output, "$.error_code");
+            if (code === "rate_limited") {
+                // `data.limit_subject` names which of the ACCOUNT's limits
+                // was reached, so only the delay is passed on.
+                const wait = utils.json.optionalGet(
+                    data.output,
+                    "$.data.retry_after_seconds",
+                );
+                return {
+                    code: "rate_limited",
+                    message: "Too many requests right now. Retry later.",
+                    ...(typeof wait === "number"
+                        ? { retry_after_seconds: wait }
+                        : {}),
+                };
+            }
+            const aboutTheRequest = [
+                "query_spec",
+                "unsupported_query_field",
+                "unavailable_field",
+                "unsupported_source_field",
+                "renamed_source_field",
+                "invalid_request",
+                "validation_error",
+                "invalid_id",
+                "invalid_cursor",
+                "request_too_large",
+                "dsl_generation_invalid",
+            ];
+            if (typeof code !== "string" || !aboutTheRequest.includes(code)) {
+                return {
+                    code: "provider_unavailable",
+                    message: "Service temporarily unavailable. Retry later.",
+                };
+            }
+            const message = utils.json.optionalGet(data.output, "$.msg");
+            const docsUrl = utils.json.optionalGet(data.output, "$.docs_url");
+            return {
+                code,
+                message: typeof message === "string"
+                    ? message
+                    : "The request was refused.",
+                ...(typeof docsUrl === "string" ? { docs_url: docsUrl } : {}),
+            };
+        },
+    },
     usage: {
         /** The one pool the account meters (design D26). */
         credits: { default: { label: "Metix API Credits" } },

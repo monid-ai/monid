@@ -2,6 +2,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import type { Json } from "@shared/core";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -32,19 +33,8 @@ Deno.test("metix#v1/people/query happy (synthetic): 2 IDs settle one block", asy
         credits: { default: 1 },
         evidence: { RESULT: 2 },
     });
-    // The envelope rides through untouched and carries no billing field.
-    const output = result.output as Record<string, Json>;
-    assertEquals(output.code, 200);
-    assertEquals(output.msg, "ok");
-    assertEquals("usage" in output, false);
-    assertEquals("credits" in output, false);
-    assertEquals("charged_credits" in output, false);
-    const data = output.data as Record<string, Json>;
-    assertEquals((data.profile_ids as Json[]).length, 2);
-    assertEquals(data.total, 5456);
-    // The cursor is handed back verbatim: a caller can use it, because
-    // reading the next page needs no credential the engine withholds.
-    assertEquals(typeof data.next, "string");
+    // The envelope reaches the caller exactly as Metix sent it.
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
 Deno.test("metix#v1/people/query empty (synthetic): no matches bills 0", async () => {
@@ -68,12 +58,8 @@ Deno.test("metix#v1/people/query empty (synthetic): no matches bills 0", async (
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
-    const data = (result.output as Record<string, Json>).data as Record<
-        string,
-        Json
-    >;
-    assertEquals(data.profile_ids, []);
-    assertEquals(data.next, null);
+    // The envelope reaches the caller exactly as Metix sent it.
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
 Deno.test("metix#v1/people/query provider error (401): data, zero usage", async () => {
@@ -90,14 +76,12 @@ Deno.test("metix#v1/people/query provider error (401): data, zero usage", async 
     assertEquals(result.httpStatus, 401);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
-    // The refusal keeps error_code and docs_url, which is how an agent
-    // recovers: fetch docs_url with .md added ahead of the fragment.
-    const output = result.output as Record<string, Json>;
-    assertEquals(output.error_code, "invalid_api_key");
-    assertEquals(
-        output.docs_url,
-        "https://platform.metix.ai/docs/quickstart#run",
-    );
+    // One operator key serves every caller, so a problem with that key is
+    // not the caller's to read about.
+    assertEquals(result.output, {
+        code: "provider_unavailable",
+        message: "Service temporarily unavailable. Retry later.",
+    });
 });
 
 Deno.test("metix#v1/people/query refused query (400): translated before billing", async () => {
@@ -121,10 +105,15 @@ Deno.test("metix#v1/people/query refused query (400): translated before billing"
     assertEquals(result.httpStatus, 400);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
-    assertEquals(
-        (result.output as Record<string, Json>).error_code,
-        "query_spec",
-    );
+    // The caller can repair this one, so the code, message and docs page
+    // come through; the trace id and the envelope do not.
+    assertEquals(result.output, {
+        code: "query_spec",
+        message: "Field 'current_title' is free text. It takes match, eq, in " +
+            "or exists. gte, gt, lte and lt compare numbers and dates only.",
+        docs_url:
+            "https://platform.metix.ai/docs/reference/errors#query-refusals",
+    });
 });
 
 Deno.test("metix#v1/people/query: the schema gate — size required, strict, bounds", async () => {
@@ -182,6 +171,16 @@ Deno.test("metix#v1/people/query: the schema gate — size required, strict, bou
             fixture,
         });
         assertEquals(ok.isProviderError, false, JSON.stringify(body));
+    }
+});
+
+Deno.test("metix#v1/people/query estimate: blocks of 25", async () => {
+    const unit = await testSealedUnit("metix#v1/people/query");
+    for (const [size, credits] of [[1, 1], [25, 1], [26, 2], [10000, 400]]) {
+        assertEquals(
+            await estimateEndpoint(unit, { body: { where, size } }),
+            { credits: { default: credits }, evidence: { RESULT: size } },
+        );
     }
 });
 

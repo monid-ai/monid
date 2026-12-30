@@ -1,4 +1,5 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { QUERY_NOTES } from "../../schema/common.ts";
 import { zMetixCompaniesQueryBody } from "./schema/inputs.ts";
 
 /** POST /v1/companies/query — structured search over companies, one
@@ -23,6 +24,7 @@ export default defineEndpoint({
             "IDs returned.",
         docsUrl: "https://platform.metix.ai/docs/api/companies",
         categories: ["company-enrichment"],
+        notes: QUERY_NOTES,
     },
     request: { method: "POST", path: "/v1/companies/query" },
     // `size` REQUIRED at the binding — see people-query.

@@ -2,6 +2,7 @@ import { assertEquals, assertRejects } from "@std/assert";
 import type { Json } from "@shared/core";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -31,25 +32,8 @@ Deno.test("metix#v1/companies/query happy (recorded): 3 IDs, EXACT total, last p
         credits: { default: 1 },
         evidence: { RESULT: 3 },
     });
-    // The envelope rides through untouched and carries no billing field:
-    // `usage.consolidate` is absent because there is no vendor meter to
-    // lift, so nothing can be left behind in the output either.
-    const output = result.output as Record<string, Json>;
-    assertEquals(output.code, 200);
-    assertEquals(output.msg, "ok");
-    assertEquals("usage" in output, false);
-    assertEquals("credits" in output, false);
-    assertEquals("charged_credits" in output, false);
-    const data = (result.output as Record<string, Json>).data as Record<
-        string,
-        Json
-    >;
-    assertEquals((data.company_ids as Json[]).length, 3);
-    // An EXACT integer total, in contrast with the jobs search's banded
-    // "100000+": the contract declares the union because both occur.
-    assertEquals(data.total, 3);
-    // A null cursor is how a caller knows to stop.
-    assertEquals(data.next, null);
+    // The envelope reaches the caller exactly as Metix sent it.
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
 Deno.test("metix#v1/companies/query provider error (401): zero usage", async () => {
@@ -66,6 +50,12 @@ Deno.test("metix#v1/companies/query provider error (401): zero usage", async () 
     assertEquals(result.httpStatus, 401);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
+    // One operator key serves every caller, so a problem with that key is
+    // not the caller's to read about.
+    assertEquals(result.output, {
+        code: "provider_unavailable",
+        message: "Service temporarily unavailable. Retry later.",
+    });
 });
 
 Deno.test("metix#v1/companies/query: the schema gate", async () => {
@@ -97,6 +87,16 @@ Deno.test("metix#v1/companies/query: the schema gate", async () => {
         fixture,
     });
     assertEquals(ok.isProviderError, false);
+});
+
+Deno.test("metix#v1/companies/query estimate: blocks of 25", async () => {
+    const unit = await testSealedUnit("metix#v1/companies/query");
+    for (const [size, credits] of [[1, 1], [25, 1], [26, 2], [10000, 400]]) {
+        assertEquals(
+            await estimateEndpoint(unit, { body: { where, size } }),
+            { credits: { default: credits }, evidence: { RESULT: size } },
+        );
+    }
 });
 
 Deno.test({

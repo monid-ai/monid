@@ -2,6 +2,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import type { Json } from "@shared/core";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -31,22 +32,8 @@ Deno.test("metix#entity/v1/profiles/detail-by-id happy (synthetic): found is a C
         credits: { default: 1 },
         evidence: { RESULT: 2 },
     });
-    // The envelope rides through untouched and carries no billing field:
-    // `usage.consolidate` is absent because there is no vendor meter to
-    // lift, so nothing can be left behind in the output either.
-    const output = result.output as Record<string, Json>;
-    assertEquals(output.code, 200);
-    assertEquals(output.msg, "ok");
-    assertEquals("usage" in output, false);
-    assertEquals("credits" in output, false);
-    assertEquals("charged_credits" in output, false);
-    const data = (result.output as Record<string, Json>).data as Record<
-        string,
-        Json
-    >;
-    assertEquals(data.found, 2);
-    assertEquals(data.not_found, []);
-    assertEquals((data.results as Json[]).length, 2);
+    // The envelope reaches the caller exactly as Metix sent it.
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
 Deno.test("metix#entity/v1/profiles/detail-by-id none found (synthetic): bills 0", async () => {
@@ -72,12 +59,8 @@ Deno.test("metix#entity/v1/profiles/detail-by-id none found (synthetic): bills 0
     // Not-found results are free, and a zero count must settle zero rather
     // than rounding one empty block up to a credit.
     assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
-    const data = (result.output as Record<string, Json>).data as Record<
-        string,
-        Json
-    >;
-    assertEquals(data.found, 0);
-    assertEquals((data.not_found as Json[]).length, 2);
+    // The envelope reaches the caller exactly as Metix sent it.
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
 Deno.test("metix#entity/v1/profiles/detail-by-id provider error (401): zero usage", async () => {
@@ -94,6 +77,12 @@ Deno.test("metix#entity/v1/profiles/detail-by-id provider error (401): zero usag
     assertEquals(result.httpStatus, 401);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
+    // One operator key serves every caller, so a problem with that key is
+    // not the caller's to read about.
+    assertEquals(result.output, {
+        code: "provider_unavailable",
+        message: "Service temporarily unavailable. Retry later.",
+    });
 });
 
 Deno.test("metix#entity/v1/profiles/detail-by-id: the schema gate — 1 to 100 IDs", async () => {
@@ -107,6 +96,8 @@ Deno.test("metix#entity/v1/profiles/detail-by-id: the schema gate — 1 to 100 I
         { profile_ids: Array(101).fill("x") },
         { profile_ids: "SyNtHeTiCpRoFiLe0000A1" },
         { profile_ids: [1, 2] },
+        // Strict: Metix ignores a misspelled key and bills the whole record.
+        { profile_ids: ids, _sourc: ["name"] },
         { job_ids: ids },
     ];
     for (const body of rejected) {
@@ -124,9 +115,7 @@ Deno.test("metix#entity/v1/profiles/detail-by-id: the schema gate — 1 to 100 I
         { profile_ids: ids, _source: false },
         { profile_ids: ids, _source: ["full_name", "experience.company"] },
         { profile_ids: ids, _source: null },
-        // NOT strict, faithfully: unlike the search routes the vendor does
-        // not declare additionalProperties false here, and it accepts
-        // `source` as an alias for `_source`.
+        // The vendor's own alias for `_source`.
         { profile_ids: ids, source: ["full_name"] },
     ];
     for (const body of passing) {
@@ -157,12 +146,24 @@ Deno.test("metix#entity/v1/profiles/detail-by-id invalid id (recorded 400): zero
     // An ID this API did not issue is REFUSED, not reported as not found,
     // and the message names the offending index. Verified live: a company
     // ID sent to the jobs read answers the same 400 and settles zero.
-    const output = result.output as Record<string, Json>;
-    assertEquals(output.error_code, "invalid_id");
-    assertEquals(
-        output.docs_url,
-        "https://platform.metix.ai/docs/reference/errors#invalid-ids",
-    );
+    assertEquals(result.output, {
+        code: "invalid_id",
+        message: "job_ids[5] is not a job ID from this API. Send an ID that " +
+            "POST /v1/jobs/query returned, unchanged.",
+        docs_url: "https://platform.metix.ai/docs/reference/errors#invalid-ids",
+    });
+});
+
+Deno.test("metix#entity/v1/profiles/detail-by-id estimate: every requested ID, in blocks of 5", async () => {
+    const unit = await testSealedUnit("metix#entity/v1/profiles/detail-by-id");
+    for (const [count, credits] of [[1, 1], [5, 1], [6, 2], [100, 20]]) {
+        assertEquals(
+            await estimateEndpoint(unit, {
+                body: { profile_ids: Array(count).fill("x") },
+            }),
+            { credits: { default: credits }, evidence: { RESULT: count } },
+        );
+    }
 });
 
 Deno.test({
