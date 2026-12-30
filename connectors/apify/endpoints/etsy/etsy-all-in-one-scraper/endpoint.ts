@@ -1,0 +1,157 @@
+import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { zEtsyAllInOneScraperBody } from "./schema/inputs.ts";
+
+/**
+ * khadinakbar/etsy-all-in-one-scraper — Scrape Etsy Products, Shops and Reviews.
+ *
+ * PURE DATA: the async machinery (lifecycle + fromError + the generic
+ * usage.evidence) is inherited leaf-wise from the apify provider; the
+ * actorId is baked into the start path (owner/name → owner~name, the
+ * Apify composite-id form).
+ */
+export default defineEndpoint({
+    meta: {
+        displayName: "Scrape Etsy Products, Shops and Reviews",
+        summary:
+            "Etsy products, shops and reviews from keywords or Etsy URLs " +
+            "in six markets, with optional full product details.",
+        description:
+            "Searches Etsy by keyword or reads pasted search, product and shop " +
+            "URLs in the US, UK, Canada, Australia, Ireland or Germany, and " +
+            "returns listings with price, currency, shop, rating and badges. " +
+            "Optional switches add full product pages (description, " +
+            "materials, tags, variations, shipping), product reviews, a shop " +
+            "summary row and a shop's full review history. One row per " +
+            "product, shop or review.",
+        docsUrl: "https://apify.com/khadinakbar/etsy-all-in-one-scraper",
+        categories: ["etsy"],
+        notes: [
+            "includeProductDetails bills each product as a product-detail " +
+            "row; includeReviews (needs details) adds result-item review " +
+            "rows; includeFullReviewHistory adds review-history rows per shop " +
+            "URL; includeShopSummary adds one result-item row per shop URL. " +
+            "All four default off here (the actor's own default for the shop " +
+            "summary is on).",
+            "maxResults is a run total split across all search queries.",
+        ],
+    },
+    endpoint: "/khadinakbar/etsy-all-in-one-scraper",
+    request: {
+        method: "POST",
+        path: "/v2/acts/khadinakbar~etsy-all-in-one-scraper/runs",
+    },
+    input: {
+        schema: {
+            body: zEtsyAllInOneScraperBody.extend({
+                // the limiting knobs, floored and capped at the binding so
+                // the estimate is deducible (D25); defaults are the actor's
+                // published defaults; caps: maxResults and
+                // maxReviewHistoryPerShop 1000 are ours (published maximum
+                // 5000), maxReviewsPerProduct 100 is published
+                maxResults: zEtsyAllInOneScraperBody.shape.maxResults.unwrap()
+                    .min(1).max(1000).default(50),
+                maxReviewsPerProduct: zEtsyAllInOneScraperBody.shape
+                    .maxReviewsPerProduct.unwrap().min(1).max(100).default(10),
+                maxReviewHistoryPerShop: zEtsyAllInOneScraperBody.shape
+                    .maxReviewHistoryPerShop.unwrap().min(1).max(1000)
+                    .default(100),
+                // billed add-ons: off unless asked
+                includeProductDetails: zEtsyAllInOneScraperBody.shape
+                    .includeProductDetails.unwrap().default(false),
+                includeReviews: zEtsyAllInOneScraperBody.shape.includeReviews
+                    .unwrap().default(false),
+                includeShopSummary: zEtsyAllInOneScraperBody.shape
+                    .includeShopSummary.unwrap().default(false),
+                includeFullReviewHistory: zEtsyAllInOneScraperBody.shape
+                    .includeFullReviewHistory.unwrap().default(false),
+            }),
+        },
+    },
+    usage: {
+        /** The WHOLE published card (design D29): every charge event the
+         *  actor publishes is a line, ids normalize from the event names
+         *  (D28), amounts are the Business-tier rates. */
+        model: {
+            kind: UsageModelKind.COMPOSITE,
+            components: {
+                actor_start: {
+                    kind: UsageModelKind.PER_CALL,
+                    label: "actor start",
+                    // vendor charge event: "apify-actor-start"
+                    // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-12-24 GOLD tier
+                    consumes: { credit: "default", amount: 0.00005 },
+                },
+                result_item: {
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.RESULT,
+                    label: "products",
+                    description:
+                        "listing, shop-summary and product-review rows",
+                    // vendor charge event: "result-item"
+                    // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-12-24 GOLD tier
+                    consumes: { credit: "default", amount: 0.0024 },
+                },
+                product_detail: {
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.RESULT,
+                    label: "full product details",
+                    description: "includeProductDetails",
+                    // vendor charge event: "product-detail"
+                    // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-12-24 GOLD tier
+                    consumes: { credit: "default", amount: 0.0071 },
+                },
+                review_history: {
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.RESULT,
+                    label: "shop review-history rows",
+                    description: "includeFullReviewHistory, per shop URL",
+                    // vendor charge event: "review-history"
+                    // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-12-24 GOLD tier
+                    consumes: { credit: "default", amount: 0.0031 },
+                },
+            },
+        },
+        estimate: ({ data }) => {
+            const body = data.input.body;
+            // "Maximum number of results to extract total" — a run total
+            const details = body.includeProductDetails;
+            const shops = (body.startUrls ?? []).filter((source) =>
+                source.url.includes("/shop/")
+            ).length;
+            // reviews need details: maxReviewsPerProduct per product
+            const reviews = details && body.includeReviews
+                ? body.maxResults * body.maxReviewsPerProduct
+                : 0;
+            // one summary row per shop URL, outside maxResults
+            const summaries = body.includeShopSummary ? shops : 0;
+            return {
+                counts: {
+                    result_item: (details ? 0 : body.maxResults) + reviews +
+                        summaries,
+                    product_detail: details ? body.maxResults : 0,
+                    review_history: body.includeFullReviewHistory
+                        ? shops * body.maxReviewHistoryPerShop
+                        : 0,
+                },
+            };
+        },
+        /** OVERRIDES the provider evidence: delivered rows bill on the
+         *  product line the details switch selects. Review and review-
+         *  history rows cannot be told apart from product rows without a
+         *  published output schema, so they are counted on that line too. */
+        evidence: ({ data, utils }) => {
+            const rows = Array.isArray(data.output) ? data.output : [];
+            const body = data.input.body ?? {};
+            const details =
+                utils.json.optionalGet(body, "$.includeProductDetails") ===
+                    true;
+            return {
+                counts: {
+                    result_item: details ? 0 : rows.length,
+                    product_detail: details ? rows.length : 0,
+                    review_history: 0,
+                },
+            };
+        },
+    },
+});

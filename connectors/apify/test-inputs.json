@@ -319,6 +319,148 @@
         "getFollowers": true,
         "getFollowing": false
     },
+    "khadinakbar/aliexpress-all-in-one-scraper": {
+        "searchQuery": "wireless earbuds",
+        "maxResults": 2
+    },
+    "khadinakbar/amazon-bestsellers-scraper": {
+        "startUrls": [
+            {
+                "url": "https://www.amazon.com/gp/bestsellers/electronics"
+            }
+        ],
+        "maxItemsPerCategory": 2,
+        "maxItemsTotal": 2
+    },
+    "khadinakbar/cargurus-scraper": {
+        "country": "US",
+        "postalCode": "10001",
+        "maxResults": 2
+    },
+    "khadinakbar/etsy-all-in-one-scraper": {
+        "searchQueries": [
+            "handmade necklace"
+        ],
+        "maxResults": 2
+    },
+    "khadinakbar/foundit-jobs-scraper": {
+        "keywords": "data engineer",
+        "maxResults": 2
+    },
+    "khadinakbar/github-deep-scraper": {
+        "mode": "repo",
+        "repo": "facebook/react",
+        "maxResults": 2
+    },
+    "khadinakbar/google-patents-scraper": {
+        "mode": "search",
+        "searchQuery": "solid state battery electrolyte",
+        "maxResults": 2
+    },
+    "khadinakbar/importyeti-scraper": {
+        "searchQueries": [
+            "Patagonia"
+        ],
+        "maxResultsPerQuery": 2
+    },
+    "khadinakbar/instagram-highlights-scraper": {
+        "usernames": [
+            "instagram"
+        ],
+        "maxHighlightsPerUser": 2,
+        "maxStoriesPerHighlight": 2,
+        "maxTotalItems": 2
+    },
+    "khadinakbar/monster-jobs-scraper": {
+        "searchQuery": "software engineer",
+        "location": "Remote",
+        "maxResults": 2
+    },
+    "khadinakbar/myntra-product-scraper": {
+        "search": "nike running shoes",
+        "maxItems": 2
+    },
+    "khadinakbar/pinterest-profile-scraper": {
+        "usernames": [
+            "nike",
+            "marthastewart"
+        ],
+        "maxItems": 2
+    },
+    "khadinakbar/reddit-posts-comments-scraper": {
+        "subredditUrls": [
+            "https://www.reddit.com/r/MachineLearning"
+        ],
+        "maxPosts": 2,
+        "maxCommentsPerPost": 2
+    },
+    "khadinakbar/search-bluesky-posts": {
+        "searchQuery": "open source",
+        "maxResults": 2
+    },
+    "khadinakbar/telegram-channel-scraper": {
+        "channels": [
+            "telegram"
+        ],
+        "maxMessagesPerChannel": 2
+    },
+    "khadinakbar/telegram-keyword-search-scraper": {
+        "queries": [
+            "bitcoin"
+        ],
+        "maxResultsPerQuery": 2
+    },
+    "khadinakbar/tiktok-ads-scraper": {
+        "maxResults": 2
+    },
+    "khadinakbar/tiktok-shop-creators-scraper": {
+        "searchQueries": [
+            "tiktok shop finds"
+        ],
+        "maxProfilesPerQuery": 2,
+        "maxPagesPerQuery": 1,
+        "maxProfilesScanned": 2,
+        "maxTotalCreators": 2
+    },
+    "khadinakbar/tiktok-trending-hashtags-scraper": {
+        "country": "US",
+        "timePeriod": "7",
+        "maxResults": 2
+    },
+    "khadinakbar/tiktok-trending-videos-scraper": {
+        "feed": "explore",
+        "maxResults": 2
+    },
+    "khadinakbar/uspto-trademark-batch-search": {
+        "searchTerms": [
+            "just do it"
+        ],
+        "maxResultsPerTerm": 2,
+        "maxResults": 2
+    },
+    "khadinakbar/visa-sponsored-jobs-scraper": {
+        "searchQuery": "engineer",
+        "maxResults": 2
+    },
+    "khadinakbar/vk-groups-scraper": {
+        "targets": [
+            "vk"
+        ],
+        "maxGroups": 2
+    },
+    "khadinakbar/walmart-reviews-scraper": {
+        "mode": "itemIds",
+        "itemIds": [
+            "17835006350"
+        ],
+        "maxReviewsPerProduct": 2
+    },
+    "khadinakbar/x-twitter-search-scraper": {
+        "queries": [
+            "ai agents"
+        ],
+        "maxResults": 2
+    },
     "practicaltools/apify-reddit-api": {
         "searches": [
             "deno"

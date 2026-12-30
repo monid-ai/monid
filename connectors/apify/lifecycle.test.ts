@@ -164,6 +164,76 @@ const CHAIN_COUNTS: Record<string, Record<string, number>> = {
         videoprocessed: 2,
         default_dataset_item: 2,
     },
+    // ---- khadinakbar actors (add-apify-khadinakbar-actors): the shared
+    // chain's two {id,title} rows land on the main line; input-gated
+    // add-on lines stay 0 (their switches are off in test-inputs.json)
+    "khadinakbar/aliexpress-all-in-one-scraper": {
+        result: 2,
+        detailed_result: 0,
+    },
+    "khadinakbar/cargurus-scraper": { listing_scraped: 2, details_added: 0 },
+    "khadinakbar/etsy-all-in-one-scraper": {
+        result_item: 2,
+        product_detail: 0,
+        review_history: 0,
+    },
+    "khadinakbar/foundit-jobs-scraper": { job_found: 2, job_enriched: 0 },
+    "khadinakbar/github-deep-scraper": { result: 2, deep_result: 0 },
+    "khadinakbar/google-patents-scraper": {
+        patent_found: 2,
+        patent_detailed: 0,
+    },
+    "khadinakbar/instagram-highlights-scraper": {
+        story_item: 2,
+        highlight_found: 0,
+        active_story_lookup: 0,
+    },
+    "khadinakbar/monster-jobs-scraper": {
+        job_found: 2,
+        job_detail_enriched: 0,
+    },
+    "khadinakbar/myntra-product-scraper": {
+        product_scraped: 2,
+        product_detailed: 0,
+    },
+    "khadinakbar/search-bluesky-posts": {
+        post_scraped: 2,
+        profile_scraped: 0,
+        follower_scraped: 0,
+    },
+    "khadinakbar/telegram-channel-scraper": { message: 2, channel_info: 0 },
+    "khadinakbar/tiktok-shop-creators-scraper": {
+        showcase_checked: 2,
+        creator_scraped: 2,
+        profile_enriched: 0,
+    },
+    "khadinakbar/tiktok-trending-hashtags-scraper": {
+        hashtag_extracted: 2,
+        hashtag_deep_dive: 0,
+    },
+    "khadinakbar/uspto-trademark-batch-search": {
+        trademark_result: 2,
+        new_filing_found: 0,
+        contact_email_found: 0,
+        contact_phone_found: 0,
+        pro_se_flag: 0,
+        document_list_found: 0,
+    },
+    "khadinakbar/visa-sponsored-jobs-scraper": {
+        job_found: 2,
+        job_fit_scored: 0,
+        resume_matched: 0,
+    },
+    "khadinakbar/walmart-reviews-scraper": {
+        review_extracted: 2,
+        product_summary: 0,
+    },
+    "khadinakbar/x-twitter-search-scraper": {
+        x_search_result: 2,
+        x_reply: 0,
+        x_follower: 0,
+        x_trend: 0,
+    },
 };
 
 const inputFor = (id: string): RunInput => {
@@ -1028,6 +1098,173 @@ Deno.test("apify#johnvc/apple-app-store-reviews-api: a rating sort bills iOS row
             setup: 1,
         },
     });
+});
+
+// khadinakbar actors (add-apify-khadinakbar-actors): one estimate spot check
+// per doc, deduced from the bounded knobs; gated add-on lines appear only
+// when their switch is on
+Deno.test("apify estimates: khadinakbar spot checks", async () => {
+    const cases: Array<[string, RunInput["body"], Record<string, number>]> = [
+        ["instagram-highlights-scraper", {
+            usernames: ["instagram", "natgeo"],
+            maxHighlightsPerUser: 3,
+            maxStoriesPerHighlight: 5,
+            maxTotalItems: 100,
+        }, { story_item: 30, highlight_found: 0, active_story_lookup: 0 }],
+        ["tiktok-trending-hashtags-scraper", {
+            countries: ["US", "GB"],
+            maxResults: 5,
+            deepDive: true,
+            deepDiveMax: 3,
+        }, { hashtag_extracted: 10, hashtag_deep_dive: 3 }],
+        ["tiktok-trending-videos-scraper", {
+            regions: ["US", "GB"],
+            maxResults: 5,
+        }, { trending_video: 10 }],
+        ["amazon-bestsellers-scraper", {
+            chartType: "bestsellers",
+            categories: ["electronics", "books"],
+            maxItemsPerCategory: 5,
+        }, { bestseller_product: 10 }],
+        ["aliexpress-all-in-one-scraper", {
+            searchQueries: ["phone case", "usb c cable"],
+            maxResults: 5,
+            includeReviews: true,
+            maxReviews: 3,
+        }, { result: 40, detailed_result: 0 }],
+        ["google-patents-scraper", {
+            mode: "search",
+            searchQueries: ["perovskite solar cell", "sodium ion battery"],
+            enrichmentDepth: "deep",
+            maxResults: 30,
+        }, { patent_found: 0, patent_detailed: 30 }],
+        ["telegram-channel-scraper", {
+            channels: ["durov", "telegram"],
+            postUrls: ["https://t.me/durov/123"],
+            maxMessagesPerChannel: 5,
+            includeChannelInfo: true,
+        }, { message: 11, channel_info: 2 }],
+        ["pinterest-profile-scraper", {
+            usernames: ["nike", "ikea", "marthastewart"],
+            maxItems: 2,
+        }, { profile_scraped: 2 }],
+        ["cargurus-scraper", {
+            country: "US",
+            postalCodes: ["10001", "60601"],
+            maxResults: 5,
+            includeDetails: true,
+        }, { listing_scraped: 5, details_added: 5 }],
+        ["uspto-trademark-batch-search", {
+            searchTerms: ["star wars", "just do it", "nike"],
+            maxResultsPerTerm: 4,
+            includeProSeFlag: true,
+        }, {
+            trademark_result: 12,
+            new_filing_found: 0,
+            contact_email_found: 0,
+            contact_phone_found: 0,
+            pro_se_flag: 12,
+            document_list_found: 0,
+        }],
+        ["tiktok-ads-scraper", { keyword: "skincare", maxResults: 25 }, {
+            ad_scraped: 25,
+        }],
+        ["walmart-reviews-scraper", {
+            itemIds: ["17835006350", "17835006351"],
+            maxReviewsPerProduct: 5,
+            includeProductSummary: true,
+        }, { review_extracted: 10, product_summary: 2 }],
+        ["importyeti-scraper", {
+            searchQueries: ["Patagonia", "Nike"],
+            hsCodes: ["6110"],
+            startUrls: [{
+                url: "https://www.importyeti.com/company/patagonia",
+            }],
+            maxResultsPerQuery: 5,
+        }, { profile_scraped: 16 }],
+        ["myntra-product-scraper", {
+            search: "nike running shoes",
+            productIds: ["1234567"],
+            maxItems: 5,
+        }, { product_scraped: 4, product_detailed: 1 }],
+        ["tiktok-shop-creators-scraper", {
+            searchQueries: ["tiktok shop finds", "amazon finds"],
+            maxProfilesPerQuery: 5,
+            maxProfilesScanned: 8,
+            maxTotalCreators: 3,
+            enrichProfiles: true,
+        }, { showcase_checked: 8, creator_scraped: 3, profile_enriched: 3 }],
+        ["foundit-jobs-scraper", { keywords: "data engineer", maxResults: 5 }, {
+            job_found: 5,
+            job_enriched: 0,
+        }],
+        ["visa-sponsored-jobs-scraper", {
+            searchQuery: "engineer",
+            aiFitCheck: true,
+            maxResults: 5,
+        }, { job_found: 5, job_fit_scored: 5, resume_matched: 0 }],
+        ["search-bluesky-posts", {
+            searchQuery: "open source",
+            searchQueries: ["bluesky"],
+            sort: "top",
+            maxResults: 150,
+            authorHandles: ["bsky.app"],
+            profileHandles: ["bsky.app"],
+            peopleSearch: ["journalist"],
+            maxPeople: 10,
+            followersOf: ["bsky.app"],
+            maxFollowers: 20,
+        }, { post_scraped: 350, profile_scraped: 11, follower_scraped: 20 }],
+        ["vk-groups-scraper", {
+            targets: ["vk", "club1"],
+            searchQueries: ["gaming"],
+            maxGroups: 10,
+            maxGroupsPerSearch: 5,
+        }, { group_scraped: 7 }],
+        ["telegram-keyword-search-scraper", {
+            queries: ["bitcoin", "ethereum"],
+            maxResultsPerQuery: 5,
+        }, { result_found: 10 }],
+        ["github-deep-scraper", {
+            mode: "code-search",
+            query: "mcp server",
+            maxResults: 5,
+        }, { result: 0, deep_result: 5 }],
+        ["etsy-all-in-one-scraper", {
+            searchQueries: ["vintage lamp"],
+            maxResults: 5,
+            includeProductDetails: true,
+            includeReviews: true,
+            maxReviewsPerProduct: 3,
+        }, { result_item: 15, product_detail: 5, review_history: 0 }],
+        ["monster-jobs-scraper", {
+            searchQuery: "registered nurse",
+            maxResults: 5,
+            enrichDetails: true,
+        }, { job_found: 5, job_detail_enriched: 5 }],
+        ["reddit-posts-comments-scraper", {
+            subredditUrls: ["r/MachineLearning", "r/Python"],
+            maxPosts: 5,
+            maxCommentsPerPost: 3,
+        }, { result_found: 22 }],
+        ["x-twitter-search-scraper", {
+            queries: ["ai agents"],
+            maxResults: 10,
+            includeReplies: true,
+            maxRepliesPerTweet: 3,
+            followerHandles: ["openai"],
+            maxFollowersPerHandle: 50,
+            maxExtraRows: 40,
+        }, { x_search_result: 10, x_reply: 30, x_follower: 10, x_trend: 0 }],
+    ];
+    assertEquals(cases.length, 25);
+    for (const [slug, body, metered] of cases) {
+        assertEquals(
+            (await estimateFor(`apify#khadinakbar/${slug}`, body)).evidence,
+            { ...metered, actor_start: 1 },
+            slug,
+        );
+    }
 });
 
 // ---------------------------------------------------------------------------

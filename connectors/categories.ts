@@ -412,4 +412,72 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to pull pay data, including salary by company and " +
             "level, benefits, visa filings, and more.",
     },
+    {
+        id: "aliexpress",
+        displayName: "AliExpress",
+        description: "AliExpress product search, listings, and product detail.",
+    },
+    {
+        id: "patents",
+        displayName: "Patents",
+        description:
+            "Patent search and records: claims, assignees, citations, and " +
+            "filing status.",
+    },
+    {
+        id: "trademarks",
+        displayName: "Trademarks",
+        description:
+            "Trademark registry search: marks, owners, status, and filings.",
+    },
+    {
+        id: "telegram",
+        displayName: "Telegram",
+        description: "Public Telegram channels, messages, and keyword search.",
+    },
+    {
+        id: "pinterest",
+        displayName: "Pinterest",
+        description: "Pinterest pins, boards, profiles, and search results.",
+    },
+    {
+        id: "automotive",
+        displayName: "Automotive",
+        description:
+            "Vehicle listings and dealer data: prices, specs, mileage, and " +
+            "market signals.",
+    },
+    {
+        id: "trade-data",
+        displayName: "Trade Data",
+        description:
+            "Import and export records: shippers, consignees, suppliers, " +
+            "and shipment history.",
+    },
+    {
+        id: "myntra",
+        displayName: "Myntra",
+        description: "Myntra fashion product listings and product detail.",
+    },
+    {
+        id: "etsy",
+        displayName: "Etsy",
+        description: "Etsy listings, shops, product detail, and reviews.",
+    },
+    {
+        id: "bluesky",
+        displayName: "Bluesky",
+        description: "Bluesky posts, profiles, and follower graphs.",
+    },
+    {
+        id: "vk",
+        displayName: "VK",
+        description: "VK (VKontakte) public communities and group data.",
+    },
+    {
+        id: "github",
+        displayName: "GitHub",
+        description:
+            "Public GitHub repositories, users, organizations, and activity.",
+    },
 ]);
