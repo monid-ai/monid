@@ -48,16 +48,34 @@ Deno.test("clearcote: one endpoint, POST /api/v1/runs, web-scraping, locked", as
     assert(lock.endpoints.includes(ID));
 });
 
-Deno.test("clearcote provenance: the run carries the provider's inject, consolidate and fromError", async () => {
+Deno.test("clearcote provenance: the run's hooks and job protocol are the provider's", async () => {
     const bundle = await testBundle();
     const doc = bundle.endpoints[ID];
-    assert(doc.auth.inject.$fn.key !== undefined);
-    assert(doc.usage.consolidate?.$fn.key !== undefined);
-    assert(doc.output.fromError?.$fn.key !== undefined);
-    // the job protocol lives on the endpoint, all three phases
-    assert(doc.lifecycle?.start?.$fn.key !== undefined);
-    assert(doc.lifecycle?.poll?.$fn.key !== undefined);
-    assert(doc.lifecycle?.stop?.$fn.key !== undefined);
+    const from = (fn: { $fn: { key: string } } | undefined) => {
+        assert(fn !== undefined);
+        return bundle.fnTable[fn.$fn.key].provenance;
+    };
+    assertEquals(from(doc.auth.inject), "presets#auth.bearer");
+    assertEquals(
+        from(doc.usage.consolidate),
+        "connectors/clearcote/provider.ts#usage.consolidate",
+    );
+    assertEquals(
+        from(doc.output.fromError),
+        "connectors/clearcote/provider.ts#output.fromError",
+    );
+    assertEquals(
+        from(doc.lifecycle?.start),
+        "connectors/clearcote/provider.ts#lifecycle.start",
+    );
+    assertEquals(
+        from(doc.lifecycle?.poll),
+        "connectors/clearcote/provider.ts#lifecycle.poll",
+    );
+    assertEquals(
+        from(doc.lifecycle?.stop),
+        "connectors/clearcote/provider.ts#lifecycle.stop",
+    );
 });
 
 Deno.test("clearcote auth: Bearer key in the header, nothing in the URL", async () => {

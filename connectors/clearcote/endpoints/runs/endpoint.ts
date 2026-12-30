@@ -1,4 +1,5 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { z } from "zod";
 import { zRunBody } from "./schema/inputs.ts";
 
 /**
@@ -6,7 +7,7 @@ import { zRunBody } from "./schema/inputs.ts";
  * on and an optional JSON Schema; Clearcote Jet works through it in a hosted
  * Clearcote browser and returns JSON.
  *
- * JOB PROTOCOL (the firecrawl#agent posture): the create answers 201
+ * JOB PROTOCOL (start, poll and stop live in provider.ts): the create answers 201
  * `{id: "bs_…", status: "queued"}`; `GET /runs/<id>` reports `queued`,
  * `running` or `waiting_for_human` until the run ends as `succeeded`,
  * `failed`, `cancelled` or `expired`; `DELETE /runs/<id>` cancels it.
@@ -45,139 +46,28 @@ export default defineEndpoint({
         categories: ["web-scraping"],
     },
     request: { method: "POST", path: "/runs" },
-    input: { schema: { body: zRunBody } },
+    input: {
+        schema: {
+            // OUR tightening (D25): the estimate prices the hold from
+            // `maxGb`, so it is required and capped at 1 GB, and `runMs`
+            // below only covers a run of at most 900 s.
+            body: zRunBody.extend({
+                maxGb: z.number().min(0.001).max(1).describe(
+                    "The most browser traffic the run may use, in GB (for " +
+                        "example 0.05). Traffic is the main cost, so this " +
+                        "ceiling bounds the run's price; the run stops " +
+                        "when it is reached.",
+                ),
+                timeoutSec: z.number().int().min(10).max(900).describe(
+                    "How long the run may take, in seconds (default and " +
+                        "maximum 900).",
+                ).optional(),
+            }),
+        },
+    },
     // A run stops after `timeoutSec` (at most 900 s, the default) and may
     // wait up to 300 s in the queue first; 21 minutes covers both.
     timeouts: { requestMs: 30_000, runMs: 1_260_000, pollMs: 5_000 },
-    lifecycle: {
-        start: async ({ data, utils, logger }) => {
-            logger.info("creating clearcote run", { url: data.request.url });
-            const res = await utils.request();
-            if (res.status < 200 || res.status >= 300) {
-                // 400 invalid options, 401 bad key, 402 balance, 403
-                // suspended, 429 rate or concurrency limit, 503 no capacity:
-                // DATA, zero-billed by the engine.
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: res.status,
-                    output: res.body,
-                };
-            }
-            const id = utils.json.optionalGet(res.body, "$.id");
-            if (typeof id !== "string" || id === "") {
-                throw new Error("ClearCote did not return a run id");
-            }
-            return { kind: "RUNNING", state: { externalRunId: id } };
-        },
-        poll: async ({ data, utils, logger }) => {
-            const id = data.lifecycle.state.externalRunId;
-            if (id === undefined) {
-                throw Object.assign(
-                    new Error("clearcote poll without externalRunId in state"),
-                    { retriable: false },
-                );
-            }
-            const res = await utils.http({
-                method: "GET",
-                url: data.request.url + "/" + encodeURIComponent(id),
-            });
-            if (
-                res.status === 429 || res.status === 500 ||
-                res.status === 502 || res.status === 503 ||
-                res.status === 504
-            ) {
-                // The LOOKUP failed, not the run, which keeps going (and
-                // keeps costing): stay RUNNING and back off. Bounded by runMs.
-                logger.warn("clearcote run lookup transient", {
-                    id,
-                    status: res.status,
-                });
-                return { kind: "RUNNING", pollAfterMs: 15_000 };
-            }
-            if (res.status < 200 || res.status >= 300) {
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: res.status,
-                    output: res.body,
-                };
-            }
-            const get = (path: string) =>
-                utils.json.optionalGet(res.body, path);
-            const status = get("$.status");
-            if (
-                status === undefined || status === "queued" ||
-                status === "running" || status === "waiting_for_human"
-            ) {
-                return { kind: "RUNNING" };
-            }
-            const r = get("$.result");
-            const result = r !== null && typeof r === "object"
-                ? {
-                    status: get("$.result.status") ?? null,
-                    detail: get("$.result.detail") ?? null,
-                    url: get("$.result.url") ?? null,
-                    title: get("$.result.title") ?? null,
-                    output: get("$.result.output") ?? null,
-                    outputError: get("$.result.outputError") ?? null,
-                    markdown: get("$.result.markdown") ?? null,
-                    steps: get("$.result.steps") ?? [],
-                    elapsedMs: get("$.result.elapsedMs") ?? null,
-                }
-                : null;
-            const run = {
-                id,
-                status,
-                task: get("$.task") ?? null,
-                url: get("$.url") ?? null,
-                createdAt: get("$.createdAt") ?? null,
-                startedAt: get("$.startedAt") ?? null,
-                endedAt: get("$.endedAt") ?? null,
-                endReason: get("$.session.endReason") ?? null,
-                result,
-                costEur: get("$.costEur") ?? null,
-            };
-            const total = utils.json.optionalNum(res.body, "$.costEur.total") ??
-                0;
-            if (status === "succeeded" || total > 0) {
-                return { kind: "COMPLETED", httpStatus: 200, output: run };
-            }
-            // Ended and never billed: an error the engine zero-bills, with
-            // our status and their 200 kept (design D12).
-            const detail = get("$.result.detail");
-            return {
-                kind: "COMPLETED",
-                httpStatus: status === "expired" ? 504 : 502,
-                providerHttpStatus: 200,
-                output: {
-                    error: status === "expired"
-                        ? "No ClearCote browser picked the run up in time " +
-                            "(5 minutes). It was not billed; try again."
-                        : typeof detail === "string" && detail !== ""
-                        ? detail
-                        : "The run ended as " + String(status) +
-                            (run.endReason ? " (" + run.endReason + ")" : "") +
-                            " without being billed.",
-                    code: String(status).toUpperCase(),
-                    run,
-                },
-            };
-        },
-        stop: async ({ data, utils, logger }) => {
-            const id = data.lifecycle.state.externalRunId;
-            if (id === undefined) return;
-            const res = await utils.http({
-                method: "DELETE",
-                url: data.request.url + "/" + encodeURIComponent(id),
-            });
-            if (res.status < 200 || res.status >= 300) {
-                // best effort: a run that already ended has nothing to stop
-                logger.warn("clearcote run cancel failed (ignored)", {
-                    id,
-                    status: res.status,
-                });
-            }
-        },
-    },
     usage: {
         /** ClearCote prices a run per GB of traffic plus per million agent
          *  tokens, both snapshotted per run and reported together as

@@ -44,9 +44,13 @@ An ended run SHALL settle as 200 when it `succeeded` or its
   why, and usage is zero
 
 #### Scenario: Refusals
-- **WHEN** the create or the lookup answers 400, 401, 404 or 503
+- **WHEN** the create answers 400, 401 or 503, or the lookup answers 404
 - **THEN** the status and body are relayed as a provider error with zero
   usage, shaped `{message, code?, retryAfterSec?, raw}`
+
+#### Scenario: A lookup that fails for now
+- **WHEN** the lookup answers 429 or any 5xx, 503 included
+- **THEN** the run stays RUNNING and is polled again after 15 seconds
 
 #### Scenario: The estimate
 - **WHEN** a run is estimated with `maxGb` 0.02 and no `maxSteps`

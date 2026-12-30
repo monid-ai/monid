@@ -64,6 +64,134 @@ export default defineProvider({
     },
     auth: { inject: presets.auth.bearer() },
     request: { baseUrl: "https://www.clearcotelabs.com/api/v1" },
+    lifecycle: {
+        start: async ({ data, utils, logger }) => {
+            logger.info("creating clearcote run", { url: data.request.url });
+            const res = await utils.request();
+            if (res.status < 200 || res.status >= 300) {
+                // 400 invalid options, 401 bad key, 402 balance, 403
+                // suspended, 429 rate or concurrency limit, 503 no capacity:
+                // DATA, zero-billed by the engine.
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: res.status,
+                    output: res.body,
+                };
+            }
+            const id = utils.json.optionalGet(res.body, "$.id");
+            if (typeof id !== "string" || id === "") {
+                throw new Error("ClearCote did not return a run id");
+            }
+            return { kind: "RUNNING", state: { externalRunId: id } };
+        },
+        poll: async ({ data, utils, logger }) => {
+            const id = data.lifecycle.state.externalRunId;
+            if (id === undefined) {
+                throw Object.assign(
+                    new Error("clearcote poll without externalRunId in state"),
+                    { retriable: false },
+                );
+            }
+            const res = await utils.http({
+                method: "GET",
+                url: data.request.url + "/" + encodeURIComponent(id),
+            });
+            if (
+                res.status === 429 ||
+                (res.status >= 500 && res.status <= 599)
+            ) {
+                // The LOOKUP failed, not the run, which keeps going (and
+                // keeps costing): stay RUNNING and back off. Bounded by runMs.
+                logger.warn("clearcote run lookup transient", {
+                    id,
+                    status: res.status,
+                });
+                return { kind: "RUNNING", pollAfterMs: 15_000 };
+            }
+            if (res.status < 200 || res.status >= 300) {
+                return {
+                    kind: "COMPLETED",
+                    httpStatus: res.status,
+                    output: res.body,
+                };
+            }
+            const get = (path: string) =>
+                utils.json.optionalGet(res.body, path);
+            const status = get("$.status");
+            if (
+                status === undefined || status === "queued" ||
+                status === "running" || status === "waiting_for_human"
+            ) {
+                return { kind: "RUNNING" };
+            }
+            const r = get("$.result");
+            const result = r !== null && typeof r === "object"
+                ? {
+                    status: get("$.result.status") ?? null,
+                    detail: get("$.result.detail") ?? null,
+                    url: get("$.result.url") ?? null,
+                    title: get("$.result.title") ?? null,
+                    output: get("$.result.output") ?? null,
+                    outputError: get("$.result.outputError") ?? null,
+                    markdown: get("$.result.markdown") ?? null,
+                    steps: get("$.result.steps") ?? [],
+                    elapsedMs: get("$.result.elapsedMs") ?? null,
+                }
+                : null;
+            const run = {
+                id,
+                status,
+                task: get("$.task") ?? null,
+                url: get("$.url") ?? null,
+                createdAt: get("$.createdAt") ?? null,
+                startedAt: get("$.startedAt") ?? null,
+                endedAt: get("$.endedAt") ?? null,
+                endReason: get("$.session.endReason") ?? null,
+                result,
+                costEur: get("$.costEur") ?? null,
+            };
+            const total = utils.json.optionalNum(res.body, "$.costEur.total") ??
+                0;
+            if (status === "succeeded" || total > 0) {
+                return { kind: "COMPLETED", httpStatus: 200, output: run };
+            }
+            // Ended and never billed: an error the engine zero-bills, with
+            // our status and their 200 kept (design D12).
+            const detail = get("$.result.detail");
+            return {
+                kind: "COMPLETED",
+                httpStatus: status === "expired" ? 504 : 502,
+                providerHttpStatus: 200,
+                output: {
+                    error: status === "expired"
+                        ? "No ClearCote browser picked the run up in time " +
+                            "(5 minutes). It was not billed; try again."
+                        : typeof detail === "string" && detail !== ""
+                        ? detail
+                        : "The run ended as " + String(status) +
+                            (run.endReason ? " (" + run.endReason + ")" : "") +
+                            " without being billed.",
+                    code: String(status).toUpperCase(),
+                    run,
+                },
+            };
+        },
+        stop: async ({ data, utils, logger }) => {
+            const id = data.lifecycle.state.externalRunId;
+            if (id === undefined) return;
+            const res = await utils.http({
+                method: "DELETE",
+                url: data.request.url + "/" + encodeURIComponent(id),
+            });
+            if (res.status < 200 || res.status >= 300) {
+                // best effort: a run that already ended has nothing to stop
+                logger.warn("clearcote run cancel failed (ignored)", {
+                    id,
+                    status: res.status,
+                });
+            }
+        },
+    },
     usage: {
         credits: { default: { label: "ClearCote micro-euros" } },
         /** The vendor's OWN claim: the ended run's `costEur.total`, in

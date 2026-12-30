@@ -107,6 +107,33 @@ Deno.test("clearcote#runs succeeded: polls past a 503 lookup, settles on costEur
     assertEquals(result.usage, billed(0.000248));
 });
 
+Deno.test("clearcote#runs inputs: tabs, line breaks and any schema keyword pass", async () => {
+    await estimate({
+        ...BODY,
+        task: "First line\r\n\tsecond line, \u00e9\u4e2d",
+        schema: { type: "array", items: { type: "string" }, minItems: 1 },
+    });
+});
+
+Deno.test("clearcote#runs lookup: every 5xx and 429 keeps polling, a 404 ends the run", async () => {
+    const base = await chain("synthetic-run-succeeded");
+    const at = base.calls.findIndex((c) => c.res.status === 503);
+    assert(at > 0);
+    for (const status of [429, 500, 501, 507, 599]) {
+        const fixture = structuredClone(base);
+        fixture.calls[at].res.status = status;
+        const result = await runEndpoint({
+            unit: await testSealedUnit(ID),
+            input: { body: BODY },
+            mode: "replay",
+            fixture,
+        });
+        assertEquals(result.httpStatus, 200, String(status));
+        assertEquals(result.usage, billed(0.000248), String(status));
+    }
+    assertEquals((await replay("run-not-found")).httpStatus, 404);
+});
+
 Deno.test("clearcote#runs failed but billed (recorded): a 200 the caller reads", async () => {
     const result = await replay("run-failed-billed");
     assertEquals(result.httpStatus, 200);
@@ -189,6 +216,9 @@ Deno.test("clearcote#runs gates: task and maxGb required; gateway-unsafe fields 
             { ...BODY, maxSteps: 101 },
             { ...BODY, timeoutSec: 3600 },
             { ...BODY, url: "example.com" },
+            { ...BODY, task: "Read\u0001 this" },
+            { ...BODY, schema: { type: "string" } },
+            { ...BODY, schema: { properties: {} } },
             { ...BODY, profile: "someone-elses" },
             { ...BODY, secrets: { password: "x" } },
             { ...BODY, proxy: { server: "http://1.2.3.4:8080" } },
@@ -222,7 +252,12 @@ Deno.test({
         const out = result.output as Run;
         assert(out.status === "succeeded" || out.status === "failed");
         assertEquals(typeof (out.result as Run).status, "string");
-        assert(result.usage.credits.default > 0);
-        assertEquals(Object.keys(result.usage.evidence), ["CREDIT"]);
+        // shape, not amounts: a run that cost nothing may leave these out
+        for (
+            const n of [
+                ...Object.values(result.usage.credits),
+                ...Object.values(result.usage.evidence),
+            ]
+        ) assertEquals(typeof n, "number");
     },
 });
