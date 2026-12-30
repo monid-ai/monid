@@ -51,7 +51,6 @@ async function replay(id: string, body: Json, fixture: Fixture) {
     return { result, logged: logged.filter((l) => l.level !== "debug") };
 }
 
-/** One answer of `status` with `upstream` as its body. */
 function answer(
     status: number,
     upstream: Json,
