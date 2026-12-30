@@ -832,6 +832,8 @@ Deno.test(`${ID} stop: an ended session whose receipt stays unread is UNRESOLVED
     assertEquals(stopped.state.data, { sessionId: "SESSION1", ended: true });
     const again = await run.loaded.stop(TASK, stopped.state);
     assert(again.kind === "UNRESOLVED");
+    // the second stop issued nothing the chain does not hold either
+    run.assertConsumed();
     assertEquals(
         run.issued.filter((call) => call.startsWith("DELETE ")).length,
         1,
