@@ -1,0 +1,27 @@
+{
+    "name": "synthetic-forex-snapshot",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/forex/snapshot/EURUSD"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "symbol": "EURUSD",
+                    "bid": 1.062211,
+                    "ask": 1.062261,
+                    "bid_size": 35,
+                    "ask_size": 36,
+                    "last_price": 1.062235,
+                    "last_timestamp": 1798601771001,
+                    "prev_close": 1.06262,
+                    "change": -0.000385,
+                    "change_percent": -0.0362
+                }
+            }
+        }
+    ]
+}

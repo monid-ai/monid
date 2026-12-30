@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-forex-quote",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/forex/quote/EURUSD"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "symbol": "EURUSD",
+                    "bid": 1.062203,
+                    "ask": 1.062263,
+                    "bid_size": 57,
+                    "ask_size": 59,
+                    "timestamp": 1798601771000
+                }
+            }
+        }
+    ]
+}

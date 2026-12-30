@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-etfs-quote",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/etfs/quote/US500ETF"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "symbol": "US500ETF",
+                    "bid": 736.92,
+                    "ask": 736.98,
+                    "bid_size": 160,
+                    "ask_size": 120,
+                    "timestamp": 1798601775295
+                }
+            }
+        }
+    ]
+}

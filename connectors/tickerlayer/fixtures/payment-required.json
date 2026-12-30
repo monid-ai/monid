@@ -1,0 +1,20 @@
+{
+    "name": "payment-required",
+    "description": "Recorded 2026-12-30: the unpaid answer. The price and the receiver travel in the PAYMENT-REQUIRED response header, which the recorder drops. One shared chain: every endpoint answers this body, with its own `endpoint` name.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "error": "payment_required",
+                    "message": "This TickerLayer resource requires an x402 payment.",
+                    "endpoint": "forex.quote"
+                }
+            }
+        }
+    ]
+}

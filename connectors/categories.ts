@@ -376,6 +376,27 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "earnings, screeners, and more.",
     },
     {
+        id: "forex",
+        displayName: "Forex",
+        description:
+            "Tools to pull foreign exchange data, including live and " +
+            "historical currency pair rates, and more.",
+    },
+    {
+        id: "commodities",
+        displayName: "Commodities",
+        description:
+            "Tools to pull commodity prices, including metals, energy, " +
+            "grains, and more.",
+    },
+    {
+        id: "macro",
+        displayName: "Macro & Rates",
+        description:
+            "Tools to pull macroeconomic data, including treasury yields, " +
+            "inflation, labor market series, and more.",
+    },
+    {
         id: "academic-search",
         displayName: "Academic Search",
         description:

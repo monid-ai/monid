@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-indices-quote",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/indices/quote/US500"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "symbol": "US500",
+                    "bid": 7406.5,
+                    "ask": 7410.2,
+                    "bid_size": 94,
+                    "ask_size": 78,
+                    "timestamp": 1798601772291
+                }
+            }
+        }
+    ]
+}

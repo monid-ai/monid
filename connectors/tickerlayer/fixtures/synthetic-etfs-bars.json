@@ -1,0 +1,39 @@
+{
+    "name": "synthetic-etfs-bars",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/etfs/agg/US500ETF/1/day/2026-12-21/2026-12-29?limit=2&sort=desc"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "symbol": "US500ETF",
+                    "results_count": 2,
+                    "total_count": 6,
+                    "results": [
+                        {
+                            "o": 737.66998,
+                            "h": 738.66998,
+                            "l": 734.54999,
+                            "c": 736.27002,
+                            "v": 32702900,
+                            "t": 1798502400000
+                        },
+                        {
+                            "o": 736.54999,
+                            "h": 739.12,
+                            "l": 734.78003,
+                            "c": 738.58002,
+                            "v": 38207500,
+                            "t": 1798416000000
+                        }
+                    ],
+                    "next_offset": 2
+                }
+            }
+        }
+    ]
+}

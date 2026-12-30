@@ -1,0 +1,53 @@
+{
+    "name": "synthetic-markets-holidays",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30, cut to three rows.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/markets/holidays?asset=stocks&market=US&year=2027"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "market": "US",
+                    "year": 2027,
+                    "timezone": "America/New_York",
+                    "holidays": [
+                        {
+                            "date": "2027-01-01",
+                            "name": "New Year's Day",
+                            "schedule": "closed",
+                            "is_open": false,
+                            "observed": true,
+                            "memo": null
+                        },
+                        {
+                            "date": "2027-01-18",
+                            "name": "Martin Luther King Jr. Day",
+                            "schedule": "closed",
+                            "is_open": false,
+                            "observed": true,
+                            "memo": null
+                        },
+                        {
+                            "date": "2027-02-15",
+                            "name": "Washington's Birthday",
+                            "schedule": "closed",
+                            "is_open": false,
+                            "observed": true,
+                            "memo": null
+                        }
+                    ],
+                    "meta": {
+                        "calendar_version": "v1-static-2026-2027",
+                        "start": "2027-01-01",
+                        "end": "2027-12-31",
+                        "data_notice": "Holiday calendars are indicative and may change.",
+                        "completeness": "full"
+                    }
+                }
+            }
+        }
+    ]
+}

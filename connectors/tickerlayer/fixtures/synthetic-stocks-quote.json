@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-stocks-quote",
+    "description": "SYNTHETIC: not recorded over x402, because no paid call was made for it. The body is the answer of the same resource on the TickerLayer REST API on 2026-12-30.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://x402.tickerlayer.com/v1/stocks/quote/US%3AKO"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "symbol": "US:KO",
+                    "bid": 94.5,
+                    "ask": 94.75,
+                    "bid_size": 100,
+                    "ask_size": 100,
+                    "timestamp": 1798601717015
+                }
+            }
+        }
+    ]
+}
