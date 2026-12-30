@@ -3,11 +3,13 @@ import { defineProvider, presets } from "@shared/core";
 /**
  * Telnyx (telnyx.com): APIs on the Telnyx platform, over
  * `https://api.telnyx.com/v2` with `Authorization: Bearer <key>`. One
- * standard Telnyx API key covers every endpoint here.
+ * standard Telnyx API key covers every endpoint here. Fax also needs a
+ * sender, so it declares its own credentials.
  *
  * Rate cards live on each endpoint, in US dollars, from the live pricing
- * API. Responses carry no cost receipt, so there is no
- * `usage.consolidate`: the derived fold is the bill.
+ * API. Responses carry no cost receipt, so the provider has no
+ * `usage.consolidate` and the derived fold is the bill. Fax is the
+ * exception: its poll reads the cost from Telnyx's detail records.
  *
  * Envelopes: `output.fromResponse` unwraps a `{data: …}` body and passes
  * anything else through; embeddings overrides it because its OpenAI body
@@ -21,14 +23,16 @@ export default defineProvider({
     name: "telnyx",
     meta: {
         displayName: "Telnyx",
-        summary: "OpenAI-compatible text embeddings, billed on a Telnyx " +
-            "account.",
+        summary: "OpenAI-compatible text embeddings and fax sending, " +
+            "billed on a Telnyx account.",
         description: "Telnyx Embeddings turns text into vectors with an " +
             "OpenAI-compatible endpoint on a standard Telnyx API key: " +
-            "an English model and two multilingual ones, billed per token.",
+            "an English model and two multilingual ones, billed per " +
+            "token. Telnyx Fax sends a document to a US or Canadian fax " +
+            "number, billed per page plus call time.",
         homepageUrl: "https://telnyx.com",
         docsUrl: "https://developers.telnyx.com",
-        categories: ["embeddings"],
+        categories: ["embeddings", "fax"],
     },
     auth: { inject: presets.auth.bearer() },
     request: { baseUrl: "https://api.telnyx.com/v2" },

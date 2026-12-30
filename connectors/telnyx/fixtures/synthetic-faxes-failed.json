@@ -1,0 +1,103 @@
+{
+    "name": "synthetic-faxes-failed",
+    "description": "Hand-built from faxes.json: the destination is busy. `failure_reason` is one of the values in the Telnyx OpenAPI spec.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "to": "+12125550142",
+                    "media_url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+                }
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "data": {
+                        "connection_id": "1234567890123456789",
+                        "id": "11111111-2222-4333-8444-555555555555",
+                        "status": "queued",
+                        "record_type": "fax",
+                        "from": "+13125550123",
+                        "to": "+12125550142",
+                        "direction": "outbound",
+                        "webhook_url": "https://example.com/fax-webhook",
+                        "updated_at": "2026-12-30T08:40:03Z",
+                        "created_at": "2026-12-30T08:40:03Z",
+                        "t38_enabled": true,
+                        "failure_reason": null,
+                        "webhook_failover_url": "",
+                        "media_url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+                        "internal_failure_reason": null,
+                        "monochrome": false,
+                        "quality": "high",
+                        "store_media": false
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/11111111-2222-4333-8444-555555555555"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "connection_id": "1234567890123456789",
+                        "id": "11111111-2222-4333-8444-555555555555",
+                        "status": "sending",
+                        "record_type": "fax",
+                        "from": "+13125550123",
+                        "to": "+12125550142",
+                        "direction": "outbound",
+                        "webhook_url": "https://example.com/fax-webhook",
+                        "updated_at": "2026-12-30T08:40:06Z",
+                        "created_at": "2026-12-30T08:40:03Z",
+                        "t38_enabled": true,
+                        "failure_reason": null,
+                        "webhook_failover_url": "",
+                        "media_url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+                        "internal_failure_reason": null,
+                        "monochrome": false,
+                        "quality": "high",
+                        "store_media": false
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/11111111-2222-4333-8444-555555555555"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "connection_id": "1234567890123456789",
+                        "id": "11111111-2222-4333-8444-555555555555",
+                        "status": "failed",
+                        "record_type": "fax",
+                        "from": "+13125550123",
+                        "to": "+12125550142",
+                        "direction": "outbound",
+                        "webhook_url": "https://example.com/fax-webhook",
+                        "updated_at": "2026-12-30T08:40:30Z",
+                        "created_at": "2026-12-30T08:40:03Z",
+                        "t38_enabled": true,
+                        "failure_reason": "user_busy",
+                        "webhook_failover_url": "",
+                        "media_url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+                        "internal_failure_reason": "user_busy",
+                        "monochrome": false,
+                        "quality": "high",
+                        "store_media": false
+                    }
+                }
+            }
+        }
+    ]
+}

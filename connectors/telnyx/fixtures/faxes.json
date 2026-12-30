@@ -1,0 +1,209 @@
+{
+    "name": "faxes",
+    "description": "Recorded live 2026-12-30: one one-page fax between two US numbers: submit, queued, sending, delivered, then the page record and the call record that carry its cost. Ids and phone numbers are replaced; the detail records keep only the fields that matter.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "to": "+12125550142",
+                    "media_url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+                }
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "data": {
+                        "connection_id": "1234567890123456789",
+                        "id": "11111111-2222-4333-8444-555555555555",
+                        "status": "queued",
+                        "record_type": "fax",
+                        "from": "+13125550123",
+                        "to": "+12125550142",
+                        "direction": "outbound",
+                        "webhook_url": "https://example.com/fax-webhook",
+                        "updated_at": "2026-12-30T08:40:03Z",
+                        "created_at": "2026-12-30T08:40:03Z",
+                        "t38_enabled": true,
+                        "failure_reason": null,
+                        "webhook_failover_url": "",
+                        "media_url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+                        "internal_failure_reason": null,
+                        "monochrome": false,
+                        "quality": "high",
+                        "store_media": false
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/11111111-2222-4333-8444-555555555555"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "connection_id": "1234567890123456789",
+                        "id": "11111111-2222-4333-8444-555555555555",
+                        "status": "queued",
+                        "record_type": "fax",
+                        "from": "+13125550123",
+                        "to": "+12125550142",
+                        "direction": "outbound",
+                        "webhook_url": "https://example.com/fax-webhook",
+                        "updated_at": "2026-12-30T08:40:03Z",
+                        "created_at": "2026-12-30T08:40:03Z",
+                        "t38_enabled": true,
+                        "failure_reason": null,
+                        "webhook_failover_url": "",
+                        "media_url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+                        "internal_failure_reason": null,
+                        "monochrome": false,
+                        "quality": "high",
+                        "store_media": false
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/11111111-2222-4333-8444-555555555555"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "connection_id": "1234567890123456789",
+                        "id": "11111111-2222-4333-8444-555555555555",
+                        "status": "sending",
+                        "record_type": "fax",
+                        "from": "+13125550123",
+                        "to": "+12125550142",
+                        "direction": "outbound",
+                        "webhook_url": "https://example.com/fax-webhook",
+                        "updated_at": "2026-12-30T08:40:06Z",
+                        "created_at": "2026-12-30T08:40:03Z",
+                        "t38_enabled": true,
+                        "failure_reason": null,
+                        "webhook_failover_url": "",
+                        "media_url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+                        "internal_failure_reason": null,
+                        "monochrome": false,
+                        "quality": "high",
+                        "store_media": false
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/11111111-2222-4333-8444-555555555555"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "connection_id": "1234567890123456789",
+                        "id": "11111111-2222-4333-8444-555555555555",
+                        "status": "delivered",
+                        "record_type": "fax",
+                        "from": "+13125550123",
+                        "to": "+12125550142",
+                        "direction": "outbound",
+                        "webhook_url": "https://example.com/fax-webhook",
+                        "updated_at": "2026-12-30T08:40:30Z",
+                        "created_at": "2026-12-30T08:40:03Z",
+                        "t38_enabled": true,
+                        "failure_reason": null,
+                        "webhook_failover_url": "",
+                        "media_url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+                        "internal_failure_reason": null,
+                        "monochrome": false,
+                        "quality": "high",
+                        "store_media": false,
+                        "call_duration": 23,
+                        "page_count": 1
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.telnyx.com/v2/detail_records?filter%5Brecord_type%5D=fax&filter%5Bfax_api_id%5D=11111111-2222-4333-8444-555555555555"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "aaaaaaaa-0000-11f2-8000-000000000002",
+                            "record_type": "fax-api",
+                            "fax_api_id": "11111111-2222-4333-8444-555555555555",
+                            "telnyx_session_id": "aaaaaaaa-0000-11f2-8000-000000000001",
+                            "direction": "outbound",
+                            "cli": "+13125550123",
+                            "cld": "+12125550142",
+                            "started_at": "2026-12-30T08:40:05Z",
+                            "finished_at": "2026-12-30T08:40:29Z",
+                            "call_sec": 23,
+                            "billed_sec": 60,
+                            "transfered_pages": 1,
+                            "rate": "0.007",
+                            "cost": "0.007",
+                            "currency": "USD",
+                            "success": true
+                        }
+                    ],
+                    "meta": {
+                        "total_pages": 1,
+                        "total_results": 1,
+                        "page_number": 1,
+                        "page_size": 20
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.telnyx.com/v2/detail_records?filter%5Brecord_type%5D=sip-trunking&filter%5Btelnyx_session_id%5D=aaaaaaaa-0000-11f2-8000-000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "aaaaaaaa-0000-11f2-8000-000000000002",
+                            "record_type": "sip-trunking",
+                            "telnyx_session_id": "aaaaaaaa-0000-11f2-8000-000000000001",
+                            "direction": "outbound",
+                            "cli": "+13125550123",
+                            "cld": "+12125550142",
+                            "started_at": "2026-12-30T08:40:05Z",
+                            "finished_at": "2026-12-30T08:40:29Z",
+                            "call_sec": 23,
+                            "billed_sec": 60,
+                            "prefix": "1252",
+                            "prefix_description": "Trunking Outbound Minute - United States 48 (Zone 1)",
+                            "rate": "0.005",
+                            "cost": "0.005",
+                            "currency": "USD"
+                        }
+                    ],
+                    "meta": {
+                        "total_pages": 1,
+                        "total_results": 1,
+                        "page_number": 1,
+                        "page_size": 20
+                    }
+                }
+            }
+        }
+    ]
+}
