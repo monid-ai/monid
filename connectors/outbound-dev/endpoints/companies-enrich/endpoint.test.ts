@@ -32,12 +32,32 @@ Deno.test("outbound-dev#companies/enrich: two domains, one company found, bill o
         credits: { default: 0.002 },
         evidence: { RESULT: 1 },
     });
-    const output = result.output as Record<string, unknown>;
-    assertEquals(
-        (output.data as Record<string, unknown>[])[0].preferred_name,
-        "Halden Freight",
+    // The whole answer, so a row lost, repeated or changed fails here.
+    const fixture = await loadFixture(
+        `${chains}synthetic-companies-enrich.json`,
     );
-    assertEquals(output.unmatchedDomains, ["nobody.example"]);
+    assertEquals(result.output, fixture.calls[0].res.body);
+});
+
+Deno.test("outbound-dev#companies/enrich: more matches than domains keep the cursor, and bill only the rows returned", async () => {
+    const fixture = await loadFixture(
+        `${chains}synthetic-companies-enrich.json`,
+    );
+    const page = fixture.calls[0].res.body as Record<string, Json>;
+    const { unmatchedDomains: _absent, ...rest } = page;
+    const body = { ...rest, pagination: { nextCursor: "c2", total: 3 } };
+    fixture.calls[0].res.body = body;
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { domains: ["halden-freight.example"] } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.usage, {
+        credits: { default: 0.002 },
+        evidence: { RESULT: 1 },
+    });
+    assertEquals(result.output, body);
 });
 
 Deno.test("outbound-dev#companies/enrich: nothing found settles ZERO", async () => {

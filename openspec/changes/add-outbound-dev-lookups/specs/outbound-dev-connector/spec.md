@@ -33,6 +33,12 @@ evidence counting the rows in `data`, and estimate one row a domain.
 - **THEN** usage is `{credits: {default: 0.002}, evidence: {RESULT: 1}}` and
   the output's `unmatchedDomains` names the other domain
 
+#### Scenario: More companies match than domains were sent
+- **WHEN** the answer carries `pagination.nextCursor` and no
+  `unmatchedDomains`
+- **THEN** both pass through as they came, and usage counts only the rows in
+  `data`
+
 ### Requirement: Email and phone in one call
 `outbound-dev#people/enrich/contact` SHALL send `POST /people/enrich` with
 `find: "email_and_phone"`, from the single-shot start the two single lookups

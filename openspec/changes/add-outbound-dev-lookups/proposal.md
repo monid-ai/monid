@@ -19,8 +19,9 @@ the request in `input.toRequest`.
   `POST /people/search` with a required `linkedinUrl` and `limit: 1`.
 - **`outbound-dev#companies/enrich`** ("Enrich Companies by Domain"):
   `POST /companies/search` with 1 to 100 `domains` as the filter and a
-  `limit` of one company a domain. Domains nothing matches come back in
-  `unmatchedDomains`.
+  `limit` equal to their number, which caps the whole answer: one domain can
+  match several companies. `unmatchedDomains` names the domains nothing
+  matches, and is absent when `pagination.nextCursor` is present.
 - **`outbound-dev#people/enrich/contact`** ("Find Email and Phone"):
   `POST /people/enrich` with `find: "email_and_phone"`. It takes the body of
   the two single lookups and shares their start, so it carries the

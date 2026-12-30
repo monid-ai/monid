@@ -30,10 +30,9 @@ Deno.test("outbound-dev#people/profile: a profile found bills one row at $0.002"
         credits: { default: 0.002 },
         evidence: { RESULT: 1 },
     });
-    const [person] = (result.output as { data: Record<string, unknown>[] })
-        .data;
-    assertEquals(person.full_name, "Ana Ruiz");
-    assertEquals((person.experience as unknown[]).length, 1);
+    // The whole answer, so a row lost, repeated or changed fails here.
+    const fixture = await loadFixture(`${chains}synthetic-people-profile.json`);
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
 Deno.test("outbound-dev#people/profile: a profile not found settles ZERO", async () => {

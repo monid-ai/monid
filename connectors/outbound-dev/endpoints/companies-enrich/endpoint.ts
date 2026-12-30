@@ -8,12 +8,12 @@ import { zEnrichCompaniesBody } from "./schema/inputs.ts";
  * The lookup half of outbound.dev's company search (the search half is
  * `outbound-dev#companies/search`, which shares the native route, so this
  * doc declares its own `endpoint`). The caller sends only `domains`:
- * `toRequest` makes them the filter and states a `limit` of one company a
- * domain, so no more than that is held and charged.
+ * `toRequest` makes them the filter and sets `limit` to the number of
+ * domains, so no more companies than that are returned and charged.
  *
  * BILLED PER ROW RETURNED, like the search: $0.002 per company found. A
- * domain no company is found for is free and is named in
- * `unmatchedDomains`.
+ * domain no company is found for is free. `unmatchedDomains` names those
+ * domains only when the answer has no next page.
  */
 export default defineEndpoint({
     meta: {
@@ -25,8 +25,9 @@ export default defineEndpoint({
             "domains and LinkedIn page and, when known, its industries, " +
             "headcount range, headquarters, funding stage and whether it is " +
             "active. Match companies to what you sent by their `domains`: " +
-            "they are not in the order sent. `unmatchedDomains` names the " +
-            "domains no company was found for, which cost nothing. To turn " +
+            "they are not in the order sent. A domain no company is found " +
+            "for costs nothing, and `unmatchedDomains` names those domains " +
+            "when every match fits in the answer. To turn " +
             "a company name into a domain first, use " +
             "`outbound-dev#companies/resolve` (free); for the people at a " +
             "company, `outbound-dev#companies/people`; to find companies by " +
@@ -36,9 +37,11 @@ export default defineEndpoint({
         categories: ["company-enrichment"],
         notes: [
             "Charged per company found; a domain nothing matches is free.",
-            "At most one company a domain is returned. When a domain " +
-            "matches several, `pagination.nextCursor` is present: send it " +
-            "as `cursor`, with the returned `filters`, to " +
+            "Returns at most as many companies as domains sent, in total. " +
+            "One domain can match several companies.",
+            "When `pagination.nextCursor` is present, `unmatchedDomains` is " +
+            "absent and some domains' companies may not be in the answer: " +
+            "send it as `cursor`, with the returned `filters`, to " +
             "`outbound-dev#companies/search` for the rest.",
         ],
     },

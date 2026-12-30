@@ -78,7 +78,7 @@ export default defineProvider({
             "emails before sending. Search is billed per record returned, " +
             "emails and phone numbers only when found, and a verification " +
             "only when it gives a verdict. Counts, filter values, " +
-            "suggestions and company lookups are free.",
+            "suggestions and the company resolver are free.",
         homepageUrl: "https://outbound.dev",
         docsUrl: "https://docs.outbound.dev",
         categories: ["people-enrichment", "company-enrichment"],

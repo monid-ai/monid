@@ -208,7 +208,7 @@ Deno.test("outbound-dev#people/profile: posts the profile URL to /people/search 
     assertEquals(request.body, { ...ANA, limit: 1 });
 });
 
-Deno.test("outbound-dev#companies/enrich: posts the domains to /companies/search as a filter, one company a domain", async () => {
+Deno.test("outbound-dev#companies/enrich: posts the domains to /companies/search as a filter, capped at one row a domain sent", async () => {
     const domains = ["halden-freight.example", "ledgerline-cargo.example"];
     const [request] = await wire(
         "outbound-dev#companies/enrich",
@@ -915,18 +915,20 @@ Deno.test("outbound-dev#people/enrich/batch: a stop call lost in transit keeps t
     assertEquals(unresolved.kind, "UNRESOLVED");
 });
 
-Deno.test("outbound-dev: the three searches drop the workspace's own fields from every row, through one shared hook", async () => {
+Deno.test("outbound-dev: the searches and the two record lookups share one hook, which drops the workspace's own fields from every row", async () => {
     const bundle = await testBundle();
     const searches = [
         "outbound-dev#people/search",
         "outbound-dev#companies/search",
         "outbound-dev#companies/people",
     ];
-    const hooks = searches.map((id) =>
-        bundle.endpoints[id].output.fromResponse?.$fn.key
-    );
+    const hooks = [
+        ...searches,
+        "outbound-dev#people/profile",
+        "outbound-dev#companies/enrich",
+    ].map((id) => bundle.endpoints[id].output.fromResponse?.$fn.key);
     assert(hooks[0] !== undefined);
-    assertEquals(hooks, [hooks[0], hooks[0], hooks[0]]);
+    assertEquals(hooks, Array(5).fill(hooks[0]));
 
     const filters = { headquartersCountryCode: ["PRT"] };
     const person = {

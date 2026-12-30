@@ -44,10 +44,16 @@ Deno.test("outbound-dev#people/enrich/contact: an email from the package and a n
         credits: { default: 0.12 },
         evidence: { ...NONE, email_found_package: 1, phone_found_waterfall: 1 },
     });
-    const output = result.output as Record<string, unknown>;
-    assertEquals(output.primaryEmail, "ana.ruiz@halden-freight.example");
-    assertEquals(output.primaryPhone, "+14155550123");
-    assertEquals("personId" in output, false);
+    // The whole answer but `personId`: one email and one number, unchanged.
+    const fixture = await loadFixture(
+        `${chains}synthetic-enrich-contact-found.json`,
+    );
+    const { personId, ...kept } = fixture.calls[0].res.body as Record<
+        string,
+        Json
+    >;
+    assert(personId !== undefined);
+    assertEquals(result.output, kept);
 });
 
 Deno.test("outbound-dev#people/enrich/contact: only the value found is charged", async () => {
@@ -129,5 +135,9 @@ Deno.test({
         const output = result.output as Record<string, unknown>;
         assert(Array.isArray(output.emails));
         assert(Array.isArray(output.phones));
+        // A person may have neither, but a value found is always listed.
+        const found = output.found as Record<string, unknown>;
+        if (found.email) assert(output.emails.length > 0);
+        if (found.phone) assert(output.phones.length > 0);
     },
 });
