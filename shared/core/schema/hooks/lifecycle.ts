@@ -120,7 +120,9 @@ export const SLEEP_BUDGET_MS = 120_000;
  * ResourceReader port. STRUCTURALLY WITHHELD unless the doc declares a
  * `resource` binding: undeclared docs get a stub that throws
  * RESOURCES_UNDECLARED (capability follows declaration, like utils.http
- * itself). Empty array = owns none — a fn-level decision follows (relay a
+ * itself). Only the rows the query names come back: that resource, and
+ * with an `externalId` that exact instance, whatever more the reader
+ * returns. Empty array = owns none — a fn-level decision follows (relay a
  * vendor-shaped 404, provision, etc.), never an engine error.
  */
 export interface LifecycleResources {
@@ -328,7 +330,8 @@ export const zLifecyclePollFn = fnCarrier<LifecyclePollFn>(
  *     stop; nothing billed, nothing owed.
  * Failures still never mask the stop: a THROW from the fn is swallowed
  * and reported as UNRESOLVED when the doc bills metered work (someone
- * must go look), STOPPED_UNSETTLED otherwise.
+ * must go look), STOPPED_UNSETTLED otherwise. A COMPLETED or UNRESOLVED
+ * outcome that is invalid or does not settle is UNRESOLVED on every doc.
  */
 export const StopKind = {
     UNRESOLVED: "UNRESOLVED",

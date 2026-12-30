@@ -1,0 +1,20 @@
+{
+    "name": "synthetic-voice-clone-accepted",
+    "description": "HeyGen accepts an instant clone: 202 with the new voice_id, the voice being prepared in the background. Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "data": {
+                        "voice_id": "c10e0000000000000000000000000001"
+                    }
+                }
+            }
+        }
+    ]
+}

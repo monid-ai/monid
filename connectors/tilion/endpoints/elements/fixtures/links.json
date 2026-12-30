@@ -1,0 +1,38 @@
+{
+    "name": "links",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: the first links of a Wikipedia page (selector a, limit 5; the array is trimmed to the fixture diet's 2 rows, count and matched kept as answered).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/elements",
+                "body": {
+                    "selector": "a",
+                    "limit": 5
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "count": 5,
+                    "matched": 273,
+                    "elements": [
+                        {
+                            "selector": "html>body:nth-child(2)>a:nth-child(2)",
+                            "tag": "a",
+                            "name": "Jump to content",
+                            "href": "#bodyContent"
+                        },
+                        {
+                            "selector": "html>body:nth-child(2)>div:nth-child(3)>header:nth-child(1)>div:nth-child(1)>a:nth-child(2)",
+                            "tag": "a",
+                            "href": "/wiki/Main_Page"
+                        }
+                    ],
+                    "truncated": true
+                }
+            }
+        }
+    ]
+}

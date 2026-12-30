@@ -1,0 +1,24 @@
+{
+    "name": "synthetic-voice-clone-rejected",
+    "description": "HeyGen refuses an instant clone with its standard error envelope (image together with gender). Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "code": "invalid_parameter",
+                        "message": "image cannot be combined with gender or age.",
+                        "param": "image",
+                        "doc_url": "https://developers.heygen.com/docs/error-codes#invalid-parameter",
+                        "request_id": "00000000000000000000000000000401"
+                    }
+                }
+            }
+        }
+    ]
+}

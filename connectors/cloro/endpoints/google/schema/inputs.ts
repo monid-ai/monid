@@ -20,8 +20,9 @@ export const zGoogleBody = z.strictObject({
     ),
     url: z.url().optional().describe(
         "A complete Google web search URL (path /search, non-empty q) to " +
-            "run instead of query. cloro keeps q, gl, hl, uule, num (read " +
-            "as result depth, rounded up to pages of 10, at most 10 pages), " +
+            "run instead of query. It needs gl in the URL, or country or gl " +
+            "beside it. cloro keeps q, gl, hl, uule, num (read as result " +
+            "depth, rounded up to pages of 10, at most 10 pages), " +
             "start, tbs and safe, and drops the rest. Mutually exclusive " +
             "with query, location, uule and pages. URLs with tbm are " +
             "rejected (use cloro#monitor/google/news for news).",
@@ -38,11 +39,13 @@ export const zGoogleBody = z.strictObject({
         ),
     pages: z.number().int().min(1).max(10).optional().describe(
         "Result pages to scrape (1-10). Default 1. Each page after the " +
-            "first adds 2 credits. Cannot be combined with url.",
+            "first adds 2 credits. Google fills a page with 6-9 organic " +
+            "results, so use 2 for a top 10. Cannot be combined with url.",
     ),
     include: z.strictObject({
         html: z.boolean().optional().describe(
-            "Include the raw HTML of the Google result page.",
+            "Include a URL to the HTML of each result page. The URLs expire " +
+                "after 24 hours.",
         ),
         aioverview: z.strictObject({
             markdown: z.boolean().optional().describe(
@@ -50,7 +53,8 @@ export const zGoogleBody = z.strictObject({
             ),
         }).optional().describe(
             "Include the Google AI Overview. Sending this object, even " +
-                "empty, adds the 2-credit AI Overview add-on.",
+                "empty, adds the 2-credit AI Overview add-on, also when " +
+                "Google shows no AI Overview.",
         ),
         paaAioverview: z.boolean().optional().describe(
             "Hydrate AI-Overview-type People Also Ask items with markdown " +
