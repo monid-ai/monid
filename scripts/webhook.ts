@@ -325,7 +325,7 @@ export function cloudflaredTunnel(
 ): TunnelAdaptor {
     let child: CloudflaredChild | undefined;
     let childExited = false;
-    let childStatus: Promise<void> | undefined;
+    let childStatus!: Promise<void>;
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
 
     async function terminateChild(): Promise<void> {
@@ -333,12 +333,10 @@ export function cloudflaredTunnel(
         try {
             child.kill("SIGTERM");
         } catch (error) {
-            const status = childStatus;
-            if (!status) throw error;
             let timer: ReturnType<typeof setTimeout> | undefined;
             try {
                 const exited = await Promise.race([
-                    status.then(() => true),
+                    childStatus.then(() => true),
                     new Promise<boolean>((resolve) => {
                         timer = setTimeout(() => resolve(false), 100);
                     }),
