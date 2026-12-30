@@ -2,8 +2,8 @@ import { defineEndpoint } from "@shared/core";
 import { zListOutput, zTikTokUser } from "../../schema/outputs.ts";
 import { zUserFollowingQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/user/following (v2: every field TikTok returns) — the provider's flat
- *  $0.0005 per successful call, empty results included; errors are free. */
+/** GET /tiktok/user/following (v2: every field TikTok returns) — billed per
+ *  completed call, also when it finds nothing; errors are free. */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok User Following",
@@ -22,9 +22,9 @@ export default defineEndpoint({
         notes: [
             "Send username or user_id; one of them is required (a call with neither " +
             "returns 400, uncharged).",
-            "If the user hides their following list the call returns 403 " +
-            "following_hidden (retryable false), uncharged; a private or suspended " +
-            "account returns 404 not_found, uncharged.",
+            "A hidden following list (following_hidden) and a private, suspended or " +
+            "missing account (account_private, account_suspended, " +
+            "account_deactivated) are billed calls with no data.",
         ],
     },
     endpoint: "/tiktok/following",
