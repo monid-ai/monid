@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-empty",
+    "description": "SYNTHETIC — not recorded. No match, with allow_empty.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://fsome.com/api/v2/contacts/enrich",
+                "body": {
+                    "email": "nobody@example.com",
+                    "allow_empty": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "found": false,
+                    "request_id": "req_test"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,34 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "SYNTHETIC — not recorded. The 401 body from the FSOME API docs.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://fsome.com/api/v2/contacts/search",
+                "body": {
+                    "filters": {
+                        "job_titles": [
+                            "VP of Sales"
+                        ],
+                        "levels": [
+                            "vp"
+                        ]
+                    },
+                    "limit": 2
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "type": "about:blank",
+                    "title": "Invalid API key",
+                    "status": 401,
+                    "detail": "This API key is not valid.",
+                    "error": "invalid_api_key",
+                    "request_id": "req_test"
+                }
+            }
+        }
+    ]
+}

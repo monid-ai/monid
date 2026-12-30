@@ -1,0 +1,76 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded. Shape from the FSOME API docs example; the person and company are invented.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://fsome.com/api/v2/companies/search",
+                "body": {
+                    "filters": {
+                        "keywords": [
+                            "robotics"
+                        ]
+                    },
+                    "limit": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "list",
+                    "table": "companies",
+                    "source": null,
+                    "data": [
+                        {
+                            "id": 1001,
+                            "name": "Example Robotics Inc.",
+                            "website": "https://www.example.com",
+                            "description": "Example Robotics builds warehouse picking robots for mid-sized retailers.",
+                            "industry": "Robotics",
+                            "employees": "51-100",
+                            "revenue_range": "$10M-$50M",
+                            "headquarters": {
+                                "location": "Austin, Texas, United States",
+                                "city": "Austin",
+                                "region": "Texas",
+                                "country": "United States"
+                            },
+                            "founded_on": "2019-03-01",
+                            "operating_status": "active",
+                            "company_type": "for_profit",
+                            "funding_stage": "early_stage",
+                            "total_funding_usd": 18000000,
+                            "last_funding": {
+                                "type": "series_a",
+                                "date": "2026-11-04",
+                                "amount_usd": 12000000
+                            },
+                            "linkedin_url": "linkedin.com/company/example-robotics",
+                            "contacts_on_file": 48,
+                            "valuation_usd": null,
+                            "momentum": 0.62,
+                            "went_public_on": null,
+                            "highlights": null,
+                            "investor_types": null,
+                            "headquarters_location": "Austin, Texas, United States",
+                            "country": "United States",
+                            "last_funding_type": "series_a",
+                            "last_funding_on": "2026-11-04"
+                        }
+                    ],
+                    "count": 1,
+                    "limit": 2,
+                    "has_more": true,
+                    "next_cursor": "CfDJ8_example_cursor_send_back_unchanged",
+                    "total": null,
+                    "credits_used": {
+                        "pool": "financial",
+                        "count": 1
+                    },
+                    "request_id": "0f8e2c1d9a7b4c3e8f6a5b4c3d2e1f00"
+                }
+            }
+        }
+    ]
+}

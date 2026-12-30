@@ -1,0 +1,53 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded. Shape from the FSOME API docs example; the person and company are invented.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://fsome.com/api/v2/funding_rounds/search",
+                "body": {
+                    "filters": {
+                        "investment_types": [
+                            "series_a"
+                        ],
+                        "announced_within": "past90"
+                    },
+                    "limit": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "list",
+                    "table": "funding_rounds",
+                    "source": null,
+                    "data": [
+                        {
+                            "id": 4001,
+                            "name": "Series A - Example Robotics",
+                            "company_id": 1001,
+                            "company_name": "Example Robotics Inc.",
+                            "company_country": "United States",
+                            "investment_type": "series_a",
+                            "amount_usd": 12000000,
+                            "announced_on": "2026-11-04",
+                            "post_money_valuation_usd": 60000000,
+                            "lead_investors": "Sample Ventures"
+                        }
+                    ],
+                    "count": 1,
+                    "limit": 2,
+                    "has_more": true,
+                    "next_cursor": "CfDJ8_example_cursor_send_back_unchanged",
+                    "total": null,
+                    "credits_used": {
+                        "pool": "financial",
+                        "count": 1
+                    },
+                    "request_id": "0f8e2c1d9a7b4c3e8f6a5b4c3d2e1f00"
+                }
+            }
+        }
+    ]
+}
