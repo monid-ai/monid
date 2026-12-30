@@ -2,8 +2,8 @@ import { defineEndpoint } from "@shared/core";
 import { zListOutput, zTikTokPost } from "../../schema/outputs.ts";
 import { zUserPostsQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/user/posts (v2: every field TikTok returns) — the provider's flat
- *  $0.0005 per successful call, empty results included; errors are free. */
+/** GET /tiktok/user/posts (v2: every field TikTok returns) — billed per
+ *  completed call, also when it finds nothing; errors are free. */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok User Posts",
@@ -27,9 +27,9 @@ export default defineEndpoint({
         notes: [
             "Send username or user_id; one of them is required (a call with neither " +
             "returns 400, uncharged).",
-            "A private or audience-restricted account, or one whose posts TikTok " +
-            "hides from signed-out viewers, returns 404 not_found (uncharged; the " +
-            "message names the reason).",
+            "A private or missing account, or one whose posts TikTok hides from " +
+            "signed-out viewers, is a billed call with no data (account_private, " +
+            "account_deactivated or posts_hidden; the message names the reason).",
         ],
     },
     endpoint: "/tiktok/profile-videos",

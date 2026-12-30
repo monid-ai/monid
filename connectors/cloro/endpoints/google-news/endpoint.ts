@@ -22,7 +22,7 @@ export default defineEndpoint({
             "https://cloro.com/docs/api-reference/endpoint/monitor-google-news",
         categories: ["news-search"],
         notes: [
-            "Billing: 5 credits per request (3 base + 2 sync surcharge), " +
+            "Billing: 3 credits per request, " +
             "plus 2 credits per page after the first. A search with no " +
             "articles costs nothing.",
         ],
@@ -45,10 +45,10 @@ export default defineEndpoint({
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.RESULT,
                     label: "base fee",
-                    description: "3 base credits + 2 sync surcharge; " +
+                    description: "3 base credits; " +
                         "includes the first page; a search with no " +
                         "articles is free",
-                    consumes: { credit: "default", amount: 5 },
+                    consumes: { credit: "default", amount: 3 },
                 },
                 extra_page: {
                     kind: UsageModelKind.PER_UNIT,

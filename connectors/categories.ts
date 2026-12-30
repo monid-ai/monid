@@ -345,8 +345,7 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         id: "legal-research",
         displayName: "Legal Research",
         description:
-            "Primary law: statutes, regulations, court rules, constitutions, " +
-            "and the citations between them.",
+            "Tools to pull US primary law and case law, including statutes, regulations, court rules, court opinions, judges, dockets, citation lookups, amendment history, and more.",
     },
     {
         id: "app-stores",
@@ -405,6 +404,13 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description:
             "Cloud browsers an agent opens and drives: sessions, page " +
             "navigation and actions, and captcha solving.",
+    },
+    {
+        id: "compensation",
+        displayName: "Compensation",
+        description:
+            "Tools to pull pay data, including salary by company and " +
+            "level, benefits, visa filings, and more.",
     },
     {
         id: "macro",

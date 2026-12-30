@@ -28,7 +28,7 @@ export default defineEndpoint({
         docsUrl: "https://cloro.com/docs/api-reference/endpoint/monitor-bing",
         categories: ["web-search", "seo", "geo"],
         notes: [
-            "Billing: 5 credits per request (3 base + 2 sync surcharge), " +
+            "Billing: 3 credits per request, " +
             "plus 2 credits per page after the first, plus 2 credits for " +
             "the AI Overview add-on (aioverview). A page with nothing on it " +
             "costs nothing (related searches, the result count and page " +
@@ -51,10 +51,10 @@ export default defineEndpoint({
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.RESULT,
                     label: "base fee",
-                    description: "3 base credits + 2 sync surcharge; " +
+                    description: "3 base credits; " +
                         "includes the first page; a page with nothing on " +
                         "it is free",
-                    consumes: { credit: "default", amount: 5 },
+                    consumes: { credit: "default", amount: 3 },
                 },
                 extra_page: {
                     kind: UsageModelKind.PER_UNIT,

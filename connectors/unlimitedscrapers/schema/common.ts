@@ -76,7 +76,8 @@ export const zFields = z.enum(["full", "clean"]).describe(
 /** Hashtag name (a leading # is ignored, max 100 chars). */
 export const zHashtagName = z.string().regex(/^#?[^\s#]{1,100}$/).describe(
     "Hashtag name without the #, e.g. 'pasta'. It must match a hashtag " +
-        "exactly (else 404, uncharged). Send this OR ch_id.",
+        "exactly; a name that does not is a billed call that finds nothing. " +
+        "Send this OR ch_id.",
 );
 
 /** TikTok's numeric hashtag (challenge) id. */

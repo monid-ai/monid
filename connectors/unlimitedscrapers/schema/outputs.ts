@@ -13,8 +13,8 @@ import { z } from "zod";
  *     `fields=clean`, `raw=true` and any vendor drift can never fail a paid
  *     run: the typed branch documents, it does not gate.
  *
- * The connector strips `credits_used`/`credits_remaining` (provider.ts), so
- * they are not part of the output.
+ * The connector strips `cost_usd`, `credits_used` and `credits_remaining`
+ * (provider.ts), so they are not part of the output.
  */
 const zAny = z.record(z.string(), z.unknown());
 const str = () => z.string().optional();
