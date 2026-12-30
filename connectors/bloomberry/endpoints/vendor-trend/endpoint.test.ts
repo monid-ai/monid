@@ -1,6 +1,7 @@
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -24,11 +25,25 @@ Deno.test(`${ID} happy (recorded): free monthly counts`, async () => {
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, { credits: {}, evidence: {} });
-    const output = result.output as {
-        facets: { changes_per_month: { month: string; count: number }[] };
-    };
-    assertEquals(typeof output.facets.changes_per_month[0].month, "string");
-    assertEquals(typeof output.facets.changes_per_month[0].count, "number");
+    assertEquals(result.output, fixture.calls[0].res.body);
+});
+
+Deno.test(`${ID}: an empty vendor_name is rejected; the named twin passes`, async () => {
+    const unit = await testSealedUnit(ID);
+    await assertRejects(
+        () =>
+            estimateEndpoint(unit, {
+                queryParams: { vendor_name: "", company_country: ["US"] },
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+    assertEquals(
+        await estimateEndpoint(unit, {
+            queryParams: { vendor_name: "Snowflake", company_country: ["US"] },
+        }),
+        { credits: {}, evidence: {} },
+    );
 });
 
 Deno.test(`${ID} unknown vendor (recorded): HTTP 200 with an error body settles as 422`, async () => {
@@ -75,5 +90,13 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
+        const months = (result.output as {
+            facets: { changes_per_month: unknown };
+        }).facets.changes_per_month;
+        assertEquals(Array.isArray(months), true);
+        for (const m of months as { month: unknown; count: unknown }[]) {
+            assertEquals(typeof m.month, "string");
+            assertEquals(typeof m.count, "number");
+        }
     },
 });

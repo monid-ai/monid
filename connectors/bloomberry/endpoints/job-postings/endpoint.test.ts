@@ -1,4 +1,4 @@
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
     estimateEndpoint,
@@ -30,11 +30,10 @@ Deno.test(`${ID} happy (recorded): 0.2 credits per posting; arrays go ';'-separa
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    assertEquals(result.usage.evidence, { RESULT: 2 });
-    assertEquals(
-        Math.round((result.usage.credits.default ?? 0) * 100) / 100,
-        0.4,
-    );
+    assertEquals(result.usage, {
+        credits: { default: 0.4 },
+        evidence: { RESULT: 2 },
+    });
     const output = result.output as { jobs: { title: string }[] };
     assertEquals(output.jobs.length, 2);
     assertEquals(typeof output.jobs[0].title, "string");
@@ -75,6 +74,39 @@ Deno.test(`${ID} estimate: the page size is the promise; 20 when omitted`, async
         queryParams: { keyword: "Snowflake" },
     });
     assertEquals(def.evidence, { RESULT: 20 });
+});
+
+Deno.test(`${ID}: limit above 20 is rejected; the 20 twin passes`, async () => {
+    const unit = await testSealedUnit(ID);
+    await assertRejects(
+        () =>
+            estimateEndpoint(unit, {
+                queryParams: { keyword: "Snowflake", limit: 21 },
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+    assertEquals(
+        (await estimateEndpoint(unit, {
+            queryParams: { keyword: "Snowflake", limit: 20 },
+        })).evidence,
+        { RESULT: 20 },
+    );
+});
+
+Deno.test(`${ID}: no keyword, title or domain is rejected; the keyword twin passes`, async () => {
+    const unit = await testSealedUnit(ID);
+    await assertRejects(
+        () => estimateEndpoint(unit, { queryParams: { limit: 0 } }),
+        Error,
+        "INVALID_INPUT",
+    );
+    assertEquals(
+        (await estimateEndpoint(unit, {
+            queryParams: { keyword: "Snowflake", limit: 0 },
+        })).evidence,
+        { RESULT: 0 },
+    );
 });
 
 Deno.test(`${ID} provider error (recorded 401): zero usage`, async () => {

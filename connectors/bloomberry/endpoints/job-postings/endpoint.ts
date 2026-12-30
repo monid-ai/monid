@@ -1,5 +1,23 @@
 import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
+import { z } from "zod";
 import { zJobPostingsQueryParams } from "./schema/inputs.ts";
+
+// The vendor default page size (20, also the maximum) is materialized at
+// the binding so the estimate is deducible (design D25).
+const zBase = zJobPostingsQueryParams.extend({
+    limit: zJobPostingsQueryParams.shape.limit.unwrap().default(20),
+});
+
+// Bloomberry requires at least one selector. The mirror stays optional-only;
+// the binding intersects it with a union of arms, each requiring one
+// selector, so a request with several selectors still matches.
+const zBinding = zBase.and(
+    z.union([
+        z.object({ keyword: z.string() }),
+        z.object({ domain: z.string() }),
+        z.object({ normalized_job_titles: z.array(z.string()).min(1) }),
+    ]),
+);
 
 /** GET /signals/jobs.json — job postings by keyword, title or company. */
 export default defineEndpoint({
@@ -31,11 +49,7 @@ export default defineEndpoint({
         ],
     },
     request: { method: "GET", path: "/signals/jobs.json" },
-    input: {
-        schema: {
-            queryParams: zJobPostingsQueryParams,
-        },
-    },
+    input: { schema: { queryParams: zBinding } },
     usage: {
         /** PER POSTING: 0.2 credits per job posting returned (published
          *  rate card); counts and facets (limit 0) are free. */
@@ -45,9 +59,9 @@ export default defineEndpoint({
             label: "job postings",
             consumes: { credit: "default", amount: 0.2 },
         },
-        /** The page size is the promise; the vendor default is 20. */
+        /** The (defaulted) page size is the promise. */
         estimate: ({ data }) => ({
-            counts: { "RESULT": data.input.queryParams.limit ?? 20 },
+            counts: { "RESULT": data.input.queryParams.limit },
         }),
         /** Settle on the `jobs` array that came back. */
         evidence: ({ data, utils }) => ({

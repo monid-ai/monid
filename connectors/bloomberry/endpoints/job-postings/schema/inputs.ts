@@ -72,10 +72,10 @@ export const zJobPostingsQueryParams = z.object({
         "What the facets count: 'jobs' (default) or 'company_domain' " +
             "(unique companies per month). Ignored unless show_facets.",
     ),
-    limit: z.number().int().min(0).max(20).optional().describe(
+    limit: z.number().int().min(0).max(20).describe(
         "Postings per page, 0-20. Default 20. 0 returns only the total " +
             "count (and facets) and costs nothing.",
-    ),
+    ).optional(),
     next_token: z.string().min(1).optional().describe(
         "Cursor from `pagination.next_token` in the previous response. " +
             "Omit for the first page.",

@@ -26,7 +26,6 @@ export default defineEndpoint({
     request: { method: "GET", path: "/vendors/trend.json" },
     input: { schema: { queryParams: zVendorTrendQueryParams } },
     usage: {
-        /** FREE — trend counts draw no credits. */
         model: { kind: UsageModelKind.FREE },
     },
 });
