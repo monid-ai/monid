@@ -1453,14 +1453,17 @@ Deno.test("apify#khadinakbar/importyeti-scraper: unavailable profile rows are no
         { searchQueries: ["Patagonia"], maxResultsPerQuery: 2 },
         [
             { enrichmentStatus: "enriched", companyName: "Example" },
+            { enrichmentStatus: "enriched", companyName: "Example" },
+            { enrichmentStatus: "enriched", companyName: "Example" },
             { enrichmentStatus: "unavailable", companyName: "Example" },
+            { enrichmentStatus: "not_requested", companyName: "Example" },
             { enrichmentStatus: "not_requested", companyName: "Example" },
         ],
     );
     assertEquals(result.httpStatus, 200);
     assertEquals(result.usage.evidence, {
         actor_start: 1,
-        profile_scraped: 2,
+        profile_scraped: 5,
     });
 });
 
