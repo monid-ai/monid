@@ -89,6 +89,61 @@ Deno.test("cloudflared startup: EOF without a URL terminates the child", async (
     stderr.getReader().releaseLock();
 });
 
+Deno.test("cloudflared startup: accepts child exit racing with termination", async () => {
+    let resolveStatus!: (status: Deno.CommandStatus) => void;
+    const status = new Promise<Deno.CommandStatus>((resolve) => {
+        resolveStatus = resolve;
+    });
+    const stderr = new ReadableStream<Uint8Array>({
+        start(controller) {
+            controller.close();
+        },
+    });
+    const tunnel = cloudflaredTunnel(() => ({
+        stderr,
+        status,
+        kill() {
+            setTimeout(() => {
+                resolveStatus({
+                    success: true,
+                    code: 0,
+                    signal: null,
+                });
+            }, 5);
+            throw new TypeError("Child process has already terminated");
+        },
+    }));
+
+    await assertRejects(
+        () => tunnel.start(8080),
+        Error,
+        "printed no trycloudflare.com URL",
+    );
+    stderr.getReader().releaseLock();
+});
+
+Deno.test("cloudflared startup: reports kill errors while the child is active", async () => {
+    const stderr = new ReadableStream<Uint8Array>({
+        start(controller) {
+            controller.close();
+        },
+    });
+    const tunnel = cloudflaredTunnel(() => ({
+        stderr,
+        status: new Promise<Deno.CommandStatus>(() => {}),
+        kill() {
+            throw new Error("kill failed");
+        },
+    }));
+
+    await assertRejects(
+        () => tunnel.start(8080),
+        AggregateError,
+        "cleanup also failed",
+    );
+    stderr.getReader().releaseLock();
+});
+
 Deno.test("webhook verify: round-trip WITH a declared prefix verifies", async () => {
     const at = new Date("2026-09-17T12:00:00Z");
     const headers = await sign(PREFIXED, SECRET, RAW, at);

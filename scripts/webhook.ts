@@ -333,11 +333,20 @@ export function cloudflaredTunnel(
         try {
             child.kill("SIGTERM");
         } catch (error) {
-            const exited = await Promise.race([
-                childStatus!.then(() => true),
-                Promise.resolve(false),
-            ]);
-            if (!exited) throw error;
+            const status = childStatus;
+            if (!status) throw error;
+            let timer: ReturnType<typeof setTimeout> | undefined;
+            try {
+                const exited = await Promise.race([
+                    status.then(() => true),
+                    new Promise<boolean>((resolve) => {
+                        timer = setTimeout(() => resolve(false), 100);
+                    }),
+                ]);
+                if (!exited) throw error;
+            } finally {
+                if (timer !== undefined) clearTimeout(timer);
+            }
         }
     }
 
