@@ -1,5 +1,5 @@
-import { assert, assertEquals } from "@std/assert";
-import { checkDelivery, sign } from "./webhook.ts";
+import { assert, assertEquals, assertRejects } from "@std/assert";
+import { checkDelivery, cloudflaredTunnel, sign } from "./webhook.ts";
 
 /**
  * The verify-descriptor executor's unit pins — the crypto half of the
@@ -27,6 +27,67 @@ const BASE = {
 const PREFIXED = { ...BASE, signaturePrefix: "v1=" };
 
 const RAW = JSON.stringify({ eventType: "demo.event", payload: { id: "1" } });
+
+Deno.test("cloudflared startup: stalled stderr times out and cleans up", async () => {
+    let cancelled = false;
+    let killed = false;
+    const stderr = new ReadableStream<Uint8Array>({
+        start(controller) {
+            controller.enqueue(
+                new TextEncoder().encode("INF Starting tunnel\n"),
+            );
+        },
+        cancel() {
+            cancelled = true;
+        },
+    });
+    const tunnel = cloudflaredTunnel(
+        () => ({
+            stderr,
+            status: new Promise<Deno.CommandStatus>(() => {}),
+            kill() {
+                killed = true;
+            },
+        }),
+        25,
+    );
+
+    await assertRejects(
+        () => tunnel.start(8080),
+        Error,
+        "printed no trycloudflare.com URL",
+    );
+    assert(cancelled);
+    assert(killed);
+    stderr.getReader().releaseLock();
+});
+
+Deno.test("cloudflared startup: EOF without a URL terminates the child", async () => {
+    let killed = false;
+    const stderr = new ReadableStream<Uint8Array>({
+        start(controller) {
+            controller.enqueue(
+                new TextEncoder().encode("INF Starting tunnel\n"),
+            );
+            controller.close();
+        },
+    });
+    const tunnel = cloudflaredTunnel(() => ({
+        stderr,
+        status: new Promise<Deno.CommandStatus>(() => {}),
+        kill() {
+            killed = true;
+        },
+    }));
+
+    await assertRejects(
+        () => tunnel.start(8080),
+        Error,
+        "printed no trycloudflare.com URL",
+    );
+    assert(killed);
+    stderr.getReader().releaseLock();
+});
 
 Deno.test("webhook verify: round-trip WITH a declared prefix verifies", async () => {
     const at = new Date("2026-09-17T12:00:00Z");
