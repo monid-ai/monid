@@ -7,7 +7,13 @@ import { zEnrichBody, zEnrichPathParams } from "./schema/inputs.ts";
  *
  * ASYNC. The submit answers with `request_id` and a status; the lifecycle
  * polls the route Orbit names in `links.status` until the status is terminal,
- * so one monid run returns the finished profile.
+ * so one monid run returns the finished profile. `EnrichSnapshot.status` is
+ * running, completed or failed: `completed` settles once its receipt reads
+ * `settled`, or at once when it carries none — the contract omits
+ * `EnrichSnapshot.billing` when Orbit serves the request from the stored
+ * profile, which is free. `failed` ends at once (an error settles at zero, so its
+ * receipt changes nothing), and any other status, or none, keeps the run
+ * polling and is logged once per run.
  *
  * THE RECEIPT SETTLES IT, and nothing else can. A `202 running` says nothing
  * about whether work will be charged: an enrich of a profile already at the
@@ -65,6 +71,10 @@ export default defineEndpoint({
         state: z.strictObject({
             statusPath: z.string().describe(
                 "The status route Orbit named in `links.status`.",
+            ),
+            unlisted: z.array(z.string().nullable()).optional().describe(
+                "Statuses outside Orbit's contract already logged for this " +
+                    "run (`null` for none).",
             ),
         }),
         start: async ({ data, utils, logger }) => {
@@ -130,7 +140,11 @@ export default defineEndpoint({
                 res.body,
                 "$.billing.status",
             );
-            if (status !== "running" && receipt !== "open") {
+            // No receipt at all: served from the stored profile, free.
+            const billing = utils.json.optionalGet(res.body, "$.billing");
+            const receiptFinal = billing === undefined || billing === null ||
+                receipt === "settled";
+            if (status === "completed" && receiptFinal) {
                 logger.info("orbit enrich settled on submit", {
                     requestId,
                     status: String(status),
@@ -142,7 +156,26 @@ export default defineEndpoint({
                     state,
                 };
             }
-            return { kind: "RUNNING", state };
+            if (status === "running" || status === "completed") {
+                return { kind: "RUNNING", state };
+            }
+            // Outside the contract, or no status: settling would bill a
+            // build that may not be done, so it polls, and says so.
+            const unlisted = status === undefined ? null : String(status);
+            logger.warn(
+                "orbit enrich status outside its contract — still polling",
+                { requestId, status: unlisted },
+            );
+            return {
+                kind: "RUNNING",
+                state: {
+                    externalRunId: requestId,
+                    data: {
+                        statusPath,
+                        unlisted: [unlisted],
+                    },
+                },
+            };
         },
         poll: async ({ data, utils, logger }) => {
             const requestId = data.lifecycle.state.externalRunId;
@@ -186,10 +219,52 @@ export default defineEndpoint({
                 res.body,
                 "$.billing.status",
             );
-            if (status === "running" || receipt === "open") {
-                // Two minutes in, this is a full build, and those run for
-                // tens of minutes: fifteen seconds a tick.
-                return data.lifecycle.state.timing.attempts > 24
+            // No receipt at all: served from the stored profile, free.
+            const billing = utils.json.optionalGet(res.body, "$.billing");
+            const receiptFinal = billing === undefined || billing === null ||
+                receipt === "settled";
+            // Two minutes in, this is a full build, and those run for tens
+            // of minutes: fifteen seconds a tick.
+            const slow = data.lifecycle.state.timing.attempts > 24;
+            if (
+                status !== "running" && status !== "completed" &&
+                status !== "failed"
+            ) {
+                // Outside the contract, or no status: keep polling, and log
+                // each such status once per run.
+                const unlisted = status === undefined ? null : String(status);
+                const warned = data.lifecycle.state.data?.unlisted ?? [];
+                if (!warned.includes(unlisted)) {
+                    logger.warn(
+                        "orbit enrich status outside its contract — still polling",
+                        { requestId, status: unlisted },
+                    );
+                    return {
+                        kind: "RUNNING",
+                        state: {
+                            externalRunId: requestId,
+                            data: {
+                                statusPath:
+                                    data.lifecycle.state.data?.statusPath ??
+                                        "/v3/enrich/requests/" +
+                                            encodeURIComponent(requestId),
+                                unlisted: [...warned, unlisted],
+                            },
+                        },
+                        ...(slow ? { pollAfterMs: 15_000 } : {}),
+                    };
+                }
+                return slow
+                    ? { kind: "RUNNING", pollAfterMs: 15_000 }
+                    : { kind: "RUNNING" };
+            }
+            // Still running, or completed with a receipt not yet settled.
+            // A `failed` build ends now whatever its receipt says.
+            if (
+                status === "running" ||
+                (status === "completed" && !receiptFinal)
+            ) {
+                return slow
                     ? { kind: "RUNNING", pollAfterMs: 15_000 }
                     : { kind: "RUNNING" };
             }

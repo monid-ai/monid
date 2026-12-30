@@ -1,0 +1,30 @@
+{
+    "name": "cl-case-statutes-empty-ok",
+    "description": "Statutes Cited by Case, a page past the end of a fully checked case: recorded live 2026-12-13. Vaquill charged it.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/cases/USCASE_BA60F9FBD21AE585E5BD/statutes?offset=10000"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 0,
+                    "limit": 20,
+                    "offset": 10000,
+                    "hasMore": false,
+                    "creditsConsumed": 1,
+                    "processingTimeMs": 1475.6,
+                    "caseId": "USCASE_BA60F9FBD21AE585E5BD",
+                    "results": [],
+                    "coverage": {
+                        "complete": true,
+                        "checkedAt": "2026-12-14T00:50:34.641676Z",
+                        "message": null
+                    }
+                }
+            }
+        }
+    ]
+}

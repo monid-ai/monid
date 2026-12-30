@@ -1,0 +1,40 @@
+{
+    "name": "search-filtered-empty-ok",
+    "description": "A filtered search that matches nothing: recorded live 2026-12-13. Vaquill refunded it.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "query": "habeas corpus",
+                    "corpusType": "USC",
+                    "titleNumber": 99,
+                    "limit": 1
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [],
+                    "count": 0,
+                    "total": 0,
+                    "offset": 0,
+                    "hasMore": false,
+                    "changedSectionCount": null,
+                    "rankingDegraded": false,
+                    "noGoodMatch": true,
+                    "matchQuality": "none",
+                    "citationOutsideFilters": null,
+                    "notes": [
+                        "No section matched your filters (corpusType, titleNumber), so this call was not charged. Loosen or remove one of them."
+                    ],
+                    "query": "habeas corpus",
+                    "nextCursor": null,
+                    "processingTimeMs": 1048.3,
+                    "creditsConsumed": 0
+                }
+            }
+        }
+    ]
+}

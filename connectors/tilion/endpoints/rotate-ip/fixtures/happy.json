@@ -1,0 +1,22 @@
+{
+    "name": "happy",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: a datacenter rotation to another pool address (rotated true, fresh_allocation false).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/rotate-ip",
+                "body": {}
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "rotated": true,
+                    "region": "us-east-1",
+                    "fresh_allocation": false
+                }
+            }
+        }
+    ]
+}

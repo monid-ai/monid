@@ -1,0 +1,117 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded. The documented v2 success envelope for GET /v2/tiktok/video/comment/replies (https://api.unlimitedscrapers.com/openapi.json): data is TikTok's own objects plus the vendor's id/url, credits_used 1; every value is a placeholder, no real account data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?video_id=7300000000000000001&comment_id=7400000000000000001&count=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": [
+                        {
+                            "id": "7400000000000000011",
+                            "cid": "7400000000000000011",
+                            "text": "Example comment 1",
+                            "aweme_id": "7300000000000000001",
+                            "create_time": 1765000001,
+                            "digg_count": 3,
+                            "reply_comment_total": 0,
+                            "comment_language": "en",
+                            "user": {
+                                "id": "6000000000000000001",
+                                "url": "https://www.tiktok.com/@example.user1",
+                                "uid": "6000000000000000001",
+                                "unique_id": "example.user1",
+                                "nickname": "Example User 1",
+                                "sec_uid": "MS4wLjABAAAAexampleSecUid1",
+                                "signature": "Example bio",
+                                "region": "US",
+                                "follower_count": 100,
+                                "following_count": 10,
+                                "total_favorited": 1000,
+                                "aweme_count": 5,
+                                "custom_verify": "",
+                                "verification_type": 0,
+                                "avatar_thumb": {
+                                    "uri": "example/avatars/1",
+                                    "url_list": [
+                                        "https://example.com/avatars/1.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                },
+                                "avatar_larger": {
+                                    "uri": "example/avatars/1-large",
+                                    "url_list": [
+                                        "https://example.com/avatars/1-large.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                }
+                            }
+                        },
+                        {
+                            "id": "7400000000000000012",
+                            "cid": "7400000000000000012",
+                            "text": "Example comment 2",
+                            "aweme_id": "7300000000000000001",
+                            "create_time": 1765000002,
+                            "digg_count": 6,
+                            "reply_comment_total": 0,
+                            "comment_language": "en",
+                            "user": {
+                                "id": "6000000000000000002",
+                                "url": "https://www.tiktok.com/@example.user2",
+                                "uid": "6000000000000000002",
+                                "unique_id": "example.user2",
+                                "nickname": "Example User 2",
+                                "sec_uid": "MS4wLjABAAAAexampleSecUid2",
+                                "signature": "Example bio",
+                                "region": "US",
+                                "follower_count": 200,
+                                "following_count": 20,
+                                "total_favorited": 2000,
+                                "aweme_count": 10,
+                                "custom_verify": "",
+                                "verification_type": 0,
+                                "avatar_thumb": {
+                                    "uri": "example/avatars/2",
+                                    "url_list": [
+                                        "https://example.com/avatars/2.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                },
+                                "avatar_larger": {
+                                    "uri": "example/avatars/2-large",
+                                    "url_list": [
+                                        "https://example.com/avatars/2-large.jpeg"
+                                    ],
+                                    "width": 720,
+                                    "height": 720
+                                }
+                            }
+                        }
+                    ],
+                    "cursor": "2",
+                    "has_more": false,
+                    "credits_used": 1,
+                    "credits_remaining": 99999,
+                    "request_id": "00000000-0000-4000-8000-000000000001",
+                    "endpoint": "comment_replies",
+                    "meta": {
+                        "attempts": 1,
+                        "duration_ms": 1200,
+                        "tiktok": {
+                            "total": 2
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
