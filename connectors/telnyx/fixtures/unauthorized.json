@@ -1,6 +1,6 @@
 {
     "name": "unauthorized",
-    "description": "Recorded live 2026-12-08 with a malformed key: the API gateway answers 401 with the JSON:API `errors[]` envelope before the request reaches the search service. Same gateway for every endpoint, so the url is bound.",
+    "description": "Recorded live 2026-12-08 with a malformed key: the API gateway answers 401 with the JSON:API `errors[]` envelope before the request reaches any service. Same gateway for every endpoint, so the url is bound.",
     "calls": [
         {
             "req": {
