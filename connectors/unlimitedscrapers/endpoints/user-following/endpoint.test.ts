@@ -13,7 +13,7 @@ const ID = "unlimitedscrapers#tiktok/following";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT = { queryParams: { "username": "tiktok", "count": 2 } };
 
-Deno.test(`${ID} happy (synthetic): $0.0005 claimed per call, billing fields stripped`, async () => {
+Deno.test(`${ID} happy (synthetic): $0.000135 per call, billing fields stripped`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
     const result = await runEndpoint({
@@ -25,7 +25,7 @@ Deno.test(`${ID} happy (synthetic): $0.0005 claimed per call, billing fields str
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 0.0005 },
+        credits: { default: 0.000135 },
         evidence: { CALL: 1 },
     });
     const output = result.output as Record<string, Json>;
@@ -105,36 +105,26 @@ Deno.test({
     },
 });
 
-Deno.test(`${ID} hidden following list: final 403 following_hidden, uncharged`, async () => {
+Deno.test(`${ID} hidden following list: a billed 200 with following_hidden`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(
-        `${fixturesDir}../../../fixtures/synthetic-provider-error.json`,
+        `${fixturesDir}recorded-list-hidden.json`,
     );
-    const happy = await loadFixture(`${fixturesDir}synthetic-happy.json`);
-    fixture.calls[0].req.url = happy.calls[0].req.url;
-    const body = {
-        ok: false,
-        error: {
-            code: "following_hidden",
-            message: "this user hides their following list",
-            retryable: false,
-        },
-        request_id: "00000000-0000-4000-8000-000000000001",
-    };
-    fixture.calls[0].res.status = 403;
-    fixture.calls[0].res.body = body;
     const result = await runEndpoint({
         unit,
         input: INPUT,
         mode: "replay",
         fixture,
     });
-    assertEquals(result.httpStatus, 403);
-    assertEquals(result.isProviderError, true);
-    assertEquals(result.usage, { credits: {}, evidence: {} });
-    assertEquals(result.output, {
-        message: "this user hides their following list",
-        code: "following_hidden",
-        retryable: false,
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 0.000135 },
+        evidence: { CALL: 1 },
     });
+    const output = result.output as Record<string, Json>;
+    assertEquals(output.following_hidden, true);
+    assertEquals(output.message, "This account hides its following list");
+    assertEquals(output.data, []);
+    assertEquals("cost_usd" in output, false);
 });
