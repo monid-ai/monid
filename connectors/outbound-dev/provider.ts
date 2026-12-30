@@ -9,9 +9,9 @@ import { defineProvider, presets } from "@shared/core";
  *
  * TWO SHAPES live behind the one host:
  *
- *   - SYNC — the three searches, the filter values, the suggestions, the
- *     company resolver, the email and phone lookups and email verification.
- *     One request, one answer.
+ *   - SYNC — the three searches, the profile and domain lookups, the filter
+ *     values, the suggestions, the company resolver, the email and phone
+ *     lookups and email verification. One request, one answer.
  *   - ASYNC — the two counts and the bulk enrichment. A new count answers
  *     `202 pending` with the filters it is counting, and the same request
  *     with those filters answers `200 ready` once counted. The bulk
@@ -30,6 +30,8 @@ import { defineProvider, presets } from "@shared/core";
  *
  *   - the three searches: $0.001 per record returned. An empty page, or a
  *     company nothing matches, is free.
+ *   - a person by LinkedIn URL and companies by domain: $0.002 per record
+ *     found. A miss is free.
  *   - a work email: $0.02 when outbound.dev's own data package finds it,
  *     $0.05 when a further provider does. A miss is free.
  *   - a phone number: $0.05 from the package, $0.10 from a further
@@ -39,7 +41,7 @@ import { defineProvider, presets } from "@shared/core";
  *
  * outbound.dev also states each call's charge in the `X-Charged-Usd`
  * response header. The settle envelope carries no headers, so only an
- * endpoint with a lifecycle can read one: the two lookups and the
+ * endpoint with a lifecycle can read one: the contact lookups and the
  * verification, whose single-shot start keeps it for `usage.consolidate`
  * (cloro's relay), with the fold over `found` or the verdict behind it.
  * The three searches have no lifecycle and derive their quantities from

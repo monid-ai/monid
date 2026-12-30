@@ -1,0 +1,45 @@
+{
+    "name": "synthetic-enrich-contact-found",
+    "description": "An enrichment asked for both that finds a work email in outbound.dev's own data and a phone number through a further provider: $0.02 and $0.10. Synthetic, shaped on outbound.dev's published API contract (2026-12-30).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-charged-usd": "0.120000"
+                },
+                "body": {
+                    "personId": "6a1f0c2b9d4e8a7f3c5b2e22",
+                    "emails": [
+                        {
+                            "email": "ana.ruiz@halden-freight.example",
+                            "status": "valid"
+                        }
+                    ],
+                    "phones": [
+                        {
+                            "phoneNumber": "+14155550123",
+                            "status": "valid"
+                        }
+                    ],
+                    "primaryPhone": "+14155550123",
+                    "found": {
+                        "email": {
+                            "email": "ana.ruiz@halden-freight.example",
+                            "foundBy": "package"
+                        },
+                        "phone": {
+                            "phoneNumber": "+14155550123",
+                            "foundBy": "waterfall"
+                        }
+                    },
+                    "primaryEmail": "ana.ruiz@halden-freight.example"
+                }
+            }
+        }
+    ]
+}

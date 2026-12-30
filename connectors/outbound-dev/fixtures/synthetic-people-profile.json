@@ -1,0 +1,47 @@
+{
+    "name": "synthetic-people-profile",
+    "description": "A people search by one LinkedIn profile URL: the one person it names, with their job history. Synthetic, shaped on outbound.dev's published API contract (2026-12-30).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "linkedinMemberId": "ACoAABanaxr",
+                            "linkedin_url": "linkedin.com/in/ana-ruiz-ops",
+                            "full_name": "Ana Ruiz",
+                            "first_name": "Ana",
+                            "last_name": "Ruiz",
+                            "job_title": "Director of Operations",
+                            "job_title_levels": ["director"],
+                            "job_title_role": "operations",
+                            "job_company_name": "Halden Freight",
+                            "job_company_website": "halden-freight.example",
+                            "job_company_linkedin_url": "linkedin.com/company/halden-freight",
+                            "location_name": "lisbon, lisbon, portugal",
+                            "experience": [
+                                {
+                                    "company": {
+                                        "name": "Halden Freight",
+                                        "website": "halden-freight.example"
+                                    },
+                                    "title": {
+                                        "name": "Director of Operations"
+                                    },
+                                    "start_date": "2023-03-01"
+                                }
+                            ]
+                        }
+                    ],
+                    "pagination": {},
+                    "filters": {}
+                }
+            }
+        }
+    ]
+}
