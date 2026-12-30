@@ -280,6 +280,14 @@ records for hosts).
 - **WHEN** run() exceeds timeouts.runMs while polling
 - **THEN** the vendor abort is attempted and TIMEOUT is thrown
 
+#### Scenario: A timeout keeps the vendor handles
+- **WHEN** run() times out and the stop does not settle (UNRESOLVED or
+  STOPPED_UNSETTLED)
+- **THEN** the TIMEOUT error's `details` carry the stop verdict, the last
+  threaded state (`externalRunId`) and the run handle (`runId`, the root of
+  the vendor idempotency keys, the only handle when the vendor never named
+  the job), and an UNRESOLVED stop is logged at error level
+
 #### Scenario: A long pollAfterMs cannot oversleep the budget
 - **WHEN** a poll tick requests pollAfterMs far beyond the remaining runMs
 - **THEN** the sleep is capped at the remaining budget and TIMEOUT fires on time

@@ -3,14 +3,13 @@
 ## ADDED Requirements
 
 ### Requirement: Fundable provider definition with shared settle fns
-The fundable provider SHALL declare name `fundable`, `request.baseUrl`
-`https://www.tryfundable.ai/api/v1` (path prefix preserved), auth
-`presets.auth.bearer()`, timeouts 60 s request / 60 s run, credit pool
-`default` ("Fundable credits"), a provider-level `usage.consolidate` that
-plucks `meta.credits_used` as the vendor claim and deep-strips
-`credit_source`, `monthly_credits_remaining`, `purchased_credits_remaining`,
-and a provider-level `usage.evidence` that counts the one collection array
-under `data` for PER_UNIT docs and nothing for flat/FREE docs.
+The provider SHALL declare `fundable` at `https://www.tryfundable.ai/api/v1`,
+preserve the path prefix, use `presets.auth.bearer()`, set both timeouts to
+60 s, and declare the `default` pool ("Fundable credits").
+Shared `usage.consolidate` SHALL claim `meta.credits_used` and deep-strip
+`credit_source`, `monthly_credits_remaining`, and `purchased_credits_remaining`.
+Shared `usage.evidence` SHALL count the collection under `data` for
+row-billed docs and return no counts for flat/FREE docs.
 
 #### Scenario: Claim wins and agrees
 - **WHEN** `POST /deals` with `page_size: 3` returns 3 rows and
@@ -25,7 +24,8 @@ under `data` for PER_UNIT docs and nothing for flat/FREE docs.
 ### Requirement: Seventeen endpoints, four billing shapes
 The connector SHALL provide 17 sync endpoints: 7 PER_UNIT·RESULT at 1
 credit/row with `page_size` REQUIRED (max 100) and `estimate = page_size`;
-5 PER_CALL at 1 credit; 3 PER_CALL at 0.1 credit; 2 FREE. Public identities
+5 PER_CALL at 1 credit; 3 PER_UNIT·RESULT searches at 0.1 credit per call
+with matches (estimate one billable result, count zero on no matches); 2 FREE. Public identities
 SHALL equal the native paths except `/deals/{id}` → `/deal` and
 `/deals/{id}/investors` → `/deal/investors`.
 

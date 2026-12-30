@@ -1,0 +1,28 @@
+{
+    "name": "synthetic-release-record-gone",
+    "description": "SYNTHETIC, from Monid's drill (2026-12-10, row 8): a status read answered 404 right after the DELETE. Release still succeeds, with no settled reading.",
+    "calls": [
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019"
+            },
+            "res": {
+                "status": 204,
+                "body": null
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/status"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "detail": "No such session"
+                }
+            }
+        }
+    ]
+}

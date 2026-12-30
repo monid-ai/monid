@@ -1,0 +1,51 @@
+{
+    "name": "jobspipe#companies/search company search page (synthetic)",
+    "description": "Synthetic /v1/companies/search page shaped after the published response: two companies, metadata.credits_charged 6.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/companies/search",
+                "body": {
+                    "company_technology_slug_or": [
+                        "postgresql"
+                    ],
+                    "limit": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "metadata": {
+                        "next_cursor": null,
+                        "credits_charged": 6,
+                        "companies_already_paid": 0,
+                        "credits_remaining": 99000
+                    },
+                    "data": [
+                        {
+                            "key": "1000000000000000001",
+                            "name": "Example Corp 1",
+                            "domain": "example1.com",
+                            "industry": "Software",
+                            "employee_count": 120,
+                            "country": "US",
+                            "jobs": 4,
+                            "last_posted_at": "2026-12-20"
+                        },
+                        {
+                            "key": "1000000000000000002",
+                            "name": "Example Corp 2",
+                            "domain": "example2.com",
+                            "industry": "Software",
+                            "employee_count": 120,
+                            "country": "US",
+                            "jobs": 4,
+                            "last_posted_at": "2026-12-20"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

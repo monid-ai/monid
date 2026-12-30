@@ -1,0 +1,46 @@
+{
+    "name": "stop",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: recording stop, state stopped with the finalizing summary and the download URLs.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/recording/stop",
+                "body": {}
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "state": "stopped",
+                    "rec_id": null,
+                    "paused": false,
+                    "redacting": false,
+                    "cap_minutes": 100,
+                    "plan_minutes": 100,
+                    "used_s": 2.654,
+                    "remaining_s": 5997.346,
+                    "recordings": [
+                        {
+                            "rec_id": "df5eb32659c4",
+                            "status": "finalizing",
+                            "frame_count": 0,
+                            "duration_s": 0.0
+                        }
+                    ],
+                    "replay_url": null,
+                    "stopped": {
+                        "rec_id": "df5eb32659c4",
+                        "status": "finalizing",
+                        "frame_count": 0,
+                        "duration_s": 0.0
+                    },
+                    "poll_url": "/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/recording/status",
+                    "download_url": "/v1/recordings/sess_c3d0eb594c1049f6aca0c1800b889019/df5eb32659c4/download",
+                    "mp4_url": "/v1/recordings/sess_c3d0eb594c1049f6aca0c1800b889019/df5eb32659c4/download?format=mp4",
+                    "note": "capture stopped; the recording is uploading in the background. Poll poll_url until its status is \"stored\" (a few seconds for a short recording, longer for a long one), then download. The download answers 409 until then."
+                }
+            }
+        }
+    ]
+}

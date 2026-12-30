@@ -77,7 +77,8 @@ export default defineEndpoint({
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.RESULT,
                     label: "profiles",
-                    consumes: { credit: "default", amount: 0.0013 },
+                    // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-12-02
+                    consumes: { credit: "default", amount: 0.00136 },
                 },
             },
         },

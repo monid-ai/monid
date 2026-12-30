@@ -16,6 +16,7 @@ export {
     trimJson,
     zFixture,
 } from "./fixtures.ts";
+export { HOST_LOGGERS } from "./loggers.ts";
 export {
     assertInputAccepted,
     estimateEndpoint,

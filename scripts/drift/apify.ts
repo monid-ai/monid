@@ -190,11 +190,21 @@ export function selectPricing(
     infos: PricingInfo[],
     now: string,
 ): { effective?: PricingInfo; upcoming: PricingInfo[] } {
-    const effective = infos.filter((info) => (info.startedAt ?? "") <= now);
-    return {
-        effective: effective[effective.length - 1],
-        upcoming: infos.filter((info) => (info.startedAt ?? "") > now),
-    };
+    const cutoff = Date.parse(now);
+    let effective: PricingInfo | undefined;
+    let latest = -Infinity;
+    const upcoming: PricingInfo[] = [];
+    for (const info of infos) {
+        // Undated legacy entries are a baseline until a dated card takes effect.
+        const start = info.startedAt ? Date.parse(info.startedAt) : -Infinity;
+        if (start > cutoff) {
+            upcoming.push(info);
+        } else if (start <= cutoff && start >= latest) {
+            effective = info;
+            latest = start;
+        }
+    }
+    return { effective, upcoming };
 }
 
 function eventsOf(info: PricingInfo | undefined): Record<string, ChargeEvent> {
@@ -238,13 +248,33 @@ export function checkPricing(
     // matches an upcoming price is ahead of schedule, not drifted
     const scheduled = new Map<string, Array<{ price: number; at: string }>>();
     const scheduledPrices: Array<{ price: number; at: string }> = [];
+    const scheduledTotals = new Map<
+        string,
+        Array<{ price: number; at: string }>
+    >();
+    const scaleOf = (name: string) => GB_EVENT.test(name) ? memoryGb : 1;
     for (const change of upcoming) {
+        const totals = new Map<string, number>();
         for (const [name, event] of Object.entries(eventsOf(change))) {
             const price = livePrice(event);
+            const id = normalizeEventName(name);
+            // An unpriced event makes the sum for its line unknown on THIS card.
+            totals.set(
+                id,
+                (totals.get(id) ?? 0) + (price ?? NaN) * scaleOf(name),
+            );
             if (price === undefined) continue;
             const entry = { price, at: change.startedAt ?? "(unknown)" };
             scheduled.set(name, [...(scheduled.get(name) ?? []), entry]);
             scheduledPrices.push(entry);
+        }
+        if (change.pricingModel === "PAY_PER_EVENT") {
+            for (const [id, price] of totals) {
+                if (!Number.isFinite(price)) continue;
+                const entries = scheduledTotals.get(id) ?? [];
+                entries.push({ price, at: change.startedAt ?? "(unknown)" });
+                scheduledTotals.set(id, entries);
+            }
         }
     }
     const published = {
@@ -326,7 +356,6 @@ export function checkPricing(
         // each fires once per run, so the line's live price is their SUM.
         // per-GB start events: the published price is $/GB — the expected
         // pinned CHARGE is rate × the actor's default run memory
-        const scaleOf = (name: string) => GB_EVENT.test(name) ? memoryGb : 1;
         const liveByName = new Map<string, number>();
         for (const name of joined) {
             const rawLive = livePrice(events[name]);
@@ -340,32 +369,23 @@ export function checkPricing(
         if (live !== undefined && Math.abs(live - line.amount) < 1e-12) {
             continue;
         }
-        // a scheduled change on ANY joined event that lands the sum on
-        // the pin is ahead of schedule, not drifted
-        const ahead = joined
-            .flatMap((name) =>
-                (scheduled.get(name) ?? []).map((entry) => ({ name, entry }))
-            )
-            .find(({ name, entry }) => {
-                const others = [...liveByName.entries()]
-                    .filter(([other]) => other !== name)
-                    .reduce((sum, [, price]) => sum + price, 0);
-                return Math.abs(
-                    others + entry.price * scaleOf(name) - line.amount,
-                ) < 1e-12;
-            });
+        // Compare the line against a complete future card. A scheduled price
+        // and an unchanged price from today's card may never coexist.
+        const ahead = scheduledTotals.get(line.id)?.find((entry) =>
+            Math.abs(entry.price - line.amount) < 1e-12
+        );
         if (ahead !== undefined) {
             log(
                 `  UPCOMING ${doc.id}: ${line.id} ("${eventName}") pinned ` +
                     `ahead of schedule (${line.amount} effective ` +
-                    `${ahead.entry.at}; billing ${live} until then)`,
+                    `${ahead.at}; billing ${live} until then)`,
             );
             repins.push({
                 docId: doc.id,
                 line: line.id,
                 pinned: line.amount,
                 live: line.amount,
-                effectiveAt: ahead.entry.at,
+                effectiveAt: ahead.at,
             });
             continue;
         }

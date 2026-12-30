@@ -1,0 +1,56 @@
+{
+    "name": "body-no-text-ok",
+    "description": "Section text on a date before any held version (available false): recorded live 2026-12-13. Vaquill refunded it.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/statutes/section/USC_T42_C21_S1983/body?asOf=1901-01-01"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "actId": "USC_T42_C21_S1983",
+                    "html": null,
+                    "plain": null,
+                    "source": "corpus_change_history",
+                    "authority": "statute",
+                    "binding": true,
+                    "sourceUrl": null,
+                    "sourceUrlNote": null,
+                    "content": null,
+                    "sourceCredit": null,
+                    "notes": null,
+                    "committeeNotes": null,
+                    "committeeNote1937Print": null,
+                    "available": false,
+                    "note": "We hold no version of this section in force on 1901-01-01. The text we hold took effect 1979-12-29, after your date, so it is not served as the law on 1901-01-01.",
+                    "markdown": null,
+                    "tables": null,
+                    "figures": null,
+                    "hasTables": null,
+                    "hasFigures": null,
+                    "asOf": {
+                        "requested": "1901-01-01",
+                        "engine": "observed_change",
+                        "source": "unavailable",
+                        "existed": true,
+                        "basisChangeId": null,
+                        "observedFrom": null,
+                        "resolvedEditionYear": null,
+                        "scheduledEditionYear": null,
+                        "editionsObserved": null,
+                        "outOfCoverageReason": "We hold no version of this section in force on 1901-01-01. The text we hold took effect 1979-12-29, after your date, so it is not served as the law on 1901-01-01.",
+                        "currentVersionEffective": "1979-12-29",
+                        "earliestHeldVersion": "1979-12-29",
+                        "isBounded": true,
+                        "coverage": "Observed changes only: what a refresh of this source detected, from when change capture began for it through today, retained 5 years. This is not the section's legislative history, and an empty list means no captured change rather than never amended. US Code coverage is partial. The 2024 print is held only for the small set of sections that the move to the Office of the Law Revision Counsel's release points retired. For every other section we hold the current text only: a past date is answered from our change capture and flagged `isBounded: true`, which says we observed no change affecting that date, not that we hold the edition then in force. Prior release points are not ingested."
+                    },
+                    "resolvedFrom": null,
+                    "processingTimeMs": 899.9,
+                    "creditsConsumed": 0
+                }
+            }
+        }
+    ]
+}
