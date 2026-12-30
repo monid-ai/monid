@@ -1,0 +1,76 @@
+{
+    "name": "resource-ended",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: the terminal record of the same session after its DELETE (state closed, closed_at 85.5 s after created_at), read twice (verify then refresh; the meter test consumes the first alone).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "owner": "REDACTED",
+                    "state": "closed",
+                    "mode": "ephemeral",
+                    "region": "us",
+                    "reason": "closed",
+                    "origin": "customer",
+                    "cause": null,
+                    "created_at": 1796626755.4034765,
+                    "last_active": 1796626840.869974,
+                    "idle_timeout": 300.0,
+                    "ttl": 3600.0,
+                    "closed_at": 1796626840.8700397,
+                    "cleanup": "pending",
+                    "cleaned_at": null,
+                    "cleanup_finished_at": null,
+                    "retained_until": 1796630440.8700397,
+                    "profile_save": {
+                        "profile": "bench-raw-dfxa2",
+                        "held_version": 1,
+                        "status": "profile_deleted",
+                        "error": "profile_not_found",
+                        "message": "this session's changes were not saved: profile 'bench-raw-dfxa2' was deleted while the session ran."
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "owner": "REDACTED",
+                    "state": "closed",
+                    "mode": "ephemeral",
+                    "region": "us",
+                    "reason": "closed",
+                    "origin": "customer",
+                    "cause": null,
+                    "created_at": 1796626755.4034765,
+                    "last_active": 1796626840.869974,
+                    "idle_timeout": 300.0,
+                    "ttl": 3600.0,
+                    "closed_at": 1796626840.8700397,
+                    "cleanup": "pending",
+                    "cleaned_at": null,
+                    "cleanup_finished_at": null,
+                    "retained_until": 1796630440.8700397,
+                    "profile_save": {
+                        "profile": "bench-raw-dfxa2",
+                        "held_version": 1,
+                        "status": "profile_deleted",
+                        "error": "profile_not_found",
+                        "message": "this session's changes were not saved: profile 'bench-raw-dfxa2' was deleted while the session ran."
+                    }
+                }
+            }
+        }
+    ]
+}

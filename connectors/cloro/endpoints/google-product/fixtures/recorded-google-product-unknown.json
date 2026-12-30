@@ -1,0 +1,29 @@
+{
+    "name": "recorded-google-product-unknown",
+    "description": "Real recording, 2026-12-13, complete, with the token removed: a token cloro did not issue.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.cloro.dev/v1/monitor/google/product",
+                "body": {
+                    "productResultToken": "removed-from-the-recording"
+                }
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "success": false,
+                    "error": {
+                        "code": "RESOURCE_NOT_FOUND",
+                        "message": "Product result token not found",
+                        "details": {
+                            "errorType": "productResultTokenUnknown"
+                        },
+                        "timestamp": "2026-12-14T00:38:08.139Z"
+                    }
+                }
+            }
+        }
+    ]
+}

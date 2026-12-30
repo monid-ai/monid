@@ -1,0 +1,36 @@
+{
+    "name": "empty",
+    "description": "Recorded 2026-12-09: a search that matches nobody. Leewou answers 200 with an empty page and X-Credits-Charged: 0, so the run settles zero.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/creators/search",
+                "body": {
+                    "platform": "instagram",
+                    "filters": {
+                        "content": {
+                            "keywords": "qzxwvkjhpq"
+                        }
+                    },
+                    "page_size": 2,
+                    "exclude_hidden": false
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "0"
+                },
+                "body": {
+                    "total": 0,
+                    "page": 1,
+                    "page_size": 2,
+                    "has_more": false,
+                    "max_results": 10000,
+                    "creators": []
+                }
+            }
+        }
+    ]
+}
