@@ -99,6 +99,7 @@ price.
 #### Scenario: A failed status read does not end a paid task
 - **WHEN** a status read is lost in transit or answers 408, 425, 429 or 5xx
 - **THEN** the run stays `RUNNING` and reads again after 30 s
+- **AND** a WARN has the status, or the cause of a lost read
 
 #### Scenario: A status read refused for good
 - **WHEN** a status read answers any other non-2xx, such as 401 or 404
@@ -154,3 +155,8 @@ sent again.
 - **WHEN** a fetch with a `schema` gets no usable answer
 - **THEN** the caller pays nothing
 - **AND** the ERROR has `hasSchema: true`, without the schema itself
+
+#### Scenario: The log names the cause of a lost call
+- **WHEN** a POST times out, or its connection fails
+- **THEN** the ERROR has the error's name and text and whether it timed out,
+  and never the key

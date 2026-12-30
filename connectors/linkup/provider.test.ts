@@ -17,8 +17,9 @@ const RESEARCH = "linkup#research";
 const TASK_ID = "00000000-0000-4000-8000-000000000000";
 const FREE = { credits: {}, evidence: {} };
 
-/** One upstream answer: a status with its raw text, or a lost connection. */
-type Answer = { status: number; text: string } | "lost";
+/** One upstream answer: a status with its raw text, or a lost connection
+ *  (the error fetch rejects with, or any one). */
+type Answer = { status: number; text: string } | Error | "lost";
 const json = (status: number, body: Json): Answer => ({
     status,
     text: JSON.stringify(body),
@@ -56,6 +57,7 @@ async function harness(id: string, answers: Answer[]) {
                 if (answer === "lost") {
                     return Promise.reject(new TypeError("connection reset"));
                 }
+                if (answer instanceof Error) return Promise.reject(answer);
                 return Promise.resolve(
                     new Response(answer.text, { status: answer.status }),
                 );
@@ -332,9 +334,72 @@ Deno.test("linkup#fetch: the log of an unusable answer says whether a schema was
             assertEquals(errors().map((log) => log.fields), [{
                 url: "https://api.linkup.so/v1/fetch",
                 status: answer === "lost" ? 0 : 200,
+                ...(answer === "lost"
+                    ? {
+                        error: {
+                            name: "TypeError",
+                            message: "connection reset",
+                            timedOut: false,
+                        },
+                    }
+                    : {}),
                 price: { mode: "standard", renderJs: false, hasSchema },
             }], label);
         }
+    }
+});
+
+Deno.test("linkup: a lost call or status read logs its cause, and never the key", async () => {
+    // the errors Deno's fetch rejects with
+    const cases: [Error, Json][] = [
+        [new DOMException("The signal has been aborted", "AbortError"), {
+            name: "AbortError",
+            message: "The signal has been aborted",
+            timedOut: true,
+        }],
+        [
+            new TypeError("fetch failed", {
+                cause: new Error("client error (Connect): dns error"),
+            }),
+            {
+                name: "TypeError",
+                message: "fetch failed: client error (Connect): dns error",
+                timedOut: false,
+            },
+        ],
+        [new TypeError('Invalid header value: "Bearer test-key\nx"'), {
+            name: "TypeError",
+            message: 'Invalid header value: "Bearer [redacted]',
+            timedOut: false,
+        }],
+    ];
+    for (const [error, logged] of cases) {
+        for (const id of [SEARCH, FETCH, RESEARCH]) {
+            const { loaded, errors } = await harness(id, [error]);
+            const result = await loaded.run({ body: VALID[id] });
+            assertEquals(result.httpStatus, 502, id);
+            assertEquals(result.usage, FREE, id);
+            assertEquals(
+                errors().map((line) => (line.fields as { error: Json }).error),
+                [logged],
+                id,
+            );
+        }
+        const { loaded, logs } = await harness(RESEARCH, [
+            json(200, { id: TASK_ID, status: "pending" }),
+            error,
+        ]);
+        const input = { body: VALID[RESEARCH] };
+        const tick = await loaded.start(input);
+        assert(tick.kind === "RUNNING");
+        const next = await loaded.poll(input, tick.state);
+        assertEquals(next.kind, "RUNNING");
+        assertEquals(
+            logs.filter((line) => line.level === "warn").map((line) =>
+                line.fields
+            ),
+            [{ taskId: TASK_ID, status: 0, error: logged }],
+        );
     }
 });
 

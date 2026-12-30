@@ -83,14 +83,34 @@ export default defineEndpoint({
                 taskId,
                 reasoningDepth: data.input.body.reasoningDepth,
             };
-            const res = await utils.http({
+            const read = await utils.http({
                 method: "GET",
                 url: data.request.url + "/" + encodeURIComponent(taskId),
             }).catch((error) => {
                 // Only a read that failed in transit: the task goes on.
-                if (error?.retriable === true) return undefined;
-                throw error;
+                if (error?.retriable !== true) throw error;
+                // The transport wraps fetch's error, which can hold the real
+                // reason (reset, DNS) one cause deeper.
+                const cause = error.cause ?? error;
+                const texts = [cause.message, cause.cause?.message];
+                return {
+                    lost: {
+                        name: String(cause.name),
+                        // fetch quotes a malformed header: never log the key
+                        message: texts.filter((text) =>
+                            typeof text === "string"
+                        )
+                            .join(": ").replace(
+                                /Bearer [\s\S]*/,
+                                "Bearer [redacted]",
+                            ),
+                        timedOut: ["AbortError", "TimeoutError"].includes(
+                            cause.name,
+                        ),
+                    },
+                };
             });
+            const res = "lost" in read ? undefined : read;
             if (
                 res === undefined || res.status === 408 ||
                 res.status === 425 || res.status === 429 || res.status >= 500
@@ -98,6 +118,7 @@ export default defineEndpoint({
                 logger.warn("linkup status read failed, reading again", {
                     taskId,
                     status: res?.status ?? 0,
+                    ...("lost" in read ? { error: read.lost } : {}),
                 });
                 return { kind: "RUNNING", pollAfterMs: 30_000 };
             }

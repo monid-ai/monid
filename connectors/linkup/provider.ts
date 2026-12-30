@@ -87,7 +87,8 @@ export default defineProvider({
          *     a lost call is answered here instead of thrown: a thrown
          *     transport failure is retriable, and a retry could pay twice.
          *     The log carries the fields that set the price, because a
-         *     zero-billed run has no place to record Monid's own cost.
+         *     zero-billed run has no place to record Monid's own cost, and
+         *     the cause of a lost call.
          */
         start: async ({ data, utils, logger }) => {
             const body = data.input.body ?? null;
@@ -155,11 +156,31 @@ export default defineProvider({
                 };
             }
 
-            const res = await utils.request().catch((error) => {
+            const sent = await utils.request().catch((error) => {
                 // Only a call that failed in transit: Linkup may have it.
-                if (error?.retriable === true) return undefined;
-                throw error;
+                if (error?.retriable !== true) throw error;
+                // The transport wraps fetch's error, which can hold the real
+                // reason (reset, DNS) one cause deeper.
+                const cause = error.cause ?? error;
+                const texts = [cause.message, cause.cause?.message];
+                return {
+                    lost: {
+                        name: String(cause.name),
+                        // fetch quotes a malformed header: never log the key
+                        message: texts.filter((text) =>
+                            typeof text === "string"
+                        )
+                            .join(": ").replace(
+                                /Bearer [\s\S]*/,
+                                "Bearer [redacted]",
+                            ),
+                        timedOut: ["AbortError", "TimeoutError"].includes(
+                            cause.name,
+                        ),
+                    },
+                };
             });
+            const res = "lost" in sent ? undefined : sent;
             if (
                 res !== undefined && [401, 402, 403, 429].includes(res.status)
             ) {
@@ -205,6 +226,9 @@ export default defineProvider({
                     {
                         url: data.request.url,
                         status: res?.status ?? 0,
+                        // Linkup may charge a call that timed out, not one
+                        // that never connected
+                        ...("lost" in sent ? { error: sent.lost } : {}),
                         price: {
                             ...utils.json.pick(body, [
                                 "$.depth",
