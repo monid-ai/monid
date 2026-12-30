@@ -1,0 +1,31 @@
+{
+    "name": "recorded-not-found",
+    "description": "Real answer, live call 2026-12-27, fields=clean: no hashtag has exactly this name. HTTP 200, billed. Edited: request_id, and the query is the test's input.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?hashtag=pasta"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "success": true,
+                    "hashtag_not_found": true,
+                    "message": "Hashtag doesn't exist",
+                    "data": null,
+                    "cursor": null,
+                    "has_more": false,
+                    "cost_usd": 0.0005,
+                    "request_id": "00000000-0000-4000-8000-000000000001",
+                    "endpoint": "hashtag",
+                    "meta": {
+                        "attempts": 1,
+                        "duration_ms": 2004
+                    }
+                }
+            }
+        }
+    ]
+}

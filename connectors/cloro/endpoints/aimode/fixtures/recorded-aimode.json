@@ -1,0 +1,96 @@
+{
+    "name": "recorded-aimode",
+    "description": "Real recording, 2026-12-13, cut down: the text keeps its first lines; 2 of the 14 sources, the 2 pills that cite them and 2 of the 7 products are left. The product tokens and the Google links are removed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.cloro.dev/v1/monitor/aimode",
+                "body": {
+                    "prompt": "best running shoes under $150",
+                    "country": "US"
+                }
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "6"
+                },
+                "body": {
+                    "success": true,
+                    "result": {
+                        "text": "If I had to pick just one running shoe under $150 right now, I would choose the\n\nASICS Novablast 5\n\n(currently discounted to ~$120–$130) because it hits the rare sweet spot of bouncy, high-stack comfort for easy miles while staying light enough for fast workouts.\n\nDepending on your running style, budget, and what you prioritize most, several other standout trainers fall under the $150 mark:",
+                        "sources": [
+                            {
+                                "position": 3,
+                                "label": "Cut in half: ASICS Novablast 5 Review - RunRepeat",
+                                "url": "https://runrepeat.com/asics-novablast-5",
+                                "description": "ASICS Novablast 5 |. Price | $150 | $155. Shock absorption. Weight lab | 9 oz / 254g | 8.8 oz / 249g. Ranking | #6 Top 1% | #4 Top..."
+                            },
+                            {
+                                "position": 4,
+                                "label": "ASICS Men's NOVABLAST 5 Running Shoes",
+                                "url": "https://www.dickssportinggoods.com/p/asics-womens-novablast-5-running-shoes-24asimnvblst5grysmns/24asimnvblst5grysmns",
+                                "description": "A neutral everyday trainer, Novablast 5 has a shoe geometry that promotes soft landings and energized toe-offs. It also looks cool..."
+                            }
+                        ],
+                        "citationPills": [
+                            {
+                                "label": "Cut in half: ASICS Novablast 5 Review - RunRepeat",
+                                "citationPillId": 1,
+                                "url": "https://runrepeat.com/asics-novablast-5",
+                                "domain": "runrepeat.com",
+                                "description": "ASICS Novablast 5 |. Price | $150 | $155. Shock absorption. Weight lab | 9 oz / 254g | 8.8 oz / 249g. Ranking | #6 Top 1% | #4 Top...",
+                                "position": 3
+                            },
+                            {
+                                "label": "ASICS Men's NOVABLAST 5 Running Shoes",
+                                "citationPillId": 1,
+                                "url": "https://www.dickssportinggoods.com/p/asics-womens-novablast-5-running-shoes-24asimnvblst5grysmns/24asimnvblst5grysmns",
+                                "domain": "dickssportinggoods.com",
+                                "description": "A neutral everyday trainer, Novablast 5 has a shoe geometry that promotes soft landings and energized toe-offs. It also looks cool...",
+                                "position": 4
+                            }
+                        ],
+                        "inlineProducts": [
+                            {
+                                "title": "ASICS Novablast 5",
+                                "position": 1,
+                                "price": {
+                                    "value": 119.95,
+                                    "currency": "USD",
+                                    "raw": "$119.95"
+                                },
+                                "oldPrice": {
+                                    "value": 150,
+                                    "currency": "USD",
+                                    "raw": "$150"
+                                },
+                                "store": "RunUnited",
+                                "rating": 4.76,
+                                "productDocid": "13019423138080379614"
+                            },
+                            {
+                                "title": "Adidas Adizero Evo SL",
+                                "position": 2,
+                                "price": {
+                                    "value": 90,
+                                    "currency": "USD",
+                                    "raw": "$90.00"
+                                },
+                                "oldPrice": {
+                                    "value": 150,
+                                    "currency": "USD",
+                                    "raw": "$150"
+                                },
+                                "store": "adidas.com",
+                                "rating": 4.72,
+                                "productDocid": "16830121431269525419"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

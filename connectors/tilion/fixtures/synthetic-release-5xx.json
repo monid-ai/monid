@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-release-5xx",
+    "description": "SYNTHETIC: the DELETE answers 503 (Tilion's 'retry cleanup'). Release must throw so the host retries.",
+    "calls": [
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019"
+            },
+            "res": {
+                "status": 503,
+                "body": {
+                    "detail": "session worker unavailable; retry cleanup"
+                }
+            }
+        }
+    ]
+}

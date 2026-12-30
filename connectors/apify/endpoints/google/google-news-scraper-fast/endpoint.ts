@@ -46,9 +46,9 @@ export default defineEndpoint({
         model: {
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.RESULT,
-            // vendor charge event: "apify-default-dataset-item"
-            // survey-pinned Business-tier event price
-            consumes: { credit: "default", amount: 0.001 },
+            // vendor charge event: "article"
+            // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-12-15
+            consumes: { credit: "default", amount: 0.00125 },
         },
         /** maxArticles × (keywords + topics + topicUrls) — the cap applies
          *  per keyword/topic/section (v1 PER_QUERY_LIMIT; the old sum

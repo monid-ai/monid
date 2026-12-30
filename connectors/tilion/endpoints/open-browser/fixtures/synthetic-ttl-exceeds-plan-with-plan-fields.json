@@ -1,0 +1,32 @@
+{
+    "name": "synthetic-ttl-exceeds-plan-with-plan-fields",
+    "description": "SYNTHETIC: the documented 422 ttl_exceeds_plan answer with the plan fields other plan answers carry (tier, upgrade_url, checkout, balance, redeem_url). They describe Monid's account and are dropped; max_ttl is about the caller's own request and stays.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session",
+                "body": {
+                    "ttl": 50000,
+                    "residential": true
+                }
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "detail": {
+                        "error": "ttl_exceeds_plan",
+                        "max_ttl": 1800,
+                        "message": "ttl is above your plan's maximum of 1800 seconds",
+                        "tier": "developer",
+                        "upgrade_url": "https://tilion.com/upgrade",
+                        "checkout": "https://tilion.com/checkout/team",
+                        "balance": 12.5,
+                        "redeem_url": "https://tilion.com/redeem",
+                        "required": 4
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,25 @@
+{
+    "name": "jobspipe#insights/occupations/{code}/skills/top insight (synthetic)",
+    "description": "Synthetic /v1/insights/occupations/{code}/skills/top answer shaped after the published response. JobsPipe sends no receipt here.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobspipe.dev/v1/insights/occupations/2512/skills/top"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": "2512",
+                    "skills": [
+                        {
+                            "slug": "python",
+                            "mentions": 2400,
+                            "share": 0.48
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,27 @@
+{
+    "name": "set-range-not-found",
+    "description": "Hand-built from a scrubbed production response captured 2026-12-07 by the Tilion benchmark (back.tilion.dev, team key), not recorded by deno task record: set_range on a page without a range input: 404 element_not_found.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/act",
+                "body": {
+                    "action": "set_range",
+                    "selector": "input[type=range]",
+                    "text": "3"
+                }
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "detail": {
+                        "ok": false,
+                        "action": "set_range",
+                        "error": "element_not_found"
+                    }
+                }
+            }
+        }
+    ]
+}
