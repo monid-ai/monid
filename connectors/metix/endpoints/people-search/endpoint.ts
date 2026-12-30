@@ -24,6 +24,8 @@ export default defineEndpoint({
             "The AI-search base is charged on every successful response, " +
             "including one that returns no IDs. The structured search at " +
             "metix#v1/people/query is free when it matches nothing.",
+            "The response carries IDs alone: no `total` and no cursor, so it " +
+            "cannot be paged. Ask for the size you need.",
         ],
     },
     request: { method: "POST", path: "/v1/people-search" },

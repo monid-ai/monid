@@ -137,6 +137,17 @@ Deno.test("metix#v1/contact/unlock nothing found: bills 0", async () => {
     assertEquals(result.usage.credits, {});
 });
 
+Deno.test("metix#v1/contact/unlock: Metix's receipt wins over the fold, and the gap is recorded", async () => {
+    const { recorded } = await replay(ID, body, CHAIN);
+    const answer = structuredClone(recorded) as {
+        data: { summary: Record<string, Json> };
+    };
+    answer.data.summary.charged_credits = 20;
+    const { result } = await replay(ID, body, CHAIN, answer as unknown as Json);
+    assertEquals(result.usage.credits, { default: 20 });
+    assertEquals(result.usage.mismatch?.derived, { default: 26 });
+});
+
 Deno.test("metix#v1/contact/unlock without a receipt: the per-field charges settle it", async () => {
     const { recorded } = await replay(ID, body, CHAIN);
     const answer = structuredClone(recorded) as {

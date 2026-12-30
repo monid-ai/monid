@@ -19,9 +19,9 @@ export default defineEndpoint({
             "paper count and last paper year, citations, h-index and " +
             "i10-index with their recent figures, `metrics_source` naming " +
             "where those figures come from, and the Google Scholar, DBLP, " +
-            "OpenAlex, ORCID and homepage links. `_source` narrows the " +
-            "record by field path; `aliases` and `citations_by_year` come " +
-            "back only when named there. An ID that resolves to nothing is " +
+            "OpenAlex, ORCID and homepage links. `_source` chooses fields " +
+            "by path instead; `aliases` and `citations_by_year` come back " +
+            "only when named there. An ID that resolves to nothing is " +
             "reported as not found and costs nothing. Charged per five " +
             "records found.",
         docsUrl: "https://platform.metix.ai/docs/api/researchers",

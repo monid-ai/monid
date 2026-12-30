@@ -2,134 +2,131 @@
 
 ## Why
 
-Metix AI is people, job and company data at a scale the catalog does not yet
-cover from one vendor with one grammar: 900M profiles, 90M job postings and
-30M companies, all searched with the same boolean query tree. People
-enrichment is well covered (pdl, apollo, contactout, clay, orbit, hunterio)
-and so is company data. Job data exists but in a different shape: the four
-endpoints carrying the `jobs` leaf today are two company-scoped enrichments
-(`apollo#organizations/job_postings`, `clay#enrichment/company-job-openings`,
-both "postings at THIS company") and two scrapes of someone else's surface
-(`apify#harvestapi/linkedin-job-search`, `dataforseo#serp/google-jobs`). None
-is an owned job index searched with the same structured field grammar as the
-provider's people and company data, which is what this connector adds.
+Metix AI is people, job, company and academic data searched with one boolean
+grammar: 900M profiles, 90M job postings and 30M companies, plus researchers,
+the papers they wrote and the institutions on those papers. For a person found
+that way it also returns contact details. An agent that has learned one Metix
+search can write all six.
 
-Two things make it a clean fit for the connector standard rather than a new
+Three things make it a clean fit for the connector standard rather than a new
 engine capability.
 
-**The rate card is already machine-readable, and it reconciles.** Every route
+**The rate card is machine-readable, and it reconciles.** Every billable route
 in Metix's own `GET /contract` carries a `quota` block stating
 `dynamicCost.formula` (the settle), `preflightMaxCost.formula` (the estimate),
-`resultPath` (what to count) and a `priceVersion`. The models in this
-connector are a transcription of that block at `usage-pricing-v2026-09-20`,
-not an interpretation of prose. It was checked rather than assumed: a
-76-call drill against production on 2026-10-10 predicted 2022 credits and the
-measured `key_quota` delta was 2022, so the transcription is confirmed per
-call and not just per formula. The same surface is what a drift suite would
-poll. Several providers report a receipt per response (exa's `costDollars`,
-orbit's `billing`), which says what a run was charged; a published rate card
-that can be polled BEFORE a run is rarer, and beside apify's `pricingInfo`
-this is the second one in the catalog.
+`resultPath` (what to count) and a `priceVersion`. The models in this connector
+are a transcription of that block at `usage-pricing-v2026-11-30`, not an
+interpretation of prose. It was checked rather than assumed: a 68-call drill
+over the searches and reads on 2026-12-30 predicted 2682 credits and the
+measured `key_quota` delta was 2682. The contact endpoints were reconciled
+separately, a repeat inside the free window included. `GET /contract` needs no
+key, so anyone can check the transcription.
 
-**It is the clearest case yet of a two-call vendor.** Every search returns
-encrypted string IDs and no record data; a second call turns up to 100 IDs
-into records. No endpoint does both. The vendor names this the most common
-integration mistake against its API, because code written as though one call
-does both reads an empty payload and concludes the dataset is empty. That is a
-`meta.description` problem, which is exactly where `discover` reads, so it is
-worth stating plainly in every search doc rather than leaving an agent to
-infer it.
+**It is a two-call vendor, and says so.** Every search returns encrypted string
+IDs and no record data; a second call turns up to 100 IDs into records. No
+endpoint does both. The vendor names this the most common integration mistake
+against its API, because code written as though one call does both reads an
+empty payload and concludes the dataset is empty. That is a `meta.description`
+problem, which is exactly where `discover` reads, so every search doc names the
+read that completes it.
 
-It also surfaces one honest asymmetry worth naming rather than hiding: six of
-the seven endpoints are free when they find nothing, and the seventh is not.
+**A miss is free almost everywhere.** A structured search, a read and a contact
+unlock cost nothing when they find nothing. Two endpoints differ, and both say
+so: the natural-language people search draws a flat base on any 2xx, and a
+contact probe is billed for its answer, `absent` included.
 
 ## What Changes
 
-- **connectors/metix** — 7 synchronous endpoints against
-  `https://mira-api.metix.ai`, bearer auth, one credit pool, no lifecycle.
-  - 3 structured searches: `POST /v1/{people,jobs,companies}/query`.
+- **connectors/metix**: 15 synchronous endpoints against
+  `https://mira-api.metix.ai`, bearer auth, one credit pool, no lifecycle. That
+  is every billable route Metix publishes.
+  - 6 structured searches:
+    `POST /v1/{people,jobs,companies,researchers,papers,institutions}/query`.
   - 1 natural-language search: `POST /v1/people-search`.
-  - 3 reads: `POST /entity/v1/{profiles,jobs,companies}/detail-by-id`.
-- **The vocabulary is deliberately NOT mirrored.** `where` is an opaque
-  object, as pdl's `zEsQuery` is. The live field list per dataset is
-  `GET /contract` (`querySpecByEntity`: 44 fields on profile, 21 each on job
-  and company, plus the operators each field accepts), and the vendor refuses
-  an unknown name with HTTP 400 `error_code: query_spec` before anything is
-  charged. Pinning that list in a compiled doc would drift the moment the
-  vendor adds a field, and a stale pin rejects valid requests locally instead
-  of letting the vendor answer. What the describes DO carry is the grammar,
+  - 6 reads: `POST /entity/v1/{profiles,jobs,companies,researchers,papers,
+    institutions}/detail-by-id`.
+  - 2 contact routes: `POST /v1/contact/probe` (does a value exist) and
+    `POST /v1/contact/unlock` (the value itself).
+- **The vocabulary is deliberately NOT mirrored.** `where` is an opaque object,
+  as pdl's `zEsQuery` is. The field list per dataset, with the operators each
+  field takes, is public at `GET /contract` (`querySpecByEntity`) and on one
+  teaching page per dataset, both readable without a key; the describes link
+  the page. The vendor refuses an unknown name with HTTP 400
+  `unsupported_query_field` before anything is charged. Pinning the list in a
+  compiled doc would drift the moment the vendor adds a field, and a stale pin
+  rejects valid requests locally. What the describes DO carry is the grammar,
   which is stable: three composers, eight operators, exactly one operator per
-  leaf, and the same-record scopes.
-- **Block-rate billing, two rates.** A search is `PER_UNIT` with `every: 25`
-  over the IDs returned; a read is `PER_UNIT` with `every: 5` over the records
-  found. Both draw 1 credit per block from the `default` pool.
-- **One composite.** `POST /v1/people-search` is a flat `PER_CALL` base of 5
-  AND the same per-25 line. Its quota block is `chargeOn: 2xx`, not
-  `2xx_with_non_empty_result`: the base is drawn even when the answer is
-  empty. Every other endpoint is free when it finds nothing. The connector
-  models that honestly and says so in `meta.notes`, and the endpoint
-  description points a caller at the structured search, which is both cheaper
-  and free on a miss.
+  leaf, and the scopes each dataset declares. `order_by` and `paper_match` are
+  listed and not pinned for the same reason. The contact kinds ARE pinned:
+  each is a billed line with its own price.
+- **Block rates.** A search is `PER_UNIT` with `every: 25` over the IDs
+  returned, a read `PER_UNIT` with `every: 5` over the records found. A block
+  draws 1 credit on people, jobs and companies and 3 on the research datasets.
+- **Two composites.** `POST /v1/people-search` is a flat `PER_CALL` base of 5
+  AND the per-25 line; its quota block is `chargeOn: 2xx`, so the base is drawn
+  on an empty answer too. `POST /v1/contact/unlock` is one line per contact
+  kind, each a flat rate per value found.
 - **`size` REQUIRED at every search binding.** The vendor's default is 100 and
   its ceiling is 10000, which would make a pre-run estimate meaningless, so
-  the caller states the cap (design D25). The mirrors stay faithful and
-  optional; the tightening is derived at the binding.
-- **Three hooks deliberately absent**, each for a verified reason rather than
-  an omission:
-  - No `usage.consolidate`. Metix reports no meter a fn can read: the success
-    envelope carries the IDs, a `total` and a `next` cursor and no billing
-    field, and the response headers carry only `x-mira-request-id` and
-    `x-trace-id`. There is no claim to lift, so the derived fold settles every
-    run, as it does for pdl, clay and tinyfish.
-  - No `output.fromError`. Refusals are real HTTP statuses, and the body's
-    `code` only mirrors the status line. The engine zero-bills every non-2xx
-    envelope on its own.
-  - No `output.fromResponse`. The `{code, msg, data}` envelope rides through
-    untouched, which is what Metix's own MCP server does. Lifting `$.data` on
-    success would cost a refusal its `error_code` and `docs_url`, the two
-    fields the vendor designs for an agent to recover from a 4xx by fetching
-    the named page as markdown, or else make the output shape depend on the
-    status.
-- **Two vendor behaviours the descriptions and notes now carry**, both found
-  by recording rather than reading. An ID this API did not issue is refused
-  with 400 `invalid_id` naming the offending index, NOT reported as
-  `not_found`, and one dataset's ID sent to another dataset's read is the
-  same refusal, so IDs are not interchangeable. And `total` really is banded:
-  a broad jobs search returns the string `"100000+"` while a narrow company
-  filter returns the exact integer 3, so the contract's integer-or-string
-  union is both arms in practice and the recorded chains carry one each.
+  the caller states the cap (design D25). The mirrors stay optional; the
+  tightening is derived at the binding.
+- **Strict bodies everywhere, the reads included.** The vendor declares
+  `additionalProperties: false` on the searches and the contact routes but not
+  on the reads, where it ignores a key it does not know and bills the call.
+  Sending `_sourc` for `_source` returned, and charged for, the whole record.
+  The reads accept `source`, the vendor's own alias, by name.
+- **`output.fromError` separates the account's problems from the caller's.**
+  One operator key serves every caller. The 402 message states that account's
+  balance and links to its top-up page, and a 429 names which of the account's
+  limits was reached. So errors about the request keep their code, message and
+  docs link; a 429 keeps its delay; everything else, a code this connector has
+  never seen included, becomes `provider_unavailable`.
+- **The contact endpoints lift the vendor's receipt.** They are the only routes
+  that report a charge, as `summary.charged_credits`, so they are the only ones
+  with a `usage.consolidate`. Metix charges an account once per person and kind
+  every 30 days and returns a repeat free, so `usage.evidence` counts the
+  values it CHARGED for rather than the values found: a zero claim is pruned,
+  and the fold has to agree that a repeat costs nothing. That window belongs to
+  the operator's account, so the marks that reveal it (`charge_note`,
+  `first_unlocked_at`) are dropped along with the billing fields. Otherwise one
+  caller could learn when another looked the same person up.
+- **Vendor behaviours the descriptions and notes carry**, each found by calling
+  rather than reading:
+  - An ID this API did not issue is refused with 400 `invalid_id`, NOT
+    reported as not found, and one dataset's ID sent to another dataset's read
+    is the same refusal.
+  - `total` is banded: an exact integer below 100000 and the string
+    `"100000+"` at or above it.
+  - `next` is absent on the last page.
+  - A probe that says `absent` is not proof: an unlock then found a work email
+    for one such person.
 - **No new capability.** No schema change, no engine change, no new hook, no
-  taxonomy change: `people-enrichment`, `company-enrichment` and `jobs` all
-  already exist in `connectors/categories.ts`. Hence no `design.md`.
+  taxonomy change: `people-enrichment`, `company-enrichment`, `jobs` and
+  `academic-search` all exist in `connectors/categories.ts`. Hence no
+  `design.md`.
 
 ## Impact
 
-- `connectors/metix/**` (new), `connectors/ids.lock.json` (+7 ids).
+- `connectors/metix/**` (new), `connectors/ids.lock.json` (+15 ids).
 - Nothing else. The engine, the schema, the compiler and the category registry
   are untouched.
 
 ## Open items, stated rather than hidden
 
-- **Timeouts are measured, not guessed.** Drilled against production on
-  2026-10-10, serial, n=10 per endpoint plus n=3 at `size: 10000`. The
-  slowest call of the whole drill was 11.64 s, so every endpoint stays sync
-  and 60 s is a 5x margin over the worst case. The per-endpoint p50/p95 are
-  in the provider comment. Nothing is near the line where an async lifecycle
-  would be the right shape instead.
-- **Fixtures: jobs and companies recorded, people synthetic on purpose.** The
-  jobs and companies chains are real recordings from 2026-10-10, read in full
-  before committing (the companies are Google and LinkedIn with public
-  firmographics; the jobs are public postings carrying no recruiter or contact
-  fields). The six people chains stay synthetic, because a people record is a
-  real individual and this repository is public. Happy to record those too if
-  you would rather have them, but the asymmetry is deliberate rather than
-  unfinished.
+- **The research datasets are Experimental at the vendor.** Their six routes
+  carry `maturity: experimental` in `GET /contract`: routes, field names and
+  prices are the contract, while the data behind them and the ranking can still
+  move. Each endpoint's notes say so.
+- **Timeouts are measured.** The per-endpoint numbers are in the provider
+  comment. The slowest call seen is 11.64 s, and `wait_ms` on the unlock is
+  capped at 30 s by the vendor, so every endpoint stays sync under 60 s.
+- **Fixtures: real where the data is public, synthetic where it is a person.**
+  The jobs, companies, papers and institutions chains are recordings, read in
+  full before committing. The people, researcher and contact chains are
+  synthetic on purpose, because each record is a real individual and this
+  repository is public.
 - **A drift suite is offered but NOT included here.** `GET /contract` is the
   surface a `metixSuite` in `scripts/drift/` would poll, which would make a
-  Metix repricing fail in CI before it bills a buyer wrong. It is left out of
-  this change on purpose: a registered suite with no credential in the
-  environment exits 2 rather than skipping, so adding it before
-  `METIX_CREDENTIALS_API_KEY` exists as a repo secret would turn the weekly
-  `drift.yml` run red. Happy to follow up with it once the secret is in place.
-- **`GET /contract` needs a key.** It costs no credits, but it is not
-  anonymous, which is what a drift suite's credential read is for.
+  Metix repricing fail in CI before it bills a buyer wrong. It needs no key,
+  but `scripts/drift.ts` requires one of every suite and exits 2 without it, so
+  the suite needs a small change to the runner first.

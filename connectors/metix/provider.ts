@@ -98,28 +98,27 @@ export default defineProvider({
         // alias).
     },
     request: { baseUrl: "https://mira-api.metix.ai" },
-    // Sync provider, no poll loop. Every endpoint is comfortably inside a
-    // 60 s budget, measured against production on 2026-10-10, serial, n=10
-    // per endpoint (p50 / p95 / max, seconds):
+    // Sync provider, no poll loop. Measured against production on
+    // 2026-12-30, serial, n=5 per line (p50 / max, seconds); searches at
+    // size 100, reads at 100 IDs:
     //
-    //   people/query      size 100      1.64 / 1.95 / 1.95
-    //   jobs/query        size 100      1.43 / 1.80 / 1.80
-    //   companies/query   size 100      1.39 / 1.88 / 1.88
-    //   people-search     size 100      4.86 / 6.80 / 6.80
-    //   profiles/detail   100 ids       2.18 / 4.16 / 4.16
-    //   jobs/detail       100 ids       7.89 / 11.31 / 11.31
-    //   companies/detail  100 ids       2.34 / 4.59 / 4.59
-    //   people/query      size 10000    4.68 / 11.64 / 11.64  (n=3)
+    //                    search           read
+    //   people           3.36 / 5.92      3.90 / 4.94
+    //   jobs             1.70 / 1.97      2.69 / 3.11
+    //   companies        1.84 / 1.86      2.12 / 2.25
+    //   researchers      1.84 / 2.09      2.36 / 3.50
+    //   papers           2.11 / 2.46      2.05 / 2.08
+    //   institutions     1.76 / 1.85      1.77 / 1.85
+    //   people-search    3.97 / 4.53
+    //   people/query at size 10000        7.56 / 8.93  (n=3)
     //
-    // The slowest observed call of the drill was 11.64 s, so 60 s is a 5x
-    // margin over the worst case rather than a guess. jobs/detail is the
-    // slow read because a job record carries the full description text,
-    // and 100 of them is the largest payload this connector can ask for.
-    // Nothing here is near the 60 s line where an async lifecycle would be
-    // the right shape instead.
+    // The slowest call of an earlier drill (2026-10-10) was 11.64 s. The
+    // one route built to wait is contact/unlock, where the caller's
+    // `wait_ms` is capped at 30 s by the vendor. 60 s covers all of it.
     timeouts: { requestMs: 60_000, runMs: 60_000 },
     output: {
-        /** `{code, message}`, plus `docs_url` when the caller can act on it.
+        /** `{code, message}`, plus what the caller can act on: the docs page
+         *  and, for a body that failed validation, every fault in it.
          *  An ALLOWLIST keyed on Metix's stable `error_code`, so a code this
          *  connector has not met fails closed to the neutral answer. The
          *  HTTP status stays Metix's own: this hook cannot change it. */
@@ -161,6 +160,11 @@ export default defineProvider({
                 };
             }
             const message = utils.json.optionalGet(data.output, "$.msg");
+            // A 422 with several faults says "(2 more in data.errors)".
+            const errors = utils.json.optionalGet(
+                data.output,
+                "$.data.errors",
+            );
             const docsUrl = utils.json.optionalGet(data.output, "$.docs_url");
             return {
                 code,
@@ -168,6 +172,7 @@ export default defineProvider({
                     ? message
                     : "The request was refused.",
                 ...(typeof docsUrl === "string" ? { docs_url: docsUrl } : {}),
+                ...(Array.isArray(errors) ? { data: { errors } } : {}),
             };
         },
     },

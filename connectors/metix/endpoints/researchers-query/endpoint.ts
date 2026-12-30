@@ -34,9 +34,10 @@ export default defineEndpoint({
             "and `headline` come from a Google Scholar page, which a " +
             "minority of researchers have.",
             "has_paper is the whole `where` or one direct condition of the " +
-            "top-level `all`, at most once. Papers with more than 65,536 " +
-            "authors in total are refused with `paper_condition_too_broad`: " +
-            "narrow them, or send paper_match top.",
+            "top-level `all`, at most once. Papers by more than 65,536 " +
+            "researchers in total are refused with " +
+            "`paper_condition_too_broad`: narrow them, or send paper_match " +
+            "top.",
             "Citation figures come from one source per person, Google " +
             "Scholar or OpenAlex, and the two count differently.",
         ],

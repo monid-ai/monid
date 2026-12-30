@@ -109,7 +109,8 @@ export const zSourceSelection = z.union([
     z.boolean(),
 ]).nullable().describe(
     "Optional field selection by record path. Omit it for the default " +
-        "record. Naming an object or a list, such as experience.company, " +
-        "returns every field under it; false returns the ID alone. A path " +
-        "the record does not have is refused.",
+        "record, which leaves some fields out. A list returns exactly the " +
+        "fields it names, those included; naming an object or a list, such " +
+        "as experience.company, returns every field under it; false returns " +
+        "the ID alone. A path the record does not have is refused.",
 ).optional();

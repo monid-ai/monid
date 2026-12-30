@@ -19,8 +19,9 @@ export const zMetixResearchersQueryBody = z.object({
     ),
     paper_match: z.string().nullable().describe(
         "With has_paper only. all (the default) uses every matching paper " +
-            "and is refused when they have more than 65,536 authors in " +
-            "total. top uses the 5,000 papers that match best, which is a " +
-            "sample, so `total` can differ slightly between calls.",
+            "and is refused when they are by more than 65,536 researchers. " +
+            "top uses the 5,000 papers that match best, or the most cited " +
+            "ones when the paper conditions have no text. That is a sample, " +
+            "so `total` can differ slightly between calls.",
     ).optional(),
 }).strict();

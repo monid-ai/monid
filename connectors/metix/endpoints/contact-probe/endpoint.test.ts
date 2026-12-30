@@ -33,6 +33,28 @@ Deno.test("metix#v1/contact/probe happy (synthetic): bills people answered, whol
     assertEquals(result.output, expected as unknown as Json);
 });
 
+Deno.test("metix#v1/contact/probe: blocks of 25 answered, and Metix's receipt wins", async () => {
+    const answered = (summary: Record<string, Json>) =>
+        replay(ID, body, CHAIN, {
+            code: 200,
+            msg: "Success probe 26 people",
+            data: { items: [], summary },
+        });
+    // Without a receipt the fold settles: ceil(26 / 25) = 2.
+    const folded = await answered({ requested: 30, answered: 26 });
+    assertEquals(folded.result.usage, {
+        credits: { default: 2 },
+        evidence: { RESULT: 26 },
+    });
+    const claimed = await answered({
+        requested: 30,
+        answered: 26,
+        charged_credits: 1,
+    });
+    assertEquals(claimed.result.usage.credits, { default: 1 });
+    assertEquals(claimed.result.usage.mismatch?.derived, { default: 2 });
+});
+
 Deno.test("metix#v1/contact/probe nobody answered: bills 0", async () => {
     const { result } = await replay(ID, body, CHAIN, {
         code: 200,
@@ -86,14 +108,27 @@ Deno.test({
     name: "metix#v1/contact/probe live (gated on METIX_CREDENTIALS_API_KEY)",
     ignore: liveSkip("metix"),
     fn: async () => {
+        // Probe whoever a search returns, so nobody is named here. Both bill.
+        const search = await runEndpoint({
+            unit: await testSealedUnit("metix#v1/people/query"),
+            input: {
+                body: {
+                    where: {
+                        all: [{ field: "current_title", match: "recruiter" }],
+                    },
+                    size: 1,
+                },
+            },
+            mode: "live",
+        });
+        const found = search.output as { data: { profile_ids: string[] } };
         const result = await runEndpoint({
             unit: await testSealedUnit(ID),
             input: {
                 body: {
-                    people: [{
-                        linkedin_url:
-                            "https://www.linkedin.com/in/williamhgates",
-                    }],
+                    people: found.data.profile_ids.map((profile_id) => ({
+                        profile_id,
+                    })),
                     fields: ["work_email"],
                 },
             },

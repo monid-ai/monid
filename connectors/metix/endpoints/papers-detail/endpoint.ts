@@ -15,11 +15,11 @@ export default defineEndpoint({
             "researcher ID where the author is known, year and publication " +
             "date, venue, publisher, kind of work, research field, topics, " +
             "keywords, citation count, and the DOI, arXiv, OpenAlex and " +
-            "DBLP identifiers with their links. `_source` narrows the " +
-            "record by field path; `abstract` and `authors.institution_ids` " +
-            "come back only when named there. An ID that resolves to " +
-            "nothing is reported as not found and costs nothing. Charged " +
-            "per five records found.",
+            "DBLP identifiers with their links. `_source` chooses fields by " +
+            "path instead; `abstract` and `authors.institution_ids` come " +
+            "back only when named there. An ID that resolves to nothing is " +
+            "reported as not found and costs nothing. Charged per five " +
+            "records found.",
         docsUrl: "https://platform.metix.ai/docs/api/papers",
         categories: ["academic-search"],
         notes: [

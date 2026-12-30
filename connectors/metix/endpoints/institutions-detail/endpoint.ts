@@ -13,8 +13,8 @@ export default defineEndpoint({
             "found on a researcher or paper record, up to 100 IDs per " +
             "request. A record carries the name, aliases, acronyms, " +
             "country, city, type (education, company, government and so " +
-            "on), and the ROR and OpenAlex identifiers. `_source` narrows " +
-            "the record by field path. An ID that resolves to nothing is " +
+            "on), and the ROR and OpenAlex identifiers. `_source` chooses " +
+            "fields by path instead. An ID that resolves to nothing is " +
             "reported as not found and costs nothing. Charged per five " +
             "records found.",
         docsUrl: "https://platform.metix.ai/docs/api/institutions",

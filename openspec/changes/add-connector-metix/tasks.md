@@ -117,15 +117,39 @@
       `name`, which is a company field the jobs dataset does not have, and
       the live run is what caught it
 
-## 7. Follow-ups, out of scope here
+## 7. Refresh, 2026-12-30
 
-- [ ] 7.1 A `metixSuite` in `scripts/drift/` polling `GET /contract`. Left out
-      deliberately: a registered suite with no credential exits 2 rather than
-      skipping, so it would red the weekly `drift.yml` until
-      `METIX_CREDENTIALS_API_KEY` is a repo secret
-- [ ] 7.2 The contact endpoints (`POST /v1/contact/probe`,
-      `POST /v1/contact/unlock`). They are the vendor's only routes that
-      report their own meter (`summary.charged_credits`), so they bring the
-      first `usage.consolidate` with them, and a per-field composite whose
-      estimate systematically overshoots because a field already unlocked
-      within 30 days is returned again free
+Sections 1 to 6 record the first version, seven endpoints on 2026-10-10. Where
+they differ from this section, this section is current.
+
+- [x] 7.1 Merge `main`; `ids.lock.json` regenerated with
+      `deno task ids:check --update`
+- [x] 7.2 Compare the live contract (`apiVersion` 2.2.0, `contract_hash`
+      `65232424dd21c9ab`) with the one first transcribed: formulas, charge
+      rules and vocabulary of the first seven endpoints are unchanged at
+      `usage-pricing-v2026-11-30`
+- [x] 7.3 Correct what no longer held: `GET /contract` needs no key, an unknown
+      field answers `unsupported_query_field`, `next` is absent on the last
+      page, `people-search` returns IDs alone, and an authenticated call counts
+      against its key and account rather than its client address
+- [x] 7.4 `output.fromError`: account problems neutral, request problems intact
+- [x] 7.5 Strict mirrors on the reads, after `_sourc` was seen to return and
+      bill the whole record
+- [x] 7.6 Add the six research endpoints at 3 credits per block, with the three
+      new ID arrays in the provider `usage.evidence`
+- [x] 7.7 Add contact probe and unlock, with the receipt lifted and the marks of
+      the 30-day window dropped
+- [x] 7.8 Tests: every connector function runs in a replay test, happy tests
+      compare the whole output, and each endpoint has an estimate test
+- [x] 7.9 Reconcile on production: 68 calls, 2682 credits predicted and
+      measured; the 15 live tests, 43 and 43; a real unlock of three people
+      and its repeat, then a probe, 8 and 8
+- [x] 7.10 Measure latency again; numbers in the provider comment
+- [x] 7.11 Name the fields a read returns only on request, which the first
+      descriptions listed as though they were part of the default record
+
+## 8. Follow-ups, out of scope here
+
+- [ ] 8.1 A `metixSuite` in `scripts/drift/` polling `GET /contract`. The
+      surface needs no key, but the runner requires one of every suite, so it
+      needs a change there first

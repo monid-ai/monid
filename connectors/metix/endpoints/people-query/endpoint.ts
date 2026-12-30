@@ -52,7 +52,9 @@ export default defineEndpoint({
             consumes: { credit: "default", amount: 1 },
         },
         /** The vendor's own `preflightMaxCost`: ceil(resolved_size / 25),
-         *  read off the pre-toRequest validated input (design D25). */
+         *  read off the pre-toRequest validated input (design D25). `size`
+         *  counts as asked, up to its maximum: a request for 10000 returned
+         *  10000 on 2026-12-30. */
         estimate: ({ data }) => ({
             counts: { "RESULT": data.input.body.size },
         }),

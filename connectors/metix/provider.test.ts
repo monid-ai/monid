@@ -54,9 +54,11 @@ Deno.test("metix: fifteen sync docs, one pool, the published rates, receipts on 
     for (const id of ids) {
         const doc = bundle.endpoints[id];
         assertEquals(doc.request.method, "POST", id);
-        assert(
-            doc.request.url.startsWith("https://mira-api.metix.ai/"),
-            `${id} absolute url`,
+        // No endpoint renames its route, so the id IS the path. Replay binds
+        // the url to the doc's own, so nothing else would catch a typo.
+        assertEquals(
+            doc.request.url,
+            `https://mira-api.metix.ai/${id.slice("metix#".length)}`,
         );
         assertEquals(Object.keys(doc.usage.credits), ["default"], id);
         const metered = id.startsWith("metix#v1/contact/");
@@ -220,4 +222,90 @@ Deno.test("metix rate limited: the delay reaches the caller, the account's limit
     const bare = structuredClone(fixture);
     bare.calls[0].res.body = { code: 429, error_code: "rate_limited" };
     assertEquals((await answer(bare)).output, limited);
+});
+
+Deno.test("metix error codes: about the request comes through, about the account does not", async () => {
+    const fixture = await loadFixture(
+        `${fixturesDir}recorded-query-refused.json`,
+    );
+    const said = async (code: string) => {
+        const changed = structuredClone(fixture);
+        changed.calls[0].res.body = {
+            code: 400,
+            msg: `about ${code}`,
+            data: null,
+            error_code: code,
+            docs_url: "https://platform.metix.ai/docs/reference/errors",
+        };
+        return (await answer(changed)).output;
+    };
+    for (
+        const code of [
+            "query_spec",
+            "unsupported_query_field",
+            "unavailable_field",
+            "unsupported_source_field",
+            "renamed_source_field",
+            "invalid_request",
+            "validation_error",
+            "invalid_id",
+            "invalid_cursor",
+            "request_too_large",
+            "dsl_generation_invalid",
+            "paper_condition_too_broad",
+        ]
+    ) {
+        assertEquals(await said(code), {
+            code,
+            message: `about ${code}`,
+            docs_url: "https://platform.metix.ai/docs/reference/errors",
+        });
+    }
+    for (
+        const code of [
+            "missing_api_key",
+            "invalid_api_key",
+            "auth_error",
+            "key_revoked",
+            "insufficient_scope",
+            "forbidden",
+            "insufficient_quota",
+            "quota_period_changed",
+            "quota_settlement_unconfirmed",
+            "service_unavailable",
+            "not_found",
+        ]
+    ) {
+        assertEquals(await said(code), {
+            code: "provider_unavailable",
+            message: "Service temporarily unavailable. Retry later.",
+        }, code);
+    }
+});
+
+Deno.test("metix validation error: every fault the message counts is in the output", async () => {
+    const fixture = await loadFixture(
+        `${fixturesDir}recorded-query-refused.json`,
+    );
+    const errors = [0, 1].map((index) => ({
+        type: "value_error",
+        loc: ["body", "people", index],
+        msg: "Value error, each person needs linkedin_url or profile_id",
+    }));
+    const message = "Validation Error at body.people.0: Value error, each " +
+        "person needs linkedin_url or profile_id (1 more in data.errors)";
+    fixture.calls[0].res = {
+        status: 422,
+        body: {
+            code: 422,
+            msg: message,
+            data: { errors },
+            error_code: "validation_error",
+        },
+    };
+    assertEquals((await answer(fixture)).output, {
+        code: "validation_error",
+        message,
+        data: { errors },
+    });
 });
