@@ -21,14 +21,16 @@ export default defineProvider({
     name: "telnyx",
     meta: {
         displayName: "Telnyx",
-        summary: "Text embeddings and text-to-speech, billed on a Telnyx " +
-            "account.",
+        summary: "Text embeddings, text-to-speech and speech-to-text, " +
+            "billed on a Telnyx account.",
         description: "Telnyx Embeddings turns text into vectors with an " +
             "OpenAI-compatible endpoint on a standard Telnyx API key: " +
             "an English model and two multilingual ones, billed per token." +
             " Telnyx text-to-speech turns short text into speech with " +
             "Telnyx Ultra or Inworld voices, priced per character " +
-            "by voice family and returned as base64 audio.",
+            "by voice family and returned as base64 audio." +
+            " Telnyx speech-to-text transcribes a recording from a link " +
+            "with Whisper, billed per second of audio.",
         homepageUrl: "https://telnyx.com",
         docsUrl: "https://developers.telnyx.com",
         categories: ["embeddings", "speech"],

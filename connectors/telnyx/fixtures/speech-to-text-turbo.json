@@ -1,0 +1,33 @@
+{
+    "name": "speech-to-text-turbo",
+    "description": "Recorded live 2026-12-30: the same recording on openai/whisper-large-v3-turbo with `language`. One segment, with an `end` of 0.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "file_url": "https://raw.githubusercontent.com/openai/whisper/main/tests/jfk.flac",
+                    "model": "openai/whisper-large-v3-turbo",
+                    "language": "en",
+                    "response_format": "verbose_json"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "text": "And so, my fellow Americans, ask not what your country can do for you, ask what you can do for your country.",
+                    "duration": 11.0,
+                    "segments": [
+                        {
+                            "id": 0,
+                            "start": 0.0,
+                            "text": "And so, my fellow Americans, ask not what your country can do for you, ask what you can do for your country.",
+                            "end": 0.0
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

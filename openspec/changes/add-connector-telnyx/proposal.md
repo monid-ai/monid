@@ -130,9 +130,8 @@ Three stacked PRs, merged in order:
 
 ## Non-goals
 
-- Speech-to-text, `POST /v2/ai/audio/transcriptions`. The engine could
-  send it (it accepts a JSON body with `file_url`); it follows once its
-  per-minute rate is published in the pricing API.
+- Speech-to-text, `POST /v2/ai/audio/transcriptions`: its own change,
+  `add-telnyx-speech-to-text`.
 - Text-to-speech voice families beyond Telnyx Ultra and Inworld Max and
   Mini (Inworld TTS2, xAI, Minimax, Google Gemini, Resemble, AWS,
   Azure, FishAudio, Bayan, Sukhan, KokoroTTS, Qwen3TTS, Soniox). They

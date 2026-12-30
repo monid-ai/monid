@@ -1,0 +1,38 @@
+{
+    "name": "speech-to-text",
+    "description": "Recorded live 2026-12-30: an 11 second public recording on distil-whisper/distil-large-v2. No `data` envelope; `duration` is the length in seconds.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "file_url": "https://raw.githubusercontent.com/openai/whisper/main/tests/jfk.flac",
+                    "model": "distil-whisper/distil-large-v2",
+                    "response_format": "verbose_json"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "text": "And so, my fellow Americans, ask not what your country can do for you. Ask what you can do for your country.",
+                    "duration": 11.0,
+                    "segments": [
+                        {
+                            "id": 0,
+                            "start": 0.0,
+                            "text": "And so, my fellow Americans, ask not what your country can do for you.",
+                            "end": 8.0
+                        },
+                        {
+                            "id": 1,
+                            "start": 8.0,
+                            "text": "Ask what you can do for your country.",
+                            "end": 11.0
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
