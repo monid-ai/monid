@@ -21,14 +21,16 @@ export default defineProvider({
     name: "telnyx",
     meta: {
         displayName: "Telnyx",
-        summary: "OpenAI-compatible text embeddings, billed on a Telnyx " +
+        summary: "Text embeddings and decision models, billed on a Telnyx " +
             "account.",
         description: "Telnyx Embeddings turns text into vectors with an " +
             "OpenAI-compatible endpoint on a standard Telnyx API key: " +
-            "an English model and two multilingual ones, billed per token.",
+            "an English model and two multilingual ones, billed per token." +
+            " Telnyx Decision Models answer typed questions about a text " +
+            "(yes/no, pick one, or a score), billed per input token.",
         homepageUrl: "https://telnyx.com",
         docsUrl: "https://developers.telnyx.com",
-        categories: ["embeddings"],
+        categories: ["embeddings", "decision-models"],
     },
     auth: { inject: presets.auth.bearer() },
     request: { baseUrl: "https://api.telnyx.com/v2" },

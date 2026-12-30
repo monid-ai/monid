@@ -789,6 +789,7 @@
         "suzanne#v1/models/{job_id}/download",
         "suzanne#v1/uploads",
         "telnyx#ai/openai/embeddings",
+        "telnyx#ai/typesafe/v1/systemone",
         "tilion#agent/solve-press-and-hold",
         "tilion#extract",
         "tilion#regions",

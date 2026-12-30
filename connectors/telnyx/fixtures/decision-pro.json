@@ -1,0 +1,39 @@
+{
+    "name": "decision-pro",
+    "description": "Recorded live 2026-12-30: one yes/no question on telnyx/decision-pro.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "model": "telnyx/decision-pro",
+                    "state": "Video export fails for everyone on our team.",
+                    "questions": {
+                        "blocked": {
+                            "type": "noul",
+                            "instructions": "Is work blocked?"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "model": "telnyx/decision-pro",
+                    "answers": {
+                        "blocked": {
+                            "type": "noul",
+                            "noul": 0.9875683513192636
+                        }
+                    },
+                    "usage": {
+                        "input_tokens": 105,
+                        "output_tokens": 2,
+                        "cached_input_tokens": 0
+                    }
+                }
+            }
+        }
+    ]
+}
