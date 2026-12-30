@@ -1,0 +1,77 @@
+{
+    "name": "synthetic-happy",
+    "description": "Synthetic regulatory profile for AST SpaceMobile / BlueBird: FCC filings, ITU filings, country approvals, and spectrum. Flat $0.05 PER_CALL settles on this 2xx.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://findspacemobile.com/api/monid/v1/regulatory-profile?company=ast&system=BlueBird&limit=10&offset=0"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "apiVersion": 1,
+                    "resource": "regulatory-profile",
+                    "company": "ast",
+                    "system": "BlueBird",
+                    "matched": true,
+                    "resultCount": 4,
+                    "fccFilings": [
+                        {
+                            "id": "ast:icfs:SAT-STA-20260605-00230",
+                            "title": "STA Renewal - Test Operations in 902-928 MHz",
+                            "url": "https://findspacemobile.com/fcc-filings/icfs/SAT-STA-20260605-00230",
+                            "officialUrl": "https://licensing.fcc.gov/cgi-bin/ws.exe/prod/ib/forms/reports/swr031b.hts?q_set=V_SITE_ANTENNA_FREQ.file_numberC/File+Number/%3D/SAT-STA-20260605-00230",
+                            "filedAt": "2026-06-05",
+                            "filer": "AST & Science, LLC",
+                            "fileNumber": "SAT-STA-20260605-00230",
+                            "source": "icfs",
+                            "status": "Granted",
+                            "docketNumber": "",
+                            "company": "ast",
+                            "subjectCompany": "other",
+                            "companySubject": "",
+                            "companies": "",
+                            "aboutAst": true,
+                            "aboutRocketlab": false,
+                            "aboutIridium": false,
+                            "aboutViasat": false
+                        }
+                    ],
+                    "fccTotal": 1,
+                    "ituFilings": [
+                        {
+                            "id": "USASAT-NGSO-SPACEMOBILE",
+                            "networkName": "SPACEMOBILE",
+                            "administration": "United States",
+                            "summary": "AST SpaceMobile non-geostationary satellite network.",
+                            "url": "https://findspacemobile.com/itu",
+                            "officialUrl": "https://www.itu.int/sns/"
+                        }
+                    ],
+                    "ituTotal": 1,
+                    "countryApprovals": [
+                        {
+                            "iso2": "BR",
+                            "country": "Brazil",
+                            "authority": "Anatel",
+                            "status": "Authorized",
+                            "url": "https://findspacemobile.com/countries#BR"
+                        }
+                    ],
+                    "countryTotal": 1,
+                    "spectrumHoldings": [
+                        {
+                            "countryIso2": "BR",
+                            "bandName": "S-band",
+                            "status": "Granted"
+                        }
+                    ],
+                    "spectrumTotal": 1,
+                    "limit": 10,
+                    "offset": 0
+                }
+            }
+        }
+    ]
+}

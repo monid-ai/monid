@@ -5,13 +5,13 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://findspacemobile.com/api/monid/v1/profiles?company=AST+SpaceMobile&system=SpaceMobile"
+                "url": "https://findspacemobile.com/api/monid/v1/regulatory-profile?company=ast&system=BlueBird&limit=10&offset=0"
             },
             "res": {
                 "status": 401,
                 "body": {
-                    "error": "Invalid or missing API key",
-                    "code": "UNAUTHORIZED"
+                    "apiVersion": 1,
+                    "error": "Unauthorized"
                 }
             }
         }

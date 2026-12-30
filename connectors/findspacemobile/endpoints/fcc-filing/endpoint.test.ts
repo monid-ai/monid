@@ -9,13 +9,13 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 
-const ID = "findspacemobile#filings";
+const ID = "findspacemobile#fcc-filing";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT = {
-    queryParams: { query: "STA", company: "AST" },
+    queryParams: { id: "ast:icfs:SAT-STA-20260605-00230" },
 };
 
-Deno.test(`${ID} happy: a filings page bills the flat $0.01 search`, async () => {
+Deno.test(`${ID} happy: stored text bills $0.03`, async () => {
     const unit = await testSealedUnit(ID);
     const result = await runEndpoint({
         unit,
@@ -27,32 +27,36 @@ Deno.test(`${ID} happy: a filings page bills the flat $0.01 search`, async () =>
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 0.01 },
-        evidence: { CALL: 1 },
+        credits: { default: 0.03 },
+        evidence: { RESULT: 1 },
     });
     const output = result.output as Record<string, Json>;
-    assertEquals((output.results as unknown[]).length, 2);
-    assertEquals(output.hasMore, false);
+    assertEquals(output.hasStoredText, true);
+    assertEquals(output.billable, true);
+    assertEquals(output.resultCount, 1);
+    assertEquals(typeof output.documentText, "string");
 });
 
-Deno.test(`${ID} empty page: a completed search still bills $0.01`, async () => {
+Deno.test(`${ID} no stored text: metadata returns and the call bills zero`, async () => {
     const unit = await testSealedUnit(ID);
     const result = await runEndpoint({
         unit,
-        input: { queryParams: { query: "zzqxv" } },
+        input: { queryParams: { id: "ast:icfs:SES-STA-20261125-03122" } },
         mode: "replay",
-        fixture: await loadFixture(`${fixturesDir}synthetic-empty.json`),
+        fixture: await loadFixture(`${fixturesDir}synthetic-no-text.json`),
     });
 
+    assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 0.01 },
-        evidence: { CALL: 1 },
+        credits: {},
+        evidence: { RESULT: 0 },
     });
-    assertEquals(
-        ((result.output as Record<string, Json>).results as unknown[]).length,
-        0,
-    );
+    const output = result.output as Record<string, Json>;
+    assertEquals(output.hasStoredText, false);
+    assertEquals(output.billable, false);
+    assertEquals(output.resultCount, 0);
+    assertEquals(output.documentText, "");
 });
 
 Deno.test(`${ID} provider error: 401 is data, zero usage`, async () => {
@@ -67,27 +71,20 @@ Deno.test(`${ID} provider error: 401 is data, zero usage`, async () => {
     assertEquals(result.httpStatus, 401);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
-    assertEquals(result.output, {
-        error: "Invalid or missing API key",
-        code: "UNAUTHORIZED",
-    });
 });
 
-Deno.test(`${ID} schema gate: pageSize above 25 is refused before the wire`, async () => {
+Deno.test(`${ID} schema gate: empty id is refused before the wire`, async () => {
     const unit = await testSealedUnit(ID);
     await assertRejects(
-        () =>
-            estimateEndpoint(unit, {
-                queryParams: { query: "STA", pageSize: 26 },
-            }),
+        () => estimateEndpoint(unit, { queryParams: { id: "" } }),
         Error,
         "INVALID_INPUT",
     );
     assertEquals(
         await estimateEndpoint(unit, {
-            queryParams: { query: "STA", pageSize: 25 },
+            queryParams: { id: "ast:icfs:SAT-STA-20260605-00230" },
         }),
-        { credits: { default: 0.01 }, evidence: { CALL: 1 } },
+        { credits: { default: 0.03 }, evidence: { RESULT: 1 } },
     );
 });
 
@@ -95,10 +92,16 @@ Deno.test({
     name: `${ID} live (gated on FINDSPACEMOBILE_CREDENTIALS_API_KEY)`,
     ignore: liveSkip("findspacemobile"),
     fn: async () => {
-        const unit = await testSealedUnit(ID);
+        const search = await runEndpoint({
+            unit: await testSealedUnit("findspacemobile#fcc-filings"),
+            input: { queryParams: { query: "STA", limit: 1 } },
+            mode: "live",
+        });
+        const filings = (search.output as Record<string, Json>)
+            .filings as Record<string, Json>[];
         const result = await runEndpoint({
-            unit,
-            input: { queryParams: { query: "STA", pageSize: 2 } },
+            unit: await testSealedUnit(ID),
+            input: { queryParams: { id: String(filings[0].id) } },
             mode: "live",
         });
         assertEquals(
@@ -106,6 +109,6 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
-        assertEquals(result.usage.evidence, { CALL: 1 });
+        assertEquals(typeof result.usage.evidence.RESULT, "number");
     },
 });

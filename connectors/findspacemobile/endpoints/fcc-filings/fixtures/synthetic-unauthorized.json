@@ -5,13 +5,13 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://findspacemobile.com/api/monid/v1/filings?query=STA&company=AST&page=1&pageSize=25"
+                "url": "https://findspacemobile.com/api/monid/v1/fcc-filings?query=STA&company=ast&include_public_comments=false&limit=10&offset=0"
             },
             "res": {
                 "status": 401,
                 "body": {
-                    "error": "Invalid or missing API key",
-                    "code": "UNAUTHORIZED"
+                    "apiVersion": 1,
+                    "error": "Unauthorized"
                 }
             }
         }

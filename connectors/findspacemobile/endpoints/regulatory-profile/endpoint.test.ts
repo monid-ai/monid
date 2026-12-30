@@ -9,10 +9,10 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 
-const ID = "findspacemobile#profiles";
+const ID = "findspacemobile#regulatory-profile";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT = {
-    queryParams: { company: "AST SpaceMobile", system: "SpaceMobile" },
+    queryParams: { company: "ast", system: "BlueBird" },
 };
 
 Deno.test(`${ID} happy: a regulatory profile bills the flat $0.05`, async () => {
@@ -31,12 +31,13 @@ Deno.test(`${ID} happy: a regulatory profile bills the flat $0.05`, async () => 
         evidence: { CALL: 1 },
     });
     const output = result.output as Record<string, Json>;
-    assertEquals(output.company, "AST SpaceMobile");
-    assertEquals(output.system, "SpaceMobile");
-    assertEquals(typeof output.fcc, "object");
-    assertEquals(typeof output.itu, "object");
+    assertEquals(output.company, "ast");
+    assertEquals(output.system, "BlueBird");
+    assertEquals(output.matched, true);
+    assertEquals(Array.isArray(output.fccFilings), true);
+    assertEquals(Array.isArray(output.ituFilings), true);
     assertEquals(Array.isArray(output.countryApprovals), true);
-    assertEquals(Array.isArray(output.spectrum), true);
+    assertEquals(Array.isArray(output.spectrumHoldings), true);
 });
 
 Deno.test(`${ID} provider error: 401 is data, zero usage`, async () => {
@@ -59,7 +60,7 @@ Deno.test(`${ID} schema gate: an unknown query key is refused before the wire`, 
         () =>
             estimateEndpoint(unit, {
                 queryParams: {
-                    company: "AST SpaceMobile",
+                    company: "ast",
                     includeSatellites: true,
                 },
             }),
@@ -68,7 +69,7 @@ Deno.test(`${ID} schema gate: an unknown query key is refused before the wire`, 
     );
     assertEquals(
         await estimateEndpoint(unit, {
-            queryParams: { company: "AST SpaceMobile" },
+            queryParams: { company: "ast" },
         }),
         { credits: { default: 0.05 }, evidence: { CALL: 1 } },
     );
@@ -81,7 +82,7 @@ Deno.test({
         const unit = await testSealedUnit(ID);
         const result = await runEndpoint({
             unit,
-            input: { queryParams: { company: "AST SpaceMobile" } },
+            input: { queryParams: { company: "ast" } },
             mode: "live",
         });
         assertEquals(

@@ -2,10 +2,10 @@
 
 ## 1. Provider and endpoints
 
-- [x] 1.1 `provider.ts`: bearer auth, `/api/monid/v1` baseUrl, dollar pool
-- [x] 1.2 `GET /filings` search, $0.01 PER_CALL, pageSize max 25
-- [x] 1.3 `GET /filings/{id}` with paginated stored text, $0.03 or zero
-- [x] 1.4 `GET /profiles` regulatory profile, $0.05 PER_CALL
+- [x] 1.1 `provider.ts`: `X-API-Key` auth, `/api/monid/v1` baseUrl, dollar pool
+- [x] 1.2 `GET /fcc-filings` search, $0.01 PER_CALL, limit max 25
+- [x] 1.3 `GET /fcc-filing` with paged stored text, $0.03 or zero
+- [x] 1.4 `GET /regulatory-profile` regulatory profile, $0.05 PER_CALL
 
 ## 2. Fixtures and tests
 
@@ -15,4 +15,4 @@
 
 ## 3. Verification
 
-- [x] 3.1 `deno task check && deno task ids:check && deno task test`
+- [ ] 3.1 `deno task check && deno task ids:check && deno task test`

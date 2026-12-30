@@ -1,0 +1,68 @@
+{
+    "name": "synthetic-happy",
+    "description": "Synthetic two-hit FCC filings page from GET /fcc-filings. Flat $0.01 PER_CALL settles on this 2xx.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://findspacemobile.com/api/monid/v1/fcc-filings?query=STA&company=ast&include_public_comments=false&limit=10&offset=0"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "apiVersion": 1,
+                    "resource": "fcc-filings",
+                    "resultCount": 2,
+                    "filings": [
+                        {
+                            "id": "ast:icfs:SAT-STA-20260605-00230",
+                            "title": "STA Renewal - Test Operations in 902-928 MHz",
+                            "url": "https://findspacemobile.com/fcc-filings/icfs/SAT-STA-20260605-00230",
+                            "officialUrl": "https://licensing.fcc.gov/cgi-bin/ws.exe/prod/ib/forms/reports/swr031b.hts?q_set=V_SITE_ANTENNA_FREQ.file_numberC/File+Number/%3D/SAT-STA-20260605-00230",
+                            "filedAt": "2026-06-05",
+                            "filer": "AST & Science, LLC",
+                            "fileNumber": "SAT-STA-20260605-00230",
+                            "source": "icfs",
+                            "status": "Granted",
+                            "docketNumber": "",
+                            "company": "ast",
+                            "subjectCompany": "other",
+                            "companySubject": "",
+                            "companies": "",
+                            "aboutAst": true,
+                            "aboutRocketlab": false,
+                            "aboutIridium": false,
+                            "aboutViasat": false
+                        },
+                        {
+                            "id": "ast:icfs:SES-STA-20261125-03122",
+                            "title": "Brewster GW STA - Renewal",
+                            "url": "https://findspacemobile.com/fcc-filings/icfs/SES-STA-20261125-03122",
+                            "officialUrl": "https://licensing.fcc.gov/cgi-bin/ws.exe/prod/ib/forms/reports/swr031b.hts?q_set=V_SITE_ANTENNA_FREQ.file_numberC/File+Number/%3D/SES-STA-20261125-03122",
+                            "filedAt": "2026-11-25",
+                            "filer": "AST & Science, LLC",
+                            "fileNumber": "SES-STA-20261125-03122",
+                            "source": "icfs",
+                            "status": "Pending Review",
+                            "docketNumber": "",
+                            "company": "ast",
+                            "subjectCompany": "other",
+                            "companySubject": "",
+                            "companies": "",
+                            "aboutAst": true,
+                            "aboutRocketlab": false,
+                            "aboutIridium": false,
+                            "aboutViasat": false
+                        }
+                    ],
+                    "total": 2,
+                    "limit": 10,
+                    "offset": 0,
+                    "truncated": false,
+                    "source": "view",
+                    "archiveAvailable": true
+                }
+            }
+        }
+    ]
+}

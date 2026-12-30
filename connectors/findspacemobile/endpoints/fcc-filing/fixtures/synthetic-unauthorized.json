@@ -5,13 +5,13 @@
         {
             "req": {
                 "method": "GET",
-                "url": "https://findspacemobile.com/api/monid/v1/filings/SAT-STA-20261202-00472?page=1&pageSize=8000"
+                "url": "https://findspacemobile.com/api/monid/v1/fcc-filing?id=ast%3Aicfs%3ASAT-STA-20260605-00230&text_offset=0&text_limit=4000"
             },
             "res": {
                 "status": 401,
                 "body": {
-                    "error": "Invalid or missing API key",
-                    "code": "UNAUTHORIZED"
+                    "apiVersion": 1,
+                    "error": "Unauthorized"
                 }
             }
         }
