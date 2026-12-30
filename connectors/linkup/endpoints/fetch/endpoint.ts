@@ -12,27 +12,28 @@ import { zLinkupFetchBody } from "./schema/inputs.ts";
  */
 export default defineEndpoint({
     meta: {
-        displayName: "Linkup Fetch",
-        summary: "Fetch one URL as clean, LLM-ready markdown, optionally " +
-            "with typed JSON.",
-        description: "Fetch a single public web page or PDF with Linkup and " +
-            "get back clean, LLM-ready markdown. Set 'renderJs' for " +
-            "client-side-rendered pages, 'mode' 'pro' for hard-to-retrieve " +
-            "pages, and 'extractImages' or 'includeRawContent' when you need " +
-            "the page's images or original markup. Pass a JSON Schema in " +
-            "'schema' (with optional 'instructions') to also get typed JSON " +
-            "extracted from that same page in 'data'. It reads only the URL " +
-            "you give it: it does not follow links, crawl a site, or log in " +
-            "— gated pages return what an anonymous visitor sees. To find " +
-            "pages in the first place, use linkup#search.",
+        displayName: "Fetch",
+        summary: "Read one web page or PDF as clean markdown, with optional " +
+            "JSON extraction.",
+        description: "Turns a public URL into markdown ready for a model. " +
+            "Supports JavaScript rendering for client-side-rendered pages, a " +
+            "pro mode for pages that are hard to retrieve, the page's raw " +
+            "source, its image list, and structured extraction: pass a JSON " +
+            "Schema, with optional instructions, and the matching data comes " +
+            "back next to the markdown. Reads only the URL given; it does " +
+            "not follow links or log in. Suited for reading a search result " +
+            "in full, pulling prices or specs from a page and feeding " +
+            "documents to retrieval. To find pages to read, use " +
+            "linkup#search.",
         docsUrl:
             "https://docs.linkup.so/pages/documentation/endpoints/fetch/reference",
-        categories: ["web-scraping"],
+        categories: ["web-extraction"],
         notes: [
-            "Binary URLs other than PDF (ZIP, image, video) return 400, as do " +
-            "HTML pages over 20 MB and PDFs over 100 MB.",
-            "instructions without schema returns 400, and schema must have " +
-            "root type 'object'.",
+            "$0.001 per page; $0.005 with renderJs or mode 'pro', $0.01 with " +
+            "both. A schema adds $0.001. A page that returns 404 or cannot " +
+            "be reached is free. A page that comes back nearly empty (built " +
+            "by JavaScript, or blocking bots) is still charged.",
+            "If the markdown is nearly empty, retry with renderJs true.",
         ],
     },
     request: { method: "POST", path: "/fetch" },
@@ -48,7 +49,7 @@ export default defineEndpoint({
         },
     },
     usage: {
-        /** Linkup's published card, verified 2026-10-01
+        /** Linkup's published card, captured 2026-12-23
          *  (https://docs.linkup.so/pages/documentation/platform/pricing). */
         model: {
             kind: UsageModelKind.COMPOSITE,
@@ -96,9 +97,9 @@ export default defineEndpoint({
             },
         },
         /** One call, priced by the request's `mode` × `renderJs`, plus the
-         *  structured-output surcharge when `schema` is set. `renderJs` may be
-         *  a string: Linkup renders on a case-insensitive "true" and rejects
-         *  every string but "true"/"false" with an unbilled 400. */
+         *  structured-output surcharge when `schema` is set (null reads as
+         *  absent). The estimate sees the caller's body, where `renderJs` may
+         *  still be a string: Linkup renders on "true" in any letter case. */
         estimate: ({ data }) => {
             const pro = data.input.body.mode === "pro";
             const flag = data.input.body.renderJs;
@@ -110,14 +111,16 @@ export default defineEndpoint({
             return {
                 counts: {
                     [key]: 1,
-                    ...(data.input.body.schema !== undefined
+                    ...((data.input.body.schema ?? null) !== null
                         ? { "structured_output": 1 }
                         : {}),
                 },
             };
         },
-        /** A 2xx is one billed call (Linkup charges nothing on an error, and
-         *  error envelopes never reach this fn) — keyed from the request. */
+        /** A 2xx is one billed page, a nearly empty one included: Linkup
+         *  charges it (measured 2026-12-24). Linkup charges nothing on an
+         *  error (a page that is a 404 is a 400), and error envelopes never
+         *  reach this fn. Keyed from the request. */
         evidence: ({ data }) => {
             const pro = data.input.body.mode === "pro";
             const flag = data.input.body.renderJs;
@@ -129,7 +132,7 @@ export default defineEndpoint({
             return {
                 counts: {
                     [key]: 1,
-                    ...(data.input.body.schema !== undefined
+                    ...((data.input.body.schema ?? null) !== null
                         ? { "structured_output": 1 }
                         : {}),
                 },

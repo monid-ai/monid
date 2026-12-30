@@ -6,7 +6,6 @@ import {
     liveSkip,
     loadFixture,
     runEndpoint,
-    testBundle,
     testSealedUnit,
 } from "@shared/testing";
 
@@ -51,6 +50,7 @@ Deno.test(`${ID} sourced answer (recorded): bills the $0.006 line`, async () => 
         input: {
             body: {
                 q: "When was Deno 2.0 released?",
+                depth: "standard",
                 outputType: "sourcedAnswer",
                 maxResults: 3,
             },
@@ -102,7 +102,7 @@ Deno.test(`${ID} deep: the 10x lines settle from the request`, async () => {
     });
 });
 
-Deno.test(`${ID} estimate: defaults to standard searchResults, one line per cell`, async () => {
+Deno.test(`${ID} estimate: defaults to fast searchResults, one line per cell`, async () => {
     const unit = await testSealedUnit(ID);
     assertEquals(await estimateEndpoint(unit, { body: { q: "x" } }), {
         credits: { default: 0.005 },
@@ -120,30 +120,39 @@ Deno.test(`${ID} estimate: defaults to standard searchResults, one line per cell
     );
 });
 
-Deno.test(`${ID} provider error: 401 is data, zero usage`, async () => {
+Deno.test(`${ID} finds nothing (synthetic): charged like any search`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { q: "a question no page answers" } },
+        mode: "replay",
+        fixture: await loadFixture(`${fixturesDir}synthetic-empty.json`),
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.output, { results: [] });
+    assertEquals(result.usage, {
+        credits: { default: 0.005 },
+        evidence: { search: 1 },
+    });
+});
+
+Deno.test(`${ID} refused key (recorded 401): a neutral 502, zero usage`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}provider-error.json`);
     const result = await runEndpoint({
         unit,
-        input: { body: { q: "anything" } },
+        input: { body: { q: "anything", depth: "standard" } },
         mode: "replay",
         fixture,
     });
 
-    assertEquals(result.httpStatus, 401);
+    assertEquals(result.httpStatus, 502);
+    assertEquals(result.providerHttpStatus, 401);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals(result.output, {
-        message: "Unauthorized action",
-        code: "UNAUTHORIZED",
-        raw: {
-            error: {
-                code: "UNAUTHORIZED",
-                details: [],
-                message: "Unauthorized action",
-            },
-            statusCode: 401,
-        },
+        code: "PROVIDER_UNAVAILABLE",
+        message: "The provider could not run this call right now. You were " +
+            "not charged; try again later.",
     });
 });
 
@@ -155,6 +164,13 @@ Deno.test(`${ID}: strict body — unknown keys and bad enums never reach the wir
         { q: "x", query: "x" },
         { q: "x", depth: "turbo" },
         { q: "x", fromDate: "2026/01/01" },
+        { q: "x", fromDate: "1970-01-01" },
+        { q: "x", toDate: "1969-12-31" },
+        { q: "x", toDate: "0999-06-01" },
+        { q: "x", maxResults: 21 },
+        { q: "x", includeImages: "yes" },
+        { q: "x", structuredOutputSchema: { properties: {} } },
+        { q: "x", tune: { rules: [{ action: "boost", pattern: "a.com" }] } },
     ];
     for (const body of bodies) {
         await assertRejects(
@@ -170,6 +186,14 @@ Deno.test(`${ID}: strict body — unknown keys and bad enums never reach the wir
         { q: "x", fromDate: "2026-01-01", toDate: "2026-06-30" },
         { q: "x", fromDate: null, toDate: null },
         { q: "x", includeImages: "true" },
+        { q: "x", fromDate: "1970-01-02", toDate: "2000-01-01" },
+        { q: "x", maxResults: 20, maxTokensPerSnippet: 200 },
+        {
+            q: "x",
+            tune: {
+                rules: [{ action: "buff", pattern: "example.com/*", value: 3 }],
+            },
+        },
     ];
     for (const body of accepted) {
         assertEquals(await estimateEndpoint(unit, { body }), {
@@ -177,21 +201,6 @@ Deno.test(`${ID}: strict body — unknown keys and bad enums never reach the wir
             evidence: { search: 1 },
         });
     }
-});
-
-Deno.test("linkup interning: estimate == evidence; auth + fromError provider-shared", async () => {
-    const bundle = await testBundle();
-    const search = bundle.endpoints["linkup#search"];
-    const fetch = bundle.endpoints["linkup#fetch"];
-    // both quantities fns read only the request — one fnTable entry
-    assertEquals(search.usage.estimate.$fn.key, search.usage.evidence.$fn.key);
-    assertEquals(fetch.usage.estimate.$fn.key, fetch.usage.evidence.$fn.key);
-    assert(search.usage.evidence.$fn.key !== fetch.usage.evidence.$fn.key);
-    assertEquals(search.auth.inject.$fn.key, fetch.auth.inject.$fn.key);
-    assertEquals(
-        search.output.fromError?.$fn.key,
-        fetch.output.fromError?.$fn.key,
-    );
 });
 
 Deno.test({

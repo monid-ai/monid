@@ -14,42 +14,37 @@ import { zLinkupSearchBody } from "./schema/inputs.ts";
  */
 export default defineEndpoint({
     meta: {
-        displayName: "Linkup Search",
-        summary: "Real-time web search returning cited sources, a sourced " +
-            "answer, or schema-shaped JSON.",
-        description: "Search the live web with Linkup and get back citable " +
-            "sources (name, url, content), a written answer with the " +
-            "sources it used, or JSON shaped by your own schema. Use it for " +
-            "current events, facts that may have changed, and anything that " +
-            "needs a verifiable source. Pick the depth by the question: " +
-            "'flash' for a single fact in a few hundred milliseconds, " +
-            "'fast' for one-shot retrieval in about a second, 'standard' " +
-            "(the default) for questions that span several sources, 'deep' " +
-            "for complex multi-hop research — it iterates and scrapes, takes " +
-            "longer, and costs 10x. Filter by domain (include or exclude) " +
-            "and by date range, cap the result count, and optionally include " +
-            "images. It searches; it does not crawl a site or return a whole " +
-            "page. When you already have the URL, use linkup#fetch instead.",
+        displayName: "Search",
+        summary: "Search the live web for ranked pages, a sourced answer or " +
+            "JSON in your own shape.",
+        description: "Four depths trade speed for coverage: flash and fast " +
+            "return in about a second, standard runs one agentic pass, deep " +
+            "iterates for multi-hop questions. Each result carries name, " +
+            "URL, page content and favicon. Supports inline citations, image " +
+            "results, domain include and exclude lists, a date range, a " +
+            "result count, a snippet length cap and rules that rank chosen " +
+            "sites higher or lower. Suited for current events, fact checks, " +
+            "grounding an agent's answer and collecting structured facts. To " +
+            "read one result's full page, pass its url to linkup#fetch. For " +
+            "a long, cross-checked report, use linkup#research.",
         docsUrl:
             "https://docs.linkup.so/pages/documentation/endpoints/search/reference",
         categories: ["web-search"],
         notes: [
-            "outputType 'structured' requires structuredOutputSchema (a JSON " +
-            "Schema serialized as a string, root type 'object'); without it " +
-            "Linkup returns 400.",
-            "includeInlineCitations applies only to 'sourcedAnswer' and " +
-            "includeSources only to 'structured'; elsewhere they are ignored.",
-            "fromDate must be before toDate.",
+            "$0.005 per search, or $0.006 with a sourced answer or " +
+            "structured output. Depth 'deep' is $0.05, or $0.055 with an " +
+            "answer or structured output. A search that finds nothing " +
+            "returns an empty list and is still charged.",
         ],
     },
     request: { method: "POST", path: "/search" },
     input: {
         schema: {
             // Linkup requires depth and outputType; the binding defaults
-            // them to the general-purpose depth and raw sources, which are
-            // also the two price selectors the estimate reads.
+            // them to the one-shot depth and raw sources, which are also the
+            // two price selectors the estimate reads.
             body: zLinkupSearchBody.extend({
-                depth: zLinkupSearchBody.shape.depth.default("standard"),
+                depth: zLinkupSearchBody.shape.depth.default("fast"),
                 outputType: zLinkupSearchBody.shape.outputType.default(
                     "searchResults",
                 ),
@@ -57,7 +52,7 @@ export default defineEndpoint({
         },
     },
     usage: {
-        /** Linkup's published card, verified 2026-10-01
+        /** Linkup's published card, captured 2026-12-23
          *  (https://docs.linkup.so/pages/documentation/platform/pricing). */
         model: {
             kind: UsageModelKind.COMPOSITE,
@@ -107,8 +102,10 @@ export default defineEndpoint({
                 : (raw ? "search" : "answer");
             return { counts: { [key]: 1 } };
         },
-        /** A 2xx is one billed call (Linkup charges nothing on an error, and
-         *  error envelopes never reach this fn) — keyed from the request. */
+        /** A 2xx is one billed call, an empty result list included: Linkup
+         *  charges it (measured 2026-12-24). Linkup charges nothing on an
+         *  error, and error envelopes never reach this fn. Keyed from the
+         *  request. */
         evidence: ({ data }) => {
             const deep = data.input.body.depth === "deep";
             const raw = data.input.body.outputType === "searchResults";

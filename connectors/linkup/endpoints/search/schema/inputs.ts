@@ -1,59 +1,83 @@
 import { z } from "zod";
+import {
+    domainAndDateFilters,
+    STRUCTURED_OUTPUT_SCHEMA_DESCRIPTION,
+    zFlag,
+    zJsonSchema,
+} from "../../../schema/common.ts";
 
 /**
  * Linkup /search request body — mirrors `SearchInput` from
  * https://api.linkup.so/v1/openapi.json. Strict: every field that moves the
  * price is modeled, so an unknown key is rejected here rather than sent
- * unpriced. The vendor's flags are `boolean | string`, as in the spec:
- * Linkup reads "true"/"false" case-insensitively and answers 400 to any other
- * string.
+ * unpriced. `maxResults` stops at 20: Linkup cuts a higher number to 20
+ * without saying so.
  */
 export const zLinkupSearchBody = z.object({
     q: z.string().min(1).describe(
-        "The natural-language question to retrieve web context for.",
+        "The question or query to search the web for, in natural language.",
     ),
     depth: z.enum(["flash", "fast", "standard", "deep"]).describe(
-        "Search mode. 'flash': ranked sources and snippets in a few hundred " +
-            "milliseconds. 'fast': higher-quality one-shot retrieval in " +
-            "about a second. 'standard': one pass of agentic search for " +
-            "queries that span several topics or sources. 'deep': several " +
-            "search iterations for coverage and multi-hop questions " +
-            "(10x the price).",
+        "How hard to search. 'flash' and 'fast' match q as keywords, so " +
+            "keep it short: they do not follow instructions or open a " +
+            "URL in q. 'flash': ranked snippets at the lowest latency. " +
+            "'fast' (default): better one-shot retrieval in about a " +
+            "second. 'standard': one agentic pass, for questions that " +
+            "span several topics or sources; follows instructions and " +
+            "can read one URL in q. 'deep': several search iterations " +
+            "for multi-hop questions, and can read several URLs in q; " +
+            "slower and about 10x the price.",
     ),
     outputType: z.enum(["searchResults", "sourcedAnswer", "structured"])
         .describe(
-            "'searchResults': raw sources (name, url, content). " +
-                "'sourcedAnswer': a written answer plus its sources. " +
-                "'structured': JSON matching structuredOutputSchema.",
+            "'searchResults' (default): the pages found (name, url, " +
+                "content). 'sourcedAnswer': a written answer with its " +
+                "sources. 'structured': JSON shaped by " +
+                "structuredOutputSchema, which is then required.",
         ),
-    structuredOutputSchema: z.string().describe(
-        "Required when outputType is 'structured': a JSON Schema, " +
-            "serialized as a string, whose root is type 'object'.",
+    structuredOutputSchema: zJsonSchema.describe(
+        STRUCTURED_OUTPUT_SCHEMA_DESCRIPTION,
     ).optional(),
-    includeSources: z.boolean().or(z.string()).describe(
-        "Only with outputType 'structured': wrap the response as " +
-            "{data, sources}.",
+    includeSources: zFlag.describe(
+        "With outputType 'structured' only: also return the sources, which " +
+            "wraps the response as {data, sources}. Default false.",
     ).optional(),
-    includeInlineCitations: z.boolean().or(z.string()).describe(
-        "Only with outputType 'sourcedAnswer': add inline citations to " +
-            "the answer.",
+    includeInlineCitations: zFlag.describe(
+        "With outputType 'sourcedAnswer' only: put citations in the answer " +
+            "text. Default false.",
     ).optional(),
-    includeImages: z.boolean().or(z.string()).describe(
-        "Include image results alongside text results.",
+    includeImages: zFlag.describe(
+        "Also return image results. Default false.",
     ).optional(),
-    maxResults: z.number().int().min(1).describe(
-        "Upper bound on the number of results returned.",
+    maxResults: z.number().int().min(1).max(20).describe(
+        "Maximum results to return, 1-20 (default 10).",
     ).optional(),
-    includeDomains: z.array(z.string()).max(100).describe(
-        "Only search these domains (up to 100), e.g. 'microsoft.com'.",
+    maxTokensPerSnippet: z.number().int().min(1).describe(
+        "Best-effort cap on the tokens of each result's content. Some " +
+            "sources can exceed it.",
     ).optional(),
-    excludeDomains: z.array(z.string()).describe(
-        "Drop results from these domains, e.g. 'wikipedia.org'.",
-    ).optional(),
-    fromDate: z.iso.date().nullable().describe(
-        "Only consider results from this date on (YYYY-MM-DD).",
-    ).optional(),
-    toDate: z.iso.date().nullable().describe(
-        "Only consider results up to this date (YYYY-MM-DD).",
+    ...domainAndDateFilters(
+        "Pages with no known publication date are left out, often official " +
+            "pages and documentation: send no date for facts not tied to " +
+            "one, such as pricing.",
+    ),
+    tune: z.object({
+        rules: z.array(
+            z.object({
+                action: z.enum(["buff", "nerf"]).describe(
+                    "'buff' ranks matching pages higher, 'nerf' lower.",
+                ),
+                pattern: z.string().describe(
+                    "Host with an optional path and up to two * wildcards, " +
+                        "e.g. 'docs.python.org/3/library/*'.",
+                ),
+                value: z.number().min(1).max(10).describe(
+                    "Strength, from 1 (no change) to 10 (strongest).",
+                ),
+            }).strict(),
+        ).max(1000),
+    }).strict().describe(
+        "Beta. Rules that rank matching sites higher or lower, at most " +
+            "1,000. Cannot be combined with includeDomains.",
     ).optional(),
 }).strict();

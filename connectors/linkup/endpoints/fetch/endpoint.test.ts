@@ -114,9 +114,18 @@ Deno.test(`${ID} estimate: the same cell the settle bills`, async () => {
         },
     });
     assertEquals(est.evidence, { standard: 1, structured_output: 1 });
+    // the schema's JSON text costs the same; a null schema is no schema
+    const asText = await estimateEndpoint(unit, {
+        body: { url: "https://example.com", schema: '{"type":"object"}' },
+    });
+    assertEquals(asText.evidence, { standard: 1, structured_output: 1 });
+    const nullSchema = await estimateEndpoint(unit, {
+        body: { url: "https://example.com", schema: null },
+    });
+    assertEquals(nullSchema.evidence, { standard: 1 });
 });
 
-Deno.test(`${ID} provider error: 401 is data, zero usage`, async () => {
+Deno.test(`${ID} refused key (recorded 401): a neutral 502, zero usage`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}provider-error.json`);
     const result = await runEndpoint({
@@ -125,13 +134,36 @@ Deno.test(`${ID} provider error: 401 is data, zero usage`, async () => {
         mode: "replay",
         fixture,
     });
-    assertEquals(result.httpStatus, 401);
+    assertEquals(result.httpStatus, 502);
+    assertEquals(result.providerHttpStatus, 401);
     assertEquals(result.isProviderError, true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
     assertEquals(
-        (result.output as { message: string }).message,
-        "Unauthorized action",
+        (result.output as { code: string }).code,
+        "PROVIDER_UNAVAILABLE",
     );
+});
+
+Deno.test(`${ID} target page not found (synthetic): Linkup's 400 relayed, free`, async () => {
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: { url: "https://example.com/missing" } },
+        mode: "replay",
+        fixture: await loadFixture(
+            `${fixturesDir}synthetic-target-not-found.json`,
+        ),
+    });
+    assertEquals(result.httpStatus, 400);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.output, {
+        error: {
+            code: "FETCH_TARGET_NOT_FOUND",
+            details: [],
+            message: "The target URL was not found",
+        },
+        statusCode: 400,
+    });
 });
 
 Deno.test(`${ID}: strict body — unknown keys and bad values never reach the wire`, async () => {
@@ -140,8 +172,13 @@ Deno.test(`${ID}: strict body — unknown keys and bad values never reach the wi
     const bodies: Json[] = [
         {},
         { url: "not a url" },
+        { url: "ftp://example.com/file" },
         { url: "https://example.com", mode: "max" },
         { url: "https://example.com", render_js: true },
+        { url: "https://example.com", renderJs: "yes" },
+        { url: "https://example.com", schema: {} },
+        { url: "https://example.com", schema: { type: "array" } },
+        { url: "https://example.com", schema: { type: ["object"] } },
     ];
     for (const body of bodies) {
         await assertRejects(

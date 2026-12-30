@@ -1,42 +1,47 @@
 import { z } from "zod";
+import { zFlag, zJsonSchema } from "../../../schema/common.ts";
 
 /**
  * Linkup /fetch request body — mirrors `FetchInput` from
  * https://api.linkup.so/v1/openapi.json. Strict: every field that moves the
  * price is modeled, so an unknown key is rejected here rather than sent
- * unpriced. The vendor's flags are `boolean | string`, as in the spec:
- * Linkup reads "true"/"false" case-insensitively and answers 400 to any other
- * string.
+ * unpriced.
  */
 export const zLinkupFetchBody = z.object({
-    url: z.url().describe(
-        "The public HTTP(S) page to fetch. HTML and PDF are supported.",
+    // a pattern, not `z.url({ protocol })`: that compiles to `format: uri`
+    // alone, which lets ftp:// through
+    url: z.url().regex(/^[Hh][Tt][Tt][Pp][Ss]?:\/\/\S+$/).describe(
+        "The public web page or PDF to read.",
     ),
     mode: z.enum(["standard", "pro"]).describe(
-        "Retrieval strategy. 'standard' for regular pages; 'pro' has " +
-            "significantly higher success rates on hard-to-retrieve pages " +
-            "(5x the price).",
+        "'standard' (default) for regular pages. 'pro' for pages that are " +
+            "hard to retrieve; 5x the price of a plain fetch.",
     ).optional(),
-    renderJs: z.boolean().or(z.string()).describe(
-        "Render the page's JavaScript before extraction. Needed for " +
-            "client-side-rendered pages (SPAs, many modern marketing sites).",
+    renderJs: zFlag.describe(
+        "Run the page's JavaScript before reading it (default false). " +
+            "Needed for client-side-rendered pages, which otherwise come " +
+            "back almost empty.",
     ).optional(),
-    includeRawContent: z.boolean().or(z.string()).describe(
-        "Also return the raw page content (rawContent) and its contentType.",
+    includeRawContent: zFlag.describe(
+        "Also return the page's source in rawContent, with its " +
+            "contentType. The PDF we tested came back without it. " +
+            "Default false.",
     ).optional(),
-    includeRawHtml: z.boolean().or(z.string()).describe(
-        "Deprecated in favor of includeRawContent: also return rawHtml for " +
-            "HTML pages.",
+    includeRawHtml: zFlag.describe(
+        "Deprecated, use includeRawContent. Also return the HTML in " +
+            "rawHtml. Default false.",
     ).optional(),
-    extractImages: z.boolean().or(z.string()).describe(
-        "Also return the page's images as a list of {alt, url}.",
+    extractImages: zFlag.describe(
+        "Also list the page's images (alt, url) in images. Default false.",
     ).optional(),
-    schema: z.record(z.string(), z.any()).describe(
-        "JSON Schema (root type 'object') of data to extract from the page; " +
-            "the response then carries it in `data`. Fields with no grounded " +
-            "value are omitted.",
+    schema: zJsonSchema.describe(
+        "JSON Schema of data to extract from the page into data, as an " +
+            "object or as JSON text; its root must be of type 'object'. " +
+            "Fields the page does not state are left out, even required " +
+            "ones. Adds $0.001.",
     ).optional(),
     instructions: z.string().max(4000).describe(
-        "Extra extraction rules the schema cannot express. Requires schema.",
+        "Extraction rules the schema cannot express, at most 4,000 " +
+            "characters. Requires schema.",
     ).optional(),
 }).strict();
