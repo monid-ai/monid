@@ -61,3 +61,48 @@ params. A 2xx body SHALL carry `fccFilings`, `ituFilings`,
 
 - **WHEN** the profile endpoint returns HTTP 200
 - **THEN** usage is `{credits: {default: 0.05}, evidence: {CALL: 1}}`
+
+### Requirement: Satellite positions bill only when the page is billable
+
+`findspacemobile#satellite-positions` SHALL declare PER_UNIT RESULT at
+$0.02. Evidence SHALL count 1 when the 2xx body has `billable: true`
+and `resultCount` greater than 0, and 0 otherwise. Query params SHALL
+include optional `company`, `system`, `satellite`, `name`, `id`,
+`norad_id`, `at`, `limit`, and `offset`. Binding defaults SHALL be
+`company` `tracked`, `limit` 10, and `offset` 0. `at` SHALL remain
+optional and SHALL NOT be defaulted. A 2xx body SHALL carry
+`resource: "satellite-positions"`, `satellites`, `resultCount`, and
+`billable`.
+
+#### Scenario: A billable positions page bills $0.02
+
+- **WHEN** satellite-positions returns `billable: true` and
+  `resultCount: 1`
+- **THEN** usage is `{credits: {default: 0.02}, evidence: {RESULT: 1}}`
+
+#### Scenario: An empty positions page bills zero
+
+- **WHEN** satellite-positions returns `billable: false` and
+  `resultCount: 0`
+- **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
+
+### Requirement: Spectrum map bills only when the page is billable
+
+`findspacemobile#spectrum-map` SHALL declare PER_UNIT RESULT at $0.03.
+Evidence SHALL count 1 when the 2xx body has `billable: true` and
+`resultCount` greater than 0, and 0 otherwise. Query params SHALL
+include optional `company`, `system`, `country`, `band`, `limit`, and
+`offset`. Binding defaults SHALL be `company` `tracked`, `limit` 10,
+and `offset` 0. A 2xx body SHALL carry `resource: "spectrum-map"`,
+`holdings`, `resultCount`, `billable`, and `pageUrl`.
+
+#### Scenario: A billable spectrum page bills $0.03
+
+- **WHEN** spectrum-map returns `billable: true` and `resultCount: 1`
+- **THEN** usage is `{credits: {default: 0.03}, evidence: {RESULT: 1}}`
+
+#### Scenario: An empty spectrum page bills zero
+
+- **WHEN** spectrum-map returns `billable: false` and `resultCount: 0`
+- **THEN** usage is `{credits: {}, evidence: {RESULT: 0}}`
+

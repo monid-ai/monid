@@ -3,8 +3,9 @@
 ## Why
 
 Agents answering satellite-to-phone regulatory questions currently have
-no catalog lookup for FCC filings, stored filing text, or a compiled
-FCC + ITU + country-approval + spectrum profile. FindSpaceMobile
+no catalog lookup for FCC filings, stored filing text, a compiled
+FCC + ITU + country-approval + spectrum profile, current AST satellite
+positions, or the published spectrum map. FindSpaceMobile
 (https://findspacemobile.com) already tracks that public record for
 operators such as AST SpaceMobile, SpaceX, Rocket Lab, Iridium, Viasat
 and partners. The paid Monid surface is live at
@@ -15,7 +16,7 @@ Monid's key is configured, every route answers 404. The public MCP at
 
 ## What Changes
 
-- **connectors/findspacemobile**: three synchronous GETs, `X-API-Key`
+- **connectors/findspacemobile**: five synchronous GETs, `X-API-Key`
   auth, one US-dollar pool.
   - `GET /fcc-filings` — FCC filings search (`query`, `company`,
     `filer`, `source`, `filed_from`, `filed_to`,
@@ -27,10 +28,19 @@ Monid's key is configured, every route answers 404. The public MCP at
     stored text.
   - `GET /regulatory-profile` — regulatory profile for a `company`
     and/or `system`. Flat $0.05 per call.
+  - `GET /satellite-positions` — current AST SpaceMobile locations
+    (`company`, `system`, `satellite`, `name`, `id`, `norad_id`, `at`,
+    `limit`, `offset`). $0.02 when `billable` is true and `resultCount`
+    is greater than 0; $0 otherwise.
+  - `GET /spectrum-map` — stored spectrum holdings (`company`,
+    `system`, `country`, `band`, `limit`, `offset`). $0.03 when
+    `billable` is true and `resultCount` is greater than 0; $0
+    otherwise.
 - Vendor non-2xx settles at zero.
 - Synthetic fixtures (no live recordings yet). Identities follow the
   vendor paths: `findspacemobile#fcc-filings`,
-  `findspacemobile#fcc-filing`, `findspacemobile#regulatory-profile`.
+  `findspacemobile#fcc-filing`, `findspacemobile#regulatory-profile`,
+  `findspacemobile#satellite-positions`, `findspacemobile#spectrum-map`.
 - Category: existing `government-data` leaf. No new category.
 
 ## Capabilities

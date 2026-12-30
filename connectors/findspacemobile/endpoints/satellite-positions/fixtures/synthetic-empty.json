@@ -1,0 +1,30 @@
+{
+    "name": "synthetic-empty",
+    "description": "Synthetic empty satellite-positions page for a fleet this site does not publish. Bills zero because billable is false and resultCount is 0.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://findspacemobile.com/api/monid/v1/satellite-positions?company=spacex&limit=10&offset=0"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "apiVersion": 1,
+                    "resource": "satellite-positions",
+                    "company": "spacex",
+                    "system": "",
+                    "at": "2026-11-14T12:02:53.000Z",
+                    "resultCount": 0,
+                    "billable": false,
+                    "satellites": [],
+                    "total": 0,
+                    "limit": 10,
+                    "offset": 0,
+                    "truncated": false,
+                    "note": "Satellite positions published here are the AST SpaceMobile fleet. A connector should settle usage at zero."
+                }
+            }
+        }
+    ]
+}

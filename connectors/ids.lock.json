@@ -428,6 +428,8 @@
         "findspacemobile#fcc-filing",
         "findspacemobile#fcc-filings",
         "findspacemobile#regulatory-profile",
+        "findspacemobile#satellite-positions",
+        "findspacemobile#spectrum-map",
         "firecrawl#agent",
         "firecrawl#batch/scrape",
         "firecrawl#batch/scrape/{id}",

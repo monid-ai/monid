@@ -6,6 +6,8 @@
 - [x] 1.2 `GET /fcc-filings` search, $0.01 PER_CALL, limit max 25
 - [x] 1.3 `GET /fcc-filing` with paged stored text, $0.03 or zero
 - [x] 1.4 `GET /regulatory-profile` regulatory profile, $0.05 PER_CALL
+- [x] 1.5 `GET /satellite-positions`, $0.02 when billable, else $0
+- [x] 1.6 `GET /spectrum-map`, $0.03 when billable, else $0
 
 ## 2. Fixtures and tests
 
@@ -15,4 +17,4 @@
 
 ## 3. Verification
 
-- [x] 3.1 `deno task check && deno task ids:check && deno task test`
+- [ ] 3.1 `deno task check && deno task ids:check && deno task test`
