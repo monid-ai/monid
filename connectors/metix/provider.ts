@@ -1,9 +1,10 @@
 import { defineProvider, presets } from "@shared/core";
 
 /**
- * Metix AI (platform.metix.ai) — people, job and company data. Seven
- * synchronous endpoints against `https://mira-api.metix.ai`, auth
- * `Authorization: Bearer <key>`.
+ * Metix AI (platform.metix.ai) — people, job, company and academic data,
+ * and contact lookup. Fifteen synchronous endpoints against
+ * `https://mira-api.metix.ai`, auth `Authorization: Bearer <key>`: every
+ * billable route Metix publishes.
  *
  * SEARCH AND READ ARE TWO CALLS, BY DESIGN. Every search answers with
  * encrypted string IDs and no record data at all; a second call turns up
@@ -21,14 +22,15 @@ import { defineProvider, presets } from "@shared/core";
  * models below are a transcription of that block at
  * `usage-pricing-v2026-11-30`, not an interpretation of prose.
  *
- * NO `usage.consolidate` (design D27 — it is optional, and pdl, clay and
- * tinyfish ship without one). Metix reports no meter the fns can read:
+ * NO provider-wide `usage.consolidate` (design D27 — it is optional, and
+ * pdl, clay and tinyfish ship without one). On the searches and the reads
+ * Metix reports no meter the fns can read:
  * the success envelope is `{code, msg, data}` with the IDs, a `total` and
  * a `next` cursor and no billing field, and the response headers carry
  * request ids and the rate limit but no charge.
- * There is no claim to lift, so the derived fold settles every run. The
- * contact endpoints, which DO report `summary.charged_credits`, are a
- * later phase and will bring a consolidate with them.
+ * There is no claim to lift, so the derived fold settles those runs. The
+ * two contact endpoints DO report `summary.charged_credits`, and each lifts
+ * it in its own `consolidate`.
  *
  * ERRORS are real HTTP statuses, and `output.fromError` splits them by whose
  * problem they are. One operator key serves every caller, so an error about
@@ -37,29 +39,34 @@ import { defineProvider, presets } from "@shared/core";
  * a link to top it up. An error about the REQUEST keeps its code, message and
  * docs link, which is what an agent repairs the call with.
  *
- * NO `output.fromResponse`: the `{code, msg, data}` envelope of a success
- * rides through untouched, as it does through Metix's own MCP server.
+ * NO provider-wide `output.fromResponse`: the `{code, msg, data}` envelope
+ * of a success rides through untouched, as it does through Metix's own MCP
+ * server. Only the contact endpoints rewrite theirs, to drop billing marks.
  *
- * `usage.evidence` below is the provider-wide default for the six leaf
- * PER_UNIT docs: count the one result array the response carries, which
+ * `usage.evidence` below is the provider-wide default for the structured
+ * searches and the reads: count the one result the response carries, which
  * is the vendor's own `quota.resultPath` — `found` on the detail
- * endpoints, `<entity>_ids` on the searches. `metix#v1/people-search` is
- * COMPOSITE and keys its counts by component id, so it overrides this.
+ * endpoints, `<entity>_ids` on the searches. `metix#v1/people-search` and
+ * the contact endpoints count something else, so they override it.
  */
 export default defineProvider({
     name: "metix",
     meta: {
         displayName: "Metix AI",
-        summary: "People, job and company data for search and enrichment.",
-        description: "People, job and company data built for agents: 900M " +
-            "profiles, 90M job postings and 30M companies, searched through " +
-            "one grammar. A structured boolean query, or a natural-language " +
-            "description of the person you want, returns matching IDs; a " +
-            "second call turns up to 100 IDs into full records with work " +
-            "history, education, skills, firmographics and job detail. " +
-            "Search and read are deliberately separate calls, so a filter " +
-            "can be narrowed against `total` before paying to read any " +
-            "records.",
+        summary:
+            "Search and read people, jobs, companies and academic research, " +
+            "and find contact details.",
+        description:
+            "People, job, company and academic data built for agents: 900M " +
+            "profiles, 90M job postings and 30M companies, plus " +
+            "researchers, the papers they wrote and their institutions, all " +
+            "searched through one grammar. A structured boolean query, or a " +
+            "natural-language description of the person you want, returns " +
+            "matching IDs; a second call turns up to 100 IDs into full " +
+            "records. Search and read are deliberately separate calls, so a " +
+            "filter can be narrowed against `total` before paying to read " +
+            "any records. For people you have identified, a third call " +
+            "finds a work email, a personal email or a phone number.",
         homepageUrl: "https://platform.metix.ai",
         docsUrl: "https://platform.metix.ai/docs/api",
         categories: [

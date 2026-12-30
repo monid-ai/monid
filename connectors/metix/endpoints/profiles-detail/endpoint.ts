@@ -19,8 +19,8 @@ export default defineEndpoint({
             "experience.company returns everything under it, and false " +
             "returns the ID alone. An ID that resolves to nothing is " +
             "reported as not found and costs nothing. Charged per five " +
-            "records found. Contact details are not part of a record and " +
-            "are not available through this connector.",
+            "records found. Contact details are not part of a record: " +
+            "metix#v1/contact/unlock finds them for the same IDs.",
         docsUrl: "https://platform.metix.ai/docs/api/people",
         categories: ["people-enrichment"],
     },

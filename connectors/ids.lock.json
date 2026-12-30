@@ -553,6 +553,8 @@
         "metix#entity/v1/profiles/detail-by-id",
         "metix#entity/v1/researchers/detail-by-id",
         "metix#v1/companies/query",
+        "metix#v1/contact/probe",
+        "metix#v1/contact/unlock",
         "metix#v1/institutions/query",
         "metix#v1/jobs/query",
         "metix#v1/papers/query",

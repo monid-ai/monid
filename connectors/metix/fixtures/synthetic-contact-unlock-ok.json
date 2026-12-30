@@ -1,0 +1,121 @@
+{
+    "name": "synthetic-contact-unlock-ok",
+    "description": "SYNTHETIC. Shape taken from the live contract (GET /contract, apiVersion 2.2.0, contract_hash 65232424dd21c9ab) and real calls on 2026-12-30. Every person, address and number is invented: a contact record is a real individual's personal data. Three people and all three kinds, covering every state the bill depends on: charged values, a value free inside the 30-day window, a miss, a pending field, and a person refused alone. 8 + 3 + 15 = 26 credits.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "people": [
+                        {
+                            "linkedin_url": "https://www.linkedin.com/in/placeholder-one"
+                        },
+                        {
+                            "profile_id": "SyNtHeTiCpRoFiLe0000B2"
+                        },
+                        {
+                            "linkedin_url": "https://www.linkedin.com/company/example"
+                        }
+                    ],
+                    "fields": [
+                        "personal_email",
+                        "work_email",
+                        "phone"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "Success unlock 26 credits",
+                    "data": {
+                        "items": [
+                            {
+                                "input": {
+                                    "linkedin_url": "https://www.linkedin.com/in/placeholder-one"
+                                },
+                                "status": "ok",
+                                "fields": {
+                                    "personal_email": {
+                                        "status": "found",
+                                        "value": "one@example.org",
+                                        "quality": "verified",
+                                        "observed_at": "2026-12-01T09:00:00.000Z",
+                                        "charged_credits": 8
+                                    },
+                                    "work_email": {
+                                        "status": "found",
+                                        "value": "one@example.com",
+                                        "quality": "valid",
+                                        "observed_at": "2026-12-02T09:00:00.000Z",
+                                        "charged_credits": 3
+                                    },
+                                    "phone": {
+                                        "status": "not_found"
+                                    }
+                                },
+                                "linkedin_url": "https://www.linkedin.com/in/placeholder-one"
+                            },
+                            {
+                                "input": {
+                                    "profile_id": "SyNtHeTiCpRoFiLe0000B2"
+                                },
+                                "status": "ok",
+                                "fields": {
+                                    "personal_email": {
+                                        "status": "pending",
+                                        "retry_after_ms": 5000
+                                    },
+                                    "work_email": {
+                                        "status": "found",
+                                        "value": "two@example.com",
+                                        "quality": "valid",
+                                        "observed_at": "2026-12-03T09:00:00.000Z",
+                                        "charged_credits": 0,
+                                        "charge_note": "already_unlocked",
+                                        "first_unlocked_at": "2026-12-20T09:00:00.000Z"
+                                    },
+                                    "phone": {
+                                        "status": "found",
+                                        "value": "+12025550100",
+                                        "quality": "unknown",
+                                        "observed_at": "2026-12-04T09:00:00.000Z",
+                                        "phone_type": "mobile",
+                                        "charged_credits": 15
+                                    }
+                                },
+                                "linkedin_url": "https://www.linkedin.com/in/placeholder-two",
+                                "profile_id": "SyNtHeTiCpRoFiLe0000B2"
+                            },
+                            {
+                                "input": {
+                                    "linkedin_url": "https://www.linkedin.com/company/example"
+                                },
+                                "status": "unsupported_linkedin_url",
+                                "fields": {}
+                            }
+                        ],
+                        "summary": {
+                            "requested": 3,
+                            "unique_people": 2,
+                            "found": {
+                                "personal_email": 1,
+                                "work_email": 2,
+                                "phone": 1
+                            },
+                            "charged_credits": 26,
+                            "rate": {
+                                "personal_email": 8,
+                                "work_email": 3,
+                                "phone": 15
+                            },
+                            "price_version": "usage-pricing-v2026-11-30"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

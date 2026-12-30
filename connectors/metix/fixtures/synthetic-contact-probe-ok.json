@@ -1,0 +1,77 @@
+{
+    "name": "synthetic-contact-probe-ok",
+    "description": "SYNTHETIC. Shape taken from the live contract (GET /contract, apiVersion 2.2.0, contract_hash 65232424dd21c9ab) and real calls on 2026-12-30. Every person, address and number is invented: a contact record is a real individual's personal data. Two people, one answered: a person whose every kind is unknown is not counted.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "people": [
+                        {
+                            "linkedin_url": "https://www.linkedin.com/in/placeholder-one"
+                        },
+                        {
+                            "profile_id": "SyNtHeTiCpRoFiLe0000B2"
+                        }
+                    ],
+                    "fields": [
+                        "work_email",
+                        "phone"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "Success probe 1 people",
+                    "data": {
+                        "items": [
+                            {
+                                "input": {
+                                    "linkedin_url": "https://www.linkedin.com/in/placeholder-one"
+                                },
+                                "status": "ok",
+                                "fields": {
+                                    "work_email": {
+                                        "status": "available"
+                                    },
+                                    "phone": {
+                                        "status": "absent"
+                                    }
+                                },
+                                "linkedin_url": "https://www.linkedin.com/in/placeholder-one"
+                            },
+                            {
+                                "input": {
+                                    "profile_id": "SyNtHeTiCpRoFiLe0000B2"
+                                },
+                                "status": "ok",
+                                "fields": {
+                                    "work_email": {
+                                        "status": "unknown"
+                                    },
+                                    "phone": {
+                                        "status": "unknown"
+                                    }
+                                },
+                                "linkedin_url": "https://www.linkedin.com/in/placeholder-two",
+                                "profile_id": "SyNtHeTiCpRoFiLe0000B2"
+                            }
+                        ],
+                        "summary": {
+                            "requested": 2,
+                            "answered": 1,
+                            "available": {
+                                "work_email": 1
+                            },
+                            "charged_credits": 1,
+                            "price_version": "usage-pricing-v2026-11-30"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

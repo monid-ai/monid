@@ -25,7 +25,7 @@ async function answer(fixture: Fixture) {
     });
 }
 
-Deno.test("metix: thirteen sync docs, one pool, block rates 25 and 5, one composite", async () => {
+Deno.test("metix: fifteen sync docs, one pool, the published rates, receipts on contact only", async () => {
     const bundle = await testBundle();
     const ids = Object.keys(bundle.endpoints).filter((id) =>
         id.startsWith("metix#")
@@ -38,6 +38,8 @@ Deno.test("metix: thirteen sync docs, one pool, block rates 25 and 5, one compos
         "metix#entity/v1/profiles/detail-by-id",
         "metix#entity/v1/researchers/detail-by-id",
         "metix#v1/companies/query",
+        "metix#v1/contact/probe",
+        "metix#v1/contact/unlock",
         "metix#v1/institutions/query",
         "metix#v1/jobs/query",
         "metix#v1/papers/query",
@@ -46,8 +48,9 @@ Deno.test("metix: thirteen sync docs, one pool, block rates 25 and 5, one compos
         "metix#v1/researchers/query",
     ]);
 
-    // Every doc: POST, one credit pool, no vendor meter to read, no success
-    // rewriting, and no async lifecycle.
+    // Every doc: POST, one credit pool and no async lifecycle. Only the two
+    // contact endpoints have a vendor meter to read, and so billing marks to
+    // take out of a success.
     for (const id of ids) {
         const doc = bundle.endpoints[id];
         assertEquals(doc.request.method, "POST", id);
@@ -56,8 +59,9 @@ Deno.test("metix: thirteen sync docs, one pool, block rates 25 and 5, one compos
             `${id} absolute url`,
         );
         assertEquals(Object.keys(doc.usage.credits), ["default"], id);
-        assertEquals(doc.usage.consolidate, undefined, id);
-        assertEquals(doc.output?.fromResponse, undefined, id);
+        const metered = id.startsWith("metix#v1/contact/");
+        assertEquals(doc.usage.consolidate !== undefined, metered, id);
+        assertEquals(doc.output?.fromResponse !== undefined, metered, id);
         assertEquals(doc.input.toRequest, undefined, id);
         assertEquals(doc.lifecycle, undefined, id);
     }
@@ -90,6 +94,7 @@ Deno.test("metix: thirteen sync docs, one pool, block rates 25 and 5, one compos
         "metix#entity/v1/researchers/detail-by-id": [5, 3],
         "metix#entity/v1/papers/detail-by-id": [5, 3],
         "metix#entity/v1/institutions/detail-by-id": [5, 3],
+        "metix#v1/contact/probe": [25, 1],
     };
     for (const [id, [every, amount]] of Object.entries(blocks)) {
         const model = bundle.endpoints[id].usage.model;
@@ -111,8 +116,22 @@ Deno.test("metix: thirteen sync docs, one pool, block rates 25 and 5, one compos
     );
     assertEquals(queryEstimates.size, 1, "the query estimates intern");
 
-    // The natural-language search is the one composite: a flat base of 5
-    // AND the same per-25 line.
+    // Contact unlock is one line per kind, each a flat rate per value.
+    const unlock = bundle.endpoints["metix#v1/contact/unlock"].usage.model;
+    assert(unlock.kind === "COMPOSITE");
+    assertEquals(
+        Object.entries(unlock.components).map((
+            [kind, line],
+        ) => [kind, line.consumes]),
+        [
+            ["personal_email", { credit: "default", amount: 8 }],
+            ["work_email", { credit: "default", amount: 3 }],
+            ["phone", { credit: "default", amount: 15 }],
+        ],
+    );
+
+    // The natural-language search: a flat base of 5 AND the same per-25
+    // line.
     const search = bundle.endpoints["metix#v1/people-search"].usage.model;
     assertEquals(search.kind, "COMPOSITE");
     const components = "components" in search ? search.components : {};
