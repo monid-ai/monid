@@ -166,10 +166,10 @@ Deno.test("brightdata: the twins share one wire path and are told apart by decla
     const unlocker = await testSealedUnit("brightdata#unlocker");
     // same POST /request on both — the id is DECLARED precisely because the
     // native path would collide them (AGENT.md; the contactout posture)
-    assertEquals(serp.doc.request.url, "https://api.brightdata.com/request");
+    assertEquals(serp.doc.request.url, "https://ub.api.brightdata.com/request");
     assertEquals(
         unlocker.doc.request.url,
-        "https://api.brightdata.com/request",
+        "https://ub.api.brightdata.com/request",
     );
     assertEquals(serp.doc.request.method, "POST");
     assertEquals(unlocker.doc.request.method, "POST");

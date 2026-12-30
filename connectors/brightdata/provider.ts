@@ -3,7 +3,7 @@ import { zBrightdataCredentials } from "./schema/auth.ts";
 
 /**
  * Bright Data — web access infrastructure. Two products on ONE wire path
- * (`POST https://api.brightdata.com/request`, `Authorization: Bearer`),
+ * (`POST https://ub.api.brightdata.com/request`, `Authorization: Bearer`),
  * told apart by the ZONE the request names: a `serp` zone answers search
  * engine result pages as parsed JSON, an `unblocker` zone answers arbitrary
  * URLs past bot detection. Both are synchronous.
@@ -96,7 +96,7 @@ export default defineProvider({
          *  which zone it sends. */
         credentials: zBrightdataCredentials,
     },
-    request: { baseUrl: "https://api.brightdata.com" },
+    request: { baseUrl: "https://ub.api.brightdata.com" },
     /** Unblocking is a retry loop against a hostile target, so the ceiling
      *  is generous: Bright Data's own guidance is to allow a couple of
      *  minutes for a hard page. `runMs` sits just above `requestMs` so the

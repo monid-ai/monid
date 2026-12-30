@@ -4,7 +4,7 @@
 
 ### Requirement: Bright Data provider definition with zone-bearing credentials
 The brightdata provider SHALL declare name `brightdata`, `request.baseUrl`
-`https://api.brightdata.com`, timeouts 120 s request / 125 s run, credit pool
+`https://ub.api.brightdata.com`, timeouts 120 s request / 125 s run, credit pool
 `default` ("US dollars"), and credentials
 `{apiKey, serpZone, unlockerZone}`. It SHALL NOT declare `auth.inject`,
 `usage.consolidate`, `output.fromResponse` or `output.fromError`: the two
@@ -37,7 +37,7 @@ via `utils.json.merge`.
 #### Scenario: Ids are distinct on a shared path
 - **WHEN** `brightdata#serp` and `brightdata#unlocker` are inspected
 - **THEN** both carry `request.url`
-  `https://api.brightdata.com/request` and method `POST`, and their ids
+  `https://ub.api.brightdata.com/request` and method `POST`, and their ids
   differ
 
 #### Scenario: Product-specific fields stay on their product

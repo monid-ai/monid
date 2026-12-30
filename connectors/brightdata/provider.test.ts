@@ -70,7 +70,7 @@ Deno.test("brightdata docs: an own inject per endpoint, no meter, no reshaping, 
         );
         assertEquals(
             doc.request.url,
-            "https://api.brightdata.com/request",
+            "https://ub.api.brightdata.com/request",
             id,
         );
         assertEquals(doc.request.method, "POST", id);

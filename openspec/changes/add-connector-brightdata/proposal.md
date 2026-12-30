@@ -18,7 +18,7 @@ not itself a secret. Getting that seam right is most of this change.
 ## What Changes
 
 - **connectors/brightdata** — 2 endpoints against
-  `https://api.brightdata.com`, bearer auth, one credit pool.
+  `https://ub.api.brightdata.com`, bearer auth, one credit pool.
   - `brightdata#serp` — SERP API: Google / Bing / Yandex / DuckDuckGo
     results pages as parsed JSON.
   - `brightdata#unlocker` — Web Unlocker API: any public URL fetched past
