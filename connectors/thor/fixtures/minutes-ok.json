@@ -1,0 +1,84 @@
+{
+    "name": "minutes-ok",
+    "description": "RECORDED 2026-12-23: thor#nba/minutes for date 2026-12-23, trimmed to 2 of 456 rows.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/nba/minutes?date=2026-12-23"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "date": "2026-12-23",
+                    "data": [
+                        {
+                            "player_id": "pl_71cbf150d43603d6",
+                            "name": "Naz Reid",
+                            "position": "Center",
+                            "team_id": "tm_06e55394edcfc51c",
+                            "opponent_team_id": "tm_b9bfc47f2291f433",
+                            "game_id": "gm_d0703e20713a10d0",
+                            "tip_at": "2026-12-24T00:00:00+00:00",
+                            "home": false,
+                            "expected_minutes": 36.1,
+                            "range": [
+                                29.7,
+                                42.6
+                            ],
+                            "recent_minutes": 36.9,
+                            "teammates_out_effect": 0.3,
+                            "usual_minutes": 35.0,
+                            "last3_minutes": 38.7,
+                            "injury": null,
+                            "back_to_back": false,
+                            "back_to_back_effect": 0.0,
+                            "blowout_prob": 0.201,
+                            "blowout_effect": -2.4,
+                            "favorite": false,
+                            "foul_out_rate": 0.1,
+                            "minutes_decided_rate": 0.375,
+                            "minutes_risk": "medium",
+                            "teammates_out": [
+                                "Moussa Diabaté"
+                            ],
+                            "team_minutes_freed": 28.2
+                        },
+                        {
+                            "player_id": "pl_8873f01aa0e9f96c",
+                            "name": "Grayson Allen",
+                            "position": "Guard",
+                            "team_id": "tm_06e55394edcfc51c",
+                            "opponent_team_id": "tm_b9bfc47f2291f433",
+                            "game_id": "gm_d0703e20713a10d0",
+                            "tip_at": "2026-12-24T00:00:00+00:00",
+                            "home": false,
+                            "expected_minutes": 33.1,
+                            "range": [
+                                26.3,
+                                39.9
+                            ],
+                            "recent_minutes": 34.2,
+                            "teammates_out_effect": 0.5,
+                            "usual_minutes": 31.7,
+                            "last3_minutes": 37.0,
+                            "injury": null,
+                            "back_to_back": false,
+                            "back_to_back_effect": 0.0,
+                            "blowout_prob": 0.201,
+                            "blowout_effect": -4.5,
+                            "favorite": false,
+                            "foul_out_rate": 0.0,
+                            "minutes_decided_rate": 0.45,
+                            "minutes_risk": "high",
+                            "teammates_out": [
+                                "Moussa Diabaté"
+                            ],
+                            "team_minutes_freed": 28.2
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

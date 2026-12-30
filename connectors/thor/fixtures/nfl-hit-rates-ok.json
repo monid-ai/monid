@@ -1,0 +1,31 @@
+{
+    "name": "nfl-hit-rates-ok",
+    "description": "RECORDED 2026-12-23: thor#nfl/players/{id}/hit-rates for Travis Kelce, receiving yards, last_10.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/nfl/players/Travis%20Kelce/hit-rates?market=receiving_yards&window=last_10"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "market": "receiving_yards",
+                            "window": "last_10",
+                            "season": "2026",
+                            "games": 10,
+                            "overs": 7,
+                            "unders": 3,
+                            "pushes": 0,
+                            "over_rate": 0.7,
+                            "avg_margin": 13.3,
+                            "last_game_date": "2026-12-21"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
