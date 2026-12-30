@@ -15,4 +15,4 @@
 
 ## 3. Verification
 
-- [ ] 3.1 `deno task check && deno task ids:check && deno task test`
+- [x] 3.1 `deno task check && deno task ids:check && deno task test`
