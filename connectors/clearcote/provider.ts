@@ -1,4 +1,5 @@
 import { defineProvider, presets } from "@shared/core";
+import type { Json } from "@shared/core";
 
 /**
  * ClearCote (clearcotelabs.com) — hosted anti-detect browsers and a browser
@@ -115,81 +116,194 @@ export default defineProvider({
                     output: res.body,
                 };
             }
-            const get = (path: string) =>
-                utils.json.optionalGet(res.body, path);
-            const status = get("$.status");
-            if (
-                status === undefined || status === "queued" ||
-                status === "running" || status === "waiting_for_human"
-            ) {
-                return { kind: "RUNNING" };
-            }
-            const r = get("$.result");
-            const result = r !== null && typeof r === "object"
-                ? {
-                    status: get("$.result.status") ?? null,
-                    detail: get("$.result.detail") ?? null,
-                    url: get("$.result.url") ?? null,
-                    title: get("$.result.title") ?? null,
-                    output: get("$.result.output") ?? null,
-                    outputError: get("$.result.outputError") ?? null,
-                    markdown: get("$.result.markdown") ?? null,
-                    steps: get("$.result.steps") ?? [],
-                    elapsedMs: get("$.result.elapsedMs") ?? null,
+            // An ended run as its outcome, undefined while it is going. Hooks
+            // are self-contained, so `stop` carries the same function.
+            const settle = (body: Json) => {
+                const get = (path: string) =>
+                    utils.json.optionalGet(body, path);
+                const status = get("$.status");
+                if (
+                    status === undefined || status === "queued" ||
+                    status === "running" || status === "waiting_for_human"
+                ) {
+                    return undefined;
                 }
-                : null;
-            const run = {
-                id,
-                status,
-                task: get("$.task") ?? null,
-                url: get("$.url") ?? null,
-                createdAt: get("$.createdAt") ?? null,
-                startedAt: get("$.startedAt") ?? null,
-                endedAt: get("$.endedAt") ?? null,
-                endReason: get("$.session.endReason") ?? null,
-                result,
-                costEur: get("$.costEur") ?? null,
+                const r = get("$.result");
+                const result = r !== null && typeof r === "object"
+                    ? {
+                        status: get("$.result.status") ?? null,
+                        detail: get("$.result.detail") ?? null,
+                        url: get("$.result.url") ?? null,
+                        title: get("$.result.title") ?? null,
+                        output: get("$.result.output") ?? null,
+                        outputError: get("$.result.outputError") ?? null,
+                        markdown: get("$.result.markdown") ?? null,
+                        steps: get("$.result.steps") ?? [],
+                        elapsedMs: get("$.result.elapsedMs") ?? null,
+                    }
+                    : null;
+                const run = {
+                    id,
+                    status,
+                    task: get("$.task") ?? null,
+                    url: get("$.url") ?? null,
+                    createdAt: get("$.createdAt") ?? null,
+                    startedAt: get("$.startedAt") ?? null,
+                    endedAt: get("$.endedAt") ?? null,
+                    endReason: get("$.session.endReason") ?? null,
+                    result,
+                    costEur: get("$.costEur") ?? null,
+                };
+                const total = utils.json.optionalNum(body, "$.costEur.total") ??
+                    0;
+                if (status === "succeeded" || total > 0) {
+                    return {
+                        kind: "COMPLETED" as const,
+                        httpStatus: 200,
+                        output: run,
+                    };
+                }
+                // Ended and never billed: an error the engine zero-bills, with
+                // our status and their 200 kept (design D12).
+                const detail = get("$.result.detail");
+                return {
+                    kind: "COMPLETED" as const,
+                    httpStatus: status === "expired" ? 504 : 502,
+                    providerHttpStatus: 200,
+                    output: {
+                        error: status === "expired"
+                            ? "No ClearCote browser picked the run up in time " +
+                                "(5 minutes). It was not billed; try again."
+                            : typeof detail === "string" && detail !== ""
+                            ? detail
+                            : "The run ended as " + String(status) +
+                                (run.endReason
+                                    ? " (" + run.endReason + ")"
+                                    : "") +
+                                " without being billed.",
+                        code: String(status).toUpperCase(),
+                        run,
+                    },
+                };
             };
-            const total = utils.json.optionalNum(res.body, "$.costEur.total") ??
-                0;
-            if (status === "succeeded" || total > 0) {
-                return { kind: "COMPLETED", httpStatus: 200, output: run };
-            }
-            // Ended and never billed: an error the engine zero-bills, with
-            // our status and their 200 kept (design D12).
-            const detail = get("$.result.detail");
-            return {
-                kind: "COMPLETED",
-                httpStatus: status === "expired" ? 504 : 502,
-                providerHttpStatus: 200,
-                output: {
-                    error: status === "expired"
-                        ? "No ClearCote browser picked the run up in time " +
-                            "(5 minutes). It was not billed; try again."
-                        : typeof detail === "string" && detail !== ""
-                        ? detail
-                        : "The run ended as " + String(status) +
-                            (run.endReason ? " (" + run.endReason + ")" : "") +
-                            " without being billed.",
-                    code: String(status).toUpperCase(),
-                    run,
-                },
-            };
+            return settle(res.body) ?? { kind: "RUNNING" };
         },
         stop: async ({ data, utils, logger }) => {
             const id = data.lifecycle.state.externalRunId;
             if (id === undefined) return;
-            const res = await utils.http({
-                method: "DELETE",
-                url: data.request.url + "/" + encodeURIComponent(id),
-            });
-            if (res.status < 200 || res.status >= 300) {
-                // best effort: a run that already ended has nothing to stop
-                logger.warn("clearcote run cancel failed (ignored)", {
+            const url = data.request.url + "/" + encodeURIComponent(id);
+            // the same function as in `poll`: a stopped run is billed alike
+            const settle = (body: Json) => {
+                const get = (path: string) =>
+                    utils.json.optionalGet(body, path);
+                const status = get("$.status");
+                if (
+                    status === undefined || status === "queued" ||
+                    status === "running" || status === "waiting_for_human"
+                ) {
+                    return undefined;
+                }
+                const r = get("$.result");
+                const result = r !== null && typeof r === "object"
+                    ? {
+                        status: get("$.result.status") ?? null,
+                        detail: get("$.result.detail") ?? null,
+                        url: get("$.result.url") ?? null,
+                        title: get("$.result.title") ?? null,
+                        output: get("$.result.output") ?? null,
+                        outputError: get("$.result.outputError") ?? null,
+                        markdown: get("$.result.markdown") ?? null,
+                        steps: get("$.result.steps") ?? [],
+                        elapsedMs: get("$.result.elapsedMs") ?? null,
+                    }
+                    : null;
+                const run = {
                     id,
-                    status: res.status,
-                });
+                    status,
+                    task: get("$.task") ?? null,
+                    url: get("$.url") ?? null,
+                    createdAt: get("$.createdAt") ?? null,
+                    startedAt: get("$.startedAt") ?? null,
+                    endedAt: get("$.endedAt") ?? null,
+                    endReason: get("$.session.endReason") ?? null,
+                    result,
+                    costEur: get("$.costEur") ?? null,
+                };
+                const total = utils.json.optionalNum(body, "$.costEur.total") ??
+                    0;
+                if (status === "succeeded" || total > 0) {
+                    return {
+                        kind: "COMPLETED" as const,
+                        httpStatus: 200,
+                        output: run,
+                    };
+                }
+                // Ended and never billed: an error the engine zero-bills, with
+                // our status and their 200 kept (design D12).
+                const detail = get("$.result.detail");
+                return {
+                    kind: "COMPLETED" as const,
+                    httpStatus: status === "expired" ? 504 : 502,
+                    providerHttpStatus: 200,
+                    output: {
+                        error: status === "expired"
+                            ? "No ClearCote browser picked the run up in time " +
+                                "(5 minutes). It was not billed; try again."
+                            : typeof detail === "string" && detail !== ""
+                            ? detail
+                            : "The run ended as " + String(status) +
+                                (run.endReason
+                                    ? " (" + run.endReason + ")"
+                                    : "") +
+                                " without being billed.",
+                        code: String(status).toUpperCase(),
+                        run,
+                    },
+                };
+            };
+            let isCancelAnswered = false;
+            for (let attempt = 0; attempt < 7; attempt++) {
+                if (attempt > 0) await utils.sleep(5_000);
+                // A call lost in transit must not end the stop: a throw
+                // reads as nothing owed, while the run may have cost
+                // something. Keep reading, and end UNRESOLVED if it never
+                // settles.
+                try {
+                    if (!isCancelAnswered) {
+                        const cancel = await utils.http({
+                            method: "DELETE",
+                            url,
+                            requestMs: 5_000,
+                        }).catch(() => undefined);
+                        // sent again only when ClearCote could not take it;
+                        // any other refusal is a run that already ended
+                        isCancelAnswered = cancel !== undefined &&
+                            cancel.status < 500 && cancel.status !== 429;
+                        logger.info("clearcote run cancel", {
+                            id,
+                            status: cancel?.status ?? 0,
+                        });
+                    }
+                    const res = await utils.http({
+                        method: "GET",
+                        url,
+                        requestMs: 5_000,
+                    });
+                    if (res.status < 200 || res.status >= 300) continue;
+                    const ended = settle(res.body);
+                    if (ended !== undefined) return ended;
+                } catch {
+                    logger.warn("clearcote run stop call failed", {
+                        id,
+                        attempt,
+                    });
+                }
             }
+            return {
+                kind: "UNRESOLVED",
+                reason: "ClearCote run " + id +
+                    " had not ended after its cancel; it may still be billed",
+            };
         },
     },
     usage: {

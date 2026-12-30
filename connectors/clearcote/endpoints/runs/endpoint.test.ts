@@ -134,6 +134,88 @@ Deno.test("clearcote#runs lookup: every 5xx and 429 keeps polling, a 404 ends th
     assertEquals((await replay("run-not-found")).httpStatus, 404);
 });
 
+/** Starts a run, then stops it against scripted answers; the last repeats. */
+const stopAfter = async (
+    answers: ({ status: number; body: Json } | "lost")[],
+) => {
+    const calls: string[] = [];
+    const slept: number[] = [];
+    let created = false;
+    const engine = new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (_input, init) => {
+                if (!created) {
+                    created = true;
+                    return Promise.resolve(
+                        new Response(
+                            JSON.stringify({ id: "bs_1", status: "queued" }),
+                            { status: 201 },
+                        ),
+                    );
+                }
+                calls.push(String(init?.method));
+                const a = answers.length > 1 ? answers.shift()! : answers[0];
+                return a === "lost"
+                    ? Promise.reject(new TypeError("connection lost"))
+                    : Promise.resolve(
+                        new Response(JSON.stringify(a.body), {
+                            status: a.status,
+                        }),
+                    );
+            },
+        }),
+        sleep: (ms: number) => {
+            slept.push(ms);
+            return Promise.resolve();
+        },
+    });
+    const loaded = await engine.load(await testSealedUnit(ID));
+    const input = { body: BODY } as RunInput;
+    const started = await loaded.start(input);
+    assert(started.kind === "RUNNING");
+    return { stopped: await loaded.stop(input, started.state), calls, slept };
+};
+const RUNNING = { status: 200, body: { id: "bs_1", status: "running" } };
+
+Deno.test("clearcote#runs stop: a run that ended before the cancel is billed", async () => {
+    const run = await endedRun("synthetic-run-succeeded");
+    const { stopped, calls } = await stopAfter([
+        { status: 409, body: { error: "already ended" } },
+        { status: 200, body: run },
+    ]);
+    assert(stopped.kind === "COMPLETED");
+    assertEquals(stopped.output, { ...projected(run), id: "bs_1" });
+    assertEquals(stopped.usage, billed(0.000248));
+    assertEquals(calls, ["DELETE", "GET"]);
+});
+
+Deno.test("clearcote#runs stop: a cancelled run is billed what it cost, or nothing", async () => {
+    const ended = (total: number) => ({
+        status: 200,
+        body: { status: "cancelled", result: null, costEur: { total } },
+    });
+    const paid = await stopAfter([RUNNING, RUNNING, ended(0.0001)]);
+    assert(paid.stopped.kind === "COMPLETED");
+    assertEquals(paid.stopped.usage, billed(0.0001));
+    // the cancel was taken once and is not sent again
+    assertEquals(paid.calls, ["DELETE", "GET", "GET"]);
+    const free = await stopAfter([RUNNING, ended(0)]);
+    assert(free.stopped.kind === "COMPLETED");
+    assertEquals(free.stopped.usage, FREE);
+});
+
+Deno.test("clearcote#runs stop: not confirmed is UNRESOLVED, never free", async () => {
+    for (
+        const answer of ["lost", { status: 503, body: {} }, RUNNING] as const
+    ) {
+        const { stopped, calls, slept } = await stopAfter([answer]);
+        assertEquals(stopped.kind, "UNRESOLVED");
+        assertEquals(slept, Array(6).fill(5_000));
+        assertEquals(calls.length, answer === RUNNING ? 8 : 14);
+    }
+});
+
 Deno.test("clearcote#runs failed but billed (recorded): a 200 the caller reads", async () => {
     const result = await replay("run-failed-billed");
     assertEquals(result.httpStatus, 200);

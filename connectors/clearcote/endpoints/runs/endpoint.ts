@@ -58,6 +58,9 @@ export default defineEndpoint({
                         "ceiling bounds the run's price; the run stops " +
                         "when it is reached.",
                 ),
+                // the vendor's own default, sent so the estimate and the run
+                // always use the same number
+                maxSteps: zRunBody.shape.maxSteps.unwrap().default(40),
                 timeoutSec: z.number().int().min(10).max(900).describe(
                     "How long the run may take, in seconds (default and " +
                         "maximum 900).",
@@ -89,7 +92,7 @@ export default defineEndpoint({
             counts: {
                 "CREDIT": Math.round(
                     data.input.body.maxGb * 1_000_000 +
-                        (data.input.body.maxSteps ?? 40) * 500,
+                        data.input.body.maxSteps * 500,
                 ),
             },
         }),

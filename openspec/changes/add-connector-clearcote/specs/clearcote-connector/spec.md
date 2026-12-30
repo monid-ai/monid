@@ -17,7 +17,8 @@ and a `fromError`. The only endpoint SHALL be `POST /runs`.
 
 #### Scenario: The wire
 - **WHEN** the endpoint runs
-- **THEN** the validated body is sent unchanged with `Authorization: Bearer
+- **THEN** the validated body is sent, with `maxSteps` 40 when the caller
+  left it out, with `Authorization: Bearer
   <key>` and nothing in the URL
 
 ### Requirement: A run is billed exactly when ClearCote billed it
@@ -51,6 +52,12 @@ An ended run SHALL settle as 200 when it `succeeded` or its
 #### Scenario: A lookup that fails for now
 - **WHEN** the lookup answers 429 or any 5xx, 503 included
 - **THEN** the run stays RUNNING and is polled again after 15 seconds
+
+#### Scenario: Stopped
+- **WHEN** a run is stopped
+- **THEN** it is cancelled and read until it ends, and settles by the same
+  rule as a polled run; one that has not ended within 30 seconds is
+  UNRESOLVED
 
 #### Scenario: The estimate
 - **WHEN** a run is estimated with `maxGb` 0.02 and no `maxSteps`
