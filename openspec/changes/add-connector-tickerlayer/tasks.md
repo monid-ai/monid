@@ -21,7 +21,9 @@
 - [x] 3.1 The 402 recorded with `deno task record`
 - [x] 3.2 Happy bodies are `synthetic-`: the answers of the same resources on
       the vendor's REST API (2026-12-30), not paid x402 responses
-- [x] 3.3 provider.test.ts: ids, prices, price steps, 402, errors, input gates
+- [x] 3.3 endpoint.test.ts for each of the 26 (whole usage, unpaid 402, input
+      gate, price steps for bars); provider.test.ts holds the rate table, the
+      shared hooks and the error words
 - [ ] 3.4 Replace the happy fixtures with recordings once a transport can pay
 
 ## 4. Wiring

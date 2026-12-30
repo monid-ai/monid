@@ -40,7 +40,9 @@ export default defineEndpoint({
                     "Index code, e.g. US500, US100, UK100, DE40 or JP225.",
                 ),
             }),
-            queryParams: zBarsQuery,
+            queryParams: zBarsQuery.extend({
+                limit: zBarsQuery.shape.limit.unwrap().default(500),
+            }),
         },
     },
     usage: barsUsage,

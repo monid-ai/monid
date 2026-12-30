@@ -17,12 +17,13 @@ export const zBarsPath = z.object({
     to: zDate.describe("Last UTC date, YYYY-MM-DD, on or after `from`."),
 }).strict();
 
+/** The mirror. The gateway's own default for `limit` (500) selects the price,
+ *  so each endpoint materializes it at its binding. */
 export const zBarsQuery = z.object({
     limit: z.number().int().min(1).max(1000).describe(
         "Most bars to return. It sets the price: up to 100 bars 0.03 US " +
             "dollars, up to 500 bars 0.05, up to 1000 bars 0.10.",
-        // The gateway's own default when the parameter is absent.
-    ).default(500),
+    ).optional(),
     offset: z.number().int().min(0).max(100_000).describe(
         "Bars to skip. Pass the `next_offset` of the previous page.",
     ).optional(),

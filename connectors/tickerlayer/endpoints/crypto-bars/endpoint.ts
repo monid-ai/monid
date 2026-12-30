@@ -41,7 +41,9 @@ export default defineEndpoint({
                         "ETHUSD.",
                 ),
             }),
-            queryParams: zBarsQuery,
+            queryParams: zBarsQuery.extend({
+                limit: zBarsQuery.shape.limit.unwrap().default(500),
+            }),
         },
     },
     usage: barsUsage,
