@@ -1,0 +1,21 @@
+{
+    "name": "recorded-cost-cap-exceeded",
+    "description": "A card export priced above max_cost_usd: 422 COST_CAP_EXCEEDED with the price, unbilled. Real recording from the drill of 2026-12-14, trimmed: lists cut, long strings shortened, card descriptions and images dropped; request_id replaced. Every kept key is verbatim.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "error_message": "This call would cost up to $0.031, which is more than your max_cost_usd of $0.01. To get under the cap, lower max_rows or raise max_cost_usd.",
+                    "error_type": "COST_CAP_EXCEEDED",
+                    "quoted_cost_usd": 0.031,
+                    "max_cost_usd": 0.01
+                }
+            }
+        }
+    ]
+}

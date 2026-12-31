@@ -1,0 +1,32 @@
+{
+    "name": "recorded-account-missing",
+    "description": "Real answer, live call 2026-12-27, fields=clean: no such account. HTTP 200, billed. Edited: request_id, the handle, and the query is the test's input.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?username=tiktok&count=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "success": true,
+                    "account_deactivated": true,
+                    "handle": "example_user",
+                    "message": "Account doesn't exist",
+                    "data": [],
+                    "cursor": null,
+                    "has_more": false,
+                    "cost_usd": 0.000135,
+                    "request_id": "00000000-0000-4000-8000-000000000001",
+                    "endpoint": "posts",
+                    "meta": {
+                        "attempts": 1,
+                        "duration_ms": 1129
+                    }
+                }
+            }
+        }
+    ]
+}

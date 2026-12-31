@@ -1,0 +1,42 @@
+{
+    "name": "recorded-contents-web-page",
+    "description": "A web page's text (cut to two lines). Receipt $0.001. Real recording from the drill of 2026-12-14, trimmed: lists cut, long strings shortened, card descriptions and images dropped; request_id replaced. Every kept key is verbatim.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "contents": [
+                        {
+                            "content_format": null,
+                            "cost": 0.001,
+                            "data": "Labor Force Statistics from the Current Population Survey\n\nSHARE ON:",
+                            "url": null,
+                            "expires_at": null,
+                            "total_rows": null,
+                            "truncated": false,
+                            "export_pricing": null,
+                            "premium": false,
+                            "premium_rows": null,
+                            "source_url": "https://www.bls.gov/cps/latest-numbers.htm",
+                            "offset": null,
+                            "delivery": "inline"
+                        }
+                    ],
+                    "request_id": "00000000-0000-0000-0000-000000000000",
+                    "usage": {
+                        "total_cost_usd": 0.001,
+                        "data": {
+                            "cost_usd": 0.001,
+                            "datasets": 1
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

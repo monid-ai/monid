@@ -1,9 +1,9 @@
-import { defineEndpoint } from "@shared/core";
+import { defineEndpoint, UsageModelKind } from "@shared/core";
 import { zObjectOutput, zTikTokHashtag } from "../../schema/outputs.ts";
 import { zHashtagQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/hashtag (v2: every field TikTok returns) — the provider's flat
- *  $0.0005 per successful call, empty results included; errors are free. */
+/** GET /tiktok/hashtag (v2: every field TikTok returns) — billed per
+ *  completed call, also when it finds nothing; errors are free. */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Hashtag",
@@ -20,13 +20,21 @@ export default defineEndpoint({
         notes: [
             "Send hashtag or ch_id; one of them is required (a call with neither " +
             "returns 400, uncharged).",
-            "A name with no exact match returns 404 not_found, uncharged; a similar " +
-            "hashtag is never substituted.",
+            "A name with no exact match is a billed call that finds nothing " +
+            "(hashtag_not_found, data null); a similar hashtag is never substituted.",
         ],
     },
     endpoint: "/tiktok/hashtag",
     request: { method: "GET", path: "/tiktok/hashtag" },
     input: { schema: { queryParams: zHashtagQueryParams } },
+    /** The vendor's rate for this endpoint; the rest settle the provider's. */
+    usage: {
+        model: {
+            kind: UsageModelKind.PER_CALL,
+            label: "call",
+            consumes: { credit: "default", amount: 0.0005 },
+        },
+    },
     // Passthrough documentation of the v2 envelope (AGENT.md: typed
     // TikTok fields, every object loose, any record accepted.
     output: { schema: zObjectOutput(zTikTokHashtag) },

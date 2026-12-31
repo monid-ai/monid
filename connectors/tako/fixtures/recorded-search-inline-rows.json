@@ -1,0 +1,112 @@
+{
+    "name": "recorded-search-inline-rows",
+    "description": "include_contents with three cards asked for 1,000 rows each: 1,000, 1,000 and 20 rows inlined (data cut to its header and first row). Receipt $0.0302: $0.007 base plus $0.0232 of card data. Real recording from the drill of 2026-12-14, trimmed: lists cut, long strings shortened, card descriptions and images dropped; request_id replaced. Every kept key is verbatim.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "cards": [
+                        {
+                            "card_id": "KSJkvJzkUEvcqc9fWAkl",
+                            "card_type": "chart",
+                            "title": "10 Year US Treasury Note (Nominal Constant Maturity Treasury Yield)",
+                            "webpage_url": "https://tako.com/card/KSJkvJzkUEvcqc9fWAkl/",
+                            "sources": [
+                                {
+                                    "source_name": "U.S. Department of the Treasury",
+                                    "source_index": "data"
+                                }
+                            ],
+                            "content": {
+                                "cost": 0.011,
+                                "delivery": "inline",
+                                "truncated": true,
+                                "premium": false,
+                                "export_pricing": {
+                                    "baseline_usd": 0.001,
+                                    "row_cpm_usd": 0.01,
+                                    "premium_row_cpm_usd": {},
+                                    "free_rows": 0,
+                                    "max_rows_ceiling": 100000
+                                },
+                                "total_rows": 9243,
+                                "content_format": "json_compact"
+                            }
+                        },
+                        {
+                            "card_id": "UNiVKMRQ9f46QKE2tDQz",
+                            "card_type": "chart",
+                            "title": "United States Effective Federal Funds Rate",
+                            "webpage_url": "https://tako.com/card/UNiVKMRQ9f46QKE2tDQz/",
+                            "sources": [
+                                {
+                                    "source_name": "Federal Reserve Bank of St. Louis",
+                                    "source_index": "data"
+                                }
+                            ],
+                            "content": {
+                                "cost": 0.011,
+                                "delivery": "inline",
+                                "truncated": true,
+                                "premium": false,
+                                "export_pricing": {
+                                    "baseline_usd": 0.001,
+                                    "row_cpm_usd": 0.01,
+                                    "premium_row_cpm_usd": {},
+                                    "free_rows": 0,
+                                    "max_rows_ceiling": 100000
+                                },
+                                "total_rows": 26461,
+                                "content_format": "json_compact"
+                            }
+                        },
+                        {
+                            "card_id": "9XxaZUFFVLueEJcDNjmd",
+                            "card_type": "chart",
+                            "title": "United States CBOE Volatility Index (VIX)",
+                            "webpage_url": "https://tako.com/card/9XxaZUFFVLueEJcDNjmd/",
+                            "sources": [
+                                {
+                                    "source_name": "Federal Reserve Bank of St. Louis",
+                                    "source_index": "data"
+                                }
+                            ],
+                            "content": {
+                                "cost": 0.0012,
+                                "delivery": "inline",
+                                "truncated": true,
+                                "premium": false,
+                                "export_pricing": {
+                                    "baseline_usd": 0.001,
+                                    "row_cpm_usd": 0.01,
+                                    "premium_row_cpm_usd": {},
+                                    "free_rows": 0,
+                                    "max_rows_ceiling": 100000
+                                },
+                                "total_rows": 9337,
+                                "content_format": "json_compact"
+                            }
+                        }
+                    ],
+                    "web_results": [],
+                    "request_id": "00000000-0000-0000-0000-000000000000",
+                    "usage": {
+                        "total_cost_usd": 0.0302,
+                        "compute": {
+                            "cost_usd": 0.007
+                        },
+                        "data": {
+                            "cost_usd": 0.0232,
+                            "datasets": 3
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

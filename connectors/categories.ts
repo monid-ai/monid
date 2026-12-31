@@ -419,4 +419,18 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to search products and marketplace listings, including " +
             "offers, prices, price history, and more.",
     },
+    {
+        id: "compensation",
+        displayName: "Compensation",
+        description:
+            "Tools to pull pay data, including salary by company and " +
+            "level, benefits, visa filings, and more.",
+    },
+    {
+        id: "macro",
+        displayName: "Macro & Rates",
+        description:
+            "Tools to pull macroeconomic data, including treasury yields, " +
+            "inflation, labor market series, and more.",
+    },
 ]);
