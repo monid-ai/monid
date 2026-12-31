@@ -1,0 +1,39 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded, so that no real company data is published: the shape follows the OpenAPI document (2026-12-31); the company, its ids and every address are fictional. A match: 0.2 credit. The corporate number is all zeros, which no real company can hold.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://customers.omakasebiz.jp/api/data/v1/companies/enrich?id=0000000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "company": {
+                        "id": "0000000000000001",
+                        "name": "架空見本第一株式会社",
+                        "corporate_number": "0000000000000",
+                        "address": "東京都架空市見本町1-1-1",
+                        "prefecture": "13",
+                        "industry": "E",
+                        "description": null,
+                        "website": "https://example.co.jp",
+                        "employees": 40,
+                        "email_counts": {
+                            "general": 1,
+                            "department": 2
+                        },
+                        "sources": [
+                            {
+                                "name": "Example source",
+                                "url": "https://example.com/companies/1"
+                            }
+                        ]
+                    },
+                    "credits_used": 0.2
+                }
+            }
+        }
+    ]
+}
