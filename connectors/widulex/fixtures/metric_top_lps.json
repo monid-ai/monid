@@ -1,0 +1,42 @@
+{
+    "name": "widulex-metric_top_lps-recorded",
+    "description": "Recorded and hand-minimized widulex#mcp/metric_top_lps response (2026-12-31): arrays capped at 2 items, request body shows the defaulted arguments the engine sends.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.widulex.xyz/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "metric_top_lps",
+                        "arguments": {
+                            "window": "30d",
+                            "sort": "apr",
+                            "min_value_usd": 0,
+                            "limit": 2
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"source\":\"metric.widulex.xyz\",\"data_through\":\"2026-12-31T06:27:11Z\",\"window\":{\"start\":\"2026-12-01\",\"end\":\"2026-12-30\",\"days\":30,\"basis\":\"UTC complete days\"},\"sort\":\"apr\",\"min_value_usd\":0,\"total_matching\":685,\"addresses\":[{\"address\":\"0x06a75ec1fd73c61569b43308759068e4f7785462\",\"window\":\"30d\",\"earned_usd\":1741.09,\"pnl_usd\":379.99,\"apr_pct\":132.2934,\"value_start_usd\":0,\"value_end_usd\":3099.99,\"deposited_usd\":3701.75,\"withdrawn_usd\":981.74,\"avg_capital_usd\":2401.85,\"active_days\":2,\"in_range_pct\":100,\"in_range_hours\":39.7,\"open_hours\":39.7,\"n_pools\":2},{\"address\":\"0xacdc893908b843c37bd06a5bf502b4b979ded12c\",\"window\":\"30d\",\"earned_usd\":14.06,\"pnl_usd\":9.93,\"apr_pct\":70.8354,\"value_start_usd\":0,\"value_end_usd\":19.76,\"deposited_usd\":17.23,\"withdrawn_usd\":7.4,\"avg_capital_usd\":18.11,\"active_days\":4,\"in_range_pct\":100,\"in_range_hours\":84.9,\"open_hours\":84.9,\"n_pools\":1}]}"
+                            }
+                        ],
+                        "isError": false
+                    }
+                }
+            }
+        }
+    ]
+}

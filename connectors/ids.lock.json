@@ -902,7 +902,18 @@
         "vaquill#us/statutes/section/{act_id}/cross-state",
         "vaquill#us/statutes/section/{act_id}/definitions",
         "vaquill#us/statutes/section/{act_id}/related",
-        "vaquill#us/statutes/sections"
+        "vaquill#us/statutes/sections",
+        "widulex#mcp/metric_address",
+        "widulex#mcp/metric_pool",
+        "widulex#mcp/metric_summary",
+        "widulex#mcp/metric_top_lps",
+        "widulex#mcp/perpcity_daily",
+        "widulex#mcp/perpcity_markets",
+        "widulex#mcp/perpcity_summary",
+        "widulex#mcp/saero_position",
+        "widulex#mcp/saero_statistics",
+        "widulex#mcp/saero_top_owners",
+        "widulex#mcp/saero_top_positions"
     ],
     "resources": [
         "heygen/voice",

@@ -1,0 +1,43 @@
+{
+    "name": "widulex-saero_top_positions-recorded",
+    "description": "Recorded and hand-minimized widulex#mcp/saero_top_positions response (2026-12-31): arrays capped at 2 items, request body shows the defaulted arguments the engine sends.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.widulex.xyz/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "saero_top_positions",
+                        "arguments": {
+                            "window": "7d",
+                            "tier": "10k",
+                            "basis": "total",
+                            "sort": "apr",
+                            "limit": 2
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"source\":\"saero.widulex.xyz\",\"data_through\":\"2026-12-30\",\"window\":{\"key\":\"7d\",\"label\":\"7D\",\"days\":7,\"start\":\"2026-12-24\",\"end\":\"2026-12-30\",\"aero_price_usd\":0.4033},\"basis\":\"swap fees + incentives\",\"sort\":\"apr\",\"total_matching\":3901,\"positions\":[{\"id\":4043,\"owner\":\"0xc106ed4ecec9525356c1c38e6bf73a95bf4673c0\",\"label\":null,\"autopilot\":false,\"internal_relay\":false,\"window\":\"7d\",\"apr_pct\":35.85,\"earned_usd\":161.55,\"fees_usd\":161.55,\"incentives_usd\":0,\"size_saero\":58255.94,\"avg_capital_usd\":23494.63,\"active_days\":7,\"moves\":5,\"eligible_full_window\":true,\"pools\":[{\"pair\":\"USDC/LAPTOP\",\"avg_share_pct\":42},{\"pair\":\"AERO/fBOMB\",\"avg_share_pct\":28.6}],\"chains\":[\"Base\"]},{\"id\":7309,\"owner\":\"0x006059c30d9bf772f60396d6d33d94d0f4cac9b1\",\"label\":null,\"autopilot\":false,\"internal_relay\":false,\"window\":\"7d\",\"apr_pct\":34.69,\"earned_usd\":50.85,\"fees_usd\":16.94,\"incentives_usd\":33.91,\"size_saero\":18949.19,\"avg_capital_usd\":7642.21,\"active_days\":7,\"moves\":1,\"eligible_full_window\":true,\"pools\":[{\"pair\":\"USDC/GEN\",\"avg_share_pct\":85.7},{\"pair\":\"WETH/ZEN\",\"avg_share_pct\":14.3}],\"chains\":[\"Base\"]}]}"
+                            }
+                        ],
+                        "isError": false
+                    }
+                }
+            }
+        }
+    ]
+}

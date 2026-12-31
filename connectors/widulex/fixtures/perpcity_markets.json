@@ -1,0 +1,40 @@
+{
+    "name": "widulex-perpcity_markets-recorded",
+    "description": "Recorded and hand-minimized widulex#mcp/perpcity_markets response (2026-12-31): arrays capped at 2 items, request body shows the defaulted arguments the engine sends.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.widulex.xyz/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "perpcity_markets",
+                        "arguments": {
+                            "sort": "volume_usd",
+                            "limit": 2
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"source\":\"perpcity.widulex.xyz\",\"generated_at\":\"2026-12-31T06:13:59Z\",\"sort\":\"volume_usd\",\"total_markets_traded\":39,\"markets\":[{\"ticker\":\"ELON-POSTS\",\"name\":\"ELON-POSTS\",\"address\":\"0x1dbfa6c12f242ed8c43f1ba4ac20f7f7f72ae621\",\"volume_usd\":542710.76,\"fills\":4421,\"share_pct\":31.01,\"oi_usd\":8295.16,\"liq_count\":25},{\"ticker\":\"Hormuz Vessel Count Perp\",\"name\":\"Hormuz Vessel Count Perp\",\"address\":\"0x137e00487dc079dad69ba149994320a8ff4c5b17\",\"volume_usd\":343361.51,\"fills\":5137,\"share_pct\":19.62,\"oi_usd\":296.99,\"liq_count\":0}]}"
+                            }
+                        ],
+                        "isError": false
+                    }
+                }
+            }
+        }
+    ]
+}

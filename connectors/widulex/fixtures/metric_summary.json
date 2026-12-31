@@ -1,0 +1,39 @@
+{
+    "name": "widulex-metric_summary-recorded",
+    "description": "Recorded and hand-minimized widulex#mcp/metric_summary response (2026-12-31): arrays capped at 2 items, request body shows the defaulted arguments the engine sends.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.widulex.xyz/mcp",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "metric_summary",
+                        "arguments": {
+                            "window": "30d"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"source\":\"metric.widulex.xyz\",\"meta\":{\"generated_at\":\"2026-12-31T06:27:11Z\",\"chain\":\"Base\",\"chain_id\":8453,\"windows\":[\"7d\",\"30d\"],\"basis\":\"UTC complete days\",\"price_sources\":\"DefiLlama historical, CoinGecko fallback, day-end UTC prices\"},\"window\":{\"start\":\"2026-12-01\",\"end\":\"2026-12-30\",\"days\":30,\"basis\":\"UTC complete days\"},\"summary\":{\"total_earned_usd\":146975.25,\"total_pnl_usd\":116882.02,\"tvl_end_usd\":4174597.8,\"active_addresses\":568,\"n_addresses\":685,\"n_pools_with_lps\":60,\"total_deposited_usd\":22180926.5,\"total_withdrawn_usd\":18223682.73},\"top_pools\":[{\"pool\":\"0x958bab08945eb575b08c3073e52fd430dac3b0fc\",\"pair\":\"WETH/CBBTC\",\"symbols\":[\"WETH\",\"CBBTC\"],\"tvl_end_usd\":850544.04,\"earned_usd\":22978.29,\"pnl_usd\":36160.83,\"n_lps\":125,\"deposited_usd\":15898174.42,\"withdrawn_usd\":15083791.21},{\"pool\":\"0xadfbb8ce464997eb3d432e7f1adea4c8e3b0f621\",\"pair\":\"WETH/USDC\",\"symbols\":[\"WETH\",\"USDC\"],\"tvl_end_usd\":758692.08,\"earned_usd\":52195.07,\"pnl_usd\":6613.86,\"n_lps\":133,\"deposited_usd\":1274791.02,\"withdrawn_usd\":522712.8}],\"definitions\":{\"earned_usd\":\"LP spread/bin fee share accrued inside bins during the selected window, valued at each UTC day's closing price\",\"pnl_usd\":\"position value at window end + withdrawals \\u2212 deposits \\u2212 position value at window start (includes inventory price moves)\",\"apr\":\"earned_usd \\u00f7 mean daily position value on the days the position held value \\u00d7 365 \\u00f7 number of those days\",\"value_end_usd\":\"position value at the close of the last complete UTC day (window end)\",\"avg_capital_usd\":\"mean daily position value over the days the position held value in the window\",\"range_low_pct / range_high_pct\":\"lowest and highest bin edge the address held liquidity in (per pool), as % deviation from the pool reference price; Metric bins move with the reference, so this is a spread around it\",\"in_range\":\"true when the pool's active bin at the state cursor sits inside the bins the address holds (the position is in range and can earn); shown as in/out next to Range\",\"in_range_hours\":\"hours the pool's active bin sat inside bins the position held, counted from first deposit (or from window start for positions opened earlier)\",\"open_hours\":\"hours the position held liquidity during the window, from first deposit to full withdrawal or window end; per-address totals add each pool\",\"in_range_pct\":\"in_range_hours / open_hours\",\"deposited_usd\":\"USD value of liquidity added during the window, at that day's closing price\",\"withdrawn_usd\":\"USD value of liquidity removed during the window, at that day's closing price\"}}"
+                            }
+                        ],
+                        "isError": false
+                    }
+                }
+            }
+        }
+    ]
+}
