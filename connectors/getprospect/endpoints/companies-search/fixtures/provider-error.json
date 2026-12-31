@@ -1,0 +1,38 @@
+{
+    "name": "provider-error",
+    "description": "The answer of api.getprospect.com to a wrong key (2026-12-31).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.getprospect.com/v2/companies/search",
+                "body": {
+                    "filters": {
+                        "company_industry": {
+                            "include": [
+                                "Software Development"
+                            ]
+                        }
+                    },
+                    "per_page": 25
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "success": false,
+                    "data": null,
+                    "metadata": {
+                        "timestamp": "2026-12-31T10:49:33.550Z"
+                    },
+                    "errors": [
+                        {
+                            "name": "UNAUTHORIZED",
+                            "message": "Unauthorized"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

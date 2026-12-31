@@ -53,13 +53,20 @@ export default defineProvider({
     lifecycle: {
         /**
          * The default relay, with what GetProspect says about Monid's own
-         * account rewritten: 401 and 403 (the key) and 402 (the balance)
-         * would read as the caller's own, so they answer a neutral 503 with
-         * the vendor status kept. Every other status is relayed as sent.
+         * account rewritten: 401 and 403 (the key), 402 (the balance) and a
+         * 429 for the month's limit of the plan (`payload.window` month, or
+         * an `upgrade_url`) would read as the caller's own, so they answer a
+         * neutral 503 with the vendor status kept. Every other status is
+         * relayed as sent, a 429 for calls too close together included.
          */
         start: async ({ data, utils, logger }) => {
             const res = await utils.request();
-            if (![401, 402, 403].includes(res.status)) {
+            const limit = (name: string) =>
+                utils.json.optionalGet(res.body, `$.errors[0].payload.${name}`);
+            const planLimit = res.status === 429 &&
+                (limit("window") === "month" ||
+                    typeof limit("upgrade_url") === "string");
+            if (![401, 402, 403].includes(res.status) && !planLimit) {
                 return {
                     kind: "COMPLETED",
                     httpStatus: res.status,
@@ -68,7 +75,8 @@ export default defineProvider({
             }
             logger.error(
                 "GetProspect refused Monid's account (401/403 key, 402 " +
-                    "balance): answered as unavailable, zero usage",
+                    "balance, 429 plan limit): answered as unavailable, " +
+                    "zero usage",
                 { url: data.request.url, providerHttpStatus: res.status },
             );
             return {

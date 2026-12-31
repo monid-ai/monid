@@ -4,8 +4,7 @@ import { z } from "zod";
  *  and `/phone/find` (api.getprospect.com/openapi.json, 2026-12-31). */
 const zPersonLookup = z.object({
     linkedin_url: z.string().min(1).describe(
-        "LinkedIn profile URL, e.g. https://www.linkedin.com/in/john-doe/. " +
-            "The most exact identifier.",
+        "LinkedIn profile URL, e.g. https://www.linkedin.com/in/john-doe/.",
     ).optional(),
     linkedin_id: z.union([z.string().min(1), z.number().int()]).describe(
         "Numeric LinkedIn member id.",
@@ -50,5 +49,6 @@ export const zPersonLookupData = z.union([
 ]).describe(
     "The person: linkedin_url, linkedin_id, id or email, or first_name with " +
         "last_name and company_domain or company_name. When several are " +
-        "sent, the most exact one wins.",
+        "sent, the first of id, linkedin_id, linkedin_url, email, then name " +
+        "and company is used.",
 );

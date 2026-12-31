@@ -28,6 +28,8 @@ export const zCompaniesEnrichBody = z.object({
         zCompanyLookup.required({ id: true }),
         zCompanyLookup.required({ name: true }),
     ]).describe(
-        "The company: domain, linkedin_url, linkedin_id, id or name.",
+        "The company: domain, linkedin_url, linkedin_id, id or name. When " +
+            "several are sent, the first of id, linkedin_id, linkedin_url, " +
+            "domain, name is used.",
     ),
 }).strict();

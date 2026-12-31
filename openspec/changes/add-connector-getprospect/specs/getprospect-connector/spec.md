@@ -44,13 +44,17 @@ and `enrich_phone` on `people/enrich` SHALL be refused as INVALID_INPUT.
 - **THEN** it is refused before any call
 
 ### Requirement: Monid's account stays private
-A 401, 402 or 403 SHALL be answered as a 503 `PROVIDER_UNAVAILABLE` with the
+A 401, 402, 403 or a 429 for the monthly limit of the plan SHALL be answered as a 503 `PROVIDER_UNAVAILABLE` with the
 vendor status as `providerHttpStatus`, and `metadata.credits`, `saved` and
 `revealed` SHALL be removed from every answer.
 
 #### Scenario: The balance is used up
 - **WHEN** GetProspect answers 402
 - **THEN** the caller gets the neutral 503, uncharged
+
+#### Scenario: A malformed address
+- **WHEN** `getprospect#email/verify` is asked about `not-an-email`
+- **THEN** the caller gets `invalid` and no RESULT is counted
 
 ### Requirement: One caller never sees what another paid for
 `getprospect#people/search` SHALL answer no email address or phone number,

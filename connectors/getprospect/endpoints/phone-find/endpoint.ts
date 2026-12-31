@@ -8,7 +8,7 @@ export default defineEndpoint({
         summary:
             "Find a person's mobile phone number from a LinkedIn URL, an email, or a name and company.",
         description:
-            "One person in, their phone number out: the best number, every other number held (known mobiles first), its type, and the matched person. A LinkedIn URL identifies the person most exactly. A person without a known number is a free miss. A search can take over a minute. It returns no email: for that use getprospect#email/find or getprospect#people/enrich, which cost far less.",
+            "One person in, their phone number out: the best number, every other number held (known mobiles first), its type, and the matched person. A LinkedIn URL is more exact than a name. A person without a known number is a free miss. A search can take over a minute. It returns no email: for that use getprospect#email/find or getprospect#people/enrich, which cost far less.",
         docsUrl: "https://getprospect.com/api-docs/phone-finder",
         categories: ["people-enrichment"],
         notes: [

@@ -131,14 +131,17 @@ const companyFilters = {
     ).optional(),
 };
 
-const zCompanyIdentity = z.object({
-    id: zIncludeExclude("GetProspect company ids").optional(),
-    name: zIncludeExclude("company names").optional(),
-    domain: zIncludeExclude("website domains, e.g. acme.com", 100).optional(),
-}).strict().describe("Specific companies, by id, name or domain.");
+/** People search takes 100 domains a list, company search 500. */
+const companyIdentity = (maxDomains: number) =>
+    z.object({
+        id: zIncludeExclude("GetProspect company ids", 20_000).optional(),
+        name: zIncludeExclude("company names").optional(),
+        domain: zIncludeExclude("website domains, e.g. acme.com", maxDomains)
+            .optional(),
+    }).strict().describe("Specific companies, by id, name or domain.");
 
 export const zCompanyFilters = z.object({
-    company: zCompanyIdentity.optional(),
+    company: companyIdentity(500).optional(),
     ...companyFilters,
 }).strict();
 
@@ -204,6 +207,6 @@ export const zPeopleFilters = z.object({
     }).strict().describe(
         "Whether a work email is on file. valid: a deliverable one is.",
     ).optional(),
-    company: zCompanyIdentity.optional(),
+    company: companyIdentity(100).optional(),
     ...companyFilters,
 }).strict();

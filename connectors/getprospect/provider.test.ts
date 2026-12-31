@@ -1,4 +1,4 @@
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertRejects } from "@std/assert";
 import { directTransport, Engine } from "@monid/connector-engine";
 import type { Json } from "@shared/core";
 import { testBundle, testSealedUnit } from "@shared/testing";
@@ -241,6 +241,119 @@ Deno.test("getprospect#people/enrich: the email, and no number or workspace data
     }
     // the address this caller pays for is there
     assertEquals(keys.includes("address"), true);
+});
+
+Deno.test("getprospect: the plan's monthly limit is Monid's, a rate limit the caller's", async () => {
+    const limited = (payload: Json): Json => ({
+        success: false,
+        data: null,
+        metadata: { timestamp: "2026-12-31T10:49:33.550Z" },
+        errors: [{ name: "RATE_LIMIT", message: "Free plan, 300", payload }],
+    });
+    for (
+        const payload of [
+            { code: "monthly_limit_reached", window: "month", plan: "Free" },
+            { code: "job_exceeds_plan_limit", upgrade_url: "https://a.com" },
+        ] as Json[]
+    ) {
+        const { result } = await answered(
+            "getprospect#people/enrich",
+            PERSON,
+            429,
+            limited(payload),
+        );
+        assertEquals(result.httpStatus, 503);
+        assertEquals(result.providerHttpStatus, 429);
+        assertEquals(result.usage, FREE);
+        assertEquals(JSON.stringify(result.output).includes("plan"), false);
+    }
+    const { result } = await answered(
+        "getprospect#people/enrich",
+        PERSON,
+        429,
+        limited({ window: "minute" }),
+    );
+    assertEquals(result.httpStatus, 429);
+});
+
+Deno.test("getprospect#email/verify: a string that is no address is free", async () => {
+    for (
+        const [email, billed] of [
+            ["gone@acme.com", 1],
+            ["not-an-email", 0],
+            ["a@b", 0],
+            ["a b@acme.com", 0],
+            [`${"a".repeat(65)}@acme.com`, 0],
+            [`a@${"b".repeat(64)}.com`, 0],
+        ] as const
+    ) {
+        const { result } = await answered(
+            "getprospect#email/verify",
+            { data: { email } },
+            200,
+            relay({ email, status: "invalid", domain_status: "invalid" }),
+        );
+        assertEquals(result.usage.evidence, { RESULT: billed }, email);
+        // GetProspect's verdict is relayed either way
+        assertEquals(
+            (result.output as { data: { status: string } }).data.status,
+            "invalid",
+        );
+    }
+});
+
+Deno.test("getprospect: the list limits of company.id and company.domain", async () => {
+    const search = (id: string, key: string, count: number) =>
+        answered(
+            `getprospect#${id}/search`,
+            {
+                filters: {
+                    company: { [key]: { include: Array(count).fill("a.com") } },
+                },
+            },
+            200,
+            relay([]),
+        );
+    await search("people", "id", 20_000);
+    await search("companies", "id", 20_000);
+    await search("people", "domain", 100);
+    await search("companies", "domain", 500);
+    await assertRejects(() => search("people", "domain", 101));
+    await assertRejects(() => search("companies", "domain", 501));
+});
+
+Deno.test("getprospect: provenance, every endpoint runs the provider's fns", async () => {
+    const { endpoints } = await testBundle();
+    const ids = Object.keys(endpoints).filter((id) =>
+        id.startsWith("getprospect#")
+    );
+    const base = endpoints["getprospect#email/find"];
+    const own = [
+        "getprospect#people/enrich",
+        "getprospect#people/search",
+        "getprospect#phone/find",
+    ];
+    for (const id of ids) {
+        const doc = endpoints[id];
+        assertEquals(doc.auth.inject.$fn.key, base.auth.inject.$fn.key, id);
+        assertEquals(
+            doc.lifecycle?.start?.$fn.key,
+            base.lifecycle?.start?.$fn.key,
+            id,
+        );
+        assertEquals(
+            doc.output?.fromError?.$fn.key,
+            base.output?.fromError?.$fn.key,
+            id,
+        );
+        // these three also take out contact values
+        assertEquals(
+            doc.output?.fromResponse?.$fn.key ===
+                base.output?.fromResponse?.$fn.key,
+            !own.includes(id),
+            id,
+        );
+    }
 });
 
 Deno.test("getprospect: exactly nine endpoints", async () => {

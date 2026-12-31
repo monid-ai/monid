@@ -11,7 +11,7 @@ export default defineEndpoint({
         summary:
             "Get a person's profile and verified work email from a LinkedIn URL, an email, or a name and company.",
         description:
-            "One identifier in, one person out: name, location, LinkedIn URL, current job with title, seniority and department, the employer with industry, size and website, and a verified work email when one is found. Identify the person by LinkedIn URL (most exact), LinkedIn id, email address (reverse lookup), or first and last name with the company. An email never looked for before is searched live, which can take over a minute. A person found without an email is still one charged match. For the email alone, use getprospect#email/find; for a mobile number, getprospect#phone/find; to find people you cannot name yet, getprospect#people/search.",
+            "One identifier in, one person out: name, location, LinkedIn URL, current job with title, seniority and department, the employer with industry, size and website, and a verified work email when one is found. Identify the person by LinkedIn URL, LinkedIn id, email address (reverse lookup), or first and last name with the company. An email never looked for before is searched live, which can take over a minute. A person found without an email is still one charged match. For the email alone, use getprospect#email/find; for a mobile number, getprospect#phone/find; to find people you cannot name yet, getprospect#people/search.",
         docsUrl: "https://getprospect.com/api-docs/people-enrich",
         categories: ["people-enrichment"],
         notes: [
