@@ -124,6 +124,7 @@
         "apollo#organizations/show",
         "apollo#people/match",
         "apollo#people/show",
+        "axelviq#v1/domain",
         "bytedance#v1/video/seedance-2.0",
         "bytedance#v1/video/seedance-2.0-fast",
         "bytedance#v1/video/seedance-2.0-mini",
