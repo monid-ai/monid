@@ -25,6 +25,19 @@ the envelope.
 - **THEN** one `POST https://api.anymailfinder.com/v5.1/find-email/person`
   is sent with that JSON body and the key as the raw `Authorization` value
 
+### Requirement: The finds and verify wait out a slow mail server
+`find-email/person`, `find-email/decision-maker`, `find-email/company` and
+`verify-email` SHALL stay synchronous with a 180 s request and a 190 s run
+timeout, and each description SHALL say "Most lookups answer in seconds; a
+slow mail server can take up to 3 minutes." `reverse-email-lookup` SHALL
+keep the provider's 90 s request and run timeouts.
+
+#### Scenario: Compiled timeouts
+- **WHEN** the bundle is compiled
+- **THEN** the four docs carry `timeouts` `{requestMs: 180000, runMs:
+  190000}` and no `lifecycle.poll`, and `reverse-email-lookup` carries
+  `{requestMs: 90000, runMs: 90000}`
+
 ### Requirement: Per-endpoint credits
 `find-email/person` SHALL consume 1 `default` credit per result,
 `find-email/decision-maker` 2, `find-email/company` 1, `verify-email` 0.2

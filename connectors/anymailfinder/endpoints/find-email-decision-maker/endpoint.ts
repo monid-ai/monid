@@ -19,8 +19,9 @@ export default defineEndpoint({
             "engineering, finance, hr, it, logistics, marketing, " +
             "operations, buyer and sales. Suited for account-based " +
             "prospecting and reaching the right buyer when you know the " +
-            "company but not the person. When you already know the " +
-            "person's name, pass it with the company domain to " +
+            "company but not the person. Most lookups answer in seconds; a " +
+            "slow mail server can take up to 3 minutes. When you already " +
+            "know the person's name, pass it with the company domain to " +
             "anymailfinder#find-email/person.",
         docsUrl:
             "https://anymailfinder.com/email-finder-api/docs/find-decision-maker-email",
@@ -53,6 +54,8 @@ export default defineEndpoint({
             ),
         },
     },
+    // Anymail Finder's 180 s for a slow mail server, run +10 s (provider.ts)
+    timeouts: { requestMs: 180_000, runMs: 190_000 },
     usage: {
         /** 2 credits per decision maker found with a verified email (the
          *  discovery step and the verification together); a miss is a free

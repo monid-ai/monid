@@ -378,6 +378,27 @@ Deno.test("anymailfinder: each run posts the caller's body to the vendor path wi
     }
 });
 
+Deno.test("anymailfinder: the finds and verify wait 180 s (run 190 s) and say a slow lookup can take 3 minutes; reverse lookup keeps the provider's 90 s", async () => {
+    const bundle = await testBundle();
+    const slow = "Most lookups answer in seconds; a slow mail server can " +
+        "take up to 3 minutes.";
+    for (const id of await ids()) {
+        const doc = bundle.endpoints[id];
+        const says = (doc.meta.description ?? "").includes(slow);
+        if (id === "anymailfinder#reverse-email-lookup") {
+            assertEquals(doc.timeouts, { requestMs: 90_000, runMs: 90_000 });
+            assertEquals(says, false);
+        } else {
+            assertEquals(
+                doc.timeouts,
+                { requestMs: 180_000, runMs: 190_000 },
+                id,
+            );
+            assertEquals(says, true, id);
+        }
+    }
+});
+
 Deno.test("anymailfinder: fn provenance - one inject, start and fromError shared by every endpoint, one consolidate by all but verify", async () => {
     const bundle = await testBundle();
     const all = await ids();
@@ -404,7 +425,6 @@ Deno.test("anymailfinder: fn provenance - one inject, start and fromError shared
         assertEquals(doc.request.method, "POST", id);
         assertEquals(doc.input.toRequest, undefined, id);
         assertEquals(doc.output.fromResponse, undefined, id);
-        assertEquals(doc.timeouts, { requestMs: 90_000, runMs: 90_000 }, id);
     }
     // verify claims its own billed verdicts (`valid`, `invalid`); every
     // other endpoint runs the provider's consolidate

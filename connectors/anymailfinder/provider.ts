@@ -52,14 +52,19 @@ export default defineProvider({
             "missing or invalid field and passes through, at zero usage. A " +
             "problem with the provider's own Anymail Finder account (401, " +
             "402) answers 503 `provider_unavailable`: retry later.",
-            "Lookups run live over SMTP and most answer in a few seconds; " +
-            "a run still waiting after 90 s is stopped, at zero usage.",
+            "Lookups run live over SMTP and most answer in a few seconds. A " +
+            "find or verify still waiting after 180 s, or a reverse lookup " +
+            "after 90 s, is stopped, at zero usage.",
         ],
     },
     auth: { inject: presets.auth.header("Authorization") },
     request: { baseUrl: "https://api.anymailfinder.com/v5.1" },
-    // the slowest call measured took 12.2 s; 90 s keeps a slow mail server
-    // inside a synchronous run (Anymail Finder suggests up to 180 s)
+    // Reverse lookup's budget: its slowest of 46 calls measured on Monid's
+    // hosted connector (2026-12-21..24) took 17.1 s. The finds and verify set
+    // their own request 180 s / run 190 s (monid-services, design D6):
+    // Anymail Finder asks for 180 s because greylisting or a slow mail server
+    // holds a few lookups up to 3 minutes, and the run is 10 s longer so the
+    // request timeout (zero usage) always fires before the run deadline.
     timeouts: { requestMs: 90_000, runMs: 90_000 },
     lifecycle: {
         /** The default relay, with Anymail Finder's refusals of the

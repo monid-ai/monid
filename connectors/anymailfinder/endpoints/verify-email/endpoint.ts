@@ -14,7 +14,8 @@ export default defineEndpoint({
             "mx_host), which shows addresses behind a security gateway. " +
             "Supports any domain, catch-all domains included. Suited for " +
             "cleaning a list before sending and protecting a sender's " +
-            "bounce rate.",
+            "bounce rate. Most lookups answer in seconds; a slow mail " +
+            "server can take up to 3 minutes.",
         docsUrl: "https://anymailfinder.com/email-finder-api/docs/verify-email",
         categories: ["people-enrichment"],
         notes: [
@@ -27,6 +28,8 @@ export default defineEndpoint({
     },
     request: { method: "POST", path: "/verify-email" },
     input: { schema: { body: zVerifyEmailBody } },
+    // Anymail Finder's 180 s for a slow mail server, run +10 s (provider.ts)
+    timeouts: { requestMs: 180_000, runMs: 190_000 },
     usage: {
         /** 0.2 per `valid` or `invalid` verdict. A `risky` verdict is free
          *  to the caller although Anymail Finder's docs still charge it

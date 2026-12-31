@@ -17,9 +17,10 @@ export default defineEndpoint({
             "name or a first and last name with a company domain or name, " +
             "or a LinkedIn profile URL alone. Suited for completing a known " +
             "contact into a deliverable address, outreach list building " +
-            "and CRM enrichment. When you know the company but not the " +
-            "person, pass the company and a department such as ceo or " +
-            "sales to anymailfinder#find-email/decision-maker.",
+            "and CRM enrichment. Most lookups answer in seconds; a slow " +
+            "mail server can take up to 3 minutes. When you know the " +
+            "company but not the person, pass the company and a department " +
+            "such as ceo or sales to anymailfinder#find-email/decision-maker.",
         docsUrl:
             "https://anymailfinder.com/email-finder-api/docs/find-person-email",
         categories: ["people-enrichment"],
@@ -67,6 +68,8 @@ export default defineEndpoint({
             ),
         },
     },
+    // Anymail Finder's 180 s for a slow mail server, run +10 s (provider.ts)
+    timeouts: { requestMs: 180_000, runMs: 190_000 },
     usage: {
         /** 1 credit per verified address found; a miss (`not_found`,
          *  `blacklisted`, any other status) is a free 200. */

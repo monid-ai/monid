@@ -16,9 +16,10 @@ export default defineEndpoint({
             "Supports a company domain or name and an email_type filter: " +
             "any, generic or personal. Suited for finding a team inbox, " +
             "seeding outreach at a target account and learning a " +
-            "company's address pattern. To reach one named person at the " +
-            "company, pass the person's name with the same domain to " +
-            "anymailfinder#find-email/person.",
+            "company's address pattern. Most lookups answer in seconds; a " +
+            "slow mail server can take up to 3 minutes. To reach one named " +
+            "person at the company, pass the person's name with the same " +
+            "domain to anymailfinder#find-email/person.",
         docsUrl:
             "https://anymailfinder.com/email-finder-api/docs/find-company-email",
         categories: ["people-enrichment"],
@@ -43,6 +44,8 @@ export default defineEndpoint({
             ),
         },
     },
+    // Anymail Finder's 180 s for a slow mail server, run +10 s (provider.ts)
+    timeouts: { requestMs: 180_000, runMs: 190_000 },
     usage: {
         /** 1 credit per list that carries verified addresses, whatever
          *  their count (7, 14 and 20 all cost 1). */

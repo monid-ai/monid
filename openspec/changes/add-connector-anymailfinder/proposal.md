@@ -25,6 +25,16 @@ the platform's account.
   (Find Decision Maker Email), `find-email/company` (Find Company Emails),
   `verify-email` (Verify Email) and `reverse-email-lookup` (Reverse Email
   Lookup). Display names are the vendor's own.
+- **Timeouts.** The three finds and verify set a 180 s request and 190 s
+  run timeout and stay synchronous: Anymail Finder asks for 180 s because
+  greylisting or a slow mail server holds a few lookups up to 3 minutes,
+  and the run is 10 s longer so the request timeout (zero usage) fires
+  before the run deadline. Their descriptions say "Most lookups answer in
+  seconds; a slow mail server can take up to 3 minutes." Reverse lookup
+  keeps the provider's 90 s: the slowest of its 46 calls on Monid's hosted
+  connector (2026-12-21 to 2026-12-24) took 17.1 s. The hosted connector
+  sets the same values; there a sync call that outlasts the host's wait
+  gets its run id to poll.
 - **Billing.** One pool, Anymail Finder credits. Every endpoint is leaf
   `PER_UNIT` `RESULT` at its credits when it bills (1, 2, 1, 0.2 and 2) and
   holds one result. A run counts 1 only when the vendor found something
