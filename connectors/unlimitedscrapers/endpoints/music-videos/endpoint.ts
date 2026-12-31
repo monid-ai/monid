@@ -2,8 +2,8 @@ import { defineEndpoint } from "@shared/core";
 import { zListOutput, zTikTokPost } from "../../schema/outputs.ts";
 import { zMusicVideosQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/music/videos (v2: every field TikTok returns) — the provider's flat
- *  $0.0005 per successful call, empty results included; errors are free. */
+/** GET /tiktok/music/videos (v2: every field TikTok returns) — billed per
+ *  completed call, also when it finds nothing; errors are free. */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Music Videos",
@@ -28,7 +28,8 @@ export default defineEndpoint({
             "Only videos using exactly this sound are returned unless " +
             "include_similar=true, so a page can hold fewer items, or none, while " +
             "has_more is true: keep paging.",
-            "A sound that doesn't exist returns 404 not_found, uncharged.",
+            "A sound that doesn't exist is a billed call that finds nothing " +
+            "(music_not_found).",
         ],
     },
     endpoint: "/tiktok/song-videos",

@@ -1,0 +1,55 @@
+{
+    "name": "jobspipe#apply/coverage coverage (synthetic)",
+    "description": "Synthetic /v1/apply/coverage answer shaped after the published response.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/apply/coverage",
+                "body": {
+                    "profile": {
+                        "name": "Jane Doe",
+                        "email": "jane.doe@example.com"
+                    },
+                    "questions": [
+                        {
+                            "question": "First name",
+                            "kind": "text",
+                            "required": true
+                        },
+                        {
+                            "question": "Expected salary",
+                            "kind": "text",
+                            "required": true
+                        }
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ready": false,
+                    "answered": 1,
+                    "total": 2,
+                    "fields": [
+                        {
+                            "question": "First name",
+                            "status": "answered",
+                            "value": "Jane"
+                        },
+                        {
+                            "question": "Expected salary",
+                            "status": "human"
+                        }
+                    ],
+                    "left": [
+                        {
+                            "question": "Expected salary",
+                            "required": true
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

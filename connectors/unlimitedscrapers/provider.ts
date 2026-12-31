@@ -24,36 +24,38 @@ const BASE_URL = "https://api.unlimitedscrapers.com/v2";
  * ENVELOPE. Every success answers `{ok, data, cursor, has_more,
  * credits_used, request_id, endpoint, target, meta}` — `data` is an item
  * list, or one object on profile / video / music / hashtag (then cursor
- * null, has_more false). By default (v2 `fields=full`) each item is
- * TikTok's own object, every field kept, plus the vendor's `id`/`url`;
- * TikTok's other top-level fields ride in `meta.tiktok`. `fields=clean`
- * gives the compact v1 shape, `raw=true` TikTok's whole answer. The
+ * null, has_more false). A target that is missing, deleted, private or
+ * hidden is a success too: `data` null or `[]`, a `message` and a top-level
+ * flag (`account_deactivated`, `music_not_found`, `following_hidden`, …).
+ * By default (v2 `fields=full`) each item is TikTok's own object, every
+ * field kept, plus the vendor's `id`/`url`; TikTok's other top-level fields
+ * ride in `meta.tiktok`. `fields=clean` gives the compact v1 shape,
+ * `raw=true` TikTok's whole answer. The
  * connector keeps the envelope (the caller needs `cursor` and `has_more`
- * to page) and strips the billing fields (`credits_used`, and
- * `credits_remaining` should it appear).
+ * to page) and strips the billing fields (`cost_usd`, `credits_used` and
+ * `credits_remaining`).
  *
- * BILLING. A flat $0.0005 per successful call on all fifteen endpoints
- * ($0.50 per 1,000), empty results included (`data: []` is a successful
- * answer the vendor bills); errors — 4xx, 404 not_found and 5xx — are
- * free (the engine zero-bills every non-2xx). The pool is US dollars and
- * the model is PER_CALL at $0.0005 (the keenable posture): the bill is the
- * derived fold, never the vendor's meter. `credits_used` is the vendor
- * account's own credit count (1 per successful call, empty results
- * included; 0 on errors), i.e. the operator's balance with the vendor, not
- * what the buyer owes: it leaves the output and the claim stays empty.
- * SOURCE: the vendor's price for this listing, $0.50 per 1,000 calls,
- * agreed 2026-12-14 for PR #308.
+ * BILLING. A fixed price per completed call, set per endpoint. Every 2xx
+ * is billed, also one that finds nothing (an empty page, a missing or
+ * hidden target: a free 404 or 403 until 2026-12-26); errors are free (the
+ * engine zero-bills every non-2xx). The pool is US dollars and the model is
+ * PER_CALL (the keenable posture): $0.000135 here, and the five endpoints
+ * with another price declare their own. The bill is the derived fold, never
+ * the vendor's meter: `cost_usd` and `credits_used` are what the vendor
+ * charged the operator, not what the buyer owes, so they leave the output
+ * and the claim stays empty.
+ * SOURCE: "USD rates for v1 and v2" in https://unlimitedscrapers.com/docs.md,
+ * read 2026-12-30.
  *
  * ERRORS. `{ok: false, error: {code, message, retryable}, request_id}`.
  * Retryable: 503 `upstream_failed` / `timeout` (the vendor already retried
  * on fresh routes; Retry-After). Final, not retryable, all free:
  * 400 `bad_request`; 401 `invalid_api_key`; 402 `insufficient_credits`
  * (the operator's vendor account is out of credits); 403
- * `account_suspended`, `following_hidden` / `followers_hidden` (the user
- * hides that list); 404 `not_found` (no such user, video, comment, sound
- * or hashtag; deleted; a private, suspended or audience-restricted
- * account; posts hidden from signed-out viewers; a hashtag name with no
- * exact match). Non-2xx is zero-billed by the engine. The caller sees the
+ * `account_suspended`; 404 `not_found` (no such endpoint path). Until
+ * 2026-12-26 a hidden list was a 403 `following_hidden` /
+ * `followers_hidden` and a missing target a 404; `fromError` still reads
+ * them. Non-2xx is zero-billed by the engine. The caller sees the
  * vendor's words only for codes about the call or its target; the
  * operator-account codes (401, 402, `account_suspended`, any undocumented
  * code) reach it as a neutral `provider_unavailable` (`output.fromError`).
@@ -65,8 +67,8 @@ export default defineProvider({
         summary: "Public TikTok data as JSON — profiles, posts, followers, " +
             "videos, comments, music, hashtags, search — with every field " +
             "TikTok returns.",
-        description: "UnlimitedScrapers is a TikTok scraper API: one flat " +
-            "price per successful call on every endpoint, errors free. " +
+        description: "UnlimitedScrapers is a TikTok scraper API: a fixed " +
+            "price per completed call, set per endpoint; errors free. " +
             "Fifteen GET endpoints return public TikTok data with every field " +
             "TikTok sends for each item: a user's profile, posts, " +
             "followers and following; one video, its comments and comment " +
@@ -83,8 +85,11 @@ export default defineProvider({
         docsUrl: "https://unlimitedscrapers.com/docs",
         categories: ["tiktok"],
         notes: [
-            "Every successful call is billed, empty results (data: []) " +
-            "included. Errors cost nothing: 4xx, 404 not_found and 5xx.",
+            "Every completed lookup is billed, also when it finds " +
+            "nothing: an empty page, or a target that does not exist, was " +
+            "deleted, is private or hides its list. Such a target answers " +
+            "200 with data null or [], a message and a flag such as " +
+            "account_deactivated: do not retry it. Errors cost nothing.",
             "Items are TikTok's own objects with every field TikTok " +
             "returns (large: a 30-post page is about 2.8 MB). Pass " +
             "fields=clean for a compact shape (about 40 KB for the same " +
@@ -101,9 +106,6 @@ export default defineProvider({
             "provider_unavailable means the service is temporarily " +
             "unavailable, not that the request is wrong: retry later. Not " +
             "charged.",
-            "Final answers, not retryable and not charged: 403 " +
-            "following_hidden / followers_hidden (the user hides that " +
-            "list), 404 not_found.",
             "Typical latency is 1-4 s per call (username and URL lookups " +
             "included).",
         ],
@@ -122,22 +124,22 @@ export default defineProvider({
     timeouts: { requestMs: 30_000, runMs: 40_000 },
     usage: {
         /** THE credit system (design D26 / D9): the price is in dollars, so
-         *  the pool is USD (exa, keenable). One flat line for every
-         *  endpoint: $0.0005 per successful call. */
+         *  the pool is USD (exa, keenable). The model below is the vendor's
+         *  base rate; an endpoint with another price declares its own. */
         credits: { default: { label: "US dollars" } },
         model: {
             kind: UsageModelKind.PER_CALL,
             label: "call",
-            consumes: { credit: "default", amount: 0.0005 },
+            consumes: { credit: "default", amount: 0.000135 },
         },
-        /** The vendor's `credits_used` (and `credits_remaining`, should it
-         *  ever ride along) is the operator's account state with the vendor, so it
-         *  leaves the output here. The claim stays EMPTY: those are the
-         *  vendor's credits, not dollars, so the derived fold ($0.0005 per
-         *  2xx) settles (keenable posture). `pluck` is exact: only the
-         *  top-level fields go. */
+        /** `cost_usd`, `credits_used` and `credits_remaining` are the
+         *  operator's account state with the vendor, so they leave the output
+         *  here. The claim stays EMPTY: the operator's cost is not the
+         *  listing's price, so the derived fold settles (keenable posture).
+         *  `pluck` is exact: only the top-level fields go. */
         consolidate: ({ data, utils }) => {
-            const used = utils.json.pluck(data.output, "$.credits_used");
+            const cost = utils.json.pluck(data.output, "$.cost_usd");
+            const used = utils.json.pluck(cost.rest, "$.credits_used");
             return {
                 credits: {},
                 output: utils.json.pluck(used.rest, "$.credits_remaining")

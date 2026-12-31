@@ -15,7 +15,7 @@ const INPUT = {
     queryParams: { "video_id": "7300000000000000001", "count": 2 },
 };
 
-Deno.test(`${ID} happy (synthetic): $0.0005 claimed per call, billing fields stripped`, async () => {
+Deno.test(`${ID} happy (synthetic): $0.000395 per call, billing fields stripped`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
     const result = await runEndpoint({
@@ -27,7 +27,7 @@ Deno.test(`${ID} happy (synthetic): $0.0005 claimed per call, billing fields str
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 0.0005 },
+        credits: { default: 0.000395 },
         evidence: { CALL: 1 },
     });
     const output = result.output as Record<string, Json>;

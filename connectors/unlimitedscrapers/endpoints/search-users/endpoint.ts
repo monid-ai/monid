@@ -1,9 +1,9 @@
-import { defineEndpoint } from "@shared/core";
+import { defineEndpoint, UsageModelKind } from "@shared/core";
 import { zListOutput, zTikTokUser } from "../../schema/outputs.ts";
 import { zSearchUsersQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/search/users (v2: every field TikTok returns) — the provider's flat
- *  $0.0005 per successful call, empty results included; errors are free. */
+/** GET /tiktok/search/users (v2: every field TikTok returns) — billed per
+ *  completed call, also when it finds nothing; errors are free. */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok User Search",
@@ -28,6 +28,14 @@ export default defineEndpoint({
     endpoint: "/tiktok/search-users",
     request: { method: "GET", path: "/tiktok/search/users" },
     input: { schema: { queryParams: zSearchUsersQueryParams } },
+    /** The vendor's rate for this endpoint; the rest settle the provider's. */
+    usage: {
+        model: {
+            kind: UsageModelKind.PER_CALL,
+            label: "call",
+            consumes: { credit: "default", amount: 0.0005 },
+        },
+    },
     // Passthrough documentation of the v2 envelope (AGENT.md: typed
     // TikTok fields, every object loose, any record accepted.
     output: { schema: zListOutput(zTikTokUser) },

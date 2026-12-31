@@ -13,7 +13,7 @@ const ID = "unlimitedscrapers#tiktok/profile-videos";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT = { queryParams: { "username": "tiktok", "count": 2 } };
 
-Deno.test(`${ID} happy (synthetic): $0.0005 claimed per call, billing fields stripped`, async () => {
+Deno.test(`${ID} happy (synthetic): $0.000135 per call, billing fields stripped`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
     const result = await runEndpoint({
@@ -25,7 +25,7 @@ Deno.test(`${ID} happy (synthetic): $0.0005 claimed per call, billing fields str
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 0.0005 },
+        credits: { default: 0.000135 },
         evidence: { CALL: 1 },
     });
     const output = result.output as Record<string, Json>;
@@ -103,4 +103,28 @@ Deno.test({
         );
         assertEquals(Object.keys(result.usage.evidence), ["CALL"]);
     },
+});
+
+Deno.test(`${ID} no such account: a billed 200 with account_deactivated`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(
+        `${fixturesDir}recorded-account-missing.json`,
+    );
+    const result = await runEndpoint({
+        unit,
+        input: INPUT,
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 0.000135 },
+        evidence: { CALL: 1 },
+    });
+    const output = result.output as Record<string, Json>;
+    assertEquals(output.account_deactivated, true);
+    assertEquals(output.message, "Account doesn't exist");
+    assertEquals(output.data, []);
+    assertEquals("cost_usd" in output, false);
 });

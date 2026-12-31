@@ -199,6 +199,13 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description: "Hotel data: room rates, availability, and guest reviews.",
     },
     {
+        id: "real-estate",
+        displayName: "Real Estate",
+        description:
+            "Tools to pull property data, including listings for sale and " +
+            "rent, home details, price history, and housing market trends.",
+    },
+    {
         id: "jobs",
         displayName: "Jobs",
         description: "Job listings and hiring data.",
@@ -406,10 +413,10 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "navigation and actions, and captcha solving.",
     },
     {
-        id: "real-estate",
-        displayName: "Real Estate",
+        id: "compensation",
+        displayName: "Compensation",
         description:
-            "Tools to pull property data, including listings for sale and " +
-            "rent, home details, price history, and housing market trends.",
+            "Tools to pull pay data, including salary by company and " +
+            "level, benefits, visa filings, and more.",
     },
 ]);
