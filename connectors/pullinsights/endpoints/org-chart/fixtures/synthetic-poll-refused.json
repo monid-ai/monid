@@ -1,0 +1,34 @@
+{
+    "name": "synthetic-poll-refused",
+    "description": "SYNTHETIC: the job read is refused for good",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://account.pullinsights.dev/v1/jobs"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "job_id": "00000000-0000-4000-8000-000000000001",
+                    "status": "accepted"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://account.pullinsights.dev/v1/jobs/00000000-0000-4000-8000-000000000001"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "code": "not_found",
+                        "message": "INTERNAL NOTE"
+                    }
+                }
+            }
+        }
+    ]
+}
