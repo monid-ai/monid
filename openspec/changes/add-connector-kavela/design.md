@@ -37,3 +37,18 @@ again: an inactive verdict cannot be undone.
 The `/release` endpoint is an acknowledgement; the resource's own release runs
 at the end of the paid month. A buyer's user can claim a page into their own
 Kavela account; from then `verify` is inactive.
+
+## D6. What a page buys
+
+`credits` and `traffic` are metered by what the caller asks for (dollars,
+packs) and settle on `charged_usd`. `domain` rents a resource of its own,
+since a resource has one fixed rent. All three keep D1 and D2: the same key
+on every try, and a stopped run is given up by its key, which gives back what
+is unspent. `domain` answers `409 add_records` first, free, with the DNS
+records to add; nothing is provisioned until the call that finds them.
+
+## D7. One free `manage`
+
+Kavela has about 96 owner actions. They are one endpoint with an action name
+and its input, checked by Kavela, and not 96 endpoints: all are free, all act
+on one owned page, and an unknown name answers with the list.

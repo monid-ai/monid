@@ -40,23 +40,23 @@ export default defineEndpoint({
             "time), and update or roll back (last 10 versions, up to " +
             "50 updates/24h) with /update (free, same URL).",
             "Refused with no charge: forms with file inputs (<input " +
-            'type="file">), pages asking for passwords, card numbers, ' +
-            "or one-time codes, pages that redirect by themselves, and " +
-            "app files (kapp.json, package.json, _server/, _kavela/). " +
-            "Answers over 4 KB are refused.",
-            "Per-page limits until claimed (isolated per page): 1,000 " +
-            "page loads, 5,000 requests, and 10,000 rows written per " +
-            "day, plus 100 MB saved data; kept out of search engines " +
-            "until claimed.",
-            "Returns a claimUrl that can be used once (also returned " +
-            "by /get) so the end user can move the page and its saved " +
-            "answers into their own Kavela account with no publishing " +
-            "fee; claiming lifts limits, allows search indexing, stops " +
-            "Monid renewals after the paid month, and ends Monid API " +
-            "access for that page.",
+            "fileor one-time codes, pages that redirect by themselves, " +
+            "and app files (kapp.json, package.json, _server/, " +
+            "_kavela/). Answers over 4 KB are refused.",
             "Export answers with /answers before an ended page goes " +
             "offline; files and saved answers are permanently deleted " +
             "30 days after going offline.",
+            "Each page includes 1,000 page loads or 5,000 requests a " +
+            "day (every image, script, and data call counts as 1; " +
+            "server route calls count as 4), plus 10,000 rows written " +
+            "a day, 100 MB saved data, and 1 GB files; past daily " +
+            "traffic limits the page rests until 00:00 UTC unless you " +
+            "buy extra requests with /traffic ($1.50 per 100,000).",
+            "Claiming is optional. Only two things need it: showing up " +
+            "in search engines, and an email on each new row. claimUrl " +
+            "moves the page, its data, and unused balance into the " +
+            "user's own Kavela account, ends renewals after the paid " +
+            "month, and ends Monid access.",
         ],
         docsUrl: "https://docs.kavela.ai/docs/pages-api",
         categories: ["web-hosting"],
@@ -141,7 +141,7 @@ export default defineEndpoint({
             const siteId = at("$.site_id");
             if (
                 res === undefined || res.status < 200 || res.status >= 300 ||
-                typeof siteId !== "string"
+                typeof siteId !== "string" || siteId === ""
             ) {
                 logger.warn("kavela publish unanswered", {
                     status: res?.status ?? 0,
@@ -210,7 +210,7 @@ export default defineEndpoint({
             const siteId = at("$.site_id");
             if (
                 res === undefined || res.status < 200 || res.status >= 300 ||
-                typeof siteId !== "string"
+                typeof siteId !== "string" || siteId === ""
             ) {
                 logger.warn("kavela publish unanswered", {
                     status: res?.status ?? 0,

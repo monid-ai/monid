@@ -138,6 +138,11 @@ Deno.test("kavela#get and kavela#answers: free, in the buyer's own names", async
         form: false,
         app: false,
         claimUrl: CLAIM,
+        domain: "shop.example.com",
+        usage: { loads_today: 12 },
+        balanceUsd: 4.5,
+        spentTodayUsd: 0.5,
+        dailyLimitUsd: 5,
     });
     const ended = await run("get", { siteId: SITE }, "get-ended");
     assertEquals(ended.httpStatus, 410);

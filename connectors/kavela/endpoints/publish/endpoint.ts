@@ -40,19 +40,21 @@ export default defineEndpoint({
             "numbers, or one-time codes; pages that redirect by " +
             "themselves; and app files (kapp.json, package.json, " +
             "_server/, _kavela/), which belong to /publish-app.",
-            "Per-page daily limits until claimed (isolated per page): " +
-            "1,000 page loads or 5,000 requests of any kind, whichever " +
-            "comes first; kept out of search engines until claimed.",
-            "Returns a claimUrl that can be used once (also returned " +
-            "by /get) so the end user can move the page into their own " +
-            "Kavela account with no publishing fee; claiming lifts " +
-            "daily limits, allows search indexing, stops Monid " +
-            "renewals after the paid month, and ends Monid API access " +
-            "for that page.",
             "Need a waitlist, RSVP, or survey that saves answers? Use " +
             "/publish-form ($1.20 first month, then $1.20/month). Need " +
             "sign-in, tables, server routes, or AI? Use /publish-app " +
             "($4.49 first month, then $1.20/month).",
+            "Each page includes 1,000 page loads or 5,000 requests a " +
+            "day (every image, script, and data call counts as 1; " +
+            "server route calls count as 4), plus 10,000 rows written " +
+            "a day, 100 MB saved data, and 1 GB files; past daily " +
+            "traffic limits the page rests until 00:00 UTC unless you " +
+            "buy extra requests with /traffic ($1.50 per 100,000).",
+            "Claiming is optional. Only two things need it: showing up " +
+            "in search engines, and an email on each new row. claimUrl " +
+            "moves the page, its data, and unused balance into the " +
+            "user's own Kavela account, ends renewals after the paid " +
+            "month, and ends Monid access.",
         ],
         docsUrl: "https://docs.kavela.ai/docs/pages-api",
         categories: ["web-hosting"],
@@ -137,7 +139,7 @@ export default defineEndpoint({
             const siteId = at("$.site_id");
             if (
                 res === undefined || res.status < 200 || res.status >= 300 ||
-                typeof siteId !== "string"
+                typeof siteId !== "string" || siteId === ""
             ) {
                 logger.warn("kavela publish unanswered", {
                     status: res?.status ?? 0,
@@ -206,7 +208,7 @@ export default defineEndpoint({
             const siteId = at("$.site_id");
             if (
                 res === undefined || res.status < 200 || res.status >= 300 ||
-                typeof siteId !== "string"
+                typeof siteId !== "string" || siteId === ""
             ) {
                 logger.warn("kavela publish unanswered", {
                     status: res?.status ?? 0,

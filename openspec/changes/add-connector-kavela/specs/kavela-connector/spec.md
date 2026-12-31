@@ -26,13 +26,44 @@ creation. A page with a form and a full app SHALL report 1.20 as observed
 usage.
 
 #### Scenario: Kavela is down
-- **WHEN** `verify` gets any answer that does not name the page as gone
+- **WHEN** `verify` gets a failed or malformed answer that does not name the
+  page as gone
 - **THEN** it throws, and the page is not released
 
 ### Requirement: Only the owner's pages
-`update`, `get`, `answers` and `release` SHALL be keyed on `$.body.siteId`
+`update`, `get`, `answers`, `manage`, `credits`, `traffic`, `domain` and
+`release` SHALL be keyed on `$.body.siteId`
 against the workspace's owned pages, and `list` SHALL read only those.
 
 #### Scenario: Another workspace's page
 - **WHEN** a caller names a page it does not own
 - **THEN** the answer is a 404 and Kavela is never called
+
+### Requirement: What a page buys is paid once
+`credits` (1.00 a dollar), `traffic` (1.50 a pack) and `domain` (5.00 for the
+first month) SHALL send the run id as `Idempotency-Key` on every try, stay
+RUNNING until Kavela itself answers for that key, and charge what
+`charged_usd` says.
+
+#### Scenario: The answer is lost
+- **WHEN** a paid call reaches Kavela and its answer does not come back
+- **THEN** the next try gets the first answer, and it is charged once
+
+#### Scenario: Stopped unanswered
+- **WHEN** the run is stopped before an answer
+- **THEN** Kavela gives the call up by its key and nothing is charged
+
+### Requirement: A domain is a rented resource
+`kavela#domain` SHALL provision `kavela/domain`, one fixed line of 5.00 a
+month, only from an answer that carries a domain id.
+
+#### Scenario: Records still to add
+- **WHEN** Kavela answers `409 add_records`
+- **THEN** the records are relayed, nothing is charged and nothing is owned
+
+### Requirement: One free manage call
+`kavela#manage` SHALL relay an action and its input for an owned page, free.
+
+#### Scenario: An unknown action
+- **WHEN** Kavela answers `400 unknown_action`
+- **THEN** its list of actions is relayed and nothing is charged

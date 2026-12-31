@@ -5,16 +5,21 @@ import { zSiteBody } from "../../schema/common.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Get Hosted Page",
-        summary: "Get a hosted page or app's URL, status, version, " +
+        summary: "Get a hosted page's status, use today, balance, domain, " +
             "paidUntil, and claimUrl; free.",
         description:
             "Inspect one hosted page, form page, or full web app owned " +
             "by your workspace by passing its 'siteId' (find it via " +
-            "/list). Returns the live 'url', whether it has a form or " +
-            "full app runtime, current status ('live' or 'offline'), " +
-            "current 'version', 'paidUntil', and 'claimUrl'.",
+            "/list). Returns the live 'url', 'status' ('live', " +
+            "'resting' past a daily limit, or 'offline'), current " +
+            "'version', 'paidUntil', today's 'usage' against its " +
+            "limits with extra requests left, 'balanceUsd', " +
+            "'spentTodayUsd', 'dailyLimitUsd', 'domain', and " +
+            "'claimUrl'.",
         notes: [
             "Free to call. Only returns pages owned by this workspace.",
+            "A resting page is back at 00:00 UTC, or at once after " +
+            "/traffic (up to a minute).",
         ],
         docsUrl: "https://docs.kavela.ai/docs/pages-api",
         categories: ["web-hosting"],
@@ -54,6 +59,18 @@ export default defineEndpoint({
                     app: $.optionalGet(res.body, "$.app") === true,
                     status: $.optionalGet(res.body, "$.status") ?? null,
                     paidUntil: $.optionalGet(res.body, "$.paid_until") ?? null,
+                    domain: $.optionalGet(res.body, "$.domain") ?? null,
+                    usage: $.optionalGet(res.body, "$.usage") ?? null,
+                    balanceUsd: $.optionalGet(res.body, "$.balance_usd") ??
+                        null,
+                    spentTodayUsd: $.optionalGet(
+                        res.body,
+                        "$.spent_today_usd",
+                    ) ?? null,
+                    dailyLimitUsd: $.optionalGet(
+                        res.body,
+                        "$.daily_limit_usd",
+                    ) ?? null,
                     claimUrl: $.optionalGet(res.body, "$.claim_url") ?? null,
                 } as Json,
             };

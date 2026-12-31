@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://mcp.kavela.ai/api/v3/pages/submissions",
+                "url": "{{request.url}}",
                 "body": {
                     "site_id": "d580027c-967c-435e-a459-ceee1f31feb7",
                     "since": "2026-12-30T08:00:00Z",

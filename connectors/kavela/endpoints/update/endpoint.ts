@@ -16,9 +16,8 @@ export default defineEndpoint({
             "static and form pages, or up to 200 files / 10 MB for " +
             "full apps, including index.html), 'rollbackVersion' " +
             "(revert to any of the last 10 published versions), or " +
-            "'offline' set to true (take the page offline; send " +
-            "'html', 'files', or 'rollbackVersion' to bring it back " +
-            "live). Works only on pages owned by your workspace.",
+            "'offline' set to true (take the page offline), or 'online' " +
+            "set to true (put the same version back). Works only on pages owned by your workspace.",
         notes: [
             "Free to call. Keeps the exact same URL and existing " +
             "paidUntil renewal date.",
@@ -36,9 +35,8 @@ export default defineEndpoint({
             "card numbers, OTPs, pages that redirect by themselves, " +
             "file fields in forms, and app-only files on static/form " +
             "pages are refused with no charge).",
-            "Taking a page offline pauses visitor access immediately " +
-            "but does not stop monthly renewal; call /release to stop " +
-            "renewals.",
+            "Taking a page offline stops visits within a minute but does " +
+            "not stop monthly renewal; call /release to stop renewals.",
         ],
         docsUrl: "https://docs.kavela.ai/docs/pages-api",
         categories: ["web-hosting"],
@@ -67,6 +65,12 @@ export default defineEndpoint({
                         : {}),
                     ...(body.offline !== undefined
                         ? { offline: body.offline }
+                        : {}),
+                    ...(body.online !== undefined
+                        ? { online: body.online }
+                        : {}),
+                    ...(body.dropSavedFields !== undefined
+                        ? { drop_saved_fields: body.dropSavedFields }
                         : {}),
                 } as Json,
             });

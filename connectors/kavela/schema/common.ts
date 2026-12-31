@@ -23,11 +23,11 @@ const zSlug = z.string().max(30).optional().describe(
     "Words for the address, for example q4-report. Six random characters are added.",
 );
 
-export const zPublishBody = z.strictObject({
-    html: zHtml.optional(),
-    files: zFiles.optional(),
-    slug: zSlug,
-});
+/** One page or a built site, never both and never neither. */
+export const zPublishBody = z.union([
+    z.strictObject({ html: zHtml, slug: zSlug }),
+    z.strictObject({ files: zFiles, slug: zSlug }),
+]);
 
 /** A page takes 50, an app 200: Kavela knows which one siteId names. */
 export const zUpdateFiles = z.array(zFile).min(1).max(200).describe(
@@ -45,3 +45,34 @@ export const zPublishAppBody = z.strictObject({
 });
 
 export const zSiteBody = z.strictObject({ siteId: zSiteId });
+
+export const zManageBody = z.strictObject({
+    siteId: zSiteId,
+    action: z.string().min(1).max(60).describe(
+        "The management action to run (such as balance.set, data reads or writes, versions, secrets, access, schedules, WhatsApp, payments, or domain purchase); see docs for the full list.",
+    ),
+    input: z.record(z.string(), z.unknown()).optional().describe(
+        "What the action takes, as the docs list it.",
+    ),
+});
+
+export const zCreditsBody = z.strictObject({
+    siteId: zSiteId,
+    usd: z.int().min(1).max(500).describe("Whole US dollars to add."),
+});
+
+export const zTrafficBody = z.strictObject({
+    siteId: zSiteId,
+    packs: z.int().min(1).max(100).describe("Packs of 100,000 requests."),
+});
+
+export const zDomainBody = z.strictObject({
+    siteId: zSiteId,
+    hostname: z.string().min(4).max(253).describe(
+        "A domain the user owns, as in shop.example.com.",
+    ),
+});
+
+export const zDomainIdBody = z.strictObject({
+    domainId: z.uuid().describe("The domain's domainId, from /domain."),
+});

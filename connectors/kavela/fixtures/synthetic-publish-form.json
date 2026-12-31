@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://mcp.kavela.ai/api/v3/pages/publish-form",
+                "url": "{{request.url}}",
                 "body": {
                     "html": "<!doctype html><title>Q4 report</title><h1>Q4 report</h1>",
                     "renews": true

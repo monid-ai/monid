@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://mcp.kavela.ai/api/v3/pages/update",
+                "url": "{{request.url}}",
                 "body": {
                     "site_id": "d580027c-967c-435e-a459-ceee1f31feb7",
                     "html": "<!doctype html><title>Q4 report</title><h1>Q4 report</h1>"

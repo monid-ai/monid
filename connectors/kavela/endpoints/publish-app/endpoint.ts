@@ -15,34 +15,18 @@ export default defineEndpoint({
         summary: "Deploy a web app with login, tables, routes, and AI; " +
             "$4.49 first month, $1.20/mo.",
         description:
-            "Deploy, publish, and host a multi-user web app (up to 200 " +
-            "files, 10 MB total, with index.html) at a live HTTPS URL " +
-            "with Kavela's built-in backend: user sign-in, saved " +
-            "database tables, server routes, file storage, and an " +
-            "optional in-app AI assistant. Pass 'files' and an " +
-            "optional 'slug'. For a plain HTML app, `import { kavela } " +
-            'from "@kavela/sdk"` works by name inside `<script ' +
-            'type="module">` with no build step: put `kapp.json` at ' +
-            'the top level for tables (e.g. `{"name":"Book ' +
-            'club","entities":[{"name":"books","fields":{"title":"text"}}]}`), ' +
-            "include a sign-in button calling `await " +
-            "kavela.auth.signIn()` from a real click before " +
-            "`kavela.data.create` / `kavela.data.list`, and add an " +
-            "optional assistant in `agents/agent.md` (first line `# " +
-            "Name`, rest instructions; never public) called via " +
-            "`kavela.chat.send({ thread: kavela.chat.newThread(), " +
-            "message, onEvent })` from a real click, reading streamed " +
-            'text in `onEvent` (`e.type === "text"`). Server routes ' +
-            "also work before a claim when built with Vite using " +
-            "`@kavela/sdk/vite` (`public/kapp.json`, root " +
-            "`agents/agent.md`, upload `dist`). Returns 'siteId', " +
-            "'url', 'version', 'paidUntil', and a 'claimUrl' that can " +
-            "be used once (also returned by /get). Costs $4.49 for " +
-            "publishing and the first month, then renews at " +
-            "$1.20/month until released or claimed, with free updates " +
-            "and rollbacks via /update. Docs and SDK reference: " +
-            "https://docs.kavela.ai/docs/pages-api and " +
-            "https://mcp.kavela.ai/sdk/calls.md",
+            "Deploy and host a multi-user web app (200 files, 10 MB, " +
+            "with index.html) at a live HTTPS URL with sign-in, saved " +
+            "tables, server routes, live rooms, WhatsApp, payments, " +
+            "and an optional AI assistant. Pass 'files' and optional " +
+            "'slug'. In plain HTML <script type=\"module\">, import { " +
+            'kavela } from "@kavela/sdk" works with no build: declare ' +
+            "tables in kapp.json, call kavela.auth.signIn() on a " +
+            "click, and add agents/agent.md (# Name on line 1; read " +
+            "replies in onEvent on a click). Build server routes with " +
+            "Vite (@kavela/sdk/vite, upload dist). Costs $4.49 first " +
+            "month, then $1.20/month; use /manage, /credits, /traffic, " +
+            "and /domain for full control.",
         notes: [
             "Charges $4.49 at publish (includes the first month), then " +
             "renews at $1.20/month (reported via observed usage on the " +
@@ -58,29 +42,25 @@ export default defineEndpoint({
             "spend the visitor's own Kavela credits, must start from a " +
             "click (otherwise Kavela prompts first), and stream into " +
             "onEvent rather than the returned promise.",
-            "Live rooms, waking the assistant from a server route, a " +
-            "row's 'tell the maker' email, server secrets, Stripe " +
-            "payments, custom domains, badge removal, maker-funded " +
-            "visitor AI, search indexing, and traffic past per-page " +
-            "limits open after claiming via claimUrl.",
-            "If claimFirst is returned (live rooms, WhatsApp, or " +
-            "server secrets), those features stay off until claimed; " +
-            "tell the user to open claimUrl right away.",
-            "Per-page limits until claimed (isolated per app): 1,000 " +
-            "page loads, 5,000 requests, and 10,000 rows written per " +
-            "day, plus 100 MB saved data; kept out of search engines " +
-            "until claimed. Updates are free (up to 50/24h, last 10 " +
-            "versions kept).",
-            "Claiming via claimUrl moves the app and its saved data " +
-            "into the user's Kavela account with no publishing fee, " +
-            "stops Monid renewals after the paid month, and ends Monid " +
-            "API access for that app. Ended apps and their data are " +
-            "deleted 30 days after going offline.",
             "Refused with no charge: apps asking for passwords, card " +
             "numbers, or one-time codes outside Kavela sign-in, and " +
             "pages that redirect by themselves. For a static HTML page " +
             "($0.20/month) use /publish; for a /_submit form page " +
             "($1.20/month) use /publish-form.",
+            "Each page includes 1,000 page loads or 5,000 requests a " +
+            "day (every image, script, and data call counts as 1; " +
+            "server route calls count as 4), plus 10,000 rows written " +
+            "a day, 100 MB saved data, and 1 GB files; past daily " +
+            "traffic limits the page rests until 00:00 UTC unless you " +
+            "buy extra requests with /traffic ($1.50 per 100,000).",
+            "Claiming is optional. Only two things need it: showing up " +
+            "in search engines, and an email on each new row. claimUrl " +
+            "moves the page, its data, and unused balance into the " +
+            "user's own Kavela account, ends renewals after the paid " +
+            "month, and ends Monid access.",
+            "If nextSteps is returned, each line names the one call a " +
+            "part of the app still needs (balance, server keys, a " +
+            "WhatsApp number).",
         ],
         docsUrl: "https://docs.kavela.ai/docs/pages-api",
         categories: ["web-hosting"],
@@ -165,7 +145,7 @@ export default defineEndpoint({
             const siteId = at("$.site_id");
             if (
                 res === undefined || res.status < 200 || res.status >= 300 ||
-                typeof siteId !== "string"
+                typeof siteId !== "string" || siteId === ""
             ) {
                 logger.warn("kavela publish unanswered", {
                     status: res?.status ?? 0,
@@ -186,12 +166,8 @@ export default defineEndpoint({
                     version: at("$.version") ?? null,
                     paidUntil: at("$.paid_until") ?? null,
                     claimUrl: at("$.claim_url") ?? null,
-                    ...(Array.isArray(at("$.claim_first"))
-                        ? {
-                            claimFirst: at("$.claim_first"),
-                            claimFirstNote: String(at("$.claim_first_note"))
-                                .replace("claim_url", "claimUrl"),
-                        }
+                    ...(Array.isArray(at("$.next_steps"))
+                        ? { nextSteps: at("$.next_steps") }
                         : {}),
                     claimNote: typeof note === "string"
                         ? note.replace("claim_url", "claimUrl")
@@ -241,7 +217,7 @@ export default defineEndpoint({
             const siteId = at("$.site_id");
             if (
                 res === undefined || res.status < 200 || res.status >= 300 ||
-                typeof siteId !== "string"
+                typeof siteId !== "string" || siteId === ""
             ) {
                 logger.warn("kavela publish unanswered", {
                     status: res?.status ?? 0,
@@ -262,12 +238,8 @@ export default defineEndpoint({
                     version: at("$.version") ?? null,
                     paidUntil: at("$.paid_until") ?? null,
                     claimUrl: at("$.claim_url") ?? null,
-                    ...(Array.isArray(at("$.claim_first"))
-                        ? {
-                            claimFirst: at("$.claim_first"),
-                            claimFirstNote: String(at("$.claim_first_note"))
-                                .replace("claim_url", "claimUrl"),
-                        }
+                    ...(Array.isArray(at("$.next_steps"))
+                        ? { nextSteps: at("$.next_steps") }
                         : {}),
                     claimNote: typeof note === "string"
                         ? note.replace("claim_url", "claimUrl")

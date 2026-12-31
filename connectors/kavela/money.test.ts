@@ -11,7 +11,8 @@ import { assertEquals, assertRejects } from "@std/assert";
 
 /** The money, on the real engine against a Kavela in memory that keeps its
  *  own book: whatever is lost on the way, both books say the same, and no
- *  page is left without an owner. */
+ *  page is left without an owner. Prices: https://docs.kavela.ai/docs/pages-api
+ *  (checked 2026-12-31). */
 const PRICE: Record<string, number> = {
     "publish": 0.2,
     "publish-form": 1.2,
@@ -27,6 +28,7 @@ function kavela() {
     /** What happens to the next answers, one each; then all goes well. */
     const weather: ("lost" | "never sent" | "busy" | number)[] = [];
     const given = new Set<string>();
+    const closed = new Set<string>(), gone_ = new Set<string>();
     const fetch = (async (url: string | URL | Request, init?: RequestInit) => {
         const path = String(url).split("/").pop()!;
         const key = new Headers(init?.headers).get("idempotency-key");
@@ -47,14 +49,21 @@ function kavela() {
         }
         if (path === "release") {
             const page = pages.get(String(body.publish_key));
+            closed.add(String(body.publish_key));
             if (!page) return Response.json({ status: "given_up" });
             if (!given.has(String(body.publish_key))) {
                 given.add(String(body.publish_key));
                 billed -= page.charged_usd as number;
+                gone_.add(String(body.publish_key));
             }
             return Response.json({ status: "given_up" });
         }
         const id = key ?? crypto.randomUUID();
+        if (closed.has(id)) {
+            return Response.json({ error: { code: "key_used" } }, {
+                status: 409,
+            });
+        }
         if (!pages.has(id)) {
             billed += PRICE[path];
             pages.set(id, {
@@ -67,8 +76,7 @@ function kavela() {
                 claim_note: "Give the user claim_url to keep it.",
                 ...(path === "publish-app"
                     ? {
-                        claim_first: ["live rooms"],
-                        claim_first_note: "Tell the user to open claim_url.",
+                        next_steps: ["Add balance with /credits."],
                     }
                     : {}),
             });
@@ -82,6 +90,8 @@ function kavela() {
         sent,
         weather,
         given,
+        /** Pages still online: what was given up is not. */
+        up: () => [...pages.keys()].filter((x) => !gone_.has(x)).length,
         billed: () => Math.round(billed * 100) / 100,
     };
 }
@@ -157,8 +167,7 @@ for (const endpoint of Object.keys(PRICE)) {
                 claimNote: "Give the user claimUrl to keep it.",
                 ...(endpoint === "publish-app"
                     ? {
-                        claimFirst: ["live rooms"],
-                        claimFirstNote: "Tell the user to open claimUrl.",
+                        nextSteps: ["Add balance with /credits."],
                     }
                     : {}),
             });
@@ -312,7 +321,7 @@ Deno.test("kavela#publish-app: never answered, it is given up: no page, no charg
     }) as typeof fetch;
     const engine = await load("publish-app", deaf);
     await assertRejects(() => engine.run(input("publish-app")));
-    assertEquals([k.pages.size, k.given.size, k.billed()], [1, 1, 0]);
+    assertEquals([k.up(), k.given.size, k.billed()], [0, 1, 0]);
     const last = k.sent.at(-1)!;
     assertEquals(last.path, "release");
     assertEquals(last.body, { publish_key: k.sent[0].key });

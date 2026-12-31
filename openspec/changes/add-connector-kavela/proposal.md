@@ -9,11 +9,13 @@ rents by the month, which the resource lifecycle already models (saperly).
 
 ## What Changes
 
-- **connectors/kavela**: 8 endpoints (`publish`, `publish-form`,
-  `publish-app`, `update`, `answers`, `list`, `get`, `release`); Bearer auth;
-  every upstream call is a POST with a JSON body.
+- **connectors/kavela**: 13 endpoints (`publish`, `publish-form`,
+  `publish-app`, `update`, `answers`, `list`, `get`, `release`, `manage`,
+  `credits`, `traffic`, `domain`, `domain-release`); Bearer auth; every
+  upstream call is a POST with a JSON body.
 - **`kavela/page` resource**: rent of one month from the day it was made, 0.20
   on the card; a page with a form and a full app report 1.20.
+- **`kavela/domain` resource**: the user's own domain on a page, 5.00 a month.
 - **connectors/categories.ts**: new leaf `web-hosting`.
 
 ## Capabilities
@@ -22,6 +24,6 @@ rents by the month, which the resource lifecycle already models (saperly).
 
 ## Non-goals
 
-- Live rooms, custom domains, card payments and secrets: Kavela opens them to
-  the owner of a page once it is claimed.
+- Search indexing and an email on each new row: Kavela opens those two to the
+  owner of a page once it is claimed.
 - A live test: it needs Kavela's production key.

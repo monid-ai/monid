@@ -16,8 +16,10 @@ export default defineEndpoint({
         notes: [
             "Free to call. The month already paid for is kept and not " +
             "refunded; the page stays online until paidUntil.",
-            "To take a page offline immediately before paidUntil, call " +
-            "/update with offline set to true as well.",
+            "To take a page offline before paidUntil, call /update with " +
+            "offline set to true as well (up to a minute to show).",
+            "A domain on the page is released with it. Unspent page " +
+            "balance is lost, so spend or claim it first.",
             "Export any needed form answers with /answers before the " +
             "page goes offline; an ended page and its saved data are " +
             "permanently deleted 30 days after going offline.",

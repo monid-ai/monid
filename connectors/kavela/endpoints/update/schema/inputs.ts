@@ -10,4 +10,10 @@ export const zUpdateBody = z.strictObject({
         "Put this earlier version back online.",
     ),
     offline: z.literal(true).optional().describe("Take the page offline."),
+    online: z.literal(true).optional().describe(
+        "Put a page taken offline back as it was.",
+    ),
+    dropSavedFields: z.literal(true).optional().describe(
+        "With files: publish even though kapp.json drops fields that hold data.",
+    ),
 });

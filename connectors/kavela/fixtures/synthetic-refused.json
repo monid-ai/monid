@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://mcp.kavela.ai/api/v3/pages/publish",
+                "url": "{{request.url}}",
                 "body": {
                     "html": "<input type=password>",
                     "renews": true
