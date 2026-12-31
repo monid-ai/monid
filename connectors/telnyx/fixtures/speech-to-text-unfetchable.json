@@ -1,0 +1,28 @@
+{
+    "name": "speech-to-text-unfetchable",
+    "description": "Recorded live 2026-12-30: a `file_url` that answers with a redirect. Telnyx does not follow it and answers 400 with `{error: {message}}`.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "file_url": "https://github.com/openai/whisper/raw/main/tests/jfk.flac",
+                    "model": "distil-whisper/distil-large-v2",
+                    "response_format": "verbose_json"
+                }
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "code": null,
+                        "message": "failed to get file_url https://github.com/openai/whisper/raw/main/tests/jfk.flac",
+                        "type": "invalid_request_error",
+                        "param": null
+                    }
+                }
+            }
+        }
+    ]
+}
