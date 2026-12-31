@@ -1,0 +1,76 @@
+# kookabox-connector (delta)
+
+## ADDED Requirements
+
+### Requirement: The box is an owned resource
+`kookabox#create-box` SHALL provision `kookabox/box`, `kookabox#delete-box`
+SHALL release it, and every other endpoint that takes a `box_id` SHALL be gated
+on owning it.
+
+#### Scenario: Create provisions
+- **WHEN** `create-box` receives a 201 with an `id` and `created_at`
+- **THEN** `resources.provisions` carries one seed whose `externalId` is the id
+
+#### Scenario: A box without a readable id
+- **WHEN** a 201 carries no `id`
+- **THEN** the run fails, and never reports that nothing was made
+
+#### Scenario: A foreign box never reaches KookaBox
+- **WHEN** an endpoint runs with a `box_id` the workspace does not own
+- **THEN** it answers 404 with empty usage and makes no upstream call
+
+### Requirement: Calls are free and the box is metered
+Every endpoint SHALL declare `UsageModelKind.FREE`. The resource SHALL declare
+one meter, `box-time`, that consumes `cost_so_far` in Australian dollars.
+
+#### Scenario: The meter is the box's own cost
+- **WHEN** the box answers `cost_so_far: 0.0001485`
+- **THEN** `box-time` consumes 0.0001485
+
+#### Scenario: A failed read does not bill zero
+- **WHEN** the read is non-2xx, or `cost_so_far` is null
+- **THEN** the meter throws
+
+#### Scenario: A later period is not billed twice
+- **WHEN** the window starts a day or more after the box was created
+- **THEN** the meter throws
+
+### Requirement: Release settles before it deletes
+`release` SHALL stop the box, wait until its last seconds are counted, read the
+cost, delete the box and return the cost as `settledUsage`.
+
+#### Scenario: A failed cost read
+- **WHEN** the read before the delete is neither 2xx nor 404
+- **THEN** `release` throws and nothing is deleted
+
+#### Scenario: Release is idempotent
+- **WHEN** the box is already gone
+- **THEN** it reports the box released, without `settledUsage`
+
+### Requirement: The shared account stays private
+No answer SHALL carry `created_by`, or a message about the balance, key or
+limits of Monid's KookaBox account.
+
+#### Scenario: An account refusal
+- **WHEN** KookaBox answers `top_up_required`, `card_required` or `unauthorized`
+- **THEN** the output is a retryable `provider_unavailable`
+
+#### Scenario: No room
+- **WHEN** KookaBox answers `account_limit` or `machine_full`
+- **THEN** the output is a retryable `at_capacity`
+
+### Requirement: Trial sizes and sleep
+`create-box` SHALL refuse more than 1 vCPU, 1024 MB of memory or 1024 MB of disk
+before the wire, and SHALL send `sleep_after_seconds: 900` when none is given.
+
+#### Scenario: A bigger box
+- **WHEN** `create-box` runs with `resources.cpu: 2`
+- **THEN** the run fails INVALID_INPUT
+
+### Requirement: File contents cannot run
+`write-file` SHALL send the content as one quoted shell word and the path as an
+environment variable.
+
+#### Scenario: Shell syntax in the content
+- **WHEN** the content is `it's $(id)`
+- **THEN** the file holds exactly that text

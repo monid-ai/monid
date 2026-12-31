@@ -1,0 +1,105 @@
+{
+    "name": "kookabox-list-images",
+    "description": "The images, the first two.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/images"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "list",
+                    "data": [
+                        {
+                            "name": "base",
+                            "object": "image",
+                            "title": "Base",
+                            "description": "Ubuntu with Node.js, Python, git and a C/C++ compiler. A good start for anything.",
+                            "publisher": "KookaBox",
+                            "version": "2026-12-21",
+                            "size_mb": 1318,
+                            "tools": [
+                                {
+                                    "name": "Node.js",
+                                    "version": "24.24.0"
+                                },
+                                {
+                                    "name": "Python",
+                                    "version": "3.12.3"
+                                },
+                                {
+                                    "name": "git",
+                                    "version": "2.43.0"
+                                },
+                                {
+                                    "name": "GCC (C and C++)",
+                                    "version": "13.3.0"
+                                },
+                                {
+                                    "name": "Ubuntu",
+                                    "version": "24.04.5"
+                                },
+                                {
+                                    "name": "npm",
+                                    "version": "11.21.3"
+                                },
+                                {
+                                    "name": "pip",
+                                    "version": "24.0"
+                                },
+                                {
+                                    "name": "curl",
+                                    "version": "8.5.0"
+                                },
+                                {
+                                    "name": "make",
+                                    "version": "4.3"
+                                },
+                                {
+                                    "name": "bash",
+                                    "version": "5.2.21"
+                                }
+                            ],
+                            "versions": [
+                                {
+                                    "version": "2026-12-21",
+                                    "status": "available",
+                                    "notes": "`npm install -g` works without root. Codex runs its commands without a second sandbox."
+                                },
+                                {
+                                    "version": "2026-12-20",
+                                    "status": "retired",
+                                    "notes": "Moves from Node.js 18 to 24. Adds a C and C++ compiler, and the libraries Chromium needs."
+                                },
+                                {
+                                    "version": "2026-12-16",
+                                    "status": "retired",
+                                    "notes": "The first version."
+                                }
+                            ]
+                        },
+                        {
+                            "name": "benchmark-toolchain",
+                            "object": "image",
+                            "title": "Benchmark toolchain (temporary)",
+                            "description": "For our own benchmark run. Will be removed.",
+                            "publisher": "StarSling",
+                            "version": "2026-12-28",
+                            "size_mb": 3974,
+                            "tools": [],
+                            "versions": [
+                                {
+                                    "version": "2026-12-28",
+                                    "status": "available",
+                                    "notes": "Temporary, for docs/benchmarks"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

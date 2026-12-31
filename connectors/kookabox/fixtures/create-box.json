@@ -1,0 +1,64 @@
+{
+    "name": "kookabox-create-box",
+    "description": "A new box, running. The account owner is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/boxes",
+                "body": {
+                    "name": "demo",
+                    "resources": {
+                        "cpu": 0.5,
+                        "memory_mb": 512
+                    },
+                    "sleep_after_seconds": 900
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "id": "a1b2c3d4e5f6",
+                    "object": "box",
+                    "status": "running",
+                    "name": "demo",
+                    "metadata": {},
+                    "resources": {
+                        "cpu": 0.5,
+                        "memory_mb": 512,
+                        "disk_mb": 1024
+                    },
+                    "image": "base",
+                    "image_version": "2026-12-21",
+                    "snapshot_id": null,
+                    "packages": null,
+                    "created_at": 1798472393,
+                    "timeout_seconds": null,
+                    "on_timeout": null,
+                    "expires_at": null,
+                    "sleep_after_seconds": 900,
+                    "slept_at": null,
+                    "wake_on_visit": false,
+                    "start_command": null,
+                    "stopped_for": null,
+                    "price_per_hour": 0.007128,
+                    "cost_so_far": 0,
+                    "spend_limit": null,
+                    "preview_url_template": "https://{port}-a1b2c3d4e5f6.kookabox.app/",
+                    "private_previews": false,
+                    "preview_key": null,
+                    "network": {
+                        "mode": "open",
+                        "allow": []
+                    },
+                    "created_by": {
+                        "id": "user_owner",
+                        "name": "Account Owner",
+                        "self": true,
+                        "left": false
+                    }
+                }
+            }
+        }
+    ]
+}

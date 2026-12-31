@@ -530,6 +530,15 @@
         "kling#text-to-video/kling-2.6",
         "kling#text-to-video/kling-3.0",
         "kling#text-to-video/kling-3.0-turbo",
+        "kookabox#create-box",
+        "kookabox#delete-box",
+        "kookabox#get-box",
+        "kookabox#list-images",
+        "kookabox#read-file",
+        "kookabox#read-program",
+        "kookabox#run-command",
+        "kookabox#start-program",
+        "kookabox#write-file",
         "leewou#brands/collaborations",
         "leewou#creators/audience-overlap",
         "leewou#creators/contacts",
@@ -906,6 +915,7 @@
     ],
     "resources": [
         "heygen/voice",
+        "kookabox/box",
         "saperly/phone-number",
         "tilion/browser-session"
     ]

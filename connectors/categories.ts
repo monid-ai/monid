@@ -412,4 +412,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to pull pay data, including salary by company and " +
             "level, benefits, visa filings, and more.",
     },
+    {
+        // Linux machines an agent runs code in (kookabox).
+        id: "code-sandboxes",
+        displayName: "Code Sandboxes",
+        description:
+            "Isolated Linux machines an agent runs commands and code in, " +
+            "keeps files in and serves apps from.",
+    },
 ]);
