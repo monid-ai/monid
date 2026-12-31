@@ -14,8 +14,9 @@ export default defineEndpoint({
         summary: "Read a file from a box.",
         description:
             "Read a text or base64 file from a box, from its start. Wakes a " +
-            "sleeping box. `size` is the whole file's size in bytes, and " +
-            "`truncated` says whether there is more. When `found` is false, " +
+            "sleeping box. `size` is the whole file's size in bytes, or null " +
+            "when Linux doesn't tell it, and `truncated` says whether there " +
+            "is more. When `found` is false, " +
             "`message` says why.",
         docsUrl: "https://docs.kookabox.dev/api-reference/boxes/exec",
     },
@@ -36,14 +37,21 @@ export default defineEndpoint({
             return {
                 ...data.input,
                 body: {
-                    // the sizes go to stderr, the content to stdout
+                    // The first head stops at a file that can't be read, which
+                    // a pipe would hide. Then the sizes go to stderr and the
+                    // content to stdout. One byte more than asked for shows
+                    // whether there is more: files in /proc have size 0.
                     command: 'case "$MONID_PATH" in /*) ;; ' +
                         '*) MONID_PATH="/workspace/$MONID_PATH";; esac; ' +
                         'if [ ! -f "$MONID_PATH" ] || ' +
                         '[ ! -r "$MONID_PATH" ]; then ' +
                         'echo "There is no readable file at this path." >&2; ' +
                         "exit 1; fi; " +
-                        'echo "$MONID_MAX $(stat -Lc %s "$MONID_PATH")" >&2; ' +
+                        'head -c "$MONID_MAX" "$MONID_PATH" > /dev/null ' +
+                        "|| exit 1; " +
+                        'echo "$MONID_MAX ' +
+                        '$(head -c $((MONID_MAX + 1)) "$MONID_PATH" | wc -c) ' +
+                        '$(stat -Lc %s "$MONID_PATH")" >&2; ' +
                         'head -c "$MONID_MAX" "$MONID_PATH"' + encode,
                     env: {
                         MONID_PATH: body.path,
@@ -71,13 +79,13 @@ export default defineEndpoint({
             if (exit !== 0) {
                 return { found: false, message: stderr.trim() } as Json;
             }
-            const [max, size] = stderr.trim().split(" ").map(Number);
+            const [max, read, size] = stderr.trim().split(" ").map(Number);
             return {
                 found: true,
                 content: $.optionalStr(data.output, "$.stdout") ?? "",
-                size,
+                size: read <= max ? read : size > max ? size : null,
                 // KookaBox cuts long output too, sometimes below max_bytes
-                truncated: size > max ||
+                truncated: read > max ||
                     $.optionalGet(data.output, "$.truncated") === true,
             } as Json;
         },

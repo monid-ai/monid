@@ -25,7 +25,7 @@ const read = (body: Record<string, Json>, res: Record<string, Json>) =>
 Deno.test("kookabox#read-file: content and size", async () => {
     const result = await read(
         { path: "a.json" },
-        { stdout: '{"a": 1}', stderr: "100000 8\n" },
+        { stdout: '{"a": 1}', stderr: "100000 8 8\n" },
     );
     assertEquals(result.output, {
         found: true,
@@ -39,7 +39,7 @@ Deno.test("kookabox#read-file: content and size", async () => {
 Deno.test("kookabox#read-file: the start of a longer file, and none at all", async () => {
     const part = await read(
         { path: "b", encoding: "base64", max_bytes: 3 },
-        { stdout: "AP8Q", stderr: "3 9\n" },
+        { stdout: "AP8Q", stderr: "3 4 9\n" },
     );
     assertEquals(part.output, {
         found: true,
@@ -47,10 +47,21 @@ Deno.test("kookabox#read-file: the start of a longer file, and none at all", asy
         size: 9,
         truncated: true,
     });
+    // a file in /proc: Linux says 0 bytes, and there is more
+    const proc = await read(
+        { path: "/proc/version", max_bytes: 3 },
+        { stdout: "Lin", stderr: "3 4 0\n" },
+    );
+    assertEquals(proc.output, {
+        found: true,
+        content: "Lin",
+        size: null,
+        truncated: true,
+    });
     // KookaBox cut the output itself
     const cut = await read(
         { path: "b", max_bytes: 1_000_000 },
-        { stdout: "x", stderr: "1000000 1000000\n", truncated: true },
+        { stdout: "x", stderr: "1000000 1000000 1000000\n", truncated: true },
     );
     assertEquals((cut.output as { truncated: boolean }).truncated, true);
     const message = "There is no readable file at this path.";
@@ -77,7 +88,7 @@ Deno.test("kookabox#read-file: at most a million bytes", async () => {
     });
     const result = await read(
         { path: "a", max_bytes: 1_000_000 },
-        { stdout: "", stderr: "1000000 0\n" },
+        { stdout: "", stderr: "1000000 0 0\n" },
     );
     assertEquals(result.httpStatus, 200);
 });

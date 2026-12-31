@@ -151,21 +151,25 @@ Deno.test("kookabox/box: without a cost to settle, nothing is deleted", async ()
         await assertRejects(
             () => resource.release(ROW),
             Error,
-            "no cost to settle",
+            "so it was not deleted",
         );
     }
 });
 
 Deno.test("kookabox/box: a box older than a year doesn't bill its first year again", async () => {
-    const release = async (date: string) =>
+    const release = async (date: string, cost: Json = 10.1) =>
         (await (await load(
             ["POST", "/stop", 200, box(0)],
-            ["GET", "", 200, box(10.1), date],
+            ["GET", "", 200, box(cost), date],
             ["DELETE", "", 200, { id: ID, deleted: true }],
         )).release(ROW)).settledUsage;
     assertEquals(await release("Tue, 28 Dec 2027 15:39:52 GMT"), {
         "box-time": { credit: "default", amount: 10.1 },
     });
     assertEquals(await release("Tue, 28 Dec 2027 15:39:53 GMT"), undefined);
-    assertEquals(await release("Tue, 01 Feb 2028 01:00:00 GMT"), undefined);
+    // no cost is needed when none is returned
+    assertEquals(
+        await release("Tue, 01 Feb 2028 01:00:00 GMT", null),
+        undefined,
+    );
 });

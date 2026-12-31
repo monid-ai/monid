@@ -44,7 +44,8 @@ cost, delete the box and return the cost as `settledUsage`.
 - **THEN** `release` throws and nothing is deleted
 
 #### Scenario: No cost to settle
-- **WHEN** the read before the delete is 2xx and `cost_so_far` is null
+- **WHEN** the read before the delete is 2xx, the box is younger than 365 days and
+  `cost_so_far` is null
 - **THEN** `release` throws and nothing is deleted
 
 #### Scenario: The delete worked but its answer was lost

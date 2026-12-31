@@ -154,10 +154,6 @@ export default defineResource({
             }
             const settled: { credit: string; amount: number }[] = [];
             if (before.status !== 404) {
-                const cost = utils.json.optionalGet(
-                    before.body,
-                    "$.cost_so_far",
-                );
                 // the answer's own Date header, as "Tue, 22 Dec 2026
                 // 01:04:03 GMT": a closed term has no clock
                 const [, day, name, yearText, time] =
@@ -174,16 +170,26 @@ export default defineResource({
                                     2) / 5,
                             ) + Number(day) - 1 - 719468) * 86400 +
                     hours * 3600 + minutes * 60 + seconds;
-                if (
-                    typeof cost !== "number" || !Number.isFinite(cost) ||
-                    cost < 0 || month < 1 || !Number.isFinite(now)
-                ) {
+                if (month < 1 || !Number.isFinite(now)) {
                     throw new Error(
-                        "kookabox box has no cost to settle, so it was not " +
+                        "kookabox box has an unknown age, so it was not " +
                             "deleted",
                     );
                 }
                 if (now < data.resource.data.created_at + 365 * 86400) {
+                    const cost = utils.json.optionalGet(
+                        before.body,
+                        "$.cost_so_far",
+                    );
+                    if (
+                        typeof cost !== "number" || !Number.isFinite(cost) ||
+                        cost < 0
+                    ) {
+                        throw new Error(
+                            "kookabox box has no cost to settle, so it was " +
+                                "not deleted",
+                        );
+                    }
                     settled.push({ credit: "default", amount: cost });
                 }
             }
