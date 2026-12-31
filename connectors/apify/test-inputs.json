@@ -110,6 +110,26 @@
             }
         ]
     },
+    "brandofsacrifice/google-play-reviews-scraper": {
+        "appIdOrUrl": "com.spotify.music",
+        "maxReviews": 5
+    },
+    "brandofsacrifice/greenhouse-jobs-scraper": {
+        "boardOrUrl": "cloudflare",
+        "maxJobs": 5
+    },
+    "brandofsacrifice/sam-gov-contracts-scraper": {
+        "source": "usaspending",
+        "maxItems": 5
+    },
+    "brandofsacrifice/shopify-products-scraper": {
+        "storeDomainOrUrl": "gymshark.com",
+        "maxProducts": 5
+    },
+    "brandofsacrifice/workday-jobs-scraper": {
+        "orgOrUrl": "linear",
+        "maxJobs": 5
+    },
     "burbn/google-shopping-scraper": {
         "searchQuery": "usb cable",
         "limit": 10
@@ -284,7 +304,7 @@
         "max_pages": 1
     },
     "johnvc/naver-search-api": {
-        "query": "서울 맛집",
+        "query": "\uc11c\uc6b8 \ub9db\uc9d1",
         "maxResultsPerQuery": 2
     },
     "johnvc/scrape-yandex": {
