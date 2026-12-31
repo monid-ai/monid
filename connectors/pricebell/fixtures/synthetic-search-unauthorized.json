@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-search-unauthorized",
+    "description": "SYNTHETIC 401 for pricebell#search: the error envelope of PriceBell's OpenAPI (`error.code` unauthorized) for an invalid key sent upstream.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.pricebell.dev/api/v1/search?query=airpods+pro+2&marketplace=us"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "unauthorized",
+                        "message": "Missing or invalid API key."
+                    }
+                }
+            }
+        }
+    ]
+}

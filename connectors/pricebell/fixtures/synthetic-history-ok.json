@@ -1,0 +1,48 @@
+{
+    "name": "synthetic-history-ok",
+    "description": "SYNTHETIC happy chain for pricebell#history. Body from PriceBell's OpenAPI example; the URL is the query string the engine emits. Replace via `deno task record` when PRICEBELL_API_KEY exists.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.pricebell.dev/api/v1/history?google_product_id=6883422599141817139&marketplace=us"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "google_product_id": "6883422599141817139",
+                    "marketplace": "us",
+                    "currency": "USD",
+                    "lowest_price": 189.99,
+                    "highest_price": 249,
+                    "average_price": 212.99,
+                    "history_days": 90,
+                    "history_limited": false,
+                    "history": [
+                        {
+                            "price": 249,
+                            "in_stock": true,
+                            "coupon": null,
+                            "seller": "Best Buy",
+                            "checked_at": "2026-10-01T09:30:35.002Z"
+                        },
+                        {
+                            "price": 189.99,
+                            "in_stock": true,
+                            "coupon": null,
+                            "seller": "Best Buy",
+                            "checked_at": "2026-10-24T08:00:10.913Z"
+                        },
+                        {
+                            "price": 199.99,
+                            "in_stock": true,
+                            "coupon": null,
+                            "seller": "Best Buy",
+                            "checked_at": "2026-11-03T08:00:12.441Z"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
