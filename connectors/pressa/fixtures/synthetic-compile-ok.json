@@ -1,0 +1,35 @@
+{
+    "name": "synthetic-compile-ok",
+    "description": "Recorded from a local run of Pressa's own API code on a Pro account; ids, host and signature replaced, long text trimmed. A finished PDF: beside the document it carries the account's `usage` and an editor link.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "latex": "\\documentclass{article}\\usepackage{booktabs}\\begin{document}\\section*{Quarterly summary}\\begin{tabular}{lr}\\toprule Region & Revenue \\\\ \\midrule North & 1200 \\\\ South & 950 \\\\ \\bottomrule\\end{tabular}\\end{document}"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "job_id": "00000000-0000-4000-8000-000000000001",
+                    "pdf_url": "https://api.pressa.dev/api/v1/pdfs/00000000-0000-4000-8000-000000000001?sig=REDACTED&exp=1798653337",
+                    "expires_at": "2026-12-30T17:55:37Z",
+                    "pages": 1,
+                    "compilation_time_ms": 500,
+                    "assets_count": 0,
+                    "assets_total_bytes": 0,
+                    "stored_assets_used": [],
+                    "ephemeral_assets_used": [],
+                    "usage": {
+                        "plan": "pro",
+                        "compilations_this_month": 1,
+                        "monthly_limit": 2000
+                    },
+                    "studio_url": "/studio/REDACTED"
+                }
+            }
+        }
+    ]
+}

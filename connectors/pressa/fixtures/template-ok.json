@@ -1,0 +1,159 @@
+{
+    "name": "template-ok",
+    "description": "One template read in full, recorded from production; long strings and arrays trimmed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/public_templates/classic-invoice"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "template": {
+                        "slug": "classic-invoice",
+                        "title": "Classic invoice",
+                        "category": "invoice",
+                        "summary": "A traditional serif invoice with ruled lines and small-caps labels. Calm and formal.",
+                        "pairs_with": [
+                            "purchase-order",
+                            "packing-slip"
+                        ],
+                        "document": "invoice",
+                        "design": "Classic",
+                        "colors": [
+                            "navy",
+                            "burgundy"
+                        ],
+                        "page_url": "https://pressa.dev/templates/invoice?design=classic-invoice",
+                        "preview_image_url": "https://pressa.dev/template-previews/classic-invoice.png",
+                        "render_url": "https://api.pressa.dev/api/v1/public_templates/classic-invoice/render",
+                        "description": "A traditional layout set in Charter: your business name with \"Invoice\" in small capitals across from it, the invoice number, dates and terms in a neat column, a fine accent rule, then a ruled item table and the totals, all calculated from quantity, unit price and tax rate. Payment details and notes close the page. It takes exactly the same data as the other invoice designs.",
+                        "instructions": "Send quantity, unit_price and tax_rate as numbers (tax_rate in percent, e.g. 8.5); the template computes every amount, so never send totals. currency is a code such as USD, EUR or GBP. Keep each description to one line where possible. Do not invent prices, bank details or payment terms; ask the user for any that are missing.",
+                        "compiler": "pdflatex",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "currency": {
+                                    "type": "string"
+                                },
+                                "items": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "unit_price": {
+                                                "type": "number"
+                                            },
+                                            "quantity": {
+                                                "type": "number"
+                                            },
+                                            "description": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "unit_price",
+                                            "quantity"
+                                        ]
+                                    }
+                                },
+                                "tax_rate": {
+                                    "type": "number"
+                                },
+                                "seller": {
+                                    "type": "object",
+                                    "properties": {
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "address": {
+                                            "type": "string"
+                                        },
+                                        "email": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "name",
+                                        "address"
+                                    ]
+                                },
+                                "invoice_number": {
+                                    "type": "string"
+                                },
+                                "issue_date": {
+                                    "type": "string"
+                                },
+                                "due_date": {
+                                    "type": "string"
+                                },
+                                "payment_terms": {
+                                    "type": "string"
+                                },
+                                "client": {
+                                    "type": "object",
+                                    "properties": {
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "address": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "name",
+                                        "address"
+                                    ]
+                                },
+                                "payment_details": {
+                                    "type": "string"
+                                },
+                                "notes": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "currency",
+                                "items"
+                            ]
+                        },
+                        "sample_data": {
+                            "seller": {
+                                "name": "Northwind Studio",
+                                "address": "48 Harbor Lane, Portland, OR 97209",
+                                "email": "user@example.com"
+                            },
+                            "client": {
+                                "name": "Acme Robotics Inc.",
+                                "address": "1200 Market Street, Suite 400, San Francisco, CA 94103"
+                            },
+                            "invoice_number": "2026-0142",
+                            "issue_date": "September 25, 2026",
+                            "due_date": "October 25, 2026",
+                            "payment_terms": "Net 30",
+                            "currency": "USD",
+                            "tax_rate": 8.5,
+                            "items": [
+                                {
+                                    "description": "Product design sprint: discovery workshop and user interviews",
+                                    "quantity": 1,
+                                    "unit_price": 4800
+                                },
+                                {
+                                    "description": "UI design, dashboard and settings screens",
+                                    "quantity": 36,
+                                    "unit_price": 150
+                                }
+                            ],
+                            "payment_details": "Bank transfer to Northwind Studio LLC, First Harbor Bank, account 0012 3456 789, routing 123456789. Please include the invoice number.",
+                            "notes": "Thank you for working with us. Late payments accrue 1.5% interest per month after the due date."
+                        },
+                        "latex_with_placeholders": "% Classic invoice - Pressa public template (MIT). https://pressa.dev/templates/invoice?design=classic-invoice\n% Line totals, subtotal, tax and total are computed from the data, each rounded to the\n% currency's minor unit (cents, whole yen) as printed, so the printed numbers add up.\n% Unit prices keep up to 4 decimals for items priced below a cent.\n\\documentclass[10pt,a4paper]{article}\n\\usepackage[T1]{fontenc}\n\\usepackage{charter}\n\\usepackage[margin=20mm,top=18mm]{geometry}\n\\usepackage[table]{xco",
+                        "license": "MIT"
+                    }
+                }
+            }
+        }
+    ]
+}

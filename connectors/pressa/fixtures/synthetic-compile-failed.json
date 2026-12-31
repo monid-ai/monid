@@ -1,0 +1,41 @@
+{
+    "name": "synthetic-compile-failed",
+    "description": "Recorded from a local run of Pressa's own API code on a Pro account; ids, host and signature replaced, long text trimmed. A compile that failed on a missing package: a 422 with the diagnosis and the TeX log.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "latex": "\\documentclass{article}\\begin{document}\\section*{Quarterly summary}\\begin{tabular}{lr}\\toprule Region & Revenue \\\\ \\midrule North & 1200 \\\\ South & 950 \\\\ \\bottomrule\\end{tabular}\\end{document}"
+                }
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "error": "compilation_failed",
+                    "message": "\\toprule is undefined because the 'booktabs' package was not loaded.",
+                    "log": "This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex)\nentering extended mode\n(./document.tex\nLaTeX2e <2025-11-01>\nL3 programming layer <2026-01-19>\n(/usr/local/texlive/2025/texmf-dist/tex/latex/base/article.cls\nDocument Class: article 2025/01/22 v1.4n Standard LaTeX document class\n(/usr/local/texlive/2025/texmf-dist/tex/latex/base/size10.clo))\n(/usr/local/texlive/2025/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def)\nNo file document.aux.\n! Undefined cont",
+                    "line": 1,
+                    "plan": "pro",
+                    "usage": {
+                        "plan": "pro",
+                        "compilations_this_month": 1,
+                        "monthly_limit": 2000
+                    },
+                    "diagnosis": {
+                        "error_class": "missing_package",
+                        "summary": "\\toprule is undefined because the 'booktabs' package was not loaded.",
+                        "suggested_fix": "Add \\usepackage{booktabs} to the preamble, before \\begin{document}.",
+                        "suggested_package": "booktabs",
+                        "symbol": "\\toprule",
+                        "line": 1,
+                        "retryable": true
+                    },
+                    "retryable": true,
+                    "agent_hint": "Add \\usepackage{booktabs} to the preamble, before \\begin{document}. Apply this fix to the LaTeX source and call compile again yourself - do not ask the user to fix LaTeX."
+                }
+            }
+        }
+    ]
+}

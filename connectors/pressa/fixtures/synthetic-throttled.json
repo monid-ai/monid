@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-throttled",
+    "description": "The per-minute throttle: the body Pressa's rate limiter builds, written from its code.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "error": "rate_limit",
+                    "message": "Too many requests (100 per 60 seconds). Retry in 24 seconds.",
+                    "retry_after": 24,
+                    "retryable": true
+                }
+            }
+        }
+    ]
+}

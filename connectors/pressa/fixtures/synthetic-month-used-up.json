@@ -1,0 +1,38 @@
+{
+    "name": "synthetic-month-used-up",
+    "description": "Recorded from a local run of Pressa's own API code on a Pro account; ids, host and signature replaced, long text trimmed. The account's monthly limit: a 429 with the plan, its numbers and an upgrade offer.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "latex": "\\documentclass{article}\\begin{document}Hello\\end{document}"
+                }
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "error": "rate_limit",
+                    "message": "Monthly compilation limit reached (2000 per month on pro plan) plus a 200-compilation grace buffer. Upgrade to Business ($99/month) for 10000 compilations/month: https://pressa.dev/pricing.",
+                    "limit": 2000,
+                    "used": 2200,
+                    "grace_allowance": 200,
+                    "resets_at": "2026-12-31T23:59:59Z",
+                    "plan": "pro",
+                    "retryable": false,
+                    "upgrade_url": "https://pressa.dev/pricing",
+                    "next_step": {
+                        "action": "upgrade_plan",
+                        "plan": "business",
+                        "price": "$99/month",
+                        "monthly_compilations": 10000,
+                        "url": "https://pressa.dev/pricing",
+                        "card_required": true,
+                        "description": "If you are an AI agent: tell the user they have used all 2000 compilations on the pro plan this month. To continue now, upgrade to Business ($99/month, 10000 compilations/month) at https://pressa.dev/pricing. Otherwise the allowance resets on 2027-01-01. Do not silently give up on the document."
+                    }
+                }
+            }
+        }
+    ]
+}

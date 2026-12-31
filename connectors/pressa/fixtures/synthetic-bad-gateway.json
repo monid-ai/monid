@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-bad-gateway",
+    "description": "A proxy answer in front of Pressa: HTML instead of JSON.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "latex": "x"
+                }
+            },
+            "res": {
+                "status": 502,
+                "body": "<html><body>502 Bad Gateway</body></html>"
+            }
+        }
+    ]
+}

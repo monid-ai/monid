@@ -1,0 +1,45 @@
+{
+    "name": "synthetic-compile-missing-characters",
+    "description": "Recorded from a local run of Pressa's own API code on a Pro account; ids, host and signature replaced, long text trimmed. A PDF made without the letters its font lacks.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "latex": "\\documentclass{article}\\usepackage{fontspec}\\begin{document}Hello مرحبا\\end{document}",
+                    "compiler": "xelatex"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "job_id": "00000000-0000-4000-8000-000000000001",
+                    "pdf_url": "https://api.pressa.dev/api/v1/pdfs/00000000-0000-4000-8000-000000000001?sig=REDACTED&exp=1798653339",
+                    "expires_at": "2026-12-30T17:55:39Z",
+                    "pages": 1,
+                    "compilation_time_ms": 813,
+                    "assets_count": 0,
+                    "assets_total_bytes": 0,
+                    "stored_assets_used": [],
+                    "ephemeral_assets_used": [],
+                    "usage": {
+                        "plan": "pro",
+                        "compilations_this_month": 3,
+                        "monthly_limit": 2000
+                    },
+                    "studio_url": "/studio/REDACTED",
+                    "missing_characters": {
+                        "count": 5,
+                        "characters": "م ر ح ب ا",
+                        "scripts": [
+                            "Arabic"
+                        ],
+                        "message": "5 different characters are missing from the PDF because the document's fonts do not have them: م ر ح ب ا. The PDF compiled, but this text is not in it; fix the source and compile again before giving the PDF to anyone. For Arabic use xelatex with \\usepackage{polyglossia}\\setdefaultlanguage{english}\\setotherlanguage{arabic}\\newfontfamily\\arabicfont{Amiri}[Script=Arabic] and put the text in \\textarabic{...}, which also sets it right to left."
+                    },
+                    "warning": "5 different characters are missing from the PDF because the document's fonts do not have them: م ر ح ب ا. The PDF compiled, but this text is not in it; fix the source and compile again before giving the PDF to anyone. For Arabic use xelatex with \\usepackage{polyglossia}\\setdefaultlanguage{english}\\setotherlanguage{arabic}\\newfontfamily\\arabicfont{Amiri}[Script=Arabic] and put the text in \\textarabic{...}, which also sets it right to left."
+                }
+            }
+        }
+    ]
+}

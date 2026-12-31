@@ -1,0 +1,26 @@
+{
+    "name": "synthetic-source-too-large",
+    "description": "Recorded from a local run of Pressa's own API code on a Pro account; ids, host and signature replaced, long text trimmed. A source over the size limit: a 413 with both numbers and the plan. The request here is shortened.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "latex": "\\documentclass{article}"
+                }
+            },
+            "res": {
+                "status": 413,
+                "body": {
+                    "error": "latex_too_large",
+                    "message": "LaTeX source is 320023 bytes, but your pro plan allows max 307200 bytes per document.",
+                    "size_bytes": 320023,
+                    "limit": 307200,
+                    "plan": "pro",
+                    "upgrade_url": "https://pressa.dev/pricing"
+                }
+            }
+        }
+    ]
+}

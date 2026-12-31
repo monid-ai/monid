@@ -254,6 +254,13 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Generate music, including full tracks from natural language, and more.",
     },
     {
+        id: "document-generation",
+        displayName: "Document Generation",
+        description:
+            "Generate finished documents as PDF: invoices, resumes, letters, " +
+            "reports, certificates, and typeset papers.",
+    },
+    {
         id: "speech",
         displayName: "Speech",
         description:

@@ -1,0 +1,43 @@
+{
+    "name": "synthetic-render-invalid-data",
+    "description": "Recorded from a local run of Pressa's own API code on a Pro account; ids, host and signature replaced, long text trimmed. Data that does not match the template's schema: a 422 before anything is compiled.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/api/v1/public_templates/classic-invoice/render",
+                "body": {
+                    "data": {
+                        "currency": "USD",
+                        "items": [
+                            {
+                                "description": "Design",
+                                "quantity": "two",
+                                "unit_price": 100
+                            }
+                        ]
+                    }
+                }
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "error": "schema_validation_failed",
+                    "message": "Provided data does not match the template schema.",
+                    "missing_fields": [
+                        "tax_rate",
+                        "seller"
+                    ],
+                    "type_errors": [
+                        {
+                            "field": "items[0].quantity",
+                            "expected": "number",
+                            "got": "string"
+                        }
+                    ],
+                    "schema_url": "https://api.pressa.dev/api/v1/public_templates/classic-invoice"
+                }
+            }
+        }
+    ]
+}
