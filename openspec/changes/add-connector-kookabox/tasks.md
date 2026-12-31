@@ -19,7 +19,8 @@
       the prices in them are from before the price change of 2026-12-30
 - [x] 3.2 Replay tests: ownership gate, schema gates, refusals, files, programs,
       the meter and release
-- [x] 3.3 Live tests gated on `KOOKABOX_API_KEY`, which spend nothing
+- [x] 3.3 Live tests gated on `KOOKABOX_API_KEY`: refusals for each endpoint, and
+      one box through all of them, for less than A$0.001
 - [ ] 3.4 Live run against production with Monid's key
 
 ## 4. Before go-live

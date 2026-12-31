@@ -37,22 +37,25 @@ export default defineEndpoint({
             return {
                 ...data.input,
                 body: {
-                    // The first head stops at a file that can't be read, which
-                    // a pipe would hide. Then the sizes go to stderr and the
-                    // content to stdout. One byte more than asked for shows
-                    // whether there is more: files in /proc have size 0.
+                    // The file is read once, into a copy, so the sizes fit the
+                    // content while a program still writes the file. The copy
+                    // is in memory where that works: a full disk can still be
+                    // read. One byte more than asked for shows whether there
+                    // is more: files in /proc have size 0. The sizes go to
+                    // stderr and the content to stdout.
                     command: 'case "$MONID_PATH" in /*) ;; ' +
                         '*) MONID_PATH="/workspace/$MONID_PATH";; esac; ' +
                         'if [ ! -f "$MONID_PATH" ] || ' +
                         '[ ! -r "$MONID_PATH" ]; then ' +
                         'echo "There is no readable file at this path." >&2; ' +
                         "exit 1; fi; " +
-                        'head -c "$MONID_MAX" "$MONID_PATH" > /dev/null ' +
-                        "|| exit 1; " +
-                        'echo "$MONID_MAX ' +
-                        '$(head -c $((MONID_MAX + 1)) "$MONID_PATH" | wc -c) ' +
+                        "MONID_TMP=$(mktemp -p /dev/shm 2>/dev/null || mktemp) " +
+                        "|| exit 1; trap 'rm -f \"$MONID_TMP\"' EXIT; " +
+                        'head -c $((MONID_MAX + 1)) "$MONID_PATH" ' +
+                        '> "$MONID_TMP" || exit 1; ' +
+                        'echo "$MONID_MAX $(stat -c %s "$MONID_TMP") ' +
                         '$(stat -Lc %s "$MONID_PATH")" >&2; ' +
-                        'head -c "$MONID_MAX" "$MONID_PATH"' + encode,
+                        'head -c "$MONID_MAX" "$MONID_TMP"' + encode,
                     env: {
                         MONID_PATH: body.path,
                         MONID_MAX: String(body.max_bytes),
