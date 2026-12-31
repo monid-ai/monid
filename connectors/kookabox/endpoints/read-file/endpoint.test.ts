@@ -15,11 +15,29 @@ import {
 
 const input = { pathParams, body: { path: "a" } };
 const path = `/boxes/${ID}/exec`;
+/** Checks the whole command too: one read into a copy, then its sizes. */
 const read = (body: Record<string, Json>, res: Record<string, Json>) =>
     run(
         "read-file",
         { pathParams, body },
-        answer("POST", path, 200, { exit_code: 0, timed_out: false, ...res }),
+        answer("POST", path, 200, { exit_code: 0, timed_out: false, ...res }, {
+            command: 'case "$MONID_PATH" in /*) ;; ' +
+                '*) MONID_PATH="/workspace/$MONID_PATH";; esac; ' +
+                'if [ ! -f "$MONID_PATH" ] || [ ! -r "$MONID_PATH" ]; then ' +
+                'echo "There is no readable file at this path." >&2; ' +
+                "exit 1; fi; " +
+                "MONID_TMP=$(mktemp -p /dev/shm 2>/dev/null || mktemp) " +
+                "|| exit 1; trap 'rm -f \"$MONID_TMP\"' EXIT; " +
+                'head -c $((MONID_MAX + 1)) "$MONID_PATH" > "$MONID_TMP" ' +
+                '|| exit 1; echo "$MONID_MAX $(stat -c %s "$MONID_TMP") ' +
+                '$(stat -Lc %s "$MONID_PATH")" >&2; ' +
+                'head -c "$MONID_MAX" "$MONID_TMP"' +
+                (body.encoding === "base64" ? " | base64 -w0" : ""),
+            env: {
+                MONID_PATH: body.path,
+                MONID_MAX: String(body.max_bytes ?? 100_000),
+            },
+        }),
     );
 
 Deno.test("kookabox#read-file: content and size", async () => {
