@@ -412,4 +412,11 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to pull pay data, including salary by company and " +
             "level, benefits, visa filings, and more.",
     },
+    {
+        id: "satellite-tracking",
+        displayName: "Satellite Tracking",
+        description:
+            "Orbital catalog lookup (CelesTrak GP/OMM) and SGP4 satellite " +
+            "location, look-angle, ground-track, and pass prediction.",
+    },
 ]);
