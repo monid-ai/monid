@@ -24,9 +24,7 @@ export default defineEndpoint({
             consumes: { credit: "contacts", amount: 1 },
         },
         estimate: ({ data }) => ({
-            counts: {
-                RESULT: (data.input.body as { limit?: number })?.limit ?? 25,
-            },
+            counts: { RESULT: data.input.body.limit },
         }),
         evidence: ({ data, utils }) => {
             const rows = utils.json.optionalGet(data.output, "$.data");

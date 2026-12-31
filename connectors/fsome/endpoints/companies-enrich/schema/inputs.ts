@@ -6,7 +6,7 @@ const zCompany = z.object({
         .optional(),
     allow_empty: z.boolean().describe(
         "true answers 200 with found: false when nothing matches; false answers 404.",
-    ).default(true),
+    ).optional(),
 }).strict();
 
 /** POST /companies/enrich body (https://fsome.com/api-docs, 2026-12-30). */
