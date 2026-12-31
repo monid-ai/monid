@@ -26,6 +26,10 @@ export default defineEndpoint({
             "resource at $0.20 for the first month, then $0.20/month " +
             "until released or claimed.",
         notes: [
+            "Large or built bundles can be passed via filesUrl (an " +
+            "HTTPS link to a .zip or .tar.gz containing index.html, " +
+            "including signed links from Monid file storage) instead of " +
+            "inline files, under the same file count and size limits.",
             "Charges $0.20 for the first month at publish, then renews " +
             "at $0.20/month from your Monid balance until released or " +
             "claimed; if your balance runs out, the page stays online " +
@@ -112,7 +116,13 @@ export default defineEndpoint({
                 method: "POST",
                 path: "/api/v3/pages/publish",
                 headers: { "Idempotency-Key": key },
-                body: { ...data.input.body!, renews: true },
+                body: {
+                    ...$.omit(data.input.body! as Json, ["filesUrl"]) as object,
+                    ...("filesUrl" in data.input.body!
+                        ? { files_url: data.input.body.filesUrl }
+                        : {}),
+                    renews: true,
+                } as Json,
             }).catch((error) => {
                 // Only a call that failed in transit: it may have arrived.
                 if (error?.retriable === true) return undefined;
@@ -181,7 +191,13 @@ export default defineEndpoint({
                 method: "POST",
                 path: "/api/v3/pages/publish",
                 headers: { "Idempotency-Key": key },
-                body: { ...data.input.body!, renews: true },
+                body: {
+                    ...$.omit(data.input.body! as Json, ["filesUrl"]) as object,
+                    ...("filesUrl" in data.input.body!
+                        ? { files_url: data.input.body.filesUrl }
+                        : {}),
+                    renews: true,
+                } as Json,
             }).catch((error) => {
                 // Only a call that failed in transit: it may have arrived.
                 if (error?.retriable === true) return undefined;

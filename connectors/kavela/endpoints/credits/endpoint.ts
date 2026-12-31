@@ -5,11 +5,12 @@ import { zCreditsBody } from "../../schema/common.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Add Page Balance",
-        summary: "Add prepaid balance ($1 to $500) to pay for AI, WhatsApp " +
-            "replies, and live rooms.",
+        summary: "Add prepaid balance ($1 to $50, max $50 unspent) for AI, " +
+            "WhatsApp, and live rooms.",
         description: "Add prepaid balance to a hosted page or app by passing " +
-            "'siteId' and 'usd' (whole dollars, 1 to 500; $1 for $1, " +
-            "no bonus, never expires). Pages start at $0. Balance pays " +
+            "'siteId' and 'usd' (whole dollars, 1 to 50 per call, up to " +
+            "$50 unspent balance on a page at once; $1 for $1, no " +
+            "bonus, never expires). Pages start at $0. Balance pays " +
             "for what the page uses: visitor AI answers (when " +
             "owner-funded; about $0.03 each), WhatsApp assistant " +
             "replies, scheduled AI runs, and live rooms ($0.10 for " +

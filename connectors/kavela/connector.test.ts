@@ -1,7 +1,9 @@
+import { directTransport, Engine } from "@monid/connector-engine";
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json, OwnedResource } from "@shared/core";
 import {
+    fixtureReader,
     loadFixture,
     loadResource,
     runEndpoint,
@@ -227,4 +229,38 @@ Deno.test("kavela/page: a full app pays the rent of one with data, and a claimed
         (await (await resource("get-claimed")).verify(MINE[0])).active,
         false,
     );
+});
+
+Deno.test("kavela: a site by link goes out under Kavela's name for it, on every call that takes one", async () => {
+    const filesUrl = "https://files.example.com/site.zip";
+    for (const name of ["publish", "publish-form", "publish-app", "update"]) {
+        const sent: Record<string, unknown>[] = [];
+        const engine = new Engine({
+            transport: directTransport({
+                params: () => Promise.resolve({ apiKey: "k" }),
+                fetch: ((_u: string, i?: RequestInit) => {
+                    sent.push(JSON.parse(String(i?.body)));
+                    return Promise.resolve(Response.json({
+                        error: { code: "bad_link", message: "No." },
+                    }, { status: 400 }));
+                }) as typeof fetch,
+            }),
+            resources: fixtureReader([{
+                resource: "kavela/page",
+                externalId: "d580027c-967c-435e-a459-ceee1f31feb7",
+                data: { url: "https://x.kavela.app/", form: false, app: true },
+            }]),
+            scopeKey: "w",
+        });
+        const unit = await engine.load(await testSealedUnit("kavela#" + name));
+        const r = await unit.run({
+            body: name === "update"
+                ? { siteId: "d580027c-967c-435e-a459-ceee1f31feb7", filesUrl }
+                : { filesUrl },
+        });
+        assertEquals([r.httpStatus, r.usage.credits], [400, {}] as never);
+        assertEquals(sent[0].files_url, filesUrl);
+        assertEquals("filesUrl" in sent[0], false);
+        assertEquals(sent[0].renews, name === "update" ? undefined : true);
+    }
 });

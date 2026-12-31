@@ -23,10 +23,17 @@ const zSlug = z.string().max(30).optional().describe(
     "Words for the address, for example q4-report. Six random characters are added.",
 );
 
-/** One page or a built site, never both and never neither. */
+export const zFilesUrl = z.url({ protocol: /^https$/ }).describe(
+    "HTTPS link to a .zip or .tar.gz archive (containing " +
+        "index.html) instead of pasting files; Monid file storage " +
+        "signed links work. Same file and size limits apply.",
+);
+
+/** One page, a built site or a link to one: exactly one of them. */
 export const zPublishBody = z.union([
     z.strictObject({ html: zHtml, slug: zSlug }),
     z.strictObject({ files: zFiles, slug: zSlug }),
+    z.strictObject({ filesUrl: zFilesUrl, slug: zSlug }),
 ]);
 
 /** A page takes 50, an app 200: Kavela knows which one siteId names. */
@@ -39,10 +46,10 @@ const zAppFiles = z.array(zFile).min(1).max(200).describe(
         "a kapp.json for its tables and an agents/agent.md for its assistant.",
 );
 
-export const zPublishAppBody = z.strictObject({
-    files: zAppFiles,
-    slug: zSlug,
-});
+export const zPublishAppBody = z.union([
+    z.strictObject({ files: zAppFiles, slug: zSlug }),
+    z.strictObject({ filesUrl: zFilesUrl, slug: zSlug }),
+]);
 
 export const zSiteBody = z.strictObject({ siteId: zSiteId });
 
@@ -58,7 +65,7 @@ export const zManageBody = z.strictObject({
 
 export const zCreditsBody = z.strictObject({
     siteId: zSiteId,
-    usd: z.int().min(1).max(500).describe("Whole US dollars to add."),
+    usd: z.int().min(1).max(50).describe("Whole US dollars to add."),
 });
 
 export const zTrafficBody = z.strictObject({

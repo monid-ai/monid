@@ -60,6 +60,9 @@ export default defineEndpoint({
                     site_id: body.siteId,
                     ...(body.html !== undefined ? { html: body.html } : {}),
                     ...(body.files !== undefined ? { files: body.files } : {}),
+                    ...(body.filesUrl !== undefined
+                        ? { files_url: body.filesUrl }
+                        : {}),
                     ...(body.rollbackVersion !== undefined
                         ? { rollback_version: body.rollbackVersion }
                         : {}),
