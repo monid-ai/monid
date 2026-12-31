@@ -1,0 +1,54 @@
+{
+    "name": "happy",
+    "description": "Recorded 2026-12-31 against https://sbaloancalculator.org/api/agent-search?q=dscr&limit=2&format=json.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=dscr&limit=2&format=json"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "query": "dscr",
+                    "count": 2,
+                    "results": [
+                        {
+                            "url": "https://sbaloancalculator.org/atlas/2027-sba-dscr-fee-waiver-study/",
+                            "title": "Late-2026 SBA 1.25× DSCR & FY 2027 Fee Waiver Study (Atlas)",
+                            "summary": "Interactive 2.5D SBA underwriting atlas covering SOP 50 10 8.1 1.25x DSCR floors, $5M 7(a) financed-fee ceilings, 50/40/10 SBA 504 structures, and FY 2027 fee waivers.",
+                            "keywords": [
+                                "atlas",
+                                "2027",
+                                "dscr",
+                                "1.25x",
+                                "fee waiver",
+                                "study",
+                                "504",
+                                "veteran express",
+                                "sop 50 10",
+                                "5000-881797"
+                            ]
+                        },
+                        {
+                            "url": "https://sbaloancalculator.org/sba-dscr-calculator/",
+                            "title": "SBA DSCR & Max Borrowing Power Calculator (1.25x vs. 1.15x)",
+                            "summary": "Calculate your exact Debt Service Coverage Ratio (EBITDA + add-backs - CapEx) against late-2026 Preferred Lender 1.25x underwriting and the 1.15x SBA statutory floor, and reverse-solve max loan size.",
+                            "keywords": [
+                                "dscr",
+                                "1.25x",
+                                "1.15x",
+                                "ebitda",
+                                "borrowing power",
+                                "underwriting",
+                                "acquisition",
+                                "cash flow",
+                                "plp"
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

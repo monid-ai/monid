@@ -412,4 +412,18 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to pull pay data, including salary by company and " +
             "level, benefits, visa filings, and more.",
     },
+    {
+        id: "ingredient-safety",
+        displayName: "Ingredient Safety",
+        description:
+            "Tools to decode and evaluate product ingredient labels, " +
+            "allergens, irritants, pet toxicity, and regulatory rules.",
+    },
+    {
+        id: "commercial-lending",
+        displayName: "Commercial Lending",
+        description:
+            "Tools to underwrite commercial and SBA loans, calculate " +
+            "DSCR, guarantee fees, and rate stress sensitivity.",
+    },
 ]);

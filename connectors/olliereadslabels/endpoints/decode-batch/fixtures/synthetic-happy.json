@@ -1,0 +1,79 @@
+{
+    "name": "synthetic-happy",
+    "description": "Synthetic paid 200 response matching the live Cloudflare Pages Function schema for POST /api/v1/decode-batch (2 items: cosmetic serum and sugar-free peanut butter with birch sugar/xylitol).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "batch_size": 2,
+                    "rail_used": "x402",
+                    "settled_amount_usd": "0.002",
+                    "results": [
+                        {
+                            "id": "sku-serum-01",
+                            "name": "Night Renewal Serum",
+                            "summary": {
+                                "flag_count": 2,
+                                "watch_count": 1,
+                                "clean_count": 3,
+                                "eu_annex_iii_allergen_count": 1,
+                                "irritant_count": 1,
+                                "pet_toxic_count": 0,
+                                "pregnancy_watch_count": 1,
+                                "endocrine_watch_count": 0
+                            },
+                            "matched": [
+                                {
+                                    "canonical_name": "Linalool",
+                                    "cas_number": "78-70-6",
+                                    "verdict": "flag",
+                                    "eu_annex_iii_allergen": true,
+                                    "url": "https://olliereadslabels.com/ingredients/linalool/"
+                                },
+                                {
+                                    "canonical_name": "Retinol",
+                                    "cas_number": "68-26-8",
+                                    "verdict": "watch",
+                                    "pregnancy_watch": true,
+                                    "url": "https://olliereadslabels.com/ingredients/retinol/"
+                                }
+                            ],
+                            "unmatched_count": 0,
+                            "pet_danger_level": "none"
+                        },
+                        {
+                            "id": "sku-pb-02",
+                            "name": "Sugar-Free Peanut Butter",
+                            "summary": {
+                                "flag_count": 1,
+                                "watch_count": 0,
+                                "clean_count": 2,
+                                "eu_annex_iii_allergen_count": 0,
+                                "irritant_count": 0,
+                                "pet_toxic_count": 1,
+                                "pregnancy_watch_count": 0,
+                                "endocrine_watch_count": 0
+                            },
+                            "matched": [
+                                {
+                                    "canonical_name": "Xylitol (Birch Sugar)",
+                                    "e_number": "E967",
+                                    "verdict": "flag",
+                                    "pet_toxic": true,
+                                    "url": "https://olliereadslabels.com/pets/xylitol-aliases/"
+                                }
+                            ],
+                            "unmatched_count": 1,
+                            "pet_danger_level": "high_danger"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

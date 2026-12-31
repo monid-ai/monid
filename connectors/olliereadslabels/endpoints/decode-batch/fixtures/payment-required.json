@@ -1,0 +1,50 @@
+{
+    "name": "payment-required",
+    "description": "Recorded 2026-12-31 against https://olliereadslabels.com/api/v1/decode-batch: unpaid POST returns HTTP 402 with x402 v2 and Stripe MPP challenge metadata.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "error": "payment_required",
+                    "message": "Payment of $0.002 USD required per batch call (up to 25 labels).",
+                    "price_usd": "0.002",
+                    "accepted_rails": ["stripe-mpp", "x402"],
+                    "payment_methods": {
+                        "stripe_mpp": {
+                            "header": "Authorization",
+                            "scheme": "Payment",
+                            "method": "stripe",
+                            "intent": "charge",
+                            "amount_usd": "0.002",
+                            "currency": "usd",
+                            "min_stripe_cents": 1
+                        },
+                        "x402": {
+                            "header": "PAYMENT-SIGNATURE",
+                            "legacy_header": "X-PAYMENT",
+                            "x402Version": 2,
+                            "accepts": [
+                                {
+                                    "scheme": "exact",
+                                    "network": "eip155:8453",
+                                    "maxAmountRequired": "2000",
+                                    "resource": "https://olliereadslabels.com/api/v1/decode-batch",
+                                    "payTo": "0xBA29c254EF4d003c9B1807cAFD58E004872B831C",
+                                    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                                    "description": "Batch decode up to 25 ingredient labels against Ollie's 332-concept ontology ($0.002/call)."
+                                }
+                            ]
+                        }
+                    },
+                    "free_alternative": "https://olliereadslabels.com/mcp",
+                    "discovery": "https://olliereadslabels.com/.well-known/x402.json"
+                }
+            }
+        }
+    ]
+}

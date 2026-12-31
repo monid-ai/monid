@@ -1,0 +1,20 @@
+{
+    "name": "synthetic-invalid-batch",
+    "description": "Synthetic HTTP 400 validation error returned before any payment challenge when a scenario fails server validation.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": "invalid_scenario",
+                    "index": 0,
+                    "message": "Scenario at index 0 (7a): loan_amount_usd must be <= 5000000."
+                }
+            }
+        }
+    ]
+}
