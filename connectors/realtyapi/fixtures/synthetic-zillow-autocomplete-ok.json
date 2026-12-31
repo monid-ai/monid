@@ -1,0 +1,32 @@
+{
+    "name": "synthetic-zillow-autocomplete-ok",
+    "description": "SYNTHETIC happy chain for realtyapi#zillow/autocomplete: HTTP 200 with the endpoint's result, 1 RESULT. Shapes from RealtyAPI's handler code (2026-12-11); values synthetic, trimmed to the fields the evidence reads plus a few for context. Replace via `deno task record` with REALTYAPI_API_KEY.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?query=Austin%2C+TX"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "source": "zillow_ws",
+                    "results": [
+                        {
+                            "display": "Austin, TX",
+                            "resultType": "Region",
+                            "metaData": {
+                                "regionId": 10221,
+                                "regionType": "city",
+                                "city": "Austin",
+                                "state": "TX",
+                                "lat": 30.2672,
+                                "lng": -97.7431
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

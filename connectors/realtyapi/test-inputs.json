@@ -1,0 +1,90 @@
+{
+    "zillow/pro/byaddress": {
+        "queryParams": {
+            "propertyaddress": "1875 AVONDALE Circle, Jacksonville, FL 32205"
+        }
+    },
+    "zillow/pro/byzpid": {
+        "queryParams": {
+            "zpid": "44471319"
+        }
+    },
+    "zillow/byaddress": {
+        "queryParams": {
+            "propertyaddress": "1875 AVONDALE Circle, Jacksonville, FL 32205"
+        }
+    },
+    "zillow/search/byaddress": {
+        "queryParams": {
+            "location": "Austin, TX",
+            "listingStatus": "For_Sale"
+        }
+    },
+    "zillow/search/bycoordinates": {
+        "queryParams": {
+            "latitude": "30.2672",
+            "longitude": "-97.7431",
+            "radius": "0.5",
+            "listingStatus": "For_Sale"
+        }
+    },
+    "zillow/pricehistory": {
+        "queryParams": {
+            "byzpid": "44466838"
+        }
+    },
+    "zillow/autocomplete": {
+        "queryParams": {
+            "query": "Austin, TX"
+        }
+    },
+    "realtor/details/byid": {
+        "queryParams": {
+            "property_id": "8955838462"
+        }
+    },
+    "realtor/details/byaddress": {
+        "queryParams": {
+            "address": "9504 Quail Village Ln, Austin, TX 78758"
+        }
+    },
+    "realtor/search/bylocation": {
+        "queryParams": {
+            "location": "Austin, TX",
+            "resultCount": 1
+        }
+    },
+    "realtor/search/bycoordinates": {
+        "queryParams": {
+            "latitude": 30.4108,
+            "longitude": -97.7177,
+            "radius": 1.5,
+            "resultCount": 1
+        }
+    },
+    "redfin/detailsbyaddress": {
+        "queryParams": {
+            "property_address": "166 W 22nd St Unit 1D, New York, NY 10011"
+        }
+    },
+    "redfin/detailsbyid": {
+        "queryParams": {
+            "property_id": "20739181",
+            "listing_id": "192575318"
+        }
+    },
+    "redfin/search/bycoordinates": {
+        "queryParams": {
+            "latitude": "30.2672",
+            "longitude": "-97.7431",
+            "radius": "1",
+            "searchType": "For_Sale",
+            "resultCount": 1
+        }
+    },
+    "redfin/housingmarkettrends": {
+        "queryParams": {
+            "location": "78701"
+        }
+    }
+}

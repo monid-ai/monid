@@ -1,0 +1,30 @@
+{
+    "name": "synthetic-zillow-search-byaddress-miss",
+    "description": "SYNTHETIC miss chain for realtyapi#zillow/search/byaddress: a place with no matching homes: an empty searchResults. RealtyAPI answers HTTP 200 and charges its credit; the evidence records 0. Shapes from RealtyAPI's handler code (2026-12-11); values synthetic, trimmed to the fields the evidence reads plus a few for context. Replace via `deno task record` with REALTYAPI_API_KEY.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?location=Austin%2C+TX&listingStatus=For_Sale"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "message": "200",
+                    "source": "zillow",
+                    "resultsCount": {
+                        "totalMatchingCount": 0,
+                        "ungroupedResultCount": 0,
+                        "scrapeable_count": 0
+                    },
+                    "pagesInfo": {
+                        "totalPages": 0,
+                        "currentPage": 1,
+                        "resultsPerPage": 200
+                    },
+                    "searchResults": []
+                }
+            }
+        }
+    ]
+}
