@@ -1,0 +1,51 @@
+{
+    "name": "synthetic-position",
+    "description": "SYNTHETIC — shaped from live Quetzal Labs AWS CelesTrak Lambda response for ISS (NORAD 25544).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/api/v1/satellites/position",
+                "body": {
+                    "norad_id": 25544
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "source_type": "celestrak_gp",
+                    "cached": false,
+                    "fetched_at": "2026-12-31T01:08:01.988Z",
+                    "satellite": {
+                        "object_name": "ISS (ZARYA)",
+                        "norad_cat_id": 25544,
+                        "object_id": "1998-067A",
+                        "epoch": "2026-12-30T12:54:43.558560",
+                        "inclination_deg": 51.6326,
+                        "eccentricity": 0.00064118,
+                        "mean_motion_rev_per_day": 15.50065,
+                        "orbital_period_min": 92.9
+                    },
+                    "position": {
+                        "timestamp_utc": "2026-12-31T01:08:02.732Z",
+                        "latitude_deg": -27.81052,
+                        "longitude_deg": -95.33453,
+                        "altitude_km": 427.847,
+                        "velocity_km_s": 7.653,
+                        "footprint_radius_km": 2272.2,
+                        "eci_km": {
+                            "x": 5617.818,
+                            "y": 2174.489,
+                            "z": -3157.561
+                        },
+                        "velocity_eci_km_s": {
+                            "vx": 0.4283,
+                            "vy": 5.916,
+                            "vz": 4.8358
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
