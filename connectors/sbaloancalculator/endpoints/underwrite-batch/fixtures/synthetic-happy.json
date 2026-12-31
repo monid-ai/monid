@@ -1,0 +1,74 @@
+{
+    "name": "synthetic-happy",
+    "description": "Synthetic paid 200 response matching the live Cloudflare Pages Function schema for POST /api/v1/underwrite-batch (2 scenarios: SBA 7(a) acquisition and SBA 504 25-yr CRE purchase).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "batch_size": 2,
+                    "rail_used": "x402",
+                    "settled_amount_usd": "0.005",
+                    "statutory_constants": {
+                        "wsj_prime_pct": 7.25,
+                        "sop_version": "SOP 50 10 8.1",
+                        "fee_notice": "5000-881797"
+                    },
+                    "results": [
+                        {
+                            "id": "acq-7a-base",
+                            "label": "HVAC Acquisition 7(a) Base",
+                            "program": "7a",
+                            "underwriting": {
+                                "loan_amount_usd": 450000,
+                                "financed_principal_usd": 459675,
+                                "interest_rate_pct": 10.25,
+                                "monthly_payment_usd": 6138.49,
+                                "annual_debt_service_usd": 73661.88,
+                                "guarantee_fee_usd": 9675
+                            },
+                            "dscr": {
+                                "ratio": 1.56,
+                                "passes_sop_115": true,
+                                "passes_plp_125": true
+                            },
+                            "rate_stress_100bps": {
+                                "stressed_rate_pct": 11.25,
+                                "stressed_monthly_payment_usd": 6396.65,
+                                "stressed_dscr": 1.5
+                            }
+                        },
+                        {
+                            "id": "cre-504-base",
+                            "label": "Warehouse Purchase 504 25-yr",
+                            "program": "504",
+                            "underwriting": {
+                                "project_cost_usd": 1200000,
+                                "bank_loan_usd": 600000,
+                                "cdc_debenture_usd": 480000,
+                                "borrower_equity_usd": 120000,
+                                "cdc_effective_rate_pct": 6.66,
+                                "combined_monthly_payment_usd": 7724.12,
+                                "annual_debt_service_usd": 92689.44
+                            },
+                            "dscr": {
+                                "ratio": 1.35,
+                                "passes_sop_115": true,
+                                "passes_plp_125": true
+                            },
+                            "rate_stress_100bps": {
+                                "stressed_bank_rate_pct": 8.5,
+                                "stressed_combined_monthly_payment_usd": 8112.45,
+                                "stressed_dscr": 1.28
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

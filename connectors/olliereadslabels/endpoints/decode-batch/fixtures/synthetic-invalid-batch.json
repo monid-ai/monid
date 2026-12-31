@@ -1,0 +1,20 @@
+{
+    "name": "synthetic-invalid-batch",
+    "description": "Synthetic HTTP 400 validation error returned before any payment challenge when an item payload fails server validation.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": "invalid_item",
+                    "index": 0,
+                    "message": "Item at index 0 requires a non-empty string 'ingredients_text'."
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,38 @@
+{
+    "name": "happy",
+    "description": "Recorded 2026-12-31 against https://olliereadslabels.com/api/agent-search?q=xylitol&limit=2&format=json.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=xylitol&limit=2&format=json"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "query": "xylitol",
+                    "count": 1,
+                    "results": [
+                        {
+                            "url": "https://olliereadslabels.com/pets/xylitol-aliases/",
+                            "title": "Dog Xylitol Aliases & Pet Emergency Reference",
+                            "summary": "Fast dog-safety reference and dose risk guide for xylitol, birch sugar, wood sugar, and E967 aliases in peanut butter, gum, toothpaste, and sugar-free foods.",
+                            "keywords": [
+                                "dog",
+                                "xylitol",
+                                "calculator",
+                                "birch sugar",
+                                "e967",
+                                "pet",
+                                "toxic",
+                                "aliases",
+                                "emergency",
+                                "label"
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

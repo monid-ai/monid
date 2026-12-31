@@ -1,0 +1,50 @@
+{
+    "name": "payment-required",
+    "description": "Recorded 2026-12-31 against https://sbaloancalculator.org/api/v1/underwrite-batch: unpaid POST returns HTTP 402 with x402 v2 and Stripe MPP challenge metadata.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "error": "payment_required",
+                    "message": "Payment of $0.005 USD required per batch underwriting call (up to 25 loan scenarios).",
+                    "price_usd": "0.005",
+                    "accepted_rails": ["stripe-mpp", "x402"],
+                    "payment_methods": {
+                        "stripe_mpp": {
+                            "header": "Authorization",
+                            "scheme": "Payment",
+                            "method": "stripe",
+                            "intent": "charge",
+                            "amount_usd": "0.005",
+                            "currency": "usd",
+                            "min_stripe_cents": 1
+                        },
+                        "x402": {
+                            "header": "PAYMENT-SIGNATURE",
+                            "legacy_header": "X-PAYMENT",
+                            "x402Version": 2,
+                            "accepts": [
+                                {
+                                    "scheme": "exact",
+                                    "network": "eip155:8453",
+                                    "maxAmountRequired": "5000",
+                                    "resource": "https://sbaloancalculator.org/api/v1/underwrite-batch",
+                                    "payTo": "0xBA29c254EF4d003c9B1807cAFD58E004872B831C",
+                                    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                                    "description": "Batch underwrite up to 25 SBA 7(a) and 504 loan scenarios with FY 2027 fees, DSCR, and +100bps stress sensitivity ($0.005/call)."
+                                }
+                            ]
+                        }
+                    },
+                    "free_alternative": "https://sbaloancalculator.org/mcp",
+                    "discovery": "https://sbaloancalculator.org/.well-known/x402.json"
+                }
+            }
+        }
+    ]
+}
