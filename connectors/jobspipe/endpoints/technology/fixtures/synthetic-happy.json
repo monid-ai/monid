@@ -1,0 +1,33 @@
+{
+    "name": "jobspipe#technologies/{slug} technology (synthetic)",
+    "description": "Synthetic /v1/technologies/{slug} answer shaped after the published response. JobsPipe sends no receipt here.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobspipe.dev/v1/technologies/postgresql"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "slug": "postgresql",
+                    "name": "PostgreSQL",
+                    "companies": 900,
+                    "jobs": 5000,
+                    "monthly": [
+                        {
+                            "month": "2026-11",
+                            "companies": 880
+                        }
+                    ],
+                    "top_countries": [
+                        {
+                            "code": "US",
+                            "jobs": 2000
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

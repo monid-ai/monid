@@ -2,8 +2,8 @@ import { defineEndpoint } from "@shared/core";
 import { zObjectOutput, zTikTokProfile } from "../../schema/outputs.ts";
 import { zUserProfileQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/user/profile (v2: every field TikTok returns) — the provider's flat
- *  $0.0005 per successful call, empty results included; errors are free. */
+/** GET /tiktok/user/profile (v2: every field TikTok returns) — billed per
+ *  completed call, also when it finds nothing; errors are free. */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok User Profile",

@@ -12,7 +12,9 @@ import {
 export const zSearchVideosQueryParams = z.object({
     query: zQuery,
     cursor: zCursor.optional(),
-    count: zCount(50, "default 30; TikTok may return fewer").optional(),
+    count: zCount(50).describe(
+        "Accepted, 1-50, but ignored: TikTok sets the page size, about 10.",
+    ).optional(),
     sort_by: z.enum(["relevance", "most-liked", "date-posted"]).describe(
         "Result order (default relevance). Send the same value on every " +
             "page; the cursor does not carry it.",
