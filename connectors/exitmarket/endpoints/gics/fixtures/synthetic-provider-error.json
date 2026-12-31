@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "SYNTHETIC: Exit Market answers 401 unauthorized; vendor non-2xx is data, zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://meepktcsivpiwhrojnkk.supabase.co/functions/v1/api/v1/gics"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "unauthorized",
+                        "message": "API key not found or revoked"
+                    }
+                }
+            }
+        }
+    ]
+}

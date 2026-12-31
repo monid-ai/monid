@@ -1,0 +1,30 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC chain for exitmarket /acquirers/history (replace via `deno task record`).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://meepktcsivpiwhrojnkk.supabase.co/functions/v1/api/v1/acquirers/history?country=US&name=Stryker+Corporation"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "filed": "2025-02-19",
+                            "target": "Inari Medical, Inc.",
+                            "gics": "35101010",
+                            "value_usd": 4900000000,
+                            "value_basis": "stated",
+                            "stake_pct": null,
+                            "source": "edgar",
+                            "filing_id": "0001193125-25-000000"
+                        }
+                    ],
+                    "charged_usd": 0.07
+                }
+            }
+        }
+    ]
+}

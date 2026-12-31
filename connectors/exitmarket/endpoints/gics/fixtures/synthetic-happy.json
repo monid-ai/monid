@@ -1,0 +1,25 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC chain for exitmarket /gics (replace via `deno task record`).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://meepktcsivpiwhrojnkk.supabase.co/functions/v1/api/v1/gics"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "code": "35101010",
+                            "en": "Health Care Equipment",
+                            "ko": "의료기기"
+                        }
+                    ],
+                    "charged_usd": 0
+                }
+            }
+        }
+    ]
+}

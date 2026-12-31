@@ -1,0 +1,27 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC chain for exitmarket /acquirers/search (replace via `deno task record`).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://meepktcsivpiwhrojnkk.supabase.co/functions/v1/api/v1/acquirers/search?q=stryker"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "name": "Stryker Corporation",
+                            "deals": 6,
+                            "domain": "stryker.com",
+                            "country": "US",
+                            "last_deal": "2025-02-19"
+                        }
+                    ],
+                    "charged_usd": 0
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,31 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC chain for exitmarket /market/deals (replace via `deno task record`).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://meepktcsivpiwhrojnkk.supabase.co/functions/v1/api/v1/market/deals?country=US&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "g8": "40203020",
+                            "sub": "Investment Banking & Brokerage",
+                            "filed": "2026-12-18",
+                            "value": null,
+                            "basis": null,
+                            "stake": null,
+                            "buyer": "Intercontinental Exchange, Inc.",
+                            "target": "MarketAxess Holdings Inc.",
+                            "country": "US"
+                        }
+                    ],
+                    "charged_usd": 0
+                }
+            }
+        }
+    ]
+}
