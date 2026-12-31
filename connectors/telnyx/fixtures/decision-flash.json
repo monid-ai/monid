@@ -1,0 +1,85 @@
+{
+    "name": "decision-flash",
+    "description": "Recorded live 2026-12-30: one question of each type (choice, noul, score) on telnyx/decision-flash. No `data` envelope; `usage.input_tokens` is the billed count.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "model": "telnyx/decision-flash",
+                    "state": "Our production calls are failing. Every customer is affected.",
+                    "questions": {
+                        "team": {
+                            "type": "choice",
+                            "instructions": "Choose the team that should handle this incident.",
+                            "criteria": {
+                                "billing": "Payments and refunds",
+                                "technical_support": "Service faults and technical problems",
+                                "sales": "New purchases"
+                            }
+                        },
+                        "production_incident": {
+                            "type": "noul",
+                            "instructions": "Does the message describe an active production incident?"
+                        },
+                        "urgency": {
+                            "type": "score",
+                            "instructions": "Rate operational urgency.",
+                            "criteria": [
+                                "Low",
+                                "Normal",
+                                "High",
+                                "Critical"
+                            ]
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "model": "telnyx/decision-flash",
+                    "answers": {
+                        "team": {
+                            "type": "choice",
+                            "choice": "technical_support",
+                            "probabilities": {
+                                "billing": 0.0012455723365210301,
+                                "technical_support": 0.9982328111674471,
+                                "sales": 0.000521616496032035
+                            },
+                            "confidence": 0.9872212492340443
+                        },
+                        "production_incident": {
+                            "type": "noul",
+                            "noul": 0.9991367213199615
+                        },
+                        "urgency": {
+                            "type": "score",
+                            "score": 2.644270015430876,
+                            "legend": {
+                                "0": "Low",
+                                "1": "Normal",
+                                "2": "High",
+                                "3": "Critical"
+                            },
+                            "probabilities": {
+                                "0": 0.006154928937575452,
+                                "1": 0.012764403057267327,
+                                "2": 0.311736391641863,
+                                "3": 0.6693442763632942
+                            },
+                            "confidence": 0.48130039795665547
+                        }
+                    },
+                    "usage": {
+                        "input_tokens": 436,
+                        "output_tokens": 3,
+                        "cached_input_tokens": 384
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,37 @@
+{
+    "name": "decision-too-long",
+    "description": "Recorded live 2026-12-30: `state` past the Flash context of about 16,000 tokens (20,000 digits on the wire, trimmed to ten here; replay matches method and url only). The API answers 422 with the JSON:API `errors[]` envelope.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "model": "telnyx/decision-flash",
+                    "state": "0123456789",
+                    "questions": {
+                        "blocked": {
+                            "type": "noul",
+                            "instructions": "Is work blocked?"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "errors": [
+                        {
+                            "code": "10027",
+                            "title": "Unprocessable Entity",
+                            "detail": "The classification service rejected the request.",
+                            "meta": {
+                                "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
