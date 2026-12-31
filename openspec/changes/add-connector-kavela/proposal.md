@@ -9,7 +9,7 @@ rents by the month, which the resource lifecycle already models (saperly).
 
 ## What Changes
 
-- **connectors/kavela**: 13 endpoints (`publish`, `publish-form`,
+- **connectors/kavela**: 15 endpoints (`publish`, `publish-form`,
   `publish-app`, `update`, `answers`, `list`, `get`, `release`, `manage`,
   `credits`, `traffic`, `domain`, `domain-release`,
   `whatsapp`, `whatsapp-release`); Bearer auth; every
