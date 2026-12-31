@@ -26,7 +26,8 @@ size, from `cost_so_far`.
 - `cost_so_far` counts from the box's creation, so the period is a year. A later
   period throws instead of billing the first one again.
 - It runs up to a minute behind. `release` stops the box, waits 70 seconds,
-  reads the final cost, and then deletes the box.
+  reads the final cost, and then deletes the box. If the delete's answer is
+  lost, it looks whether the box is gone and still returns the cost.
 - It leaves out disk beyond the account's free part.
 - It is `null` for an account that KookaBox doesn't charge yet. Then the meter
   throws, and `release` throws before it deletes the box.

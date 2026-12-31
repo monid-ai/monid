@@ -1,4 +1,4 @@
-import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { defineEndpoint, type Json, UsageModelKind } from "@shared/core";
 import { zBoxPathParams } from "../../schema/common.ts";
 import { zRunCommandBody } from "./schema/inputs.ts";
 
@@ -31,4 +31,16 @@ export default defineEndpoint({
         uses: [{ id: "kookabox/box", key: "$.pathParams.box_id" }],
     },
     usage: { model: { kind: UsageModelKind.FREE } },
+    output: {
+        fromResponse: ({ data, utils }) => {
+            // a failure after KookaBox began its answer comes with a 200 and
+            // without an exit code
+            if (
+                utils.json.optionalNum(data.output, "$.exit_code") === undefined
+            ) {
+                throw new Error("kookabox did not finish the command");
+            }
+            return data.output as Json;
+        },
+    },
 });

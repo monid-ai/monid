@@ -3,6 +3,7 @@ import {
     answer,
     assertGated,
     assertInvalid,
+    assertLateFailure,
     assertProviderError,
     FREE,
     ID,
@@ -31,6 +32,9 @@ Deno.test("kookabox#run-command: a failing command is an answer", async () => {
 Deno.test("kookabox#run-command: provider error", () =>
     assertProviderError("run-command", input, "POST", `/boxes/${ID}/exec`));
 
+Deno.test("kookabox#run-command: a failure inside a 200 is an error", () =>
+    assertLateFailure("run-command", input));
+
 Deno.test("kookabox#run-command: another workspace's box", () =>
     assertGated("run-command", input));
 
@@ -43,7 +47,13 @@ Deno.test("kookabox#run-command: at most 90 seconds", async () => {
     const result = await run(
         "run-command",
         timed(90),
-        answer("POST", `/boxes/${ID}/exec`, 200, {}, timed(90).body),
+        answer(
+            "POST",
+            `/boxes/${ID}/exec`,
+            200,
+            { exit_code: 0 },
+            timed(90).body,
+        ),
     );
     assertEquals(result.httpStatus, 200);
 });

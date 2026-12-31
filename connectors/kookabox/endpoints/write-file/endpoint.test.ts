@@ -4,6 +4,7 @@ import {
     answer,
     assertGated,
     assertInvalid,
+    assertLateFailure,
     assertProviderError,
     FREE,
     ID,
@@ -55,6 +56,9 @@ Deno.test("kookabox#write-file: base64 is decoded before the file is touched", a
 
 Deno.test("kookabox#write-file: provider error", () =>
     assertProviderError("write-file", input, "POST", path));
+
+Deno.test("kookabox#write-file: a failure inside a 200 is an error", () =>
+    assertLateFailure("write-file", input));
 
 Deno.test("kookabox#write-file: another workspace's box", () =>
     assertGated("write-file", input));

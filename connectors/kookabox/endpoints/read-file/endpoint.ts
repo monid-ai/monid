@@ -60,8 +60,15 @@ export default defineEndpoint({
     output: {
         fromResponse: ({ data, utils }) => {
             const $ = utils.json;
+            const exit = $.optionalNum(data.output, "$.exit_code");
+            // KookaBox answers 200 before a slow command ends, so a failure
+            // after that comes without an exit code. It says nothing about
+            // the file.
+            if (exit === undefined) {
+                throw new Error("kookabox did not finish reading the file");
+            }
             const stderr = $.optionalStr(data.output, "$.stderr") ?? "";
-            if ($.optionalNum(data.output, "$.exit_code") !== 0) {
+            if (exit !== 0) {
                 return { found: false, message: stderr.trim() } as Json;
             }
             const [max, size] = stderr.trim().split(" ").map(Number);
@@ -69,7 +76,9 @@ export default defineEndpoint({
                 found: true,
                 content: $.optionalStr(data.output, "$.stdout") ?? "",
                 size,
-                truncated: size > max,
+                // KookaBox cuts long output too, sometimes below max_bytes
+                truncated: size > max ||
+                    $.optionalGet(data.output, "$.truncated") === true,
             } as Json;
         },
     },

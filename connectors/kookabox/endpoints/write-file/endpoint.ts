@@ -8,8 +8,9 @@ import { zWriteFileBody } from "./schema/inputs.ts";
  * The content is one single-quoted shell word, in which nothing has a meaning
  * but the closing quote, and those are escaped. The path travels as an
  * environment variable. Base64 is decoded into a temporary file first, so
- * content that isn't valid leaves the old file as it was. The shell takes a command of at most 128 KiB, which
- * 30,000 characters stay under, quotes and UTF-8 included.
+ * content that isn't valid leaves the old file as it was. The shell takes a
+ * command of at most 128 KiB, which 30,000 characters stay under, quotes and
+ * UTF-8 included.
  */
 export default defineEndpoint({
     meta: {
@@ -56,6 +57,11 @@ export default defineEndpoint({
         fromResponse: ({ data, utils }) => {
             const $ = utils.json;
             const exit = $.optionalNum(data.output, "$.exit_code");
+            // a failure after KookaBox began its answer: the file may be
+            // written or not
+            if (exit === undefined) {
+                throw new Error("kookabox did not finish writing the file");
+            }
             if (exit !== 0) {
                 return {
                     written: false,

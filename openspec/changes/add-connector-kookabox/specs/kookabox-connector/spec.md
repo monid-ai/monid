@@ -47,8 +47,13 @@ cost, delete the box and return the cost as `settledUsage`.
 - **WHEN** the read before the delete is 2xx and `cost_so_far` is null
 - **THEN** `release` throws and nothing is deleted
 
+#### Scenario: The delete worked but its answer was lost
+- **WHEN** the delete fails and the box then answers 404
+- **THEN** `release` returns the cost it read before the delete
+
 #### Scenario: A box older than a year
-- **WHEN** the read's `Date` is 365 days or more after the box was created
+- **WHEN** the read's `Date` is 365 days or more after the box was created, to the
+  second
 - **THEN** the box is deleted and `release` returns no `settledUsage`
 
 #### Scenario: Release is idempotent
@@ -81,6 +86,10 @@ environment variable.
 #### Scenario: Shell syntax in the content
 - **WHEN** the content is `it's $(id)`
 - **THEN** the file holds exactly that text
+
+#### Scenario: A failure inside a 200
+- **WHEN** a command call answers 200 without an `exit_code`
+- **THEN** the run is an error, never `found: false` or `written: false`
 
 #### Scenario: Content that is not valid base64
 - **WHEN** `encoding` is `base64` and the content cannot be decoded

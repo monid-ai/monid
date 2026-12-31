@@ -160,33 +160,49 @@ export default defineResource({
                 );
                 // the answer's own Date header, as "Tue, 22 Dec 2026
                 // 01:04:03 GMT": a closed term has no clock
-                const [, day, name, yearText] = (before.headers.date ?? "")
-                    .split(" ");
+                const [, day, name, yearText, time] =
+                    (before.headers.date ?? "").split(" ");
+                const [hours, minutes, seconds] = (time ?? "").split(":")
+                    .map(Number);
                 const month = "JanFebMarAprMayJunJulAugSepOctNovDec"
                             .indexOf(name ?? "?") / 3 + 1;
                 const year = Number(yearText) - (month <= 2 ? 1 : 0);
-                const today = (year * 365 + Math.floor(year / 4) -
-                    Math.floor(year / 100) + Math.floor(year / 400) +
-                    Math.floor(
-                        (153 * (month > 2 ? month - 3 : month + 9) + 2) / 5,
-                    ) + Number(day) - 1 - 719468) * 86400;
+                const now = (year * 365 + Math.floor(year / 4) -
+                            Math.floor(year / 100) + Math.floor(year / 400) +
+                            Math.floor(
+                                (153 * (month > 2 ? month - 3 : month + 9) +
+                                    2) / 5,
+                            ) + Number(day) - 1 - 719468) * 86400 +
+                    hours * 3600 + minutes * 60 + seconds;
                 if (
                     typeof cost !== "number" || !Number.isFinite(cost) ||
-                    cost < 0 || month < 1 || !Number.isFinite(today)
+                    cost < 0 || month < 1 || !Number.isFinite(now)
                 ) {
                     throw new Error(
                         "kookabox box has no cost to settle, so it was not " +
                             "deleted",
                     );
                 }
-                if (today < data.resource.data.created_at + 365 * 86400) {
+                if (now < data.resource.data.created_at + 365 * 86400) {
                     settled.push({ credit: "default", amount: cost });
                 }
             }
-            const res = await utils.http({ method: "DELETE", path });
-            if (res.status !== 404 && (res.status < 200 || res.status >= 300)) {
+            const status = async (method: "DELETE" | "GET") => {
+                try {
+                    return (await utils.http({ method, path })).status;
+                } catch {
+                    return 0; // no answer
+                }
+            };
+            const deleted = await status("DELETE");
+            // a delete that worked can still lose its answer. The next try
+            // would find no box, and no cost to settle.
+            if (
+                deleted !== 404 && (deleted < 200 || deleted >= 300) &&
+                await status("GET") !== 404
+            ) {
                 throw new Error(
-                    "kookabox box delete failed with HTTP " + res.status,
+                    "kookabox box delete failed with HTTP " + deleted,
                 );
             }
             return settled.length > 0

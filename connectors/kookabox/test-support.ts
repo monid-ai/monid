@@ -1,10 +1,13 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
+import { directTransport, Engine } from "@monid/connector-engine";
 import type { Json, OwnedResource, RunInput } from "@shared/core";
 import {
     type Fixture,
+    fixtureReader,
     liveSkip,
     loadFixture,
+    replayFetch,
     runEndpoint,
     testSealedUnit,
 } from "@shared/testing";
@@ -21,20 +24,41 @@ export const OWNED: OwnedResource = {
 export const pathParams = { box_id: ID };
 export const FREE = { credits: {}, evidence: {} };
 
+/** A replay run. Unlike the shared one, it also checks the body that is sent
+ *  against the fixture's, when that has one. */
 export const run = async (
     endpoint: string,
     input: RunInput,
     fixture?: string | Fixture,
     resources: OwnedResource[] = [OWNED],
-) => await runEndpoint({
-    unit: await testSealedUnit("kookabox#" + endpoint),
-    input,
-    mode: "replay",
-    ...(fixture === undefined ? {} : {
-        fixture: typeof fixture === "string" ? await load(fixture) : fixture,
-    }),
-    resources,
-});
+) => {
+    const unit = await testSealedUnit("kookabox#" + endpoint);
+    if (fixture === undefined) {
+        return await runEndpoint({ unit, input, mode: "replay", resources });
+    }
+    const chain = typeof fixture === "string" ? await load(fixture) : fixture;
+    const replay = replayFetch(chain, {
+        "request.origin": new URL(unit.doc.request.url).origin,
+    });
+    const bodies: [actual: Json, expected: Json][] = [];
+    const engine = new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "test-key" }),
+            fetch: (url, init) => {
+                const expected = chain.calls[bodies.length]?.req.body;
+                const sent = init?.body ? JSON.parse(String(init.body)) : null;
+                bodies.push([sent, expected ?? sent]);
+                return replay(url, init);
+            },
+        }),
+        resources: fixtureReader(resources),
+        scopeKey: "test-scope",
+    });
+    const result = await (await engine.load(unit)).run(input);
+    assertEquals(bodies.length, chain.calls.length);
+    for (const [actual, expected] of bodies) assertEquals(actual, expected);
+    return result;
+};
 
 export const load = (name: string) => loadFixture(`${fixtures}${name}.json`);
 
@@ -77,6 +101,22 @@ export const assertProviderError = async (
         message: "Not now.",
         raw: { error },
     });
+};
+
+/** A 200 that failed on the way has no exit code: never an answer. */
+export const assertLateFailure = async (endpoint: string, input: RunInput) => {
+    const error = { code: "upstream_error", message: "SECRET account fact" };
+    const failure = await assertRejects(
+        () =>
+            run(
+                endpoint,
+                input,
+                answer("POST", `/boxes/${ID}/exec`, 200, { error }),
+            ),
+        Error,
+        "kookabox did not finish",
+    );
+    assert(!failure.message.includes("SECRET"));
 };
 
 /** A box of another workspace is a 404, and nothing is sent. */

@@ -4,6 +4,7 @@ import {
     answer,
     assertGated,
     assertInvalid,
+    assertLateFailure,
     assertProviderError,
     FREE,
     ID,
@@ -46,6 +47,12 @@ Deno.test("kookabox#read-file: the start of a longer file, and none at all", asy
         size: 9,
         truncated: true,
     });
+    // KookaBox cut the output itself
+    const cut = await read(
+        { path: "b", max_bytes: 1_000_000 },
+        { stdout: "x", stderr: "1000000 1000000\n", truncated: true },
+    );
+    assertEquals((cut.output as { truncated: boolean }).truncated, true);
     const message = "There is no readable file at this path.";
     const none = await read(
         { path: "c" },
@@ -56,6 +63,9 @@ Deno.test("kookabox#read-file: the start of a longer file, and none at all", asy
 
 Deno.test("kookabox#read-file: provider error", () =>
     assertProviderError("read-file", input, "POST", path));
+
+Deno.test("kookabox#read-file: a failure inside a 200 is an error", () =>
+    assertLateFailure("read-file", input));
 
 Deno.test("kookabox#read-file: another workspace's box", () =>
     assertGated("read-file", input));

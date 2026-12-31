@@ -14,7 +14,8 @@ const WINDOW = {
     endIso: "2026-12-28T16:39:53Z",
 };
 
-/** The Date header of the answers: the day the box was made. */
+/** The Date header of the answers: an hour after the box was made. Written
+ *  here, as in Tilion's release tests: fixture files do not record it. */
 const SAME_DAY = "Mon, 28 Dec 2026 16:39:53 GMT";
 
 const load = async (...calls: [string, string, number, Json, string?][]) =>
@@ -113,10 +114,24 @@ Deno.test("kookabox/box: a failed stop, read or delete is tried again", async ()
         ["POST", "/stop", 200, box(0)],
         ["GET", "", 200, box(0.1)],
         ["DELETE", "", 503, gone],
+        ["GET", "", 200, box(0.1)],
     );
     await assertRejects(() => resource.release(ROW));
     await assertRejects(() => resource.release(ROW));
     await assertRejects(() => resource.release(ROW));
+});
+
+Deno.test("kookabox/box: a delete that worked but lost its answer still settles", async () => {
+    const resource = await load(
+        ["POST", "/stop", 200, box(0)],
+        ["GET", "", 200, box(0.1)],
+        ["DELETE", "", 503, gone],
+        ["GET", "", 404, gone],
+    );
+    assertEquals(await resource.release(ROW), {
+        released: true,
+        settledUsage: { "box-time": { credit: "default", amount: 0.1 } },
+    });
 });
 
 Deno.test("kookabox/box: without a cost to settle, nothing is deleted", async () => {
@@ -126,6 +141,7 @@ Deno.test("kookabox/box: without a cost to settle, nothing is deleted", async ()
             [box(null), SAME_DAY],
             [box("1"), SAME_DAY],
             [box(1), "no date"],
+            [box(1), "Mon, 28 Dec 2026"],
         ] as const
     ) {
         const resource = await load(
@@ -147,9 +163,9 @@ Deno.test("kookabox/box: a box older than a year doesn't bill its first year aga
             ["GET", "", 200, box(10.1), date],
             ["DELETE", "", 200, { id: ID, deleted: true }],
         )).release(ROW)).settledUsage;
-    assertEquals(await release("Tue, 28 Dec 2027 01:00:00 GMT"), {
+    assertEquals(await release("Tue, 28 Dec 2027 15:39:52 GMT"), {
         "box-time": { credit: "default", amount: 10.1 },
     });
-    assertEquals(await release("Wed, 29 Dec 2027 01:00:00 GMT"), undefined);
+    assertEquals(await release("Tue, 28 Dec 2027 15:39:53 GMT"), undefined);
     assertEquals(await release("Tue, 01 Feb 2028 01:00:00 GMT"), undefined);
 });
