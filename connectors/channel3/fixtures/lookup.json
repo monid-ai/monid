@@ -1,0 +1,220 @@
+{
+    "name": "lookup",
+    "description": "Recorded live 2026-11-30, then hand-minimized: buy links replaced with buy.example.com, account query parameters dropped from image URLs, commission-rate values replaced with 0.01 (the keys stay, so the strip is proven against them). POST /v1/lookup resolving a retailer product page: the LookupResponse wraps one product. Binds {{request.url}}.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "product": {
+                        "id": "ycrRQO5",
+                        "title": "Nike Air Force 1 Men's Shoes",
+                        "description": "Nike Air Force 1 07 Low Sneakers In A Classic Triple White Colorway Offer A Timeless Silhouette That Pairs Effortlessly With Any Casual Wardrobe. These Iconi...",
+                        "brands": [
+                            {
+                                "id": "MpZS",
+                                "name": "Nike"
+                            }
+                        ],
+                        "images": [
+                            {
+                                "url": "https://cdn.trychannel3.com/432cff11-c3ae-4d97-989c-b7215a3abe88",
+                                "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/432cff11-c3ae-4d97-989c-b7215a3abe88",
+                                "is_main_image": true,
+                                "shot_type": "hero",
+                                "alt_text": "White Nike Air Force 1 '07 shoe, side view, studio shot."
+                            }
+                        ],
+                        "category": {
+                            "slug": "sneakers",
+                            "title": "Sneakers",
+                            "path": [
+                                {
+                                    "slug": "apparel-accessories",
+                                    "title": "Apparel & Accessories"
+                                },
+                                {
+                                    "slug": "shoes",
+                                    "title": "Shoes"
+                                }
+                            ],
+                            "has_children": false
+                        },
+                        "gender": "male",
+                        "age": null,
+                        "materials": [
+                            "Leather"
+                        ],
+                        "key_features": [
+                            "Leather upper with perforated toe box is breathable and comfortable.",
+                            "Nike Air cushioning adds lightweight, all-day comfort."
+                        ],
+                        "colors": [
+                            {
+                                "hex": "#ccced1",
+                                "percentage": 1
+                            }
+                        ],
+                        "sticker_url": "https://cdn.trychannel3.com/stickers/b56d9a31fe5d25781cbdf317467fdd501faf900f191303fc8a8e66d97cbf379b-v2",
+                        "offers": [
+                            {
+                                "url": "https://buy.example.com/offer-1",
+                                "domain": "poshmark.com",
+                                "price": {
+                                    "price": 59,
+                                    "compare_at_price": null,
+                                    "currency": "USD"
+                                },
+                                "availability": "InStock",
+                                "condition": "used",
+                                "max_commission_rate": 0.01,
+                                "dimensions": null,
+                                "shipping_policy": null,
+                                "return_policy": null
+                            },
+                            {
+                                "url": "https://buy.example.com/offer-2",
+                                "domain": "grailed.com",
+                                "price": {
+                                    "price": 68,
+                                    "compare_at_price": 98,
+                                    "currency": "USD"
+                                },
+                                "availability": "InStock",
+                                "condition": "used",
+                                "max_commission_rate": 0.01,
+                                "dimensions": null,
+                                "shipping_policy": null,
+                                "return_policy": null
+                            }
+                        ],
+                        "variants": {
+                            "options": [
+                                {
+                                    "name": "Color",
+                                    "values": [
+                                        {
+                                            "label": "Asparagus/Aluminum/Phantom/Wheat Grass",
+                                            "exists": true,
+                                            "available": null,
+                                            "thumbnail_url": "https://cdn.trychannel3.com/stickers/b267c6827a57c39195b8a167cc543b4992b6ac0eeacd87edff9bda72ebd8d72f-v2",
+                                            "product_id": "zATFe1a"
+                                        },
+                                        {
+                                            "label": "Light Bone/Black",
+                                            "exists": true,
+                                            "available": null,
+                                            "thumbnail_url": "https://cdn.trychannel3.com/stickers/def2cfcc5d2bf910a546be5866d868ce9798c225301ce3a9f5ccca576af5d091-v2",
+                                            "product_id": "lmYaPMc"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "Size",
+                                    "values": [
+                                        {
+                                            "label": "US M 3 (EU 36)",
+                                            "exists": true,
+                                            "available": "InStock",
+                                            "thumbnail_url": null,
+                                            "product_id": null
+                                        },
+                                        {
+                                            "label": "US W 5 / M 3.5 (EU 36.5)",
+                                            "exists": true,
+                                            "available": "InStock",
+                                            "thumbnail_url": null,
+                                            "product_id": null
+                                        }
+                                    ]
+                                }
+                            ],
+                            "selected": [
+                                {
+                                    "name": "Color",
+                                    "label": "White/White"
+                                }
+                            ]
+                        },
+                        "structured_attributes": {
+                            "lining-material": [
+                                "Textile",
+                                "Synthetic"
+                            ],
+                            "outsole-material": [
+                                "Rubber"
+                            ],
+                            "footwear-material": [
+                                "Leather",
+                                "Rubber"
+                            ],
+                            "upper-material": [
+                                "Leather"
+                            ],
+                            "sneaker-style": [
+                                "Low-top",
+                                "Athletic"
+                            ],
+                            "shoe-features": [
+                                "Breathable design",
+                                "Cushioned"
+                            ],
+                            "pattern": [
+                                "Solid",
+                                "Logo"
+                            ],
+                            "heel-height-type": [
+                                "Flat",
+                                "Low"
+                            ],
+                            "toe-style": [
+                                "Round"
+                            ],
+                            "occasion-style": [
+                                "Casual"
+                            ],
+                            "activity": [
+                                "Universal",
+                                "Basketball"
+                            ],
+                            "closure-type": [
+                                "Lace-up",
+                                "Ties"
+                            ],
+                            "shoe-fit": [
+                                "Regular"
+                            ],
+                            "shoe-collar-height": [
+                                "Low-top"
+                            ],
+                            "footwear-cut": [
+                                "Low cut"
+                            ],
+                            "outsole-stud-type": [
+                                "Flat outsole"
+                            ],
+                            "ankle-collar-style": [
+                                "Low cut"
+                            ],
+                            "outsole-marking-type": [
+                                "Non-marking"
+                            ],
+                            "care-instructions": [
+                                "Hand wash"
+                            ]
+                        },
+                        "ratings": {
+                            "value": 4.48,
+                            "count": 778,
+                            "source_count": 2
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

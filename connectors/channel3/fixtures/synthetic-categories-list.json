@@ -1,0 +1,28 @@
+{
+    "name": "synthetic-categories-list",
+    "description": "Synthetic: shaped after the vendor's OpenAPI response schema (read 2026-11-26) and v1's drill notes; no live key was available. Category list: typed scalars become query text; page-number paging.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.trychannel3.com/v1/categories?roots_only=true&page=2&page_size=50"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "items": [
+                        {
+                            "slug": "apparel-accessories",
+                            "title": "Apparel & Accessories",
+                            "path": [],
+                            "has_children": true
+                        }
+                    ],
+                    "page": 2,
+                    "page_size": 50,
+                    "total": 51
+                }
+            }
+        }
+    ]
+}

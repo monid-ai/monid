@@ -1,0 +1,29 @@
+{
+    "name": "provider-error",
+    "description": "Recorded 2026-12-09: 400 invalid_request, a keyword brand search Leewou cannot run. Zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/brands/collaborations",
+                "body": {
+                    "platform": "instagram",
+                    "brand": "qzxwvkjhpq",
+                    "match": "keyword",
+                    "limit": 10
+                }
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "type": "invalid_request_error",
+                        "code": "invalid_request",
+                        "message": "This brand search isn't supported. Try another match type or a simpler brand handle.",
+                        "request_id": "req_b43b28fc7bd79d6e4313"
+                    }
+                }
+            }
+        }
+    ]
+}

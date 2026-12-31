@@ -21,7 +21,8 @@ export const zGoogleNewsBody = z.strictObject({
     ),
     include: z.strictObject({
         html: z.boolean().optional().describe(
-            "Include the raw HTML of the Google News page.",
+            "Include a URL to the HTML of each result page. The URLs expire " +
+                "after 24 hours.",
         ),
     }).optional(),
 });

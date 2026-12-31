@@ -1,0 +1,181 @@
+{
+    "name": "happy",
+    "description": "Recorded 2026-12-09: recent posts mentioning @liquiddeath. 202, one processing poll, then completed with credits_charged 20. The posting creators are pseudonymized.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.leewou.com/v1/brands/collaborations",
+                "body": {
+                    "platform": "instagram",
+                    "brand": "liquiddeath",
+                    "limit": 10
+                }
+            },
+            "res": {
+                "status": 202,
+                "headers": {
+                    "location": "/v1/jobs/job_5704ac06b92bb2bb6b1583d1",
+                    "retry-after": "2"
+                },
+                "body": {
+                    "id": "job_5704ac06b92bb2bb6b1583d1",
+                    "type": "brand_collaborations",
+                    "status": "processing",
+                    "created_at": "2026-12-09T10:19:53.044Z",
+                    "completed_at": null,
+                    "input": {
+                        "platform": "instagram",
+                        "brand": "liquiddeath",
+                        "creator": null,
+                        "match": "mention",
+                        "limit": 10
+                    },
+                    "result": null,
+                    "error": null,
+                    "credits_charged": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/jobs/job_5704ac06b92bb2bb6b1583d1"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "retry-after": "2"
+                },
+                "body": {
+                    "id": "job_5704ac06b92bb2bb6b1583d1",
+                    "type": "brand_collaborations",
+                    "status": "processing",
+                    "created_at": "2026-12-09T10:19:53.044Z",
+                    "completed_at": null,
+                    "input": {
+                        "platform": "instagram",
+                        "brand": "liquiddeath",
+                        "creator": null,
+                        "match": "mention",
+                        "limit": 10
+                    },
+                    "result": null,
+                    "error": null,
+                    "credits_charged": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.leewou.com/v1/jobs/job_5704ac06b92bb2bb6b1583d1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "job_5704ac06b92bb2bb6b1583d1",
+                    "type": "brand_collaborations",
+                    "status": "completed",
+                    "created_at": "2026-12-09T10:19:53.044Z",
+                    "completed_at": "2026-12-09T10:19:59.136Z",
+                    "input": {
+                        "platform": "instagram",
+                        "brand": "liquiddeath",
+                        "creator": null,
+                        "match": "mention",
+                        "limit": 10
+                    },
+                    "result": {
+                        "platform": "instagram",
+                        "brand": "liquiddeath",
+                        "creator": null,
+                        "source": "recent_posts",
+                        "match": "mention",
+                        "posts": [
+                            {
+                                "url": "https://www.instagram.com/p/EXAMPLEPOST1",
+                                "type": "feed",
+                                "published_at": "2026-12-09T07:44:15.000Z",
+                                "caption": "Example caption #example",
+                                "thumbnail": "https://example.com/post1.jpg",
+                                "likes": 3,
+                                "comments": 0,
+                                "views": null,
+                                "shares": null,
+                                "creator": {
+                                    "username": "example.creator1",
+                                    "url": "https://www.instagram.com/example.creator1",
+                                    "picture": "https://example.com/example.creator1.jpg"
+                                },
+                                "brands": [],
+                                "hashtags": [
+                                    "example"
+                                ],
+                                "ad_disclosure": false
+                            },
+                            {
+                                "url": "https://www.instagram.com/p/EXAMPLEPOST2",
+                                "type": "feed",
+                                "published_at": "2026-12-09T06:30:46.000Z",
+                                "caption": null,
+                                "thumbnail": "https://example.com/post2.jpg",
+                                "likes": 0,
+                                "comments": 0,
+                                "views": null,
+                                "shares": null,
+                                "creator": {
+                                    "username": "example.creator2",
+                                    "url": "https://www.instagram.com/example.creator2",
+                                    "picture": "https://example.com/example.creator2.jpg"
+                                },
+                                "brands": [
+                                    "famousstarsandstraps",
+                                    "konami"
+                                ],
+                                "hashtags": [],
+                                "ad_disclosure": false
+                            }
+                        ],
+                        "creators": [
+                            {
+                                "username": "example.creator1",
+                                "url": "https://www.instagram.com/example.creator1",
+                                "picture": "https://example.com/example.creator1.jpg",
+                                "posts": 1,
+                                "likes": 3,
+                                "comments": 0,
+                                "views": 0,
+                                "last_posted_at": "2026-12-09T07:44:15.000Z"
+                            },
+                            {
+                                "username": "example.creator2",
+                                "url": "https://www.instagram.com/example.creator2",
+                                "picture": "https://example.com/example.creator2.jpg",
+                                "posts": 1,
+                                "likes": 0,
+                                "comments": 0,
+                                "views": 0,
+                                "last_posted_at": "2026-12-09T06:30:46.000Z"
+                            }
+                        ],
+                        "brands": [
+                            {
+                                "name": "liquiddeath",
+                                "posts": 9,
+                                "last_posted_at": "2026-12-09T06:30:46.000Z"
+                            },
+                            {
+                                "name": "famousstarsandstraps",
+                                "posts": 1,
+                                "last_posted_at": "2026-12-09T06:30:46.000Z"
+                            }
+                        ]
+                    },
+                    "error": null,
+                    "credits_charged": 20
+                }
+            }
+        }
+    ]
+}

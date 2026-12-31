@@ -1,0 +1,99 @@
+{
+    "name": "cl-case-parentheticals-ok",
+    "description": "Case Parentheticals: recorded live.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/cases/USCASE_0317200C1D24FE400868/parentheticals?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 2,
+                    "limit": 2,
+                    "offset": 0,
+                    "hasMore": true,
+                    "creditsConsumed": 1,
+                    "processingTimeMs": 1134.7,
+                    "caseId": "USCASE_0317200C1D24FE400868",
+                    "results": [
+                        {
+                            "case": {
+                                "caseId": "USCASE_C5435116CC34F876B7DA",
+                                "caseName": "United States v. Howard Perry, Glen Hagen, James Geran, Kevin Dorr. United States of America v. Howard Perry and Gary Moore",
+                                "caseNameShort": null,
+                                "caseNameFull": "UNITED STATES of America, Appellant, v. Howard PERRY, Glen Hagen, James Geran, Kevin Dorr; UNITED STATES of America, Appellants, v. Howard PERRY and Gary Moore",
+                                "docketNumber": "85-3671, 85-3680",
+                                "court": {
+                                    "courtId": "US_FED_CA3",
+                                    "name": "Court of Appeals for the Third Circuit",
+                                    "shortName": "Third Circuit",
+                                    "level": "appellate",
+                                    "stateCode": null
+                                },
+                                "decisionDate": "1986-04-30",
+                                "decisionDatePrecision": "day",
+                                "publicationStatus": "published",
+                                "citations": [
+                                    "788 F.2d 100"
+                                ],
+                                "sourceUrl": null,
+                                "citedByCount": 290,
+                                "outcome": null,
+                                "addedAt": "2026-11-21T11:39:36.746892Z",
+                                "updatedAt": "2026-12-03T03:38:36.636525Z",
+                                "firstSeenAt": null,
+                                "sourcePublishedDate": null,
+                                "citeable": "unknown",
+                                "leadOpinionId": "USOP_552F17DF2D9DFD5F41DA",
+                                "status": null
+                            },
+                            "opinionId": "USOP_552F17DF2D9DFD5F41DA",
+                            "describedOpinionId": "USOP_7953AD5D35D22142087F",
+                            "text": "recognizing that the constitutional right of privacy includes a woman\u2019s right to terminate a pregnancy absent an overriding state interest",
+                            "score": 0.94757724
+                        },
+                        {
+                            "case": {
+                                "caseId": "USCASE_81DEAE4A3C844A46C258",
+                                "caseName": "Canesi Ex Rel. Canesi v. Wilson",
+                                "caseNameShort": "Wilson",
+                                "caseNameFull": "Brandon Canesi, a Minor by His Parents Melissa and Sebastian Canesi as Guardian Ad Litem, Melissa and Sebastian Canesi, Individually, Plaintiffs-Appellants, v. James A. Wilson, M.D. and Ronald Loewe, M.D., Defendants-Respondents, and John Doe Physician (2-10) and John Doe Drug Manufacturer (1-10), Defendants",
+                                "docketNumber": null,
+                                "court": {
+                                    "courtId": "US_NJ_SUPREME",
+                                    "name": "Supreme Court of New Jersey",
+                                    "shortName": "Supreme Court of New Jersey",
+                                    "level": "supreme",
+                                    "stateCode": "NJ"
+                                },
+                                "decisionDate": "1999-06-17",
+                                "decisionDatePrecision": "day",
+                                "publicationStatus": "published",
+                                "citations": [
+                                    "730 A.2d 805",
+                                    "158 N.J. 490"
+                                ],
+                                "sourceUrl": null,
+                                "citedByCount": 66,
+                                "outcome": null,
+                                "addedAt": "2026-11-21T11:39:36.746892Z",
+                                "updatedAt": "2026-12-03T03:35:41.425501Z",
+                                "firstSeenAt": null,
+                                "sourcePublishedDate": null,
+                                "citeable": "unknown",
+                                "leadOpinionId": "USOP_3634370427BE3EF91DED",
+                                "status": null
+                            },
+                            "opinionId": "USOP_4D2922F5038F5778803A",
+                            "describedOpinionId": "USOP_7953AD5D35D22142087F",
+                            "text": "holding that woman has constitutionally protected right to determine for any reason or no reason to terminate her pregnancy",
+                            "score": 0.93920505
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
