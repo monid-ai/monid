@@ -297,6 +297,11 @@ export function checkPricing(
     const livePrices = Object.values(events)
         .map(livePrice)
         .filter((price): price is number => price !== undefined);
+    // Several vendor events can contribute to one line. Preserve their
+    // published order for summation and diagnostics.
+    const eventsByLine = doc.usage.model.kind === "COMPOSITE"
+        ? Map.groupBy(eventNames, normalizeEventName)
+        : undefined;
     const lines = declaredLines(doc.usage.model);
     for (const line of lines) {
         if (line.leaf) {
@@ -339,8 +344,7 @@ export function checkPricing(
             });
             continue;
         }
-        const joined = eventNames
-            .filter((name) => normalizeEventName(name) === line.id);
+        const joined = eventsByLine?.get(line.id) ?? [];
         if (joined.length === 0) {
             findings.push({
                 docId: doc.id,
