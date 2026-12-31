@@ -214,7 +214,6 @@ Deno.test("tako: fn provenance: auth, start and consolidate are the provider's; 
     assert(search.usage.evidence.$fn.key !== contents.usage.evidence.$fn.key);
 });
 
-/** `body` with `null` at `path`, its parent objects copied. */
 function withNullAt(body: Json, path: string[]): Json {
     const [key, ...rest] = path;
     const fields = body as Record<string, Json>;
@@ -224,7 +223,6 @@ function withNullAt(body: Json, path: string[]): Json {
     };
 }
 
-/** The body Tako receives and the run settled on a recorded answer. */
 async function sendAndSettle(id: string, body: Json, upstream: Json) {
     let sent: unknown;
     const loaded = await new Engine({
