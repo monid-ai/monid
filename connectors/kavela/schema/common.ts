@@ -76,3 +76,15 @@ export const zDomainBody = z.strictObject({
 export const zDomainIdBody = z.strictObject({
     domainId: z.uuid().describe("The domain's domainId, from /domain."),
 });
+
+export const zWhatsappBody = z.strictObject({
+    siteId: zSiteId,
+    answers: z.enum(["customers", "everyone"]).optional().describe(
+        "Who the agent answers: customers (default) leaves the owner's " +
+            "own chats alone; everyone answers every message.",
+    ),
+});
+
+export const zWhatsappIdBody = z.strictObject({
+    whatsappId: z.uuid().describe("The agent's whatsappId, from /whatsapp."),
+});

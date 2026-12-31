@@ -11,6 +11,7 @@ import { assertEquals, assertRejects } from "@std/assert";
  *  on the real engine against a Kavela in memory that keeps its own book. */
 const SITE = "d580027c-967c-435e-a459-ceee1f31feb7";
 const DOMAIN = "0b0c7a52-3c1b-4a43-9b0e-0a4c5a1b2c3d";
+const AGENT = "3f1d9a86-52f7-4c0e-8a55-7d2f6f0b9c11";
 const MINE: OwnedResource[] = [{
     resource: "kavela/page",
     externalId: SITE,
@@ -19,11 +20,16 @@ const MINE: OwnedResource[] = [{
     resource: "kavela/domain",
     externalId: DOMAIN,
     data: { hostname: "shop.example.com", siteId: SITE },
+}, {
+    resource: "kavela/whatsapp",
+    externalId: AGENT,
+    data: { siteId: SITE },
 }];
 const CALLS = {
     credits: { body: { siteId: SITE, usd: 7 }, price: 7 },
     traffic: { body: { siteId: SITE, packs: 2 }, price: 3 },
     domain: { body: { siteId: SITE, hostname: "shop.example.com" }, price: 5 },
+    whatsapp: { body: { siteId: SITE }, price: 15 },
 } as const;
 type Sent = { path: string; key: string | null; body: Record<string, Json> };
 
@@ -66,10 +72,20 @@ function kavela() {
                 ? body.usd
                 : path === "traffic"
                 ? body.packs * 1.5
+                : path === "whatsapp"
+                ? 15
                 : 5;
             billed += charged;
             done.set(id, {
                 charged_usd: charged,
+                ...(path === "whatsapp"
+                    ? {
+                        whatsapp_id: AGENT,
+                        answers: body.answers,
+                        ai_balance_usd: 1,
+                        paid_until: "2027-01-31T00:00:00Z",
+                    }
+                    : {}),
                 ...(path === "domain"
                     ? {
                         domain_id: DOMAIN,
@@ -134,7 +150,7 @@ for (const [name, { body, price }] of Object.entries(CALLS)) {
             assertEquals(new Set(k.sent.map((s) => s.key)).size, 1);
             assertEquals(
                 r.resources?.provisions?.length ?? 0,
-                name === "domain" ? 1 : 0,
+                name === "domain" || name === "whatsapp" ? 1 : 0,
             );
         });
     }
@@ -265,4 +281,52 @@ Deno.test("kavela/domain: alive, let go, gone, and never lost when Kavela is dow
         await assertRejects(() => down.verify(MINE[1]));
         await assertRejects(() => down.release(MINE[1]));
     }
+});
+
+Deno.test("kavela#whatsapp: not connected yet, the owner's link comes back, free", async () => {
+    const url = "https://kavela.ai/link-whatsapp?page=x";
+    const no = (() =>
+        Promise.resolve(Response.json({
+            error: { code: "connect_first", message: "Send the link.", url },
+        }, { status: 409 }))) as typeof fetch;
+    const r = await (await load("whatsapp", no)).run({
+        body: { siteId: SITE },
+    });
+    assertEquals([r.httpStatus, r.usage.credits], [409, {}] as never);
+    assertEquals(r.resources?.provisions?.length ?? 0, 0);
+    assertEquals((r.output as { error: { url: string } }).error.url, url);
+});
+
+Deno.test("kavela/whatsapp: alive, let go, gone, and never lost when Kavela is down", async () => {
+    const unit = await testResourceUnit("kavela/whatsapp");
+    const at = async (status: number, body: Json) =>
+        await new Engine({
+            transport: directTransport({
+                params: () => Promise.resolve({ apiKey: "k" }),
+                fetch: (() =>
+                    Promise.resolve(
+                        Response.json(body, { status }),
+                    )) as typeof fetch,
+            }),
+            resources: fixtureReader(MINE),
+            scopeKey: "w",
+        }).loadResource(unit);
+    const up = { whatsapp_id: AGENT, paid_until: "2027-01-31T00:00:00Z" };
+    assertEquals(await (await at(200, up)).verify(MINE[2]), {
+        active: true,
+        periodEndIso: "2027-01-31T00:00:00Z",
+    });
+    const ended = { error: { code: "ended" } };
+    assertEquals((await (await at(410, ended)).verify(MINE[2])).active, false);
+    assertEquals(
+        await (await at(200, { whatsapp_id: AGENT, status: "released" }))
+            .release(MINE[2]),
+        { released: true },
+    );
+    const down = await at(503, {});
+    await assertRejects(() => down.verify(MINE[2]));
+    const mine = await (await load("whatsapp-release", fetch)).run({
+        body: { whatsappId: AGENT },
+    });
+    assertEquals(mine.httpStatus, 202);
 });

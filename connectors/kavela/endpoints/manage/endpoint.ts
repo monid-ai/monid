@@ -16,14 +16,14 @@ export default defineEndpoint({
             "versions; set server secrets; edit and test assistant " +
             "instructions; set access (public or invited emails); " +
             "check errors and download code; manage schedules, " +
-            "WhatsApp (simulator, linking a real WhatsApp number, " +
+            "WhatsApp (simulator, connecting the shop's own WhatsApp, " +
             "audience, customers), PayNow and Stripe payments or " +
             "receipts, payouts, domain purchases, and daily spending " +
             "limits.",
         notes: [
             "An unknown action answers 400 with every action's name; " +
             "what each takes is in the docs.",
-            "Linking a WhatsApp number, Stripe's identity check, and " +
+            "Connecting the shop's WhatsApp, Stripe's identity check, and " +
             "paying for a domain name each return a link for a person " +
             "to open. No Kavela account is needed.",
             "owner_email.set sends the owner one confirmation email; " +

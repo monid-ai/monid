@@ -7,5 +7,5 @@
 - [x] 5. `money.test.ts`: the engine against a Kavela in memory that keeps its
       own book
 - [x] 6. `deno task ids:check --update`; check, lint, fmt, test
-- [x] 7. `paid.test.ts`: balance, traffic, domains and `manage`
+- [x] 7. `paid.test.ts`: balance, traffic, domains, WhatsApp and `manage`
 - [ ] 8. Live run with Kavela's production key

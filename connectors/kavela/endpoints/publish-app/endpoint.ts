@@ -60,8 +60,8 @@ export default defineEndpoint({
             "user's own Kavela account, stops Monid renewals after the " +
             "paid month, and ends Monid access.",
             "If nextSteps is returned, each line names the one call a " +
-            "part of the app still needs (balance, server keys, a " +
-            "WhatsApp number).",
+            "part of the app still needs (balance, server keys, " +
+            "WhatsApp).",
         ],
         docsUrl: "https://docs.kavela.ai/docs/pages-api",
         categories: ["web-hosting"],

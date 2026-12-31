@@ -524,6 +524,8 @@
         "kavela#release",
         "kavela#traffic",
         "kavela#update",
+        "kavela#whatsapp",
+        "kavela#whatsapp-release",
         "keenable#v1/fetch",
         "keenable#v1/fetch-answer",
         "keenable#v1/search",
@@ -921,6 +923,7 @@
         "heygen/voice",
         "kavela/domain",
         "kavela/page",
+        "kavela/whatsapp",
         "saperly/phone-number",
         "tilion/browser-session"
     ]
