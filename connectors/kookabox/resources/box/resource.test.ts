@@ -14,18 +14,22 @@ const WINDOW = {
     endIso: "2026-12-28T16:39:53Z",
 };
 
-const load = async (...calls: [string, string, number, Json][]) =>
+/** The Date header of the answers: the day the box was made. */
+const SAME_DAY = "Mon, 28 Dec 2026 16:39:53 GMT";
+
+const load = async (...calls: [string, string, number, Json, string?][]) =>
     await loadResource({
         unit: await testResourceUnit("kookabox/box"),
         mode: "replay",
         fixture: {
             name: "inline",
-            calls: calls.map(([method, path, status, body]) => ({
+            description: "Written in the test.",
+            calls: calls.map(([method, path, status, body, date]) => ({
                 req: {
                     method,
                     url: `{{request.origin}}/v1/boxes/${ID}${path}`,
                 },
-                res: { status, body },
+                res: { status, body, headers: { date: date ?? SAME_DAY } },
             })),
         } as Fixture,
     });
@@ -87,13 +91,16 @@ Deno.test("kookabox/box: release stops, reads the final cost, then deletes", asy
 Deno.test("kookabox/box: release of a stopped box, and of one that is gone", async () => {
     const resource = await load(
         ["POST", "/stop", 409, gone],
-        ["GET", "", 200, box(null)],
+        ["GET", "", 200, box(0.3)],
         ["DELETE", "", 200, { id: ID, deleted: true }],
         ["POST", "/stop", 404, gone],
         ["GET", "", 404, gone],
         ["DELETE", "", 404, gone],
     );
-    assertEquals(await resource.release(ROW), { released: true });
+    assertEquals(await resource.release(ROW), {
+        released: true,
+        settledUsage: { "box-time": { credit: "default", amount: 0.3 } },
+    });
     assertEquals(await resource.release(ROW), { released: true });
 });
 
@@ -110,4 +117,39 @@ Deno.test("kookabox/box: a failed stop, read or delete is tried again", async ()
     await assertRejects(() => resource.release(ROW));
     await assertRejects(() => resource.release(ROW));
     await assertRejects(() => resource.release(ROW));
+});
+
+Deno.test("kookabox/box: without a cost to settle, nothing is deleted", async () => {
+    // no DELETE in the fixture: sending one would fail another way
+    for (
+        const [body, date] of [
+            [box(null), SAME_DAY],
+            [box("1"), SAME_DAY],
+            [box(1), "no date"],
+        ] as const
+    ) {
+        const resource = await load(
+            ["POST", "/stop", 200, box(0)],
+            ["GET", "", 200, body, date],
+        );
+        await assertRejects(
+            () => resource.release(ROW),
+            Error,
+            "no cost to settle",
+        );
+    }
+});
+
+Deno.test("kookabox/box: a box older than a year doesn't bill its first year again", async () => {
+    const release = async (date: string) =>
+        (await (await load(
+            ["POST", "/stop", 200, box(0)],
+            ["GET", "", 200, box(10.1), date],
+            ["DELETE", "", 200, { id: ID, deleted: true }],
+        )).release(ROW)).settledUsage;
+    assertEquals(await release("Tue, 28 Dec 2027 01:00:00 GMT"), {
+        "box-time": { credit: "default", amount: 10.1 },
+    });
+    assertEquals(await release("Wed, 29 Dec 2027 01:00:00 GMT"), undefined);
+    assertEquals(await release("Tue, 01 Feb 2028 01:00:00 GMT"), undefined);
 });

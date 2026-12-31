@@ -29,7 +29,9 @@ size, from `cost_so_far`.
   reads the final cost, and then deletes the box.
 - It leaves out disk beyond the account's free part.
 - It is `null` for an account that KookaBox doesn't charge yet. Then the meter
-  throws, and `release` returns no reading.
+  throws, and `release` throws before it deletes the box.
+- A box older than a year is released without a reading: its cost holds the
+  first period's too.
 
 ## Files
 

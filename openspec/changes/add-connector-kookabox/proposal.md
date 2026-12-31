@@ -49,8 +49,8 @@ it, and the cost is the time it was awake.
 ## Before go-live
 
 KookaBox's production API still answers `cost_so_far: null`, because boxes are
-free during its open beta. The meter then throws, and `release` returns no
-reading. KookaBox has to turn on cost reporting for Monid's account first.
+free during its open beta. The meter then throws, and so does `release`,
+before it deletes the box. KookaBox has to turn on cost reporting for Monid's account first.
 
 ## Impact
 

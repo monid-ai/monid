@@ -7,7 +7,8 @@ import { zWriteFileBody } from "./schema/inputs.ts";
  * engine's transport sends JSON only. So this writes through the command call.
  * The content is one single-quoted shell word, in which nothing has a meaning
  * but the closing quote, and those are escaped. The path travels as an
- * environment variable. The shell takes a command of at most 128 KiB, which
+ * environment variable. Base64 is decoded into a temporary file first, so
+ * content that isn't valid leaves the old file as it was. The shell takes a command of at most 128 KiB, which
  * 30,000 characters stay under, quotes and UTF-8 included.
  */
 export default defineEndpoint({
@@ -26,17 +27,22 @@ export default defineEndpoint({
         schema: { pathParams: zBoxPathParams, body: zWriteFileBody },
         toRequest: ({ data }) => {
             const body = data.input.body as Record<string, Json>;
-            const decode = body.encoding === "base64" ? " | base64 -d" : "";
-            const into = body.append === true ? " >> " : " > ";
-            const content = String(body.content).split("'").join("'\\''");
+            const into = (body.append === true ? " >> " : " > ") +
+                '"$MONID_PATH"';
+            const print = "printf %s '" +
+                String(body.content).split("'").join("'\\''") + "'";
+            const write = body.encoding === "base64"
+                ? "MONID_TMP=$(mktemp); trap 'rm -f \"$MONID_TMP\"' EXIT; " +
+                    print + ' | base64 -d > "$MONID_TMP"; cat "$MONID_TMP"' +
+                    into
+                : print + into;
             return {
                 ...data.input,
                 body: {
                     command: 'set -e; case "$MONID_PATH" in /*) ;; ' +
                         '*) MONID_PATH="/workspace/$MONID_PATH";; esac; ' +
                         'mkdir -p "$(dirname "$MONID_PATH")"; ' +
-                        "printf %s '" + content + "'" + decode + into +
-                        '"$MONID_PATH"; stat -c %s "$MONID_PATH"',
+                        write + '; stat -Lc %s "$MONID_PATH"',
                     env: { MONID_PATH: body.path },
                 },
             };

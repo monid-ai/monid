@@ -15,7 +15,10 @@ import { defineResource, Unit } from "@shared/core";
  *
  * RELEASE SETTLES. A deleted box answers 404, and `cost_so_far` runs up to a
  * minute behind. So `release` stops the box, waits until its last seconds are
- * counted, reads the cost and returns it as `settledUsage`, then deletes.
+ * counted, reads the cost, deletes, and returns the cost as `settledUsage`. A
+ * cost it can't read THROWS before the delete, so the box is still there for the
+ * next try. A box older than a year is deleted without `settledUsage`: its cost
+ * holds the first period's too, and can't be split.
  *
  * FAILED READS. A non-2xx answer and a `cost_so_far` of null THROW: the host
  * settles late, never at 0.
@@ -149,21 +152,45 @@ export default defineResource({
                         before.status,
                 );
             }
+            const settled: { credit: string; amount: number }[] = [];
+            if (before.status !== 404) {
+                const cost = utils.json.optionalGet(
+                    before.body,
+                    "$.cost_so_far",
+                );
+                // the answer's own Date header, as "Tue, 22 Dec 2026
+                // 01:04:03 GMT": a closed term has no clock
+                const [, day, name, yearText] = (before.headers.date ?? "")
+                    .split(" ");
+                const month = "JanFebMarAprMayJunJulAugSepOctNovDec"
+                            .indexOf(name ?? "?") / 3 + 1;
+                const year = Number(yearText) - (month <= 2 ? 1 : 0);
+                const today = (year * 365 + Math.floor(year / 4) -
+                    Math.floor(year / 100) + Math.floor(year / 400) +
+                    Math.floor(
+                        (153 * (month > 2 ? month - 3 : month + 9) + 2) / 5,
+                    ) + Number(day) - 1 - 719468) * 86400;
+                if (
+                    typeof cost !== "number" || !Number.isFinite(cost) ||
+                    cost < 0 || month < 1 || !Number.isFinite(today)
+                ) {
+                    throw new Error(
+                        "kookabox box has no cost to settle, so it was not " +
+                            "deleted",
+                    );
+                }
+                if (today < data.resource.data.created_at + 365 * 86400) {
+                    settled.push({ credit: "default", amount: cost });
+                }
+            }
             const res = await utils.http({ method: "DELETE", path });
             if (res.status !== 404 && (res.status < 200 || res.status >= 300)) {
                 throw new Error(
                     "kookabox box delete failed with HTTP " + res.status,
                 );
             }
-            const cost = utils.json.optionalGet(before.body, "$.cost_so_far");
-            return typeof cost === "number" && Number.isFinite(cost) &&
-                    cost >= 0
-                ? {
-                    released: true,
-                    settledUsage: {
-                        "box-time": { credit: "default", amount: cost },
-                    },
-                }
+            return settled.length > 0
+                ? { released: true, settledUsage: { "box-time": settled[0] } }
                 : { released: true };
         },
     },

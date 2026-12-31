@@ -43,7 +43,7 @@ export default defineEndpoint({
                         '[ ! -r "$MONID_PATH" ]; then ' +
                         'echo "There is no readable file at this path." >&2; ' +
                         "exit 1; fi; " +
-                        'echo "$MONID_MAX $(stat -c %s "$MONID_PATH")" >&2; ' +
+                        'echo "$MONID_MAX $(stat -Lc %s "$MONID_PATH")" >&2; ' +
                         'head -c "$MONID_MAX" "$MONID_PATH"' + encode,
                     env: {
                         MONID_PATH: body.path,
