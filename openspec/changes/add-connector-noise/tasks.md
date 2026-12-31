@@ -26,10 +26,10 @@
       the stand-in for the six endpoints with no gate-valid input Noise
       rejects, as provider-level shared chains bound with
       `{{request.url}}` / `{{request.origin}}` (no test rewrites a
-      url): `rate-limited` (bare `{{request.url}}`: people, topics,
+      url): `synthetic-rate-limited` (bare `{{request.url}}`: people, topics,
       trends, transcripts/summary), `rate-limited-q` (the recorded
       `{{request.url}}?q=huber`: the speaker lookup, shows/lookup) and
-      `rate-limited-transcript` (transcripts/episodes/{id}, whose path
+      `synthetic-rate-limited-transcript` (transcripts/episodes/{id}, whose path
       id no `{{request.url}}` chain can carry). The transcript and
       speaker lookup happy chains sit beside them, bound the same way
       (`transcript`, `transcript-speakers`). The show and episode chains

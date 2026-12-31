@@ -63,8 +63,10 @@ category.
   the stand-in for the six endpoints that have no gate-valid input Noise
   rejects, as provider-level shared chains bound with `{{request.url}}`
   (bare, and with the recorded `?q=huber`) and, for the episode
-  transcript's path id, `{{request.origin}}`. The transcript and speaker
-  lookup happy chains are provider-level shared chains too.
+  transcript's path id, `{{request.origin}}`. Where that 429 is bound to a
+  request it was not recorded from, the file carries the `synthetic-`
+  prefix. The transcript and speaker lookup happy chains are
+  provider-level shared chains too.
 - **connectors/categories.ts** — the `podcasts` leaf (same id and wording
   as the open PR #269, so the two cannot disagree).
 - **ids.lock.json** — the 14 new ids.

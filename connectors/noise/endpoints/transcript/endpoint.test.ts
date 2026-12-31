@@ -38,7 +38,7 @@ Deno.test(`${ID} provider error (shared 429 stand-in): isProviderError true, emp
     // 429 stands in for any non-2xx. The path id means {{request.url}}
     // cannot serve it: the chain binds {{request.origin}} plus this request
     const fixture = await loadFixture(
-        `${sharedDir}rate-limited-transcript.json`,
+        `${sharedDir}synthetic-rate-limited-transcript.json`,
     );
     const result = await runEndpoint({
         unit,

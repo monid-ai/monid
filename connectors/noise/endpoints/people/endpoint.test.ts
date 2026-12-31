@@ -35,7 +35,9 @@ Deno.test(`${ID} provider error (shared 429 stand-in): isProviderError true, emp
     // Noise accepts every input this gate passes, so the shared recorded
     // 429 stands in for any non-2xx; it binds {{request.url}}, so it runs
     // with no filters (the gate passes the bare request)
-    const fixture = await loadFixture(`${sharedDir}rate-limited.json`);
+    const fixture = await loadFixture(
+        `${sharedDir}synthetic-rate-limited.json`,
+    );
     const result = await runEndpoint({
         unit,
         input: {},

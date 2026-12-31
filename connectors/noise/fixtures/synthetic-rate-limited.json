@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-rate-limited",
+    "description": "Synthetic pairing: a real answer bound to requests it was not recorded from. The status and body are the 429 transcripts.slow_down of rate-limited-q (recorded live 2026-12-18), unchanged. Binds {{request.url}} with no query, so it serves every noise GET sent without parameters. The endpoints whose every gate-valid input Noise accepts replay it as a stand-in for any non-2xx: people, topics, trends and transcripts/summary, each run bare (the envelope {success: false, data: null, message, error} is the same on every route). Those that always carry a parameter replay rate-limited-q (shows/lookup) or synthetic-rate-limited-transcript (transcripts/episodes/{id}); the speaker lookup replays rate-limited-q, its own recorded request.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "success": false,
+                    "data": null,
+                    "message": "That's a lot of searches. Try again in a minute.",
+                    "error": "transcripts.slow_down"
+                }
+            }
+        }
+    ]
+}
