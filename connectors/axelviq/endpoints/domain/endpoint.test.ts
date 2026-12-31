@@ -1,6 +1,11 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
-import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
+import {
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
 
 const ID = "axelviq#v1/domain";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
@@ -65,3 +70,32 @@ Deno.test(
         }
     },
 );
+
+Deno.test({
+    name: ID +
+        " live (requires credentials and AXELVIQ_ALLOW_PAID_TEST=1, consumes one call)",
+    ignore: liveSkip("axelviq") ||
+        Deno.env.get("AXELVIQ_ALLOW_PAID_TEST") !== "1",
+    fn: async () => {
+        const unit = await testSealedUnit(ID);
+        const result = await runEndpoint({
+            unit,
+            input: { queryParams: { domain: "example.com" } },
+            mode: "live",
+        });
+        assertEquals(result.httpStatus, 200);
+        assertEquals(result.isProviderError, false);
+        assertEquals(result.usage, {
+            credits: { default: 1 },
+            evidence: { CALL: 1 },
+        });
+        const report = result.output as Record<string, unknown>;
+        assertEquals(report.domain, "example.com");
+        for (const key of ["dns", "email", "ssl"]) {
+            assertEquals(
+                Object.prototype.toString.call(report[key]),
+                "[object Object]",
+            );
+        }
+    },
+});
