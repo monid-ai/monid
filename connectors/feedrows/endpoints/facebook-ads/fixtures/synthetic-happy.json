@@ -1,0 +1,157 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC: the shape of a real answer of GET /facebook/ads (2026-12-30), cut to two rows; every value is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=running+shoes&country=US"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": {
+                        "pageId": null,
+                        "items": [
+                            {
+                                "adArchiveId": "100000000000001",
+                                "adId": null,
+                                "url": "https://www.example.com/url/1",
+                                "pageId": "100000000000001",
+                                "pageName": "Example pageName 1",
+                                "pageUrl": "https://www.example.com/pageUrl/1",
+                                "pageProfilePictureUrl": "https://www.example.com/pageProfilePictureUrl/1",
+                                "pageLikeCount": 100,
+                                "pageCategories": [
+                                    "Example pageCategories 1"
+                                ],
+                                "pageIsDeleted": false,
+                                "isActive": true,
+                                "startDate": "2026-12-01T00:00:00.000Z",
+                                "endDate": "2026-12-01T00:00:00.000Z",
+                                "publisherPlatforms": [
+                                    "Example publisherPlatforms 1"
+                                ],
+                                "displayFormat": "DPA",
+                                "body": "Example body 1",
+                                "title": null,
+                                "caption": "Example caption 1",
+                                "linkUrl": "https://www.example.com/linkUrl/1",
+                                "linkDescription": null,
+                                "ctaText": "Example ctaText 1",
+                                "ctaType": "Example ctaType 1",
+                                "images": [],
+                                "videos": [],
+                                "cards": [
+                                    {
+                                        "title": "Example title 1",
+                                        "body": "Example body 1",
+                                        "caption": "Example caption 1",
+                                        "linkUrl": "https://www.example.com/linkUrl/1",
+                                        "linkDescription": null,
+                                        "ctaText": "Example ctaText 1",
+                                        "ctaType": "Example ctaType 1",
+                                        "originalImageUrl": "https://www.example.com/originalImageUrl/1",
+                                        "resizedImageUrl": "https://www.example.com/resizedImageUrl/1",
+                                        "videoHdUrl": null,
+                                        "videoSdUrl": null,
+                                        "videoPreviewImageUrl": null
+                                    }
+                                ],
+                                "extraTexts": [],
+                                "extraLinks": [],
+                                "extraImages": [],
+                                "brandedContent": null,
+                                "collationId": null,
+                                "collationCount": null,
+                                "categories": [
+                                    "Example categories 1"
+                                ],
+                                "byline": null,
+                                "disclaimerLabel": null,
+                                "spend": null,
+                                "currency": null,
+                                "impressions": null,
+                                "reachEstimate": null,
+                                "targetedOrReachedCountries": [],
+                                "containsSensitiveContent": false,
+                                "containsDigitallyCreatedMedia": false,
+                                "stateMediaLabel": null,
+                                "gatedType": "Example gatedType 1",
+                                "hideDataStatus": "Example hideDataStatus 1",
+                                "isAaaEligible": true,
+                                "scrapedAt": "2026-12-01T00:00:00.000Z"
+                            },
+                            {
+                                "adArchiveId": "100000000000002",
+                                "adId": null,
+                                "url": "https://www.example.com/url/2",
+                                "pageId": "100000000000002",
+                                "pageName": "Example pageName 2",
+                                "pageUrl": "https://www.example.com/pageUrl/2",
+                                "pageProfilePictureUrl": "https://www.example.com/pageProfilePictureUrl/2",
+                                "pageLikeCount": 101,
+                                "pageCategories": [
+                                    "Example pageCategories 2"
+                                ],
+                                "pageIsDeleted": false,
+                                "isActive": true,
+                                "startDate": "2026-12-01T00:00:00.000Z",
+                                "endDate": "2026-12-01T00:00:00.000Z",
+                                "publisherPlatforms": [
+                                    "Example publisherPlatforms 2"
+                                ],
+                                "displayFormat": "IMAGE",
+                                "body": "Example body 2",
+                                "title": "Example title 2",
+                                "caption": "Example caption 2",
+                                "linkUrl": "https://www.example.com/linkUrl/2",
+                                "linkDescription": "Example linkDescription 2",
+                                "ctaText": "Example ctaText 2",
+                                "ctaType": "Example ctaType 2",
+                                "images": [
+                                    {
+                                        "originalUrl": "https://www.example.com/originalUrl/2",
+                                        "resizedUrl": "https://www.example.com/resizedUrl/2"
+                                    }
+                                ],
+                                "videos": [],
+                                "cards": [],
+                                "extraTexts": [],
+                                "extraLinks": [],
+                                "extraImages": [],
+                                "brandedContent": null,
+                                "collationId": "100000000000002",
+                                "collationCount": 101,
+                                "categories": [
+                                    "Example categories 2"
+                                ],
+                                "byline": null,
+                                "disclaimerLabel": null,
+                                "spend": null,
+                                "currency": null,
+                                "impressions": null,
+                                "reachEstimate": null,
+                                "targetedOrReachedCountries": [],
+                                "containsSensitiveContent": false,
+                                "containsDigitallyCreatedMedia": false,
+                                "stateMediaLabel": null,
+                                "gatedType": "Example gatedType 2",
+                                "hideDataStatus": "Example hideDataStatus 2",
+                                "isAaaEligible": false,
+                                "scrapedAt": "2026-12-01T00:00:00.000Z"
+                            }
+                        ]
+                    },
+                    "next_cursor": "synthetic-cursor",
+                    "meta": {
+                        "request_id": "req_synthetic0000001",
+                        "credits_charged": 1,
+                        "credits_left": 4321
+                    }
+                }
+            }
+        }
+    ]
+}

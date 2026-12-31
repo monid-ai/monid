@@ -1,0 +1,131 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC: the shape of a real answer of GET /jobs/naukri/search (2026-12-30), cut to two rows; every value is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?keywords=data+analyst&location=pune&limit=20"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": {
+                        "search": {
+                            "keywords": "data analyst",
+                            "location": "pune",
+                            "filters": {}
+                        },
+                        "page": 1,
+                        "total": 100,
+                        "items": [
+                            {
+                                "id": "Example id 1",
+                                "source": "naukri",
+                                "sourceId": "100000000000001",
+                                "title": "Example title 1",
+                                "company": "Example company 1",
+                                "companyUrl": "https://www.example.com/companyUrl/1",
+                                "companyLogo": "https://www.example.com/companyLogo/1",
+                                "location": "Example location 1",
+                                "country": "IN",
+                                "remote": false,
+                                "workplaceType": "hybrid",
+                                "employmentType": null,
+                                "salary": {
+                                    "text": "Example text 1",
+                                    "min": 100,
+                                    "max": 100,
+                                    "currency": "INR",
+                                    "period": "YEAR"
+                                },
+                                "postedAt": "2026-12-01T00:00:00.000Z",
+                                "url": "https://www.example.com/url/1",
+                                "applyUrl": "https://www.example.com/applyUrl/1",
+                                "description": "Example description 1",
+                                "descriptionFull": false,
+                                "descriptionHtml": null,
+                                "sourceData": {
+                                    "companyId": "100000000000001",
+                                    "companyRating": 4.5,
+                                    "companyReviewsCount": 100,
+                                    "experience": "Example experience 1",
+                                    "experienceMin": 100,
+                                    "experienceMax": 100,
+                                    "salaryDisclosed": true,
+                                    "salaryVariablePercent": 100,
+                                    "locations": [
+                                        "Example locations 1"
+                                    ],
+                                    "workMode": "Example workMode 1",
+                                    "skills": [
+                                        "Example skills 1"
+                                    ],
+                                    "postedAgo": "Example postedAgo 1",
+                                    "isWalkIn": false,
+                                    "isTopCompany": false,
+                                    "appliesOnCompanySite": false
+                                }
+                            },
+                            {
+                                "id": "Example id 2",
+                                "source": "naukri",
+                                "sourceId": "100000000000002",
+                                "title": "Example title 2",
+                                "company": "Example company 2",
+                                "companyUrl": "https://www.example.com/companyUrl/2",
+                                "companyLogo": "https://www.example.com/companyLogo/2",
+                                "location": "Example location 2",
+                                "country": "IN",
+                                "remote": false,
+                                "workplaceType": "hybrid",
+                                "employmentType": null,
+                                "salary": {
+                                    "text": "Example text 2",
+                                    "min": null,
+                                    "max": null,
+                                    "currency": null,
+                                    "period": null
+                                },
+                                "postedAt": "2026-12-01T00:00:00.000Z",
+                                "url": "https://www.example.com/url/2",
+                                "applyUrl": "https://www.example.com/applyUrl/2",
+                                "description": "Example description 2",
+                                "descriptionFull": false,
+                                "descriptionHtml": null,
+                                "sourceData": {
+                                    "companyId": "100000000000002",
+                                    "companyRating": 4.5,
+                                    "companyReviewsCount": 101,
+                                    "experience": "Example experience 2",
+                                    "experienceMin": 101,
+                                    "experienceMax": 101,
+                                    "salaryDisclosed": false,
+                                    "salaryVariablePercent": null,
+                                    "locations": [
+                                        "Example locations 2"
+                                    ],
+                                    "workMode": "Example workMode 2",
+                                    "skills": [
+                                        "Example skills 2"
+                                    ],
+                                    "postedAgo": "Example postedAgo 2",
+                                    "isWalkIn": false,
+                                    "isTopCompany": false,
+                                    "appliesOnCompanySite": false
+                                }
+                            }
+                        ]
+                    },
+                    "next_cursor": "synthetic-cursor",
+                    "meta": {
+                        "request_id": "req_synthetic0000001",
+                        "credits_charged": 1,
+                        "credits_left": 4321
+                    }
+                }
+            }
+        }
+    ]
+}

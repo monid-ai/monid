@@ -1,0 +1,170 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC: the shape of a real answer of GET /jobs/indeed/search (2026-12-30), cut to two rows; every value is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?keywords=nurse&location=Austin%2C+TX&limit=20"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": {
+                        "search": {
+                            "keywords": "nurse",
+                            "location": "Austin, TX",
+                            "country": "US",
+                            "radius": 100,
+                            "sort": "relevance",
+                            "postedWithinHours": null
+                        },
+                        "items": [
+                            {
+                                "id": "Example id 1",
+                                "source": "indeed",
+                                "sourceId": "Example sourceId 1",
+                                "title": "Example title 1",
+                                "company": "Example company 1",
+                                "companyUrl": "https://www.example.com/companyUrl/1",
+                                "companyLogo": "https://www.example.com/companyLogo/1",
+                                "location": "Example location 1",
+                                "country": "US",
+                                "remote": null,
+                                "workplaceType": null,
+                                "employmentType": null,
+                                "salary": {
+                                    "text": "Example text 1",
+                                    "min": 100,
+                                    "max": 100,
+                                    "currency": "USD",
+                                    "period": "YEAR"
+                                },
+                                "postedAt": "2026-12-01T00:00:00.000Z",
+                                "url": "https://www.example.com/url/1",
+                                "applyUrl": "https://www.example.com/applyUrl/1",
+                                "description": "Example description 1",
+                                "descriptionFull": true,
+                                "descriptionHtml": null,
+                                "sourceData": {
+                                    "normalizedTitle": "Example normalizedTitle 1",
+                                    "companyId": "Example companyId 1",
+                                    "companyRating": 4.5,
+                                    "companyReviewCount": 100,
+                                    "city": "Example city 1",
+                                    "state": "Example state 1",
+                                    "postalCode": null,
+                                    "latitude": 4.5,
+                                    "longitude": 4.5,
+                                    "jobTypes": [],
+                                    "salaryIsEstimate": false,
+                                    "benefits": [],
+                                    "additionalCompensation": [],
+                                    "schedule": [],
+                                    "seniorityLevel": "Example seniorityLevel 1",
+                                    "occupations": [
+                                        "Example occupations 1"
+                                    ],
+                                    "attributes": [
+                                        "Example attributes 1"
+                                    ],
+                                    "dateOnIndeed": "2026-12-01T00:00:00.000Z",
+                                    "isExpired": false,
+                                    "expiresAt": null,
+                                    "applyType": "Example applyType 1",
+                                    "employerJobUrl": "https://www.example.com/employerJobUrl/1",
+                                    "isUrgentHire": false,
+                                    "isHighVolumeHiring": false,
+                                    "referenceNumber": "Example referenceNumber 1",
+                                    "language": "en",
+                                    "companyWebsite": null,
+                                    "companyIndustry": "Example companyIndustry 1",
+                                    "companySize": "Example companySize 1",
+                                    "companyRevenue": "Example companyRevenue 1",
+                                    "companyHeadquarters": "Example companyHeadquarters 1",
+                                    "companyDescription": null
+                                }
+                            },
+                            {
+                                "id": "Example id 2",
+                                "source": "indeed",
+                                "sourceId": "Example sourceId 2",
+                                "title": "Example title 2",
+                                "company": "Example company 2",
+                                "companyUrl": "https://www.example.com/companyUrl/2",
+                                "companyLogo": "https://www.example.com/companyLogo/2",
+                                "location": "Example location 2",
+                                "country": "US",
+                                "remote": null,
+                                "workplaceType": null,
+                                "employmentType": "Example employmentType 2",
+                                "salary": {
+                                    "text": "Example text 2",
+                                    "min": 101,
+                                    "max": 101,
+                                    "currency": "USD",
+                                    "period": "YEAR"
+                                },
+                                "postedAt": "2026-12-01T00:00:00.000Z",
+                                "url": "https://www.example.com/url/2",
+                                "applyUrl": "https://www.example.com/applyUrl/2",
+                                "description": "Example description 2",
+                                "descriptionFull": true,
+                                "descriptionHtml": null,
+                                "sourceData": {
+                                    "normalizedTitle": "Example normalizedTitle 2",
+                                    "companyId": "Example companyId 2",
+                                    "companyRating": 101,
+                                    "companyReviewCount": 101,
+                                    "city": "Example city 2",
+                                    "state": "Example state 2",
+                                    "postalCode": "100000000000002",
+                                    "latitude": 4.5,
+                                    "longitude": 4.5,
+                                    "jobTypes": [
+                                        "Example jobTypes 2"
+                                    ],
+                                    "salaryIsEstimate": false,
+                                    "benefits": [],
+                                    "additionalCompensation": [],
+                                    "schedule": [
+                                        "Example schedule 2"
+                                    ],
+                                    "seniorityLevel": "Example seniorityLevel 2",
+                                    "occupations": [
+                                        "Example occupations 2"
+                                    ],
+                                    "attributes": [
+                                        "Example attributes 2"
+                                    ],
+                                    "dateOnIndeed": "2026-12-01T00:00:00.000Z",
+                                    "isExpired": false,
+                                    "expiresAt": null,
+                                    "applyType": "Example applyType 2",
+                                    "employerJobUrl": "https://www.example.com/employerJobUrl/2",
+                                    "isUrgentHire": false,
+                                    "isHighVolumeHiring": false,
+                                    "referenceNumber": "100000000000002",
+                                    "language": "en",
+                                    "companyWebsite": "https://www.example.com/companyWebsite/2",
+                                    "companyIndustry": null,
+                                    "companySize": "Example companySize 2",
+                                    "companyRevenue": null,
+                                    "companyHeadquarters": "Example companyHeadquarters 2",
+                                    "companyDescription": null
+                                }
+                            }
+                        ]
+                    },
+                    "next_cursor": "synthetic-cursor",
+                    "meta": {
+                        "request_id": "req_synthetic0000001",
+                        "credits_charged": 1,
+                        "credits_left": 4321
+                    }
+                }
+            }
+        }
+    ]
+}

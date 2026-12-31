@@ -1,0 +1,52 @@
+{
+    "name": "synthetic-empty",
+    "description": "SYNTHETIC: a successful answer of GET /amazon/bestsellers without rows. FeedRows charges nothing for it (credits_charged 0).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?category=electronics&country=US"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": {
+                        "listType": "bestsellers",
+                        "listName": "Example listName 1",
+                        "country": "US",
+                        "marketplace": "amazon.com",
+                        "category": "Example category 1",
+                        "categoryPath": [
+                            "Example categoryPath 1"
+                        ],
+                        "categoryId": null,
+                        "department": "Example department 1",
+                        "page": 1,
+                        "products": [],
+                        "subcategories": [
+                            {
+                                "name": "Example name 1",
+                                "category": "Example category 1",
+                                "url": "https://www.example.com/url/1"
+                            },
+                            {
+                                "name": "Example name 2",
+                                "category": "Example category 2",
+                                "url": "https://www.example.com/url/2"
+                            }
+                        ],
+                        "note": null,
+                        "deliveryLocation": "Example deliveryLocation 1"
+                    },
+                    "next_cursor": null,
+                    "meta": {
+                        "request_id": "req_synthetic0000001",
+                        "credits_charged": 0,
+                        "credits_left": 4321
+                    }
+                }
+            }
+        }
+    ]
+}

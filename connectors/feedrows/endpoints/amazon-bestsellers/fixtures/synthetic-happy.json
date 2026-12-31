@@ -1,0 +1,87 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC: the shape of a real answer of GET /amazon/bestsellers (2026-12-30), cut to two rows; every value is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?category=electronics&country=US"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": {
+                        "listType": "bestsellers",
+                        "listName": "Example listName 1",
+                        "country": "US",
+                        "marketplace": "amazon.com",
+                        "category": "Example category 1",
+                        "categoryPath": [
+                            "Example categoryPath 1"
+                        ],
+                        "categoryId": null,
+                        "department": "Example department 1",
+                        "page": 1,
+                        "products": [
+                            {
+                                "rank": 1,
+                                "asin": "Example asin 1",
+                                "title": "Example title 1",
+                                "byline": null,
+                                "format": null,
+                                "url": "https://www.example.com/url/1",
+                                "price": 4.5,
+                                "currency": "USD",
+                                "offers": null,
+                                "rating": 4.5,
+                                "reviewsCount": 100,
+                                "image": "https://www.example.com/image/1",
+                                "salesRank": null,
+                                "salesRankBefore": null,
+                                "salesRankChange": null
+                            },
+                            {
+                                "rank": 2,
+                                "asin": "Example asin 2",
+                                "title": "Example title 2",
+                                "byline": null,
+                                "format": null,
+                                "url": "https://www.example.com/url/2",
+                                "price": 101,
+                                "currency": "USD",
+                                "offers": null,
+                                "rating": 4.5,
+                                "reviewsCount": 101,
+                                "image": "https://www.example.com/image/2",
+                                "salesRank": null,
+                                "salesRankBefore": null,
+                                "salesRankChange": null
+                            }
+                        ],
+                        "subcategories": [
+                            {
+                                "name": "Example name 1",
+                                "category": "Example category 1",
+                                "url": "https://www.example.com/url/1"
+                            },
+                            {
+                                "name": "Example name 2",
+                                "category": "Example category 2",
+                                "url": "https://www.example.com/url/2"
+                            }
+                        ],
+                        "note": null,
+                        "deliveryLocation": "Example deliveryLocation 1"
+                    },
+                    "next_cursor": "synthetic-cursor",
+                    "meta": {
+                        "request_id": "req_synthetic0000001",
+                        "credits_charged": 1,
+                        "credits_left": 4321
+                    }
+                }
+            }
+        }
+    ]
+}

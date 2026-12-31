@@ -1,0 +1,27 @@
+{
+    "name": "synthetic-error",
+    "description": "SYNTHETIC: the FeedRows error envelope (https://feedrows.com/openapi.json, Failure). Never charged. One shared chain: tests rebind url, status and code.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "ok": false,
+                    "error": {
+                        "code": "invalid_request",
+                        "message": "q is required."
+                    },
+                    "meta": {
+                        "request_id": "req_synthetic0000002",
+                        "credits_charged": 0,
+                        "credits_left": null
+                    }
+                }
+            }
+        }
+    ]
+}
