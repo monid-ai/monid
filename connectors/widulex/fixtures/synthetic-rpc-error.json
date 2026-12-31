@@ -1,0 +1,34 @@
+{
+    "name": "synthetic-widulex-rpc-error",
+    "description": "Synthesized JSON-RPC error envelope (unknown method) for the stateless widulex MCP endpoint; URL bound per endpoint.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "saero_position",
+                        "arguments": {
+                            "id": 99999999
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "error": {
+                        "code": -32602,
+                        "message": "Unknown tool"
+                    }
+                }
+            }
+        }
+    ]
+}

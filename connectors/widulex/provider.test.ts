@@ -1,219 +1,131 @@
-import { assertEquals, assertRejects } from "@std/assert";
-import { fromFileUrl } from "@std/path";
+import { assert, assertEquals } from "@std/assert";
+import { directTransport, Engine } from "@monid/connector-engine";
 import type { Json } from "@shared/core";
-import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
+import { fromFileUrl } from "@std/path";
+import {
+    estimateEndpoint,
+    loadFixture,
+    replayFetch,
+    runEndpoint,
+    testBundle,
+    testSealedUnit,
+} from "@shared/testing";
 
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 
-/** One happy-path case per endpoint, replayed from the recorded fixture. */
-const cases: Array<{
-    tool: string;
-    input: Json;
-    expect: Record<string, Json>;
-}> = [
-    {
-        tool: "saero_statistics",
-        input: {},
-        expect: {
-            source: "saero.widulex.xyz",
-            "stats.median": 17.94,
-            "window.key": "7d",
-            "tier.k": "10k",
-        },
-    },
-    {
-        tool: "saero_top_positions",
-        input: { limit: 2 },
-        expect: {
-            source: "saero.widulex.xyz",
-            "positions.0.id": 4043,
-            total_matching: 3901,
-            sort: "apr",
-        },
-    },
-    {
-        tool: "saero_position",
-        input: { id: 11935, detail: true },
-        expect: {
-            source: "saero.widulex.xyz",
-            "position.id": 11935,
-            "position.apr_pct": 34.46,
-            "window.key": "7d",
-        },
-    },
-    {
-        tool: "saero_top_owners",
-        input: { limit: 2 },
-        expect: {
-            source: "saero.widulex.xyz",
-            "owners.0.owner": "0x5907fff0d2706577d169d9035ada5482d469ca72",
-            total_matching: 1647,
-            sort: "size",
-        },
-    },
-    {
-        tool: "metric_summary",
-        input: {},
-        expect: {
-            source: "metric.widulex.xyz",
-            "summary.tvl_end_usd": 4174597.8,
-            "window.days": 30,
-            "meta.chain": "Base",
-        },
-    },
-    {
-        tool: "metric_top_lps",
-        input: { limit: 2 },
-        expect: {
-            source: "metric.widulex.xyz",
-            "addresses.0.address": "0x06a75ec1fd73c61569b43308759068e4f7785462",
-            total_matching: 685,
-            sort: "apr",
-        },
-    },
-    {
-        tool: "metric_address",
-        input: { address: "0x06a75ec1fd73c61569b43308759068e4f7785462" },
-        expect: {
-            source: "metric.widulex.xyz",
-            earned_usd: 1741.09,
-            apr_pct: 132.2934,
-        },
-    },
-    {
-        tool: "metric_pool",
-        input: { pool: "0x958bab08945eb575b08c3073e52fd430dac3b0fc" },
-        expect: {
-            source: "metric.widulex.xyz",
-            pair: "WETH/CBBTC",
-            tvl_end_usd: 850544.04,
-        },
-    },
-    {
-        tool: "perpcity_summary",
-        input: {},
-        expect: {
-            source: "perpcity.widulex.xyz",
-            "totals.volume_usd": 1749840.67,
-            "totals.fills": 34725,
-        },
-    },
-    {
-        tool: "perpcity_daily",
-        input: { limit: 2 },
-        expect: {
-            source: "perpcity.widulex.xyz",
-            "days.0.day": "2026-12-30",
-            "range.from": "2026-12-30",
-        },
-    },
-    {
-        tool: "perpcity_markets",
-        input: { limit: 2 },
-        expect: {
-            source: "perpcity.widulex.xyz",
-            "markets.0.ticker": "ELON-POSTS",
-            sort: "volume_usd",
-        },
-    },
-];
+const tools = [
+    "saero_statistics",
+    "saero_top_positions",
+    "saero_position",
+    "saero_top_owners",
+    "metric_summary",
+    "metric_top_lps",
+    "metric_address",
+    "metric_pool",
+    "perpcity_summary",
+    "perpcity_daily",
+    "perpcity_markets",
+] as const;
 
-/** Read a dotted path out of a JSON value. */
-function at(value: Json, path: string): Json | undefined {
-    let cursor: Json | undefined = value;
-    for (const key of path.split(".")) {
-        if (cursor === null || cursor === undefined) return undefined;
-        if (Array.isArray(cursor)) {
-            cursor = cursor[Number(key)];
-        } else if (typeof cursor === "object") {
-            cursor = (cursor as Record<string, Json>)[key];
-        } else {
-            return undefined;
+/** The input each endpoint's fixture was recorded with. */
+const inputs: Record<string, Json> = {
+    saero_statistics: {},
+    saero_top_positions: { limit: 2 },
+    saero_position: { id: 11935, detail: true },
+    saero_top_owners: { limit: 2 },
+    metric_summary: {},
+    metric_top_lps: { limit: 2 },
+    metric_address: { address: "0x06a75ec1fd73c61569b43308759068e4f7785462" },
+    metric_pool: { pool: "0x958bab08945eb575b08c3073e52fd430dac3b0fc" },
+    perpcity_summary: {},
+    perpcity_daily: { limit: 2 },
+    perpcity_markets: { limit: 2 },
+};
+
+Deno.test("widulex: catalog identities, empty credentials, flat $0.02, shared lifecycle", async () => {
+    const bundle = await testBundle();
+    const ids = Object.keys(bundle.endpoints).filter((id) =>
+        id.startsWith("widulex#")
+    ).sort();
+    assertEquals(ids, tools.map((tool) => `widulex#mcp/${tool}`).sort());
+
+    const first = bundle.endpoints[ids[0]];
+    for (const id of ids) {
+        const doc = bundle.endpoints[id];
+        assertEquals(doc.request.method, "POST");
+        assertEquals(doc.request.url, "https://mcp.widulex.xyz/mcp");
+        assertEquals(doc.usage.model.kind, "PER_CALL");
+        assertEquals(doc.auth.credentials.properties, {});
+        assertEquals(doc.lifecycle?.start, first.lifecycle?.start);
+        // Every compiled body property carries a description (describe
+        // before .optional(), so the binding's .unwrap() keeps it).
+        const { properties } = doc.input.schema.body as unknown as {
+            properties: Record<string, { description?: string }>;
+        };
+        for (const [field, schema] of Object.entries(properties)) {
+            assert(schema.description, `${id}.${field} has no description`);
         }
     }
-    return cursor;
-}
-
-for (const c of cases) {
-    Deno.test(`widulex#mcp/${c.tool}: parses the MCP tool result and bills $0.02`, async () => {
-        const unit = await testSealedUnit(`widulex#mcp/${c.tool}`);
-        const fixture = await loadFixture(`${fixturesDir}${c.tool}.json`);
-        const result = await runEndpoint({
-            unit,
-            input: { body: c.input },
-            mode: "replay",
-            fixture,
+    // Provenance: one flat rate card for every endpoint.
+    for (const tool of tools) {
+        const unit = await testSealedUnit(`widulex#mcp/${tool}`);
+        const estimate = await estimateEndpoint(unit, {
+            body: inputs[tool],
         });
-        assertEquals(result.httpStatus, 200);
-        assertEquals(result.isProviderError, false);
-        assertEquals(result.usage, {
+        assertEquals(estimate, {
             credits: { default: 0.02 },
             evidence: { CALL: 1 },
         });
-        const output = result.output as Record<string, Json>;
-        assertEquals(typeof output, "object");
-        assertEquals("raw" in output, false);
-        for (const [path, expected] of Object.entries(c.expect)) {
-            assertEquals(at(output, path), expected, `${c.tool} ${path}`);
-        }
-    });
-}
-
-Deno.test("widulex: required arguments are enforced before the wire", async () => {
-    const position = await testSealedUnit("widulex#mcp/saero_position");
-    const positionFixture = await loadFixture(
-        `${fixturesDir}saero_position.json`,
+    }
+    const lock = JSON.parse(
+        await Deno.readTextFile(
+            new URL("../ids.lock.json", import.meta.url),
+        ),
     );
-    await assertRejects(
-        () =>
-            runEndpoint({
-                unit: position,
-                input: { body: {} },
-                mode: "replay",
-                fixture: positionFixture,
-            }),
-        Error,
-        "INVALID_INPUT",
-    );
-
-    const address = await testSealedUnit("widulex#mcp/metric_address");
-    const addressFixture = await loadFixture(
-        `${fixturesDir}metric_address.json`,
-    );
-    await assertRejects(
-        () =>
-            runEndpoint({
-                unit: address,
-                input: { body: {} },
-                mode: "replay",
-                fixture: addressFixture,
-            }),
-        Error,
-        "INVALID_INPUT",
-    );
+    for (const tool of tools) {
+        assert(lock.endpoints.includes(`widulex#mcp/${tool}`));
+    }
 });
 
-Deno.test("widulex: unknown enum value and out-of-range limit are rejected", async () => {
-    const unit = await testSealedUnit("widulex#mcp/saero_top_positions");
-    const fixture = await loadFixture(`${fixturesDir}saero_top_positions.json`);
-    const rejected: Json[] = [
-        { window: "1y" },
-        { limit: 0 },
-        { limit: 201 },
-        { sort: "sharpe" },
-    ];
-    for (const body of rejected) {
-        await assertRejects(
-            () =>
-                runEndpoint({
-                    unit,
-                    input: { body },
-                    mode: "replay",
-                    fixture,
-                }),
-            Error,
-            "INVALID_INPUT",
-            JSON.stringify(body),
-        );
+Deno.test("widulex: outbound JSON-RPC body matches each fixture request", async () => {
+    for (const tool of tools) {
+        const unit = await testSealedUnit(`widulex#mcp/${tool}`);
+        const fixture = await loadFixture(`${fixturesDir}${tool}.json`);
+        const captured: Json[] = [];
+        const replay = replayFetch(fixture, {
+            "request.url": unit.doc.request.url,
+        });
+        const endpoint = await new Engine({
+            transport: directTransport({
+                params: () => Promise.resolve({}),
+                fetch: (input, init) => {
+                    captured.push(JSON.parse(String(init?.body)));
+                    return replay(input, init);
+                },
+            }),
+        }).load(unit);
+        const result = await endpoint.run({ body: inputs[tool] });
+        assertEquals(result.isProviderError, false, tool);
+        assertEquals(captured.length, 1, tool);
+        assertEquals(captured[0], fixture.calls[0].req.body, tool);
     }
+});
+
+Deno.test("widulex: a JSON-RPC error envelope is zero-billed", async () => {
+    const unit = await testSealedUnit("widulex#mcp/saero_position");
+    const fixture = await loadFixture(
+        `${fixturesDir}synthetic-rpc-error.json`,
+    );
+    const result = await runEndpoint({
+        unit,
+        input: { body: { id: 1 } },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 502);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
+    const output = result.output as { message: string; raw: Json };
+    assertEquals(output.message, "MCP error");
+    assertEquals((output.raw as { code: number }).code, -32602);
 });

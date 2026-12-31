@@ -1,0 +1,39 @@
+{
+    "name": "synthetic-widulex-tool-error",
+    "description": "Synthesized MCP tool error (isError: true) matching the live shape observed 2026-12-31 for saero_position id 99999999; URL bound per endpoint.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "saero_position",
+                        "arguments": {
+                            "id": 99999999
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Error: position 99999999 not found in the current lifetime universe"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            }
+        }
+    ]
+}

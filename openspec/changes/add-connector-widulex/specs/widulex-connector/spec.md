@@ -7,11 +7,27 @@ The widulex provider SHALL declare name `widulex`, `request.baseUrl`
 `https://mcp.widulex.xyz`, an empty credential shape with an identity
 injector, timeouts 30 s request / 45 s run, a `default` USD credit pool, and a
 provider-level `PER_CALL` model consuming 0.02 from that pool. The provider
-SHALL NOT declare a lifecycle.
+SHALL declare a stateless lifecycle `start` that POSTs the already-built
+JSON-RPC envelope once (no initialize/session handshake) and maps any MCP
+failure — JSON-RPC `error` or `result.isError: true` — to a synthesized 502
+with `providerHttpStatus` keeping the 200 Widulex answered with. An
+`output.fromError` SHALL expose `message` (the tool's text) and `raw` (the
+original MCP payload).
 
 #### Scenario: A successful call bills $0.02
-- **WHEN** any widulex endpoint returns a 200 MCP result
+- **WHEN** any widulex endpoint returns a 200 MCP result with `isError` false
 - **THEN** usage is `{credits: {default: 0.02}, evidence: {CALL: 1}}`
+
+#### Scenario: A tool-level failure is data, not a charge
+- **WHEN** the MCP server answers 200 with `result.isError: true`
+- **THEN** the run is a provider error (502, `providerHttpStatus` 200), usage
+  is `{credits: {}, evidence: {}}`, and the output is
+  `{message, raw}` with the server's text and result preserved
+
+#### Scenario: A JSON-RPC error is data, not a charge
+- **WHEN** the MCP server answers 200 with a JSON-RPC `error` object
+- **THEN** the run is a provider error (502, `providerHttpStatus` 200) with
+  zero usage
 
 #### Scenario: No credentials are required or sent
 - **WHEN** any widulex endpoint runs

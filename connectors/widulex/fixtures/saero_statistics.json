@@ -5,14 +5,17 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://mcp.widulex.xyz/mcp",
+                "url": "{{request.url}}",
                 "body": {
                     "jsonrpc": "2.0",
                     "id": 2,
                     "method": "tools/call",
                     "params": {
                         "name": "saero_statistics",
-                        "arguments": {}
+                        "arguments": {
+                            "window": "7d",
+                            "tier": "10k"
+                        }
                     }
                 }
             },

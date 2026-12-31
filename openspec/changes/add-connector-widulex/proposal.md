@@ -13,9 +13,10 @@ public, stateless MCP server at `https://mcp.widulex.xyz/mcp` with no key.
 The connector gives Monid agents the same 11 read-only tools the MCP server
 exposes, with the MCP result's JSON text unwrapped into a normal output
 payload. Nothing in the engine changes: the endpoints are declarative POSTs
-against one URL, the provider declares a flat per-call price, and no
-lifecycle or credential is needed because the MCP server is stateless and
-anonymous.
+against one URL, the provider declares a flat per-call price, and a one-POST
+stateless lifecycle classifies MCP tool failures (`result.isError: true` or a
+JSON-RPC `error` on an HTTP 200) as provider errors so they bill zero. No
+credential is needed because the MCP server is anonymous.
 
 ## What Changes
 
@@ -39,6 +40,9 @@ anonymous.
   `sort`, `limit`, `min_value_usd`) are applied at the binding, and the three
   required identifiers (`saero_position.id`, `metric_address.address`,
   `metric_pool.pool`) are required at the binding.
-- **No auth, no lifecycle.** The `auth` credential shape is empty and the
-  injector is the identity function; the MCP server is stateless, so no
-  initialize/session handshake is needed.
+- **No auth, stateless lifecycle.** The `auth` credential shape is empty and
+  the injector is the identity function. A provider-level `lifecycle.start`
+  sends the single `tools/call` POST and maps MCP `error` / `result.isError`
+  to a synthesized 502 (`providerHttpStatus` 200) before settlement;
+  `output.fromError` exposes `{message, raw}`. No initialize/session
+  handshake is needed.

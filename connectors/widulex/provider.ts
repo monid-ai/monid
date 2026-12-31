@@ -1,4 +1,4 @@
-import type { AuthInjectFn, Json } from "@shared/core";
+import type { AuthInjectFn, Json, LifecycleStartFn } from "@shared/core";
 import { defineProvider, UsageModelKind } from "@shared/core";
 import { z } from "zod";
 
@@ -17,6 +17,79 @@ import { z } from "zod";
 
 /** No credentials: the MCP server is public. Identity keeps it anonymous. */
 const inject: AuthInjectFn = ({ data }) => data.request;
+
+/**
+ * The MCP server answers HTTP 200 even when the tool failed: either a
+ * JSON-RPC `error` object or `result.isError: true`. Both are classified as
+ * provider errors (502, providerHttpStatus kept) before settlement, so an
+ * error is data with zero usage — never a $0.02 charge. The server is
+ * stateless, so the whole call is one POST and no session handshake.
+ */
+const start: LifecycleStartFn = async ({ data, utils }) => {
+    const headers: Record<string, string> = {
+        "Accept": "application/json, text/event-stream",
+        "User-Agent": "monid/widulex-mcp (https://github.com/monid-ai/monid)",
+    };
+    // OURS 502 (the tool failed); providerHttpStatus keeps the 200 Widulex
+    // answered with. A transport-level non-2xx is relayed unchanged.
+    const failed = (providerHttpStatus: number, output: Json) => ({
+        kind: "COMPLETED" as const,
+        httpStatus: 502,
+        providerHttpStatus,
+        output,
+    });
+    const res = await utils.http({
+        method: "POST",
+        url: data.request.url,
+        headers,
+        body: data.input.body,
+    });
+    if (res.status < 200 || res.status >= 300) {
+        return {
+            kind: "COMPLETED" as const,
+            httpStatus: res.status,
+            output: res.body,
+        };
+    }
+    let reply;
+    try {
+        const messages = typeof res.body === "string"
+            ? res.body.replace(/\r\n?/g, "\n").split("\n\n")
+                .map((event) =>
+                    event.split("\n")
+                        .filter((line) => line.startsWith("data:"))
+                        .map((line) => line.slice(5).replace(/^ /, ""))
+                        .join("\n")
+                )
+                .filter((payload) => payload !== "")
+                .map((payload) => JSON.parse(payload))
+            : [res.body];
+        reply = messages.flatMap((message) =>
+            Array.isArray(message) ? message : [message]
+        ).find((message) =>
+            utils.json.optionalGet(message, "$.jsonrpc") === "2.0" &&
+            utils.json.optionalGet(message, "$.id") === 2
+        );
+    } catch {
+        return failed(res.status, { message: "Malformed MCP response" });
+    }
+    if (reply === undefined) {
+        return failed(res.status, { message: "Missing matching MCP reply" });
+    }
+    const error = utils.json.optionalGet(reply, "$.error");
+    if (error !== undefined) return failed(res.status, error);
+    const result = utils.json.optionalGet(reply, "$.result");
+    if (
+        result === null || typeof result !== "object" ||
+        Array.isArray(result)
+    ) {
+        return failed(res.status, { message: "Missing MCP result" });
+    }
+    if (utils.json.optionalGet(result, "$.isError") === true) {
+        return failed(res.status, result);
+    }
+    return { kind: "COMPLETED" as const, httpStatus: 200, output: reply };
+};
 
 export default defineProvider({
     name: "widulex",
@@ -72,6 +145,7 @@ export default defineProvider({
             consumes: { credit: "default", amount: 0.02 },
         },
     },
+    lifecycle: { start },
     output: {
         /** MCP result carries the dashboard JSON as text in content[0]. */
         fromResponse: ({ data, utils }) => {
@@ -89,6 +163,17 @@ export default defineProvider({
             const error = utils.json.optionalGet(data.output, "$.error");
             if (error !== undefined) return { error };
             return data.output ?? {};
+        },
+        /** Tool-level failures: keep the MCP payload under `raw`. */
+        fromError: ({ data, utils }) => {
+            const text = utils.json.optionalGet(
+                data.output,
+                "$.content[0].text",
+            );
+            return {
+                message: typeof text === "string" ? text : "MCP error",
+                raw: data.output ?? {},
+            };
         },
     },
 });

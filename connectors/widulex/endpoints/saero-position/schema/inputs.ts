@@ -6,12 +6,12 @@ export const zSaeroPositionBody = z.object({
     id: z.number().int().describe(
         "Position (NFT) id, e.g. 11935.",
     ).optional(),
-    window: zSaeroWindow.optional().describe(
+    window: zSaeroWindow.describe(
         "Primary window: 7d (default), 30d, or lifetime.",
-    ),
-    basis: zSaeroBasis.optional().describe(
+    ).optional(),
+    basis: zSaeroBasis.describe(
         "total = fees + incentives (default); fee = swap fees only.",
-    ),
+    ).optional(),
     detail: z.boolean().describe(
         "Include daily series, allocation timeline, and recent moves.",
     ).optional(),

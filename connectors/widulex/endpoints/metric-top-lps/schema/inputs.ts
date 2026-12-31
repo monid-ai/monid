@@ -3,9 +3,9 @@ import { zMetricWindow } from "../../../schema/common.ts";
 
 /** Mirror of the widulex MCP tool `metric_top_lps` input schema. */
 export const zMetricTopLpsBody = z.object({
-    window: zMetricWindow.optional().describe(
+    window: zMetricWindow.describe(
         "Window: 7d, 30d (default), or month.",
-    ),
+    ).optional(),
     sort: z.enum(["apr", "earned_usd", "pnl_usd", "value_end_usd"]).describe(
         "Sort key descending, default apr.",
     ).optional(),

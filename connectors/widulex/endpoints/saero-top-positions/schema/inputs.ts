@@ -7,15 +7,15 @@ import {
 
 /** Mirror of the widulex MCP tool `saero_top_positions` input schema. */
 export const zSaeroTopPositionsBody = z.object({
-    window: zSaeroWindow.optional().describe(
+    window: zSaeroWindow.describe(
         "Window: 7d (default), 30d, or lifetime.",
-    ),
-    tier: zSaeroTier.optional().describe(
+    ).optional(),
+    tier: zSaeroTier.describe(
         "Minimum sAERO size tier: 10k (default), 100k, or 1m.",
-    ),
-    basis: zSaeroBasis.optional().describe(
+    ).optional(),
+    basis: zSaeroBasis.describe(
         "total = fees + incentives (default); fee = swap fees only.",
-    ),
+    ).optional(),
     sort: z.enum(["apr", "earned", "size", "id", "moves", "days"]).describe(
         "Sort key descending, default apr.",
     ).optional(),

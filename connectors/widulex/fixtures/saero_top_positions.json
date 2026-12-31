@@ -5,7 +5,7 @@
         {
             "req": {
                 "method": "POST",
-                "url": "https://mcp.widulex.xyz/mcp",
+                "url": "{{request.url}}",
                 "body": {
                     "jsonrpc": "2.0",
                     "id": 2,
