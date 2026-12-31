@@ -49,6 +49,6 @@ records to add; nothing is provisioned until the call that finds them.
 
 ## D7. One free `manage`
 
-Kavela has about 96 owner actions. They are one endpoint with an action name
-and its input, checked by Kavela, and not 96 endpoints: all are free, all act
+Kavela has about 100 owner actions. They are one endpoint with an action name
+and its input, checked by Kavela, and not 100 endpoints: all are free, all act
 on one owned page, and an unknown name answers with the list.

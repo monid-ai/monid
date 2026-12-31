@@ -11,8 +11,8 @@ export default defineEndpoint({
         description:
             "Run any management action on a hosted Kavela page or app " +
             "by passing 'siteId', 'action', and optional 'input'. " +
-            "Free, up to 2,000 calls per page per day. Covers about 96 " +
-            "actions: read, edit, and export saved data; roll back " +
+            "Free, up to 2,000 calls per page per day. Covers about " +
+            "100 actions: read, edit, and export saved data; roll back " +
             "versions; set server secrets; edit and test assistant " +
             "instructions; set access (public or invited emails); " +
             "check errors and download code; manage schedules, " +
@@ -26,6 +26,9 @@ export default defineEndpoint({
             "Linking a WhatsApp number, Stripe's identity check, and " +
             "paying for a domain name each return a link for a person " +
             "to open. No Kavela account is needed.",
+            "owner_email.set sends the owner one confirmation email; " +
+            "after they say yes, new rows and WhatsApp alerts reach " +
+            "them without a Kavela account.",
         ],
         docsUrl: "https://docs.kavela.ai/docs/pages-api",
         categories: ["web-hosting"],

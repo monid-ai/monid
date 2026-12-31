@@ -24,6 +24,6 @@ rents by the month, which the resource lifecycle already models (saperly).
 
 ## Non-goals
 
-- Search indexing and an email on each new row: Kavela opens those two to the
-  owner of a page once it is claimed.
+- Search indexing on `*.kavela.app`: Kavela opens it once a page is claimed. A
+  page on its own domain is indexed there.
 - A live test: it needs Kavela's production key.

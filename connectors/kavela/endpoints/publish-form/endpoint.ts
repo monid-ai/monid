@@ -52,11 +52,12 @@ export default defineEndpoint({
             "a day, 100 MB saved data, and 1 GB files; past daily " +
             "traffic limits the page rests until 00:00 UTC unless you " +
             "buy extra requests with /traffic ($1.50 per 100,000).",
-            "Claiming is optional. Only two things need it: showing up " +
-            "in search engines, and an email on each new row. claimUrl " +
+            "Claiming is optional (only search indexing on " +
+            "*.kavela.app requires it; connected custom domains are " +
+            "indexed and owner emails work via /manage): claimUrl " +
             "moves the page, its data, and unused balance into the " +
-            "user's own Kavela account, ends renewals after the paid " +
-            "month, and ends Monid access.",
+            "user's own Kavela account, stops Monid renewals after the " +
+            "paid month, and ends Monid access.",
         ],
         docsUrl: "https://docs.kavela.ai/docs/pages-api",
         categories: ["web-hosting"],
