@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-unknown-ticker",
+    "description": "synthetic chain: Quantral answers 404 for a ticker it does not cover, which settles at zero",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://app.quantral.com/api/v1/companies/ZZZZZZ/score"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "not_found",
+                    "message": "Unknown ticker ZZZZZZ. Use https://app.quantral.com/api/v1/companies/search to find covered companies."
+                }
+            }
+        }
+    ]
+}

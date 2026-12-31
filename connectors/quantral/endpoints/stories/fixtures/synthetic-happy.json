@@ -1,0 +1,40 @@
+{
+    "name": "synthetic-happy",
+    "description": "synthetic chain for quantral stories, shaped from a live response on 2026-12-08 and trimmed; replace with a recording once Monid holds a key",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://app.quantral.com/api/v1/stories"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "week": "2026-12-07",
+                    "stories": [
+                        {
+                            "id": 1557,
+                            "kind": "Rising",
+                            "headline": "GameStop draws mixed views ahead of earnings",
+                            "summary": "Posts praise this year's gains while others question the retail business.",
+                            "companies": [
+                                {
+                                    "ticker": "GME",
+                                    "name": "GameStop Corp.",
+                                    "url": "https://app.quantral.com/companies/2044"
+                                }
+                            ],
+                            "authors": [
+                                "example_author"
+                            ],
+                            "postCount": 11,
+                            "sourceCount": 2,
+                            "url": "https://app.quantral.com/explore/stories/1557"
+                        }
+                    ],
+                    "disclaimer": "Stories are machine-written summaries of what people posted, not news reports, facts or investment advice."
+                }
+            }
+        }
+    ]
+}

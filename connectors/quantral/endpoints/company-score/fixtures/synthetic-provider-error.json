@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "synthetic chain: Quantral answers 401 for a missing or revoked API key, which settles at zero",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://app.quantral.com/api/v1/companies/NVDA/score"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "invalid_key",
+                    "message": "Unknown or revoked API key."
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,30 @@
+{
+    "name": "synthetic-happy",
+    "description": "synthetic chain for quantral company-profile, shaped from a live response on 2026-12-08 and trimmed; replace with a recording once Monid holds a key",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://app.quantral.com/api/v1/companies/NVDA/profile"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ticker": "NVDA",
+                    "name": "NVIDIA Corporation",
+                    "sector": "Technology",
+                    "industry": "Semiconductors",
+                    "marketCap": 3200000000000,
+                    "currency": "USD",
+                    "returns": {
+                        "1w": -4.1,
+                        "1m": -8.3,
+                        "ytd": -2.5,
+                        "1y": 10.2
+                    },
+                    "url": "https://app.quantral.com/companies/3412"
+                }
+            }
+        }
+    ]
+}
