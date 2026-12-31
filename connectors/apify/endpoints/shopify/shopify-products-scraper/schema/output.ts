@@ -21,6 +21,9 @@ export const zShopifyProductsScraperOutputItem = z.object({
     "maxPrice": z.any().describe("Highest variant price.").optional(),
     "variantCount": z.number().int().describe("Total variants.").optional(),
     "productUrl": z.string().describe("Canonical product URL.").optional(),
+    "tags": z.array(z.string()).describe("Product tags.").optional(),
+    "skus": z.array(z.string()).describe("Variant SKUs (up to 25).").optional(),
+    "updatedAt": z.any().describe("Last product update timestamp.").optional(),
 });
 /** Tolerant by construction: an item that drifts off the documented
  *  shape still passes as a plain object — validation can NEVER fail a
