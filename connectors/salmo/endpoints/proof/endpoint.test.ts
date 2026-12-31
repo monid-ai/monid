@@ -5,6 +5,7 @@ import {
     liveSkip,
     loadFixture,
     replayFetch,
+    testBundle,
     testSealedUnit,
 } from "@shared/testing";
 
@@ -19,6 +20,33 @@ function emptyCredentialTransport(fetchImpl?: typeof fetch) {
         ...(fetchImpl ? { fetch: fetchImpl } : {}),
     });
 }
+
+Deno.test("salmo: bundle provenance — shared auth.inject and synthesized FREE usage fns", async () => {
+    const bundle = await testBundle();
+    const ids = Object.keys(bundle.endpoints)
+        .filter((id) => id.startsWith("salmo#"))
+        .sort();
+    assertEquals(ids, [
+        "salmo#api/v1/leagues",
+        "salmo#api/v1/overview",
+        "salmo#api/v1/proof",
+    ]);
+    const first = bundle.endpoints[ids[0]];
+    const authKey = first.auth.inject.$fn.key;
+    const synthesizedKey = first.usage.estimate.$fn.key;
+    assertEquals(
+        bundle.fnTable[synthesizedKey].provenance,
+        "core#usage.synthesizedEmpty",
+    );
+    for (const id of ids) {
+        const doc = bundle.endpoints[id];
+        assertEquals(doc.auth.inject.$fn.key, authKey, id);
+        assertEquals(doc.usage.model.kind, "FREE", id);
+        assertEquals(doc.usage.consolidate, undefined, id);
+        assertEquals(doc.usage.estimate.$fn.key, synthesizedKey, id);
+        assertEquals(doc.usage.evidence.$fn.key, synthesizedKey, id);
+    }
+});
 
 Deno.test(`${ID}: offline replay without vendor credentials`, async () => {
     const unit = await testSealedUnit(ID);
