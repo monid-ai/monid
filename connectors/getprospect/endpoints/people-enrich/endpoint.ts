@@ -43,8 +43,9 @@ export default defineEndpoint({
         },
     },
     output: {
-        /** The provider's rule, and no phone number: that is
-         *  getprospect#phone/find's to sell. An answer whose email search
+        /** The provider's rule, and no `mobile_phone`: the number is
+         *  getprospect#phone/find's to sell, and its status says that
+         *  another caller bought it. An answer whose email search
          *  still runs is free, so it carries the id and the email status
          *  only. */
         fromResponse: ({ data, utils }) => {
@@ -64,7 +65,7 @@ export default defineEndpoint({
                 : rest;
             return utils.json.omit(
                 shown,
-                ["saved", "revealed", "number", "numbers"],
+                ["saved", "revealed", "mobile_phone"],
             );
         },
     },

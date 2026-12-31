@@ -197,7 +197,6 @@ Deno.test("getprospect#people/search: what another caller paid for is not shown"
             id: "64f1a2b3c4d5e6f7a8b9c0d1",
             full_name: "Emily Carter",
             email: { status: "valid" },
-            mobile_phone: { status: "valid" },
         }],
         metadata: { timestamp: "2026-12-31T10:49:33.550Z" },
     });
@@ -236,7 +235,7 @@ Deno.test("getprospect#people/enrich: the email, and no number or workspace data
         relay(KNOWN),
     );
     const keys = keysOf(result.output as Json);
-    for (const key of ["saved", "revealed", "credits", "number", "numbers"]) {
+    for (const key of ["saved", "revealed", "credits", "mobile_phone"]) {
         assertEquals(keys.includes(key), false, key);
     }
     // the address this caller pays for is there

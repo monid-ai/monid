@@ -45,12 +45,13 @@ export default defineEndpoint({
         }),
     },
     output: {
-        /** The provider's rule, and no contact values: an address or a number
-         *  that another caller paid for is never shown on a search row. */
+        /** The provider's rule, and no contact values: an address that
+         *  another caller paid for is never shown on a search row, nor is
+         *  `mobile_phone`, whose status says that a number was bought. */
         fromResponse: ({ data, utils }) =>
             utils.json.omit(
                 utils.json.pluck(data.output, "$.metadata.credits").rest,
-                ["saved", "revealed", "address", "number", "numbers"],
+                ["saved", "revealed", "address", "mobile_phone"],
             ),
     },
 });

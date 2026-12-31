@@ -57,8 +57,8 @@ vendor status as `providerHttpStatus`, and `metadata.credits`, `saved` and
 - **THEN** the caller gets `invalid` and no RESULT is counted
 
 ### Requirement: One caller never sees what another paid for
-`getprospect#people/search` SHALL answer no email address or phone number,
-`getprospect#people/enrich` no phone number,
+`getprospect#people/search` SHALL answer no email address and no `mobile_phone`,
+`getprospect#people/enrich` no `mobile_phone`,
 and `getprospect#phone/find` no email address and, on a miss, no person.
 
 #### Scenario: A row whose email was bought before

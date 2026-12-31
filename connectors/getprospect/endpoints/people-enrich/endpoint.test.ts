@@ -40,7 +40,7 @@ Deno.test(`${ID} happy (synthetic): a person matched is one credit`, async () =>
         evidence: { RESULT: 1 },
     });
     // what speaks of the shared workspace is taken out, the rest is relayed
-    const removed = ["saved", "revealed", "number", "numbers"];
+    const removed = ["saved", "revealed", "mobile_phone"];
     assertEquals(
         result.output,
         JSON.parse(JSON.stringify(

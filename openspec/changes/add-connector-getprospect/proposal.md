@@ -45,7 +45,7 @@ the connector needs no new engine capability.
 - **`output.fromResponse`** removes what speaks of the shared workspace: the
   balance (`metadata.credits`), its lists (`saved`) and whether it paid for a
   value before (`revealed`). `people/search` also drops email addresses and
-  phone numbers, `people/enrich` drops phone numbers, and `phone/find` drops email addresses and, on a miss, the
+  `mobile_phone`, `people/enrich` drops `mobile_phone`, and `phone/find` drops email addresses and, on a miss, the
   person, so nobody gets for free or at a search price what another caller
   paid for. `output.fromError` drops `data` for the same reason.
 - **Fixtures** are synthetic, built from the published OpenAPI document
