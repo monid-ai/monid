@@ -1,0 +1,55 @@
+{
+    "name": "queryingai task async poll failed (synthetic)",
+    "description": "Synthetic async chain where POST returns 202 PENDING and GET /v1/async/task/{id} settles as FAILED with zero credits.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "success": true,
+                    "task": {
+                        "id": "task-async-fail-001",
+                        "taskType": "CHATGPT",
+                        "status": "PENDING",
+                        "priority": 5,
+                        "createdAt": "2026-12-29T12:00:00.000Z",
+                        "latencyMs": null
+                    },
+                    "credits": {
+                        "creditsToCharge": 0,
+                        "creditsCharged": 0
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/async/task/task-async-fail-001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "task": {
+                        "id": "task-async-fail-001",
+                        "taskType": "CHATGPT",
+                        "status": "FAILED",
+                        "priority": 5,
+                        "createdAt": "2026-12-29T12:00:00.000Z",
+                        "latencyMs": 59000
+                    },
+                    "credits": {
+                        "creditsToCharge": 0,
+                        "creditsCharged": 0
+                    },
+                    "error": "ENGINE_NO_RESULT: The engine returned no usable result."
+                }
+            }
+        }
+    ]
+}

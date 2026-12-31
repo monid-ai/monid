@@ -1,0 +1,64 @@
+{
+    "name": "queryingai task sync completed (synthetic)",
+    "description": "Synthetic querying.ai 200 COMPLETED envelope for synchronous task completion on product endpoints ({ success, task, credits, response }). Carries representative fields across answer, SERP, search, commerce, social and ad endpoints; tests override credits and response fields as needed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "task": {
+                        "id": "task-sync-001",
+                        "taskType": "CHATGPT",
+                        "status": "COMPLETED",
+                        "priority": 5,
+                        "createdAt": "2026-12-29T12:00:00.000Z",
+                        "latencyMs": 4200
+                    },
+                    "credits": {
+                        "creditsToCharge": 1,
+                        "creditsCharged": 1
+                    },
+                    "response": {
+                        "text": "Example Corp makes project management software for distributed engineering teams.",
+                        "sources": [
+                            {
+                                "url": "https://example.com/about",
+                                "title": "About Example Corp"
+                            }
+                        ],
+                        "organicResults": [
+                            {
+                                "position": 1,
+                                "title": "Example Corp",
+                                "link": "https://example.com"
+                            }
+                        ],
+                        "pageResults": [
+                            {
+                                "page": 1,
+                                "newsResults": [
+                                    {
+                                        "title": "Example Corp launches v2",
+                                        "link": "https://example.com/news"
+                                    }
+                                ]
+                            }
+                        ],
+                        "returnedCount": 30,
+                        "ads": [
+                            {
+                                "libraryId": "1000000001",
+                                "advertiserName": "Example Corp"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

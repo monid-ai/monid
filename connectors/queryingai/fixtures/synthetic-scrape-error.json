@@ -1,0 +1,20 @@
+{
+    "name": "queryingai scrape error (synthetic)",
+    "description": "Synthetic POST /v1/scrape 400 error body ({ requestId, error, tag }).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "requestId": "req-scrape-err-001",
+                    "error": "Invalid request body | unsupported field: summary",
+                    "tag": "INVALID_REQUEST_BODY"
+                }
+            }
+        }
+    ]
+}

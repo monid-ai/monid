@@ -1,0 +1,31 @@
+{
+    "name": "queryingai task sync failed (synthetic)",
+    "description": "Synthetic 200 envelope where the task finished with status FAILED and a public error string; lifecycle synthesizes httpStatus 500 with providerHttpStatus 200 so the run settles at zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "task": {
+                        "id": "task-failed-001",
+                        "taskType": "CHATGPT",
+                        "status": "FAILED",
+                        "priority": 5,
+                        "createdAt": "2026-12-29T12:00:00.000Z",
+                        "latencyMs": 12000
+                    },
+                    "credits": {
+                        "creditsToCharge": 0,
+                        "creditsCharged": 0
+                    },
+                    "error": "ENGINE_TIMEOUT: The engine did not answer before the task deadline."
+                }
+            }
+        }
+    ]
+}
