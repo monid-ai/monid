@@ -1,0 +1,26 @@
+{
+    "name": "synthetic-rate-limited",
+    "description": "Per-key minute ceiling reached: 429, nothing billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "activityCode": "8630504",
+                    "state": "SP",
+                    "limit": 10
+                }
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "error": {
+                        "code": "rate_limited",
+                        "message": "At most 60 calls per minute."
+                    }
+                }
+            }
+        }
+    ]
+}

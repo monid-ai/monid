@@ -1,0 +1,27 @@
+{
+    "name": "synthetic-search-empty",
+    "description": "A segment with no company left after the rules: empty page, nothing billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "activityCode": "8630504",
+                    "state": "AC",
+                    "limit": 10
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 0,
+                    "companies": [],
+                    "hasMore": false,
+                    "nextCursor": null,
+                    "cursorLimitReached": false
+                }
+            }
+        }
+    ]
+}
