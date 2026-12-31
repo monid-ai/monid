@@ -363,10 +363,21 @@ export function checkPricing(
             liveByName.set(name, rawLive * scaleOf(name));
         }
         const eventName = joined.join(" + ");
-        const live = liveByName.size === 0
-            ? undefined
-            : [...liveByName.values()].reduce((sum, price) => sum + price, 0);
-        if (live !== undefined && Math.abs(live - line.amount) < 1e-12) {
+        if (liveByName.size !== joined.length) {
+            const missing = joined.filter((name) => !liveByName.has(name));
+            findings.push({
+                docId: doc.id,
+                check: "rate",
+                message: `line ${line.id}: missing Business-tier price for ` +
+                    `${missing.join(", ")} — cannot verify the full charge`,
+            });
+            continue;
+        }
+        const live = [...liveByName.values()].reduce(
+            (sum, price) => sum + price,
+            0,
+        );
+        if (Math.abs(live - line.amount) < 1e-12) {
             continue;
         }
         // Compare the line against a complete future card. A scheduled price
@@ -399,7 +410,7 @@ export function checkPricing(
             docId: doc.id,
             check: "rate",
             message: `line ${line.id} ("${eventName}"): pinned ` +
-                `${line.amount}, live Business ${live ?? "(none)"}` +
+                `${line.amount}, live Business ${live}` +
                 gbNote +
                 ` — re-pin consumes.amount`,
         });
@@ -407,7 +418,7 @@ export function checkPricing(
             docId: doc.id,
             line: line.id,
             pinned: line.amount,
-            live: live ?? NaN,
+            live,
         });
     }
     // COVERAGE (D29): every published event is modeled or excluded —

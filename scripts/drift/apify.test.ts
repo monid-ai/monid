@@ -374,3 +374,24 @@ Deno.test("checkPricing: scheduled totals use all events from the same pricing c
         );
     }
 });
+
+Deno.test("checkPricing: a missing event price cannot validate a partial sum", () => {
+    const doc = docWith({
+        actor_start: { kind: "PER_CALL", amount: 0.00001 },
+        default_dataset_item: { kind: "PER_UNIT", amount: 0.0069 },
+    });
+    const { findings, repins } = check(doc, {
+        "apify-actor-start": gold(0.00001),
+        actor_start: {},
+    });
+    assertEquals(findings.map((finding) => finding.check), ["rate"]);
+    assert(findings[0].message.includes("actor_start"));
+    assertEquals(repins, []);
+    assertEquals(
+        check(doc, {
+            "apify-actor-start": gold(0.00001),
+            actor_start: gold(0),
+        }).findings,
+        [],
+    );
+});
