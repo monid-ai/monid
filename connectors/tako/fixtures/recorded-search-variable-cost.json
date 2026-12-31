@@ -1,0 +1,56 @@
+{
+    "name": "recorded-search-variable-cost",
+    "description": "A website-traffic card served with its data at the default max_variable_cost_usd; the $0.008 per-unit charge is only in usage.variable_cost. Receipt $0.015. Real recording from the drill of 2026-12-14, trimmed: lists cut, long strings shortened, card descriptions and images dropped; request_id replaced. Every kept key is verbatim.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "cards": [
+                        {
+                            "card_id": "gVKa8oy90o742xe1pHtd",
+                            "card_type": "card",
+                            "title": "stripe.com Traffic Summary",
+                            "webpage_url": "https://tako.com/card/gVKa8oy90o742xe1pHtd/",
+                            "sources": [
+                                {
+                                    "source_name": "Semrush",
+                                    "source_index": "data"
+                                }
+                            ],
+                            "content": {
+                                "cost": 0.03,
+                                "delivery": "quote",
+                                "truncated": false,
+                                "premium": false,
+                                "export_pricing": {
+                                    "baseline_usd": 0.001,
+                                    "row_cpm_usd": 0.01,
+                                    "premium_row_cpm_usd": {},
+                                    "free_rows": 0,
+                                    "max_rows_ceiling": 100000,
+                                    "variable_cost_max_usd": 0.03
+                                }
+                            }
+                        }
+                    ],
+                    "web_results": [],
+                    "request_id": "00000000-0000-0000-0000-000000000000",
+                    "usage": {
+                        "total_cost_usd": 0.015,
+                        "compute": {
+                            "cost_usd": 0.007
+                        },
+                        "variable_cost": {
+                            "cost_usd": 0.008
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

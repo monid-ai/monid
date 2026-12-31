@@ -2,8 +2,8 @@ import { defineEndpoint } from "@shared/core";
 import { zListOutput, zTikTokPost } from "../../schema/outputs.ts";
 import { zHashtagVideosQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/hashtag/videos (v2: every field TikTok returns) — the provider's flat
- *  $0.0005 per successful call, empty results included; errors are free. */
+/** GET /tiktok/hashtag/videos (v2: every field TikTok returns) — billed per
+ *  completed call, also when it finds nothing; errors are free. */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Hashtag Videos",
@@ -26,7 +26,7 @@ export default defineEndpoint({
             "Send hashtag or ch_id; one of them is required (a call with neither " +
             "returns 400, uncharged).",
             "A hashtag name must match exactly (case-insensitive); with no exact " +
-            "match the call returns 404 not_found, uncharged.",
+            "match the call finds nothing (hashtag_not_found) and is billed.",
         ],
     },
     endpoint: "/tiktok/search-hashtag",
