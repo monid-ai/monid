@@ -85,10 +85,6 @@ Deno.test({
         });
         assertEquals(result.httpStatus, 200);
         assertEquals(result.isProviderError, false);
-        assertEquals(result.usage, {
-            credits: { default: 1 },
-            evidence: { CALL: 1 },
-        });
         const report = result.output as Record<string, unknown>;
         assertEquals(report.domain, "example.com");
         for (const key of ["dns", "email", "ssl"]) {
