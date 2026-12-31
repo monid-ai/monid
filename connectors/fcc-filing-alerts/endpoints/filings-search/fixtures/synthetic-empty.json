@@ -1,0 +1,27 @@
+{
+    "name": "synthetic-empty",
+    "description": "Synthetic empty search page from GET /filings/search. Flat $0.01 PER_CALL still settles on this 2xx.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://fccfilingalerts.com/api/monid/v1/filings/search?query=zzqxv&include_public_comments=false&limit=10&offset=0"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "apiVersion": 1,
+                    "resource": "filings-search",
+                    "resultCount": 0,
+                    "billable": true,
+                    "priceUsd": 0.01,
+                    "filings": [],
+                    "total": 0,
+                    "limit": 10,
+                    "offset": 0,
+                    "truncated": false
+                }
+            }
+        }
+    ]
+}

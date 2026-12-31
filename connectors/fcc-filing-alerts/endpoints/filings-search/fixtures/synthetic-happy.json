@@ -1,0 +1,58 @@
+{
+    "name": "synthetic-happy",
+    "description": "Synthetic two-hit FCC filings page from GET /filings/search. Flat $0.01 PER_CALL settles on this 2xx.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://fccfilingalerts.com/api/monid/v1/filings/search?query=STA&company=ast-spacemobile&include_public_comments=false&limit=10&offset=0"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "apiVersion": 1,
+                    "resource": "filings-search",
+                    "resultCount": 2,
+                    "billable": true,
+                    "priceUsd": 0.01,
+                    "filings": [
+                        {
+                            "id": "ecfs:105142891002",
+                            "title": "Supplemental Coverage from Space Ex Parte Notice",
+                            "url": "https://fccfilingalerts.com/filings/ecfs%3A105142891002",
+                            "officialUrl": "https://www.fcc.gov/ecfs/filing/105142891002",
+                            "filedAt": "2026-06-05",
+                            "filer": "AST & Science, LLC",
+                            "fileNumber": "23-65",
+                            "docketNumbers": ["23-65"],
+                            "source": "ecfs",
+                            "status": "Filed",
+                            "company": "ast-spacemobile",
+                            "companies": ["ast-spacemobile"],
+                            "documentCount": 1
+                        },
+                        {
+                            "id": "icfs:SAT-STA-20260605-00230",
+                            "title": "STA Renewal - Test Operations in 902-928 MHz",
+                            "url": "https://fccfilingalerts.com/filings/icfs%3ASAT-STA-20260605-00230",
+                            "officialUrl": "https://licensing.fcc.gov/cgi-bin/ws.exe/prod/ib/forms/reports/swr031b.hts?q_set=V_SITE_ANTENNA_FREQ.file_numberC/File+Number/%3D/SAT-STA-20260605-00230",
+                            "filedAt": "2026-06-04",
+                            "filer": "AST & Science, LLC",
+                            "fileNumber": "SAT-STA-20260605-00230",
+                            "docketNumbers": [],
+                            "source": "icfs-application",
+                            "status": "Granted",
+                            "company": "ast-spacemobile",
+                            "companies": ["ast-spacemobile"],
+                            "documentCount": 2
+                        }
+                    ],
+                    "total": 2,
+                    "limit": 10,
+                    "offset": 0,
+                    "truncated": false
+                }
+            }
+        }
+    ]
+}
