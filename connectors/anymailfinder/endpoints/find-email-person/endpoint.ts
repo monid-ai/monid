@@ -7,7 +7,7 @@ export default defineEndpoint({
     meta: {
         displayName: "Find Person Email",
         summary: "Find a person's verified work email from their name and " +
-            "company, or a LinkedIn URL.",
+            "company, or a profile URL.",
         description: "Resolve one person at a company into their work " +
             "email, checked live over SMTP before it is returned, " +
             "catch-all domains included. Returns valid_email (set only " +
@@ -15,7 +15,7 @@ export default defineEndpoint({
             "blacklisted), the mail provider (mx_domain, mx_host), and the " +
             "person's full name, company and job title. Supports a full " +
             "name or a first and last name with a company domain or name, " +
-            "or a LinkedIn profile URL alone. Suited for completing a known " +
+            "or a profile URL alone. Suited for completing a known " +
             "contact into a deliverable address, outreach list building " +
             "and CRM enrichment. Most lookups answer in seconds; a slow " +
             "mail server can take up to 3 minutes. When you know the " +

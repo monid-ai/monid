@@ -6,14 +6,14 @@ export default defineEndpoint({
     meta: {
         displayName: "Reverse Email Lookup",
         summary: "Find the person behind an email address: name, job " +
-            "title, company and LinkedIn URL.",
+            "title, company and profile URL.",
         description: "Look up who owns an email address, in real time " +
             "across several data sources. Returns person_status (found or " +
             "not_found) and the person's full name, current job title, " +
-            "company name and LinkedIn URL; any of these can be null even " +
+            "company name and profile URL; any of these can be null even " +
             "when the person is found. Supports one address per call. " +
             "Suited for enriching inbound leads and sign-ups, qualifying a " +
-            "sender and attaching a LinkedIn profile to a contact.",
+            "sender and attaching a public profile to a contact.",
         docsUrl:
             "https://anymailfinder.com/email-finder-api/docs/reverse-email-lookup",
         categories: ["people-enrichment"],

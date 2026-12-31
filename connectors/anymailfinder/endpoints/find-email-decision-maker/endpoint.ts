@@ -14,7 +14,7 @@ export default defineEndpoint({
             "and return them with a work email checked live over SMTP. " +
             "Returns valid_email, email_status, the matched " +
             "decision_maker_category, the person's full, first and last " +
-            "name, job title and LinkedIn URL, and the mail provider. " +
+            "name, job title and profile URL, and the mail provider. " +
             "Supports a company domain or name and the departments ceo, " +
             "engineering, finance, hr, it, logistics, marketing, " +
             "operations, buyer and sales. Suited for account-based " +

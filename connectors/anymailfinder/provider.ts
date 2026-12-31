@@ -38,7 +38,7 @@ export default defineProvider({
         summary: "Find and verify B2B work emails, checked live over " +
             "SMTP; misses are free.",
         description: "Verified work emails for agents: find a person's " +
-            "address from their name and company or a LinkedIn URL, find " +
+            "address from their name and company or a profile URL, find " +
             "the decision maker in a department at a company, list the " +
             "verified addresses at a company, verify an address you hold, " +
             "and find the person behind an email. Every address returned " +
