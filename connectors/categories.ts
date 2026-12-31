@@ -420,4 +420,11 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Isolated Linux machines an agent runs commands and code in, " +
             "keeps files in and serves apps from.",
     },
+    {
+        id: "macro",
+        displayName: "Macro & Rates",
+        description:
+            "Tools to pull macroeconomic data, including treasury yields, " +
+            "inflation, labor market series, and more.",
+    },
 ]);

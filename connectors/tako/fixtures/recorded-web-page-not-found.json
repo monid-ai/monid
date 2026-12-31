@@ -1,0 +1,19 @@
+{
+    "name": "recorded-web-page-not-found",
+    "description": "A web page with no extractable text: 404, unbilled. Real recording from the drill of 2026-12-14, trimmed: lists cut, long strings shortened, card descriptions and images dropped; request_id replaced. Every kept key is verbatim.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error_message": "No content could be extracted from the web page.",
+                    "error_type": "NOT_FOUND"
+                }
+            }
+        }
+    ]
+}
