@@ -1,0 +1,39 @@
+{
+    "name": "synthetic-account-seen",
+    "description": "SYNTHETIC answer in the real shape a marketplace key gets from GET /accounts/{handle} (the demo key has no traces to look across): one sighting, as the name the trace was about and the dates, with no trace id or link. The account and the name are from the invented demo trace: no real person appears. The note is the API's own.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://pressfront.co/api/v1/accounts/gravelmouth.bsky.social"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "handle": "@gravelmouth.bsky.social",
+                    "platform": "bluesky",
+                    "profile": "https://bsky.app/profile/gravelmouth.bsky.social",
+                    "seenIn": 1,
+                    "traces": [
+                        {
+                            "about": "@quillandclaw.bsky.social",
+                            "tracedAt": "2026-10-23T14:00:00.000Z",
+                            "observedAt": "2026-10-22T01:40:00.000Z",
+                            "took": [
+                                "reply"
+                            ],
+                            "posts": 1,
+                            "profileThen": {
+                                "name": "Gravel Mouth",
+                                "followers": 40200,
+                                "bio": null
+                            },
+                            "basedIn": null
+                        }
+                    ],
+                    "note": "Traces started through this marketplace, from Oct 26, 2026 on, without their ids or links (one marketplace key serves every buyer, so another buyer's trace is never a door). about = the name that trace was of; took = how this account took part (reply, quote, mention, liker, reposter, subject); handles = every handle this account was seen under (renames); handleThen = the handle it had in that trace."
+                }
+            }
+        }
+    ]
+}

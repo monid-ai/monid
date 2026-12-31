@@ -1,0 +1,109 @@
+{
+    "name": "synthetic-evidence-pack-ready",
+    "description": "SYNTHETIC chain in Pressfront's real shapes (the demo key's invented trace has no pack, so none can be recorded): the pack is not built yet, then being built, then ready with a one-hour download link. Every number, hash and the link are made up; the trace is the invented demo one. The two answers that are not ready are free; the ready one settles $9.99.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://pressfront.co/api/v1/traces/01JDEM0SAMP1E000000000000T/evidence/pack"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "trace": {
+                        "id": "01JDEM0SAMP1E000000000000T",
+                        "query": "@quillandclaw.bsky.social",
+                        "link": "https://pressfront.co/c/SYNTHETICPAGEKEY"
+                    },
+                    "ready": false,
+                    "status": "none",
+                    "counts": {},
+                    "bytes": null,
+                    "sha256": null,
+                    "manifestSha256": null,
+                    "tsa": null,
+                    "builtAt": null,
+                    "version": null,
+                    "addenda": [],
+                    "pending": 0,
+                    "reason": "not built yet: a pack starts a few minutes after the full trace is bought",
+                    "file": "evidence-pack-01JDEM0SAMP1E000000000000T.zip",
+                    "url": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://pressfront.co/api/v1/traces/01JDEM0SAMP1E000000000000T/evidence/pack"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "trace": {
+                        "id": "01JDEM0SAMP1E000000000000T",
+                        "query": "@quillandclaw.bsky.social",
+                        "link": "https://pressfront.co/c/SYNTHETICPAGEKEY"
+                    },
+                    "ready": false,
+                    "status": "building",
+                    "counts": {},
+                    "bytes": null,
+                    "sha256": null,
+                    "manifestSha256": null,
+                    "tsa": null,
+                    "builtAt": null,
+                    "version": null,
+                    "addenda": [],
+                    "pending": 0,
+                    "reason": "being built now: usually ready a few minutes after the trace",
+                    "file": "evidence-pack-01JDEM0SAMP1E000000000000T.zip",
+                    "url": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://pressfront.co/api/v1/traces/01JDEM0SAMP1E000000000000T/evidence/pack"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "trace": {
+                        "id": "01JDEM0SAMP1E000000000000T",
+                        "query": "@quillandclaw.bsky.social",
+                        "link": "https://pressfront.co/c/SYNTHETICPAGEKEY"
+                    },
+                    "ready": true,
+                    "status": "ready",
+                    "counts": {
+                        "posts": 204,
+                        "accounts": 187,
+                        "shots": 204,
+                        "archived": 151,
+                        "pending": 53,
+                        "verified": 204,
+                        "proofs": 204,
+                        "bluesky": 204
+                    },
+                    "bytes": 48211740,
+                    "sha256": "5ad1f0c2e39b47a6d8817c0b9e2f34a1c6d07b58e9f2a3140b6c7d8e9fa0b1c2",
+                    "manifestSha256": "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0",
+                    "tsa": {
+                        "ok": true,
+                        "genTime": "2026-10-23T14:06:41Z",
+                        "tsaName": "synthetic-tsa.example"
+                    },
+                    "builtAt": "2026-10-23T14:06:40.000Z",
+                    "version": 1,
+                    "addenda": [],
+                    "pending": 53,
+                    "file": "evidence-pack-01JDEM0SAMP1E000000000000T.zip",
+                    "url": "https://storage.example/synthetic/trace-evidence/evidence-pack-01JDEM0SAMP1E000000000000T.zip?token=SYNTHETIC",
+                    "expiresIn": 3600
+                }
+            }
+        }
+    ]
+}

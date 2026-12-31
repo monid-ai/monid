@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-evidence-pack-story",
+    "description": "SYNTHETIC 422 in Pressfront's real shape (the message is the API's own): a story trace has no evidence pack. Vendor non-2xx is DATA, so the engine zero-bills it.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://pressfront.co/api/v1/traces/01JDEM0RVM0R000000000000CS/evidence/pack"
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "error": "not_a_name_trace",
+                    "message": "This is a story (topic) trace. Its answer is on GET /v1/traces/01JDEM0RVM0R000000000000CS/case and its brief on /brief; story, accounts, posts and the other tabs are for name traces."
+                }
+            }
+        }
+    ]
+}
