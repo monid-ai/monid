@@ -1,0 +1,88 @@
+{
+    "name": "synthetic-200",
+    "description": "Synthetic API.market response for offline replay. Values are illustrative.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://prod.api.market/api/v1/axelviq/domain-intelligence/v1/domain?domain=example.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "product": "Domain Intelligence",
+                    "version": "0.6.0",
+                    "domain": "example.com",
+                    "checkedAt": "2026-12-01T00:00:00Z",
+                    "durationMs": 12,
+                    "cached": true,
+                    "dns": {
+                        "A": {
+                            "status": "ok",
+                            "resolver": "test",
+                            "durationMs": 2,
+                            "records": [
+                                "192.0.2.1"
+                            ]
+                        },
+                        "AAAA": {
+                            "status": "not_found",
+                            "resolver": "test",
+                            "durationMs": 2,
+                            "records": []
+                        },
+                        "MX": {
+                            "status": "not_found",
+                            "resolver": "test",
+                            "durationMs": 2,
+                            "records": []
+                        },
+                        "NS": {
+                            "status": "not_found",
+                            "resolver": "test",
+                            "durationMs": 2,
+                            "records": []
+                        },
+                        "TXT": {
+                            "status": "error",
+                            "resolver": "test",
+                            "durationMs": 2,
+                            "records": [],
+                            "error": "timeout"
+                        },
+                        "CAA": {
+                            "status": "not_found",
+                            "resolver": "test",
+                            "durationMs": 2,
+                            "records": []
+                        },
+                        "SOA": {
+                            "status": "not_found",
+                            "resolver": "test",
+                            "durationMs": 2,
+                            "records": []
+                        }
+                    },
+                    "email": {
+                        "mx": [],
+                        "nullMX": false,
+                        "mxLookupStatus": "not_found",
+                        "spf": [],
+                        "spfLookupStatus": "error",
+                        "dmarc": [],
+                        "dmarcLookupStatus": "not_found"
+                    },
+                    "ssl": {
+                        "status": "ok",
+                        "authorized": true,
+                        "daysRemaining": 30
+                    },
+                    "rdap": {
+                        "status": "disabled"
+                    },
+                    "source": "synthetic"
+                }
+            }
+        }
+    ]
+}
