@@ -110,5 +110,9 @@ Deno.test({
             JSON.stringify(result.output),
         );
         assertEquals(result.usage.evidence, { CALL: 1 });
+        const output = result.output as Record<string, Json>;
+        assertEquals(output.resource, "filings-search");
+        assertEquals(Array.isArray(output.filings), true);
+        assertEquals(typeof output.resultCount, "number");
     },
 });

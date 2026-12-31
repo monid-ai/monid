@@ -59,6 +59,50 @@ Deno.test(`${ID} no stored text: metadata returns and the call bills zero`, asyn
     assertEquals(output.documentText, "");
 });
 
+Deno.test(`${ID} stored text without billable: bills zero`, async () => {
+    const unit = await testSealedUnit(ID);
+    const result = await runEndpoint({
+        unit,
+        input: { pathParams: { id: "ecfs:105142891003" } },
+        mode: "replay",
+        fixture: await loadFixture(
+            `${fixturesDir}synthetic-text-unbilled.json`,
+        ),
+    });
+
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: {},
+        evidence: { RESULT: 0 },
+    });
+    const output = result.output as Record<string, Json>;
+    assertEquals(output.hasStoredText, true);
+    assertEquals(output.billable, false);
+});
+
+Deno.test(`${ID} billable without stored text: bills zero`, async () => {
+    const unit = await testSealedUnit(ID);
+    const result = await runEndpoint({
+        unit,
+        input: { pathParams: { id: "ecfs:105142891004" } },
+        mode: "replay",
+        fixture: await loadFixture(
+            `${fixturesDir}synthetic-billable-without-text.json`,
+        ),
+    });
+
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: {},
+        evidence: { RESULT: 0 },
+    });
+    const output = result.output as Record<string, Json>;
+    assertEquals(output.hasStoredText, false);
+    assertEquals(output.billable, true);
+});
+
 Deno.test(`${ID} provider error: 401 is data, zero usage`, async () => {
     const unit = await testSealedUnit(ID);
     const result = await runEndpoint({
@@ -97,11 +141,24 @@ Deno.test({
             input: { queryParams: { query: "STA", limit: 1 } },
             mode: "live",
         });
-        const filings = (search.output as Record<string, Json>)
-            .filings as Record<string, Json>[];
+        assertEquals(
+            search.isProviderError,
+            false,
+            JSON.stringify(search.output),
+        );
+        const searchOutput = search.output as Record<string, Json>;
+        assertEquals(Array.isArray(searchOutput.filings), true);
+        const filings = searchOutput.filings as Record<string, Json>[];
+        assertEquals(
+            filings.length > 0,
+            true,
+            "live search returned no filings to read",
+        );
+        const filingId = filings[0]?.id;
+        assertEquals(typeof filingId, "string");
         const result = await runEndpoint({
             unit: await testSealedUnit(ID),
-            input: { pathParams: { id: String(filings[0].id) } },
+            input: { pathParams: { id: String(filingId) } },
             mode: "live",
         });
         assertEquals(
@@ -109,6 +166,13 @@ Deno.test({
             false,
             JSON.stringify(result.output),
         );
+        const output = result.output as Record<string, Json>;
+        assertEquals(output.resource, "filing");
+        assertEquals(typeof output.id, "string");
+        assertEquals(typeof output.hasStoredText, "boolean");
+        assertEquals(typeof output.billable, "boolean");
+        assertEquals(typeof output.resultCount, "number");
+        assertEquals(typeof output.documentText, "string");
         assertEquals(typeof result.usage.evidence.RESULT, "number");
     },
 });
