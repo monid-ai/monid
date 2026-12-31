@@ -1,0 +1,60 @@
+{
+    "name": "synthetic-resource-down",
+    "description": "written by hand after answers of the Kavela pages API",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.kavela.ai/api/v3/pages/get",
+                "body": {
+                    "site_id": "d580027c-967c-435e-a459-ceee1f31feb7"
+                }
+            },
+            "res": {
+                "status": 500,
+                "body": {
+                    "error": {
+                        "code": "failed",
+                        "message": "Something went wrong on Kavela's side. Nothing was charged."
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.kavela.ai/api/v3/pages/get",
+                "body": {
+                    "site_id": "d580027c-967c-435e-a459-ceee1f31feb7"
+                }
+            },
+            "res": {
+                "status": 500,
+                "body": {
+                    "error": {
+                        "code": "failed",
+                        "message": "Something went wrong on Kavela's side. Nothing was charged."
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.kavela.ai/api/v3/pages/release",
+                "body": {
+                    "site_id": "d580027c-967c-435e-a459-ceee1f31feb7"
+                }
+            },
+            "res": {
+                "status": 500,
+                "body": {
+                    "error": {
+                        "code": "failed",
+                        "message": "Something went wrong on Kavela's side. Nothing was charged."
+                    }
+                }
+            }
+        }
+    ]
+}

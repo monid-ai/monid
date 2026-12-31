@@ -1,0 +1,37 @@
+{
+    "name": "synthetic-get",
+    "description": "written by hand after answers of the Kavela pages API",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "site_id": "d580027c-967c-435e-a459-ceee1f31feb7"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "site_id": "d580027c-967c-435e-a459-ceee1f31feb7",
+                    "url": "https://q4-report-sej6.kavela.app/",
+                    "form": false,
+                    "version": 1,
+                    "app": false,
+                    "rent_usd": 0.2,
+                    "status": "live",
+                    "paid_until": "2027-01-30T09:46:56Z",
+                    "charged_usd": 0,
+                    "claim_url": "https://kavela.ai/claim?page=x",
+                    "usage": {
+                        "loads_today": 12
+                    },
+                    "balance_usd": 4.5,
+                    "spent_today_usd": 0.5,
+                    "daily_limit_usd": 5,
+                    "domain": "shop.example.com"
+                }
+            }
+        }
+    ]
+}

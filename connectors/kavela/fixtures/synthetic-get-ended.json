@@ -1,0 +1,24 @@
+{
+    "name": "synthetic-get-ended",
+    "description": "written by hand after answers of the Kavela pages API",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://mcp.kavela.ai/api/v3/pages/get",
+                "body": {
+                    "site_id": "d580027c-967c-435e-a459-ceee1f31feb7"
+                }
+            },
+            "res": {
+                "status": 410,
+                "body": {
+                    "error": {
+                        "code": "ended",
+                        "message": "This page was released."
+                    }
+                }
+            }
+        }
+    ]
+}

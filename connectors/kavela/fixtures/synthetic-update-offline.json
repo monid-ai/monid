@@ -1,0 +1,29 @@
+{
+    "name": "synthetic-update-offline",
+    "description": "written by hand after answers of the Kavela pages API",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "site_id": "d580027c-967c-435e-a459-ceee1f31feb7",
+                    "offline": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "site_id": "d580027c-967c-435e-a459-ceee1f31feb7",
+                    "form": false,
+                    "version": 1,
+                    "app": false,
+                    "rent_usd": 0.2,
+                    "status": "offline",
+                    "paid_until": "2027-01-30T09:46:56Z",
+                    "charged_usd": 0
+                }
+            }
+        }
+    ]
+}
