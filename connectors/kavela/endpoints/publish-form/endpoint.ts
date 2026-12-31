@@ -39,8 +39,9 @@ export default defineEndpoint({
             "Read collected answers with /answers (free, 50 at a " +
             "time), and update or roll back (last 10 versions, up to " +
             "50 updates/24h) with /update (free, same URL).",
-            "Refused with no charge: forms with file inputs (<input " +
-            "fileor one-time codes, pages that redirect by themselves, " +
+            "Refused with no charge: forms with file inputs, passwords, " +
+            "card numbers, or one-time codes, pages that redirect by " +
+            "themselves, " +
             "and app files (kapp.json, package.json, _server/, " +
             "_kavela/). Answers over 4 KB are refused.",
             "Export answers with /answers before an ended page goes " +
