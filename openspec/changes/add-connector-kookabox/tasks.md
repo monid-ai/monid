@@ -12,7 +12,6 @@
 - [x] 2.1 `list-images`, `create-box`, `get-box`, `delete-box`
 - [x] 2.2 `run-command`, `start-program`, `read-program`
 - [x] 2.3 `write-file`, `read-file` through the command call
-- [x] 2.4 Trial sizes at the `create-box` binding
 
 ## 3. Fixtures and tests
 

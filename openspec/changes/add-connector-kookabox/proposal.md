@@ -33,8 +33,6 @@ it, and the cost is the time it was awake.
   environment variable, so nothing in them can run.
 - **The account stays private.** Refusals about balance, key and limits become
   neutral answers, and `created_by` is dropped from every box.
-- **Trial sizes.** `create-box` takes at most 1 vCPU, 1024 MB of memory and
-  1024 MB of disk.
 - **Category**: a new leaf, `code-sandboxes`.
 
 ## Capabilities

@@ -31,12 +31,6 @@ size, from `cost_so_far`.
 - It is `null` for an account that KookaBox doesn't charge yet. Then the meter
   throws, and `release` returns no reading.
 
-## Trial limits
-
-A box has at most 1 vCPU, 1024 MB of memory and 1024 MB of disk. The limits are
-in `create-box/endpoint.ts`; `schema/inputs.ts` holds what KookaBox itself
-takes.
-
 ## Files
 
 KookaBox moves files as raw bytes, and the engine sends JSON and decodes what it

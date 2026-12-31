@@ -338,9 +338,7 @@ Deno.test("kookabox: the schema gates", async () => {
     const refused: [string, RunInput][] = [
         ["create-box", { body: { sleep_after_seconds: 0 } }],
         ["create-box", { body: { snapshot: "snap_a1b2c3d4e5f6" } }],
-        ["create-box", { body: { resources: { cpu: 2 } } }],
-        ["create-box", { body: { resources: { memory_mb: 2048 } } }],
-        ["create-box", { body: { resources: { disk_mb: 2048 } } }],
+        ["create-box", { body: { resources: { cpu: 5 } } }],
         ["get-box", { pathParams: { box_id: "../balance" } }],
         ["run-command", {
             pathParams,

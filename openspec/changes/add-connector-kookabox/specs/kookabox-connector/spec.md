@@ -59,13 +59,12 @@ limits of Monid's KookaBox account.
 - **WHEN** KookaBox answers `account_limit` or `machine_full`
 - **THEN** the output is a retryable `at_capacity`
 
-### Requirement: Trial sizes and sleep
-`create-box` SHALL refuse more than 1 vCPU, 1024 MB of memory or 1024 MB of disk
-before the wire, and SHALL send `sleep_after_seconds: 900` when none is given.
+### Requirement: Boxes sleep by default
+`create-box` SHALL send `sleep_after_seconds: 900` when none is given.
 
-#### Scenario: A bigger box
-- **WHEN** `create-box` runs with `resources.cpu: 2`
-- **THEN** the run fails INVALID_INPUT
+#### Scenario: No sleep time given
+- **WHEN** `create-box` runs without `sleep_after_seconds`
+- **THEN** the wire body carries `sleep_after_seconds: 900`
 
 ### Requirement: File contents cannot run
 `write-file` SHALL send the content as one quoted shell word and the path as an

@@ -1,8 +1,6 @@
 import { defineEndpoint, type Json, UsageModelKind } from "@shared/core";
 import { zCreateBoxBody } from "./schema/inputs.ts";
 
-const zSize = zCreateBoxBody.shape.resources.unwrap();
-
 /** `POST /v1/boxes`, the resource's PROVISIONS anchor. */
 export default defineEndpoint({
     meta: {
@@ -32,17 +30,6 @@ export default defineEndpoint({
                 // sleeping by default: a forgotten box stops billing
                 sleep_after_seconds: zCreateBoxBody.shape.sleep_after_seconds
                     .unwrap().default(900),
-                // the limited trial's sizes; a bigger box would be refused
-                // upstream as "no room", which says the wrong thing
-                resources: zSize.extend({
-                    cpu: zSize.shape.cpu.unwrap().max(1).optional(),
-                    memory_mb: zSize.shape.memory_mb.unwrap().max(1024)
-                        .optional(),
-                    disk_mb: zSize.shape.disk_mb.unwrap().max(1024).optional(),
-                }).describe(
-                    "The size of the box: at most 1 vCPU, 1024 MB of memory " +
-                        "and 1024 MB of disk. Smaller boxes cost less a second.",
-                ).optional(),
             }),
         },
     },
