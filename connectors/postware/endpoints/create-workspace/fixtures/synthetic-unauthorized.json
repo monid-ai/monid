@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-unauthorized",
+    "description": "Synthetic: shaped after https://postware.ai/docs/gateways (read 2026-12-02); no gateway key was available to record it. 401 for a key that is not a gateway key: free. Binds {{request.url}}.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "unauthorized",
+                        "message": "a gateway key is required"
+                    }
+                }
+            }
+        }
+    ]
+}

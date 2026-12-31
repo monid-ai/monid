@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-not-found",
+    "description": "Synthetic: shaped after https://postware.ai/docs/gateways (read 2026-12-02); no gateway key was available to record it. 404 for a slug the key did not create: free.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.postware.ai/platform/agent/workspaces/ws-unknown"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "code": "not_found",
+                        "message": "workspace not found"
+                    }
+                }
+            }
+        }
+    ]
+}

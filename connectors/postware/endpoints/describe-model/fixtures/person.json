@@ -1,0 +1,387 @@
+{
+    "name": "person",
+    "description": "Recorded live 2026-12-02 from a throwaway workspace, then hand-minimized: the JSON Schema, extensions, policies and field list are cut down to a few entries, ids and timestamps are placeholders. GET /w/{workspace}/v1/schema/person.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.postware.ai/w/ws-3f9c1b7a2d4e6f8091a2b3c4/v1/schema/person"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "agent_context": "Use Person for any human, whatever their role. Roles live on relationships (affiliations, Deal.people,\nTicket.requester), never on the Person; a lead is a Person with ext.crm.lifecycle_stage lead. Dedupe by email:\nbefore creating, query by emails.value or use upsert. An end user of the product is a Person that holds an\nIdentity; you never create Identities yourself. The one mistake: a second Person for the same human under another\nemail; add the address to emails[] instead.",
+                        "description": "A human being: a customer, a contact, an employee, or an end user of the product.",
+                        "events": null,
+                        "example": {
+                            "birthday": "2026-01-15",
+                            "created_at": "2026-01-15T09:30:00Z",
+                            "created_by": {
+                                "id": "01J0000000000000000000MBRA",
+                                "kind": "member"
+                            },
+                            "description": "Markdown text about this person.",
+                            "emails": [
+                                {
+                                    "label": "work",
+                                    "primary": true,
+                                    "value": "user@example.com",
+                                    "verified_at": "2026-01-15T09:30:00Z"
+                                }
+                            ],
+                            "ext": {},
+                            "id": "01J00000000000000000EXAMPA",
+                            "job_title": "example job title",
+                            "locale": "en-US",
+                            "model": "person@1",
+                            "name": {
+                                "family": "Doe",
+                                "full": "Jane Doe",
+                                "given": "Jane",
+                                "middle": "example middle",
+                                "nickname": "example nickname",
+                                "prefix": "example prefix",
+                                "suffix": "example suffix"
+                            },
+                            "phones": [
+                                {
+                                    "label": "work",
+                                    "primary": true,
+                                    "value": "+15550000000",
+                                    "verified_at": "2026-01-15T09:30:00Z"
+                                }
+                            ],
+                            "revision": 1,
+                            "tags": [],
+                            "timezone": "America/New_York",
+                            "updated_at": "2026-01-15T09:30:00Z",
+                            "updated_by": {
+                                "id": "01J0000000000000000000MBRA",
+                                "kind": "member"
+                            },
+                            "urls": [
+                                {
+                                    "label": "work",
+                                    "primary": true,
+                                    "value": "https://example.com",
+                                    "verified_at": "2026-01-15T09:30:00Z"
+                                }
+                            ],
+                            "workspace": "01J0000000000000000000WSPA"
+                        },
+                        "extensions": [
+                            {
+                                "model": "person",
+                                "namespace": "crm",
+                                "name": "lifecycle_stage",
+                                "type": "enum",
+                                "description": "Where this person stands in the marketing and sales lifecycle, from subscriber to evangelist (the HubSpot stages, snake_case). A lead is a Person with lifecycle_stage lead; there is no Lead model. The stage customer is a place in the funnel; what Orders and Invoices point at is the Customer record.",
+                                "enum": [
+                                    "subscriber",
+                                    "lead"
+                                ],
+                                "index": true
+                            },
+                            {
+                                "model": "person",
+                                "namespace": "crm",
+                                "name": "source",
+                                "type": "string",
+                                "description": "Where this person came from: the channel or campaign that produced the contact (organic search, referral, event, paid social)."
+                            }
+                        ],
+                        "fields": [
+                            {
+                                "name": "name",
+                                "required": true,
+                                "type": "Name"
+                            },
+                            {
+                                "list": true,
+                                "name": "emails",
+                                "type": "ContactPoint"
+                            }
+                        ],
+                        "group": "core",
+                        "identity": [
+                            [
+                                "emails.value"
+                            ],
+                            [
+                                "identifiers"
+                            ]
+                        ],
+                        "json_schema": {
+                            "$schema": "https://json-schema.org/draft/2020-12/schema",
+                            "$id": "urn:postware:core:person",
+                            "title": "Person",
+                            "description": "A human being: a customer, a contact, an employee, or an end user of the product.",
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                                    "description": "ULID; generated when absent"
+                                },
+                                "model": {
+                                    "type": "string",
+                                    "description": "name@version",
+                                    "readOnly": true
+                                },
+                                "workspace": {
+                                    "type": "string",
+                                    "description": "the Workspace record id",
+                                    "readOnly": true
+                                },
+                                "revision": {
+                                    "type": "integer",
+                                    "description": "optimistic concurrency with If-Match",
+                                    "readOnly": true
+                                },
+                                "created_at": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "readOnly": true
+                                },
+                                "updated_at": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "readOnly": true
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "model"
+                            ],
+                            "additionalProperties": false,
+                            "x-model": {
+                                "name": "person",
+                                "version": 1,
+                                "group": "core",
+                                "identity": [
+                                    [
+                                        "emails.value"
+                                    ],
+                                    [
+                                        "identifiers"
+                                    ]
+                                ],
+                                "status_categories": [],
+                                "sensitivity": {
+                                    "birthday": "confidential"
+                                },
+                                "events": null,
+                                "agent_context": "Use Person for any human, whatever their role. Roles live on relationships (affiliations, Deal.people,\nTicket.requester), never on the Person; a lead is a Person with ext.crm.lifecycle_stage lead. Dedupe by email:\nbefore creating, query by emails.value or use upsert. An end user of the product is a Person that holds an\nIdentity; you never create Identities yourself. The one mistake: a second Person for the same human under another\nemail; add the address to emails[] instead."
+                            }
+                        },
+                        "name": "person",
+                        "policies": [
+                            {
+                                "action": "read",
+                                "allowed": true
+                            }
+                        ],
+                        "sensitivity": {
+                            "birthday": "confidential"
+                        },
+                        "title": "Person",
+                        "types": {
+                            "Address": {
+                                "fields": [
+                                    {
+                                        "description": "street lines; absent when only the town, postal code or country is known",
+                                        "list": true,
+                                        "name": "lines",
+                                        "type": "string"
+                                    },
+                                    {
+                                        "name": "locality",
+                                        "type": "string"
+                                    }
+                                ]
+                            },
+                            "Affiliation": {
+                                "fields": [
+                                    {
+                                        "name": "organization",
+                                        "required": true,
+                                        "to": [
+                                            "organization"
+                                        ],
+                                        "type": "ref"
+                                    },
+                                    {
+                                        "name": "role",
+                                        "type": "enum",
+                                        "values": [
+                                            "employee",
+                                            "contractor"
+                                        ]
+                                    }
+                                ]
+                            },
+                            "ContactPoint": {
+                                "fields": [
+                                    {
+                                        "name": "value",
+                                        "required": true,
+                                        "type": "string"
+                                    },
+                                    {
+                                        "name": "label",
+                                        "type": "enum",
+                                        "values": [
+                                            "work",
+                                            "home"
+                                        ]
+                                    }
+                                ]
+                            },
+                            "Grantee": {
+                                "fields": [
+                                    {
+                                        "name": "kind",
+                                        "required": true,
+                                        "type": "enum",
+                                        "values": [
+                                            "link",
+                                            "email"
+                                        ]
+                                    },
+                                    {
+                                        "name": "value",
+                                        "type": "string"
+                                    }
+                                ]
+                            },
+                            "Identifier": {
+                                "fields": [
+                                    {
+                                        "name": "system",
+                                        "required": true,
+                                        "type": "string"
+                                    },
+                                    {
+                                        "name": "value",
+                                        "required": true,
+                                        "type": "string"
+                                    }
+                                ]
+                            },
+                            "Money": {
+                                "fields": [
+                                    {
+                                        "name": "amount",
+                                        "required": true,
+                                        "type": "decimal"
+                                    },
+                                    {
+                                        "description": "ISO 4217",
+                                        "name": "currency",
+                                        "pattern": "^[A-Z]{3}$",
+                                        "required": true,
+                                        "type": "string"
+                                    }
+                                ]
+                            },
+                            "Name": {
+                                "fields": [
+                                    {
+                                        "name": "full",
+                                        "required": true,
+                                        "type": "string"
+                                    },
+                                    {
+                                        "name": "given",
+                                        "type": "string"
+                                    }
+                                ]
+                            },
+                            "Participant": {
+                                "fields": [
+                                    {
+                                        "name": "ref",
+                                        "to": [
+                                            "person",
+                                            "member"
+                                        ],
+                                        "type": "ref"
+                                    },
+                                    {
+                                        "name": "name",
+                                        "type": "string"
+                                    }
+                                ]
+                            },
+                            "Period": {
+                                "fields": [
+                                    {
+                                        "name": "start",
+                                        "required": true,
+                                        "type": "datetime"
+                                    },
+                                    {
+                                        "name": "end",
+                                        "type": "datetime"
+                                    }
+                                ]
+                            },
+                            "Recurrence": {
+                                "fields": [
+                                    {
+                                        "description": "RFC 5545 RRULE",
+                                        "name": "rrule",
+                                        "required": true,
+                                        "type": "string"
+                                    }
+                                ]
+                            },
+                            "SEO": {
+                                "fields": [
+                                    {
+                                        "name": "title",
+                                        "type": "string"
+                                    },
+                                    {
+                                        "name": "description",
+                                        "type": "string"
+                                    }
+                                ]
+                            },
+                            "Scope": {
+                                "fields": [
+                                    {
+                                        "name": "model",
+                                        "required": true,
+                                        "type": "string"
+                                    },
+                                    {
+                                        "list": true,
+                                        "name": "ids",
+                                        "type": "string"
+                                    }
+                                ]
+                            },
+                            "Status": {
+                                "fields": [
+                                    {
+                                        "name": "category",
+                                        "required": true,
+                                        "type": "string"
+                                    },
+                                    {
+                                        "name": "state",
+                                        "type": "string"
+                                    }
+                                ]
+                            }
+                        },
+                        "urn": "urn:postware:core:person",
+                        "version": 1
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,54 @@
+{
+    "name": "person",
+    "description": "Recorded live 2026-12-02 from a throwaway workspace; ids and timestamps are placeholders. POST /w/{workspace}/v1/person/upsert.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.postware.ai/w/ws-3f9c1b7a2d4e6f8091a2b3c4/v1/person/upsert",
+                "body": {
+                    "name": {
+                        "full": "Jane Example"
+                    },
+                    "emails": [
+                        {
+                            "value": "user@example.com",
+                            "primary": true
+                        }
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "created": false,
+                    "data": {
+                        "created_at": "2026-12-02T20:00:00.000Z",
+                        "created_by": {
+                            "id": "01J00000000000000000EXAMPL",
+                            "kind": "member"
+                        },
+                        "emails": [
+                            {
+                                "primary": true,
+                                "value": "user@example.com"
+                            }
+                        ],
+                        "id": "01M8W73B9W0XN0AY942AZ825VA",
+                        "model": "person@1",
+                        "name": {
+                            "full": "Jane Example"
+                        },
+                        "revision": 2,
+                        "updated_at": "2026-12-02T20:00:00.000Z",
+                        "updated_by": {
+                            "id": "01J00000000000000000EXAMPL",
+                            "kind": "member"
+                        },
+                        "workspace": "01J00000000000000000EXAMPL"
+                    }
+                }
+            }
+        }
+    ]
+}
