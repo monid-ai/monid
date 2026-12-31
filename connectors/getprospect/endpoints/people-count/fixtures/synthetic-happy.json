@@ -1,0 +1,81 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC: the published example of api.getprospect.com/openapi.json (2026-12-31), an invented person. An answered call.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.getprospect.com/v2/people/count",
+                "body": {
+                    "filters": {
+                        "person_seniority": {
+                            "include": [
+                                "Director"
+                            ]
+                        }
+                    },
+                    "group_by": [
+                        "country",
+                        "seniority"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "total": 412305,
+                        "groups": {
+                            "country": {
+                                "values": [
+                                    {
+                                        "value": "US",
+                                        "name": "United States",
+                                        "count": 181220
+                                    },
+                                    {
+                                        "value": "GB",
+                                        "name": "United Kingdom",
+                                        "count": 30417
+                                    },
+                                    {
+                                        "value": "IN",
+                                        "name": "India",
+                                        "count": 27903
+                                    }
+                                ],
+                                "unknown": 1204
+                            },
+                            "seniority": {
+                                "values": [
+                                    {
+                                        "value": "Director",
+                                        "count": 151870
+                                    },
+                                    {
+                                        "value": "Head",
+                                        "count": 112406
+                                    },
+                                    {
+                                        "value": "VP",
+                                        "count": 79311
+                                    },
+                                    {
+                                        "value": "C-Suite",
+                                        "count": 74092
+                                    }
+                                ],
+                                "unknown": 0
+                            }
+                        }
+                    },
+                    "metadata": {
+                        "timestamp": "2026-11-04T18:00:00.000Z",
+                        "counted_at": "2026-11-04T17:41:12.000Z"
+                    }
+                }
+            }
+        }
+    ]
+}

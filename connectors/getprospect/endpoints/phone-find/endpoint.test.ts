@@ -1,0 +1,108 @@
+import { assertEquals, assertRejects } from "@std/assert";
+import { fromFileUrl } from "@std/path";
+import type { Json } from "@shared/core";
+import {
+    estimateEndpoint,
+    liveSkip,
+    loadFixture,
+    runEndpoint,
+    testSealedUnit,
+} from "@shared/testing";
+
+const ID = "getprospect#phone/find";
+const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
+const BODY: Json = {
+    "data": {
+        "linkedin_url": "https://www.linkedin.com/in/emily-carter-sample/",
+    },
+};
+const LIVE_BODY: Json = {
+    "data": { "linkedin_url": "https://www.linkedin.com/in/dima-shulga/" },
+};
+
+async function replay(scenario: string) {
+    const fixture = await loadFixture(`${fixturesDir}${scenario}.json`);
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: { body: BODY },
+        mode: "replay",
+        fixture,
+    });
+    return { result, sent: fixture.calls[0].res.body };
+}
+
+Deno.test(`${ID} happy (synthetic): a number found is one credit`, async () => {
+    const { result, sent } = await replay("synthetic-happy");
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { phone: 1 },
+        evidence: { RESULT: 1 },
+    });
+    // what speaks of the shared workspace is taken out, the rest is relayed
+    const removed = ["saved", "revealed", "address"];
+    assertEquals(
+        result.output,
+        JSON.parse(JSON.stringify(
+            sent,
+            (key, value) => removed.includes(key) ? undefined : value,
+        )),
+    );
+});
+
+Deno.test(`${ID} miss (synthetic): no number is free`, async () => {
+    const { result } = await replay("synthetic-miss");
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
+});
+
+Deno.test(`${ID} estimate: one lookup`, async () => {
+    assertEquals(
+        await estimateEndpoint(await testSealedUnit(ID), { body: BODY }),
+        { credits: { phone: 1 }, evidence: { RESULT: 1 } },
+    );
+});
+
+Deno.test(`${ID}: the schema gate`, async () => {
+    const unit = await testSealedUnit(ID);
+    const refused: Json[] = [{}, { "data": {} }, {
+        "data": {
+            "linkedin_url": "https://www.linkedin.com/in/emily-carter-sample/",
+        },
+        "enrich_phone": true,
+    }];
+    for (const body of refused) {
+        await assertRejects(
+            () => estimateEndpoint(unit, { body }),
+            Error,
+            "INVALID_INPUT",
+        );
+    }
+    const accepted: Json[] = [{ "data": { "email": "a@b.com" } }, {
+        "data": {
+            "first_name": "Emily",
+            "last_name": "Carter",
+            "company_domain": "a.com",
+        },
+    }];
+    for (const body of accepted) await estimateEndpoint(unit, { body });
+});
+
+Deno.test({
+    name: `${ID} live (gated on GETPROSPECT_API_KEY)`,
+    ignore: liveSkip("getprospect"),
+    fn: async () => {
+        const result = await runEndpoint({
+            unit: await testSealedUnit(ID),
+            input: { body: LIVE_BODY },
+            mode: "live",
+        });
+        assertEquals(
+            result.isProviderError,
+            false,
+            JSON.stringify(result.output),
+        );
+        assertEquals((result.output as { success: boolean }).success, true);
+        assertEquals(Object.keys(result.usage.credits), ["phone"]);
+    },
+});

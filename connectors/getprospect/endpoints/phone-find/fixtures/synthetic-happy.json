@@ -1,0 +1,171 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC: the published example of api.getprospect.com/openapi.json (2026-12-31), an invented person. An answered call.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.getprospect.com/v2/phone/find",
+                "body": {
+                    "data": {
+                        "linkedin_url": "https://www.linkedin.com/in/emily-carter-sample/"
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "status": "found",
+                        "number": "+447911123456",
+                        "numbers": [
+                            "+447911123456"
+                        ],
+                        "type": "mobile",
+                        "person": {
+                            "id": "64f1a2b3c4d5e6f7a8b9c0d1",
+                            "full_name": "Emily Carter",
+                            "first_name": "Emily",
+                            "last_name": "Carter",
+                            "email": {
+                                "status": "valid",
+                                "address": null,
+                                "domain": "intercom.com",
+                                "domain_status": null,
+                                "provider": "google.com",
+                                "verified_at": "2026-06-18T09:12:44.000Z",
+                                "checked_at": "2026-06-18T09:12:44.000Z",
+                                "revealed": false
+                            },
+                            "mobile_phone": {
+                                "status": "found",
+                                "number": "+447911123456",
+                                "numbers": [
+                                    "+447911123456"
+                                ],
+                                "type": "mobile",
+                                "revealed": false,
+                                "checked_at": "2026-11-24T09:30:00.000Z"
+                            },
+                            "location": {
+                                "city": "San Francisco",
+                                "state": "California",
+                                "state_code": "CA",
+                                "country": "United States",
+                                "country_code": "US",
+                                "time_zone": "America/Los_Angeles",
+                                "time_zone_offset": -7
+                            },
+                            "linkedin_url": "https://www.linkedin.com/in/emily-carter-sample/",
+                            "linkedin_id": 712345678,
+                            "followers": 1240,
+                            "primary_position": {
+                                "job_title": "Senior Product Marketing Manager",
+                                "normalized_job_title": "Product Marketing Manager",
+                                "seniority": "Manager",
+                                "departments": [
+                                    "Marketing"
+                                ],
+                                "start_date": "2024-11",
+                                "company": {
+                                    "id": "64f1a2b3c4d5e6f7a8b9c0d2",
+                                    "name": "Intercom",
+                                    "description": "Intercom is a customer service platform that helps businesses talk to customers.",
+                                    "logo": "https://logos.getprospect.com/64f1a2b3c4d5e6f7a8b9c0d2.jpg",
+                                    "website": "intercom.com",
+                                    "email": {
+                                        "status": "valid",
+                                        "address": null,
+                                        "domain": "intercom.com",
+                                        "domain_status": null,
+                                        "provider": "google.com",
+                                        "verified_at": "2026-06-18T09:12:44.000Z",
+                                        "checked_at": "2026-06-18T09:12:44.000Z",
+                                        "revealed": false
+                                    },
+                                    "linkedin_url": "https://www.linkedin.com/company/intercom-inc-/",
+                                    "social_networks": {
+                                        "linkedin_url": "https://www.linkedin.com/company/intercom/",
+                                        "facebook_url": "https://www.facebook.com/intercom",
+                                        "twitter_url": "https://x.com/intercom",
+                                        "instagram_url": "https://www.instagram.com/intercom",
+                                        "youtube_url": "https://www.youtube.com/@intercom",
+                                        "tiktok_url": null,
+                                        "crunchbase_url": "https://www.crunchbase.com/organization/intercom",
+                                        "github_url": null,
+                                        "pinterest_url": null
+                                    },
+                                    "industry": "Software Development",
+                                    "keywords": [
+                                        "customer messaging",
+                                        "help desk software"
+                                    ],
+                                    "naics_codes": [
+                                        511210
+                                    ],
+                                    "ai_industries": [
+                                        "Software and IT",
+                                        "Enterprise Software Solutions",
+                                        "AI and ML Platforms"
+                                    ],
+                                    "type": "Privately Held",
+                                    "business_type": "B2B",
+                                    "revenue_stream": "Subscriptions / Recurring",
+                                    "founded": 2011,
+                                    "employee_count": 900,
+                                    "employee_range": "501-1000",
+                                    "location": {
+                                        "city": "San Francisco",
+                                        "state": "California",
+                                        "state_code": "CA",
+                                        "country": "United States",
+                                        "country_code": "US",
+                                        "raw_address": "55 2nd St, San Francisco, CA 94105"
+                                    },
+                                    "other_locations": [
+                                        {
+                                            "city": "Dublin",
+                                            "state": null,
+                                            "state_code": null,
+                                            "country": "Ireland",
+                                            "country_code": "IE",
+                                            "raw_address": "2 Dockland Central, Dublin, Ireland"
+                                        }
+                                    ],
+                                    "technologies": [
+                                        {
+                                            "id": "3421",
+                                            "name": "Intercom",
+                                            "icon_url": "https://cdn.jsdelivr.net/gh/enthec/webappanalyzer@eea872af449e207e055398f7369d11ee48c8ea03/src/images/icons/Intercom.svg",
+                                            "website": "https://www.intercom.com",
+                                            "categories": [
+                                                {
+                                                    "id": "53",
+                                                    "name": "CRM"
+                                                },
+                                                {
+                                                    "id": "52",
+                                                    "name": "Live chat"
+                                                }
+                                            ]
+                                        }
+                                    ],
+                                    "technologies_checked_at": "2026-10-09T12:00:00.000Z"
+                                },
+                                "position_index": 0,
+                                "id": "64f1a2b3c4d5e6f7a8b9c0e1"
+                            },
+                            "other_positions": [],
+                            "saved": null
+                        }
+                    },
+                    "metadata": {
+                        "timestamp": "2026-11-24T09:30:00.000Z",
+                        "matched_by": "linkedin_url"
+                    }
+                }
+            }
+        }
+    ]
+}

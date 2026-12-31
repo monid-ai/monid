@@ -1,0 +1,49 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC: the published example of api.getprospect.com/openapi.json (2026-12-31), an invented person. An answered call.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.getprospect.com/v2/search/suggest",
+                "body": {
+                    "type": "location",
+                    "query": "aust"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": [
+                        {
+                            "value": "Australia",
+                            "level": "country",
+                            "city": null,
+                            "state": null,
+                            "state_code": null,
+                            "country": "Australia",
+                            "country_code": "AU",
+                            "type": "location"
+                        },
+                        {
+                            "value": "Austin, Texas, United States",
+                            "level": "city",
+                            "city": "Austin",
+                            "state": "Texas",
+                            "state_code": "TX",
+                            "country": "United States",
+                            "country_code": "US",
+                            "type": "location"
+                        }
+                    ],
+                    "metadata": {
+                        "timestamp": "2026-10-08T09:30:00.000Z",
+                        "type": "location",
+                        "query": "aust"
+                    }
+                }
+            }
+        }
+    ]
+}

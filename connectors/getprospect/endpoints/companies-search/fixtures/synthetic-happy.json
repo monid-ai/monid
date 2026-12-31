@@ -1,0 +1,106 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC: the published example of api.getprospect.com/openapi.json (2026-12-31), an invented person. An answered call.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.getprospect.com/v2/companies/search",
+                "body": {
+                    "filters": {
+                        "company_industry": {
+                            "include": [
+                                "Software Development"
+                            ]
+                        }
+                    },
+                    "per_page": 25
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": [
+                        {
+                            "id": "696fb12757da999990585cfd",
+                            "name": "Intercom",
+                            "description": "The AI customer service company.",
+                            "logo": "https://logos.getprospect.com/ecb5a93f5fb0f0718eaf4f75634c3cf5.jpg",
+                            "website": "intercom.com",
+                            "email": {
+                                "domain": "intercom.com",
+                                "provider": null
+                            },
+                            "linkedin_url": "https://www.linkedin.com/company/intercom/",
+                            "linkedin_id": 2491343,
+                            "social_networks": {
+                                "linkedin_url": "https://www.linkedin.com/company/intercom/",
+                                "facebook_url": "https://www.facebook.com/intercom",
+                                "twitter_url": "https://x.com/intercom",
+                                "instagram_url": "https://www.instagram.com/intercom",
+                                "youtube_url": "https://www.youtube.com/@intercom",
+                                "tiktok_url": null,
+                                "crunchbase_url": "https://www.crunchbase.com/organization/intercom",
+                                "github_url": null,
+                                "pinterest_url": null
+                            },
+                            "industry": "Software Development",
+                            "keywords": [
+                                "Customer Support",
+                                "Live Chat",
+                                "Helpdesk"
+                            ],
+                            "naics_codes": [
+                                513210
+                            ],
+                            "ai_industries": [
+                                "Software and IT",
+                                "Enterprise Software Solutions",
+                                "AI and ML Platforms"
+                            ],
+                            "type": "Privately Held",
+                            "business_type": "B2B",
+                            "revenue_stream": "Subscriptions / Recurring",
+                            "founded": 2011,
+                            "employee_count": 1800,
+                            "employee_range": "1001-5000",
+                            "location": {
+                                "city": "San Francisco",
+                                "state": "California",
+                                "state_code": "CA",
+                                "country": "United States",
+                                "country_code": "US",
+                                "raw_address": "55 2nd Street, 4th Floor, San Francisco, California 94105, US"
+                            },
+                            "other_locations": [
+                                {
+                                    "city": "Dublin",
+                                    "state": "Leinster",
+                                    "state_code": "L",
+                                    "country": "Ireland",
+                                    "country_code": "IE",
+                                    "raw_address": null
+                                }
+                            ],
+                            "saved": null
+                        }
+                    ],
+                    "metadata": {
+                        "timestamp": "2026-10-02T12:27:10.726Z",
+                        "sort_by": "company_employee_count",
+                        "sort_direction": "desc",
+                        "pagination": {
+                            "page": 1,
+                            "per_page": 25,
+                            "total_pages": 56,
+                            "max_page": 1000,
+                            "truncated": false,
+                            "total_count": 1397
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
