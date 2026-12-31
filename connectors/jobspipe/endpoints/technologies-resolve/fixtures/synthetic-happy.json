@@ -1,0 +1,37 @@
+{
+    "name": "jobspipe#technologies/resolve resolved names (synthetic)",
+    "description": "Synthetic /v1/technologies/resolve answer shaped after the published response.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/technologies/resolve",
+                "body": {
+                    "names": [
+                        "PostgreSQL",
+                        "k8s"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "input": "PostgreSQL",
+                            "slug": "postgresql",
+                            "name": "PostgreSQL",
+                            "match": "exact"
+                        },
+                        {
+                            "input": "k8s",
+                            "slug": "kubernetes",
+                            "name": "Kubernetes",
+                            "match": "alias"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -20,8 +20,8 @@ export default defineEndpoint({
         docsUrl: "https://cloro.com/docs/api-reference/endpoint/monitor-gemini",
         categories: ["ai-search", "geo"],
         notes: [
-            "Billing: 6 credits per request (4 base + 2 sync " +
-            "surcharge), plus 2 credits when state is set. An answer " +
+            "Billing: 4 credits per request, plus 2 credits when " +
+            "state is set. An answer " +
             "under 160 characters with no sources, searchedPages, places, " +
             "products, images or videos (a refusal or a canned message) " +
             "costs nothing.",
@@ -66,10 +66,9 @@ export default defineEndpoint({
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.RESULT,
                     label: "base fee",
-                    description:
-                        "4 base credits + 2 sync surcharge; an empty " +
+                    description: "4 base credits; an empty " +
                         "answer is free",
-                    consumes: { credit: "default", amount: 6 },
+                    consumes: { credit: "default", amount: 4 },
                 },
                 state_targeting: {
                     kind: UsageModelKind.PER_UNIT,

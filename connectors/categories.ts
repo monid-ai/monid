@@ -426,4 +426,11 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to pull collectible and resale prices, including trading " +
             "cards, sneakers, and more.",
     },
+    {
+        id: "compensation",
+        displayName: "Compensation",
+        description:
+            "Tools to pull pay data, including salary by company and " +
+            "level, benefits, visa filings, and more.",
+    },
 ]);

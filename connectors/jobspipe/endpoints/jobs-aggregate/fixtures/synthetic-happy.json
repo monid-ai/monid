@@ -1,0 +1,52 @@
+{
+    "name": "jobspipe#jobs/aggregate aggregate (synthetic)",
+    "description": "Synthetic /v1/jobs/aggregate answer shaped after the published response: two country groups, metadata.credits_charged 5.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/jobs/aggregate",
+                "body": {
+                    "job_title_or": [
+                        "data engineer"
+                    ],
+                    "group_by": [
+                        "country"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "metadata": {
+                        "total_jobs": 30,
+                        "returned_groups": 2,
+                        "truncated": false,
+                        "group_by": [
+                            "country"
+                        ],
+                        "order": "jobs_desc",
+                        "credits_charged": 5,
+                        "credits_remaining": 99000
+                    },
+                    "data": [
+                        {
+                            "key": {
+                                "country": "US"
+                            },
+                            "jobs": 20,
+                            "companies": 12
+                        },
+                        {
+                            "key": {
+                                "country": "GB"
+                            },
+                            "jobs": 10,
+                            "companies": 7
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

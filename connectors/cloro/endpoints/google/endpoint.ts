@@ -14,15 +14,16 @@ export default defineEndpoint({
             "cards, People Also Ask, What people are saying, local pack, " +
             "knowledge graph, related searches, and optionally the AI " +
             "Overview with its cited sources. Send a query with country " +
-            "(or gl), or a complete Google search URL. Up to 10 pages per " +
-            "request. Use it for rank tracking and to see which pages the " +
-            "AI Overview cites. For Google News use " +
+            "(or gl), or a complete Google search URL. Up to 3 pages per " +
+            "request, or up to 10 on a phone with infiniteScroll. Use it " +
+            "for rank tracking and to see which pages the AI Overview " +
+            "cites. For Google News use " +
             "cloro#monitor/google/news; for Google AI Mode use " +
             "cloro#monitor/aimode.",
         docsUrl: "https://cloro.com/docs/api-reference/endpoint/monitor-google",
         categories: ["web-search", "seo", "geo"],
         notes: [
-            "Billing: 5 credits per request (3 base + 2 sync surcharge), " +
+            "Billing: 3 credits per request, " +
             "plus 2 credits per page after the first, plus 2 credits for " +
             "the AI Overview add-on (aioverview or paaAioverview), also " +
             "when Google shows no AI Overview. A page with nothing on it " +
@@ -38,6 +39,14 @@ export default defineEndpoint({
             "1-3 pages took 2-9 seconds when measured, and users report up " +
             "to 60 seconds. There is no results-per-page parameter; a url's " +
             "num only sets how many pages are scraped.",
+            "Since 2026-12-16 Google asks for sign-in on result page 4 " +
+            "and later, so cloro answers a request past result 30 with a " +
+            "400: pages above 3, or a url whose start + num is above 30. " +
+            "For up to 10 pages, send device mobile, ios or android with " +
+            "infiniteScroll: true. infiniteScroll on desktop, or with a url " +
+            "whose start is above 0, is a 400. Every result then has page " +
+            "1 and position counts on from 1. cloro enforces these rules; " +
+            "the input schema does not.",
             "A shopping card can carry a productResultToken only in a " +
             "desktop search (device: desktop, the default), on the first " +
             "page, and not every card does. Pass it to " +
@@ -64,10 +73,10 @@ export default defineEndpoint({
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.RESULT,
                     label: "base fee",
-                    description: "3 base credits + 2 sync surcharge; " +
+                    description: "3 base credits; " +
                         "includes the first page; a page with nothing on " +
                         "it is free",
-                    consumes: { credit: "default", amount: 5 },
+                    consumes: { credit: "default", amount: 3 },
                 },
                 extra_page: {
                     kind: UsageModelKind.PER_UNIT,
