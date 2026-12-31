@@ -1,0 +1,27 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "SYNTHETIC: GET /jobs/indeed/search when the platform does not answer after several tries (https://feedrows.com/openapi.json, 502). FeedRows charges nothing for it.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?keywords=nurse&location=Austin%2C+TX&limit=20"
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "ok": false,
+                    "error": {
+                        "code": "upstream_error",
+                        "message": "The platform did not answer. Please try again."
+                    },
+                    "meta": {
+                        "request_id": "req_synthetic0000002",
+                        "credits_charged": 0,
+                        "credits_left": 4321
+                    }
+                }
+            }
+        }
+    ]
+}

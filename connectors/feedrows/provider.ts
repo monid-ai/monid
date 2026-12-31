@@ -58,7 +58,8 @@ export default defineProvider({
             "Each page with rows is one billed call. A page without rows, " +
             "an error and a timeout cost nothing.",
             "Errors come back as {code, message, retryable}. When retryable " +
-            "is true the platform did not answer: send the same call again.",
+            "is true the platform did not answer: send the same call again. " +
+            "provider_unavailable comes without retryable: try again later.",
             "Dates in date_from and date_to are a day (2026-11-01) or an " +
             "age (30 days, 2w, 3 months).",
         ],

@@ -1,10 +1,7 @@
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assertEquals } from "@std/assert";
 import { fromFileUrl } from "@std/path";
-import type { Json, RunInput } from "@shared/core";
 import {
-    assertInputAccepted,
     estimateEndpoint,
-    liveSkip,
     loadFixture,
     runEndpoint,
     testBundle,
@@ -12,150 +9,64 @@ import {
 } from "@shared/testing";
 
 /**
- * The FeedRows suite. The eight endpoints share one envelope, one meter and
- * one error shape, all declared in provider.ts, so the tests live here once
- * and run over the whole catalog. Each endpoint keeps its own recordings,
- * because replay matches the exact address with its query.
+ * What the eight endpoints share, all of it declared in provider.ts: the
+ * credit functions and the error shape. Everything else is tested beside the
+ * endpoint it belongs to.
  */
 const HERE = fromFileUrl(new URL("./", import.meta.url));
-
-type Row = {
-    happy: Record<string, Json>;
-    rejected: Record<string, Json>[];
-    accepted: Record<string, Json>;
-};
-const INPUTS = JSON.parse(
-    await Deno.readTextFile(`${HERE}test-inputs.json`),
-) as Record<string, Row>;
-const PATHS = Object.keys(INPUTS);
-
-const query = (queryParams: Record<string, Json>): RunInput => ({
-    queryParams,
-});
-const recording = (path: string, name: string) =>
+const ID = "feedrows#facebook/post-search";
+const INPUT = { queryParams: { q: "electric bikes", sort: "recent" } };
+const happyFixture = () =>
     loadFixture(
-        `${HERE}endpoints/${path.replaceAll("/", "-")}/fixtures/${name}.json`,
+        `${HERE}endpoints/facebook-post-search/fixtures/synthetic-happy.json`,
     );
-/** The list a page carries: `items`, or `products` on the Amazon lists. */
-const rows = (output: Json): Json[] => {
-    const data = (output as { data: Record<string, Json[]> }).data;
-    return data.items ?? data.products;
-};
 
-Deno.test("feedrows: the catalog holds exactly the endpoints tested here", async () => {
+Deno.test("feedrows: usage fn provenance: every endpoint runs the provider's own functions", async () => {
     const bundle = await testBundle();
-    assertEquals(
-        Object.keys(bundle.endpoints).filter((id) => id.startsWith("feedrows#"))
-            .sort(),
-        PATHS.map((path) => `feedrows#${path}`).sort(),
+    const ids = Object.keys(bundle.endpoints).filter((id) =>
+        id.startsWith("feedrows#")
     );
+    assertEquals(ids.sort(), [
+        "feedrows#adlibrary/google/ads",
+        "feedrows#amazon/bestsellers",
+        "feedrows#facebook/ads",
+        "feedrows#facebook/page-search",
+        "feedrows#facebook/post-search",
+        "feedrows#instagram/reels-search",
+        "feedrows#jobs/indeed/search",
+        "feedrows#jobs/naukri/search",
+    ]);
+    const first = bundle.endpoints[ID];
+    assertEquals(
+        [
+            first.usage.estimate.$fn.key,
+            first.usage.evidence.$fn.key,
+            first.usage.consolidate!.$fn.key,
+            first.output.fromError!.$fn.key,
+        ].map((key) => bundle.fnTable[key].provenance),
+        [
+            "connectors/feedrows/provider.ts#usage.estimate",
+            "connectors/feedrows/provider.ts#usage.evidence",
+            "connectors/feedrows/provider.ts#usage.consolidate",
+            "connectors/feedrows/provider.ts#output.fromError",
+        ],
+    );
+    for (const id of ids) {
+        const doc = bundle.endpoints[id];
+        assertEquals(doc.usage.estimate, first.usage.estimate, id);
+        assertEquals(doc.usage.evidence, first.usage.evidence, id);
+        assertEquals(doc.usage.consolidate, first.usage.consolidate, id);
+        assertEquals(doc.output.fromError, first.output.fromError, id);
+        assertEquals(doc.auth.inject, first.auth.inject, id);
+    }
 });
 
-for (const path of PATHS) {
-    const id = `feedrows#${path}`;
-    const input = query(INPUTS[path].happy);
-
-    Deno.test(`${id}: a page with rows settles one credit and hides the account fields`, async () => {
-        const unit = await testSealedUnit(id);
-        const fixture = await recording(path, "synthetic-happy");
-        const result = await runEndpoint({
-            unit,
-            input,
-            mode: "replay",
-            fixture,
-        });
-        assertEquals(result.httpStatus, 200);
-        assertEquals(result.isProviderError, false);
-        // strict: a `mismatch` key would show that receipt and fold disagree
-        assertEquals(result.usage, {
-            credits: { default: 1 },
-            evidence: { CREDIT: 1 },
-        });
-        const sent = fixture.calls[0].res.body as Record<string, Json>;
-        assertEquals(result.output, {
-            ...sent,
-            meta: { request_id: "req_synthetic0000001" },
-        });
-        assert(rows(result.output as Json).length > 0);
+Deno.test("feedrows: the estimate is one credit", async () => {
+    assertEquals(await estimateEndpoint(await testSealedUnit(ID), INPUT), {
+        credits: { default: 1 },
+        evidence: { CREDIT: 1 },
     });
-
-    Deno.test(`${id}: a page without rows settles nothing`, async () => {
-        const unit = await testSealedUnit(id);
-        const result = await runEndpoint({
-            unit,
-            input,
-            mode: "replay",
-            fixture: await recording(path, "synthetic-empty"),
-        });
-        assertEquals(result.httpStatus, 200);
-        assertEquals(result.isProviderError, false);
-        assertEquals(result.usage.credits, {});
-        assertEquals(rows(result.output as Json), []);
-    });
-
-    Deno.test(`${id}: the estimate is one credit`, async () => {
-        const unit = await testSealedUnit(id);
-        assertEquals(await estimateEndpoint(unit, input), {
-            credits: { default: 1 },
-            evidence: { CREDIT: 1 },
-        });
-    });
-
-    Deno.test(`${id}: the gate stops wrong and unknown parameters`, async () => {
-        const unit = await testSealedUnit(id);
-        const fixture = await recording(path, "synthetic-happy");
-        for (const queryParams of INPUTS[path].rejected) {
-            await assertRejects(
-                () =>
-                    runEndpoint({
-                        unit,
-                        input: query(queryParams),
-                        mode: "replay",
-                        fixture,
-                    }),
-                Error,
-                "INVALID_INPUT",
-            );
-        }
-        for (
-            const queryParams of [
-                INPUTS[path].accepted,
-                { cursor: "synthetic-cursor" },
-            ]
-        ) {
-            await assertInputAccepted({
-                unit,
-                input: query(queryParams),
-                mode: "replay",
-                fixture,
-            });
-        }
-    });
-
-    Deno.test({
-        name: `${id} live (gated on FEEDROWS_CREDENTIALS_API_KEY)`,
-        ignore: liveSkip("feedrows"),
-        fn: async () => {
-            const unit = await testSealedUnit(id);
-            const result = await runEndpoint({ unit, input, mode: "live" });
-            assertEquals(
-                result.isProviderError,
-                false,
-                JSON.stringify(result.output).slice(0, 500),
-            );
-            const count = rows(result.output as Json).length;
-            assert(count > 0, "a live page without rows");
-            assertEquals(result.usage, {
-                credits: { default: 1 },
-                evidence: { CREDIT: 1 },
-            });
-            assertEquals(
-                Object.keys((result.output as { meta: object }).meta),
-                ["request_id"],
-            );
-        },
-    });
-}
+});
 
 /** [status, code, what the caller sees: true = retryable, false = final,
  *  null = the neutral provider_unavailable] */
@@ -186,9 +97,8 @@ const ERRORS: [number, string, boolean | null][] = [
 ];
 
 Deno.test("feedrows: errors are free, and only those about the question keep their words", async () => {
-    const path = "facebook/post-search";
-    const unit = await testSealedUnit(`feedrows#${path}`);
-    const happy = await recording(path, "synthetic-happy");
+    const unit = await testSealedUnit(ID);
+    const happy = await happyFixture();
     for (const [status, code, seen] of ERRORS) {
         const fixture = await loadFixture(
             `${HERE}fixtures/synthetic-error.json`,
@@ -202,7 +112,7 @@ Deno.test("feedrows: errors are free, and only those about the question keep the
         };
         const result = await runEndpoint({
             unit,
-            input: query(INPUTS[path].happy),
+            input: INPUT,
             mode: "replay",
             fixture,
         });
@@ -227,15 +137,13 @@ Deno.test("feedrows: errors are free, and only those about the question keep the
 });
 
 Deno.test("feedrows: an error body without a code, and a success without a receipt", async () => {
-    const path = "facebook/post-search";
-    const unit = await testSealedUnit(`feedrows#${path}`);
-    const input = query(INPUTS[path].happy);
-    const broken = await recording(path, "synthetic-happy");
+    const unit = await testSealedUnit(ID);
+    const broken = await happyFixture();
     broken.calls[0].res.status = 502;
     broken.calls[0].res.body = "Bad gateway";
     const failed = await runEndpoint({
         unit,
-        input,
+        input: INPUT,
         mode: "replay",
         fixture: broken,
     });
@@ -244,11 +152,11 @@ Deno.test("feedrows: an error body without a code, and a success without a recei
         message: "Service temporarily unavailable. Retry later.",
     });
 
-    const noReceipt = await recording(path, "synthetic-happy");
+    const noReceipt = await happyFixture();
     noReceipt.calls[0].res.body = { ok: true, data: { items: [] }, meta: {} };
     const settled = await runEndpoint({
         unit,
-        input,
+        input: INPUT,
         mode: "replay",
         fixture: noReceipt,
     });
