@@ -1,7 +1,8 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { directTransport, Engine } from "@monid/connector-engine";
 import type { RunInput } from "@shared/core";
 import {
+    estimateEndpoint,
     type Fixture,
     replayFetch,
     runEndpoint,
@@ -81,8 +82,27 @@ Deno.test("C2PA Search preserves the invalid-cursor response", async () => {
         },
     );
     assertEquals(result.httpStatus, 400);
+    assertEquals(result.isProviderError, true);
     assertEquals(result.output, { error: "invalid_cursor" });
     assertEquals(result.usage, { credits: {}, evidence: {} });
+});
+
+Deno.test("C2PA Search validates the public category before calling the API", async () => {
+    const unit = await testSealedUnit(endpoint);
+    await assertRejects(
+        () =>
+            estimateEndpoint(unit, {
+                queryParams: { category: "unsupported", limit: 1 },
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+    assertEquals(
+        await estimateEndpoint(unit, {
+            queryParams: { category: "edited", limit: 1 },
+        }),
+        { credits: {}, evidence: {} },
+    );
 });
 
 Deno.test({
