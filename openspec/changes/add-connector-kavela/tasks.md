@@ -1,7 +1,7 @@
 # Tasks: add-connector-kavela
 
 - [x] 1. `web-hosting` category; provider; `kavela/page` resource
-- [x] 2. Thirteen endpoints with strict input schemas
+- [x] 2. Fifteen endpoints with strict input schemas
 - [x] 3. Lost answers, stop, consolidate (D1 to D3)
 - [x] 4. `connector.test.ts`: each endpoint replayed from synthetic fixtures
 - [x] 5. `money.test.ts`: the engine against a Kavela in memory that keeps its

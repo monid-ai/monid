@@ -23,7 +23,7 @@ const zSlug = z.string().max(30).optional().describe(
     "Words for the address, for example q4-report. Six random characters are added.",
 );
 
-export const zFilesUrl = z.url({ protocol: /^https$/ }).describe(
+export const zFilesUrl = z.url().regex(/^https:\/\//).describe(
     "HTTPS link to a .zip or .tar.gz archive (containing " +
         "index.html) instead of pasting files; Monid file storage " +
         "signed links work. Same file and size limits apply.",
