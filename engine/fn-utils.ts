@@ -98,7 +98,12 @@ function deepMerge(value: Json, fields: Record<string, Json>): Json {
     }
     const out: Record<string, Json> = { ...value };
     for (const [key, field] of Object.entries(fields)) {
-        const existing = out[key];
+        if (key === "__proto__" || key === "constructor" || key === "prototype") {
+            continue;
+        }
+        const existing = Object.prototype.hasOwnProperty.call(out, key)
+            ? out[key]
+            : undefined;
         out[key] = existing !== null && typeof existing === "object" &&
                 !Array.isArray(existing) &&
                 field !== null && typeof field === "object" &&
