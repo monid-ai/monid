@@ -1,0 +1,93 @@
+{
+    "name": "recorded-2026-12-28-leagues-v1",
+    "description": "Public read-only GET /api/v1/leagues (schema_version 1.0) captured from live salmo.dev on 2026-12-28; UTF-8; no credentials; zero raw third-party bookmaker odds.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://salmo.dev/api/v1/leagues"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "schema_version": "1.0",
+                    "generated_at_utc": "2026-12-28T16:35:52.466Z",
+                    "freshness_note": "Public league catalog metadata; edge-cached for 300s (stale-while-revalidate=300).",
+                    "registered_leagues_count": 10,
+                    "public_leagues_count": 8,
+                    "shadow_leagues_count": 2,
+                    "leagues": [
+                        {
+                            "code": "I1",
+                            "name": "Serie A",
+                            "country": "Italy",
+                            "tier": "GO",
+                            "badge": "GO"
+                        },
+                        {
+                            "code": "T1",
+                            "name": "Süper Lig",
+                            "country": "Türkiye",
+                            "tier": "GO",
+                            "badge": "GO"
+                        },
+                        {
+                            "code": "E1",
+                            "name": "EFL Championship",
+                            "country": "England",
+                            "tier": "GO",
+                            "badge": "GO"
+                        },
+                        {
+                            "code": "I2",
+                            "name": "Serie B",
+                            "country": "Italy",
+                            "tier": "GO",
+                            "badge": "GO"
+                        },
+                        {
+                            "code": "E2",
+                            "name": "EFL League One",
+                            "country": "England",
+                            "tier": "PILOT",
+                            "badge": "Pilot · Building Track Record"
+                        },
+                        {
+                            "code": "E0",
+                            "name": "Premier League",
+                            "country": "England",
+                            "tier": "GO",
+                            "badge": "GO"
+                        },
+                        {
+                            "code": "D1",
+                            "name": "Bundesliga",
+                            "country": "Germany",
+                            "tier": "GO",
+                            "badge": "GO"
+                        },
+                        {
+                            "code": "E3",
+                            "name": "EFL League Two",
+                            "country": "England",
+                            "tier": "PILOT",
+                            "badge": "Pilot · Building Track Record"
+                        }
+                    ],
+                    "active_markets": [
+                        "Moneyline 1X2",
+                        "gated Asian Handicap"
+                    ],
+                    "market_status": {
+                        "moneyline_1x2": "active",
+                        "asian_handicap": "active_gated",
+                        "over_under_2_5": "disabled_legacy",
+                        "btts": "shadow_only"
+                    },
+                    "pruned_markets_note": "O/U 2.5 is disabled/legacy and BTTS is shadow-only; neither is an active public product.",
+                    "data_policy": "derived_probabilities_and_calibration_only_no_raw_third_party_odds"
+                }
+            }
+        }
+    ]
+}
