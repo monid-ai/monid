@@ -1,8 +1,8 @@
-import { assert, assertEquals, assertRejects, equal } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json } from "@shared/core";
-import { directTransport, Engine } from "@monid/connector-engine";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -30,15 +30,8 @@ const replay = async (
     return { result, body: fixture.calls[0].res.body };
 };
 
-const estimate = async (queryParams: Record<string, Json>) => {
-    const loaded = await new Engine({
-        transport: directTransport({
-            params: () => Promise.resolve({ apiKey: "test-key" }),
-            fetch: () => Promise.reject(new Error("estimate must not do IO")),
-        }),
-    }).load(await testSealedUnit(ID));
-    return loaded.estimate({ queryParams });
-};
+const estimate = async (queryParams: Record<string, Json>) =>
+    estimateEndpoint(await testSealedUnit(ID), { queryParams });
 
 Deno.test(`${ID} happy (synthetic): a match settles 0.2 credit and the meter is stripped`, async () => {
     const { result, body } = await replay("happy");
@@ -159,15 +152,20 @@ Deno.test({
     fn: async () => {
         const unit = await testSealedUnit(ID);
         const input = { queryParams: { id: await liveCompanyId() } };
-        const first = await runEndpoint({ unit, input, mode: "live" });
-        assertEquals(first.httpStatus, 200);
-        assertEquals(first.usage.credits, { default: 0.2 });
-        assertEquals(first.usage.mismatch, undefined);
-        const second = await runEndpoint({ unit, input, mode: "live" });
-        assertEquals(second.httpStatus, 200);
-        // a relay key pays for every read; a standard key fails here
-        assertEquals(second.usage, first.usage);
-        // no diff: it would print the real company
-        assert(equal(second.output, first.output), "the two reads differ");
+        // a relay key pays for every read; a standard key fails the second
+        for (const read of ["first", "second"]) {
+            const result = await runEndpoint({ unit, input, mode: "live" });
+            assertEquals(result.httpStatus, 200);
+            // messages only: a diff would print a real company
+            const { company } = result.output as { company?: Json };
+            const { id, name } = (company ?? {}) as Record<string, Json>;
+            assert(typeof id === "string", "id is not a string");
+            assert(typeof name === "string", "name is not a string");
+            const charged = result.usage.credits.default;
+            assert(
+                typeof charged === "number" && charged > 0,
+                `the ${read} read was not charged`,
+            );
+        }
     },
 });

@@ -1,8 +1,8 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json } from "@shared/core";
-import { directTransport, Engine } from "@monid/connector-engine";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -29,15 +29,8 @@ const replay = async (
     return { result, body: fixture.calls[0].res.body };
 };
 
-const estimate = async (queryParams: Record<string, Json>) => {
-    const loaded = await new Engine({
-        transport: directTransport({
-            params: () => Promise.resolve({ apiKey: "test-key" }),
-            fetch: () => Promise.reject(new Error("estimate must not do IO")),
-        }),
-    }).load(await testSealedUnit(ID));
-    return loaded.estimate({ queryParams });
-};
+const estimate = async (queryParams: Record<string, Json>) =>
+    estimateEndpoint(await testSealedUnit(ID), { queryParams });
 
 Deno.test(`${ID} happy (synthetic): two companies and a cursor, free`, async () => {
     const { result } = await replay("happy");
@@ -145,5 +138,19 @@ Deno.test({
             JSON.stringify(result.output).slice(0, 500),
         );
         assertEquals(result.usage.credits, {});
+        // messages only: a diff would print a real company
+        const { companies, next_cursor } = result.output as Record<
+            string,
+            Json
+        >;
+        assert(Array.isArray(companies), "companies is not an array");
+        assert(companies.length > 0, "the search returned no company");
+        const { id, name } = companies[0] as Record<string, Json>;
+        assert(typeof id === "string", "id is not a string");
+        assert(typeof name === "string", "name is not a string");
+        assert(
+            next_cursor === null || typeof next_cursor === "string",
+            "next_cursor is neither a string nor null",
+        );
     },
 });

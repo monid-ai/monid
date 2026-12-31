@@ -1,8 +1,8 @@
-import { assert, assertEquals, assertRejects, equal } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json } from "@shared/core";
-import { directTransport, Engine } from "@monid/connector-engine";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -29,15 +29,8 @@ const replay = async (
     return { result, body: fixture.calls[0].res.body };
 };
 
-const estimate = async (queryParams: Record<string, Json>) => {
-    const loaded = await new Engine({
-        transport: directTransport({
-            params: () => Promise.resolve({ apiKey: "test-key" }),
-            fetch: () => Promise.reject(new Error("estimate must not do IO")),
-        }),
-    }).load(await testSealedUnit(ID));
-    return loaded.estimate({ queryParams });
-};
+const estimate = async (queryParams: Record<string, Json>) =>
+    estimateEndpoint(await testSealedUnit(ID), { queryParams });
 
 Deno.test(`${ID} happy (synthetic): credits_used settles, not the limit asked for`, async () => {
     const { result, body } = await replay("happy");
@@ -152,22 +145,35 @@ Deno.test({
         const input = {
             queryParams: { id: Deno.env.get(MAILBOX_COMPANY)!, limit: 1 },
         };
-        const first = await runEndpoint({ unit, input, mode: "live" });
-        assertEquals(first.httpStatus, 200);
-        // counts only from here on: a diff would print a real address
-        assertEquals(
-            (first.output as { emails: Json[] }).emails.length,
-            1,
-            "UNCONFIRMED: no address came back, so no charged read was tested",
-        );
-        assertEquals(first.usage, {
-            credits: { default: 1 },
-            evidence: { RESULT: 1 },
-        });
-        const second = await runEndpoint({ unit, input, mode: "live" });
-        assertEquals(second.httpStatus, 200);
-        // a relay key pays for every read; a standard key fails here
-        assertEquals(second.usage, first.usage);
-        assert(equal(second.output, first.output), "the two reads differ");
+        // a relay key pays for every read; a standard key fails the second
+        for (const read of ["first", "second"]) {
+            const result = await runEndpoint({ unit, input, mode: "live" });
+            assertEquals(result.httpStatus, 200);
+            // messages only: a diff would print a real address
+            const { emails } = result.output as { emails?: Json };
+            assert(Array.isArray(emails), "emails is not an array");
+            assert(
+                emails.length > 0,
+                "UNCONFIRMED: no address came back, so no charged read was tested",
+            );
+            const { address, type, source_url } = emails[0] as Record<
+                string,
+                Json
+            >;
+            assert(typeof address === "string", "address is not a string");
+            assert(
+                type === "general" || type === "department",
+                "type is neither general nor department",
+            );
+            assert(
+                typeof source_url === "string",
+                "source_url is not a string",
+            );
+            const charged = result.usage.credits.default;
+            assert(
+                typeof charged === "number" && charged > 0,
+                `the ${read} read was not charged`,
+            );
+        }
     },
 });

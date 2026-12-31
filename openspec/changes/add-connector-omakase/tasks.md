@@ -36,9 +36,3 @@
 - [x] 4.3 Compare the released `/openapi.json` with `schema/`
 - [x] 4.4 The documentation url answers
 - [x] 4.5 Remove the not-available wording
-
-## 5. Before hosting
-
-- [ ] 5.1 A relay key is issued to Monid
-- [ ] 5.2 Agree on payment, markup, response storage and deletion requests
-- [ ] 5.3 Sign the written agreement TechHub's terms require for relaying data
