@@ -50,6 +50,8 @@ export default defineEndpoint({
                         .strict()
                         .describe("Style of the face swap video.")
                         .optional(),
+                    resolution: z.enum(["480p", "720p", "1080p", "4k"])
+                        .optional(),
                     assets: z
                         .object({
                             face_swap_mode: z
@@ -116,18 +118,17 @@ export default defineEndpoint({
             unit: Unit.CREDIT,
             consumes: { credit: "default", amount: 1 },
         },
-        estimate: ({ data }) => ({
-            counts: {
-                CREDIT: Math.ceil(
-                    30 *
-                        Math.max(
-                            0,
-                            data.input.body.end_seconds -
-                                data.input.body.start_seconds,
-                        ),
-                ),
-            },
-        }),
+        estimate: ({ data }) => {
+            const { start_seconds, end_seconds, resolution } = data.input.body;
+            const rates = { "480p": 25, "720p": 30, "1080p": 35, "4k": 40 };
+            const seconds = Math.max(
+                1,
+                Math.ceil(end_seconds - start_seconds - 1e-6),
+            );
+            return {
+                counts: { CREDIT: seconds * rates[resolution ?? "480p"] },
+            };
+        },
         evidence: ({ data, utils }) => ({
             counts: {
                 CREDIT: utils.json.optionalGet(data.output, "$.status") ===

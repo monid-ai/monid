@@ -41,9 +41,11 @@ export default defineEndpoint({
                         .number()
                         .min(1)
                         .describe(
-                            "Monid supplies 30 FPS when omitted so the request matches the credit estimate. Defines the maximum FPS (frames per second) for the output video. If the input video's FPS is lower than this limit, the output video will retain the input FPS. This is useful for reducing unnecessary frame usage in scenarios where high FPS is not required.",
+                            "Caps output FPS. The selected resolution and duration determine the credit estimate.",
                         )
-                        .default(30),
+                        .optional(),
+                    resolution: z.enum(["480p", "720p", "1080p", "4k"])
+                        .optional(),
                     assets: z
                         .object({
                             audio_file_path: z
@@ -77,7 +79,7 @@ export default defineEndpoint({
                             generation_mode: z
                                 .enum(["lite", "standard", "pro"])
                                 .describe(
-                                    "A specific version of our lip sync system, optimized for different needs.\n* `lite` -  Fast lip sync - best for simple videos. Costs 1 credit per frame of video.\n* `standard` -  Natural, accurate lip sync - best for most creators. Requires visible mouth movement in the opening seconds of the input video. Costs 1 credit per frame of video.\n* `pro` -  Premium fidelity with enhanced detail - best for professionals. Requires visible mouth movement in the opening seconds of the input video. Costs 2 credits per frame of video.\n\nIf your source is a still image, including a still image saved as a static video, use [AI Talking Photo](https://docs.magichour.ai/api-reference/video-projects/ai-talking-photo) with the original image and your audio instead.\n\nNote: `pro` is only available for users on Creator, Pro, and Business tiers.\n              ",
+                                    "Choose a lip sync mode. Pricing is per started second at the selected resolution.\n* `lite` - Fast lip sync - best for simple videos. Costs 25 credits per second at 480p.\n* `standard` - Natural, accurate lip sync - best for most creators. Requires visible mouth movement in the opening seconds of the input video. Costs 29 credits per second at 480p.\n* `pro` - Premium fidelity with enhanced detail - best for professionals. Requires visible mouth movement in the opening seconds of the input video. Costs 50 credits per second at 480p. Requires a paid plan, a qualifying credit pack purchase or a successful Auto Reload.\n\nIf your source is a still image, including a still image saved as a static video, use [AI Talking Photo](https://docs.magichour.ai/api-reference/video-projects/ai-talking-photo) with the original image and your audio instead.",
                                 )
                                 .optional(),
                         })
@@ -96,19 +98,21 @@ export default defineEndpoint({
             unit: Unit.CREDIT,
             consumes: { credit: "default", amount: 1 },
         },
-        estimate: ({ data }) => ({
-            counts: {
-                CREDIT: Math.ceil(
-                    data.input.body.max_fps_limit *
-                        Math.max(
-                            0,
-                            data.input.body.end_seconds -
-                                data.input.body.start_seconds,
-                        ),
-                ) *
-                    (data.input.body.style?.generation_mode === "pro" ? 2 : 1),
-            },
-        }),
+        estimate: ({ data }) => {
+            const { start_seconds, end_seconds, resolution, style } =
+                data.input.body;
+            const preset = resolution ?? "480p";
+            const liteRates = { "480p": 25, "720p": 30, "1080p": 35, "4k": 40 };
+            const mode = style?.generation_mode;
+            const rate = mode === "pro"
+                ? 2 * liteRates[preset]
+                : liteRates[preset] + (mode === "standard" ? 4 : 0);
+            const seconds = Math.max(
+                1,
+                Math.ceil(end_seconds - start_seconds - 1e-6),
+            );
+            return { counts: { CREDIT: seconds * rate } };
+        },
         evidence: ({ data, utils }) => ({
             counts: {
                 CREDIT: utils.json.optionalGet(data.output, "$.status") ===

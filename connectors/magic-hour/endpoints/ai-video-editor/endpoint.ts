@@ -11,7 +11,7 @@ export default defineEndpoint({
         docsUrl: "https://docs.magichour.ai/api-reference",
         categories: ["video-generation"],
         notes: [
-            "Model, resolution and clip-length combinations are validated by Magic Hour; Omni supports 720p or 1080p and clips of 3–10 seconds. LTX supports 480p, 720p or 1080p, with length limits varying by resolution.",
+            "Magic Hour validates each model’s resolution, duration and reference limits.",
         ],
     },
     request: { method: "POST", path: "/v1/ai-video-editor" },
@@ -36,15 +36,19 @@ export default defineEndpoint({
                         .number()
                         .min(0.1)
                         .describe(
-                            "End time of your clip in seconds. Must be greater than `start_seconds`. Minimum duration depends on model: `gemini-omni-1.1`: 3s, LTX 2.5: 0.5s. Maximum duration depends on model: `gemini-omni-1.1`: 10s, LTX 2.5: 60s (30s at 1080p).",
+                            "End time of your clip in seconds. Must be greater than `start_seconds`. Allowed duration depends on model: `gemini-omni-1.2`: 3-15s, `wan-3.0`: 2-15s, `happywan`: 2-44s, `ltx-2.5`: 0.5-60s (30s at 1080p), `kling-4.0`: 3-30s.",
                         ),
                     model: z.enum([
                         "gemini-omni-1.1",
+                        "gemini-omni-1.2",
+                        "happywan",
+                        "kling-4.0",
+                        "wan-3.0",
                         "ltx-2.5",
                         "gemini-omni",
                         "ltx-2.3",
                     ]),
-                    resolution: z.enum(["480p", "720p", "1080p"]),
+                    resolution: z.enum(["360p", "480p", "720p", "1080p", "4k"]),
                     style: z
                         .object({
                             prompt: z
@@ -53,6 +57,12 @@ export default defineEndpoint({
                                 .describe("The prompt used to edit the video."),
                         })
                         .strict(),
+                    references: z.array(
+                        z.object({
+                            name: z.string().regex(/^[A-Za-z][\w-]*$/),
+                            file_path: z.string().min(1),
+                        }).strict(),
+                    ).max(10).optional(),
                     assets: z
                         .object({
                             video_file_path: z
@@ -78,17 +88,30 @@ export default defineEndpoint({
             const { model, resolution, end_seconds, start_seconds } =
                 data.input.body;
             const duration = Math.max(0, end_seconds - (start_seconds ?? 0));
-            const omni = model === "gemini-omni-1.1" || model === "gemini-omni";
-            const multiplier = omni
-                ? (resolution === "480p" ? 0 : resolution === "720p" ? 6 : 8)
-                : resolution === "480p"
-                ? 1
-                : resolution === "720p"
-                ? 2
-                : 3;
+            const index = {
+                "360p": 0,
+                "480p": 1,
+                "720p": 2,
+                "1080p": 3,
+                "4k": 4,
+            }[resolution];
+            const rates = {
+                "gemini-omni-1.1": [2, 0, 6, 8, 16],
+                "gemini-omni-1.2": [2.25, 0, 4, 5.25, 9],
+                "happywan": [0, 5, 10, 20, 0],
+                "kling-4.0": [0, 0, 110 / 24, 165 / 24, 0],
+                "wan-3.0": [0, 3, 6, 11.25, 0],
+                "ltx-2.5": [0, 1, 2, 3, 0],
+            };
+            const pricedModel = model === "gemini-omni"
+                ? "gemini-omni-1.2"
+                : model === "ltx-2.3"
+                ? "ltx-2.5"
+                : model;
+            const frames = Math.max(10, Math.ceil(duration * 24 - 1e-10));
             return {
                 counts: {
-                    CREDIT: Math.round(Math.ceil(duration * 24) * multiplier),
+                    CREDIT: Math.floor(frames * rates[pricedModel][index]),
                 },
             };
         },

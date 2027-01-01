@@ -6,7 +6,7 @@ const zBody = z.object({
         "Optional project name for identifying the generated animation.",
     ),
     style: z.object({
-        prompt: z.string().min(1).max(500).describe(
+        prompt: z.string().min(1).max(10_000).describe(
             "Prompt describing the animated scene to generate.",
         ),
     }).strict(),

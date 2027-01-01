@@ -37,6 +37,9 @@ export default defineEndpoint({
                         .describe(
                             "End time of your clip (seconds). Must be greater than start_seconds.",
                         ),
+                    width: z.number().int().nullable().optional(),
+                    height: z.number().int().nullable().optional(),
+                    fps: z.number().min(1).optional(),
                     fps_resolution: z
                         .enum(["FULL", "HALF"])
                         .describe(
@@ -45,87 +48,11 @@ export default defineEndpoint({
                         .optional(),
                     style: z
                         .object({
-                            art_style: z.enum([
-                                "Minecraft",
-                                "Watercolor",
-                                "Pixel",
-                                "Retro Sci-Fi",
-                                "Lego",
-                                "Origami",
-                                "Ghost",
-                                "Sub-Zero",
-                                "Studio Ghibli",
-                                "Comic",
-                                "Impressionism",
-                                "Master Chief",
-                                "Solid Snake",
-                                "Street Fighter",
-                                "Hologram",
-                                "GTA",
-                                "Clay",
-                                "Mystique",
-                                "Dragonball Z",
-                                "Mario",
-                                "Samurai",
-                                "Spartan",
-                                "Boba Fett",
-                                "3D Render",
-                                "Airbender",
-                                "Android",
-                                "Anime Warrior",
-                                "Armored Knight",
-                                "Assassin's Creed",
-                                "Avatar",
-                                "Black Spiderman",
-                                "Bold Anime",
-                                "Celestial Skin",
-                                "Chinese Swordsmen",
-                                "Cyberpunk",
-                                "Cypher",
-                                "Dark Fantasy",
-                                "Future Bot",
-                                "Futuristic Fantasy",
-                                "Ghibli Anime",
-                                "Gundam",
-                                "Illustration",
-                                "Ink",
-                                "Ink Poster",
-                                "Jinx",
-                                "Knight",
-                                "Link",
-                                "Marble",
-                                "Mech",
-                                "Naruto",
-                                "Neon Dream",
-                                "No Art Style",
-                                "Oil Painting",
-                                "On Fire",
-                                "Painterly Anime",
-                                "Pixar",
-                                "Power Armor",
-                                "Power Ranger",
-                                "Radiant Anime",
-                                "Realistic Anime",
-                                "Realistic Pixar",
-                                "Retro Anime",
-                                "Samurai Bot",
-                                "Sharp Anime",
-                                "Soft Anime",
-                                "Starfield",
-                                "The Void",
-                                "Tomb Raider",
-                                "Underwater",
-                                "Van Gogh",
-                                "Viking",
-                                "Western Anime",
-                                "Wu Kong",
-                                "Wuxia Anime",
-                                "Zelda",
-                            ]),
+                            art_style: z.string().min(1),
                             version: z
-                                .enum(["v1", "v2", "default"])
+                                .enum(["v1", "v2", "v3", "default"])
                                 .describe(
-                                    "* `v1` - more detail, closer prompt adherence, and frame-by-frame previews.\n* `v2` - faster, more consistent, and less noisy.\n* `default` - use the default version for the selected art style.",
+                                    "* `v1` - more detail, closer prompt adherence, and frame-by-frame previews.\n* `v2` - faster, more consistent, and less noisy.\n* `v3` - use a caller-supplied reference image, source width and height.\n* `default` - use the default version for the selected art style.",
                                 )
                                 .optional(),
                             prompt_type: z
@@ -150,6 +77,7 @@ export default defineEndpoint({
                                     "Kaywaii",
                                     "Western Anime",
                                     "3D Anime",
+                                    "Default",
                                     "default",
                                 ])
                                 .describe(
@@ -169,6 +97,10 @@ export default defineEndpoint({
                                     "Your video file. Required if `video_source` is `file`. This value is either\n- a direct URL to the media file\n- `file_path` field from the response of the [upload urls API](https://docs.magichour.ai/api-reference/files/generate-asset-upload-urls).\n\nSee the [file upload guide](https://docs.magichour.ai/api-reference/files/generate-asset-upload-urls#input-file) for details.\n",
                                 )
                                 .optional(),
+                            initial_image_path: z.string().min(1).optional()
+                                .describe(
+                                    "An uploaded or owned image path, required for v3.",
+                                ),
                             youtube_url: z
                                 .string()
                                 .describe(
@@ -190,18 +122,35 @@ export default defineEndpoint({
             unit: Unit.CREDIT,
             consumes: { credit: "default", amount: 1 },
         },
-        estimate: ({ data }) => ({
-            counts: {
-                CREDIT: Math.ceil(
-                    (data.input.body.fps_resolution === "FULL" ? 30 : 15) *
-                        Math.max(
-                            0,
-                            data.input.body.end_seconds -
-                                data.input.body.start_seconds,
-                        ),
-                ) * 2,
-            },
-        }),
+        estimate: ({ data }) => {
+            const {
+                start_seconds,
+                end_seconds,
+                fps,
+                fps_resolution,
+                style,
+                assets,
+            } = data.input.body;
+            const duration = end_seconds - start_seconds;
+            const fullRate = fps_resolution === "FULL";
+            const legacyFps = fullRate ? 30 : 7.5;
+            const sourceFps = fps ?? 30;
+            const v3Fps = fullRate ? sourceFps : Math.round(sourceFps * 5) / 10;
+            const explicitV3 = style.version === "v3";
+            const defaultVersion = style.version === undefined ||
+                style.version === "default";
+            const estimatedFps = explicitV3
+                ? v3Fps
+                : defaultVersion && assets.initial_image_path
+                ? Math.max(legacyFps, v3Fps)
+                : legacyFps;
+            const exactFrames = duration * estimatedFps;
+            const roundedFrames = Math.round(exactFrames);
+            const frames = Math.abs(exactFrames - roundedFrames) < 1e-8
+                ? roundedFrames
+                : Math.ceil(exactFrames);
+            return { counts: { CREDIT: Math.max(10, frames) * 2 } };
+        },
         evidence: ({ data, utils }) => ({
             counts: {
                 CREDIT: utils.json.optionalGet(data.output, "$.status") ===

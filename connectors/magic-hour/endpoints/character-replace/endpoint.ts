@@ -39,7 +39,12 @@ export default defineEndpoint({
                         .describe(
                             "End time of your clip (seconds). Must be greater than start_seconds.",
                         ),
-                    model: z.enum(["wan-animate", "kling-3.0", "minimax-h3"]),
+                    model: z.enum([
+                        "wan-animate",
+                        "kling-3.0",
+                        "kling-4.0",
+                        "minimax-h3",
+                    ]),
                     resolution: z.enum(["480p", "720p", "1080p"]),
                     assets: z
                         .object({
@@ -125,13 +130,21 @@ export default defineEndpoint({
             consumes: { credit: "default", amount: 1 },
         },
         estimate: ({ data }) => {
-            const { model, resolution, end_seconds, start_seconds } =
+            const { model, resolution, end_seconds, start_seconds, style } =
                 data.input.body;
             const duration = Math.max(0, end_seconds - (start_seconds ?? 0));
             const multiplier = model === "wan-animate"
                 ? (resolution === "480p" ? 2 : resolution === "720p" ? 4 : 0)
                 : model === "kling-3.0"
-                ? (resolution === "480p" ? 0 : resolution === "720p" ? 2 : 3)
+                ? (resolution === "480p"
+                    ? 0
+                    : resolution === "720p"
+                    ? (style?.mode === "animate" ? 100 / 24 : 2)
+                    : 3)
+                : model === "kling-4.0"
+                ? (resolution === "480p"
+                    ? 0
+                    : (resolution === "720p" ? 110 : 165) / 24)
                 : resolution === "480p"
                 ? 1
                 : resolution === "720p"
@@ -142,7 +155,7 @@ export default defineEndpoint({
                 : duration;
             return {
                 counts: {
-                    CREDIT: Math.round(
+                    CREDIT: Math.floor(
                         Math.max(10, Math.ceil(chargedDuration * 24)) *
                             multiplier,
                     ),

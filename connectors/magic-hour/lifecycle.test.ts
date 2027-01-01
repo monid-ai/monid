@@ -114,7 +114,10 @@ Deno.test("magic-hour: the input schema rejects before the wire", async () => {
             why,
         );
     };
-    await rejects({ style: { prompt: "a".repeat(501) } }, "prompt over 500");
+    await rejects(
+        { style: { prompt: "a".repeat(10_001) } },
+        "prompt over 10,000",
+    );
     await rejects({ style: { prompt: "" } }, "empty prompt");
     await rejects(
         { style: { prompt: "a cat" }, output_format: "png" },

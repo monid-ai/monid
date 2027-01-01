@@ -38,10 +38,13 @@ export default defineEndpoint({
                         "gpt-image-2",
                         "nano-banana-2",
                         "flux-2-klein",
+                        "flux-3-klein",
                         "nano-banana-pro",
                         "seedream-v5-pro",
+                        "seedream-v5-flash",
                         "seedream-v4.5",
                         "nano-banana-2.1",
+                        "nano-banana-3",
                         "qwen-edit",
                         "nano-banana-2-lite",
                         "krea-2",
@@ -100,7 +103,8 @@ export default defineEndpoint({
             const { model, resolution, aspect_ratio: aspectRatio } =
                 data.input.body;
             const count = data.input.body.image_count ?? 1;
-            const grid = model === "nano-banana-2" ||
+            const grid = model === "nano-banana-3" ||
+                model === "nano-banana-2" ||
                 model === "nano-banana-2.1" || model === "nano-banana-pro";
             const inputCount =
                 data.input.body.assets.image_file_paths?.length ?? 0;
@@ -124,7 +128,8 @@ export default defineEndpoint({
                     ? (count === 1 ? 200 : 350)
                     : (count === 1 ? 300 : 450);
             } else if (
-                model === "nano-banana-2" || model === "nano-banana-2.1"
+                model === "nano-banana-2" || model === "nano-banana-2.1" ||
+                model === "nano-banana-3"
             ) {
                 credits = model === "nano-banana-2"
                     ? (count === 1
@@ -158,6 +163,8 @@ export default defineEndpoint({
             } else if (model === "seedream-v4.5") {
                 credits = count *
                     (resolution === "2k" ? 75 : resolution === "4k" ? 100 : 50);
+            } else if (model === "seedream-v5-flash") {
+                credits = resolution === "4k" ? 0 : count * 30;
             } else if (model === "seedream-v5-pro") {
                 if (resolution === "4k") {
                     return { counts: { CREDIT: 0 } };

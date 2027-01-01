@@ -1,5 +1,5 @@
 // Input schema transcribed from Magic Hour public OpenAPI (2026-10-09).
-import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { z } from "zod";
 
 export default defineEndpoint({
@@ -23,6 +23,7 @@ export default defineEndpoint({
                             "Give your image a custom name for easy identification.",
                         )
                         .optional(),
+                    resolution: z.enum(["640px", "1k", "2k"]).optional(),
                     max_resolution: z
                         .number()
                         .int()
@@ -55,8 +56,19 @@ export default defineEndpoint({
     },
     usage: {
         model: {
-            kind: UsageModelKind.PER_CALL,
-            consumes: { credit: "default", amount: 10 },
+            kind: UsageModelKind.PER_UNIT,
+            unit: Unit.CREDIT,
+            consumes: { credit: "default", amount: 1 },
         },
+        estimate: ({ data }) => ({
+            counts: { CREDIT: data.input.body.resolution === "2k" ? 20 : 10 },
+        }),
+        evidence: ({ data, utils }) => ({
+            counts: {
+                CREDIT:
+                    utils.json.optionalNum(data.output, "$.credits_charged") ??
+                        0,
+            },
+        }),
     },
 });

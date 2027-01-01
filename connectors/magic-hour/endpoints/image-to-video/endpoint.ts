@@ -48,6 +48,10 @@ export default defineEndpoint({
                         "seedance-2.0",
                         "kling-2.6",
                         "gemini-omni-1.1",
+                        "gemini-omni-1.2",
+                        "happywan",
+                        "kling-4.0",
+                        "kling-4.5-preview",
                         "seedance-2.0-fast",
                         "seedance-1.5",
                         "sora-2",
@@ -115,6 +119,32 @@ export default defineEndpoint({
             // Rows: 360p, 480p, 720p, 1080p, 4k. Columns: base, audio, video reference.
             // Values are credits per frame; zero marks an unsupported resolution.
             const rates = {
+                "gemini-omni-1.2": [[1.25, 1.25, 2.25], [0, 0, 0], [3, 3, 4], [
+                    4.25,
+                    4.25,
+                    5.25,
+                ], [8, 8, 9]],
+                "happywan": [
+                    [0, 0, 0],
+                    [2.5, 2.5, 5],
+                    [5, 5, 10],
+                    [10, 10, 20],
+                    [0, 0, 0],
+                ],
+                "kling-4.0": [
+                    [0, 0, 0],
+                    [0, 0, 0],
+                    [90 / 24, 90 / 24, 110 / 24],
+                    [140 / 24, 140 / 24, 165 / 24],
+                    [0, 0, 0],
+                ],
+                "kling-4.5-preview": [
+                    [0, 0, 0],
+                    [36 / 24, 36 / 24, 36 / 24],
+                    [0, 0, 0],
+                    [140 / 24, 140 / 24, 140 / 24],
+                    [0, 0, 0],
+                ],
                 "gemini-omni-1.1": [
                     [2, 2, 2],
                     [0, 0, 0],
@@ -149,11 +179,17 @@ export default defineEndpoint({
                     4.5,
                     4.5,
                 ], [0, 0, 0]],
-                "wan-3.0": [[0, 0, 0], [2, 2, 2], [4, 4, 4], [7.5, 7.5, 7.5], [
-                    0,
-                    0,
-                    0,
-                ]],
+                "wan-3.0": [
+                    [0, 0, 0],
+                    [2, 2, 3],
+                    [4, 4, 6],
+                    [7.5, 7.5, 11.25],
+                    [
+                        0,
+                        0,
+                        0,
+                    ],
+                ],
                 "seedance-1.5": [[0, 0, 0], [1.25, 2.5, 1.25], [2.5, 5, 2.5], [
                     3.75,
                     7.5,
@@ -221,7 +257,7 @@ export default defineEndpoint({
             const fps = model === "wan-2.2" ? 16 : 24;
             return {
                 counts: {
-                    CREDIT: Math.round(
+                    CREDIT: Math.floor(
                         Math.ceil(data.input.body.end_seconds * fps) *
                             multiplier,
                     ),

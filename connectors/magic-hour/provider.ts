@@ -32,7 +32,7 @@ export default defineProvider({
             "Credit estimates count Magic Hour credits, not US dollars. Monid sets the hosted USD rate card; inspect the selected endpoint and price the exact model, resolution, duration, audio and reference inputs before running. Direct-account payment options: https://docs.magichour.ai/billing/subscription-pricing and https://docs.magichour.ai/billing/usage-based-pricing.",
             "Download URLs expire. Save completed output promptly.",
             "A submission with unknown acceptance must be reconciled with Magic Hour before another paid create. Recover a received project ID instead of creating again.",
-            "Account, saved-item and project operations act on the account owning the provider key. The host must enforce caller authorization, project ownership and confirmation of destructive deletes.",
+            "Account, saved-item and project operations act on the account owning the provider key. The host must enforce caller authorization, project ownership and confirmation of destructive deletes. Return checkout links only to the authorized billing account holder.",
             "The original GIF no-download error contract is preserved; Monid must reconcile any provider charge on that legacy error. Expanded generations retain their accepted ID while awaiting downloads; timeout settlement remains host-owned.",
         ],
     },
@@ -43,7 +43,8 @@ export default defineProvider({
         start: async ({ data, utils }) => {
             if (
                 data.request.method !== "POST" ||
-                data.request.url.endsWith("/v1/files/upload-urls")
+                data.request.url.endsWith("/v1/files/upload-urls") ||
+                data.request.url.endsWith("/v1/account/checkout")
             ) {
                 const res = await utils.request();
                 return {
@@ -86,6 +87,7 @@ export default defineProvider({
                 "lip-sync",
                 "text-to-video",
                 "video-to-video",
+                "video-import",
             ];
             const audioRoutes = [
                 "ai-music-generator",

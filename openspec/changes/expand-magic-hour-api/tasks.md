@@ -5,5 +5,6 @@
 - [x] Add the 42 Magic Hour identities to the existing lock while preserving unrelated IDs. Reproduce and disclose unrelated identity-lock drift on unchanged upstream.
 - [x] Run existing checks: full replay suite 1,298 passed, 0 failed, 221 ignored; final review corrections rechecked with typecheck, compiler, lint, GIF replay (8 passed, 1 ignored) and pure estimate CLI. No new tests or fixtures.
 - [x] Prepare the validated contribution for updating/reopening existing PR #108 without a duplicate submission.
-- [ ] Monid review, inherited identity-lock reconciliation, merge, private publication, authorization and execution enablement.
+- [x] Match all 49 current public methods and paths in the compiled catalog and register the seven additional identities.
+- [ ] Monid review, merge, private publication, authorization and execution enablement.
 - [ ] Verify an accepted hosted run, usable delivered media and final charge through the authorized enabled route.

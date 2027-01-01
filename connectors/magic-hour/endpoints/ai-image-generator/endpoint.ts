@@ -40,14 +40,18 @@ export default defineEndpoint({
                         "gpt-image-2",
                         "qwen-image-2.1",
                         "flux-2-klein",
+                        "flux-3-klein",
                         "nano-banana-2",
                         "nano-banana-2.1",
+                        "nano-banana-3",
                         "nano-banana-pro",
                         "krea-2",
                         "seedream-v5-pro",
+                        "seedream-v5-flash",
                         "nano-banana-2-lite",
                         "gpt-image-2.5-flare",
                         "seedream-v4",
+                        "seedream-v4.5",
                         "nano-banana",
                         "flux-schnell",
                         "seedream",
@@ -127,7 +131,8 @@ export default defineEndpoint({
                 image_count: count,
                 aspect_ratio: aspectRatio,
             } = data.input.body;
-            const grid = model === "nano-banana-2" ||
+            const grid = model === "nano-banana-3" ||
+                model === "nano-banana-2" ||
                 model === "nano-banana-2.1" || model === "nano-banana-pro";
             const single = model === "flux-2-klein" || model === "krea-2";
             if (
@@ -151,7 +156,8 @@ export default defineEndpoint({
                     ? (count === 1 ? 200 : 350)
                     : (count === 1 ? 300 : 450);
             } else if (
-                model === "nano-banana-2" || model === "nano-banana-2.1"
+                model === "nano-banana-2" || model === "nano-banana-2.1" ||
+                model === "nano-banana-3"
             ) {
                 credits = model === "nano-banana-2"
                     ? (count === 1
@@ -182,6 +188,11 @@ export default defineEndpoint({
             } else if (model === "seedream-v4" || model === "seedream") {
                 credits = count *
                     (resolution === "2k" ? 50 : resolution === "4k" ? 60 : 40);
+            } else if (model === "seedream-v4.5") {
+                credits = count *
+                    (resolution === "2k" ? 75 : resolution === "4k" ? 100 : 50);
+            } else if (model === "seedream-v5-flash") {
+                credits = resolution === "4k" ? 0 : count * 30;
             } else if (model === "seedream-v5-pro") {
                 if (resolution === "4k") {
                     return { counts: { CREDIT: 0 } };

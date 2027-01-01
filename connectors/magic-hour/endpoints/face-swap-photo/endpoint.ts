@@ -1,5 +1,5 @@
 // Input schema transcribed from Magic Hour public OpenAPI (2026-10-09).
-import { defineEndpoint, UsageModelKind } from "@shared/core";
+import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { z } from "zod";
 
 export default defineEndpoint({
@@ -7,7 +7,7 @@ export default defineEndpoint({
         displayName: "Magic Hour Face Swap Photo",
         summary: "Face Swap Photo",
         description:
-            "Create a face swap photo. Each photo costs 10 credits. The height/width of the output image depends on your subscription. Please refer to our [pricing](https://magichour.ai/pricing) page for more details Monid waits for the project to finish. Download URLs expire; save the result promptly.",
+            "Create a face swap photo. Photos start at 10 credits. Higher resolutions may cost more. The height/width of the output image depends on your subscription. Please refer to our [pricing](https://magichour.ai/pricing) page for more details Monid waits for the project to finish. Download URLs expire; save the result promptly.",
         docsUrl: "https://docs.magichour.ai/api-reference",
         categories: ["image-generation"],
     },
@@ -22,6 +22,8 @@ export default defineEndpoint({
                         .describe(
                             "Give your image a custom name for easy identification.",
                         )
+                        .optional(),
+                    resolution: z.enum(["640px", "1k", "2k", "4k"])
                         .optional(),
                     assets: z
                         .object({
@@ -75,8 +77,24 @@ export default defineEndpoint({
     },
     usage: {
         model: {
-            kind: UsageModelKind.PER_CALL,
-            consumes: { credit: "default", amount: 10 },
+            kind: UsageModelKind.PER_UNIT,
+            unit: Unit.CREDIT,
+            consumes: { credit: "default", amount: 1 },
         },
+        estimate: ({ data }) => {
+            const rates = { "640px": 10, "1k": 10, "2k": 20, "4k": 40 };
+            return {
+                counts: {
+                    CREDIT: rates[data.input.body.resolution ?? "640px"],
+                },
+            };
+        },
+        evidence: ({ data, utils }) => ({
+            counts: {
+                CREDIT:
+                    utils.json.optionalNum(data.output, "$.credits_charged") ??
+                        0,
+            },
+        }),
     },
 });

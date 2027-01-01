@@ -39,10 +39,14 @@ export default defineEndpoint({
                             prompt: z
                                 .string()
                                 .min(1)
-                                .max(1000)
+                                .max(10_000)
                                 .describe(
-                                    "Text used to generate speech from the cloned voice. The character limit is 1000 characters.",
+                                    "Text used to generate speech from the cloned voice. The character limit is 10,000 characters.",
                                 ),
+                            language: z.string().min(1).optional().describe(
+                                "Canonical lowercase language name, or auto for language detection.",
+                            ),
+                            speed: z.number().min(0.75).max(1.3).optional(),
                         })
                         .strict(),
                 })
