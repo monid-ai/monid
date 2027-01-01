@@ -163,6 +163,23 @@ Deno.test(`${ID} compiled input gate: HTTPS passes; HTTP and extra fields fail`,
         }),
         { credits: { default: 1 }, evidence: { CREDIT: 1 } },
     );
+    for (
+        const url of [
+            "https://example.com",
+            "https://example.com?id=1",
+            "https://example.com:8443/a.png",
+            "https://user:pass@example.com/a@b:c.png",
+            "https://[2001:db8::1]:443/a.png",
+            "https://例え.jp/a.png",
+        ]
+    ) {
+        assertEquals(
+            (await estimateEndpoint(unit, { body: { url } })).credits,
+            {
+                default: 1,
+            },
+        );
+    }
     const bad: Json[] = [
         {},
         { url: "http://insecure.example.com/frame.png" },
@@ -170,6 +187,11 @@ Deno.test(`${ID} compiled input gate: HTTPS passes; HTTP and extra fields fail`,
         { url: "https://?" },
         { url: "https://#" },
         { url: "https:///a.png" },
+        { url: "https://:443/a.png" },
+        { url: "https://@/a.png" },
+        { url: "https://user@/a.png" },
+        { url: "https://user@:443/a.png" },
+        { url: "https://user:pass@?" },
         { url: "https://example.com/a.png", extra: true },
         { url: "https://example.com/a.png", thumbnails: true },
         { url: "https://example.com/a.png", thumbnails: false },

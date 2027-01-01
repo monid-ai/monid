@@ -43,7 +43,8 @@ export default defineEndpoint({
             body: zDetectBody.pick({ url: true }).extend({
                 url: zDetectBody.shape.url
                     .regex(
-                        /^https:\/\/[^\s/?#]\S*$/,
+                        // https:// [userinfo@] host [:port] [path]
+                        /^https:\/\/(?:[^\s/?#@\\]*@)?(?:\[[0-9A-Fa-f:.]+\]|[^\s/?#@:[\]\\]+)(?::\d*)?(?:[/?#]\S*)?$/,
                         "must be a public https:// URL",
                     )
                     .describe(
