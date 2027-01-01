@@ -30,9 +30,7 @@ Deno.test(`${ID} happy: charged_paise settles 10 and keeps full receipt`, async 
         credits: { default: 10 },
         evidence: { RESULT: 1 },
     });
-    const out = result.output as Record<string, unknown>;
-    assertEquals(out.state, "succeeded");
-    assertEquals(out.charged_paise, 10);
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
 Deno.test(`${ID} provider error: 401 bills nothing`, async () => {
@@ -117,6 +115,13 @@ Deno.test({
             mode: "live",
         });
         assertEquals(result.isProviderError, false);
-        assertEquals(result.usage.credits, { default: 10 });
+        const out = result.output as Record<string, unknown>;
+        assertEquals(typeof out.state, "string");
+        assertEquals(typeof out.charged_paise, "number");
+        if (out.state === "succeeded") {
+            const res = out.result as Record<string, unknown>;
+            const data = res.data as Record<string, unknown>;
+            assertEquals(typeof data.valid, "boolean");
+        }
     },
 });

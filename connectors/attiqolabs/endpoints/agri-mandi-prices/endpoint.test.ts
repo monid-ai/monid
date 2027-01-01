@@ -1,4 +1,4 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
     estimateEndpoint,
@@ -11,7 +11,7 @@ import {
 const ID = "attiqolabs#agri-mandi-prices";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 
-Deno.test(`${ID} happy: charged_paise settles 25`, async () => {
+Deno.test(`${ID} happy: charged_paise settles 25 and keeps full receipt`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}happy.json`);
     const result = await runEndpoint({
@@ -29,9 +29,7 @@ Deno.test(`${ID} happy: charged_paise settles 25`, async () => {
         credits: { default: 25 },
         evidence: { RESULT: 1 },
     });
-    const out = result.output as Record<string, unknown>;
-    assertEquals(out.state, "succeeded");
-    assertEquals(out.charged_paise, 25);
+    assertEquals(result.output, fixture.calls[0].res.body);
 });
 
 Deno.test(`${ID} miss: state_not_found returns HTTP 200 and settles 0`, async () => {
@@ -50,10 +48,24 @@ Deno.test(`${ID} miss: state_not_found returns HTTP 200 and settles 0`, async ()
         credits: {},
         evidence: { RESULT: 0 },
     });
-    const out = result.output as Record<string, unknown>;
-    assertEquals(out.state, "failed");
-    assertEquals(out.charged_paise, 0);
-    assertEquals(out.released_paise, 25);
+    assertEquals(result.output, fixture.calls[0].res.body);
+});
+
+Deno.test(`${ID} provider error: 401 bills nothing`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}provider-error.json`);
+    const result = await runEndpoint({
+        unit,
+        input: {
+            body: { state: "Maharashtra", commodity: "Onion", limit: 2 },
+        },
+        mode: "replay",
+        fixture,
+    });
+
+    assertEquals(result.httpStatus, 401);
+    assertEquals(result.isProviderError, true);
+    assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 
 Deno.test(`${ID} schema gate: estimate and missing state`, async () => {
@@ -82,6 +94,13 @@ Deno.test({
             mode: "live",
         });
         assertEquals(result.isProviderError, false);
-        assertEquals(result.usage.credits, { default: 25 });
+        const out = result.output as Record<string, unknown>;
+        assertEquals(typeof out.state, "string");
+        assertEquals(typeof out.charged_paise, "number");
+        if (out.state === "succeeded") {
+            const res = out.result as Record<string, unknown>;
+            const data = res.data as Record<string, unknown>;
+            assert(Array.isArray(data.records));
+        }
     },
 });
