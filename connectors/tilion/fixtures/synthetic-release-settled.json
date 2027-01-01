@@ -1,0 +1,53 @@
+{
+    "name": "synthetic-release-settled",
+    "description": "SYNTHETIC, on the terminal record shape of resource-egress.json (prod 2026-12-08, cleanup done): the DELETE answers 204, then the status route serves the terminal record. Byte figures set by hand: datacenter 1 GiB, isp 10 MiB, residential 40 MiB, mobile 10 MiB (premium 60 MiB). Release returns them as settledUsage.",
+    "calls": [
+        {
+            "req": {
+                "method": "DELETE",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019"
+            },
+            "res": {
+                "status": 204,
+                "body": null
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/session/sess_c3d0eb594c1049f6aca0c1800b889019/status"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "state": "closed",
+                    "mode": "ephemeral",
+                    "region": "us",
+                    "reason": "closed",
+                    "origin": "customer",
+                    "cause": null,
+                    "created_at": 1796626755.4034765,
+                    "last_active": 1796626840.869974,
+                    "idle_timeout": 300.0,
+                    "ttl": 3600.0,
+                    "closed_at": 1796626840.8700397,
+                    "cleanup": "done",
+                    "cleaned_at": 1796626841.1,
+                    "cleanup_finished_at": 1796626841.1,
+                    "retained_until": 1796630440.8700397,
+                    "profile_save": null,
+                    "egress_bytes": 1136656384,
+                    "egress_bytes_by_tier": {
+                        "datacenter": 1073741824,
+                        "isp": 10485760,
+                        "residential": 41943040,
+                        "mobile": 10485760,
+                        "byo": 0
+                    },
+                    "exit_tier": "residential"
+                }
+            }
+        }
+    ]
+}

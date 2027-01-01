@@ -13,7 +13,7 @@ const ID = "unlimitedscrapers#tiktok/hashtag";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT = { queryParams: { "hashtag": "pasta" } };
 
-Deno.test(`${ID} happy (synthetic): $0.0005 claimed per call, billing fields stripped`, async () => {
+Deno.test(`${ID} happy (synthetic): $0.0005 per call, billing fields stripped`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
     const result = await runEndpoint({
@@ -105,36 +105,24 @@ Deno.test({
     },
 });
 
-Deno.test(`${ID} no hashtag with exactly this name: final 404, uncharged`, async () => {
+Deno.test(`${ID} no hashtag with exactly this name: a billed 200 with hashtag_not_found`, async () => {
     const unit = await testSealedUnit(ID);
-    const fixture = await loadFixture(
-        `${fixturesDir}../../../fixtures/synthetic-provider-error.json`,
-    );
-    const happy = await loadFixture(`${fixturesDir}synthetic-happy.json`);
-    fixture.calls[0].req.url = happy.calls[0].req.url;
-    const body = {
-        ok: false,
-        error: {
-            code: "not_found",
-            message: "no TikTok hashtag with that name",
-            retryable: false,
-        },
-        request_id: "00000000-0000-4000-8000-000000000001",
-    };
-    fixture.calls[0].res.status = 404;
-    fixture.calls[0].res.body = body;
+    const fixture = await loadFixture(`${fixturesDir}recorded-not-found.json`);
     const result = await runEndpoint({
         unit,
         input: INPUT,
         mode: "replay",
         fixture,
     });
-    assertEquals(result.httpStatus, 404);
-    assertEquals(result.isProviderError, true);
-    assertEquals(result.usage, { credits: {}, evidence: {} });
-    assertEquals(result.output, {
-        message: "no TikTok hashtag with that name",
-        code: "not_found",
-        retryable: false,
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 0.0005 },
+        evidence: { CALL: 1 },
     });
+    const output = result.output as Record<string, Json>;
+    assertEquals(output.hashtag_not_found, true);
+    assertEquals(output.message, "Hashtag doesn't exist");
+    assertEquals(output.data, null);
+    assertEquals("cost_usd" in output, false);
 });

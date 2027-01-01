@@ -2,8 +2,8 @@ import { defineEndpoint } from "@shared/core";
 import { zObjectOutput, zTikTokSound } from "../../schema/outputs.ts";
 import { zMusicQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/music (v2: every field TikTok returns) — the provider's flat
- *  $0.0005 per successful call, empty results included; errors are free. */
+/** GET /tiktok/music (v2: every field TikTok returns) — billed per
+ *  completed call, also when it finds nothing; errors are free. */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Music",
@@ -22,7 +22,8 @@ export default defineEndpoint({
             "The sound is read from a video that uses it, so user_count and owner " +
             "fields can be 0 or empty.",
             "A sound that doesn't exist (removed, or no video uses exactly this " +
-            "music_id) returns 404 not_found, uncharged.",
+            "music_id) is a billed call that finds nothing (music_not_found, data " +
+            "null).",
         ],
     },
     endpoint: "/tiktok/song",

@@ -18,7 +18,7 @@ export default defineEndpoint({
         docsUrl: "https://cloro.com/docs/api-reference/endpoint/monitor-aimode",
         categories: ["ai-search", "geo"],
         notes: [
-            "Billing: 6 credits per request (4 base + 2 sync surcharge). " +
+            "Billing: 4 credits per request. " +
             "An answer under 160 characters with no sources, products, " +
             "places, videos or ads (a refusal or a canned message) costs " +
             "nothing.",
@@ -44,9 +44,9 @@ export default defineEndpoint({
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.RESULT,
             label: "base fee",
-            description: "4 base credits + 2 sync surcharge; an empty " +
+            description: "4 base credits; an empty " +
                 "answer is free",
-            consumes: { credit: "default", amount: 6 },
+            consumes: { credit: "default", amount: 4 },
         },
         estimate: () => ({ counts: { RESULT: 1 } }),
         evidence: assistantEvidence,

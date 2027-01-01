@@ -1,0 +1,25 @@
+{
+    "name": "synthetic-402-premium-egress-exhausted",
+    "description": "SYNTHETIC, from docs.tilion.dev/account/billing: the included premium proxy traffic is used up on a plan without overage (402 premium_egress_exhausted).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/session",
+                "body": {
+                    "region": "us",
+                    "residential": true
+                }
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "detail": {
+                        "error": "premium_egress_exhausted",
+                        "message": "Premium proxy traffic used up for this period."
+                    }
+                }
+            }
+        }
+    ]
+}

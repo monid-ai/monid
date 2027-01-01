@@ -1,0 +1,53 @@
+{
+    "name": "jobspipe#stack/scan scan (synthetic)",
+    "description": "Synthetic /v1/stack/scan answer shaped after the published response, two detections. JobsPipe sends no receipt here.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/stack/scan",
+                "body": {
+                    "domain": "example.com"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domain": "example.com",
+                    "scanned_at": "2026-12-20T10:00:00Z",
+                    "http_status": 200,
+                    "detected": [
+                        {
+                            "slug": "nginx",
+                            "name": "Nginx",
+                            "categories": [
+                                "Web servers"
+                            ],
+                            "confidence": 100,
+                            "signals": [
+                                {
+                                    "kind": "header",
+                                    "match": "server: nginx"
+                                }
+                            ]
+                        },
+                        {
+                            "slug": "google-analytics",
+                            "name": "Google Analytics",
+                            "categories": [
+                                "Analytics"
+                            ],
+                            "confidence": 100,
+                            "signals": [
+                                {
+                                    "kind": "script",
+                                    "match": "googletagmanager.com"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

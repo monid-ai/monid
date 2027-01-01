@@ -1,69 +1,134 @@
 import { z } from "zod";
-import {
-    zActStatus,
-    zCorpusType,
-    zScopeState,
-} from "../../../schema/common.ts";
+import { oneOrMany, scopeFields } from "../../../schema/common.ts";
 
 /**
- * Faithful mirror of `StatuteSearchRequest`. Optionality only. The vendor's
- * documented defaults (`limit` 10, `includeBody` false, and the rest) are
- * materialized at the binding in endpoint.ts, where the estimate can read
- * them (design D25).
+ * Mirror of `StatuteSearchRequest` (OpenAPI read 2026-12-23). Optionality
+ * only. The vendor's documented defaults (`limit` 10, `includeBody` false,
+ * and the rest) are materialized at the binding in endpoint.ts, where the
+ * estimate can read them (design D25).
  *
  * Most filters accept ONE value or a LIST of them, which is the vendor's own
  * shape and not a convenience we invented.
  */
 
-/** The publisher a document came from, where the corpus has more than one. */
+/** Named sources within a `corpusType`. */
 const zSource = z.enum([
+    "ada_archive_guidance",
+    "ada_guidance",
+    "adcvd_decision_memo",
     "administrative_guidance",
     "ag_precedent",
     "agency_guidance",
+    "arb_decision",
     "bia_precedent",
     "bis_advisory_opinion",
+    "brb_published_decision",
+    "brb_unpublished_decision",
+    "cbp_directive",
+    "cbp_icp",
+    "cbp_ruling",
+    "cfpb_advisory_opinion",
     "cfpb_circular",
+    "cfpb_compliance_guide",
     "cfpb_enforcement_action",
     "cfpb_supervisory_guidance",
+    "cftc_commission_opinion",
+    "cftc_enforcement_adjudication",
+    "cftc_reparations_decision",
     "cftc_staff_letter",
+    "cftc_statutory_disqualification",
+    "cisa_directive",
+    "cisa_kev",
+    "cms_administrator_decision",
+    "cms_hpms_memo",
     "cms_iom",
+    "cms_lcd",
+    "cms_lcd_article",
+    "cms_ncd",
+    "cms_transmittal",
     "copyright_circular",
     "copyright_compendium",
     "cpsc_advisory_opinion",
     "cpsc_secg",
+    "crs_report",
     "ddtc_commodity_jurisdiction",
     "ddtc_guidance",
     "dfars",
+    "dfars_class_deviation",
     "dfars_pgi",
     "doe_appliance_guidance",
+    "doe_oha_decision",
     "doj_business_review",
     "doj_justice_manual",
     "doj_leniency",
+    "eab_published",
+    "eab_unpublished",
+    "ebsa_advisory_opinion",
+    "ebsa_class_pte",
+    "ebsa_fab",
+    "ebsa_individual_pte_index",
+    "ebsa_information_letter",
+    "ed_ocr_guidance",
     "eeoc_guidance",
+    "epa_adi",
+    "epa_guidance",
+    "faa_ac",
+    "faa_notice",
+    "faa_order",
     "far",
+    "far_class_deviation",
     "fcc_declaratory_ruling",
+    "fcc_ecfs",
+    "fcc_enforcement",
+    "fda_cpg",
+    "fda_guidance",
+    "fda_warning_letter",
+    "fdic_enforcement_action",
     "fdic_fil",
+    "fec_advisory_opinion",
+    "fed_enforcement_action",
+    "fed_legal_interpretation",
     "ferc_policy_statement",
+    "fhfa_advisory_bulletin",
+    "fhfa_advisory_opinion",
     "fincen_amla_material",
     "fincen_boi_compliance_guide",
     "fincen_boi_faq",
     "fincen_boi_rule_qa",
     "fincen_guidance",
     "fincen_ruling",
+    "fmcsa_guidance",
+    "fmshrc_alj_decision",
+    "fmshrc_commission_decision",
     "frap",
     "frb_sr_letter",
     "frbp",
     "frcp",
     "frcrp",
     "fre",
+    "fsa_dear_colleague_letter",
+    "fsa_electronic_announcement",
+    "fsa_handbook_chapter",
     "ftc_administrative_decision",
     "ftc_advisory_opinion",
     "ftc_advocacy_filing",
+    "ftc_hbnr_guidance",
     "ftc_hsr_interpretation",
     "ftc_policy_statement",
+    "gao_decision",
+    "gao_red_book",
+    "hhs_dab_alj_decision",
+    "hhs_dab_board_decision",
     "hhs_ocr_hipaa_faq",
     "hhs_ocr_hipaa_guidance",
     "hhs_ocr_resolution_agreement",
+    "hts_change_record",
+    "hts_tariff_line",
+    "hts_tariff_note",
+    "hud_fheo_guidance",
+    "hud_handbook",
+    "hud_mortgagee_letter",
+    "hud_notice",
     "immigration_admin_precedent",
     "irs_announcement",
     "irs_irm",
@@ -71,65 +136,157 @@ const zSource = z.enum([
     "irs_rev_proc",
     "irs_rev_rul",
     "irs_written_determination",
+    "medicaid_chip_faq",
+    "medicaid_federal_guidance",
+    "medicaid_spa",
+    "medicaid_waiver",
     "merger_guidelines",
     "mpep",
     "mspb_nonprecedential",
     "mspb_precedential",
+    "ncua_legal_opinion",
+    "ncua_letter",
+    "nist_fips",
+    "nist_sp800",
     "nlrb_advice_memo",
     "nlrb_board_decision",
     "nlrb_gc_memo",
+    "nrc_admin_letter",
+    "nrc_bulletin",
+    "nrc_circular",
+    "nrc_generic_letter",
+    "nrc_iat_advisory",
+    "nrc_information_notice",
+    "nrc_regulatory_guide",
+    "nrc_ris",
+    "nrc_security_advisory",
+    "nsa_guidance",
     "occ_bulletin",
+    "occ_corporate_decision",
+    "occ_enforcement_action",
     "occ_interpretive_letter",
+    "ofac_enforcement",
     "ofac_faq",
+    "ofac_general_license",
+    "ofac_guidance",
+    "ofccp_directive",
+    "oge_legal_advisory",
+    "oig_advisory_opinion",
+    "oig_cia",
+    "oig_guidance",
     "olc_opinion",
+    "omb_circular",
+    "omb_memorandum",
+    "onc_information_blocking",
+    "opm_chco_memo",
+    "osha_directive",
+    "osha_fom",
+    "osha_interpretation",
+    "oshrc_alj_decision",
+    "oshrc_commission_decision",
+    "pbgc_opinion_letter",
+    "phmsa_hm_interpretation",
+    "phmsa_pipeline_interpretation",
+    "prrb_board_decision",
+    "ptab_informative",
+    "ptab_precedential",
+    "sba_sop",
     "sct",
+    "sec_14a8_no_action_letter",
+    "sec_administrative_proceeding",
+    "sec_alj_initial_decision",
+    "sec_alj_order",
+    "sec_cdi",
+    "sec_cf_disclosure_topic",
+    "sec_comment_letters",
     "sec_commission_opinion",
+    "sec_interpretive_release",
+    "sec_litigation_release",
+    "sec_no_action_letter",
+    "sec_oca_staff_letter",
+    "sec_ocr_staff_guidance",
+    "sec_staff_accounting_bulletin",
+    "sec_staff_legal_bulletin",
+    "sec_staff_statement",
+    "sec_stop_order",
+    "sec_tm_faq",
+    "sec_trading_suspension",
+    "senate_executive_report",
     "senate_treaty",
     "senate_treaty_document",
     "senate_treaty_resolution",
+    "ssa_hallex",
+    "ssa_poms",
     "ssa_ruling",
+    "state_board_guidance",
+    "state_dept_fam",
     "state_financial_bulletin",
+    "state_health_facility_letter",
     "state_insurance_bulletin",
+    "state_medicaid_bulletin",
+    "state_medicaid_manual",
+    "state_medicaid_plan_letter",
+    "state_tax_advisory_opinion",
+    "state_tax_guidance",
+    "state_tax_memorandum",
     "tmep",
+    "ttab_nonprecedential",
+    "ttab_precedential",
+    "ttb_industry_circular",
+    "ttb_procedure",
+    "ttb_ruling",
     "us_tax_treaty",
     "us_tax_treaty_technical_explanation",
+    "us_treaty",
+    "uscg_cvc_policy_letter",
+    "uscg_nvic",
     "uscis_policy_manual",
+    "ust_manual_appendix",
+    "ust_manual_volume",
+    "ustr_section_301",
     "whd_foh",
     "whd_opinion_letter",
 ]);
 
-/**
- * The response fields a hit may carry. A result row spans 140 of them and
- * most are null for any given corpus, so naming the handful you need is the
- * difference between a 200 KB page and a 4 KB one. Costs the same either way.
- */
+/** Result field names the `fields` projection accepts. */
 const zField = z.enum([
     "abstract",
     "actId",
     "actStatus",
     "action",
+    "adoptedAfterCurrentThrough",
     "adoptingCitations",
     "agencies",
     "agencySlugs",
     "alternateCitations",
     "amendmentHistory",
+    "amendmentHistoryNote",
     "amendmentNote",
     "amendmentYears",
     "amendmentsCount",
     "articleName",
     "articleNumber",
     "audience",
+    "authority",
+    "binding",
     "body",
+    "bodyLayout",
+    "bodyNote",
+    "bodyServedNote",
+    "bodyUnavailable",
+    "bodyUnavailableReason",
     "breadcrumb",
     "caseName",
     "chapter",
     "chapterName",
     "citation",
+    "citationNote",
     "citationShort",
     "committeeNote",
     "corpusType",
     "court",
     "crossReferencesCfr",
+    "crossReferencesCfrChecked",
     "crossReferencesUsc",
     "currencyNote",
     "currencyYear",
@@ -144,11 +301,18 @@ const zField = z.enum([
     "edition",
     "effectiveDate",
     "effectiveDateRaw",
+    "effectiveFrom",
+    "effectiveUntil",
     "excerpt",
+    "executiveOrderNumber",
     "expirationDate",
     "expirationDateRaw",
     "externalUrl",
+    "extractionMethod",
     "federalRegisterCitations",
+    "fieldAbsenceNote",
+    "files",
+    "formatsAvailable",
     "forum",
     "frCommentsCloseOn",
     "frCorrectionOf",
@@ -159,50 +323,67 @@ const zField = z.enum([
     "frRegulationIdNumbers",
     "frRegulationsDotGovUrl",
     "frRelatedDocuments",
+    "frRelatedDocumentsNote",
     "frSignificant",
     "frStartPage",
     "frVolume",
+    "goodLawBasis",
     "goodLawStatus",
     "govInfoHtmlUrl",
     "govInfoPdfUrl",
     "granuleId",
     "history",
+    "historyEffectiveDate",
     "htmlUrl",
     "implementingRegulations",
+    "instrumentNumberSource",
     "issueDate",
     "issueDateRaw",
     "issuingAgency",
     "languageCode",
     "lastAmendedDate",
+    "lastAmendedDateRaw",
     "lastAmendedYear",
     "lawImplemented",
-    "licenseNote",
+    "matchContexts",
+    "matchNoteYear",
+    "matchSegment",
     "originalEnactmentDate",
     "originalEnactmentDateRaw",
+    "originalFileUrl",
     "packageId",
     "parent",
     "part",
     "partName",
+    "partyState",
     "pdfUrl",
+    "pendingAdoptions",
+    "pendingAmendments",
     "popularName",
     "president",
     "priorEffectiveDates",
+    "priorEffectiveDatesRaw",
+    "proclamationNumber",
     "program",
     "publicLawCites",
     "publicLaws",
     "publicationDate",
+    "publicationDateRaw",
     "publisherKey",
     "referencedShortTitles",
     "relatedCitations",
     "relatedDocuments",
     "releaseDate",
+    "releaseDateRaw",
     "relevanceScore",
     "renumberedTo",
     "renumberedToLabel",
     "requesters",
     "rescindedOn",
     "rescindedOnRaw",
+    "responseBounds",
     "reviewDate",
+    "reviewDateRaw",
     "ruleSet",
     "ruleSetCode",
     "sectionNumber",
@@ -217,8 +398,11 @@ const zField = z.enum([
     "sourceNote",
     "sourcePageEnd",
     "sourcePageStart",
+    "sourceUrl",
+    "sourceUrlNote",
     "state",
     "stateHtmlUrl",
+    "stateRegister",
     "statutoryAuthority",
     "subchapter",
     "subchapterName",
@@ -231,6 +415,7 @@ const zField = z.enum([
     "supersededBy",
     "supersedes",
     "supersessionActions",
+    "textIsOcr",
     "textUrl",
     "title",
     "titleName",
@@ -240,6 +425,7 @@ const zField = z.enum([
     "transferredTo",
     "transferredToLabel",
     "versionId",
+    "versionStatus",
     "volume",
     "wordCount",
     "xmlUrl",
@@ -252,116 +438,105 @@ const zDateString = z.iso.date();
 
 export const zStatuteSearchBody = z.object({
     query: z.string().min(2).max(500).describe(
-        "The search query, in natural language. Ranking is hybrid " +
-            "semantic plus keyword, so a question phrased the way a lawyer " +
-            "would ask it works as well as a term of art.",
+        "Natural-language or keyword query (2-500 characters). A " +
+            "recognized citation such as '42 U.S.C. § 1983' resolves to " +
+            "that section at rank 1.",
     ),
-    corpusType: z.union([zCorpusType, z.array(zCorpusType)]).describe(
-        "Restrict to one body of law, or a list of them. `USC` and `CFR` " +
-            "are the federal code and regulations, `STATE` a state " +
-            "statutory code, `REGULATION` a state administrative code, " +
-            "`STATE_RULES` court rules. Omit to search everything.",
-    ).optional(),
-    state: z.union([zScopeState, z.array(zScopeState)]).describe(
-        "Restrict to one jurisdiction, or a list. `federal` means the " +
-            "federal corpora rather than a state.",
-    ).optional(),
-    code: z.union([z.string(), z.array(z.string())]).describe(
-        "Restrict to specific state statutory codes, e.g. `tx_pe` for the " +
-            "Texas Penal Code. Values are the `actId`s returned by " +
-            "`/us/statutes/divisions` with `corpusType=STATE`, so a browse " +
-            "result can be fed straight back in.",
-    ).optional(),
-    yearFrom: z.number().int().min(1700).max(2100).describe(
-        "Only return sections dated in or after this year.",
-    ).optional(),
-    yearTo: z.number().int().min(1700).max(2100).describe(
-        "Only return sections dated in or before this year. It filters the " +
-            "LAST such date, so a section amended in 2025 is excluded by " +
-            "`yearTo=2024` even though it existed then.",
-    ).optional(),
-    excludeRepealed: z.boolean().describe(
-        "Drop sections whose own status says they are no longer operative " +
-            "(repealed, renumbered, transferred, expired, superseded, and " +
-            "the rest of the dead vocabulary). A section carrying NO " +
-            "recorded status is kept, because a missing status is not " +
-            "evidence of repeal.",
-    ).optional(),
-    actStatus: z.union([zActStatus, z.array(zActStatus)]).describe(
-        "Return only sections carrying this status. The inverse of " +
-            "`excludeRepealed`, and the way to audit dead law on purpose.",
-    ).optional(),
-    changedSince: zDateString.describe(
-        "Only return sections we have OBSERVED change on or after this " +
-            "date (`YYYY-MM-DD`). This is the sync filter: it turns a " +
-            "lookup into something a nightly job can poll.",
-    ).optional(),
-    agency: z.union([z.string(), z.array(z.string())]).describe(
-        "Federal Register agency slug, e.g. `environmental-protection-" +
-            "agency`. Applies to `FEDERAL_REGISTER` and `EXECUTIVE_ACTION`; " +
-            "other corpora carry no agency.",
-    ).optional(),
-    documentType: z.enum(["final", "proposed", "presidential"]).describe(
-        "Federal Register document stage: `final` is a rule in force, " +
-            "`proposed` an NPRM, `presidential` a Presidential Document.",
-    ).optional(),
-    publishedFrom: zDateString.describe(
-        "Only return Federal Register documents published on or after this " +
-            "date. This is the PUBLICATION date, not `yearFrom`'s version " +
-            "year.",
-    ).optional(),
-    publishedTo: zDateString.describe(
-        "Only return Federal Register documents published on or before " +
-            "this date.",
-    ).optional(),
-    titleNumber: z.number().int().describe(
-        "USC or CFR title number, e.g. 17 for securities, 42 for civil " +
-            "rights. Only meaningful for `USC` and `CFR`; state titles are " +
-            "alphabetic.",
-    ).optional(),
-    chapter: z.union([z.string(), z.array(z.string())]).describe(
-        "Scope to one or more chapters within a title or code. This is the " +
-            "search side of each hit's `parent.chapter`, so a hit can be " +
-            "passed straight back to search its neighbourhood.",
-    ).optional(),
-    part: z.union([z.string(), z.array(z.string())]).describe(
-        "Scope to one or more CFR parts, e.g. `240` for 17 C.F.R. Part " +
-            "240. The CFR counterpart to `chapter`; pair it with " +
-            "`titleNumber`.",
-    ).optional(),
-    source: z.union([zSource, z.array(zSource)]).describe(
-        "Restrict to a publisher within a corpus, e.g. `irs_rev_rul` for " +
-            "IRS revenue rulings or `frcp` for the Federal Rules of Civil " +
-            "Procedure.",
-    ).optional(),
-    fields: z.array(zField).describe(
-        "Return only these fields on each hit. A row spans 140 fields and " +
-            "most are null for any one corpus, so naming what you need is " +
-            "the difference between a 200 KB page and a 4 KB one. Costs " +
-            "the same either way.",
-    ).optional(),
+    ...scopeFields,
+    matchType: z.enum(["any", "all", "phrase", "boolean"]).optional()
+        .describe(
+            "'any' (default) is hybrid semantic + keyword ranking; 'all' " +
+                "requires every query term; 'phrase' requires the exact " +
+                "phrase; 'boolean' reads query as a terms-and-connectors " +
+                "expression (AND, OR, NOT, quotes, /s, /p).",
+        ),
+    yearFrom: z.number().int().min(1700).max(2100).optional().describe(
+        "Only sections dated in or after this year (credited amendment " +
+            "year, else effective year, else publication year). Sections " +
+            "carrying none are excluded once a bound is set.",
+    ),
+    yearTo: z.number().int().min(1700).max(2100).optional().describe(
+        "Only sections dated in or before this year. A currency filter, " +
+            "not point-in-time retrieval.",
+    ),
+    changedSince: zDateString.optional().describe(
+        "Only sections observed to change on or after this date " +
+            "(YYYY-MM-DD): the date the change was observed, not its " +
+            "effective date. Narrow with corpusType and state; a window " +
+            "matching too many sections answers 422.",
+    ),
+    source: oneOrMany(zSource).optional().describe(
+        "Named source within a corpus, e.g. 'frcp' (FEDERAL_RULES), " +
+            "'irs_rev_rul' (AGENCY_GUIDANCE), 'far' (CFR). Every result " +
+            "carries its own source, so a hit's value can be passed " +
+            "straight back.",
+    ),
+    authority: z.array(z.enum([
+        "constitution",
+        "statute",
+        "regulation",
+        "court_rule",
+        "executive_order",
+        "treaty",
+        "session_law",
+        "adjudication",
+        "guidance",
+        "manual",
+        "analysis",
+        "standard",
+        "other",
+    ])).min(1).optional().describe(
+        "Keep only records of these legal authorities, e.g. ['statute', " +
+            "'regulation'] to leave out guidance.",
+    ),
+    agency: oneOrMany(z.string().min(1)).optional().describe(
+        "Federal Register agency slug, e.g. " +
+            "'environmental-protection-agency'. Applies to " +
+            "FEDERAL_REGISTER and EXECUTIVE_ACTION only.",
+    ),
+    documentType: z.enum(["final", "proposed", "presidential"]).optional()
+        .describe(
+            "Federal Register document stage: a final rule, a proposed " +
+                "rule, or a Presidential Document.",
+        ),
+    publishedFrom: zDateString.optional().describe(
+        "Only Federal Register documents published on or after this date.",
+    ),
+    publishedTo: zDateString.optional().describe(
+        "Only Federal Register documents published on or before this date.",
+    ),
+    fields: z.array(zField).min(1).optional().describe(
+        "Return only these result fields, e.g. ['title','excerpt']. actId " +
+            "and citation are always included. Omit for the full object.",
+    ),
     limit: z.number().int().min(1).max(50).describe(
-        "Results per page.",
+        "Results per page (1-50, default 10).",
     ).optional(),
-    offset: z.number().int().min(0).max(70).describe(
-        "How many results to skip, for paging. Every page of a query is " +
-            "cut from one ranking, so results never repeat or go missing " +
-            "between pages, and a later page costs no more than the first.",
-    ).optional(),
+    offset: z.number().int().min(0).max(10000).optional().describe(
+        "Results to skip: 0-70 with matchType 'any', 0-10000 with 'all', " +
+            "'phrase' or 'boolean' (upstream answers 422 otherwise). Take " +
+            "it from nextOffset while hasMore is true.",
+    ),
+    cursor: z.string().min(1).max(300).optional().describe(
+        "nextCursor of the previous page, in place of offset. Keep the " +
+            "same query and filters.",
+    ),
+    excerptChars: z.number().int().min(100).max(4000).optional().describe(
+        "Characters of matching text in each result's excerpt (100-600, " +
+            "default 500; a higher value returns 600). The excerpt can " +
+            "begin mid-section; quote from the full text instead.",
+    ),
+    includePinpoint: z.boolean().optional().describe(
+        "Name the subsection each result matched, in pinpoints keyed by " +
+            "actId. Same price.",
+    ),
     includeBody: z.boolean().describe(
-        "Return each hit's full text inline on `body` instead of fetching " +
-            "it per section afterwards. Adds the ordinary body price per " +
-            "row that returns text; rows whose text cannot be resolved come " +
-            "back null and are not charged.",
+        "Return each result's full text inline on body. Adds the ordinary " +
+            "full-text price for every result that returns text, so it " +
+            "multiplies with limit: keep limit small.",
     ).optional(),
-    excerptChars: z.number().int().min(100).max(4000).describe(
-        "Characters of matching text to include in each hit's `excerpt`. " +
-            "The excerpt is a ranking preview, not the section.",
-    ).optional(),
-    matchType: z.enum(["any", "all", "phrase"]).describe(
-        "Exact versus semantic matching, so no separate keyword mode is " +
-            "needed. `any` is hybrid ranking and suits natural-language " +
-            "questions; `all` requires every term; `phrase` requires the " +
-            "exact phrase.",
-    ).optional(),
-});
+    layout: z.enum(["reflowed", "source"]).optional().describe(
+        "Line breaks of the inline full text: 'reflowed' (default) joins " +
+            "wrapped lines, 'source' keeps the publisher's.",
+    ),
+}).strict();

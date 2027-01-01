@@ -1,0 +1,65 @@
+{
+    "name": "recorded-search-fast",
+    "description": "A fast search for the US unemployment rate, data and web: every card a quote; cut to one card and one web result. Receipt $0.007, the base price. Real recording from the drill of 2026-12-14, trimmed: lists cut, long strings shortened, card descriptions and images dropped; request_id replaced. Every kept key is verbatim.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "cards": [
+                        {
+                            "card_id": "Zp4_XWjDGhnE12Pmt86_",
+                            "card_type": "chart",
+                            "title": "United States Unemployment Rate (Seasonally Adjusted)",
+                            "webpage_url": "https://tako.com/card/Zp4_XWjDGhnE12Pmt86_/",
+                            "sources": [
+                                {
+                                    "source_name": "U.S. Bureau of Labor Statistics",
+                                    "source_index": "data"
+                                }
+                            ],
+                            "content": {
+                                "cost": 0.001,
+                                "delivery": "quote",
+                                "truncated": false,
+                                "premium": false,
+                                "export_pricing": {
+                                    "baseline_usd": 0.001,
+                                    "row_cpm_usd": 0.01,
+                                    "premium_row_cpm_usd": {},
+                                    "free_rows": 0,
+                                    "max_rows_ceiling": 100000
+                                }
+                            }
+                        }
+                    ],
+                    "web_results": [
+                        {
+                            "title": "CPS Latest Numbers : U.S. Bureau of Labor Statistics",
+                            "url": "https://www.bls.gov/cps/latest-numbers.htm",
+                            "snippet": "CPS Latest Numbers : U.S. Bureau of Labor Statistics # CPS Latest Numbers Season",
+                            "source_name": "U.S. Bureau of Labor Statistics",
+                            "content": {
+                                "cost": 0.001,
+                                "truncated": false,
+                                "premium": false,
+                                "delivery": "quote"
+                            }
+                        }
+                    ],
+                    "request_id": "00000000-0000-0000-0000-000000000000",
+                    "usage": {
+                        "total_cost_usd": 0.007,
+                        "compute": {
+                            "cost_usd": 0.007
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

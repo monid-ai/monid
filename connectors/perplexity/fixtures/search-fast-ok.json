@@ -1,0 +1,38 @@
+{
+    "name": "search-fast-ok",
+    "description": "Perplexity /search with search_type fast, recorded with deno task record (results array trimmed by record).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "query": "deno 2 workspace monorepo guide",
+                    "max_results": 2,
+                    "search_type": "fast"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "8454ae4f-da45-4396-a693-3f06344fbb89",
+                    "results": [
+                        {
+                            "date": "2026-06-11",
+                            "last_updated": "2026-11-27",
+                            "snippet": "Configure a monorepo with workspaces | Deno Docs\nOn this page- Create the workspace\n- Matching members with globs\n- Options that must live at the root\n- Sharing dependencies from the root\n- Using existing npm, yarn, and pnpm workspaces\n- Centralized versions with catalog:\n1. Modules and package management\n# Configure a monorepo with workspaces\nA workspace is a collection of folders, each with its own `deno.json` or\n`package.json`, managed from a single root.\nMembers can import each other by\nname",
+                            "title": "Configure a monorepo with workspaces",
+                            "url": "https://docs.deno.com/examples/workspaces_monorepo_tutorial/"
+                        },
+                        {
+                            "last_updated": "2026-10-14",
+                            "snippet": "---\nlast_modified: 2026-06-29\ntitle: \"Workspaces and monorepos\"\ndescription: \"A guide to managing workspaces and monorepos in Deno.\nLearn about workspace configuration, package management, dependency resolution, and how to structure multi-package projects effectively.\"\noldUrl: /runtime/manual/basics/workspaces\n---\nDeno supports workspaces, also known as \"monorepos\", which allow you to manage\nmultiple related and interdependent packages simultaneously.\nA \"workspace\" is a collection of folders con",
+                            "title": "Workspaces and monorepos",
+                            "url": "https://docs.deno.com/runtime/fundamentals/workspaces.md"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

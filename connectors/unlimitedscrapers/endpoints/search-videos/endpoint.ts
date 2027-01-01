@@ -1,9 +1,9 @@
-import { defineEndpoint } from "@shared/core";
+import { defineEndpoint, UsageModelKind } from "@shared/core";
 import { zListOutput, zTikTokPost } from "../../schema/outputs.ts";
 import { zSearchVideosQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/search/videos (v2: every field TikTok returns) — the provider's flat
- *  $0.0005 per successful call, empty results included; errors are free. */
+/** GET /tiktok/search/videos (v2: every field TikTok returns) — billed per
+ *  completed call, also when it finds nothing; errors are free. */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Video Search",
@@ -18,8 +18,8 @@ export default defineEndpoint({
             "mentions), plus location, ad and AI labels, duet/stitch settings, " +
             "captions and the rest; the rest of TikTok's search card is under " +
             "search_card. Input: query (up to 200 bytes, about 66 Chinese or " +
-            "Japanese characters); optional count (1-50, default 30; TikTok may " +
-            "return fewer), sort_by " +
+            "Japanese characters); optional count (accepted, 1-50, but ignored), " +
+            "sort_by " +
             "(relevance, most-liked, date-posted), date_posted (all-time, yesterday, " +
             "this-week, this-month, last-3-months, last-6-months), cursor for the " +
             "next page, fields=clean for a compact shape. For accounts use " +
@@ -39,6 +39,14 @@ export default defineEndpoint({
     endpoint: "/tiktok/search-keyword",
     request: { method: "GET", path: "/tiktok/search/videos" },
     input: { schema: { queryParams: zSearchVideosQueryParams } },
+    /** The vendor's rate for this endpoint; the rest settle the provider's. */
+    usage: {
+        model: {
+            kind: UsageModelKind.PER_CALL,
+            label: "call",
+            consumes: { credit: "default", amount: 0.00027 },
+        },
+    },
     // Passthrough documentation of the v2 envelope (AGENT.md: typed
     // TikTok fields, every object loose, any record accepted.
     output: { schema: zListOutput(zTikTokPost) },
