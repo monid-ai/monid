@@ -42,7 +42,10 @@ export default defineEndpoint({
             // compilation as a JSON Schema pattern; a refinement would not.
             body: zDetectBody.pick({ url: true }).extend({
                 url: zDetectBody.shape.url
-                    .regex(/^https:\/\/\S+$/, "must be a public https:// URL")
+                    .regex(
+                        /^https:\/\/[^\s/?#]\S*$/,
+                        "must be a public https:// URL",
+                    )
                     .describe(
                         "A public https:// URL of the image, video, or audio " +
                             "to score (inline base64 is not accepted).",
