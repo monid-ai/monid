@@ -1,0 +1,24 @@
+{
+    "name": "success",
+    "description": "SignalQub GET linkedin/profile recorded 2027-01-01. Trimmed to response shape with placeholder account values and balance.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?handle=satyanadella"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "credits_charged": 1,
+                    "credits_remaining": 100,
+                    "experience": [
+                        {}
+                    ],
+                    "name": "example"
+                }
+            }
+        }
+    ]
+}
