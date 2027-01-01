@@ -1030,6 +1030,33 @@ Deno.test("apify#johnvc/apple-app-store-reviews-api: a rating sort bills iOS row
     });
 });
 
+Deno.test("apify#delicious_zebu/amazon-product-details-scraper: the start fee bills once per run", async () => {
+    const id = "apify#delicious_zebu/amazon-product-details-scraper";
+    const body = { Params: ["B077Z99YGY", "B08N5WRWNW", "B09G9FPHY6"] };
+    assertEquals(await estimateFor(id, body), {
+        credits: { default: 3 * 0.0015 + 0.00005 },
+        evidence: { default_dataset_item: 3, actor_start: 1 },
+    });
+    const fixture = structuredClone(
+        await loadFixture(`${HERE}fixtures/run-succeeded.json`),
+    );
+    // the chain's last call returns the dataset rows: one product not found
+    fixture.calls[fixture.calls.length - 1].res.body = [
+        { asin: "B077Z99YGY" },
+        { asin: "B08N5WRWNW" },
+    ];
+    const result = await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: { body },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.usage, {
+        credits: { default: 2 * 0.0015 + 0.00005 },
+        evidence: { default_dataset_item: 2, actor_start: 1 },
+    });
+});
+
 // ---------------------------------------------------------------------------
 // typed state: the doc's stateSchema rejects malformed state.data per tick
 // ---------------------------------------------------------------------------
