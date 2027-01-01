@@ -1,0 +1,37 @@
+{
+    "name": "count",
+    "description": "raw recording (bloomberry#signals/jobs.json, scenario count)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.revealera.com/signals/jobs.json?keyword=Snowflake&limit=0&show_facets=true&facet_on=company_domain&begin_date=2026-09-01&api_key=test-key"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jobs": [],
+                    "pagination": {
+                        "page": 1,
+                        "per_page": 0,
+                        "total_pages": 0,
+                        "total_items": 35162,
+                        "next_token": null
+                    },
+                    "facets": {
+                        "snapshot_dates": [
+                            {
+                                "date": "2026-08",
+                                "count": 57
+                            },
+                            {
+                                "date": "2026-09",
+                                "count": 2572
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

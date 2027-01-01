@@ -1,0 +1,18 @@
+{
+    "name": "unknown-vendor",
+    "description": "raw recording (bloomberry#vendors/trend.json, scenario unknown-vendor)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.revealera.com/vendors/trend.json?vendor_name=Snowflak&api_key=test-key"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "error": "There is no vendor for the name: Snowflak"
+                }
+            }
+        }
+    ]
+}
