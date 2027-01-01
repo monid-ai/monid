@@ -37,11 +37,17 @@ Deno.test("SignalQub preserves zero charges and hides the operator balance", asy
         assertEquals(result.usage.evidence.CREDIT ?? 0, cost);
     }
     for (
-        const [status, error, code] of [[
-            404,
-            "YouTube channel unavailable.",
-            "not_found",
-        ], [403, "Invalid API key.", "request_failed"]] as const
+        const [status, error, code] of [
+            [
+                404,
+                "YouTube channel unavailable.",
+                "not_found",
+            ],
+            [404, "Instagram account does not exist.", "not_found"],
+            [404, "No public result found.", "not_found"],
+            [503, "Service temporarily unavailable.", "request_failed"],
+            [403, "Invalid API key.", "request_failed"],
+        ] as const
     ) {
         fixture.calls[0].res = {
             status,

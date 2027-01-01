@@ -66,7 +66,8 @@ export default defineProvider({
             const message = utils.json.optionalGet(data.output, "$.error");
             if (
                 typeof message === "string" &&
-                /not found|unavailable|no longer public/i.test(message)
+                /not found|no longer public|does not exist|no public result found|^youtube channel unavailable[.]?$/i
+                    .test(message)
             ) {
                 return {
                     code: "not_found",
