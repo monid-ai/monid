@@ -1,0 +1,36 @@
+{
+    "name": "synthetic-qwen-ok",
+    "description": "Self-hosted Qwen/Qwen3.8-27B completion response with token usage receipt.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "chatcmpl-r9k-test-001",
+                    "object": "chat.completion",
+                    "created": 1798815000,
+                    "model": "Qwen/Qwen3.8-27B",
+                    "choices": [
+                        {
+                            "index": 0,
+                            "message": {
+                                "role": "assistant",
+                                "content": "Hello from Unassuming AI in Quebec."
+                            },
+                            "finish_reason": "stop"
+                        }
+                    ],
+                    "usage": {
+                        "prompt_tokens": 1000,
+                        "completion_tokens": 250,
+                        "total_tokens": 1250
+                    }
+                }
+            }
+        }
+    ]
+}

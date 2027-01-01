@@ -419,4 +419,11 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Tools to pull macroeconomic data, including treasury yields, " +
             "inflation, labor market series, and more.",
     },
+    {
+        id: "llm-inference",
+        displayName: "LLM Inference",
+        description:
+            "OpenAI-compatible large language model chat completions and " +
+            "text generation.",
+    },
 ]);
