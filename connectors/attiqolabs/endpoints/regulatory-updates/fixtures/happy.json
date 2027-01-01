@@ -1,0 +1,70 @@
+{
+    "name": "happy",
+    "description": "recorded live REST response for attiqolabs#regulatory-updates (RBI/SEBI RSS, limit 3)",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://agent-store-vqtm.onrender.com/v1/run/in.regulatory.updates",
+                "body": {
+                    "version": 1,
+                    "max_price_paise": 50,
+                    "payload": {
+                        "days": 7,
+                        "limit": 3
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "run_id": "4c6269d3-7807-4837-b86c-d9fa92abd10c",
+                    "tool_id": "in.regulatory.updates",
+                    "version": 1,
+                    "state": "succeeded",
+                    "outcome": "accepted",
+                    "hold_paise": 50,
+                    "reserved_paise": 0,
+                    "charged_paise": 50,
+                    "released_paise": 0,
+                    "billed_units": 1,
+                    "result": {
+                        "fetched_at": "2027-01-01T06:00:20.474Z",
+                        "stale": false,
+                        "source": "https://www.rbi.org.in/pressreleases_rss.xml, https://www.rbi.org.in/notifications_rss.xml, https://www.rbi.org.in/speeches_rss.xml, https://www.rbi.org.in/tenders_rss.xml, https://www.sebi.gov.in/sebirss.xml",
+                        "verification_level": "structural",
+                        "data": {
+                            "count": 3,
+                            "window_days": 7,
+                            "max_age_hours": 9,
+                            "items": [
+                                {
+                                    "source": "RBI",
+                                    "kind": "press_release",
+                                    "title": "Final redemption under Sovereign Gold Bond (SGB) Scheme - Redemption Price for final redemption of SGB 2018-19 Series-IV due on January 01, 2027",
+                                    "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64305",
+                                    "published_at": "2026-12-31T12:45:00.000Z"
+                                },
+                                {
+                                    "source": "RBI",
+                                    "kind": "press_release",
+                                    "title": "Reserve Bank of India imposes monetary penalty on Beed District Central Co-operative Bank Ltd., Maharashtra",
+                                    "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64304",
+                                    "published_at": "2026-12-31T12:40:00.000Z"
+                                },
+                                {
+                                    "source": "RBI",
+                                    "kind": "press_release",
+                                    "title": "Data on India’s Invisibles for Second Quarter (July-September) of 2026-27",
+                                    "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64303",
+                                    "published_at": "2026-12-31T12:25:00.000Z"
+                                }
+                            ]
+                        }
+                    },
+                    "result_expires_at": "2027-01-02T06:49:38.970Z"
+                }
+            }
+        }
+    ]
+}

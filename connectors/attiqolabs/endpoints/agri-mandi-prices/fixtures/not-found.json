@@ -1,0 +1,38 @@
+{
+    "name": "not-found",
+    "description": "recorded live REST response for attiqolabs#agri-mandi-prices (unknown state, charged_paise 0)",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://agent-store-vqtm.onrender.com/v1/run/in.agri.mandi_prices",
+                "body": {
+                    "version": 1,
+                    "max_price_paise": 25,
+                    "payload": {
+                        "state": "NoSuchState",
+                        "limit": 2
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "run_id": "ed728399-3859-44b0-bc0e-b7f1e1b3506c",
+                    "tool_id": "in.agri.mandi_prices",
+                    "version": 1,
+                    "state": "failed",
+                    "outcome": "failed",
+                    "hold_paise": 25,
+                    "reserved_paise": 0,
+                    "charged_paise": 0,
+                    "released_paise": 25,
+                    "billed_units": 0,
+                    "reason_codes": [
+                        "state_not_found"
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,66 @@
+{
+    "name": "happy",
+    "description": "recorded live REST response for attiqolabs#compliance-deadlines (2026-12, trimmed to 3 deadlines)",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://agent-store-vqtm.onrender.com/v1/run/in.compliance.deadlines",
+                "body": {
+                    "version": 1,
+                    "max_price_paise": 25,
+                    "payload": {
+                        "month": "2026-12"
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "run_id": "252a255c-23f8-4b55-a99d-c4c9521cd0b1",
+                    "tool_id": "in.compliance.deadlines",
+                    "version": 1,
+                    "state": "succeeded",
+                    "outcome": "accepted",
+                    "hold_paise": 25,
+                    "reserved_paise": 0,
+                    "charged_paise": 25,
+                    "released_paise": 0,
+                    "billed_units": 1,
+                    "result": {
+                        "fetched_at": "2027-01-01T06:49:39.237Z",
+                        "stale": false,
+                        "source": "Standard statutory dates with selected reviewed extensions. Confirm on official portals.",
+                        "verification_level": "structural",
+                        "data": {
+                            "extensions_applied": false,
+                            "month": "2026-12",
+                            "count": 12,
+                            "deadlines": [
+                                {
+                                    "category": "TDS",
+                                    "title": "TDS / TCS deposit",
+                                    "due_date": "2026-12-07",
+                                    "note": "For tax deducted in the previous month."
+                                },
+                                {
+                                    "category": "GST",
+                                    "title": "GSTR-7 (TDS under GST)",
+                                    "due_date": "2026-12-10",
+                                    "note": null
+                                },
+                                {
+                                    "category": "GST",
+                                    "title": "GSTR-8 (TCS by e-commerce operators)",
+                                    "due_date": "2026-12-10",
+                                    "note": null
+                                }
+                            ]
+                        }
+                    },
+                    "result_expires_at": "2027-01-02T06:49:39.253Z"
+                }
+            }
+        }
+    ]
+}

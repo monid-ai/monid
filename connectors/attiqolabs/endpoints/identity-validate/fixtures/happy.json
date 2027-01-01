@@ -1,0 +1,60 @@
+{
+    "name": "happy",
+    "description": "recorded live REST response for attiqolabs#identity-validate (valid TCS/regular sample GSTIN)",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://agent-store-vqtm.onrender.com/v1/run/in.identity.validate",
+                "body": {
+                    "version": 1,
+                    "max_price_paise": 10,
+                    "payload": {
+                        "kind": "gstin",
+                        "value": "27AAPFU0939F1ZV"
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "run_id": "15593e27-33d3-4b6c-9ec6-db0afe254b32",
+                    "tool_id": "in.identity.validate",
+                    "version": 1,
+                    "state": "succeeded",
+                    "outcome": "accepted",
+                    "hold_paise": 10,
+                    "reserved_paise": 0,
+                    "charged_paise": 10,
+                    "released_paise": 0,
+                    "billed_units": 1,
+                    "result": {
+                        "fetched_at": "2027-01-01T06:49:38.134Z",
+                        "stale": false,
+                        "source": "structural-validator",
+                        "verification_level": "structural",
+                        "data": {
+                            "kind": "gstin",
+                            "value": "27AAPFU0939F1ZV",
+                            "valid": true,
+                            "checks": {
+                                "format_ok": true,
+                                "state_code_recognized": true,
+                                "embedded_pan_ok": true,
+                                "checksum_ok": true,
+                                "registration_type_code": "Z",
+                                "registration_type": "Regular / Normal Taxpayer"
+                            },
+                            "note": "valid=true means the GSTIN is structurally correct (format, state code, embedded PAN, checksum). It does NOT prove the GSTIN is registered, active, or belongs to a named business.",
+                            "state_code": "27",
+                            "state_name": "Maharashtra",
+                            "entity_type": "Firm / Limited Liability Partnership",
+                            "pan": "AAPFU0939F"
+                        }
+                    },
+                    "result_expires_at": "2027-01-02T06:49:38.155Z"
+                }
+            }
+        }
+    ]
+}

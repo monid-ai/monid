@@ -1,0 +1,68 @@
+{
+    "name": "happy",
+    "description": "recorded live REST response for attiqolabs#markets-rates (RBI policy rates + Frankfurter v2 FX)",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://agent-store-vqtm.onrender.com/v1/run/in.markets.rates",
+                "body": {
+                    "version": 1,
+                    "max_price_paise": 10,
+                    "payload": {}
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "run_id": "6a962446-4045-4362-adda-343feb43c2eb",
+                    "tool_id": "in.markets.rates",
+                    "version": 1,
+                    "state": "succeeded",
+                    "outcome": "accepted",
+                    "hold_paise": 10,
+                    "reserved_paise": 0,
+                    "charged_paise": 10,
+                    "released_paise": 0,
+                    "billed_units": 1,
+                    "result": {
+                        "fetched_at": "2027-01-01T06:00:23.086Z",
+                        "stale": false,
+                        "source": "https://www.rbi.org.in/scripts/FS_PressRelease.aspx?prid=64116, https://api.frankfurter.dev/v2/rates?base=INR&quotes=USD,EUR,GBP,JPY,AED,SGD,AUD,CAD,CHF,CNY",
+                        "verification_level": "structural",
+                        "data": {
+                            "rbi_policy_rates": {
+                                "as_of": "2026-12-04",
+                                "source_url": "https://www.rbi.org.in/scripts/FS_PressRelease.aspx?prid=64116",
+                                "rates": {
+                                    "policy_repo_rate_pct": 6,
+                                    "standing_deposit_facility_rate_pct": 5.75,
+                                    "marginal_standing_facility_rate_pct": 6.25,
+                                    "bank_rate_pct": 6.25
+                                }
+                            },
+                            "fx": {
+                                "base": "INR/unit",
+                                "date": "2027-01-02",
+                                "rates": {
+                                    "USD": 93.5541,
+                                    "EUR": 99.226,
+                                    "GBP": 119.0448,
+                                    "JPY": 0.5754,
+                                    "AED": 25.4751,
+                                    "SGD": 71.8649,
+                                    "AUD": 60.6612,
+                                    "CAD": 64.9013,
+                                    "CHF": 107.6531,
+                                    "CNY": 14.0382
+                                }
+                            },
+                            "max_age_hours": 9
+                        }
+                    },
+                    "result_expires_at": "2027-01-02T06:49:39.708Z"
+                }
+            }
+        }
+    ]
+}
