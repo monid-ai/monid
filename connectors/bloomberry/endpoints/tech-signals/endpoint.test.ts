@@ -140,6 +140,44 @@ Deno.test(`${ID} provider error (recorded 401): zero usage`, async () => {
     assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 
+Deno.test(`${ID} count (recorded): limit 0 with facets returns totals and bills nothing`, async () => {
+    const unit = await testSealedUnit(ID);
+    assertEquals(
+        await estimateEndpoint(unit, {
+            queryParams: { vendor_name: "Clay Web Intent", limit: 0 },
+        }),
+        { credits: {}, evidence: { RESULT: 0 } },
+    );
+    const fixture = await loadFixture(`${fixturesDir}count.json`);
+    const result = await runEndpoint({
+        unit,
+        input: {
+            queryParams: {
+                vendor_name: "Clay Web Intent",
+                begin_date: "2026-09-01",
+                facets: true,
+                limit: 0,
+            },
+        },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
+    const output = result.output as {
+        signals: unknown[];
+        pagination: { total_items: number };
+        facets: { changes_per_month: { month: string; count: number }[] };
+    };
+    assertEquals(output.signals, []);
+    assertEquals(output.pagination.total_items, 359);
+    assertEquals(output.facets.changes_per_month[0], {
+        month: "2026-09",
+        count: 93,
+    });
+});
+
 Deno.test({
     name:
         `${ID} live (gated on BLOOMBERRY_CREDENTIALS_API_KEY; spends up to 10 credits)`,

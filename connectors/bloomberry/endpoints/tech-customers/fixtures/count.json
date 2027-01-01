@@ -1,0 +1,25 @@
+{
+    "name": "count",
+    "description": "raw recording (bloomberry#accounts/tech.json, scenario count)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.revealera.com/accounts/tech.json?vendor_name=Clay+Web+Intent&company_region=Europe&limit=0&api_key=test-key"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "users": [],
+                    "pagination": {
+                        "page": 1,
+                        "per_page": 0,
+                        "total_pages": 0,
+                        "total_items": 526,
+                        "next_token": null
+                    }
+                }
+            }
+        }
+    ]
+}

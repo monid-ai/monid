@@ -113,6 +113,38 @@ Deno.test(`${ID} empty (recorded): no matching company bills nothing`, async () 
     assertEquals((result.output as { users: unknown[] }).users, []);
 });
 
+Deno.test(`${ID} count (recorded): limit 0 returns the total and bills nothing`, async () => {
+    const unit = await testSealedUnit(ID);
+    assertEquals(
+        await estimateEndpoint(unit, {
+            queryParams: { vendor_name: "Clay Web Intent", limit: 0 },
+        }),
+        { credits: {}, evidence: { RESULT: 0 } },
+    );
+    const fixture = await loadFixture(`${fixturesDir}count.json`);
+    const result = await runEndpoint({
+        unit,
+        input: {
+            queryParams: {
+                vendor_name: "Clay Web Intent",
+                company_region: ["Europe"],
+                limit: 0,
+            },
+        },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, { credits: {}, evidence: { RESULT: 0 } });
+    const output = result.output as {
+        users: unknown[];
+        pagination: { total_items: number };
+    };
+    assertEquals(output.users, []);
+    assertEquals(output.pagination.total_items, 526);
+});
+
 Deno.test({
     name:
         `${ID} live (gated on BLOOMBERRY_CREDENTIALS_API_KEY; spends up to 2 credits)`,

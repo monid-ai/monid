@@ -50,4 +50,9 @@ export const zTechSignalsQueryParams = zCompanyFilters.extend(zCursor.shape)
             "true drops companies that currently use the vendor. Default " +
                 "false.",
         ),
+        facets: z.boolean().optional().describe(
+            "true adds `facets.changes_per_month`: the number of matching " +
+                "changes in each month. Combine with limit 0 for a free " +
+                "monthly trend.",
+        ),
     });

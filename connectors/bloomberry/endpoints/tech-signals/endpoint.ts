@@ -20,8 +20,10 @@ export default defineEndpoint({
             "is the timing signal: a company on this list adopted (or " +
             "dropped) the tool on `change_date`. For the full CURRENT " +
             "customer list of a vendor use /accounts/tech.json; for one " +
-            "company's whole stack use /enrichments/tech.json. Pages of " +
-            "up to 20 via `next_token`; 10 credits per change returned.",
+            "company's whole stack use /enrichments/tech.json. Set limit " +
+            "0 for a free total count, and `facets` for free monthly " +
+            "counts. Pages of up to 20 via `next_token`; 10 credits per " +
+            "change returned.",
         docsUrl: "https://docs.bloomberry.com/reference/get_signals-tech-json",
         categories: ["technographics", "company-news"],
         notes: [
@@ -51,7 +53,8 @@ export default defineEndpoint({
     },
     usage: {
         /** PER CHANGE: "10 credits per tech stack change" (published rate
-         *  card), whatever the change type. */
+         *  card), whatever the change type; counts and facets (limit 0)
+         *  are free. */
         model: {
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.RESULT,

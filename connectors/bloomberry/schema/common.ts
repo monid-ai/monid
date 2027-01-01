@@ -74,8 +74,9 @@ export const zCompanyFilters = z.object({
 /** Cursor pagination shared by the two list endpoints: pass the previous
  *  response's `pagination.next_token` to fetch the next page. */
 export const zCursor = z.object({
-    limit: z.number().int().min(1).max(20).optional().describe(
-        "Rows per page, 1-20. Default 20.",
+    limit: z.number().int().min(0).max(20).optional().describe(
+        "Rows per page, 0-20. Default 20. 0 returns no rows, only " +
+            "`pagination.total_items` — a free count.",
     ),
     next_token: z.string().min(1).optional().describe(
         "Cursor from `pagination.next_token` in the previous response. " +

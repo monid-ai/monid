@@ -17,8 +17,9 @@ export default defineEndpoint({
             "company running a competitor's product, or every company " +
             "running the tool your product integrates with. For who just " +
             "STARTED or STOPPED use /signals/tech.json; for one company's " +
-            "whole stack use /enrichments/tech.json. Pages of up to 20 via " +
-            "`next_token`; 2 credits per company returned.",
+            "whole stack use /enrichments/tech.json. Set limit 0 for a " +
+            "free total count. Pages of up to 20 via `next_token`; 2 " +
+            "credits per company returned.",
         docsUrl: "https://docs.bloomberry.com/reference/get_accounts-tech-json",
         categories: ["technographics", "company-enrichment"],
         notes: [
@@ -45,7 +46,7 @@ export default defineEndpoint({
     },
     usage: {
         /** PER COMPANY: "2 credits per tech stack customer" (published
-         *  rate card). */
+         *  rate card); a count (limit 0) is free. */
         model: {
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.RESULT,
