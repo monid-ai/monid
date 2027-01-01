@@ -1,0 +1,57 @@
+{
+    "name": "synthetic-decision-ok",
+    "description": "One HeyGen Decision call answered 200: one answer per question type and a usage block reporting 3,681 input tokens. The answer shapes follow the response example in HeyGen's Decision documentation (read 2026-12-01). Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "decision-0123456789abcdef",
+                        "request_id": "0123456789abcdef0123456789abcdef",
+                        "model": "heygen-decision-1-turbo",
+                        "answers": {
+                            "team": {
+                                "type": "choice",
+                                "choice": "video",
+                                "probabilities": {
+                                    "video": 0.8,
+                                    "account": 0.15,
+                                    "billing": 0.05
+                                },
+                                "confidence": 0.7
+                            },
+                            "blocked": {
+                                "type": "noul",
+                                "noul": 0.96
+                            },
+                            "impact": {
+                                "type": "score",
+                                "score": 1.75,
+                                "probabilities": {
+                                    "0": 0.05,
+                                    "1": 0.15,
+                                    "2": 0.8
+                                },
+                                "legend": {
+                                    "0": "Cosmetic issue; work can continue normally",
+                                    "1": "Work is slower, but a usable workaround exists",
+                                    "2": "Work cannot continue and no workaround is available"
+                                },
+                                "confidence": 0.625
+                            }
+                        },
+                        "usage": {
+                            "input_tokens": 3681,
+                            "output_tokens": 0
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

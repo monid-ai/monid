@@ -9,8 +9,8 @@ import {
     testSealedUnit,
 } from "@shared/testing";
 
-// Native rate table: https://scam.ai/docs/credits-and-limits (checked 2026-10-11).
-// Image: 1; video: 1 per scored frame, max 20; audio: ceil(minutes), minimum 1.
+// Native rate table: https://scam.ai/docs/credits-and-limits (checked 2026-12-31).
+// Image: 1; video: 1 per scored frame, max 20; audio: 3 for the first 3 minutes, then 1 per started minute.
 // The settlement assertions below check the response's credits_used meter.
 const ID = "scam-ai#v1/detections";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));

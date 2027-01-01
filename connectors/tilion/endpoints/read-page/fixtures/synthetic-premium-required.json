@@ -1,0 +1,42 @@
+{
+    "name": "synthetic-premium-required",
+    "description": "SYNTHETIC, on the shape of synthetic-challenged.json: a page that only a paid exit reaches, which Monid's plan cannot use (docs.tilion.dev/account/billing: premium_required). The value's shape is assumed (the docs name the field only). It describes Monid's plan, so the buyer gets a plain notice.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/extract",
+                "body": {
+                    "url": "https://example.com/protected",
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "job_id": null,
+                    "data": null,
+                    "extract_tokens": null,
+                    "session_id": "sess_c3d0eb594c1049f6aca0c1800b889019",
+                    "final_url": "https://example.com/protected",
+                    "status": "hard_blocked",
+                    "blocked_reason": "the page needs a paid exit",
+                    "self_healed": false,
+                    "premium_required": {
+                        "tier": "residential",
+                        "upgrade_url": "https://tilion.com/upgrade"
+                    },
+                    "title": null,
+                    "markdown": "",
+                    "markdown_len": 0,
+                    "tokens_estimate": 0,
+                    "text": null,
+                    "html": null,
+                    "links": null,
+                    "metadata": null,
+                    "truncated": false
+                }
+            }
+        }
+    ]
+}

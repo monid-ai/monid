@@ -16,8 +16,9 @@ with provider-reported credit settlement and no new engine capability.
 - Add `/v1/detections`, which scores a public https:// media URL and returns
   verdict, score, summary, and media metadata; media type is inferred
   server-side, and the rate card is media-dependent (image 1 credit, video 1
-  per scored frame capped at 20, audio 1 per minute rounded up, minimum 1).
-  Recognised duplicate files and sandbox keys settle at zero. The estimate
+  per scored frame capped at 20, audio 3 for the first 3 minutes, then 1 per
+  started minute).
+  Repeated images or videos and sandbox keys settle at zero. The estimate
   assumes one billable image; it is not a minimum charge or maximum budget.
 - Add the `ai-detection` leaf category; no existing leaf covers
   detection/authenticity tooling.

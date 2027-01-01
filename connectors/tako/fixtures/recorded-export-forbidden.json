@@ -1,0 +1,19 @@
+{
+    "name": "recorded-export-forbidden",
+    "description": "A card whose data provider forbids export: 403, unbilled. Real recording from the drill of 2026-12-14, trimmed: lists cut, long strings shortened, card descriptions and images dropped; request_id replaced. Every kept key is verbatim.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 403,
+                "body": {
+                    "error_message": "Data export is not available for this card. A data provider for this card does not permit export. Select a card from a different data provider.",
+                    "error_type": "FORBIDDEN"
+                }
+            }
+        }
+    ]
+}

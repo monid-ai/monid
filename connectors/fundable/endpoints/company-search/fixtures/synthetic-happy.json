@@ -1,0 +1,31 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC chain for fundable#company/search: two matches consume one 0.1-credit search fee.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://www.tryfundable.ai/api/v1/company/search?name=acme"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "companies": [
+                            {
+                                "name": "Acme Robotics",
+                                "domain": "acme-robotics.example"
+                            },
+                            {
+                                "name": "Acme Labs",
+                                "domain": "acme-labs.example"
+                            }
+                        ]
+                    },
+                    "meta": { "total_count": 2, "credits_used": 0.1 }
+                }
+            }
+        }
+    ]
+}

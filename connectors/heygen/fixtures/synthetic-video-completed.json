@@ -1,0 +1,68 @@
+{
+    "name": "synthetic-video-completed",
+    "description": "The canonical HeyGen Video run: the submit answers 202 with a video_id, one poll finds the job processing, the next finds it completed after 5 seconds of output with no reference video read. Replay matches on method and url only, so one chain serves all three modes. Shapes follow GET /v3/models/videos/{video_id} in HeyGen's OpenAPI (read 2026-12-01). Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "data": {
+                        "video_id": "5ce1e0de000000000000000000000001",
+                        "status": "pending",
+                        "input_video_duration": null
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v3/models/videos/5ce1e0de000000000000000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "video_id": "5ce1e0de000000000000000000000001",
+                        "status": "processing",
+                        "model": "heygen-video-1",
+                        "created_at": 1796090000
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v3/models/videos/5ce1e0de000000000000000000000001"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "video_id": "5ce1e0de000000000000000000000001",
+                        "status": "completed",
+                        "model": "heygen-video-1",
+                        "created_at": 1796090000,
+                        "video_url": "https://files.example.com/synthetic/5ce1e0de000000000000000000000001.mp4",
+                        "duration": 5,
+                        "input_video_duration": 0.0,
+                        "aspect_ratio": "16:9",
+                        "width": 832,
+                        "height": 480,
+                        "seed": 1206550531,
+                        "timings": {
+                            "inference": 0.491
+                        },
+                        "failure_code": null,
+                        "failure_message": null
+                    }
+                }
+            }
+        }
+    ]
+}

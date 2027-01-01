@@ -1,0 +1,37 @@
+{
+    "name": "jobspipe#enrich/people people (synthetic)",
+    "description": "Synthetic /v1/enrich/people answer shaped after the published response: two people, a top-level credits_charged of 90; cached comes out of the answer.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.jobspipe.dev/v1/enrich/people",
+                "body": {
+                    "q": "data engineers in Austin",
+                    "limit": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "people": [
+                        {
+                            "full_name": "Jane Doe",
+                            "title": "Data Engineer",
+                            "company": "Example Corp",
+                            "linkedin_url": "https://www.linkedin.com/in/jane-doe-example"
+                        },
+                        {
+                            "full_name": "John Roe",
+                            "title": "Data Engineer",
+                            "company": "Example Corp",
+                            "linkedin_url": null
+                        }
+                    ],
+                    "cached": false,
+                    "credits_charged": 90
+                }
+            }
+        }
+    ]
+}

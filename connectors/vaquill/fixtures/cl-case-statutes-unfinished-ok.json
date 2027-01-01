@@ -1,0 +1,30 @@
+{
+    "name": "cl-case-statutes-unfinished-ok",
+    "description": "Statutes Cited by Case, a check that did not finish (coverage.complete false): recorded live 2026-12-13. Vaquill charged 0.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.vaquill.ai/api/v1/us/cases/USCASE_0317200C1D24FE400868/statutes?limit=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "count": 0,
+                    "limit": 1,
+                    "offset": 0,
+                    "hasMore": false,
+                    "creditsConsumed": 0,
+                    "processingTimeMs": 21510.3,
+                    "caseId": "USCASE_0317200C1D24FE400868",
+                    "results": [],
+                    "coverage": {
+                        "complete": false,
+                        "checkedAt": null,
+                        "message": "This list is not empty because the case cites no statutes: the case is long and its statute citations were not all checked within the time limit. Nothing was charged. Repeat the request; each attempt keeps its progress, so a later one finishes."
+                    }
+                }
+            }
+        }
+    ]
+}

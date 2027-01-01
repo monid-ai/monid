@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-rate-limited",
+    "description": "Synthetic 429 RATE_LIMIT_EXCEEDED from any Tako endpoint, with the Retry-After header Tako sends in seconds. Not recorded.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 429,
+                "headers": {
+                    "retry-after": "3"
+                },
+                "body": {
+                    "error_type": "RATE_LIMIT_EXCEEDED",
+                    "error_message": "Rate limit exceeded."
+                }
+            }
+        }
+    ]
+}

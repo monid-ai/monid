@@ -21,15 +21,17 @@ export default defineEndpoint({
             "arrives in this call's response — there is no job handle to " +
             "poll.",
             "The rate card is media-dependent: image 1 credit; video 1 " +
-            "credit per scored frame (capped at 20); audio 1 credit " +
-            "per minute, rounded up, minimum 1. The " +
+            "credit per scored frame (capped at 20); audio 3 credits for " +
+            "the first 3 minutes, then 1 per started minute. The " +
             "response's own credits_used settles the bill.",
             "The pre-run estimate assumes a billable image (1 credit). " +
             "The platform resolves the media type and actual charge after " +
-            "fetching the URL; recognised duplicates and sandbox keys " +
+            "fetching the URL; repeated images or videos and sandbox keys " +
             "can settle at zero.",
-            "402 means the key is out of credits (never a reassuring " +
-            "verdict); 429 is rate limiting.",
+            "402 means the account lacks credits or, for audio, has never " +
+            "bought any (never a reassuring verdict); 429 is rate limiting.",
+            "YouTube page links are not supported at the moment: they " +
+            "answer 422 LINK_NOT_RESOLVABLE without a charge.",
         ],
     },
     request: { method: "POST", path: "/v1/detections" },
@@ -55,8 +57,8 @@ export default defineEndpoint({
             every: 1,
             label: "Scam AI credits",
             description: "media-dependent draw — image 1, video 1 per " +
-                "scored frame (max 20), audio 1 per minute rounded up; " +
-                "the response's credits_used is the " +
+                "scored frame (max 20), audio 3 for the first 3 minutes, " +
+                "then 1 per started minute; the response's credits_used is the " +
                 "vendor's own meter and settles the run",
             consumes: { credit: "default", amount: 1 },
         },

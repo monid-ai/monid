@@ -1,9 +1,11 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
+import type { Json } from "@shared/core";
 import { fromFileUrl } from "@std/path";
 import {
     assertInputAccepted,
     estimateEndpoint,
     liveSkip,
+    loadEndpoint,
     loadFixture,
     runEndpoint,
     testSealedUnit,
@@ -149,4 +151,140 @@ Deno.test({
         assert("status" in output);
         assertEquals((output.results as unknown[]).length, 1);
     },
+});
+
+Deno.test("orbit batch waits through queued and pending child responses", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-enrich-batch.json`);
+    const submit = fixture.calls[0].res.body as Record<string, unknown>;
+    const child = (submit.results as Record<string, unknown>[])[0];
+    child.status = "queued";
+    delete child.billing;
+    // One extra response before the existing terminal child snapshots.
+    const pending = structuredClone(fixture.calls[1]);
+    const body = pending.res.body as Record<string, unknown>;
+    body.status = "pending";
+    delete body.billing;
+    fixture.calls.splice(1, 0, pending);
+    // Even the final read can return an unfinished snapshot. Reopen the
+    // child and require a terminal poll before the final pair of reads.
+    fixture.calls.splice(
+        3,
+        0,
+        structuredClone(pending),
+        structuredClone(fixture.calls[4]),
+        structuredClone(fixture.calls[2]),
+    );
+    const result = await runEndpoint({
+        unit: await testSealedUnit(ID),
+        input: {
+            body: { profile_ids: ["PROF_A", "PROF_B"], operation: "partial" },
+        },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(
+        (result.output as Record<string, unknown>).status,
+        "completed",
+    );
+    assertEquals(result.usage, {
+        credits: { default: 5 },
+        evidence: { CREDIT: 5 },
+    });
+});
+
+Deno.test("orbit#v3/enrich: a child status outside the contract keeps it open — recorded once per child and status", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-enrich-batch.json`);
+    const submit = fixture.calls[0].res.body as Record<string, Json>;
+    (submit.results as Record<string, Json>[])[0].status = "queued";
+    const at = (status: string) => {
+        const call = structuredClone(fixture.calls[1]);
+        const body = call.res.body as Record<string, Json>;
+        body.status = status;
+        delete body.billing;
+        return call;
+    };
+    // PROF_A: queued on the submit, queued again, pending, then the two
+    // completed reads (first pass, final read); PROF_B's final read last.
+    fixture.calls.splice(1, 0, at("queued"), at("pending"));
+    const input = {
+        body: { profile_ids: ["PROF_A", "PROF_B"], operation: "partial" },
+    };
+    const loaded = await loadEndpoint({
+        unit: await testSealedUnit(ID),
+        input,
+        mode: "replay",
+        fixture,
+    });
+    let tick = await loaded.start(input);
+    const recorded = [];
+    for (let i = 0; i < 3; i++) {
+        assert(tick.kind === "RUNNING", `tick ${i}`);
+        recorded.push(
+            (tick.state.data as Record<string, Json> | undefined)?.unlisted,
+        );
+        tick = await loaded.poll(input, tick.state);
+    }
+    const a = JSON.stringify(["BATCH1:PROF_A", "queued"]);
+    const b = JSON.stringify(["BATCH1:PROF_A", "pending"]);
+    assertEquals(recorded, [[a], [a], [a, b]]);
+    assert(tick.kind === "COMPLETED");
+    assertEquals((tick.output as Record<string, Json>).status, "completed");
+    assertEquals(tick.usage, {
+        credits: { default: 5 },
+        evidence: { CREDIT: 5 },
+    });
+});
+
+Deno.test("orbit#v3/enrich: a child whose receipt status Orbit does not list stays open", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-enrich-batch.json`);
+    const unlisted = structuredClone(fixture.calls[1]);
+    const body = unlisted.res.body as Record<string, Json>;
+    body.billing = {
+        ...(body.billing as Record<string, Json>),
+        status: "pending",
+    };
+    fixture.calls.splice(1, 0, unlisted);
+    const input = {
+        body: { profile_ids: ["PROF_A", "PROF_B"], operation: "partial" },
+    };
+    const loaded = await loadEndpoint({
+        unit: await testSealedUnit(ID),
+        input,
+        mode: "replay",
+        fixture,
+    });
+    const started = await loaded.start(input);
+    assert(started.kind === "RUNNING");
+    const held = await loaded.poll(input, started.state);
+    assert(held.kind === "RUNNING", "the receipt is not settled");
+    const settled = await loaded.poll(input, held.state);
+    assert(settled.kind === "COMPLETED");
+    assertEquals(settled.usage, {
+        credits: { default: 5 },
+        evidence: { CREDIT: 5 },
+    });
+});
+
+Deno.test("orbit#v3/enrich: a child the final read reopens waits at least 30 s on a long run", async () => {
+    const fixture = await loadFixture(`${chains}synthetic-enrich-batch.json`);
+    // First pass: PROF_A settled. Final read: PROF_A back to running.
+    (fixture.calls[2].res.body as Record<string, Json>).status = "running";
+    const input = {
+        body: { profile_ids: ["PROF_A", "PROF_B"], operation: "partial" },
+    };
+    const loaded = await loadEndpoint({
+        unit: await testSealedUnit(ID),
+        input,
+        mode: "replay",
+        fixture,
+    });
+    const started = await loaded.start(input);
+    assert(started.kind === "RUNNING");
+    assert(started.state.timing !== undefined);
+    const reopened = await loaded.poll(input, {
+        ...started.state,
+        timing: { ...started.state.timing, attempts: 25 },
+    });
+    assert(reopened.kind === "RUNNING");
+    assertEquals(reopened.pollAfterMs, 30_000);
 });

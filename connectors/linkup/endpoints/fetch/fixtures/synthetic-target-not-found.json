@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-target-not-found",
+    "description": "linkup#fetch of a page that answers 404: Linkup's own unbilled 400",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "code": "FETCH_TARGET_NOT_FOUND",
+                        "details": [],
+                        "message": "The target URL was not found"
+                    },
+                    "statusCode": 400
+                }
+            }
+        }
+    ]
+}

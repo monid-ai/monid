@@ -65,8 +65,8 @@ export default defineEndpoint({
                     kind: UsageModelKind.PER_CALL,
                     label: "setup fee",
                     // vendor charge event: "setup"
-                    // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-09-22
-                    consumes: { credit: "default", amount: 0.01 },
+                    // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-12-21
+                    consumes: { credit: "default", amount: 0.005 },
                 },
                 page_processed: {
                     kind: UsageModelKind.PER_UNIT,
@@ -74,8 +74,8 @@ export default defineEndpoint({
                     label: "result pages",
                     description: "charged for max_pagination pages up front",
                     // vendor charge event: "page_processed"
-                    // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-09-22
-                    consumes: { credit: "default", amount: 0.015 },
+                    // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-12-21
+                    consumes: { credit: "default", amount: 0.0095 },
                 },
                 default_dataset_item: {
                     kind: UsageModelKind.PER_UNIT,

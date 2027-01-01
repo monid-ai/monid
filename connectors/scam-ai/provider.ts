@@ -3,9 +3,10 @@ import { defineProvider, presets } from "@shared/core";
 /**
  * Scam AI — AI-content detection for images, video, and audio.
  * Native credit rates: https://scam.ai/docs/credits-and-limits
- * (checked 2026-10-11): image 1; video 1 per scored frame, capped at 20;
- * audio 1 per minute rounded up, minimum 1. The response's credits_used
- * reports the actual charge, including zero-charge duplicates/sandbox runs.
+ * (checked 2026-12-31): image 1; video 1 per scored frame, capped at 20;
+ * audio 3 for the first 3 minutes, then 1 per started minute. The
+ * response's credits_used reports the actual charge, including zero-charge
+ * image/video duplicates and sandbox runs.
  */
 export default defineProvider({
     name: "scam-ai",
@@ -31,8 +32,11 @@ export default defineProvider({
             "Video is billed per scored frame, capped at 20 credits per " +
             "run. Short clips sample about once a second; longer clips " +
             "sample up to 20 frames. Unscored frames are not charged.",
-            "Recognised duplicate files from the same account within " +
-            "30 days and sandbox keys report credits_used: 0.",
+            "An image or video repeated by the same account within 30 days " +
+            "of its charged run reports credits_used: 0, as do sandbox " +
+            "keys. A recording is charged every time.",
+            "Audio needs an account that has bought credits: free signup " +
+            "credits alone answer 402 PURCHASE_REQUIRED.",
         ],
     },
     auth: { inject: presets.auth.header("x-api-key") },
@@ -47,8 +51,8 @@ export default defineProvider({
                 label: "Scam AI credits",
                 description: "the account's API credit balance; each " +
                     "billable run's draw depends on the media — image 1, " +
-                    "video 1 per scored frame (max 20), audio 1 per " +
-                    "minute rounded up (minimum 1)",
+                    "video 1 per scored frame (max 20), audio 3 for the " +
+                    "first 3 minutes, then 1 per started minute",
             },
         },
         // The vendor's own meter settles the bill: credits_used is lifted
