@@ -45,14 +45,15 @@ export function testLookup(
             const expected = {
                 ...fixture.calls[0].res.body as Record<string, Json>,
             };
-            assertEquals(expected.credits_charged, 1);
+            const receipt = expected.credits_charged;
+            assert(typeof receipt === "number");
             delete expected.credits_remaining;
             delete expected.credits_charged;
             assertEquals(result.output, expected);
             check(result.output);
             assertEquals(result.usage, {
-                credits: { default: 1 },
-                evidence: { CREDIT: 1 },
+                credits: { default: receipt },
+                evidence: { CREDIT: receipt },
             });
             assertEquals((await estimateEndpoint(unit, input)).credits, {
                 default: 1,

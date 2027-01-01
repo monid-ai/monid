@@ -33,14 +33,14 @@ export default defineProvider({
             label: "credit",
             consumes: { credit: "default", amount: 1 },
         },
+        // All 13 fresh GETs cost one credit in the 2027-01-01 live recordings
+        // and https://signalqub.com/openapi.json. Settle the exact receipt.
         estimate: () => ({ counts: { CREDIT: 1 } }),
         evidence: ({ data, utils }) => ({
             counts: {
                 CREDIT:
-                    utils.json.optionalNum(data.output, "$.credits_charged") ===
-                            0
-                        ? 0
-                        : 1,
+                    utils.json.optionalNum(data.output, "$.credits_charged") ??
+                        1,
             },
         }),
         consolidate: ({ data, utils }) => {

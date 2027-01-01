@@ -1,7 +1,12 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import type { Json } from "@shared/core";
-import { loadFixture, runEndpoint, testSealedUnit } from "@shared/testing";
+import {
+    loadFixture,
+    runEndpoint,
+    testBundle,
+    testSealedUnit,
+} from "@shared/testing";
 
 Deno.test("SignalQub preserves zero charges and hides the operator balance", async () => {
     const unit = await testSealedUnit("signalqub#youtube/channel");
@@ -14,7 +19,7 @@ Deno.test("SignalQub preserves zero charges and hides the operator balance", asy
         ),
     );
     const input = { queryParams: { handle: "NASA" } };
-    for (const cost of [0, 1]) {
+    for (const cost of [0, 1, 3]) {
         fixture.calls[0].res.body = {
             success: true,
             name: "NASA",
@@ -29,6 +34,7 @@ Deno.test("SignalQub preserves zero charges and hides the operator balance", asy
         });
         assertEquals(result.output, { success: true, name: "NASA" });
         assertEquals(result.usage.credits.default ?? 0, cost);
+        assertEquals(result.usage.evidence.CREDIT ?? 0, cost);
     }
     for (
         const [status, error, code] of [[
@@ -74,5 +80,24 @@ Deno.test("SignalQub validates pagination and account identifiers", async () => 
             Error,
             "INVALID_INPUT",
         );
+    }
+});
+
+Deno.test("All SignalQub operations inherit the same provider billing and error functions", async () => {
+    const bundle = await testBundle();
+    const docs = Object.values(bundle.endpoints).filter((doc) =>
+        doc.id.startsWith("signalqub#")
+    );
+    assertEquals(docs.length, 13);
+    for (
+        const keys of [
+            docs.map((doc) => doc.usage.estimate.$fn.key),
+            docs.map((doc) => doc.usage.evidence.$fn.key),
+            docs.map((doc) => doc.usage.consolidate?.$fn.key),
+            docs.map((doc) => doc.output?.fromError?.$fn.key),
+        ]
+    ) {
+        assertEquals(new Set(keys).size, 1);
+        assertEquals(typeof keys[0], "string");
     }
 });
