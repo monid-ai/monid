@@ -1,0 +1,22 @@
+{
+    "name": "success",
+    "description": "SignalQub GET instagram/basic-profile recorded 2027-01-01. Trimmed to response shape with placeholder account values and balance.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?userId=25025320"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "credits_charged": 1,
+                    "credits_remaining": 100,
+                    "username": "example",
+                    "pk": "example"
+                }
+            }
+        }
+    ]
+}

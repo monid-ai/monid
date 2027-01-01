@@ -1,0 +1,23 @@
+{
+    "name": "success",
+    "description": "SignalQub GET youtube/channel/shorts recorded 2027-01-01. Trimmed to response shape with placeholder account values and balance.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?handle=nasa"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "credits_charged": 1,
+                    "credits_remaining": 100,
+                    "shorts": [
+                        {}
+                    ]
+                }
+            }
+        }
+    ]
+}
