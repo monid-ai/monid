@@ -1,0 +1,40 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC: the published example of api.getprospect.com/openapi.json (2026-12-31), an invented person. An answered call.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.getprospect.com/v2/email/verify",
+                "body": {
+                    "data": {
+                        "email": "emily.carter.sample@intercom.com"
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "email": "emily.carter.sample@intercom.com",
+                        "status": "valid",
+                        "account": "emily.carter.sample",
+                        "domain": "intercom.com",
+                        "domain_status": "valid",
+                        "smtp_provider": "aspmx.l.google.com",
+                        "free_email": false
+                    },
+                    "metadata": {
+                        "timestamp": "2026-10-08T14:07:55.000Z",
+                        "credits": {
+                            "email_search": 482,
+                            "email_verification": 499,
+                            "reset_at": "2026-11-01T00:00:00.000Z"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

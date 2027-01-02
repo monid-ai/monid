@@ -1,0 +1,146 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC: the published example of api.getprospect.com/openapi.json (2026-12-31), an invented person. An answered call.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.getprospect.com/v2/people/search",
+                "body": {
+                    "filters": {
+                        "person_job_title": {
+                            "include": [
+                                "Product Marketing Manager"
+                            ]
+                        }
+                    },
+                    "per_page": 25
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": [
+                        {
+                            "id": "64f1a2b3c4d5e6f7a8b9c0d1",
+                            "full_name": "Emily Carter",
+                            "first_name": "Emily",
+                            "last_name": "Carter",
+                            "email": {
+                                "status": "valid",
+                                "address": null,
+                                "domain": "intercom.com",
+                                "domain_status": null,
+                                "provider": "google.com",
+                                "verified_at": "2026-06-18T09:12:44.000Z",
+                                "checked_at": "2026-06-18T09:12:44.000Z",
+                                "revealed": false
+                            },
+                            "mobile_phone": {
+                                "status": "not_requested",
+                                "number": null,
+                                "numbers": [],
+                                "type": null,
+                                "revealed": false,
+                                "checked_at": null
+                            },
+                            "location": {
+                                "city": "San Francisco",
+                                "state": "California",
+                                "state_code": "CA",
+                                "country": "United States",
+                                "country_code": "US",
+                                "time_zone": "America/Los_Angeles",
+                                "time_zone_offset": -7
+                            },
+                            "linkedin_url": "https://www.linkedin.com/in/emily-carter-sample/",
+                            "linkedin_id": 712345678,
+                            "followers": 1240,
+                            "primary_position": {
+                                "job_title": "Senior Product Marketing Manager",
+                                "normalized_job_title": "Product Marketing Manager",
+                                "seniority": "Manager",
+                                "departments": [
+                                    "Marketing"
+                                ],
+                                "start_date": "2024-11",
+                                "company": {
+                                    "id": "64f1a2b3c4d5e6f7a8b9c0d2",
+                                    "name": "Intercom",
+                                    "logo": "https://logos.getprospect.com/64f1a2b3c4d5e6f7a8b9c0d2.jpg",
+                                    "website": "intercom.com",
+                                    "linkedin_url": "https://www.linkedin.com/company/intercom-inc-/",
+                                    "social_networks": {
+                                        "linkedin_url": "https://www.linkedin.com/company/intercom/",
+                                        "facebook_url": "https://www.facebook.com/intercom",
+                                        "twitter_url": "https://x.com/intercom",
+                                        "instagram_url": "https://www.instagram.com/intercom",
+                                        "youtube_url": "https://www.youtube.com/@intercom",
+                                        "tiktok_url": null,
+                                        "crunchbase_url": "https://www.crunchbase.com/organization/intercom",
+                                        "github_url": null,
+                                        "pinterest_url": null
+                                    },
+                                    "industry": "Software Development",
+                                    "keywords": [
+                                        "customer messaging",
+                                        "help desk software"
+                                    ],
+                                    "ai_industries": [
+                                        "Software and IT",
+                                        "Enterprise Software Solutions",
+                                        "AI and ML Platforms"
+                                    ],
+                                    "type": "Privately Held",
+                                    "business_type": "B2B",
+                                    "revenue_stream": "Subscriptions / Recurring",
+                                    "founded": 2011,
+                                    "employee_count": 900,
+                                    "employee_range": "501-1000",
+                                    "location": {
+                                        "city": "San Francisco",
+                                        "state": "California",
+                                        "state_code": "CA",
+                                        "country": "United States",
+                                        "country_code": "US",
+                                        "raw_address": "55 2nd St, San Francisco, CA 94105"
+                                    },
+                                    "other_locations": [
+                                        {
+                                            "city": "Dublin",
+                                            "state": null,
+                                            "state_code": null,
+                                            "country": "Ireland",
+                                            "country_code": "IE",
+                                            "raw_address": "2 Dockland Central, Dublin, Ireland"
+                                        }
+                                    ]
+                                },
+                                "position_index": 0,
+                                "id": "64f1a2b3c4d5e6f7a8b9c0e1"
+                            },
+                            "saved": null
+                        }
+                    ],
+                    "metadata": {
+                        "timestamp": "2026-10-08T09:30:00.000Z",
+                        "sort_by": "followers",
+                        "sort_direction": "desc",
+                        "pagination": {
+                            "page": 1,
+                            "per_page": 25,
+                            "total_pages": 1,
+                            "max_page": 1000,
+                            "truncated": false,
+                            "total_count": 1,
+                            "total_is_estimate": false
+                        },
+                        "emails_revealed": 0,
+                        "phones_revealed": 0
+                    }
+                }
+            }
+        }
+    ]
+}
