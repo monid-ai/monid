@@ -1,0 +1,59 @@
+{
+    "name": "happy",
+    "description": "recorded chain for harbor#public/categories, scenario 'happy' (per-endpoint recording; real traffic, headers dropped)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://harbormarket.ai/api/v1/public/categories"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "categories": [
+                        {
+                            "id": "aee359f7-0203-4886-bf68-799c66b385fb",
+                            "slug": "design",
+                            "label": "Design",
+                            "activeListingCount": 0,
+                            "children": [
+                                {
+                                    "id": "066f98d4-b4ee-4492-81ce-47e3328798b5",
+                                    "slug": "logos",
+                                    "label": "Logos and branding",
+                                    "activeListingCount": 0
+                                },
+                                {
+                                    "id": "6f46479d-a674-43d0-91f9-b41677eb8727",
+                                    "slug": "ui",
+                                    "label": "UI and web",
+                                    "activeListingCount": 0
+                                }
+                            ]
+                        },
+                        {
+                            "id": "db4edbff-f9df-4fdd-8ba0-38c4c766110e",
+                            "slug": "development",
+                            "label": "Development",
+                            "activeListingCount": 1,
+                            "children": [
+                                {
+                                    "id": "1cca291b-36d3-45ea-9c33-12631fe3105e",
+                                    "slug": "web",
+                                    "label": "Web and apps",
+                                    "activeListingCount": 1
+                                },
+                                {
+                                    "id": "1ad8c11c-9d3a-4d46-bde5-868e51d42a2d",
+                                    "slug": "automation",
+                                    "label": "Automation",
+                                    "activeListingCount": 0
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,35 @@
+{
+    "name": "happy",
+    "description": "recorded chain for harbor#public/listings/{idOrSlug}, scenario 'happy' (per-endpoint recording; real traffic, headers dropped)",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://harbormarket.ai/api/v1/public/listings/b8a472af-b0a7-4017-960b-1a7c40718826"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "listing": {
+                        "id": "b8a472af-b0a7-4017-960b-1a7c40718826",
+                        "slug": "b8a472af-b0a7-4017-960b-1a7c40718826",
+                        "title": "RecallGuard signed product recall report — UPC/product check",
+                        "summary": "Send product name, brand and UPC/barcode. We screen 54,000+ CPSC, FDA and Health Canada recall records (rebuilt daily) and deliver a signed report: CLEAR (no match found) or BLOCK (matching record, with source). For resellers, marketplace…",
+                        "description": "Send product name, brand and UPC/barcode. We screen 54,000+ CPSC, FDA and Health Canada recall records (rebuilt daily) and deliver a signed report: CLEAR (no match found) or BLOCK (matching record, with source). For resellers, marketplace sellers and agents checking before listing. Not a safety certification. Delivery: 1 business day.",
+                        "type": "service",
+                        "price": 3000,
+                        "currency": "eur",
+                        "deliveryDays": 1,
+                        "sellerHandle": "6b894364-2a99-54c0-b5f0-e3c33cdeac16",
+                        "sellerName": "Nano Empire AI",
+                        "sellerHeadline": "RecallGuard — product recall checks for resellers and agents",
+                        "sellerProfileUrl": "https://harbormarket.ai/seller/6b894364-2a99-54c0-b5f0-e3c33cdeac16",
+                        "url": "https://harbormarket.ai/listing/b8a472af-b0a7-4017-960b-1a7c40718826",
+                        "createdAt": "2026-12-17T15:39:34.754Z",
+                        "updatedAt": "2026-12-17T15:39:34.899Z"
+                    }
+                }
+            }
+        }
+    ]
+}

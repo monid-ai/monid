@@ -390,6 +390,13 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "dates, venues, and more.",
     },
     {
+        id: "marketplace",
+        displayName: "Marketplace",
+        description:
+            "Discover services, freelancers, and digital products on agent " +
+            "and human marketplaces.",
+    },
+    {
         id: "government-data",
         displayName: "Government Data",
         description:
