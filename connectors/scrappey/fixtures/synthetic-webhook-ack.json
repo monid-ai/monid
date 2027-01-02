@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-webhook-ack",
+    "description": "SYNTHETIC — not recorded: the shape follows docs.scrappey.com (request.get response example, error-codes guide, 2026-12-15) and the publisher's failure envelope; values are placeholders. Replace via `deno task record` with the key replaced by test-key in the url (the recorder keeps request urls verbatim). An account with a webhook configured answers {status, webhook_id} and posts the real result elsewhere. No verdict: synthesized 502; zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?key=test-key"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "OK",
+                    "webhook_id": "7d1e0b52-0000-4000-8000-000000000004"
+                }
+            }
+        }
+    ]
+}

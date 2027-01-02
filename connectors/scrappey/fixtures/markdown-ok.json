@@ -1,0 +1,26 @@
+{
+    "name": "markdown-ok",
+    "description": "RECORDED LIVE 2026-12-15 against publisher.scrappey.com (key replaced by test-key in the url; long strings trimmed; proxy ipInfo reduced to the country). scrappey#markdown's wire (markdown + filter [markdown, currentUrl, statusCode]): the filter keeps verified/type; no statusCode in browser mode. Billed 1 credit.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?key=test-key"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "solution": {
+                        "verified": true,
+                        "type": "browser",
+                        "markdown": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\n\nهذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُرجى تجنب الاعتماد عليها لأغراض الاختبار والمراقبة.\n\n该域名仅用于文档示例，无需获得许可。这并非一项服务，请勿将其用于测试和监控目的。\n\nL’usage de ce domaine est réservé à des exemples de documentation, ",
+                        "currentUrl": "https://example.com/"
+                    },
+                    "timeElapsed": 3376,
+                    "data": "success",
+                    "session": "6ccd85d3-8fdb-4efc-b1a0-17b7c2beddb9"
+                }
+            }
+        }
+    ]
+}

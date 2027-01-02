@@ -1,0 +1,62 @@
+{
+    "name": "browser-ok",
+    "description": "RECORDED LIVE 2026-12-15 against publisher.scrappey.com (key replaced by test-key in the url; long strings trimmed; proxy ipInfo reduced to the country). A successful browser request.get with markdown: data 'success', solution.verified true, solution.type 'browser'. NOTE: a browser solution carries NO statusCode. Billed 1 credit.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}?key=test-key"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "solution": {
+                        "verified": true,
+                        "currentUrl": "https://example.com/",
+                        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0",
+                        "innerText": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\n\nهذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُرجى تجنب الاعتماد عليها لأغراض الاختبار والمراقبة.\n\n该域名仅用于文档示例，无需获得许可。这并非一项服务，请勿将其用于测试和监控目的。\n\nL’usage de ce domaine est réservé à des exemples de documentation, ",
+                        "cookies": [],
+                        "cookieString": "",
+                        "response": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><link rel=\"icon\" href=\"data:,\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Example Domain</title><style>html{color-scheme:light dark;background:light-dark(#eee,#222)}body{font:16px/1.6 system-ui,sans-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><style>svg{display",
+                        "responseHeaders": {
+                            "date": "Tue, 15 Dec 2026 09:17:01 GMT",
+                            "content-type": "text/html; charset=utf-8",
+                            "server": "cloudflare",
+                            "last-modified": "Thu, 10 Dec 2026 21:00:20 GMT",
+                            "allow": "GET, HEAD",
+                            "age": "2",
+                            "cf-cache-status": "HIT",
+                            "content-encoding": "br",
+                            "cf-ray": "a6a45a553b13e31c-DME",
+                            "alt-svc": "h3=\":443\"; ma=86400",
+                            "x-firefox-spdy": "h2"
+                        },
+                        "requestHeaders": {
+                            "host": "example.com",
+                            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0",
+                            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                            "accept-language": "en-US,en;q=0.9",
+                            "accept-encoding": "gzip, deflate, br, zstd",
+                            "connection": "keep-alive",
+                            "upgrade-insecure-requests": "1",
+                            "sec-fetch-dest": "document",
+                            "sec-fetch-mode": "navigate",
+                            "sec-fetch-site": "none",
+                            "sec-fetch-user": "?1",
+                            "priority": "u=0, i"
+                        },
+                        "method": "GET",
+                        "detectedAntibotProviders": {
+                            "primaryProvider": "cloudflare"
+                        },
+                        "type": "browser",
+                        "markdown": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\n\nهذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُرجى تجنب الاعتماد عليها لأغراض الاختبار والمراقبة.\n\n该域名仅用于文档示例，无需获得许可。这并非一项服务，请勿将其用于测试和监控目的。\n\nL’usage de ce domaine est réservé à des exemples de documentation, "
+                    },
+                    "timeElapsed": 33691,
+                    "data": "success",
+                    "session": "0ebfed5e-504d-4c32-927f-fe2c2ec05b45"
+                }
+            }
+        }
+    ]
+}
