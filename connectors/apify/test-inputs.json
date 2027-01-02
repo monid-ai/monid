@@ -353,6 +353,63 @@
         "maxResultsShorts": 0,
         "maxResultStreams": 0
     },
+    "studio001/coupang-search-detail-pro-api": {
+        "mode": "search",
+        "queries": [
+            "선크림"
+        ],
+        "maxProductsPerQuery": 2
+    },
+    "studio001/google-ads-transparency-direct-rpc": {
+        "domains": [
+            "shopify.com"
+        ],
+        "region": "US",
+        "maxAdsPerTarget": 2
+    },
+    "studio001/naver-blog-cafe-pro-scraper": {
+        "queries": [
+            "올리브영 세럼"
+        ],
+        "sources": [
+            "blog"
+        ],
+        "maxPostsPerQuery": 2
+    },
+    "studio001/oliveyoung-global-kr-beauty-api": {
+        "mode": "search",
+        "storefront": "global",
+        "queries": [
+            "serum"
+        ],
+        "maxProductsPerQuery": 2
+    },
+    "studio001/shopify-app-store-intel-api": {
+        "targets": [
+            "klaviyo-email-marketing"
+        ],
+        "maxAppsPerTarget": 2,
+        "includeReviews": false
+    },
+    "studio001/tiktok-shop-best-sellers-scraper": {
+        "categories": [
+            "601450"
+        ],
+        "maxProductsPerCategory": 2
+    },
+    "studio001/tiktok-shop-products-sellers-api": {
+        "mode": "category",
+        "categoryUrls": [
+            "https://shop.tiktok.com/us/c/beauty-personal-care/601450"
+        ],
+        "maxProductsPerTarget": 2
+    },
+    "studio001/tiktok-shop-seller-store-scraper": {
+        "storeUrls": [
+            "https://shop.tiktok.com/us/store/medicube-us/7495514739648989419"
+        ],
+        "maxProductsPerStore": 2
+    },
     "tri_angle/snapchat-spotlight-scraper": {
         "spotlightUrls": [
             "https://www.snapchat.com/spotlight/W7_EDlXWTBiXAEEniNoMPwAAYaXNyaGF3Y2pxAZL2N1WMAZL2NjV0AAAAAA"
