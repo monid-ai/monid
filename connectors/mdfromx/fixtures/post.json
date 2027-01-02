@@ -1,0 +1,27 @@
+{
+    "name": "post",
+    "description": "Single post, trimmed to the fields used by the replay test.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?url=https%3A%2F%2Fx.com%2Fjack%2Fstatus%2F20&thread=off"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "url": "https://x.com/jack/status/20",
+                    "markdown": "## Post · 1/1 — jack (@jack)\n\njust setting up my twttr\n\nSource: https://x.com/jack/status/20",
+                    "posts": [
+                        {
+                            "id": "20",
+                            "text": "just setting up my twttr"
+                        }
+                    ],
+                    "postCount": 1,
+                    "warnings": []
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,20 @@
+{
+    "name": "synthetic-rate-limit",
+    "description": "A throttled public read preserves the problem details without retrying.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/{{wire}}"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "status": 429,
+                    "code": "rate_limited",
+                    "retry_after": 30
+                }
+            }
+        }
+    ]
+}
