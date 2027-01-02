@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-unauthorized-presign",
+    "description": "Provider-error chain for fizzl#presign/check: a wrong partner key answers 401 (the PARTNER_API_KEYS check runs before the paywall). The 401 body is DATA: zero usage. SYNTHETIC: same body the three services send.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "invalid_api_key",
+                    "message": "Unknown API key."
+                }
+            }
+        }
+    ]
+}

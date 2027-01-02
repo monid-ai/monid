@@ -1,0 +1,35 @@
+{
+    "name": "synthetic-presign-check",
+    "description": "SYNTHETIC check for fizzl#presign/check: the documented USDC approval to Permit2 on Base answers orange (UNLIMITED_APPROVAL), as in openapi.json. Replay matches method + URL only; the body is the documented example.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "type": "approval",
+                    "chainId": 8453,
+                    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                    "spender": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+                    "amount": "1000000"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "verdict": "orange",
+                    "reasons": [
+                        {
+                            "code": "UNLIMITED_APPROVAL",
+                            "severity": "orange",
+                            "subject": "0x000000000022d473030f116ddee9f6b43ac78ba3",
+                            "details": {
+                                "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
