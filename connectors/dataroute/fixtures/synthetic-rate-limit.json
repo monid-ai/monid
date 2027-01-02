@@ -15,6 +15,11 @@
                     "error": {
                         "code": "RATE_LIMITED",
                         "message": "Too many requests."
+                    },
+                    "billing": {
+                        "billable": false,
+                        "charge_micro_usd": 0,
+                        "balance_after_micro_usd": 1234000
                     }
                 }
             }

@@ -12,6 +12,20 @@ export default defineProvider({
     auth: { inject: presets.auth.bearer() },
     request: { baseUrl: "https://api.dataroute.dev" },
     timeouts: { requestMs: 15_000, runMs: 20_000 },
+    output: {
+        fromError: ({ data, utils }) => {
+            const { rest } = utils.json.pluck(data.output, "$.billing");
+            const message = utils.json.optionalGet(rest, "$.error.message");
+            const code = utils.json.optionalGet(rest, "$.error.code");
+            return {
+                message: typeof message === "string"
+                    ? message
+                    : "DataRoute API error",
+                ...(typeof code === "string" ? { code } : {}),
+                raw: rest,
+            };
+        },
+    },
     usage: {
         credits: { default: { label: "US dollars" } },
         consolidate: ({ data, utils }) => {

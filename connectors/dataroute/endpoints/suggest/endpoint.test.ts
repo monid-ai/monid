@@ -1,6 +1,7 @@
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import {
+    estimateEndpoint,
     liveSkip,
     loadFixture,
     runEndpoint,
@@ -9,6 +10,22 @@ import {
 
 const fixturesDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 const id = "dataroute#v1/search/suggest";
+
+Deno.test("DataRoute suggestions: reject an empty query and accept a single character", async () => {
+    const unit = await testSealedUnit(id);
+    await assertRejects(
+        () =>
+            runEndpoint({
+                unit,
+                input: { queryParams: { q: "" } },
+                mode: "replay",
+            }),
+        Error,
+        "INVALID_INPUT",
+    );
+    const estimate = await estimateEndpoint(unit, { queryParams: { q: "a" } });
+    assertEquals(estimate.credits, { default: 0.0005 });
+});
 
 Deno.test("DataRoute suggestions: default locale, account receipt removed", async () => {
     const result = await runEndpoint({
@@ -49,6 +66,8 @@ Deno.test("DataRoute suggestions: rate limiting costs zero", async () => {
         fixture: await loadFixture(fixturesDir + "synthetic-rate-limit.json"),
     });
     assertEquals(result.isProviderError, true);
+    assertEquals(JSON.stringify(result.output).includes('"billing"'), false);
+    assertEquals(JSON.stringify(result.output).includes("RATE_LIMITED"), true);
     assertEquals(result.usage, { credits: {}, evidence: {} });
 });
 
