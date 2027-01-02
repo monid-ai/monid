@@ -1,0 +1,29 @@
+{
+    "name": "synthetic-scrape-ok",
+    "description": "SYNTHETIC — not recorded. The /scrape 200 shape from the vendor source (api.agenty.ai, 2026-12-16): `{url, status, result}`, one key per requested field.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "url": "https://scrapingsandbox.com",
+                    "status": 200,
+                    "result": {
+                        "name": [
+                            "Wireless Mouse",
+                            "USB-C Hub"
+                        ],
+                        "price": [
+                            "$24.99",
+                            "$39.00"
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

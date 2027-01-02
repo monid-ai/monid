@@ -1,0 +1,57 @@
+{
+    "name": "synthetic-links-details-ok",
+    "description": "SYNTHETIC — not recorded. The /links 200 shape with details (api.agenty.ai, 2026-12-16): `{url, summary, result}`, one object per link.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "url": "https://scrapingsandbox.com",
+                    "summary": {
+                        "total": 2,
+                        "unique": 2,
+                        "internal": 1,
+                        "external": 1,
+                        "nofollow": 1
+                    },
+                    "result": [
+                        {
+                            "url": "https://scrapingsandbox.com/products/wireless-mouse",
+                            "text": "Wireless Mouse",
+                            "title": null,
+                            "rel": [],
+                            "internal": true,
+                            "nofollow": false,
+                            "sponsored": false,
+                            "ugc": false,
+                            "newTab": false,
+                            "section": "main",
+                            "heading": "Products",
+                            "position": 0
+                        },
+                        {
+                            "url": "https://github.com/Agenty",
+                            "text": "GitHub",
+                            "title": "Agenty on GitHub",
+                            "rel": [
+                                "nofollow"
+                            ],
+                            "internal": false,
+                            "nofollow": true,
+                            "sponsored": false,
+                            "ugc": false,
+                            "newTab": true,
+                            "section": "footer",
+                            "heading": "Products",
+                            "position": 1
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

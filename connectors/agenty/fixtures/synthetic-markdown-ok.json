@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-markdown-ok",
+    "description": "SYNTHETIC — not recorded. The /markdown 200 shape from the vendor source (api.agenty.ai, 2026-12-16): the converted page in `result`. Bound per endpoint via {{request.url}}.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "result": "# Scraping Sandbox\n\nA practice store for web scraping.\n\n## Products\n\n- [Wireless Mouse](https://scrapingsandbox.com/products/wireless-mouse) - $24.99\n- [USB-C Hub](https://scrapingsandbox.com/products/usb-c-hub) - $39.00"
+                }
+            }
+        }
+    ]
+}

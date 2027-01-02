@@ -1,0 +1,24 @@
+{
+    "name": "synthetic-links-ok",
+    "description": "SYNTHETIC — not recorded. The /links 200 shape without details (api.agenty.ai, 2026-12-16): a plain URL list in `result`.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "result": [
+                        "https://scrapingsandbox.com/",
+                        "https://scrapingsandbox.com/products/wireless-mouse",
+                        "https://github.com/Agenty"
+                    ],
+                    "errors": []
+                }
+            }
+        }
+    ]
+}

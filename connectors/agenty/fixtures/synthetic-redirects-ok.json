@@ -1,0 +1,36 @@
+{
+    "name": "synthetic-redirects-ok",
+    "description": "SYNTHETIC — not recorded. The /redirects 200 shape from the vendor source (api.agenty.ai, 2026-12-16): one http->https hop.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "url": "http://scrapingsandbox.com",
+                    "finalUrl": "https://scrapingsandbox.com/",
+                    "status": 200,
+                    "hops": 1,
+                    "loop": false,
+                    "redirects": [
+                        {
+                            "url": "http://scrapingsandbox.com",
+                            "status": 301,
+                            "time": 42,
+                            "location": "https://scrapingsandbox.com/"
+                        },
+                        {
+                            "url": "https://scrapingsandbox.com/",
+                            "status": 200,
+                            "time": 88,
+                            "location": null
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
