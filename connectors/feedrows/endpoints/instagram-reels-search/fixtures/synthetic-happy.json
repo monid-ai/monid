@@ -1,0 +1,68 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC: the shape of a real answer of GET /instagram/reels-search (2026-12-30), cut to two rows; every value is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?query=gut+health"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": {
+                        "items": [
+                            {
+                                "shortcode": "Example shortcode 1",
+                                "url": "https://www.example.com/url/1",
+                                "username": "Example username 1",
+                                "verified": false,
+                                "caption": "Example caption 1",
+                                "hashtags": [
+                                    "Example hashtags 1"
+                                ],
+                                "mentions": [],
+                                "thumbnail": "https://www.example.com/thumbnail/1",
+                                "likes": 100,
+                                "comments": 100,
+                                "durationSeconds": 4.5,
+                                "createdAt": "2026-12-01T00:00:00.000Z",
+                                "productType": "clips",
+                                "paidPartnership": null
+                            },
+                            {
+                                "shortcode": "Example shortcode 2",
+                                "url": "https://www.example.com/url/2",
+                                "username": "Example username 2",
+                                "verified": false,
+                                "caption": "Example caption 2",
+                                "hashtags": [
+                                    "Example hashtags 2"
+                                ],
+                                "mentions": [],
+                                "thumbnail": "https://www.example.com/thumbnail/2",
+                                "likes": 101,
+                                "comments": 101,
+                                "durationSeconds": 4.5,
+                                "createdAt": "2026-12-01T00:00:00.000Z",
+                                "productType": "clips",
+                                "paidPartnership": null,
+                                "locationId": "100000000000002",
+                                "locationName": "Example locationName 2",
+                                "locationLat": 4.5,
+                                "locationLng": 4.5
+                            }
+                        ]
+                    },
+                    "next_cursor": "synthetic-cursor",
+                    "meta": {
+                        "request_id": "req_synthetic0000001",
+                        "credits_charged": 1,
+                        "credits_left": 4321
+                    }
+                }
+            }
+        }
+    ]
+}

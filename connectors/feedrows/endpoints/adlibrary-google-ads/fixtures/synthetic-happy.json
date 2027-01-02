@@ -1,0 +1,161 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC: the shape of a real answer of GET /adlibrary/google/ads (2026-12-30), cut to two rows; every value is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?domain=nike.com&limit=10"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": {
+                        "advertiser": null,
+                        "domain": "nike.com",
+                        "region": "anywhere",
+                        "totalLow": 100,
+                        "totalHigh": 100,
+                        "items": [
+                            {
+                                "platform": "Example platform 1",
+                                "adId": "CR00000000000000000001",
+                                "adUrl": "https://www.example.com/adUrl/1",
+                                "advertiserId": "AR00000000000000000001",
+                                "advertiserName": "Example advertiserName 1",
+                                "advertiserUrl": "https://www.example.com/advertiserUrl/1",
+                                "format": "text",
+                                "text": null,
+                                "headline": null,
+                                "callToAction": null,
+                                "landingUrl": null,
+                                "imageUrls": [
+                                    "https://www.example.com/imageUrls/1"
+                                ],
+                                "videoUrls": [],
+                                "firstShown": "2026-12-01T00:00:00.000Z",
+                                "lastShown": "2026-12-01T00:00:00.000Z",
+                                "countries": [],
+                                "hasDetails": false,
+                                "scrapedAt": "2026-12-01T00:00:00.000Z",
+                                "google": {
+                                    "adId": "CR00000000000000000001",
+                                    "adUrl": "https://www.example.com/adUrl/1",
+                                    "advertiserId": "AR00000000000000000001",
+                                    "advertiserName": "Example advertiserName 1",
+                                    "advertiserLegalName": null,
+                                    "advertiserLocation": null,
+                                    "advertiserVerified": null,
+                                    "advertiserUrl": "https://www.example.com/advertiserUrl/1",
+                                    "format": "TEXT",
+                                    "firstShown": "2026-12-01T00:00:00.000Z",
+                                    "lastShown": "2026-12-01T00:00:00.000Z",
+                                    "daysShown": 100,
+                                    "imageUrl": "https://www.example.com/imageUrl/1",
+                                    "imageWidth": 100,
+                                    "imageHeight": 100,
+                                    "previewUrl": null,
+                                    "videoId": null,
+                                    "videoUrl": null,
+                                    "headline": null,
+                                    "longHeadline": null,
+                                    "description": null,
+                                    "callToAction": null,
+                                    "businessName": null,
+                                    "displayUrl": null,
+                                    "landingUrl": null,
+                                    "productTitle": null,
+                                    "productPrice": null,
+                                    "previewKind": "Example previewKind 1",
+                                    "previewTexts": [],
+                                    "previewImageUrls": [],
+                                    "platforms": [],
+                                    "regionsShown": [],
+                                    "euReach": null,
+                                    "audienceSelection": null,
+                                    "topic": null,
+                                    "topicSource": null,
+                                    "variationCount": null,
+                                    "variations": [],
+                                    "hasDetails": false,
+                                    "region": "anywhere"
+                                }
+                            },
+                            {
+                                "platform": "Example platform 2",
+                                "adId": "CR00000000000000000002",
+                                "adUrl": "https://www.example.com/adUrl/2",
+                                "advertiserId": "AR00000000000000000002",
+                                "advertiserName": "Example advertiserName 2",
+                                "advertiserUrl": "https://www.example.com/advertiserUrl/2",
+                                "format": "text",
+                                "text": null,
+                                "headline": null,
+                                "callToAction": null,
+                                "landingUrl": null,
+                                "imageUrls": [
+                                    "https://www.example.com/imageUrls/2"
+                                ],
+                                "videoUrls": [],
+                                "firstShown": "2026-12-01T00:00:00.000Z",
+                                "lastShown": "2026-12-01T00:00:00.000Z",
+                                "countries": [],
+                                "hasDetails": false,
+                                "scrapedAt": "2026-12-01T00:00:00.000Z",
+                                "google": {
+                                    "adId": "CR00000000000000000002",
+                                    "adUrl": "https://www.example.com/adUrl/2",
+                                    "advertiserId": "AR00000000000000000002",
+                                    "advertiserName": "Example advertiserName 2",
+                                    "advertiserLegalName": null,
+                                    "advertiserLocation": null,
+                                    "advertiserVerified": null,
+                                    "advertiserUrl": "https://www.example.com/advertiserUrl/2",
+                                    "format": "TEXT",
+                                    "firstShown": "2026-12-01T00:00:00.000Z",
+                                    "lastShown": "2026-12-01T00:00:00.000Z",
+                                    "daysShown": 101,
+                                    "imageUrl": "https://www.example.com/imageUrl/2",
+                                    "imageWidth": 101,
+                                    "imageHeight": 101,
+                                    "previewUrl": null,
+                                    "videoId": null,
+                                    "videoUrl": null,
+                                    "headline": null,
+                                    "longHeadline": null,
+                                    "description": null,
+                                    "callToAction": null,
+                                    "businessName": null,
+                                    "displayUrl": null,
+                                    "landingUrl": null,
+                                    "productTitle": null,
+                                    "productPrice": null,
+                                    "previewKind": "Example previewKind 2",
+                                    "previewTexts": [],
+                                    "previewImageUrls": [],
+                                    "platforms": [],
+                                    "regionsShown": [],
+                                    "euReach": null,
+                                    "audienceSelection": null,
+                                    "topic": null,
+                                    "topicSource": null,
+                                    "variationCount": null,
+                                    "variations": [],
+                                    "hasDetails": false,
+                                    "region": "anywhere"
+                                }
+                            }
+                        ]
+                    },
+                    "next_cursor": null,
+                    "meta": {
+                        "request_id": "req_synthetic0000001",
+                        "credits_charged": 1,
+                        "credits_left": 4321
+                    }
+                }
+            }
+        }
+    ]
+}

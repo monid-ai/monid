@@ -1,0 +1,35 @@
+{
+    "name": "synthetic-empty",
+    "description": "SYNTHETIC: a successful answer of GET /jobs/indeed/search without rows. FeedRows charges nothing for it (credits_charged 0).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?keywords=nurse&location=Austin%2C+TX&limit=20"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": {
+                        "search": {
+                            "keywords": "nurse",
+                            "location": "Austin, TX",
+                            "country": "US",
+                            "radius": 100,
+                            "sort": "relevance",
+                            "postedWithinHours": null
+                        },
+                        "items": []
+                    },
+                    "next_cursor": null,
+                    "meta": {
+                        "request_id": "req_synthetic0000001",
+                        "credits_charged": 0,
+                        "credits_left": 4321
+                    }
+                }
+            }
+        }
+    ]
+}

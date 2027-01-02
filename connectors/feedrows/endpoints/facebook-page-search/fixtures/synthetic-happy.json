@@ -1,0 +1,49 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC: the shape of a real answer of GET /facebook/page-search (2026-12-30), cut to two rows; every value is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=coffee+shop"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": {
+                        "query": "coffee shop",
+                        "items": [
+                            {
+                                "facebookId": "100000000000001",
+                                "name": "Example name 1",
+                                "username": null,
+                                "url": "https://www.example.com/url/1",
+                                "isVerified": false,
+                                "profilePictureUrl": "https://www.example.com/profilePictureUrl/1",
+                                "position": 1,
+                                "scrapedAt": "2026-12-01T00:00:00.000Z"
+                            },
+                            {
+                                "facebookId": "100000000000002",
+                                "name": "Example name 2",
+                                "username": null,
+                                "url": "https://www.example.com/url/2",
+                                "isVerified": false,
+                                "profilePictureUrl": "https://www.example.com/profilePictureUrl/2",
+                                "position": 2,
+                                "scrapedAt": "2026-12-01T00:00:00.000Z"
+                            }
+                        ]
+                    },
+                    "next_cursor": "synthetic-cursor",
+                    "meta": {
+                        "request_id": "req_synthetic0000001",
+                        "credits_charged": 1,
+                        "credits_left": 4321
+                    }
+                }
+            }
+        }
+    ]
+}

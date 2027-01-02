@@ -1,0 +1,88 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC: the shape of a real answer of GET /facebook/post-search (2026-12-30), cut to two rows; every value is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=electric+bikes&sort=recent"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": {
+                        "query": "electric bikes",
+                        "sort": "top",
+                        "items": [
+                            {
+                                "postId": "100000000000001",
+                                "url": "https://www.example.com/url/1",
+                                "text": "Example text 1",
+                                "createdAt": "2026-12-01T00:00:00.000Z",
+                                "timestamp": 100,
+                                "reactionsCount": 100,
+                                "commentsCount": 100,
+                                "sharesCount": 100,
+                                "media": [
+                                    {
+                                        "type": "photo",
+                                        "url": "https://www.example.com/url/1",
+                                        "thumbnailUrl": "https://www.example.com/thumbnailUrl/1",
+                                        "altText": "Example altText 1"
+                                    }
+                                ],
+                                "sharedPost": null,
+                                "linkTitle": null,
+                                "video": null,
+                                "authorId": "100000000000001",
+                                "authorName": "Example authorName 1",
+                                "authorUrl": "https://www.example.com/authorUrl/1",
+                                "authorPictureUrl": "https://www.example.com/authorPictureUrl/1",
+                                "group": null,
+                                "position": 1,
+                                "textMatchesQuery": true,
+                                "scrapedAt": "2026-12-01T00:00:00.000Z"
+                            },
+                            {
+                                "postId": "100000000000002",
+                                "url": "https://www.example.com/url/2",
+                                "text": "Example text 2",
+                                "createdAt": "2026-12-01T00:00:00.000Z",
+                                "timestamp": 101,
+                                "reactionsCount": 101,
+                                "commentsCount": 101,
+                                "sharesCount": 101,
+                                "media": [
+                                    {
+                                        "type": "photo",
+                                        "url": null,
+                                        "thumbnailUrl": "https://www.example.com/thumbnailUrl/2",
+                                        "altText": "Example altText 2"
+                                    }
+                                ],
+                                "sharedPost": null,
+                                "linkTitle": null,
+                                "video": null,
+                                "authorId": "Example authorId 2",
+                                "authorName": "Example authorName 2",
+                                "authorUrl": null,
+                                "authorPictureUrl": "https://www.example.com/authorPictureUrl/2",
+                                "group": null,
+                                "position": 2,
+                                "textMatchesQuery": true,
+                                "scrapedAt": "2026-12-01T00:00:00.000Z"
+                            }
+                        ]
+                    },
+                    "next_cursor": "synthetic-cursor",
+                    "meta": {
+                        "request_id": "req_synthetic0000001",
+                        "credits_charged": 1,
+                        "credits_left": 4321
+                    }
+                }
+            }
+        }
+    ]
+}

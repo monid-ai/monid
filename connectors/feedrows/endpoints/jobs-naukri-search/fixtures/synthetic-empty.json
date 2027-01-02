@@ -1,0 +1,34 @@
+{
+    "name": "synthetic-empty",
+    "description": "SYNTHETIC: a successful answer of GET /jobs/naukri/search without rows. FeedRows charges nothing for it (credits_charged 0).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?keywords=data+analyst&location=pune&limit=20"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": {
+                        "search": {
+                            "keywords": "data analyst",
+                            "location": "pune",
+                            "filters": {}
+                        },
+                        "page": 1,
+                        "total": 100,
+                        "items": []
+                    },
+                    "next_cursor": null,
+                    "meta": {
+                        "request_id": "req_synthetic0000001",
+                        "credits_charged": 0,
+                        "credits_left": 4321
+                    }
+                }
+            }
+        }
+    ]
+}

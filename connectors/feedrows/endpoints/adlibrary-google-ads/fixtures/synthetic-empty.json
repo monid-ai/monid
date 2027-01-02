@@ -1,0 +1,32 @@
+{
+    "name": "synthetic-empty",
+    "description": "SYNTHETIC: a successful answer of GET /adlibrary/google/ads without rows. FeedRows charges nothing for it (credits_charged 0).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?domain=nike.com&limit=10"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "data": {
+                        "advertiser": null,
+                        "domain": "nike.com",
+                        "region": "anywhere",
+                        "totalLow": 100,
+                        "totalHigh": 100,
+                        "items": []
+                    },
+                    "next_cursor": null,
+                    "meta": {
+                        "request_id": "req_synthetic0000001",
+                        "credits_charged": 0,
+                        "credits_left": 4321
+                    }
+                }
+            }
+        }
+    ]
+}
