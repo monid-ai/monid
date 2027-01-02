@@ -1,0 +1,29 @@
+{
+    "name": "provider-error",
+    "description": "Recorded 2026-12-24 with an invalid key: 401 bad_key.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "description": "A booking app for dog walkers in small towns.",
+                    "rules": {
+                        "min_score": 7,
+                        "target": 10
+                    }
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "bad_key",
+                        "message": "Send a live API key as Authorization: Bearer nf_live_...",
+                        "docs": "https://namingfox.com/docs#bad_key"
+                    }
+                }
+            }
+        }
+    ]
+}

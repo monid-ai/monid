@@ -1,0 +1,170 @@
+{
+    "name": "synthetic-search-filled",
+    "description": "Synthetic, shaped on search-done: the second name fills the list from under the asked level and costs its own level (1 credit), so 2 names cost 4, not 6.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "description": "A booking app for dog walkers in small towns.",
+                    "rules": {
+                        "target": 2,
+                        "min_score": 8
+                    }
+                }
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "id": "1mXkKoJJG4Ak",
+                    "status": "running",
+                    "credits_held": 6,
+                    "poll_after_s": 10,
+                    "url": "/v1/searches/1mXkKoJJG4Ak"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.namingfox.com/v1/searches/1mXkKoJJG4Ak"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "domains": [
+                        "daisywalk.com",
+                        "merryfetch.com"
+                    ],
+                    "id": "1mXkKoJJG4Ak",
+                    "status": "done",
+                    "description": "A booking app for dog walkers in small towns.",
+                    "rules": {
+                        "tlds": [
+                            "com"
+                        ],
+                        "max_words": 2,
+                        "words": "easy",
+                        "min_score": 8,
+                        "target": 2
+                    },
+                    "progress": {
+                        "step": 4,
+                        "round": 1,
+                        "elapsed_s": 60,
+                        "ideas": 1800,
+                        "checked": 600,
+                        "open": 168,
+                        "scored": 100,
+                        "good": 2
+                    },
+                    "names": [
+                        {
+                            "domain": "daisywalk.com",
+                            "score": 9.1,
+                            "first_score": 9.1,
+                            "second_opinion": 9.1,
+                            "best_fit": "Booking walks",
+                            "reasoning": "Daisy sounds like a dog a neighbor might know, and Walk tells an owner exactly which service is on offer. The personal touch cuts both ways: someone hearing “I booked through Daisy Walk” might assume Daisy is the walker rather than expect a choice of local walkers.",
+                            "first_score_text": "Fit 3.4/4 (fits the main job), recall 2.8/3 (distinctive), spelling 1.9/2 (easy to spell), clash 1.9/2 (no clash), 9 letters. First score 9.1, second opinion 9.1.",
+                            "breakdown": [
+                                {
+                                    "key": "fit",
+                                    "label": "Fit",
+                                    "value": 0.856,
+                                    "text": "fits the main job"
+                                }
+                            ],
+                            "second_breakdown": [
+                                {
+                                    "key": "fit",
+                                    "label": "Product fit",
+                                    "value": 0.857,
+                                    "text": "30 of 35"
+                                }
+                            ],
+                            "letters": 9,
+                            "registry": "no record",
+                            "other_endings": {
+                                "io": "no record",
+                                "ai": "no record"
+                            },
+                            "estimated_value_usd": 3258,
+                            "missed_rule": null,
+                            "credits": 3
+                        },
+                        {
+                            "domain": "merryfetch.com",
+                            "score": 7.2,
+                            "first_score": 7.2,
+                            "second_opinion": 7.2,
+                            "best_fit": "Happy dogs",
+                            "reasoning": "Merry Fetch brings a happy dog to mind, and “we found our walker through Merry Fetch” sounds natural in a conversation between neighbors. Fetch is the word that sticks, but it suggests playtime more readily than a walk, so owners may picture a dog toy rather than a place to book.",
+                            "first_score_text": "Fit 3.7/4 (fits job and promise), recall 3.0/3 (distinctive), spelling 1.8/2 (easy to spell), clash 1.9/2 (no clash), 10 letters. First score 9.3, second opinion 8.1.",
+                            "breakdown": [
+                                {
+                                    "key": "fit",
+                                    "label": "Fit",
+                                    "value": 0.923,
+                                    "text": "fits job and promise"
+                                }
+                            ],
+                            "second_breakdown": [
+                                {
+                                    "key": "fit",
+                                    "label": "Product fit",
+                                    "value": 0.686,
+                                    "text": "24 of 35"
+                                }
+                            ],
+                            "letters": 10,
+                            "registry": "no record",
+                            "other_endings": {
+                                "io": "no record",
+                                "ai": "no record"
+                            },
+                            "estimated_value_usd": 234,
+                            "missed_rule": null,
+                            "credits": 1
+                        }
+                    ],
+                    "runners_up": [
+                        {
+                            "domain": "strollhappy.com",
+                            "score": 9.1,
+                            "first_score": 9.1,
+                            "second_opinion": null,
+                            "best_fit": "Happy dogs",
+                            "reasoning": "Fit 3.8/4 (fits job and promise), recall 2.6/3 (distinctive), spelling 1.8/2 (easy to spell), clash 2.0/2 (no clash), 11 letters. First score 9.1.",
+                            "first_score_text": "Fit 3.8/4 (fits job and promise), recall 2.6/3 (distinctive), spelling 1.8/2 (easy to spell), clash 2.0/2 (no clash), 11 letters. First score 9.1.",
+                            "breakdown": [
+                                {
+                                    "key": "fit",
+                                    "label": "Fit",
+                                    "value": 0.949,
+                                    "text": "fits job and promise"
+                                }
+                            ],
+                            "second_breakdown": [],
+                            "letters": 11,
+                            "registry": "no record",
+                            "other_endings": {},
+                            "estimated_value_usd": 1103,
+                            "missed_rule": "no second opinion",
+                            "credits": null
+                        }
+                    ],
+                    "credits": {
+                        "per_name": 3,
+                        "held": 6,
+                        "used": 4
+                    },
+                    "error": null,
+                    "created_at": "2026-12-24T14:35:38+00:00",
+                    "finished_at": "2026-12-24T14:36:39+00:00"
+                }
+            }
+        }
+    ]
+}
