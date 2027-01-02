@@ -1,0 +1,23 @@
+{
+    "name": "no-credits-left",
+    "description": "An account with no credits left: 402 E-019 before anything runs, nothing charged. Synthetic, copied from TheirStack's TeamHasNoCreditsLeftException (2026-12-07).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "request_id": null,
+                    "error": {
+                        "code": "E-019",
+                        "title": "Team has no credits left",
+                        "description": "You have no credits left. Buy more at https://app.theirstack.com/settings/billing/purchase and retry."
+                    }
+                }
+            }
+        }
+    ]
+}

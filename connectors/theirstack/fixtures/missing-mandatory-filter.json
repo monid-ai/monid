@@ -1,0 +1,23 @@
+{
+    "name": "missing-mandatory-filter",
+    "description": "A job search with no date, job or company filter: 422 E-024, nothing charged. Recorded live 2026-12-07 and hand-minimized.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "request_id": null,
+                    "error": {
+                        "code": "E-024",
+                        "title": "Missing mandatory filter",
+                        "description": "This search has no date filter, job IDs or company filter, so it would have to scan every job we have ever collected, which is too slow. Jobs are stored by posting date, so a date window lets us read only the part you need. Add the posting period you actually need, e.g. \"posted_at_max_age_days\": 30 for the last 30 days (a discovered_at_* filter also works); a wider window is slower. Or name specific jobs (job_id_or) or companies (company_domain_or, company_name_or, company_id_or, company_linkedi"
+                    }
+                }
+            }
+        }
+    ]
+}

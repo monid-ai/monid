@@ -1,0 +1,37 @@
+{
+    "name": "catalog-locations",
+    "description": "Two locations named Austin in the US, free. Recorded live 2026-12-07 and hand-minimized.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?name=Austin&country_code=US&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": [
+                    {
+                        "id": 4671654,
+                        "name": "Austin",
+                        "admin1_name": "Texas",
+                        "country_code": "US",
+                        "feature_code": "PPLA",
+                        "feature_name": "city",
+                        "display_name": "Austin, Texas, United States",
+                        "country_name": "United States"
+                    },
+                    {
+                        "id": 12213040,
+                        "name": "Austin-Round Rock-Georgetown, TX Metro Area",
+                        "admin1_name": "Texas",
+                        "country_code": "US",
+                        "feature_code": "RGNE",
+                        "feature_name": "region",
+                        "display_name": "Austin-Round Rock-Georgetown, TX Metro Area, Texas, United States",
+                        "country_name": "United States"
+                    }
+                ]
+            }
+        }
+    ]
+}

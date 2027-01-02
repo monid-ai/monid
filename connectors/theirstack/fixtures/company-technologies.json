@@ -1,0 +1,65 @@
+{
+    "name": "company-technologies",
+    "description": "One company's technologies, two rows (3 credits for the lookup, the API's X-Credits-Charged said 3). Recorded live 2026-12-07 and hand-minimized.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "technology": {
+                                "name": "Greenhouse",
+                                "slug": "greenhouse",
+                                "type": "technology",
+                                "category": "HRMS",
+                                "category_slug": "hrms",
+                                "parent_category": "HR",
+                                "parent_category_slug": "hr"
+                            },
+                            "confidence": "high",
+                            "jobs": 3873,
+                            "jobs_last_7_days": 30,
+                            "jobs_last_30_days": 272,
+                            "jobs_last_180_days": 1674,
+                            "first_date_found": "2021-02-23",
+                            "last_date_found": "2026-12-07",
+                            "rank_within_category": 1,
+                            "relative_occurrence_within_category": 0.9379994869232178
+                        },
+                        {
+                            "technology": {
+                                "name": "Java",
+                                "slug": "java",
+                                "type": "technology",
+                                "category": "Languages",
+                                "category_slug": "languages",
+                                "parent_category": "Programming Languages And Frameworks",
+                                "parent_category_slug": "programming-languages-and-frameworks"
+                            },
+                            "confidence": "high",
+                            "jobs": 854,
+                            "jobs_last_7_days": 7,
+                            "jobs_last_30_days": 44,
+                            "jobs_last_180_days": 240,
+                            "first_date_found": "2020-10-09",
+                            "last_date_found": "2026-12-02",
+                            "rank_within_category": 2,
+                            "relative_occurrence_within_category": 0.15471014380455017
+                        }
+                    ],
+                    "metadata": {
+                        "total_results": null,
+                        "truncated_results": 0,
+                        "truncated_companies": 0,
+                        "total_companies": null
+                    }
+                }
+            }
+        }
+    ]
+}
