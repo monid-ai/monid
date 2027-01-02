@@ -154,3 +154,18 @@ Deno.test("fnCoverage fails when the source offset moved", () => {
     moved.functions[0].ranges[0].startOffset += 3;
     assertThrows(() => fnCoverage([entry(src)], [moved]), Error, "offset");
 });
+
+Deno.test("fnCoverage resolves same-named factory hooks in their own blocks", () => {
+    const src =
+        "(flag)=>{if(flag){const hook=()=>1;return hook;}const hook=()=>2;return hook;}";
+    const factory = entry(src, FnEntryKind.FACTORY);
+    const second = record(src, [src, 1], ["()=>1", 0], ["()=>2", 1]);
+    assertEquals(fnCoverage([factory], [second])[0], {
+        provenance: factory.provenance,
+        ran: true,
+        statements: 2,
+        missed: ["1"],
+    });
+    const first = record(src, [src, 1], ["()=>1", 1], ["()=>2", 0]);
+    assertEquals(fnCoverage([factory], [first])[0].missed, ["2"]);
+});
