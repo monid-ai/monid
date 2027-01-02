@@ -38,8 +38,8 @@ export interface DriftCtx {
     fix: boolean;
     log: (line: string) => void;
     /** The suite's vendor key, already resolved by the runner — a suite
-     *  never reads the environment itself. */
-    token: string;
+     *  never reads the environment itself. Undefined when none is set. */
+    token: string | undefined;
 }
 
 export interface DriftSuite {
@@ -56,7 +56,7 @@ export function suiteEnvVars(provider: string): string[] {
 
 /** Read a suite's key through the engine's OWN precedence rule, so drift and
  *  the engine can never disagree about which variable supplies a key: the
- *  first DEFINED variable wins, and a blank one is a configuration error, not
+ *  first DEFINED variable wins, and a blank one counts as no key, not
  *  a fall-through to the alias. Undefined when unset or blank. */
 export function suiteToken(provider: string): string | undefined {
     const value = resolveCredentialEnv(provider, "apiKey");
