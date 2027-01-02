@@ -1,0 +1,176 @@
+{
+    "name": "google-maps-ok",
+    "description": "SearchApi google_maps happy path for {\"q\": \"Restaurants\", \"ll\": \"@40.7009973,-73.994778,12z\"} (arrays trimmed by record). 1 search per call; no vendor meter on the envelope, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=Restaurants&ll=%4040.7009973%2C-73.994778%2C12z&engine=google_maps"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "search_W19X7MebbAtM3a8L8e68NbDz",
+                        "status": "Success",
+                        "created_at": "2026-12-16T10:40:13Z",
+                        "request_time_taken": 1.07,
+                        "parsing_time_taken": 0.07,
+                        "total_time_taken": 1.14,
+                        "request_url": "https://www.google.com/maps/search/Restaurants/@40.7009973,-73.994778,12z?hl=en",
+                        "html_url": "https://www.searchapi.io/api/v1/searches/search_W19X7MebbAtM3a8L8e68NbDz.html",
+                        "json_url": "https://www.searchapi.io/api/v1/searches/search_W19X7MebbAtM3a8L8e68NbDz"
+                    },
+                    "search_parameters": {
+                        "engine": "google_maps",
+                        "q": "Restaurants",
+                        "ll": "@40.7009973,-73.994778,12z",
+                        "hl": "en"
+                    },
+                    "search_information": {
+                        "query_displayed": "Restaurants",
+                        "state": "Showing results for exact spelling."
+                    },
+                    "local_results": [
+                        {
+                            "position": 1,
+                            "ludocid": "5874067915821590270",
+                            "place_id": "ChIJU9mONlhfwokR_qYQtaXhhFE",
+                            "kgmid": "/g/11fkptd63p",
+                            "data_id": "0x89c25f58368ed953:0x5184e1a5b510a6fe",
+                            "title": "Mojo Forest Hills",
+                            "description": "Laid-back spot with Latin American fare. Latin American dishes & cocktails served in a restaurant & bar that has an easygoing ambiance.",
+                            "address": "70-20 Austin St, Forest Hills, NY 11375, United States",
+                            "city": "Forest Hills, NY, United States",
+                            "country_code": "US",
+                            "timezone": "America/New_York",
+                            "phone": "(718) 261-6162",
+                            "rating": 4.7,
+                            "reviews": 7175,
+                            "reviews_link": "https://search.google.com/local/reviews?placeid=ChIJU9mONlhfwokR_qYQtaXhhFE&q=Restaurants&hl=en&gl=RU",
+                            "website": "https://www.mojolatin.com/",
+                            "domain": "mojolatin.com",
+                            "gps_coordinates": {
+                                "latitude": 40.7205717,
+                                "longitude": -73.8464128
+                            },
+                            "type": "Latin American restaurant",
+                            "types": [
+                                "Latin American restaurant",
+                                "Bar & grill"
+                            ],
+                            "highlights": [
+                                "LGBTQ+ friendly",
+                                "Identifies as Latino-owned"
+                            ],
+                            "open_state": "Closed",
+                            "hours": "Closed \u00b7 Opens 12\u202fPM",
+                            "open_hours": {
+                                "wednesday": "12\u201311\u202fPM",
+                                "thursday": "12\u201311\u202fPM",
+                                "friday": "12\u202fPM\u20131\u202fAM",
+                                "saturday": "11\u202fAM\u20131\u202fAM",
+                                "sunday": "11\u202fAM\u201311\u202fPM",
+                                "monday": "12\u201311\u202fPM",
+                                "tuesday": "12\u201311\u202fPM"
+                            },
+                            "reservation": {
+                                "link": "https://www.mojolatin.com/reservation",
+                                "source": "mojolatin.com"
+                            },
+                            "reservation_links": [
+                                {
+                                    "text": "Reserve a table",
+                                    "link": "https://www.google.com/maps/reserve/v/dine/c/2tKFxLvoHLE?source=pa&opi=79508299&hl=en-RU&gei=jmoia-2MCp-3wPAPj9eTgAQ&ahbb=1&sourceurl=https://www.google.com/search?q%3DRestaurants%26hl%3Den%26tbm%3Dmap%26pb%3D!4m9!1m3!1d96792.7460392319!2d-73.994778!3d40.7009973!2m0!3m2!1i784!2i644!4f13.1!7i20!8i0!10b1!12m8!1m1!18b1!2m3!5m1!6e2!20e3!10b1!16b1!19m4!2m3!1i360!2i120!4i8!20m57!2m2!1i203!2i100!3m2!2i4!5b1!6m6!1m2!1i86!2i86!1m2!1i408!2i240!7m42!1m3!1e1!2b0!3e3!1m3!1e2!2b1!3e2!1m3!1e2!2b0!3e3!1m3!1e3!2"
+                                }
+                            ],
+                            "extensions": [
+                                {
+                                    "title": "Accessibility",
+                                    "items": [
+                                        {
+                                            "title": "Wheelchair-accessible entrance",
+                                            "value": "Has wheelchair-accessible entrance"
+                                        },
+                                        {
+                                            "title": "Wheelchair-accessible seating",
+                                            "value": "Has wheelchair-accessible seating"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AL4_8WiUYgnLflbWwM5fbTijFohqI_gffJe5iirsHu52N0WmbngQoYIuKPgBsnu1da20L3xq2AmhNiBVq64jRqtDiEKg2K8_kwWD5clDKehCxc3stxd_o94PSIV42tLaui5ywe2AJhv-YQ=w80-h106-k-no"
+                        },
+                        {
+                            "position": 2,
+                            "ludocid": "17265977311962815756",
+                            "place_id": "ChIJX6erawBdwokRDF1_2-ISne8",
+                            "kgmid": "/g/11yd6gtz8q",
+                            "data_id": "0x89c25d006baba75f:0xef9d12e2db7f5d0c",
+                            "title": "BKB | Brooklyn Brasserie",
+                            "address": "327 Stuyvesant Ave, Brooklyn, NY 11233, United States",
+                            "city": "Brooklyn, NY, United States",
+                            "country_code": "US",
+                            "timezone": "America/New_York",
+                            "phone": "(929) 234-3202",
+                            "rating": 4.8,
+                            "reviews": 279,
+                            "reviews_link": "https://search.google.com/local/reviews?placeid=ChIJX6erawBdwokRDF1_2-ISne8&q=Restaurants&hl=en&gl=RU",
+                            "website": "http://bkbnyc.com/",
+                            "domain": "bkbnyc.com",
+                            "gps_coordinates": {
+                                "latitude": 40.6832459,
+                                "longitude": -73.9318718
+                            },
+                            "type": "French restaurant",
+                            "types": [
+                                "French restaurant",
+                                "Belgian restaurant"
+                            ],
+                            "highlights": [
+                                "LGBTQ+ friendly"
+                            ],
+                            "open_state": "Closed",
+                            "hours": "Closed \u00b7 Opens 4\u202fPM",
+                            "open_hours": {
+                                "wednesday": "4\u202fPM\u201312\u202fAM",
+                                "thursday": "4\u202fPM\u201312:30\u202fAM",
+                                "friday": "11\u202fAM\u201312:30\u202fAM",
+                                "saturday": "10\u202fAM\u201312:30\u202fAM",
+                                "sunday": "10\u202fAM\u201312\u202fAM",
+                                "monday": "4\u202fPM\u201312\u202fAM",
+                                "tuesday": "4\u202fPM\u201312\u202fAM"
+                            },
+                            "reservation": {
+                                "link": "https://resy.com/cities/new-york-ny/venues/bkb?rwg_token=ALcMQYZwcOTRbW6h2dDcsofdr082QuP_vYm0KShe17XRmGi01zJpuFoD9fd6WSnlA36_U9hFQSeRxdVlAXUTGHEU8UM6-PPV9NZqR7P9MS48hhigUUB9uPg%3D",
+                                "source": "resy.com"
+                            },
+                            "reservation_links": [
+                                {
+                                    "text": "Reserve a table",
+                                    "link": "https://www.google.com/maps/reserve/v/dine/c/aiVNv39QWeM?source=pa&opi=79508299&hl=en-RU&gei=jmoia-2MCp-3wPAPj9eTgAQ&ahbb=1&sourceurl=https://www.google.com/search?q%3DRestaurants%26hl%3Den%26tbm%3Dmap%26pb%3D!4m9!1m3!1d96792.7460392319!2d-73.994778!3d40.7009973!2m0!3m2!1i784!2i644!4f13.1!7i20!8i0!10b1!12m8!1m1!18b1!2m3!5m1!6e2!20e3!10b1!16b1!19m4!2m3!1i360!2i120!4i8!20m57!2m2!1i203!2i100!3m2!2i4!5b1!6m6!1m2!1i86!2i86!1m2!1i408!2i240!7m42!1m3!1e1!2b0!3e3!1m3!1e2!2b1!3e2!1m3!1e2!2b0!3e3!1m3!1e3!2"
+                                }
+                            ],
+                            "extensions": [
+                                {
+                                    "title": "Accessibility",
+                                    "items": [
+                                        {
+                                            "title": "Wheelchair-accessible entrance",
+                                            "value": "Has wheelchair-accessible entrance"
+                                        },
+                                        {
+                                            "title": "Wheelchair-accessible seating",
+                                            "value": "Has wheelchair-accessible seating"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AL4_8WgL1JZRf010tWnDyhUS2XAxIDOQKLD-5NTqT9soXVNba0SF9dLtVHfjuy0_q6o8m6rL58Ur0qkNrCIalT9WC3u3n4fdkFHZhq-cy6eSC7UBTNyrjynyOsQ3dNUFPqvAMmFeehEhbJSYnUY=w80-h106-k-no"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

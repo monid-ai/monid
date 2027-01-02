@@ -1,0 +1,167 @@
+{
+    "name": "youtube-video-ok",
+    "description": "SearchApi youtube_video happy path for {\"video_id\": \"RcYjXbSJBN8\"} (arrays trimmed by record). 1 search per call; no vendor meter on the envelope, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?video_id=RcYjXbSJBN8&engine=youtube_video"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "search_K0EOpDkpY6hZw1BEEe3wzYN9",
+                        "status": "Success",
+                        "created_at": "2026-12-16T10:41:03Z",
+                        "request_time_taken": 2.8,
+                        "parsing_time_taken": 0.19,
+                        "total_time_taken": 3,
+                        "request_url": "https://www.youtube.com/watch?v=RcYjXbSJBN8",
+                        "html_url": "https://www.searchapi.io/api/v1/searches/search_K0EOpDkpY6hZw1BEEe3wzYN9.html",
+                        "json_url": "https://www.searchapi.io/api/v1/searches/search_K0EOpDkpY6hZw1BEEe3wzYN9"
+                    },
+                    "search_parameters": {
+                        "engine": "youtube_video",
+                        "video_id": "RcYjXbSJBN8",
+                        "gl": "US",
+                        "hl": "en"
+                    },
+                    "video": {
+                        "id": "RcYjXbSJBN8",
+                        "title": "Joe Rogan Experience #1470 - Elon Musk",
+                        "length_seconds": 7209,
+                        "views": 34953051,
+                        "likes": 625000,
+                        "author": "PowerfulJRE",
+                        "category": "People & Blogs",
+                        "published_time": "May 7, 2020",
+                        "description": "Elon Musk is a business magnet, entrepreneur and engineer.",
+                        "keywords": [
+                            "Joe Rogan Experience",
+                            "JRE"
+                        ],
+                        "is_family_safe": true,
+                        "thumbnail": "https://i.ytimg.com/vi/RcYjXbSJBN8/hqdefault.jpg?sqp=-oaymwEnCNACELwBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLD5HRlRTc2c0qu6_XuJ_SyEkUPjtQ",
+                        "formats": [
+                            {
+                                "itag": 137,
+                                "mime_type": "video/mp4; codecs=\"avc1.640028\"",
+                                "bitrate": 2354731,
+                                "width": 1920,
+                                "height": 1080,
+                                "last_modified_unix": "1709948387864976",
+                                "last_modified": "2024-03-09 01:39:47 UTC",
+                                "content_length": "1070429789",
+                                "quality": "hd1080",
+                                "fps": 30,
+                                "quality_label": "1080p",
+                                "projection_type": "RECTANGULAR"
+                            },
+                            {
+                                "itag": 248,
+                                "mime_type": "video/webm; codecs=\"vp9\"",
+                                "bitrate": 2134777,
+                                "width": 1920,
+                                "height": 1080,
+                                "last_modified_unix": "1795567310178895",
+                                "last_modified": "2026-11-25 00:41:50 UTC",
+                                "content_length": "650026536",
+                                "quality": "hd1080",
+                                "fps": 30,
+                                "quality_label": "1080p",
+                                "projection_type": "RECTANGULAR"
+                            }
+                        ],
+                        "is_paid_promotion": false
+                    },
+                    "channel": {
+                        "id": "UCzQUP1qoWDoEbmsQxvdjxgQ",
+                        "name": "PowerfulJRE",
+                        "link": "http://www.youtube.com/@joerogan",
+                        "subscribers": 21200000,
+                        "featured_channel": {
+                            "id": "UCzQUP1qoWDoEbmsQxvdjxgQ",
+                            "name": "PowerfulJRE",
+                            "link": "https://www.youtube.com/channel/UCzQUP1qoWDoEbmsQxvdjxgQ"
+                        },
+                        "thumbnail": "https://yt3.ggpht.com/ytc/AIdro_kIOv8XSayB3mVzdmGH6r6nOuncclc_QxWr7TYTXM4dFrs=s176-c-k-c0x00ffffff-no-rj"
+                    },
+                    "comment": {
+                        "total": 90000
+                    },
+                    "key_moments": [
+                        {
+                            "title": "Essential Elements of an Ai Neural Net",
+                            "start_seconds": 250,
+                            "thumbnail": "https://i.ytimg.com/vi/RcYjXbSJBN8/hqdefault_278066.jpg?sqp=-oaymwEnCNACELwBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLCwGj1qfp_NtWrhE_KC11WbUlNCHQ"
+                        },
+                        {
+                            "title": "Why Do You Buy Houses",
+                            "start_seconds": 726,
+                            "thumbnail": "https://i.ytimg.com/vi/RcYjXbSJBN8/hqdefault_732266.jpg?sqp=-oaymwEnCNACELwBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLApBLyF7_ylyn2Crm7q-RLVVEAAaQ"
+                        }
+                    ],
+                    "available_transcripts_languages": [
+                        {
+                            "name": "English (auto-generated)",
+                            "lang": "en"
+                        }
+                    ],
+                    "recommended_videos": {
+                        "videos": [
+                            {
+                                "position": 1,
+                                "id": "sSOxPJD-VNo",
+                                "title": "Joe Rogan Experience #2281 - Elon Musk",
+                                "link": "https://www.youtube.com/watch?v=sSOxPJD-VNo",
+                                "views": 15000000,
+                                "channel": {
+                                    "id": "UCzQUP1qoWDoEbmsQxvdjxgQ",
+                                    "title": "PowerfulJRE",
+                                    "link": "https://www.youtube.com/@joerogan",
+                                    "is_verified": true,
+                                    "thumbnail": "https://yt3.ggpht.com/ytc/AIdro_kIOv8XSayB3mVzdmGH6r6nOuncclc_QxWr7TYTXM4dFrs=s68-c-k-c0x00ffffff-no-rj"
+                                },
+                                "length": "3:11:08",
+                                "published_time": "1 year ago",
+                                "thumbnail": "https://i.ytimg.com/vi/sSOxPJD-VNo/hqdefault.jpg?sqp=-oaymwEmCKgBEF5IWvKriqkDGQgBFQAAiEIYAdgBAeIBCggYEAIYBjgBQAE=&rs=AOn4CLDNvWMcBWP8kzPUczhfYnoljy-ZHg"
+                            },
+                            {
+                                "position": 2,
+                                "id": "6VTSAs4Rsck",
+                                "title": "Mark Cuban: The Brutal Truth About The Next Market Crash!",
+                                "link": "https://www.youtube.com/watch?v=6VTSAs4Rsck",
+                                "views": 7100000,
+                                "channel": {
+                                    "id": "UCGq-a57w-aPwyi3pW7XLiHw",
+                                    "title": "The Diary Of A CEO",
+                                    "link": "https://www.youtube.com/@TheDiaryOfACEO",
+                                    "is_verified": true,
+                                    "thumbnail": "https://yt3.ggpht.com/JHCZDz37bsTmwoE1o4LEodF5vhsHfk29kCEauDTFr27-7hHXsHHvvWGzcG77v32ERrkpfInkGQ=s68-c-k-c0x00ffffff-no-rj"
+                                },
+                                "length": "1:31:34",
+                                "published_time": "1 month ago",
+                                "thumbnail": "https://i.ytimg.com/vi/6VTSAs4Rsck/hqdefault.jpg?sqp=-oaymwEmCKgBEF5IWvKriqkDGQgBFQAAiEIYAdgBAeIBCggYEAIYBjgBQAE=&rs=AOn4CLAJcwdwBDZWlTKdoFMePwgbI2jwvA"
+                            }
+                        ]
+                    },
+                    "pagination": {
+                        "comments_next_page_token": "Eg0SC1JjWWpYYlNKQk44GAYyJSIRIgtSY1lqWGJTSkJOODAAeAJCEGNvbW1lbnRzLXNlY3Rpb24%3D",
+                        "comments_sorting_token": [
+                            {
+                                "title": "Top",
+                                "next_page_token": "Eg0SC1JjWWpYYlNKQk44GAYyWCIxIgtSY1lqWGJTSkJOODAAeAKqAhpVZ3p1YnY1Wk95Q1RWU1pqcFoxNEFhQUJBZ_ADATABQiFlbmdhZ2VtZW50LXBhbmVsLWNvbW1lbnRzLXNlY3Rpb24%3D"
+                            },
+                            {
+                                "title": "Newest",
+                                "next_page_token": "Eg0SC1JjWWpYYlNKQk44GAYyOyIUIgtSY1lqWGJTSkJOODABeALwAwEwAUIhZW5nYWdlbWVudC1wYW5lbC1jb21tZW50cy1zZWN0aW9u"
+                            }
+                        ],
+                        "recommended_videos_next_page_token": "CBQSJRILUmNZalhiU0pCTjgyAMgBAOABAaICDSj___________8BQAAYACrnCE1nc0kzdlNtODZDVHpyTzhBZHJPaS1zTXVRWUt0Z1lLQV9JLUFBb053ajRLQ016WG1lNkQ0T0RxT2dvT3dqNExDTzY4NWRleXM3YUs2UUVLRHNJLUN3aWc0YnJpaE5ibzM4WUJDZzdDUGdzSW9LLVA0NG0tb1BQckFRb093ajRMQ0ttSG11U1hzTmFya1FFS0RjSS1DZ2lKOEtxNm80X0l6MUVLRHNJLUN3amVxLXJPa05uLXFMWUJDZzdDUGdzSV9KU0VsczJzN2ItakFRb053ajRLQ01MeDFhbmE4Zlg3QkFvTndqNEtDTENBaWJTaTF0ZXNFUW9Od2o0S0NQLU1nYlc3c3BXYUdRb0Q4ajRBQ2c3Q1Bnc0kycW41aDhtbjdKR3hBUW9EOGo0QUNnN0NQZ3NJeWVQRzhLekF0S3JwQVFvRDhqNEFD"
+                    }
+                }
+            }
+        }
+    ]
+}

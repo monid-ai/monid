@@ -1,0 +1,118 @@
+{
+    "name": "google-maps-reviews-ok",
+    "description": "SearchApi google_maps_reviews happy path for {\"data_id\": \"0x89c25a21fb011c85:0x33df10e49762f8e4\"} (arrays trimmed by record). 1 search per call; no vendor meter on the envelope, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?data_id=0x89c25a21fb011c85%3A0x33df10e49762f8e4&engine=google_maps_reviews"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "search_m3WR9zk90VHA79Jq3vyn8YoV",
+                        "status": "Success",
+                        "created_at": "2026-12-16T10:40:09Z",
+                        "request_time_taken": 1.65,
+                        "parsing_time_taken": 0,
+                        "total_time_taken": 1.65,
+                        "request_url": "https://www.google.com/maps/place/data=!4m5!3m4!1s0x89c25a21fb011c85:0x33df10e49762f8e4!8m2!3d0!4d0",
+                        "html_url": "https://www.searchapi.io/api/v1/searches/search_m3WR9zk90VHA79Jq3vyn8YoV.html",
+                        "json_url": "https://www.searchapi.io/api/v1/searches/search_m3WR9zk90VHA79Jq3vyn8YoV"
+                    },
+                    "search_parameters": {
+                        "engine": "google_maps_reviews",
+                        "data_id": "0x89c25a21fb011c85:0x33df10e49762f8e4",
+                        "hl": "en",
+                        "num": 10
+                    },
+                    "place_result": {
+                        "ludocid": "3737724789719234788",
+                        "place_id": "ChIJhRwB-yFawokR5Phil-QQ3zM",
+                        "data_id": "0x89c25a21fb011c85:0x33df10e49762f8e4",
+                        "title": "Madison Square Garden",
+                        "address": "New York, NY 10001, United States",
+                        "rating": 4.7,
+                        "reviews": 35215
+                    },
+                    "topics": [
+                        {
+                            "id": "IeMqET2_E6c",
+                            "keyword": "Billy Joel concert",
+                            "reviews": 264
+                        },
+                        {
+                            "id": "QxjcYUEveUc",
+                            "keyword": "Knicks",
+                            "reviews": 825
+                        }
+                    ],
+                    "reviews": [
+                        {
+                            "review_id": "redacted-review-1",
+                            "user": {
+                                "name": "Reviewer 1",
+                                "link": "https://www.google.com/maps/contrib/000000000000000000001/reviews?hl=en-GB",
+                                "contributor_id": "000000000000000000001",
+                                "is_local_guide": true,
+                                "reviews": 142,
+                                "photos": 321,
+                                "thumbnail": "https://lh3.googleusercontent.com/a-/redacted=s64"
+                            },
+                            "link": "https://www.google.com/maps/reviews/data=redacted-review-1?hl=en-GB",
+                            "source": "Google",
+                            "text": "This was definitely the right choice! 2 nights of Dave Matthews Band at MSG! The arena was easy and accessible. Sounds and views were great from both seats. Concessions and bathrooms were is too her to. It delivered for sure.",
+                            "rating": 5,
+                            "date": "a week ago",
+                            "iso_date": "2026-12-03T20:59:53Z",
+                            "likes": 1,
+                            "images": [
+                                {
+                                    "id": "redacted-image-1-1",
+                                    "image": "https://lh3.googleusercontent.com/grass-cs/redacted-1-1=k-no"
+                                },
+                                {
+                                    "id": "redacted-image-1-2",
+                                    "image": "https://lh3.googleusercontent.com/grass-cs/redacted-1-2=k-no"
+                                }
+                            ]
+                        },
+                        {
+                            "review_id": "redacted-review-2",
+                            "user": {
+                                "name": "Reviewer 2",
+                                "link": "https://www.google.com/maps/contrib/000000000000000000002/reviews?hl=en-GB",
+                                "contributor_id": "000000000000000000002",
+                                "is_local_guide": true,
+                                "reviews": 689,
+                                "photos": 4954,
+                                "thumbnail": "https://lh3.googleusercontent.com/a-/redacted=s64"
+                            },
+                            "link": "https://www.google.com/maps/reviews/data=redacted-review-2?hl=en-GB",
+                            "source": "Google",
+                            "text": "The most famous arena in the world and an awesome tour of the place!  Were taken all over the place and shown everything, including the Knicks and Rangers locker rooms, the player\u2019s tunnel, the beer/keg room that stocks their entire arena, luxury suites, the bridge, etc.  When I did the TD Garden tour in Boston we weren\u2019t allowed to see hardly anything because of a concert.  Well Harry Styles was playing that night at the Garden and it didn\u2019t affect their tours!  NY over Boston once again lol.\n\n",
+                            "rating": 5,
+                            "date": "2 months ago",
+                            "iso_date": "2026-09-19T22:40:51Z",
+                            "likes": 0,
+                            "images": [
+                                {
+                                    "id": "redacted-image-2-1",
+                                    "image": "https://lh3.googleusercontent.com/grass-cs/redacted-2-1=k-no"
+                                },
+                                {
+                                    "id": "redacted-image-2-2",
+                                    "image": "https://lh3.googleusercontent.com/grass-cs/redacted-2-2=k-no"
+                                }
+                            ]
+                        }
+                    ],
+                    "pagination": {
+                        "next_page_token": "CjEIARIpCgoAP7_LABxW____EhCaU_9pk5Tlfsq7ORgAAAAAGgn92PMCX_PqAqAYACIA"
+                    }
+                }
+            }
+        }
+    ]
+}
