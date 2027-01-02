@@ -1,0 +1,151 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded (no Village key). Shape from Village's OpenAPI response schema `search_people` 200 (2026-12-15): three fictional people at a fictional company on example.com; ids, cursor and request id are placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.village.ai/v2/people/search",
+                "body": {
+                    "prompt": "engineering leaders at Northwind Analytics",
+                    "limit": 3,
+                    "scope": "global"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": 1001,
+                            "first_name": "Alex",
+                            "last_name": "Sample",
+                            "full_name": "Alex Sample",
+                            "linkedin_url": "https://www.linkedin.com/in/alex-sample-example",
+                            "headline": "VP Engineering at Northwind Analytics",
+                            "about_me": null,
+                            "location": {
+                                "city": "Berlin",
+                                "state": null,
+                                "country": "Germany"
+                            },
+                            "work_relevant": {
+                                "title": "VP Engineering",
+                                "company": {
+                                    "id": 101,
+                                    "name": "Northwind Analytics",
+                                    "linkedin_url": "https://www.linkedin.com/company/northwind-analytics-example",
+                                    "domain": "example.com",
+                                    "website": "https://www.example.com",
+                                    "industry": "Software Development",
+                                    "employee_count": 180,
+                                    "image_url": null,
+                                    "location": null,
+                                    "headquarters": "Berlin, Germany",
+                                    "type": "Private",
+                                    "founded_year": 2017,
+                                    "funding": null
+                                },
+                                "start_date": "2021-03-01",
+                                "end_date": null,
+                                "description": null,
+                                "location": "Berlin"
+                            },
+                            "image_url": null,
+                            "last_enrichment_at": "2026-11-02T09:00:00.000Z"
+                        },
+                        {
+                            "id": 1002,
+                            "first_name": "Robin",
+                            "last_name": "Placeholder",
+                            "full_name": "Robin Placeholder",
+                            "linkedin_url": "https://www.linkedin.com/in/robin-placeholder-example",
+                            "headline": "Head of Platform at Northwind Analytics",
+                            "about_me": null,
+                            "location": {
+                                "city": "Berlin",
+                                "state": null,
+                                "country": "Germany"
+                            },
+                            "work_relevant": {
+                                "title": "Head of Platform",
+                                "company": {
+                                    "id": 101,
+                                    "name": "Northwind Analytics",
+                                    "linkedin_url": "https://www.linkedin.com/company/northwind-analytics-example",
+                                    "domain": "example.com",
+                                    "website": "https://www.example.com",
+                                    "industry": "Software Development",
+                                    "employee_count": 180,
+                                    "image_url": null,
+                                    "location": null,
+                                    "headquarters": "Berlin, Germany",
+                                    "type": "Private",
+                                    "founded_year": 2017,
+                                    "funding": null
+                                },
+                                "start_date": "2021-03-01",
+                                "end_date": null,
+                                "description": null,
+                                "location": "Berlin"
+                            },
+                            "image_url": null,
+                            "last_enrichment_at": "2026-11-02T09:00:00.000Z"
+                        },
+                        {
+                            "id": 1003,
+                            "first_name": "Sam",
+                            "last_name": "Testperson",
+                            "full_name": "Sam Testperson",
+                            "linkedin_url": "https://www.linkedin.com/in/sam-testperson-example",
+                            "headline": "Engineering Manager at Northwind Analytics",
+                            "about_me": null,
+                            "location": {
+                                "city": "Berlin",
+                                "state": null,
+                                "country": "Germany"
+                            },
+                            "work_relevant": {
+                                "title": "Engineering Manager",
+                                "company": {
+                                    "id": 101,
+                                    "name": "Northwind Analytics",
+                                    "linkedin_url": "https://www.linkedin.com/company/northwind-analytics-example",
+                                    "domain": "example.com",
+                                    "website": "https://www.example.com",
+                                    "industry": "Software Development",
+                                    "employee_count": 180,
+                                    "image_url": null,
+                                    "location": null,
+                                    "headquarters": "Berlin, Germany",
+                                    "type": "Private",
+                                    "founded_year": 2017,
+                                    "funding": null
+                                },
+                                "start_date": "2021-03-01",
+                                "end_date": null,
+                                "description": null,
+                                "location": "Berlin"
+                            },
+                            "image_url": null,
+                            "last_enrichment_at": "2026-11-02T09:00:00.000Z"
+                        }
+                    ],
+                    "metadata": {
+                        "request_id": "req_synthetic_0001",
+                        "mode": "simple",
+                        "source": "global",
+                        "network_stage_complete": true,
+                        "search_engine": "unified",
+                        "cache_hit": false
+                    },
+                    "pagination": {
+                        "cursor": "synthetic-cursor-page-2",
+                        "has_next_page": true,
+                        "count": 3
+                    }
+                }
+            }
+        }
+    ]
+}

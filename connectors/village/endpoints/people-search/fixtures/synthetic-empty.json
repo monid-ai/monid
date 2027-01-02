@@ -1,0 +1,36 @@
+{
+    "name": "synthetic-empty",
+    "description": "SYNTHETIC — not recorded (no Village key). Shape from Village's OpenAPI response schema `search_people` 200: a valid search with no match answers an empty data array.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.village.ai/v2/people/search",
+                "body": {
+                    "prompt": "zzzz no such title",
+                    "limit": 3,
+                    "scope": "global"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [],
+                    "metadata": {
+                        "request_id": "req_synthetic_0001",
+                        "mode": "simple",
+                        "source": "global",
+                        "network_stage_complete": true,
+                        "search_engine": "unified",
+                        "cache_hit": false
+                    },
+                    "pagination": {
+                        "cursor": null,
+                        "has_next_page": false,
+                        "count": 0
+                    }
+                }
+            }
+        }
+    ]
+}

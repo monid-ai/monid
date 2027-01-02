@@ -1,0 +1,33 @@
+{
+    "name": "synthetic-no-overlap",
+    "description": "SYNTHETIC, not recorded (no Village key). Two people Village holds who never overlapped: a 200 with overlapped false and no credits_used.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "overlapped": false,
+                        "person_a": {
+                            "linkedin_url": "https://www.linkedin.com/in/alex-sample-example",
+                            "full_name": "Alex Sample"
+                        },
+                        "person_b": {
+                            "linkedin_url": "https://www.linkedin.com/in/robin-placeholder-example",
+                            "full_name": "Robin Placeholder"
+                        },
+                        "companies": [],
+                        "schools": []
+                    },
+                    "metadata": {
+                        "request_id": "req_synthetic_0004"
+                    }
+                }
+            }
+        }
+    ]
+}

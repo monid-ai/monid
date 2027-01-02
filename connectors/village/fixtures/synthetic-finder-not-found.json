@@ -1,0 +1,28 @@
+{
+    "name": "synthetic-finder-not-found",
+    "description": "SYNTHETIC, not recorded (no Village key). Village does not hold the company, school or person: a 404 in Village's nested error body.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "type": "not_found",
+                        "title": "Resource not found",
+                        "status": 404,
+                        "detail": "Company not found",
+                        "trace_id": "trace_synthetic0001"
+                    },
+                    "metadata": {
+                        "request_id": "req_synthetic0003",
+                        "timestamp": "2026-12-22T10:00:00.000Z"
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,40 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded (no Village key). Shape from Village's OpenAPI response schema `enrich_company` 200 (2026-12-15): a fictional company on example.com.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.village.ai/v2/companies/enrich",
+                "body": {
+                    "domain": "example.com",
+                    "mode": "realtime_only"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "company": {
+                            "name": "Northwind Analytics",
+                            "linkedin_url": "https://www.linkedin.com/company/northwind-analytics-example",
+                            "website": "https://www.example.com",
+                            "domain": "example.com",
+                            "employee_count": 180,
+                            "industry": "Software Development",
+                            "crunchbase_url": null,
+                            "founded": 2017,
+                            "description": "Fictional analytics company used in tests.",
+                            "type": "Private",
+                            "funding": null,
+                            "last_enrichment_at": "2026-12-15T10:00:00.000Z"
+                        }
+                    },
+                    "metadata": {
+                        "request_id": "req_synthetic_0002"
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,32 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded (no Village key). Shape from Village's OpenAPI response schema `enrich_person_email` 200 (2026-12-15): a fictional person with two addresses on example.com.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.village.ai/v2/people/enrich/emails",
+                "body": {
+                    "linkedin_url": "https://www.linkedin.com/in/alex-sample-example",
+                    "search_deeper": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "email": "alex.sample@example.com",
+                        "emails": [
+                            "alex.sample@example.com",
+                            "a.sample@example.com"
+                        ],
+                        "linkedin_url": "https://www.linkedin.com/in/alex-sample-example"
+                    },
+                    "metadata": {
+                        "request_id": "req_synthetic_0002"
+                    }
+                }
+            }
+        }
+    ]
+}

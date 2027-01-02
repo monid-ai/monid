@@ -1,0 +1,81 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded (no Village key). Shape from Village's OpenAPI response schema `enrich_person` 200 (2026-12-15): a fictional profile; the same body serves both modes, since the answer carries no cached/real-time flag.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.village.ai/v2/people/enrich",
+                "body": {
+                    "linkedin_url": "https://www.linkedin.com/in/alex-sample-example",
+                    "mode": "realtime_only"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "full_name": "Alex Sample",
+                        "linkedin_url": "https://www.linkedin.com/in/alex-sample-example",
+                        "avatar": "https://images.example.com/alex-sample.jpg",
+                        "headline": "VP Engineering at Northwind Analytics",
+                        "location": {
+                            "city": "Berlin",
+                            "state": null,
+                            "country": "Germany"
+                        },
+                        "work_relevant": {
+                            "title": "VP Engineering",
+                            "start_date": "2021-03-01",
+                            "end_date": null,
+                            "company": {
+                                "name": "Northwind Analytics",
+                                "domain": "example.com",
+                                "linkedin_url": "https://www.linkedin.com/company/northwind-analytics-example"
+                            },
+                            "description": null,
+                            "location": "Berlin"
+                        },
+                        "work_history": [
+                            {
+                                "title": "VP Engineering",
+                                "start_date": "2021-03-01",
+                                "end_date": null,
+                                "company": {
+                                    "name": "Northwind Analytics",
+                                    "domain": "example.com"
+                                },
+                                "description": null,
+                                "location": "Berlin"
+                            },
+                            {
+                                "title": "Engineering Manager",
+                                "start_date": "2016-05-01",
+                                "end_date": "2021-02-01",
+                                "company": {
+                                    "name": "Contoso Ledger",
+                                    "domain": "example.org"
+                                },
+                                "description": null,
+                                "location": "London"
+                            }
+                        ],
+                        "education_history": [
+                            {
+                                "institute": "Example University",
+                                "degree": "Master's",
+                                "field_of_study": "Computer Science",
+                                "start_date": "2010-09-01",
+                                "end_date": "2012-07-01"
+                            }
+                        ],
+                        "last_enrichment_at": "2026-12-15T10:00:00.000Z"
+                    },
+                    "metadata": {
+                        "request_id": "req_synthetic_0002"
+                    }
+                }
+            }
+        }
+    ]
+}
