@@ -1,0 +1,31 @@
+{
+    "name": "synthetic-search-empty",
+    "description": "Real SerpApi HTTP 200 empty-results response (engine=google_light&q=Coffee&start=900, 2026-12-25). SerpApi still bills 1 search.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?engine=google_light&q=Coffee&start=900&source=monid&api_key=test-key"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "6b2da7203680707c946fb01a",
+                        "status": "Success"
+                    },
+                    "search_parameters": {
+                        "engine": "google_light",
+                        "q": "Coffee",
+                        "google_domain": "google.com",
+                        "hl": "en",
+                        "gl": "us",
+                        "start": 900,
+                        "device": "desktop"
+                    },
+                    "error": "Google Light hasn't returned any results for this query."
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,50 @@
+{
+    "name": "synthetic-google-ok",
+    "description": "Real SerpApi GET /search?engine=google&q=Coffee&num=2 response (2026-12-25, trimmed to 2 organic results, request URL bound to test-key). Bills 1 search.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?engine=google&q=Coffee&num=2&source=monid&api_key=test-key"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "search_metadata": {
+                        "id": "6b2da1b40781060513f49f12",
+                        "status": "Success",
+                        "created_at": "2026-12-24 22:50:28 UTC",
+                        "total_time_taken": 0.98
+                    },
+                    "search_parameters": {
+                        "engine": "google",
+                        "q": "Coffee",
+                        "google_domain": "google.com",
+                        "device": "desktop"
+                    },
+                    "search_information": {
+                        "query_displayed": "Coffee",
+                        "total_results": 178,
+                        "time_taken_displayed": 0.3
+                    },
+                    "organic_results": [
+                        {
+                            "position": 1,
+                            "title": "Coffee",
+                            "link": "https://en.wikipedia.org/wiki/Coffee",
+                            "displayed_link": "https://en.wikipedia.org \u203a wiki \u203a Coffee",
+                            "snippet": "Coffee is a beverage brewed from roasted, ground coffee beans. Dark-colored and bitter, coffee has a stimulating effect on humans due to its caffeine content; ..."
+                        },
+                        {
+                            "position": 2,
+                            "title": "What is coffee? - NCA - About Coffee",
+                            "link": "https://www.aboutcoffee.org/origins/what-is-coffee/",
+                            "displayed_link": "https://www.aboutcoffee.org \u203a Origins",
+                            "snippet": "What is coffee made of? Learn about the coffee tree, its lifespan, how it produces coffee beans, and the two most common coffee species, arabica and ..."
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

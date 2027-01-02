@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-unauthorized",
+    "description": "Real SerpApi HTTP 401 invalid-key error envelope (2026-12-25). Zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?engine=google&q=test&source=monid&api_key=test-key"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "Invalid API key. Your API key should be here: https://serpapi.com/manage-api-key"
+                }
+            }
+        }
+    ]
+}

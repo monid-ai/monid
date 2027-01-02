@@ -1,0 +1,16 @@
+{
+    "name": "synthetic-search-index-md",
+    "description": "Real SerpApi GET /search?engine=search_index&q=Coffee&num=2&output=md Markdown response (2026-12-25, trimmed). Bills 1 search.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?engine=search_index&q=Coffee&num=2&output=md&source=monid&api_key=test-key"
+            },
+            "res": {
+                "status": 200,
+                "body": "Coffee\nhttps://en.wikipedia.org/wiki/Coffee\nThe global coffee industry was worth US$495.50 billion in 2023.[8] In 2023, Brazil was the leading grower of coffee beans, producing 31% of the world's total, followed by Vietnam. \u2026 Coffee is a beverage brewed from roasted, ground coffee beans. Dark-colored and bitter, coffee has a stimulating effect on humans due to its caffeine content; however decaffeinated coffee is also commercially available. There are also various coffee substitutes. Coffee production begins when the seeds from coffee cherries, the Coffea plant's fruits, are separated to produce unroasted green coffee beans. \u2026 Coffee is brewed from the ground roasted beans, which are typically steeped in hot water before being filtered out. It is usually served hot, although chilled or iced coffee is common. \u2026 Though coffee has become a global commodity, it has a history tied to food traditions around the Red Sea. \u2026 The two most commonly grown coffee bean types are C. arabica and C. robusta.[7] Coffee plants are cultivated in over 70 countries, primarily in the equatorial regions of the Americas, Southeast Asia, the Indian subcontinent, and Africa. Green, unroasted coffee is traded as an agricultural commodity. \u2026 Critics of the coffee industry have pointed to its negative impact on the environment, including clearing of land for coffee growing and water use. \u2026 Main article: History of coffee\n\nCoffee&Fruity\nhttp://www.coffee.com/\nAddress: \u0e15\u0e25\u0e32\u0e14\u0e21\u0e32\u0e23\u0e27\u0e22 Rama II Rd, Samae Dam, Bang Khun Thian, Bangkok 10150, Thailand \u2026 Phone: +66 94 650 9942 \u2026 Website: http://www.coffee.com/"
+            }
+        }
+    ]
+}
