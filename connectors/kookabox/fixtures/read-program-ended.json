@@ -1,0 +1,16 @@
+{
+    "name": "kookabox-read-program-ended",
+    "description": "The rest, from a cursor: ends with an end line.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/boxes/a1b2c3d4e5f6/programs/prg_a60e3c4446aa/output?cursor=6"
+            },
+            "res": {
+                "status": 200,
+                "body": "{\"type\":\"ping\"}\n{\"type\":\"stdout\",\"data\":\"done\\n\",\"cursor\":\"11\"}\n{\"type\":\"end\",\"exit_code\":0,\"ended_by\":\"itself\"}\n"
+            }
+        }
+    ]
+}

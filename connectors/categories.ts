@@ -413,6 +413,14 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "level, benefits, visa filings, and more.",
     },
     {
+        // Linux machines an agent runs code in (kookabox).
+        id: "code-sandboxes",
+        displayName: "Code Sandboxes",
+        description:
+            "Isolated Linux machines an agent runs commands and code in, " +
+            "keeps files in and serves apps from.",
+    },
+    {
         id: "macro",
         displayName: "Macro & Rates",
         description:

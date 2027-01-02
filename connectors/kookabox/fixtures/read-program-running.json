@@ -1,0 +1,16 @@
+{
+    "name": "kookabox-read-program-running",
+    "description": "Output so far: ends with a more line.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/boxes/a1b2c3d4e5f6/programs/prg_a60e3c4446aa/output"
+            },
+            "res": {
+                "status": 200,
+                "body": "{\"type\":\"ping\"}\n{\"type\":\"stdout\",\"data\":\"ready\\n\",\"cursor\":\"6\"}\n{\"type\":\"more\",\"cursor\":\"6\"}\n"
+            }
+        }
+    ]
+}
