@@ -211,8 +211,11 @@ requests to that same origin. The base URL must not carry a path (the compiler
 refuses one): put the prefix in each `utils.http` path.
 
 The def declares WHAT the resource is (`data` — the stored-snapshot schema),
+where its operations go (`request.baseUrl` overrides the provider's origin),
 what the PLATFORM may do unprompted (`lifecycle.verify` / `lifecycle.release` /
 `lifecycle.refresh?` — effectful fns with the lifecycle posture: `utils.http`
+against the resolved resource origin, throw = retriable `RESOURCE_OP_FAILED`), its
+always-live reads (`views: {<kind>: {label?, read}}`), and its RATE CARD
 against the resolved resource origin, throw = retriable `RESOURCE_OP_FAILED`),
 its always-live reads (`views: {<kind>: {label?, read}}`), and its RATE CARD
 (`usage` — REQUIRED, pure data; this repo reports, the broker prices, the host

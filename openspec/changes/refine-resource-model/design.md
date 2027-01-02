@@ -188,3 +188,14 @@ retry stays (`approveHigherPrice: true` would auto-accept unbounded price
 changes). `subscribe` via saperly's NEW workspace-webhooks API
 (`POST /workspaces/{slug}/webhooks`) is deferred until the host supplies
 the workspace slug. `meta.notes` money warnings stay.
+
+## D48 — Resource operations may use their own origin
+
+`ResourceDef.request.baseUrl` overrides the provider's `request.baseUrl`
+for lifecycle, view, and reconciliation operations. Auth injection and
+request timeouts remain provider-fused. The engine's same-origin rule is
+relative to the compiled resource URL: credentials are injected for that
+resolved resource origin and withheld from absolute cross-origin calls.
+The compiled resource document continues to carry the resolved URL in its
+existing `request.url` field; resource docs and fns are floored at
+`resources_since: 0.6.0`.

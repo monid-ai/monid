@@ -1209,10 +1209,8 @@ export async function compileBundle(
 
 /**
  * Compile ONE resource def → zResourceDoc (design D30). Resources fuse
- * their PROVIDER's execution identity (auth inject + credential shape,
- * request origin, request timeout) — a resource def declares none of it,
- * so a provider hosting resources MUST resolve auth.inject and
- * request.baseUrl at the provider level. Every fn stamps
+ * their PROVIDER's auth injector, credential shape, and request timeout;
+ * the request origin resolves resource → provider. Every fn stamps
  * `schema.resources_since` (the resource family IS the surface).
  */
 /**
