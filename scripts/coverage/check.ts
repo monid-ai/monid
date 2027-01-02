@@ -42,10 +42,23 @@ const readBundle = async (path: string) =>
 
 async function fnScripts(dir: string): Promise<ScriptCoverage[]> {
     const scripts: ScriptCoverage[] = [];
+    // Bound open files and discard unrelated records before the next batch.
+    const batchSize = 32;
+    const batch: string[] = [];
+    const readBatch = async () => {
+        const texts = await Promise.all(
+            batch.map((path) => Deno.readTextFile(path)),
+        );
+        for (const text of texts) {
+            if (text.includes(FN_URL)) scripts.push(JSON.parse(text));
+        }
+        batch.length = 0;
+    };
     for await (const file of Deno.readDir(dir)) {
-        const text = await Deno.readTextFile(join(dir, file.name));
-        if (text.includes(FN_URL)) scripts.push(JSON.parse(text));
+        batch.push(join(dir, file.name));
+        if (batch.length === batchSize) await readBatch();
     }
+    if (batch.length) await readBatch();
     return scripts;
 }
 
