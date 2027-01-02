@@ -1,0 +1,35 @@
+{
+    "name": "quote-ok",
+    "description": "RECORDED 2026-12-14 against prod with a Transcribe so test key (`deno task record transcribe-so#quotes quote-ok --no-trim`, YouTube jNQXAC9IVRw \"Me at the zoo\", 19 s, public). Kept verbatim: one call, free (a quote charges nothing). The test account is on a plan with included hours, so retail_usd reads 0 here; a pay-as-you-go account reads billed_minutes x $1/60. {{request.url}} binds the endpoint's compiled request url.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "source": "youtube",
+                    "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+                    "language": "auto"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "transcription_id": 97766,
+                    "duration_seconds": 19,
+                    "billed_minutes": 1,
+                    "retail_usd": 0,
+                    "retail_usd_per_min": 0.0167,
+                    "retail_usd_per_hour": 1,
+                    "subscription_tier": "pro",
+                    "pipeline_code": "standard",
+                    "language": "auto",
+                    "title": "Me at the zoo",
+                    "detected_language": null,
+                    "expires_at": "2026-12-14T08:26:17.579Z",
+                    "addons": []
+                }
+            }
+        }
+    ]
+}
