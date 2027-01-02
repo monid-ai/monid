@@ -1,0 +1,58 @@
+{
+    "name": "synthetic-enrich-profile",
+    "description": "POST /enrich/profile with profile, work email, personal email and phone, all four found. The receipt credits_used 2 counts the records alone (profile 1 + work email 1); the personal email and the phone draw on contact credits. Synthetic: the documented response shape with an invented person.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.dataforb2b.ai/enrich/profile"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "profile": {
+                        "id": "prof_synthetic0001",
+                        "first_name": "Jane",
+                        "last_name": "Example",
+                        "headline": "Software Engineer at Example Robotics",
+                        "location": "Springfield, United States",
+                        "country": "US",
+                        "industry": "Software Development",
+                        "profile_language": "en_US",
+                        "last_updated": "2026-12-01T00:00:00Z",
+                        "experience": [
+                            {
+                                "company": {
+                                    "id": "org_synthetic0001",
+                                    "name": "Example Robotics",
+                                    "url": "https://example.com/robotics",
+                                    "industry": "computer software",
+                                    "size": "51-200"
+                                },
+                                "title": "Software Engineer",
+                                "start_date": "2020-01",
+                                "end_date": null,
+                                "is_current": true
+                            }
+                        ],
+                        "education": [],
+                        "skills": [],
+                        "languages": []
+                    },
+                    "work_email": "user@example.com",
+                    "work_email_provider": "google",
+                    "work_email_company": {
+                        "id": "org_synthetic0001",
+                        "name": "Example Robotics",
+                        "is_main_role": true
+                    },
+                    "personal_email": "user@example.com",
+                    "phone": "+1 000 000 0000",
+                    "git_profile": null,
+                    "results": null,
+                    "credits_used": 2
+                }
+            }
+        }
+    ]
+}
