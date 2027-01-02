@@ -29,6 +29,13 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description: "Search and monitor news coverage.",
     },
     {
+        id: "risk-events",
+        displayName: "Risk Events",
+        description:
+            "Security, conflict, hazard, and disruption events with place, " +
+            "date, and sources.",
+    },
+    {
         id: "company-enrichment",
         displayName: "Company Enrichment",
         description:
