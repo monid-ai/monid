@@ -1,0 +1,158 @@
+{
+    "name": "synthetic-patent-prior-art-timeline",
+    "description": "Synthetic B036 snapshot from the public UnitCostLab catalog, analyzed offline. The elapsed time and remaining balance are simulated. No paid request was made.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "product": "patent-prior-art-timeline",
+                    "input": {
+                        "topic": "Example optical alignment mechanism",
+                        "cutoff_on": "2026-03-15",
+                        "required_features": [
+                            "sensor",
+                            "feedback"
+                        ],
+                        "samples": [
+                            {
+                                "observed_at": "2026-04-15T10:00:00Z",
+                                "records": [
+                                    {
+                                        "kind": "patent",
+                                        "family_id": "F1",
+                                        "publication_id": "US20260000001A1",
+                                        "priority_on": "2023-08-10",
+                                        "filed_on": "2024-08-09",
+                                        "published_on": "2026-04-02"
+                                    },
+                                    {
+                                        "kind": "arxiv",
+                                        "arxiv_id": "2602.00001v2",
+                                        "published_on": "2026-03-20",
+                                        "features": [
+                                            "sensor",
+                                            "feedback"
+                                        ]
+                                    },
+                                    {
+                                        "kind": "news",
+                                        "url": "https://press.example/story?utm_source=feed",
+                                        "published_on": "2026-02-21"
+                                    }
+                                ]
+                            },
+                            {
+                                "observed_at": "2026-04-22T10:00:00Z",
+                                "records": [
+                                    {
+                                        "kind": "patent",
+                                        "family_id": "F1",
+                                        "publication_id": "EP1234567A1",
+                                        "priority_on": "2023-08-10",
+                                        "filed_on": "2024-08-09",
+                                        "published_on": "2026-03-01",
+                                        "features": [
+                                            "sensor",
+                                            "feedback"
+                                        ],
+                                        "locator": "Claim 2"
+                                    },
+                                    {
+                                        "kind": "arxiv",
+                                        "arxiv_id": "2602.00001v1",
+                                        "submitted_on": "2026-02-01",
+                                        "published_on": "2026-02-03",
+                                        "features": [
+                                            "sensor"
+                                        ]
+                                    },
+                                    {
+                                        "kind": "news",
+                                        "url": "https://press.example/story",
+                                        "published_on": "2026-02-21"
+                                    },
+                                    {
+                                        "kind": "patent",
+                                        "family_id": "F2",
+                                        "publication_id": "WO2025000001A1",
+                                        "priority_on": "2021-02-01",
+                                        "filed_on": "2022-01-10"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "product": "patent-prior-art-timeline",
+                    "as_of": "2026-04-22T10:00:00.000Z",
+                    "elapsed_ms": 1,
+                    "coverage_complete": true,
+                    "sample_count": 2,
+                    "result": {
+                        "topic": "Example optical alignment mechanism",
+                        "as_of": "2026-04-22T10:00:00.000Z",
+                        "earliest_public_on": "2026-02-03",
+                        "review": {
+                            "action": "COMPARE_EARLIER_DISCLOSURE",
+                            "cutoff_on": "2026-03-15",
+                            "earlier_documents": 3,
+                            "same_day_documents": 0,
+                            "matching_documents": 1,
+                            "focus": {
+                                "kind": "patent",
+                                "published_on": "2026-03-01",
+                                "verify_url": "https://patents.google.com/patent/EP1234567A1",
+                                "locator": "Claim 2",
+                                "matched_features": [
+                                    "sensor",
+                                    "feedback"
+                                ],
+                                "missing_features": []
+                            }
+                        },
+                        "timeline": [
+                            {
+                                "kind": "arxiv",
+                                "reference": "2602.00001v1",
+                                "published_on": "2026-02-03"
+                            },
+                            {
+                                "kind": "news",
+                                "reference": "https://press.example/story",
+                                "published_on": "2026-02-21"
+                            },
+                            {
+                                "kind": "patent",
+                                "reference": "EP1234567A1",
+                                "published_on": "2026-03-01",
+                                "priority_on": "2023-08-10",
+                                "filed_on": "2024-08-09",
+                                "family_id": "F1"
+                            }
+                        ],
+                        "unique_disclosures": 3,
+                        "omitted_later_entries": 0,
+                        "additional_family_members_or_versions": 2,
+                        "repeated_documents": 1,
+                        "excluded": {
+                            "undated_records": 1,
+                            "future_records": 0,
+                            "conflicting_documents": 0
+                        },
+                        "limitation": "Supplied evidence only. Review counts individual documents, timeline groups families and versions. Same-day order is unknown. No legal conclusion."
+                    },
+                    "credits_charged": 12,
+                    "credits_remaining": 123,
+                    "charged": true,
+                    "ledger_unit_version": "cent_v2"
+                }
+            }
+        }
+    ]
+}

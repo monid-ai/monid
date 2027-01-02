@@ -1,0 +1,145 @@
+{
+    "name": "synthetic-funded-hiring-velocity-monitor",
+    "description": "Synthetic B009 snapshot from the public UnitCostLab catalog, analyzed offline. The elapsed time and remaining balance are simulated. No paid request was made.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "product": "funded-hiring-velocity-monitor",
+                    "input": {
+                        "event": {
+                            "company_id": "company-17",
+                            "employer_domain": "orbit.example",
+                            "region": "US-WA",
+                            "kind": "funding",
+                            "funding_id": "round-08",
+                            "occurred_at": "2026-05-03T09:00:00-07:00"
+                        },
+                        "samples": [
+                            {
+                                "company_id": "company-17",
+                                "employer_domain": "orbit.example",
+                                "region": "US-WA",
+                                "observed_at": "2026-05-02T18:00:00Z",
+                                "complete": true,
+                                "job_ids": [
+                                    "R1",
+                                    "R2"
+                                ]
+                            },
+                            {
+                                "company_id": "company-17",
+                                "employer_domain": "orbit.example",
+                                "region": "US-WA",
+                                "observed_at": "2026-05-04T18:00:00Z",
+                                "complete": false,
+                                "job_ids": []
+                            },
+                            {
+                                "company_id": "company-17",
+                                "employer_domain": "orbit.example",
+                                "region": "US-WA",
+                                "observed_at": "2026-05-05T18:00:00Z",
+                                "complete": true,
+                                "job_ids": [
+                                    "R2",
+                                    "R2",
+                                    "R3",
+                                    "R4"
+                                ]
+                            },
+                            {
+                                "company_id": "subsidiary-1",
+                                "employer_domain": "orbit.example",
+                                "region": "US-WA",
+                                "observed_at": "2026-05-06T18:00:00Z",
+                                "complete": true,
+                                "job_ids": [
+                                    "S1"
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "product": "funded-hiring-velocity-monitor",
+                    "as_of": "2026-05-06T18:00:00.000Z",
+                    "elapsed_ms": 1,
+                    "coverage_complete": false,
+                    "sample_count": 4,
+                    "result": {
+                        "event": {
+                            "kind": "funding",
+                            "funding_id": "round-08",
+                            "occurred_at": "2026-05-03T09:00:00-07:00",
+                            "company_id": "company-17",
+                            "employer_domain": "orbit.example",
+                            "region": "US-WA"
+                        },
+                        "as_of": "2026-05-06T18:00:00.000Z",
+                        "excluded": {
+                            "other_employer": 1,
+                            "other_region": 0,
+                            "incomplete": 1,
+                            "at_event": 0
+                        },
+                        "coverage_gap": true,
+                        "before": {
+                            "observed_at": "2026-05-02T18:00:00.000Z",
+                            "postings": 2,
+                            "source": "normalized",
+                            "collapsed_posts": 0,
+                            "excluded_unlisted": 0
+                        },
+                        "after": {
+                            "observed_at": "2026-05-05T18:00:00.000Z",
+                            "postings": 3,
+                            "source": "normalized",
+                            "collapsed_posts": 1,
+                            "excluded_unlisted": 0
+                        },
+                        "limitation": "Observed openings only. First publication can be a repost. No inference of hires, a freeze or event causality.",
+                        "status": "COMPARABLE",
+                        "action": "VERIFY_NEW_OPENINGS",
+                        "added": 2,
+                        "removed": 1,
+                        "net_postings": 1,
+                        "added_id_examples": [
+                            "R3",
+                            "R4"
+                        ],
+                        "removed_id_examples": [
+                            "R1"
+                        ],
+                        "additions": {
+                            "returning": 0,
+                            "region_entered": 0,
+                            "published_after_event": 0,
+                            "already_published": 0,
+                            "undated": 2
+                        },
+                        "moved_out_of_region": 0,
+                        "trend": {
+                            "peak_net_postings": 1,
+                            "first_increase_at": "2026-05-05T18:00:00.000Z",
+                            "hours_to_first_observed_increase": 50,
+                            "sustained_additions_24h": 0,
+                            "sustained_published_after_event": 0,
+                            "net_change_pct": 50
+                        },
+                        "department_changes": []
+                    },
+                    "credits_charged": 8,
+                    "credits_remaining": 123,
+                    "charged": true,
+                    "ledger_unit_version": "cent_v2"
+                }
+            }
+        }
+    ]
+}

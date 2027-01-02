@@ -1,0 +1,28 @@
+{
+    "name": "provider-error-400",
+    "description": "Recorded HTTP 400 validation error when neither hts_code nor product_description is provided.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "unit_fob_usd": 2.4,
+                    "quantity": 500
+                }
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": "VALIDATION_ERROR",
+                    "issues": [
+                        {
+                            "path": "hts_code",
+                            "message": "Provide at least one of hts_code or product_description"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

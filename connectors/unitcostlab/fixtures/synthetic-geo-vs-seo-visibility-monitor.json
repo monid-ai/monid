@@ -1,0 +1,244 @@
+{
+    "name": "synthetic-geo-vs-seo-visibility-monitor",
+    "description": "Synthetic B001 snapshot from the public UnitCostLab catalog, analyzed offline. The elapsed time and remaining balance are simulated. No paid request was made.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "product": "geo-vs-seo-visibility-monitor",
+                    "input": {
+                        "site_domain": "guide.example",
+                        "samples": [
+                            {
+                                "query_id": "carry-on",
+                                "observed_at": "2026-06-01T09:00:00Z",
+                                "model": "answer-v1",
+                                "market": "US-en",
+                                "source_id": "anyapi.bright-data",
+                                "organic_urls": [
+                                    "https://shop.example/bags",
+                                    "https://guide.example/bags"
+                                ],
+                                "visible_citations": [
+                                    "https://shop.example/bags"
+                                ],
+                                "background_links": [
+                                    "https://guide.example/bags"
+                                ]
+                            },
+                            {
+                                "query_id": "carry-on",
+                                "observed_at": "2026-06-01T12:00:00Z",
+                                "model": "answer-v1",
+                                "market": "US-en",
+                                "source_id": "anyapi.bright-data",
+                                "organic_urls": [
+                                    "https://shop.example/bags",
+                                    "https://guide.example/bags"
+                                ],
+                                "visible_citations": [],
+                                "background_links": [
+                                    "https://guide.example/bags"
+                                ]
+                            },
+                            {
+                                "query_id": "carry-on",
+                                "observed_at": "2026-06-02T09:00:00Z",
+                                "model": "answer-v1",
+                                "market": "US-en",
+                                "source_id": "anyapi.bright-data",
+                                "organic_urls": [
+                                    "https://shop.example/bags",
+                                    "https://guide.example/bags"
+                                ],
+                                "visible_citations": [
+                                    "https://shop.example/bags"
+                                ],
+                                "background_links": [
+                                    "https://guide.example/bags"
+                                ]
+                            },
+                            {
+                                "query_id": "daypack",
+                                "observed_at": "2026-06-02T10:00:00Z",
+                                "model": "answer-v1",
+                                "market": "US-en",
+                                "source_id": "anyapi.bright-data",
+                                "organic_urls": [
+                                    "https://shop.example/bags",
+                                    "https://guide.example/bags"
+                                ],
+                                "visible_citations": [
+                                    "https://guide.example/bags"
+                                ],
+                                "background_links": []
+                            }
+                        ]
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "product": "geo-vs-seo-visibility-monitor",
+                    "as_of": "2026-06-02T10:00:00.000Z",
+                    "elapsed_ms": 1,
+                    "coverage_complete": true,
+                    "sample_count": 4,
+                    "result": {
+                        "decision": {
+                            "recurring_gaps": 1,
+                            "action": "REVIEW_PAGE",
+                            "focus": {
+                                "query_id": "carry-on",
+                                "model": "answer-v1",
+                                "market": "US-en",
+                                "source_id": "anyapi.bright-data",
+                                "page": "https://guide.example/bags",
+                                "reason": "RETRIEVED_NOT_CITED",
+                                "gap_days": 2,
+                                "last_rank": 2,
+                                "last_cited": null,
+                                "retrieved_on_gap_days": 2,
+                                "retrieval_measured_days": 2,
+                                "comparison_page": "https://shop.example/bags",
+                                "comparison_days": 2,
+                                "comparison_domain": "shop.example"
+                            },
+                            "next": "Compare the answer, dated evidence and sources on both pages. Retest the same question after one edit."
+                        },
+                        "site_domain": "guide.example",
+                        "as_of": "2026-06-02T10:00:00.000Z",
+                        "low_backlink_max": null,
+                        "groups": [
+                            {
+                                "query_id": "carry-on",
+                                "model": "answer-v1",
+                                "market": "US-en",
+                                "source_id": "anyapi.bright-data",
+                                "samples": 3,
+                                "comparison_basis": "SEARCH_SURFACE",
+                                "visible": {
+                                    "observed": 3,
+                                    "hits": 0,
+                                    "rate": 0
+                                },
+                                "background": {
+                                    "observed": 3,
+                                    "hits": 3,
+                                    "rate": 1
+                                },
+                                "organic": {
+                                    "observed": 3,
+                                    "hits": 3,
+                                    "rate": 1,
+                                    "best_rank": 2
+                                },
+                                "paired": {
+                                    "organic_only": 3,
+                                    "citation_only": 0,
+                                    "both": 0,
+                                    "neither": 0
+                                },
+                                "cross_day": {
+                                    "measured_days": 2,
+                                    "pairs": 2,
+                                    "agreement": 1,
+                                    "status": "CONSISTENTLY_UNCITED"
+                                },
+                                "gap_page_count": 1,
+                                "gap_pages": [
+                                    {
+                                        "url": "https://guide.example/bags",
+                                        "best_rank": 2,
+                                        "missed_samples": 3,
+                                        "gap_days": 2,
+                                        "cited_samples": 0
+                                    }
+                                ]
+                            },
+                            {
+                                "query_id": "daypack",
+                                "model": "answer-v1",
+                                "market": "US-en",
+                                "source_id": "anyapi.bright-data",
+                                "samples": 1,
+                                "comparison_basis": "SEARCH_SURFACE",
+                                "visible": {
+                                    "observed": 1,
+                                    "hits": 1,
+                                    "rate": 1
+                                },
+                                "background": {
+                                    "observed": 1,
+                                    "hits": 0,
+                                    "rate": 0
+                                },
+                                "organic": {
+                                    "observed": 1,
+                                    "hits": 1,
+                                    "rate": 1,
+                                    "best_rank": 2
+                                },
+                                "paired": {
+                                    "organic_only": 0,
+                                    "citation_only": 0,
+                                    "both": 1,
+                                    "neither": 0
+                                },
+                                "cross_day": {
+                                    "measured_days": 1,
+                                    "pairs": 0,
+                                    "agreement": null,
+                                    "status": "INSUFFICIENT_DAYS"
+                                },
+                                "gap_page_count": 0,
+                                "gap_pages": []
+                            }
+                        ],
+                        "omitted_groups": 0,
+                        "backlinks": [
+                            {
+                                "model": "answer-v1",
+                                "market": "US-en",
+                                "source_id": "anyapi.bright-data",
+                                "compared_queries": 0,
+                                "retested_queries": 0,
+                                "three_queries_retested": false,
+                                "daily_count": 2,
+                                "daily": [
+                                    {
+                                        "day": "2026-06-01",
+                                        "status": "MISSING",
+                                        "count": null,
+                                        "samples": 2,
+                                        "compared_queries": 0,
+                                        "cited_queries": null,
+                                        "low_backlink_pages": null
+                                    },
+                                    {
+                                        "day": "2026-06-02",
+                                        "status": "MISSING",
+                                        "count": null,
+                                        "samples": 2,
+                                        "compared_queries": 0,
+                                        "cited_queries": null,
+                                        "low_backlink_pages": null
+                                    }
+                                ]
+                            }
+                        ],
+                        "omitted_backlink_scopes": 0,
+                        "limitation": "UTC days. Agreement measures domain presence. Gaps compare exact top-ten pages. Null means unavailable. Samples do not establish causation."
+                    },
+                    "credits_charged": 12,
+                    "credits_remaining": 123,
+                    "charged": true,
+                    "ledger_unit_version": "cent_v2"
+                }
+            }
+        }
+    ]
+}

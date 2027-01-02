@@ -1,0 +1,159 @@
+{
+    "name": "synthetic-carrier-quotes",
+    "description": "Synthetic 500-deck shipment, priced locally with USITC Rev.24 and FY2027 fees. Exercises cent precision, carrier ranking, HMF and the contribution ceiling without a paid request.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "hts_code": "9504.40.0000",
+                    "origin_country": "CN",
+                    "destination_country": "US",
+                    "unit_fob_usd": 2.4,
+                    "quantity": 500,
+                    "shipping_mode": "express_air",
+                    "freight_quotes_usd": {
+                        "express_air": 750.07,
+                        "air_freight": 640.29,
+                        "ocean_lcl": 639.5
+                    },
+                    "other_costs_usd": 150,
+                    "pricing": {
+                        "sellable_units": 480,
+                        "sale_price_usd": 19.99,
+                        "selling_fee_pct": 12.57,
+                        "fulfillment_per_unit_usd": 2.49,
+                        "target_margin_pct": 30
+                    },
+                    "include_cpsc_recalls": false
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "meta": {
+                        "schema_version": "1.0",
+                        "tariff_schedule_version": "2026HTSRev24",
+                        "effective_as_of": "2026-12-19",
+                        "execution_mode": "deterministic_hts",
+                        "cache_hit": true,
+                        "latency_ms": 1,
+                        "quote_status": "estimate",
+                        "warnings": []
+                    },
+                    "classification": {
+                        "hts_code": "9504.40.00.00",
+                        "description_short": "Playing cards",
+                        "confidence": 1,
+                        "alternatives": [],
+                        "disambiguation": {
+                            "needed": false,
+                            "max_duty_delta_pct": 0,
+                            "question": null,
+                            "impact_summary": null
+                        }
+                    },
+                    "duty_stack": {
+                        "mfn_rate_pct": 0,
+                        "mfn_raw": "Free",
+                        "section_301_list_pct": 0,
+                        "section_301_list_heading": null,
+                        "section_301_forced_labor_pct": 12.5,
+                        "section_301_forced_labor_heading": "9903.05.31",
+                        "section_232_pct": 0,
+                        "section_232_heading": null,
+                        "ieepa_status": "TERMINATED_2026_02_20",
+                        "effective_total_duty_pct": 12.5,
+                        "specific_duty_note": null
+                    },
+                    "customs_clearance": {
+                        "de_minimis_eligible": false,
+                        "de_minimis_reason": "US_SECTION_321_SUSPENDED",
+                        "entry_type": "FORMAL_ENTRY",
+                        "entry_type_triggers": [
+                            "CH99_GT_250"
+                        ],
+                        "mpf_rate_pct": 0.3464,
+                        "mpf_usd": 34.58,
+                        "mpf_min_floor_triggered": true,
+                        "mpf_max_cap_triggered": false,
+                        "mpf_effective_pct": 2.88,
+                        "hmf_usd": 0
+                    },
+                    "logistics": {
+                        "shipping_mode": "express_air",
+                        "actual_weight_kg": null,
+                        "volumetric_weight_kg": null,
+                        "chargeable_weight_kg": null,
+                        "volumetric_divisor": 5000,
+                        "is_volumetric_penalized": false,
+                        "freight_usd": 750.07,
+                        "freight_source": "user_provided",
+                        "packaging_optimization_hint": null
+                    },
+                    "landed_cost_summary": {
+                        "customs_value_fob_usd": 1200,
+                        "total_duty_usd": 150,
+                        "customs_fees_usd": 34.58,
+                        "freight_usd": 750.07,
+                        "other_costs_usd": 150,
+                        "total_landed_cost_usd": 2284.65,
+                        "landed_cost_per_unit_usd": 4.57,
+                        "landed_multiplier_vs_fob": 1.9,
+                        "duty_and_fee_pct_of_fob": 15.38
+                    },
+                    "pricing": {
+                        "sellable_units": 480,
+                        "break_even_price_usd": 8.3,
+                        "target_price_usd": 12.63,
+                        "max_freight_usd": 2780.74,
+                        "contribution_usd": 4909.23,
+                        "margin_pct": 51.1634,
+                        "meets_target": true,
+                        "max_unit_fob_usd": 6.01
+                    },
+                    "shipping_comparison": {
+                        "landed_usd": {
+                            "express_air": 2284.65,
+                            "air_freight": 2174.87,
+                            "ocean_lcl": 2175.58
+                        },
+                        "lowest_mode": "air_freight",
+                        "saving_usd": 109.78,
+                        "basis": "carrier_quotes",
+                        "lowest_meets_target": true,
+                        "lowest_margin_pct": 52.3075,
+                        "lowest_max_unit_fob_usd": 6.2
+                    },
+                    "compliance_red_flags": {
+                        "risk_level": "MEDIUM",
+                        "pga_agencies": [
+                            "CPSC"
+                        ],
+                        "flags": [
+                            {
+                                "code": "CPSC_GAMES_AGE_CHECK",
+                                "agency": "CPSC",
+                                "severity": "MEDIUM",
+                                "summary": "Check intended age and CPC requirements for children’s games."
+                            }
+                        ],
+                        "recall_status": "disabled",
+                        "cpsc_recent_recalls_count": null,
+                        "top_recall_hazards": []
+                    },
+                    "trade_remedy_radar": {
+                        "risk_level": "LOW",
+                        "ad_cvd_status": "CLEAR_IN_SNAPSHOT",
+                        "matched_cases": [],
+                        "transshipment_risk": "LOW",
+                        "transshipment_note": null,
+                        "uflpa_priority_sector": null
+                    },
+                    "disclaimer": "USITC + CBP FY2027 estimate. Excludes AD/CVD. Verify classification and special duties with a broker."
+                }
+            }
+        }
+    ]
+}
