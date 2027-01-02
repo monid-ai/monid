@@ -335,10 +335,30 @@ export function recordingFetch(
     realFetch: typeof fetch,
     sink: RecordedCall[],
 ): typeof fetch {
-    return async (
+    // Reserve a position before starting each fetch. Only the fixture waits
+    // for earlier calls, so callers can consume responses as they arrive.
+    type Slot = { done: boolean; call?: RecordedCall };
+    const pending: Slot[] = [];
+    return async (input, init) => {
+        const slot: Slot = { done: false };
+        pending.push(slot);
+        try {
+            return await capture(input, init, slot);
+        } finally {
+            // A rejected fetch releases its position without recording a call.
+            slot.done = true;
+            while (pending[0]?.done) {
+                const { call } = pending.shift()!;
+                if (call) sink.push(call);
+            }
+        }
+    };
+
+    async function capture(
         input: URL | RequestInfo,
-        init?: RequestInit,
-    ): Promise<Response> => {
+        init: RequestInit | undefined,
+        slot: Slot,
+    ): Promise<Response> {
         const url = typeof input === "string"
             ? input
             : input instanceof URL
@@ -352,7 +372,7 @@ export function recordingFetch(
         const text = await response.text();
         const parsedBody = parseMaybeJson(text);
         const headers = pickRecordedHeaders(response.headers);
-        sink.push({
+        slot.call = {
             req: {
                 method,
                 url,
@@ -363,7 +383,7 @@ export function recordingFetch(
                 ...(headers !== undefined ? { headers } : {}),
                 body: parsedBody !== undefined ? parsedBody : text,
             },
-        });
+        };
         return new Response(
             [204, 205, 304].includes(response.status) ? null : text,
             {
@@ -375,7 +395,7 @@ export function recordingFetch(
                 },
             },
         );
-    };
+    }
 }
 
 function parseMaybeJson(text: string): Json | undefined {

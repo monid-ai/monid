@@ -1,9 +1,10 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { walk } from "@std/fs";
 import { fromFileUrl, join, relative } from "@std/path";
 import {
     pickRecordedHeaders,
     RECORDED_RES_HEADERS,
+    type RecordedCall,
     recordingFetch,
     REDACTED_QUERY_VALUE,
     replayFetch,
@@ -227,6 +228,47 @@ Deno.test("replayFetch: no-content statuses have no response body", async () => 
             assertEquals(response.headers.get("retry-after"), "1");
         }
     }
+});
+
+Deno.test("recordingFetch: replay follows request order when responses finish in reverse", async () => {
+    const first = "https://api.test/first";
+    const second = "https://api.test/second";
+    const gate = Promise.withResolvers<Response>();
+    const calls: RecordedCall[] = [];
+    const record = recordingFetch(
+        async (url) =>
+            url === first ? await gate.promise : new Response("second"),
+        calls,
+    );
+    const pending = record(first);
+    assertEquals(await (await record(second)).text(), "second");
+    gate.resolve(new Response("first"));
+    assertEquals(await (await pending).text(), "first");
+
+    const replay = replayFetch({
+        name: "overlap",
+        description: "Concurrent requests",
+        calls,
+    });
+    assertEquals(await (await replay(first)).json(), "first");
+    assertEquals(await (await replay(second)).json(), "second");
+});
+
+Deno.test("recordingFetch: failed requests leave no gaps or blocked recordings", async () => {
+    const gate = Promise.withResolvers<Response>();
+    const calls: RecordedCall[] = [];
+    const record = recordingFetch(
+        async (url) =>
+            url === "https://api.test/fail"
+                ? await gate.promise
+                : new Response("ok"),
+        calls,
+    );
+    const pending = record("https://api.test/fail");
+    await record("https://api.test/ok");
+    gate.reject(new Error("offline"));
+    await assertRejects(() => pending, Error, "offline");
+    assertEquals(calls.map((call) => call.req.url), ["https://api.test/ok"]);
 });
 
 Deno.test("recordingFetch: no-content responses survive recording and replay", async () => {
