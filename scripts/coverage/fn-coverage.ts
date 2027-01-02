@@ -54,6 +54,7 @@ function returnedFns({ body }: FnNode): FnNode[] {
         if (!ts.isFunctionLike(node)) node.forEachChild(collect);
     };
     collect(body);
+    let checker: ts.TypeChecker | undefined;
     const resolve = (node: ts.Node | undefined): FnNode[] => {
         if (!node) return [];
         if (isFn(node)) return [node];
@@ -62,16 +63,27 @@ function returnedFns({ body }: FnNode): FnNode[] {
             return [...resolve(node.whenTrue), ...resolve(node.whenFalse)];
         }
         if (!ts.isIdentifier(node)) return [];
-        const local = own.find((other) =>
-            (ts.isVariableDeclaration(other) ||
-                ts.isFunctionDeclaration(other)) &&
-            other.name?.getText() === node.text
-        );
-        return resolve(
-            local && ts.isVariableDeclaration(local)
-                ? local.initializer
-                : local,
-        );
+        // Only factories returning a local name need symbol resolution.
+        // Separate branches can each declare a hook with the same name.
+        if (!checker) {
+            const file = body.getSourceFile();
+            const options = {
+                noLib: true,
+                allowJs: true,
+                noResolve: true,
+                types: [],
+            };
+            checker = ts.createProgram([file.fileName], options, {
+                ...ts.createCompilerHost(options),
+                getSourceFile: (name) =>
+                    name === file.fileName ? file : undefined,
+            }).getTypeChecker();
+        }
+        const local = checker.getSymbolAtLocation(node)?.valueDeclaration;
+        if (local && ts.isVariableDeclaration(local)) {
+            return resolve(local.initializer);
+        }
+        return local && ts.isFunctionDeclaration(local) ? [local] : [];
     };
     const returned = ts.isBlock(body)
         ? own.filter(ts.isReturnStatement).map((node) => node.expression)
