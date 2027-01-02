@@ -1,0 +1,40 @@
+{
+    "name": "widulex-metric_address-recorded",
+    "description": "Recorded and hand-minimized widulex#mcp/metric_address response (2026-12-31): arrays capped at 2 items, request body shows the defaulted arguments the engine sends.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "metric_address",
+                        "arguments": {
+                            "address": "0x06a75ec1fd73c61569b43308759068e4f7785462",
+                            "window": "30d"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"source\":\"metric.widulex.xyz\",\"data_through\":\"2026-12-31T06:27:11Z\",\"address\":\"0x06a75ec1fd73c61569b43308759068e4f7785462\",\"window\":\"30d\",\"earned_usd\":1741.09,\"pnl_usd\":379.99,\"apr_pct\":132.2934,\"value_start_usd\":0,\"value_end_usd\":3099.99,\"deposited_usd\":3701.75,\"withdrawn_usd\":981.74,\"avg_capital_usd\":2401.85,\"active_days\":2,\"in_range_pct\":100,\"in_range_hours\":39.7,\"open_hours\":39.7,\"n_pools\":2,\"pools\":[{\"pool\":\"0xf66bdcf224f8deadb1ac605e2d27beacf8007a4d\",\"earned_usd\":1684.27,\"pnl_usd\":429,\"apr_pct\":226.1707,\"value_end_usd\":1014.42,\"avg_capital_usd\":1359.06,\"in_range_pct\":100,\"in_range_hours\":31.5,\"open_hours\":31.5,\"in_range\":true,\"bin_min\":-15,\"bin_max\":14,\"range_low_pct\":-0.3,\"range_high_pct\":0.3,\"pool_dev_pct\":0.1146},{\"pool\":\"0x256e0f9fc2e089023b823eb90bd1b3e86edda12f\",\"earned_usd\":56.82,\"pnl_usd\":-49.01,\"apr_pct\":9.9436,\"value_end_usd\":2085.58,\"avg_capital_usd\":2085.58,\"in_range_pct\":100,\"in_range_hours\":8.3,\"open_hours\":8.3,\"in_range\":true,\"bin_min\":-10,\"bin_max\":9,\"range_low_pct\":-0.7,\"range_high_pct\":0.7,\"pool_dev_pct\":0.3148}]}"
+                            }
+                        ],
+                        "isError": false
+                    }
+                }
+            }
+        }
+    ]
+}

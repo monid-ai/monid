@@ -1,0 +1,41 @@
+{
+    "name": "widulex-metric_pool-recorded",
+    "description": "Recorded and hand-minimized widulex#mcp/metric_pool response (2026-12-31): arrays capped at 2 items, request body shows the defaulted arguments the engine sends.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "metric_pool",
+                        "arguments": {
+                            "pool": "0x958bab08945eb575b08c3073e52fd430dac3b0fc",
+                            "window": "30d",
+                            "limit": 10
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"source\":\"metric.widulex.xyz\",\"data_through\":\"2026-12-31T06:27:11Z\",\"window\":{\"start\":\"2026-12-01\",\"end\":\"2026-12-30\",\"days\":30,\"basis\":\"UTC complete days\"},\"pool\":\"0x958bab08945eb575b08c3073e52fd430dac3b0fc\",\"pair\":\"WETH/CBBTC\",\"symbols\":[\"WETH\",\"CBBTC\"],\"tvl_end_usd\":850544.04,\"earned_usd\":22978.29,\"pnl_usd\":36160.83,\"n_lps\":125,\"deposited_usd\":15898174.42,\"withdrawn_usd\":15083791.21,\"top_lps\":[{\"address\":\"0x777bd6bdc17d8970a20ce5181f66c3e3333cc980\",\"earned_usd\":628.27,\"pnl_usd\":1600.17,\"apr_pct\":0.3517,\"value_end_usd\":181192.8,\"avg_capital_usd\":130403.65,\"in_range_pct\":69.05,\"in_range\":true},{\"address\":\"0x8247a039d03eeb4ae68f735402c0dcb38ae3751e\",\"earned_usd\":11335.37,\"pnl_usd\":18832.74,\"apr_pct\":1.9,\"value_end_usd\":150469.89,\"avg_capital_usd\":145173.96,\"in_range_pct\":100,\"in_range\":true}]}"
+                            }
+                        ],
+                        "isError": false
+                    }
+                }
+            }
+        }
+    ]
+}

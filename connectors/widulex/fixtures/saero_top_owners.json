@@ -1,0 +1,42 @@
+{
+    "name": "widulex-saero_top_owners-recorded",
+    "description": "Recorded and hand-minimized widulex#mcp/saero_top_owners response (2026-12-31): arrays capped at 2 items, request body shows the defaulted arguments the engine sends.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "saero_top_owners",
+                        "arguments": {
+                            "window": "7d",
+                            "tier": "10k",
+                            "sort": "size",
+                            "limit": 2
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"source\":\"saero.widulex.xyz\",\"data_through\":\"2026-12-30\",\"window\":{\"key\":\"7d\",\"label\":\"7D\",\"days\":7,\"start\":\"2026-12-24\",\"end\":\"2026-12-30\",\"aero_price_usd\":0.4033},\"tier\":{\"k\":\"10k\",\"label\":\"\\u226510K sAERO\",\"min\":10000},\"sort\":\"size\",\"total_matching\":1647,\"owners\":[{\"owner\":\"0x5907fff0d2706577d169d9035ada5482d469ca72\",\"label\":null,\"positions\":1,\"size_saero\":208468751,\"avg_capital_usd\":84075466,\"apr_pct\":15.54,\"earned_usd\":250573.75,\"fees_usd\":250572.59,\"incentives_usd\":1.16,\"active_days\":7,\"moves\":0},{\"owner\":\"0xb34a22d4f12c3888f336f833ad87321d1e97fae8\",\"label\":null,\"positions\":1,\"size_saero\":148209004,\"avg_capital_usd\":59772705,\"apr_pct\":12.47,\"earned_usd\":142986.76,\"fees_usd\":142986.76,\"incentives_usd\":0,\"active_days\":7,\"moves\":0}]}"
+                            }
+                        ],
+                        "isError": false
+                    }
+                }
+            }
+        }
+    ]
+}

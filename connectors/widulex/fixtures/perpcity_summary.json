@@ -1,0 +1,37 @@
+{
+    "name": "widulex-perpcity_summary-recorded",
+    "description": "Recorded and hand-minimized widulex#mcp/perpcity_summary response (2026-12-31): arrays capped at 2 items, request body shows the defaulted arguments the engine sends.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "perpcity_summary",
+                        "arguments": {}
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"source\":\"perpcity.widulex.xyz\",\"dashboard\":\"PerpCity taker volume (Arbitrum One)\",\"generated_at\":\"2026-12-31T06:13:59Z\",\"state\":{\"last_block\":538275958,\"last_scan_at\":\"2026-12-31T06:13:59.881Z\"},\"scan_source\":\"Arbitrum One logs (TakerOpened/TakerAdjusted/TakerClosed)\",\"totals\":{\"volume_usd\":1749840.67,\"fills\":34725,\"avg_fill_usd\":50.39,\"liquidations\":299,\"markets_listed\":74,\"markets_traded\":39,\"open_interest_usd\":36804.56,\"long_usd\":863146.11,\"short_usd\":886694.56,\"fees_usd\":11971.56,\"util_fees_usd\":12395.68,\"liq_fees_usd\":168.04,\"total_fees_usd\":24535.27,\"take_rate_pct\":0.68}}"
+                            }
+                        ],
+                        "isError": false
+                    }
+                }
+            }
+        }
+    ]
+}

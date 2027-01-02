@@ -1,0 +1,42 @@
+{
+    "name": "widulex-saero_position-recorded",
+    "description": "Recorded and hand-minimized widulex#mcp/saero_position response (2026-12-31): arrays capped at 2 items, request body shows the defaulted arguments the engine sends.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "saero_position",
+                        "arguments": {
+                            "id": 11935,
+                            "window": "7d",
+                            "basis": "total",
+                            "detail": true
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"source\":\"saero.widulex.xyz\",\"data_through\":\"2026-12-30\",\"window\":{\"key\":\"7d\",\"label\":\"7D\",\"days\":7,\"start\":\"2026-12-24\",\"end\":\"2026-12-30\",\"aero_price_usd\":0.4033},\"basis\":\"swap fees + incentives\",\"position\":{\"id\":11935,\"owner\":\"0x2d7a6b617f11b6755bfd3ab79f1d7cb963ff9e9c\",\"label\":null,\"autopilot\":false,\"internal_relay\":false,\"window\":\"7d\",\"apr_pct\":34.46,\"earned_usd\":137.68,\"fees_usd\":45.25,\"incentives_usd\":92.43,\"size_saero\":51656.76,\"avg_capital_usd\":20833.17,\"active_days\":7,\"moves\":2,\"eligible_full_window\":true,\"pools\":[{\"pair\":\"USDC/GEN\",\"avg_share_pct\":85.7},{\"pair\":\"WETH/RED\",\"avg_share_pct\":10.7}],\"chains\":[\"Base\"]},\"all_windows\":{\"7d\":{\"id\":11935,\"owner\":\"0x2d7a6b617f11b6755bfd3ab79f1d7cb963ff9e9c\",\"label\":null,\"autopilot\":false,\"internal_relay\":false,\"window\":\"7d\",\"apr_pct\":34.46,\"earned_usd\":137.68,\"fees_usd\":45.25,\"incentives_usd\":92.43,\"size_saero\":51656.76,\"avg_capital_usd\":20833.17,\"active_days\":7,\"moves\":2,\"eligible_full_window\":true,\"pools\":[{\"pair\":\"USDC/GEN\",\"avg_share_pct\":85.7},{\"pair\":\"WETH/RED\",\"avg_share_pct\":10.7}],\"chains\":[\"Base\"]},\"30d\":{\"id\":11935,\"owner\":\"0x2d7a6b617f11b6755bfd3ab79f1d7cb963ff9e9c\",\"label\":null,\"autopilot\":false,\"internal_relay\":false,\"window\":\"30d\",\"apr_pct\":30.5,\"earned_usd\":467.41,\"fees_usd\":273.4,\"incentives_usd\":194.01,\"size_saero\":51656.76,\"avg_capital_usd\":18645.59,\"active_days\":30,\"moves\":5,\"eligible_full_window\":true,\"pools\":[{\"pair\":\"USDC/GEN\",\"avg_share_pct\":85.7},{\"pair\":\"WETH/RED\",\"avg_share_pct\":10.7}],\"chains\":[\"Base\"]},\"lifetime\":{\"id\":11935,\"owner\":\"0x2d7a6b617f11b6755bfd3ab79f1d7cb963ff9e9c\",\"label\":null,\"autopilot\":false,\"internal_relay\":false,\"window\":\"lifetime\",\"apr_pct\":24.2,\"earned_usd\":937.65,\"fees_usd\":743.64,\"incentives_usd\":194.01,\"size_saero\":51656.76,\"avg_capital_usd\":22444.81,\"active_days\":63,\"moves\":20,\"eligible_full_window\":true,\"pools\":[{\"pair\":\"USDC/GEN\",\"avg_share_pct\":85.7},{\"pair\":\"WETH/RED\",\"avg_share_pct\":10.7}],\"chains\":[\"Base\"]}},\"detail\":{\"daily\":{\"2026-12-24\":{\"apr_fee_pct\":4.0257,\"apr_incentives_pct\":18.4322,\"apr_total_pct\":22.458,\"fees_usd\":2.2938,\"incentives_usd\":10.5023,\"weight_aero\":51656.76},\"2026-12-25\":{\"apr_fee_pct\":3.4914,\"apr_incentives_pct\":17.5568,\"apr_total_pct\":21.0482,\"fees_usd\":1.9894,\"incentives_usd\":10.0035,\"weight_aero\":51656.76},\"2026-12-26\":{\"apr_fee_pct\":3.957,\"apr_incentives_pct\":16.5875,\"apr_total_pct\":20.5446,\"fees_usd\":2.3566,\"incentives_usd\":9.8785,\"weight_aero\":51656.76},\"2026-12-27\":{\"apr_fee_pct\":3.6347,\"apr_incentives_pct\":16.6922,\"apr_total_pct\":20.327,\"fees_usd\":2.0813,\"incentives_usd\":9.5582,\"weight_aero\":51656.76},\"2026-12-28\":{\"apr_fee_pct\":4.9015,\"apr_incentives_pct\":30.7801,\"apr_total_pct\":35.6815,\"fees_usd\":2.7165,\"incentives_usd\":17.0587,\"weight_aero\":51656.76},\"2026-12-29\":{\"apr_fee_pct\":14.4573,\"apr_incentives_pct\":65.6869,\"apr_total_pct\":80.1441,\"fees_usd\":7.7976,\"incentives_usd\":35.4284,\"weight_aero\":51656.76},\"2026-12-30\":{\"apr_fee_pct\":48.2331,\"apr_incentives_pct\":0,\"apr_total_pct\":48.2331,\"fees_usd\":26.0147,\"incentives_usd\":0,\"weight_aero\":51656.76}},\"allocation_timeline\":[{\"day\":\"2026-12-24\",\"allocation\":[{\"pool\":\"USDC/GEN\",\"share_pct\":100,\"chain\":\"Base\"}]},{\"day\":\"2026-12-25\",\"allocation\":[{\"pool\":\"USDC/GEN\",\"share_pct\":100,\"chain\":\"Base\"}]}],\"moves_count\":20,\"recent_moves\":[{\"day\":\"2026-11-11\",\"event\":\"alloc\",\"pair\":\"USDC/MRNAc\",\"amount_aero\":10331.35},{\"day\":\"2026-11-11\",\"event\":\"alloc\",\"pair\":\"jEUR/USDC\",\"amount_aero\":12914.19}]}}"
+                            }
+                        ],
+                        "isError": false
+                    }
+                }
+            }
+        }
+    ]
+}

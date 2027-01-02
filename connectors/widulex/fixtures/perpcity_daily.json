@@ -1,0 +1,39 @@
+{
+    "name": "widulex-perpcity_daily-recorded",
+    "description": "Recorded and hand-minimized widulex#mcp/perpcity_daily response (2026-12-31): arrays capped at 2 items, request body shows the defaulted arguments the engine sends.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "perpcity_daily",
+                        "arguments": {
+                            "limit": 2
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"source\":\"perpcity.widulex.xyz\",\"generated_at\":\"2026-12-31T06:13:59Z\",\"range\":{\"from\":\"2026-12-30\",\"to\":\"2026-12-31\"},\"totals_over_returned_days\":{\"volume_usd\":37458.44,\"fills\":564,\"liquidations\":3,\"total_fees_usd\":803.07},\"note\":\"Last row can be today's partial UTC day.\",\"days\":[{\"day\":\"2026-12-30\",\"volume_usd\":30018.12,\"fills\":452,\"liq_count\":3,\"long_usd\":12230.82,\"short_usd\":17787.3,\"fees_usd\":148.3,\"util_fees_usd\":459.27,\"liq_fees_usd\":1.93,\"total_fees_usd\":609.5},{\"day\":\"2026-12-31\",\"volume_usd\":7440.32,\"fills\":112,\"liq_count\":0,\"long_usd\":5171.08,\"short_usd\":2269.24,\"fees_usd\":33.46,\"util_fees_usd\":160.11,\"liq_fees_usd\":0,\"total_fees_usd\":193.57}]}"
+                            }
+                        ],
+                        "isError": false
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,40 @@
+{
+    "name": "widulex-saero_statistics-recorded",
+    "description": "Recorded and hand-minimized widulex#mcp/saero_statistics response (2026-12-31): arrays capped at 2 items, request body shows the defaulted arguments the engine sends.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "saero_statistics",
+                        "arguments": {
+                            "window": "7d",
+                            "tier": "10k"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"source\":\"saero.widulex.xyz\",\"data_through\":\"2026-12-30\",\"ledger_through\":\"2026-12-31 03:59 UTC\",\"window\":{\"key\":\"7d\",\"label\":\"7D\",\"days\":7,\"start\":\"2026-12-24\",\"end\":\"2026-12-30\",\"aero_price_usd\":0.4033},\"tier\":{\"k\":\"10k\",\"label\":\"\\u226510K sAERO\",\"min\":10000},\"stats\":{\"n\":3901,\"median\":17.94,\"mean\":17.31,\"p25\":16.04,\"p75\":19.62,\"p90\":21.7,\"max\":35.85,\"size_aero\":1072292153,\"size_usd\":432455523,\"fee_usd\":1264598,\"inc_usd\":51593},\"all_tiers\":{\"10k\":{\"n\":3901,\"median\":17.94,\"mean\":17.31,\"p25\":16.04,\"p75\":19.62,\"p90\":21.7,\"max\":35.85,\"size_aero\":1072292153,\"size_usd\":432455523,\"fee_usd\":1264598,\"inc_usd\":51593},\"100k\":{\"n\":769,\"median\":18.15,\"mean\":17.5,\"p25\":16.3,\"p75\":19.66,\"p90\":21.4,\"max\":31.55,\"size_aero\":977973353,\"size_usd\":394416742,\"fee_usd\":1147762,\"inc_usd\":41744},\"1m\":{\"n\":101,\"median\":17.94,\"mean\":17.37,\"p25\":16.6,\"p75\":18.78,\"p90\":20.31,\"max\":31.06,\"size_aero\":802349110,\"size_usd\":323587469,\"fee_usd\":930178,\"inc_usd\":22239}},\"aero_price_usd\":0.4244,\"definitions\":{\"apr\":\"Annualised realised yield of the position's actual allocations over the window: (swap fees + incentives earned) / average sAERO allocated, converted at the daily AERO price, annualised \\u00d7365. Fee and incentive shares follow the protocol's voting power (decay-adjusted balanceOfNFT model, replayed from stake events); size and the APR denominator stay nominal allocated AERO. A position that moved mid-window is credited only for the days it held each gauge.\",\"fees\":\"Swap fees paid to the gauges the position voted for, pro-rata to its share of gauge weight each day (Base + leaf chains from the pipeline grain).\",\"incentives\":\"Bribe / incentive programs streamed over their duration, pro-rata to gauge weight share: Base root VRM pulled live, plus leaf-chain VotingRewardsManager programs (Ethereum, Optimism, Arbitrum, Robinhood, Ink, Arc, Elysium) pulled directly from each chain's RPC since 2026-10-22. Tokens are priced daily; unpriced days contribute 0.\",\"size\":\"Average sAERO allocated over the window (balance-apportioned voting weight, AERO units).\",\"moves\":\"Allocation moves sent by the position in the window, from the root voter ledger: every alloc or dealloc event for a gauge counts as one move (a single transaction that votes on five gauges counts as five).\",\"p25\":\"25th percentile of the position's daily realised APR over active days \\u2014 the floor, not the average.\",\"window\":\"Each window ends on the last complete UTC day. Lifetime starts 2026-10-22, the first day in the allocation ledger.\",\"tiers\":\"Size tiers follow the official Aero leaderboard (\\u226510K / \\u2265100K / \\u22651M sAERO averaged over the window). Default ranking also requires the position to have held at least 10K sAERO on every day of a 7D/30D window, or to be at least 7 days old on Lifetime (Lifetime starts 2026-10-22). 'Show all' lists every position that had an allocation in the window, dust included.\",\"scope\":\"Swap fees + incentives only; no AERO emissions, veAERO boost modelling, gas or slippage.\",\"prepared\":\"Data from the smartvoters pipeline (voter ledger + gauge grain); positions and owners are derived from onchain events, not official Aero figures.\"}}"
+                            }
+                        ],
+                        "isError": false
+                    }
+                }
+            }
+        }
+    ]
+}
