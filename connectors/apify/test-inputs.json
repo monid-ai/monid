@@ -80,6 +80,12 @@
             "instagram"
         ]
     },
+    "apify/instagram-reel-scraper": {
+        "username": [
+            "instagram"
+        ],
+        "resultsLimit": 2
+    },
     "apify/instagram-search-scraper": {
         "search": "coffee",
         "searchType": "hashtag",
