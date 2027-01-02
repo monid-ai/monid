@@ -1,14 +1,15 @@
 {
-    "name": "provider-error",
-    "description": "The answer of api.getprospect.com to a wrong key (2026-12-31).",
+    "name": "synthetic-provider-error",
+    "description": "SYNTHETIC: a refused key, in the error envelope of api.getprospect.com/openapi.json.",
     "calls": [
         {
             "req": {
                 "method": "POST",
-                "url": "https://api.getprospect.com/v2/search/suggest",
+                "url": "https://api.getprospect.com/v2/companies/enrich",
                 "body": {
-                    "type": "location",
-                    "query": "aust"
+                    "data": {
+                        "domain": "intercom.com"
+                    }
                 }
             },
             "res": {

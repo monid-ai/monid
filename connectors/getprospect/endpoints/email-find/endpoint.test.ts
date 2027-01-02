@@ -66,7 +66,7 @@ Deno.test(`${ID} estimate: one lookup`, async () => {
 });
 
 Deno.test(`${ID} provider error: a refused key is a free 503`, async () => {
-    const { result } = await replay("provider-error");
+    const { result } = await replay("synthetic-provider-error");
     assertEquals(result.httpStatus, 503);
     assertEquals(result.providerHttpStatus, 401);
     assertEquals(result.isProviderError, true);
