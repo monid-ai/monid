@@ -438,6 +438,7 @@
         "firecrawl#map",
         "firecrawl#scrape",
         "firecrawl#search",
+        "frameflock#render_blender",
         "fundable#companies",
         "fundable#company",
         "fundable#company/deals",
@@ -929,6 +930,7 @@
         "vaquill#us/statutes/sections"
     ],
     "resources": [
+        "frameflock/workspace",
         "heygen/voice",
         "saperly/phone-number",
         "tilion/browser-session"
