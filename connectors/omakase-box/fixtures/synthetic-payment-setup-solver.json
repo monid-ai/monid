@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-payment-setup-solver",
+    "description": "Synthetic payment response shaped from final merged Omakase master 5dd1ebbc; not a live request, connected account or observed payment.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "role": "solver",
+                    "links": {
+                        "stripe": "https://omakasebox.dev/setup/stripe-payouts/",
+                        "paypal": "https://omakasebox.dev/setup/paypal-payouts/"
+                    },
+                    "note": "A human connects a payout account once after GitHub sign-in. A ready Stripe account or connected PayPal account can receive pay on merge."
+                }
+            }
+        }
+    ]
+}

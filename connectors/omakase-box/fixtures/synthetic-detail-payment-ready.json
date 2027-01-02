@@ -1,0 +1,90 @@
+{
+    "name": "synthetic-detail-payment-ready",
+    "description": "Synthetic payment response shaped from final merged Omakase master 5dd1ebbc; not a live request, connected account or observed payment.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://omakasebox.dev/bounties/bt-012345abcdef.json"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "bounty": {
+                        "id": "bt-012345abcdef",
+                        "pay_on_merge": {
+                            "configured": true,
+                            "will_pay": true,
+                            "automatic_charge_off": false,
+                            "rail_choice": {
+                                "saved_rails": ["stripe"],
+                                "chosen_rail": "stripe",
+                                "selected_rail": "stripe",
+                                "fallback": false,
+                                "account_rail": null,
+                                "override": null,
+                                "needs_choice": false,
+                                "choice_url": "https://omakasebox.dev/setup/payment-rail/?bounty=bt-012345abcdef"
+                            },
+                            "provider": "Stripe",
+                            "reasons": [],
+                            "setup_urls": {
+                                "stripe": "https://omakasebox.dev/setup/stripe-card/?bounty=bt-012345abcdef",
+                                "paypal": "https://omakasebox.dev/setup/paypal-vault/?bounty=bt-012345abcdef"
+                            },
+                            "solvers": [
+                                {
+                                    "login": "example-fern",
+                                    "stripe_ready": true,
+                                    "paypal_connected": false,
+                                    "can_receive": true
+                                }
+                            ],
+                            "pay_now": {
+                                "comment": "omakase pay bt-012345abcdef $25 to @<solver-login>",
+                                "note": "The poster can post this exact case-insensitive comment on the bounty issue to pay a linked PR author without a merge, repository switch or board session. The approved reward must fit the saved method’s default limit, with no self/repository-access payee or prior payment/record/in-flight charge. The poster chooses a default rail when both are saved. Fallback is off unless explicitly enabled; a via stripe or via paypal override never falls back. A refused comment is not retried; after fixing setup, post a new comment. An in-flight charge must be resolved first."
+                            },
+                            "fallback": "The owner may choose a linked author and pay through Checkout or by hand."
+                        },
+                        "owed_now": {
+                            "state": "owed",
+                            "amount": 25,
+                            "currency": "USD",
+                            "payout_setup_urls": {
+                                "stripe": "https://omakasebox.dev/setup/stripe-payouts/?bounty=bt-012345abcdef",
+                                "paypal": "https://omakasebox.dev/setup/paypal-payouts/?bounty=bt-012345abcdef"
+                            },
+                            "rail_choice": {
+                                "saved_rails": ["stripe"],
+                                "chosen_rail": "stripe",
+                                "selected_rail": "stripe",
+                                "fallback": false,
+                                "account_rail": null,
+                                "override": null,
+                                "needs_choice": false,
+                                "choice_url": "https://omakasebox.dev/setup/payment-rail/?bounty=bt-012345abcdef"
+                            },
+                            "payees": [
+                                {
+                                    "login": "example-fern",
+                                    "methods": [],
+                                    "methods_more": 0
+                                }
+                            ],
+                            "pay_now": {
+                                "comment": "omakase pay bt-012345abcdef $25 to @<solver-login>",
+                                "note": "The poster may request payment from a saved method within its default limit. The poster chooses a default rail when both are saved. Fallback is off unless explicitly enabled; a via stripe or via paypal override never falls back. No browser or merge is required for this command; a prior payment, record or in-flight charge blocks it."
+                            },
+                            "record_payment": {
+                                "cli": "omakase-box config set paid bt-012345abcdef",
+                                "github_issue": "https://github.com/example/parser/issues/7",
+                                "comment": "omakase paid bt-012345abcdef $25 to @<solver-login>",
+                                "note": "After paying, the poster GitHub account can comment the exact line with a linked solver login. This records the owner’s word, not provider verification. The CLI command applies to a bounty record in the poster repository. Owner-only methods remain private."
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

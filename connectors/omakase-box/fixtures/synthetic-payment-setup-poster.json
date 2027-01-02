@@ -1,0 +1,38 @@
+{
+    "name": "synthetic-payment-setup-poster",
+    "description": "Synthetic payment response shaped from final merged Omakase master 5dd1ebbc; not a live request, connected account or observed payment.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "role": "poster",
+                    "links": {
+                        "stripe": "https://omakasebox.dev/setup/stripe-card/",
+                        "paypal": "https://omakasebox.dev/setup/paypal-vault/"
+                    },
+                    "consent": "omakase approve <id> $<amount> on merge",
+                    "plain_approval": "omakase approve <id> $<amount>",
+                    "pay_now": "omakase pay <id> $<amount> to @<solver-login>",
+                    "note": "A human saves a payment method and a whole-dollar limit once after GitHub sign-in. Only the exact on merge approval comment authorizes automatic payment for an imported bounty. Plain approval stays owner-chooses/manual or agent-initiated pay; repository switches never authorize imports. The poster can instead comment pay_now on the issue to pay a linked PR author from a saved method without a merge or browser. The reward must be within that method’s default limit. The poster chooses a default rail when both are saved. Fallback is off unless explicitly enabled; a via stripe or via paypal override never falls back. Manual and Checkout remain available.",
+                    "rail_choice": {
+                        "saved_rails": null,
+                        "chosen_rail": null,
+                        "fallback": null
+                    },
+                    "choice_url": "https://omakasebox.dev/setup/payment-rail/",
+                    "via": [
+                        "omakase approve <id> $<amount> on merge via stripe",
+                        "omakase approve <id> $<amount> on merge via paypal",
+                        "omakase pay <id> $<amount> to @<solver-login> via stripe",
+                        "omakase pay <id> $<amount> to @<solver-login> via paypal"
+                    ]
+                }
+            }
+        }
+    ]
+}
