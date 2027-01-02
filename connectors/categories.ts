@@ -397,6 +397,20 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "disclosures, filings, registries, and more.",
     },
     {
+        id: "email-verification",
+        displayName: "Email Verification",
+        description:
+            "Tools to check email addresses, including mailbox existence, " +
+            "catch-all and disposable detection, and more.",
+    },
+    {
+        id: "domain-data",
+        displayName: "Domain Data",
+        description:
+            "Tools to look up domains, including registration, DNS, email " +
+            "security records, and more.",
+    },
+    {
         // Cloud browsers an agent opens and drives: sessions, page actions,
         // captcha solving (tilion).
         id: "browser-automation",
