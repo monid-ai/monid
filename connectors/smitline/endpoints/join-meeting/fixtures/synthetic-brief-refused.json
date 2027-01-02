@@ -1,0 +1,31 @@
+{
+    "name": "synthetic-brief-refused",
+    "description": "Smitline refuses the brief: the caller can fix it.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/calls",
+                "body": {
+                    "to": "https://zoom.us/j/1234567890?pwd=abc",
+                    "onBehalfOf": "Sam Lee",
+                    "objective": "Join the launch review for Sam and note the new launch date.",
+                    "maxMinutes": 30,
+                    "channel": "meeting",
+                    "task": {
+                        "id": "monid-test-run-1"
+                    }
+                }
+            },
+            "res": {
+                "status": 422,
+                "body": {
+                    "error": {
+                        "code": "invalid_request",
+                        "message": "onBehalfOf must name a person or a business, not an AI."
+                    }
+                }
+            }
+        }
+    ]
+}

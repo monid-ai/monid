@@ -277,6 +277,14 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "recordings.",
     },
     {
+        // An assistant that attends: it speaks and reports back (smitline).
+        id: "meetings",
+        displayName: "Meetings",
+        description:
+            "AI assistants that join video meetings: listen, speak for " +
+            "someone, and return summaries, action items and transcripts.",
+    },
+    {
         id: "sms",
         displayName: "SMS",
         description: "Send and receive SMS from owned phone numbers.",

@@ -1,0 +1,32 @@
+{
+    "name": "synthetic-already-there",
+    "description": "Another run has Smitline in this meeting: 409 naming that run's call.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/calls",
+                "body": {
+                    "to": "https://zoom.us/j/1234567890?pwd=abc",
+                    "onBehalfOf": "Sam Lee",
+                    "objective": "Join the launch review for Sam and note the new launch date.",
+                    "maxMinutes": 30,
+                    "channel": "meeting",
+                    "task": {
+                        "id": "monid-test-run-1"
+                    }
+                }
+            },
+            "res": {
+                "status": 409,
+                "body": {
+                    "error": {
+                        "code": "call_in_progress",
+                        "message": "Smitline is already in this meeting (call-fedcba9876543210).",
+                        "callId": "call-fedcba9876543210"
+                    }
+                }
+            }
+        }
+    ]
+}

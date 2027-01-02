@@ -1,0 +1,209 @@
+{
+    "name": "synthetic-stopped",
+    "description": "The run is stopped mid-meeting: Smitline leaves, writes its report and charges.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/calls",
+                "body": {
+                    "to": "https://zoom.us/j/1234567890?pwd=abc",
+                    "onBehalfOf": "Sam Lee",
+                    "objective": "Join the launch review for Sam and note the new launch date.",
+                    "maxMinutes": 30,
+                    "channel": "meeting",
+                    "task": {
+                        "id": "monid-test-run-1"
+                    }
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "id": "call-0123456789abcdef",
+                    "status": "queued",
+                    "channel": "meeting",
+                    "direction": "outbound",
+                    "brief": {
+                        "to": "https://zoom.us/j/1234567890?pwd=abc",
+                        "onBehalfOf": "Sam Lee",
+                        "objective": "Join the launch review for Sam and note the new launch date.",
+                        "maxMinutes": 30,
+                        "channel": "meeting",
+                        "task": {
+                            "id": "monid-test-run-1"
+                        }
+                    },
+                    "createdAt": "2027-01-04T15:00:00Z",
+                    "updatedAt": "2027-01-04T15:00:00Z",
+                    "callUrl": "https://app.smitline.com/app/calls/call-0123456789abcdef",
+                    "charge": {
+                        "status": "pending",
+                        "currency": "USD",
+                        "held": "$4.50",
+                        "heldMicros": 4500000,
+                        "maxMinutes": 30,
+                        "pricePerMinute": "$0.15"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/calls/call-0123456789abcdef/end",
+                "body": {}
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "call-0123456789abcdef",
+                    "status": "in_progress",
+                    "channel": "meeting",
+                    "direction": "outbound",
+                    "brief": {
+                        "to": "https://zoom.us/j/1234567890?pwd=abc",
+                        "onBehalfOf": "Sam Lee",
+                        "objective": "Join the launch review for Sam and note the new launch date.",
+                        "maxMinutes": 30,
+                        "channel": "meeting",
+                        "task": {
+                            "id": "monid-test-run-1"
+                        }
+                    },
+                    "createdAt": "2027-01-04T15:00:00Z",
+                    "updatedAt": "2027-01-04T15:00:00Z",
+                    "callUrl": "https://app.smitline.com/app/calls/call-0123456789abcdef",
+                    "answeredAt": "2027-01-04T15:01:40Z",
+                    "charge": {
+                        "status": "pending",
+                        "currency": "USD",
+                        "held": "$4.50",
+                        "heldMicros": 4500000,
+                        "maxMinutes": 30,
+                        "pricePerMinute": "$0.15"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/calls/call-0123456789abcdef"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "call-0123456789abcdef",
+                    "status": "summarizing",
+                    "channel": "meeting",
+                    "direction": "outbound",
+                    "brief": {
+                        "to": "https://zoom.us/j/1234567890?pwd=abc",
+                        "onBehalfOf": "Sam Lee",
+                        "objective": "Join the launch review for Sam and note the new launch date.",
+                        "maxMinutes": 30,
+                        "channel": "meeting",
+                        "task": {
+                            "id": "monid-test-run-1"
+                        }
+                    },
+                    "createdAt": "2027-01-04T15:00:00Z",
+                    "updatedAt": "2027-01-04T15:00:00Z",
+                    "callUrl": "https://app.smitline.com/app/calls/call-0123456789abcdef",
+                    "charge": {
+                        "status": "pending",
+                        "currency": "USD",
+                        "held": "$4.50",
+                        "heldMicros": 4500000,
+                        "maxMinutes": 30,
+                        "pricePerMinute": "$0.15"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/calls/call-0123456789abcdef"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "call-0123456789abcdef",
+                    "status": "completed",
+                    "channel": "meeting",
+                    "direction": "outbound",
+                    "brief": {
+                        "to": "https://zoom.us/j/1234567890?pwd=abc",
+                        "onBehalfOf": "Sam Lee",
+                        "objective": "Join the launch review for Sam and note the new launch date.",
+                        "maxMinutes": 30,
+                        "channel": "meeting",
+                        "task": {
+                            "id": "monid-test-run-1"
+                        }
+                    },
+                    "createdAt": "2027-01-04T15:00:00Z",
+                    "updatedAt": "2027-01-04T15:00:00Z",
+                    "callUrl": "https://app.smitline.com/app/calls/call-0123456789abcdef",
+                    "endReason": "canceled",
+                    "answeredAt": "2027-01-04T15:01:40Z",
+                    "endedAt": "2027-01-04T15:12:10Z",
+                    "usage": {
+                        "voiceSeconds": 630
+                    },
+                    "line": {
+                        "platform": "zoom",
+                        "meetingId": "meeting-1"
+                    },
+                    "result": {
+                        "outcome": "achieved",
+                        "summary": "The launch moved to February 9. Sam will send the final copy.",
+                        "details": [
+                            {
+                                "label": "New launch date",
+                                "value": "February 9"
+                            }
+                        ],
+                        "decisions": [
+                            "Move the launch to February 9"
+                        ],
+                        "actionItems": [
+                            {
+                                "owner": "Sam Lee",
+                                "task": "Send the final copy by Friday"
+                            }
+                        ],
+                        "openQuestions": [],
+                        "transcript": [
+                            {
+                                "speaker": "Jordan",
+                                "text": "We are moving the launch to February 9.",
+                                "at": 42
+                            },
+                            {
+                                "speaker": "Smitline AI",
+                                "text": "Thanks. I'll let Sam know.",
+                                "at": 47
+                            }
+                        ],
+                        "durationSeconds": 630,
+                        "source": "model"
+                    },
+                    "charge": {
+                        "status": "charged",
+                        "amount": "$1.58",
+                        "amountMicros": 1575000,
+                        "currency": "USD",
+                        "billedSeconds": 630,
+                        "description": "Meeting, 10 min 30 s",
+                        "pricePerMinute": "$0.15",
+                        "balanceAfter": "$98.42",
+                        "balanceAfterMicros": 98425000
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,133 @@
+{
+    "name": "synthetic-never-let-in",
+    "description": "Nobody admits Smitline from the lobby: the call fails, not charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/calls",
+                "body": {
+                    "to": "https://zoom.us/j/1234567890?pwd=abc",
+                    "onBehalfOf": "Sam Lee",
+                    "objective": "Join the launch review for Sam and note the new launch date.",
+                    "maxMinutes": 30,
+                    "channel": "meeting",
+                    "task": {
+                        "id": "monid-test-run-1"
+                    }
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "id": "call-0123456789abcdef",
+                    "status": "queued",
+                    "channel": "meeting",
+                    "direction": "outbound",
+                    "brief": {
+                        "to": "https://zoom.us/j/1234567890?pwd=abc",
+                        "onBehalfOf": "Sam Lee",
+                        "objective": "Join the launch review for Sam and note the new launch date.",
+                        "maxMinutes": 30,
+                        "channel": "meeting",
+                        "task": {
+                            "id": "monid-test-run-1"
+                        }
+                    },
+                    "createdAt": "2027-01-04T15:00:00Z",
+                    "updatedAt": "2027-01-04T15:00:00Z",
+                    "callUrl": "https://app.smitline.com/app/calls/call-0123456789abcdef",
+                    "charge": {
+                        "status": "pending",
+                        "currency": "USD",
+                        "held": "$4.50",
+                        "heldMicros": 4500000,
+                        "maxMinutes": 30,
+                        "pricePerMinute": "$0.15"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/calls/call-0123456789abcdef"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "call-0123456789abcdef",
+                    "status": "waiting",
+                    "channel": "meeting",
+                    "direction": "outbound",
+                    "brief": {
+                        "to": "https://zoom.us/j/1234567890?pwd=abc",
+                        "onBehalfOf": "Sam Lee",
+                        "objective": "Join the launch review for Sam and note the new launch date.",
+                        "maxMinutes": 30,
+                        "channel": "meeting",
+                        "task": {
+                            "id": "monid-test-run-1"
+                        }
+                    },
+                    "createdAt": "2027-01-04T15:00:00Z",
+                    "updatedAt": "2027-01-04T15:00:00Z",
+                    "callUrl": "https://app.smitline.com/app/calls/call-0123456789abcdef",
+                    "charge": {
+                        "status": "pending",
+                        "currency": "USD",
+                        "held": "$4.50",
+                        "heldMicros": 4500000,
+                        "maxMinutes": 30,
+                        "pricePerMinute": "$0.15"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/calls/call-0123456789abcdef"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "call-0123456789abcdef",
+                    "status": "failed",
+                    "channel": "meeting",
+                    "direction": "outbound",
+                    "brief": {
+                        "to": "https://zoom.us/j/1234567890?pwd=abc",
+                        "onBehalfOf": "Sam Lee",
+                        "objective": "Join the launch review for Sam and note the new launch date.",
+                        "maxMinutes": 30,
+                        "channel": "meeting",
+                        "task": {
+                            "id": "monid-test-run-1"
+                        }
+                    },
+                    "createdAt": "2027-01-04T15:00:00Z",
+                    "updatedAt": "2027-01-04T15:00:00Z",
+                    "callUrl": "https://app.smitline.com/app/calls/call-0123456789abcdef",
+                    "endReason": "error",
+                    "endedAt": "2027-01-04T15:11:00Z",
+                    "error": "Smitline could not join the meeting. Check the link, then try again in a few minutes.",
+                    "result": {
+                        "outcome": "failed",
+                        "summary": "Nobody let Smitline in from the waiting room.",
+                        "reason": "Nobody let Smitline in from the waiting room.",
+                        "hint": "Ask the host to let Smitline AI in.",
+                        "transcript": [],
+                        "durationSeconds": 0
+                    },
+                    "charge": {
+                        "status": "not_charged",
+                        "amount": "$0.00",
+                        "amountMicros": 0,
+                        "currency": "USD"
+                    }
+                }
+            }
+        }
+    ]
+}
