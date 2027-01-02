@@ -136,7 +136,11 @@ export function directTransport(opts: {
                 const response = await doFetch(url.toString(), {
                     method: req.method,
                     headers: {
-                        ...(authed.body !== undefined
+                        // the default only fills a gap: header names are
+                        // case-insensitive, so a second casing would be
+                        // comma-joined with the caller's value, not replaced
+                        ...(authed.body !== undefined &&
+                                !new Headers(authed.headers).has("content-type")
                             ? { "content-type": "application/json" }
                             : {}),
                         ...authed.headers,
