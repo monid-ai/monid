@@ -13,7 +13,7 @@ const ID = "unlimitedscrapers#tiktok/song";
 const fixturesDir = fromFileUrl(new URL("./fixtures/", import.meta.url));
 const INPUT = { queryParams: { "music_id": "7200000000000000001" } };
 
-Deno.test(`${ID} happy (synthetic): $0.0005 claimed per call, billing fields stripped`, async () => {
+Deno.test(`${ID} happy (synthetic): $0.000135 per call, billing fields stripped`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}synthetic-happy.json`);
     const result = await runEndpoint({
@@ -25,7 +25,7 @@ Deno.test(`${ID} happy (synthetic): $0.0005 claimed per call, billing fields str
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
     assertEquals(result.usage, {
-        credits: { default: 0.0005 },
+        credits: { default: 0.000135 },
         evidence: { CALL: 1 },
     });
     const output = result.output as Record<string, Json>;
@@ -105,36 +105,24 @@ Deno.test({
     },
 });
 
-Deno.test(`${ID} no video uses exactly this music_id: final 404, uncharged`, async () => {
+Deno.test(`${ID} no such sound: a billed 200 with music_not_found`, async () => {
     const unit = await testSealedUnit(ID);
-    const fixture = await loadFixture(
-        `${fixturesDir}../../../fixtures/synthetic-provider-error.json`,
-    );
-    const happy = await loadFixture(`${fixturesDir}synthetic-happy.json`);
-    fixture.calls[0].req.url = happy.calls[0].req.url;
-    const body = {
-        ok: false,
-        error: {
-            code: "not_found",
-            message: "TikTok returned no sound with that music_id",
-            retryable: false,
-        },
-        request_id: "00000000-0000-4000-8000-000000000001",
-    };
-    fixture.calls[0].res.status = 404;
-    fixture.calls[0].res.body = body;
+    const fixture = await loadFixture(`${fixturesDir}recorded-not-found.json`);
     const result = await runEndpoint({
         unit,
         input: INPUT,
         mode: "replay",
         fixture,
     });
-    assertEquals(result.httpStatus, 404);
-    assertEquals(result.isProviderError, true);
-    assertEquals(result.usage, { credits: {}, evidence: {} });
-    assertEquals(result.output, {
-        message: "TikTok returned no sound with that music_id",
-        code: "not_found",
-        retryable: false,
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.isProviderError, false);
+    assertEquals(result.usage, {
+        credits: { default: 0.000135 },
+        evidence: { CALL: 1 },
     });
+    const output = result.output as Record<string, Json>;
+    assertEquals(output.music_not_found, true);
+    assertEquals(output.message, "Sound doesn't exist");
+    assertEquals(output.data, null);
+    assertEquals("cost_usd" in output, false);
 });

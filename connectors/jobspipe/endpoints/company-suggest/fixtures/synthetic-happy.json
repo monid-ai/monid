@@ -1,0 +1,27 @@
+{
+    "name": "jobspipe#companies/suggest suggestions (synthetic)",
+    "description": "Synthetic /v1/companies/suggest answer shaped after the published response.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.jobspipe.dev/v1/companies/suggest?q=example&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "key": "1234567890123456789",
+                            "name": "Example Corp",
+                            "domain": "example.com",
+                            "open_jobs": 12,
+                            "hq_country": "US",
+                            "verified": true
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

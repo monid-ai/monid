@@ -20,7 +20,7 @@ export default defineEndpoint({
         docsUrl: "https://cloro.com/docs/api-reference/endpoint/google/product",
         categories: ["google-shopping"],
         notes: [
-            "Billing: 3 credits per request (1 base + 2 sync surcharge). A " +
+            "Billing: 1 credit per request. A " +
             "token can be used again while it is valid, and each request is " +
             "billed.",
             "In cloro#monitor/google a shopping card carries a token only " +
@@ -40,9 +40,9 @@ export default defineEndpoint({
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.RESULT,
             label: "base fee",
-            description: "1 base credit + 2 sync surcharge; a response with " +
+            description: "1 base credit; a response with " +
                 "no product is free",
-            consumes: { credit: "default", amount: 3 },
+            consumes: { credit: "default", amount: 1 },
         },
         estimate: () => ({ counts: { RESULT: 1 } }),
         /** Counts nothing when the response holds no product. */

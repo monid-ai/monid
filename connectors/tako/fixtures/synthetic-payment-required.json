@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-payment-required",
+    "description": "Synthetic 402 from any Tako endpoint: Monid's Tako balance is empty. Tako's error envelope (error_type, error_message); not recorded, since the drill account never ran dry.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "error_type": "PAYMENT_REQUIRED",
+                    "error_message": "Insufficient credits. Top up at tako.com."
+                }
+            }
+        }
+    ]
+}

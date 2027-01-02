@@ -1,0 +1,49 @@
+{
+    "name": "recorded-contents-inline-rows",
+    "description": "A card export, 37 rows inline ($0.001 + 37 x $0.00001; data cut to its header and two rows). Receipt $0.00137. Real recording from the drill of 2026-12-14, trimmed: lists cut, long strings shortened, card descriptions and images dropped; request_id replaced. Every kept key is verbatim.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "contents": [
+                        {
+                            "content_format": "csv",
+                            "cost": 0.00137,
+                            "data": "Timestamp,Nominal Constant Maturity Treasury Yield (Percent)\n2026-10-21 00:00:00+00:00,5.13\n2026-10-22 00:00:00+00:00,4.96",
+                            "url": null,
+                            "expires_at": null,
+                            "total_rows": 9243,
+                            "truncated": true,
+                            "export_pricing": {
+                                "baseline_usd": 0.001,
+                                "row_cpm_usd": 0.01,
+                                "premium_row_cpm_usd": {},
+                                "free_rows": 0,
+                                "max_rows_ceiling": 100000,
+                                "variable_cost_max_usd": null
+                            },
+                            "premium": false,
+                            "premium_rows": {},
+                            "source_url": "https://tako.com/card/VBpes92S3GXoj93cVYyG/",
+                            "offset": 0,
+                            "delivery": "inline"
+                        }
+                    ],
+                    "request_id": "00000000-0000-0000-0000-000000000000",
+                    "usage": {
+                        "total_cost_usd": 0.00137,
+                        "data": {
+                            "cost_usd": 0.00137,
+                            "datasets": 1
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

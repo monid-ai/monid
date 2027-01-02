@@ -41,8 +41,8 @@ export default defineEndpoint({
             kind: UsageModelKind.PER_UNIT,
             unit: Unit.RESULT,
             // vendor charge event: "apify-default-dataset-item"
-            // survey-pinned Business-tier event price
-            consumes: { credit: "default", amount: 0.0009 },
+            // Business-tier (GOLD) price, /v2/acts pricingInfo 2026-12-03
+            consumes: { credit: "default", amount: 0.0015 },
         },
         /** one result per input entry (one asin each, v1 ONE_PER_QUERY) —
          *  `input` is actor-required; an empty batch is a no-op run and

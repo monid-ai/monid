@@ -13,14 +13,28 @@ import {
 const HERE = fromFileUrl(new URL("./", import.meta.url));
 
 /**
- * Every UnlimitedScrapers endpoint and the folder holding its happy chain.
- * The price is FLAT: $0.0005 per successful call on every endpoint, empty
- * results included, written as a LITERAL (deriving it from provider.ts would
- * make the test a tautology). Source: the vendor's price for this listing, set
- * 2026-12-14 ($0.50 per 1,000 calls; see provider.ts BILLING). A new
- * endpoint must add its row here.
+ * US dollars per completed call, written as LITERALS (deriving them from the
+ * defs would make the test a tautology). Source: "USD rates for v1 and v2" in
+ * https://unlimitedscrapers.com/docs.md, read 2026-12-30. A new endpoint must
+ * add its row here.
  */
-const PRICE = 0.0005;
+const PRICE: Record<string, number> = {
+    "unlimitedscrapers#tiktok/comment-replies": 0.000135,
+    "unlimitedscrapers#tiktok/comments": 0.000395,
+    "unlimitedscrapers#tiktok/followers": 0.000135,
+    "unlimitedscrapers#tiktok/following": 0.000135,
+    "unlimitedscrapers#tiktok/hashtag": 0.0005,
+    "unlimitedscrapers#tiktok/hashtags": 0.000725,
+    "unlimitedscrapers#tiktok/profile": 0.000135,
+    "unlimitedscrapers#tiktok/profile-videos": 0.000135,
+    "unlimitedscrapers#tiktok/search-hashtag": 0.000135,
+    "unlimitedscrapers#tiktok/search-keyword": 0.00027,
+    "unlimitedscrapers#tiktok/search-suggestions": 0.000135,
+    "unlimitedscrapers#tiktok/search-users": 0.0005,
+    "unlimitedscrapers#tiktok/song": 0.000135,
+    "unlimitedscrapers#tiktok/song-videos": 0.000135,
+    "unlimitedscrapers#tiktok/video": 0.000135,
+};
 
 /** Monid endpoint id → the vendor's wire path (ids are Monid's catalog
  *  names, declared with `endpoint`; the request path stays the vendor's). */
@@ -134,9 +148,10 @@ Deno.test("unlimitedscrapers: the table covers exactly the 15 compiled endpoints
     const compiled = await ids();
     assertEquals(compiled.length, 15);
     assertEquals(compiled, Object.keys(ENDPOINTS).sort());
+    assertEquals(compiled, Object.keys(PRICE).sort());
 });
 
-Deno.test("unlimitedscrapers: every happy run settles $0.0005 and strips both billing fields", async () => {
+Deno.test("unlimitedscrapers: every happy run settles its price and strips the billing fields", async () => {
     for (const [id, { input }] of Object.entries(ENDPOINTS)) {
         const unit = await testSealedUnit(id);
         const fixture = await happyFixture(id);
@@ -150,7 +165,7 @@ Deno.test("unlimitedscrapers: every happy run settles $0.0005 and strips both bi
         assertEquals(result.isProviderError, false, id);
         assertEquals(
             result.usage,
-            { credits: { default: PRICE }, evidence: { CALL: 1 } },
+            { credits: { default: PRICE[id] }, evidence: { CALL: 1 } },
             id,
         );
         const output = result.output as Record<string, Json>;
@@ -162,7 +177,7 @@ Deno.test("unlimitedscrapers: every happy run settles $0.0005 and strips both bi
     }
 });
 
-Deno.test("unlimitedscrapers: an empty result is a successful call and settles $0.0005 on every endpoint", async () => {
+Deno.test("unlimitedscrapers: an empty result is a completed call and settles the price on every endpoint", async () => {
     for (const [id, { input }] of Object.entries(ENDPOINTS)) {
         const unit = await testSealedUnit(id);
         const fixture = await happyFixture(id);
@@ -180,7 +195,7 @@ Deno.test("unlimitedscrapers: an empty result is a successful call and settles $
         assertEquals(result.isProviderError, false, id);
         assertEquals(
             result.usage,
-            { credits: { default: PRICE }, evidence: { CALL: 1 } },
+            { credits: { default: PRICE[id] }, evidence: { CALL: 1 } },
             id,
         );
         const output = result.output as Record<string, Json>;
@@ -194,8 +209,12 @@ Deno.test("unlimitedscrapers: the vendor meter never moves the price — strippe
         const unit = await testSealedUnit(id);
         const fixture = await happyFixture(id);
         const body = fixture.calls[0].res.body as Record<string, Json>;
-        if (meter === undefined) delete body.credits_used;
-        else body.credits_used = meter;
+        if (meter === undefined) {
+            delete body.credits_used;
+        } else {
+            body.credits_used = meter;
+            body.cost_usd = meter;
+        }
         const result = await runEndpoint({
             unit,
             input: ENDPOINTS[id].input,
@@ -204,21 +223,22 @@ Deno.test("unlimitedscrapers: the vendor meter never moves the price — strippe
         });
         assertEquals(
             result.usage,
-            { credits: { default: PRICE }, evidence: { CALL: 1 } },
+            { credits: { default: PRICE[id] }, evidence: { CALL: 1 } },
             String(meter),
         );
         const output = result.output as Record<string, Json>;
         assertEquals("credits_used" in output, false, String(meter));
+        assertEquals("cost_usd" in output, false, String(meter));
     }
 });
 
-Deno.test("unlimitedscrapers: the pre-run estimate is one call at $0.0005", async () => {
+Deno.test("unlimitedscrapers: the pre-run estimate is one call at the price", async () => {
     for (const [id, { input }] of Object.entries(ENDPOINTS)) {
         const unit = await testSealedUnit(id);
         const estimate = await estimateEndpoint(unit, input);
         assertEquals(
             estimate,
-            { credits: { default: PRICE }, evidence: { CALL: 1 } },
+            { credits: { default: PRICE[id] }, evidence: { CALL: 1 } },
             id,
         );
     }
@@ -494,6 +514,9 @@ Deno.test("unlimitedscrapers: one origin (/v2), one set of usage fns across all 
             id,
         );
         assertEquals(/\$\d/.test(JSON.stringify(doc.meta)), false, id);
+        // a target that is missing or hidden is a billed 200, never a free
+        // 404 or 403
+        assertEquals(/\b40[34]\b/.test(JSON.stringify(doc)), false, id);
         assertEquals(
             /empty (page|result)s? costs? 0/i.test(JSON.stringify(doc.meta)),
             false,

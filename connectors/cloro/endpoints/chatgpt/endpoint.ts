@@ -21,7 +21,7 @@ export default defineEndpoint({
             "https://cloro.com/docs/api-reference/endpoint/monitor-chatgpt",
         categories: ["ai-search", "geo"],
         notes: [
-            "Billing: 7 credits per request (5 base + 2 sync surcharge). " +
+            "Billing: 5 credits per request. " +
             "rawResponse, searchQueries and ads are included. shopping " +
             "adds 0.5 credits for each product whose offers load. state " +
             "adds 2 credits. An answer under 160 characters with no " +
@@ -76,10 +76,9 @@ export default defineEndpoint({
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.RESULT,
                     label: "base fee",
-                    description:
-                        "5 base credits + 2 sync surcharge; an empty " +
+                    description: "5 base credits; an empty " +
                         "answer is free",
-                    consumes: { credit: "default", amount: 7 },
+                    consumes: { credit: "default", amount: 5 },
                 },
                 shopping_product: {
                     kind: UsageModelKind.PER_UNIT,

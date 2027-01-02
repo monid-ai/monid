@@ -1,9 +1,9 @@
-import { defineEndpoint } from "@shared/core";
+import { defineEndpoint, UsageModelKind } from "@shared/core";
 import { zListOutput, zTikTokComment } from "../../schema/outputs.ts";
 import { zVideoCommentsQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/video/comments (v2: every field TikTok returns) — the provider's flat
- *  $0.0005 per successful call, empty results included; errors are free. */
+/** GET /tiktok/video/comments (v2: every field TikTok returns) — billed per
+ *  completed call, also when it finds nothing; errors are free. */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Video Comments",
@@ -22,12 +22,21 @@ export default defineEndpoint({
         notes: [
             "Send video_id or url; one of them is required (a call with neither " +
             "returns 400, uncharged).",
-            "A deleted video returns 404 not_found, uncharged.",
+            "A deleted or unavailable video is a billed call with no data " +
+            "(post_deleted or post_unavailable).",
         ],
     },
     endpoint: "/tiktok/comments",
     request: { method: "GET", path: "/tiktok/video/comments" },
     input: { schema: { queryParams: zVideoCommentsQueryParams } },
+    /** The vendor's rate for this endpoint; the rest settle the provider's. */
+    usage: {
+        model: {
+            kind: UsageModelKind.PER_CALL,
+            label: "call",
+            consumes: { credit: "default", amount: 0.000395 },
+        },
+    },
     // Passthrough documentation of the v2 envelope (AGENT.md: typed
     // TikTok fields, every object loose, any record accepted.
     output: { schema: zListOutput(zTikTokComment) },

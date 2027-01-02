@@ -2,8 +2,8 @@ import { defineEndpoint } from "@shared/core";
 import { zListOutput, zTikTokComment } from "../../schema/outputs.ts";
 import { zVideoCommentRepliesQueryParams } from "./schema/inputs.ts";
 
-/** GET /tiktok/video/comment/replies (v2: every field TikTok returns) — the provider's flat
- *  $0.0005 per successful call, empty results included; errors are free. */
+/** GET /tiktok/video/comment/replies (v2: every field TikTok returns) — billed per
+ *  completed call, also when it finds nothing; errors are free. */
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Comment Replies",
@@ -22,9 +22,10 @@ export default defineEndpoint({
         notes: [
             "Send video_id or url; one of them is required (a call with neither " +
             "returns 400, uncharged).",
-            "A deleted video or parent comment returns 404 not_found, uncharged; an " +
-            "empty page means the comment exists but its replies are hidden or " +
-            "removed.",
+            "A deleted video or parent comment is a billed call with no data " +
+            "(post_deleted, post_unavailable or comment_deleted); an empty page " +
+            "without such a flag means the comment exists but its replies are hidden " +
+            "or removed.",
         ],
     },
     endpoint: "/tiktok/comment-replies",

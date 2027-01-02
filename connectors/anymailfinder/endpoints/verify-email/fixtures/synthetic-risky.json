@@ -1,0 +1,27 @@
+{
+    "name": "synthetic-risky",
+    "description": "SYNTHETIC - shape taken from the live v5.1 responses Monid recorded on 2026-12-16 (api.anymailfinder.com/openapi.json); values are placeholders. A risky verdict (the check could not decide): Anymail Finder's docs still charge it, credits_charged 0.2, but it is free to the caller.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.anymailfinder.com/v5.1/verify-email",
+                "body": {
+                    "email": "jane.doe@example.com"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "input": {
+                        "email": "jane.doe@example.com"
+                    },
+                    "credits_charged": 0.2,
+                    "email_status": "risky",
+                    "mx_domain": "google.com",
+                    "mx_host": "aspmx.l.google.com"
+                }
+            }
+        }
+    ]
+}
