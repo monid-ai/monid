@@ -1,0 +1,69 @@
+{
+    "name": "live-happy",
+    "description": "Recorded live from datahyena#investors on 2026-12-19: two rows billed 2 credits. The account balance (meta.creditsRemaining) is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.datahyena.com/v1/investors?type=vc&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": [
+                        {
+                            "id": "019fcad7-afa5-786c-b0a0-8b5969ffc2e5",
+                            "name": "Foxhog Ventures",
+                            "type": "vc",
+                            "hqCountry": {
+                                "code": "IN",
+                                "name": "India"
+                            },
+                            "domain": "foxhogventures.in",
+                            "roundsCount": 2,
+                            "largestRoundUsd": 1000000,
+                            "firstRoundAt": "2026-02-05T00:00:00.000Z",
+                            "lastRoundAt": "2026-08-06T00:00:00.000Z",
+                            "activeMarkets": [
+                                {
+                                    "code": "IN",
+                                    "name": "India"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "019e40fc-470b-7025-8271-e1067897c2e3",
+                            "name": "Ecosphere Ventures",
+                            "type": "vc",
+                            "hqCountry": {
+                                "code": "US",
+                                "name": "United States"
+                            },
+                            "domain": "ecosphere.vc",
+                            "roundsCount": 3,
+                            "largestRoundUsd": 2000000,
+                            "firstRoundAt": "2024-06-17T00:00:00.000Z",
+                            "lastRoundAt": "2026-05-19T00:00:00.000Z",
+                            "activeMarkets": [
+                                {
+                                    "code": "US",
+                                    "name": "United States"
+                                }
+                            ]
+                        }
+                    ],
+                    "pagination": {
+                        "hasMore": true,
+                        "nextCursor": "eyJpIjoiMDE5ZTQwZmMtNDcwYi03MDI1LTgyNzEtZTEwNjc4OTdjMmUzIn0.EC28rgxLib-QNFDaM0C-IQ"
+                    },
+                    "meta": {
+                        "endpoint": "investors.list",
+                        "creditsUsed": 2,
+                        "creditsRemaining": 9999
+                    }
+                }
+            }
+        }
+    ]
+}

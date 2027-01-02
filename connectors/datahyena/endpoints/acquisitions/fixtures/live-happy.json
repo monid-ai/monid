@@ -1,0 +1,166 @@
+{
+    "name": "live-happy",
+    "description": "Recorded live from datahyena#acquisitions on 2026-12-19: two rows billed 2 credits. The account balance (meta.creditsRemaining) is a placeholder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.datahyena.com/v1/acquisitions?countries=US&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": [
+                        {
+                            "id": "01a28952-eadf-7124-a6ff-11fbf20249bb",
+                            "acquirer": {
+                                "id": null,
+                                "name": "Codie Culley and Ashleigh Foor",
+                                "domain": null,
+                                "website": null,
+                                "description": null,
+                                "linkedinHandle": null,
+                                "linkedinUrl": null,
+                                "linkedinGeoId": null,
+                                "linkedinIndustryId": null,
+                                "naicsCode": null,
+                                "naicsLevel": null,
+                                "hqCity": null,
+                                "hqCountry": null,
+                                "industryGroup": null,
+                                "industrySubTags": [],
+                                "verticals": [],
+                                "employeeCountBucket": null,
+                                "foundedYear": null,
+                                "operatingStatus": null,
+                                "businessModel": null
+                            },
+                            "target": {
+                                "id": "01a28954-8ddc-77b5-8a20-80914b7e1082",
+                                "name": "Sipes Lawn Care",
+                                "domain": "sipeslawncare.com",
+                                "website": null,
+                                "description": "Professional lawn care and pest control services in York, PA",
+                                "linkedinHandle": null,
+                                "linkedinUrl": null,
+                                "linkedinGeoId": "103644278",
+                                "linkedinIndustryId": null,
+                                "naicsCode": null,
+                                "naicsLevel": null,
+                                "hqCity": "York",
+                                "hqCountry": {
+                                    "code": "US",
+                                    "name": "United States"
+                                },
+                                "industryGroup": null,
+                                "industrySubTags": [],
+                                "verticals": [
+                                    "healthcare"
+                                ],
+                                "employeeCountBucket": null,
+                                "foundedYear": null,
+                                "operatingStatus": null,
+                                "businessModel": null
+                            },
+                            "seller": null,
+                            "dealAmountUsdCents": null,
+                            "dealAmountUsd": null,
+                            "dealAmountOriginalCurrency": null,
+                            "dealAmountOriginalCents": null,
+                            "paymentType": "undisclosed",
+                            "isMerger": false,
+                            "announcedAt": "2026-12-18",
+                            "status": "completed",
+                            "closedAt": null,
+                            "expectedCloseAt": null,
+                            "closingAt": null,
+                            "discoveredAt": "2026-12-18T13:24:02.385Z"
+                        },
+                        {
+                            "id": "01a28ca5-6886-7472-9ce0-1dd4f000df5b",
+                            "acquirer": {
+                                "id": "01a28ca6-a7eb-7897-9cd4-c0dccac16f40",
+                                "name": "CenterWell Primary Care",
+                                "domain": "centerwellprimarycare.com",
+                                "website": "https://www.centerwellprimarycare.com/",
+                                "description": "Provider of primary care medical services intended for senior citizens.",
+                                "linkedinHandle": "company/centerwell-senior-primary-care",
+                                "linkedinUrl": "https://www.linkedin.com/company/centerwell-senior-primary-care",
+                                "linkedinGeoId": "103644278",
+                                "linkedinIndustryId": "14",
+                                "naicsCode": "622",
+                                "naicsLevel": 3,
+                                "hqCity": "Louisville",
+                                "hqCountry": {
+                                    "code": "US",
+                                    "name": "United States"
+                                },
+                                "industryGroup": "Hospitals and Health Care",
+                                "industrySubTags": [],
+                                "verticals": [
+                                    "healthcare"
+                                ],
+                                "employeeCountBucket": "1001-5000",
+                                "foundedYear": 1994,
+                                "operatingStatus": "acquired",
+                                "businessModel": null
+                            },
+                            "target": {
+                                "id": "019df869-6952-7593-ba9e-e50b7c1968b0",
+                                "name": "Cano Health",
+                                "domain": "canohealth.com",
+                                "website": "http://www.canohealth.com",
+                                "description": "We’re transforming primary health care by improving the health of our patients.",
+                                "linkedinHandle": "company/canohealth",
+                                "linkedinUrl": "https://www.linkedin.com/company/canohealth",
+                                "linkedinGeoId": "103644278",
+                                "linkedinIndustryId": "14",
+                                "naicsCode": "622",
+                                "naicsLevel": 3,
+                                "hqCity": "Miami",
+                                "hqCountry": {
+                                    "code": "US",
+                                    "name": "United States"
+                                },
+                                "industryGroup": "Hospitals and Health Care",
+                                "industrySubTags": [
+                                    "health"
+                                ],
+                                "verticals": [
+                                    "healthcare"
+                                ],
+                                "employeeCountBucket": "1001-5000",
+                                "foundedYear": 2009,
+                                "operatingStatus": null,
+                                "businessModel": null
+                            },
+                            "seller": null,
+                            "dealAmountUsdCents": null,
+                            "dealAmountUsd": null,
+                            "dealAmountOriginalCurrency": null,
+                            "dealAmountOriginalCents": null,
+                            "paymentType": "undisclosed",
+                            "isMerger": false,
+                            "announcedAt": "2026-12-18",
+                            "status": "completed",
+                            "closedAt": null,
+                            "expectedCloseAt": null,
+                            "closingAt": null,
+                            "discoveredAt": "2026-12-19T04:53:00.152Z"
+                        }
+                    ],
+                    "pagination": {
+                        "hasMore": true,
+                        "nextCursor": "eyJpIjoiMDFhMjhjYTUtNjg4Ni03NDcyLTljZTAtMWRkNGYwMDBkZjViIn0.OhX7aTgI9r3Fia-hBF-3JD"
+                    },
+                    "meta": {
+                        "endpoint": "acquisitions.list",
+                        "creditsUsed": 2,
+                        "creditsRemaining": 9999
+                    }
+                }
+            }
+        }
+    ]
+}
