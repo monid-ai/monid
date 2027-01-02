@@ -1,0 +1,31 @@
+{
+    "name": "synthetic-happy",
+    "description": "Synthetic, not recorded: the required fields of a successful answer.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "country": "IN"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "country": {
+                        "code": "x",
+                        "name": "x"
+                    },
+                    "jobs": [],
+                    "judged": {
+                        "open": 1,
+                        "unclear": 1,
+                        "closed_by_time_zone": 1
+                    },
+                    "more": true
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,24 @@
+{
+    "name": "synthetic-happy",
+    "description": "Synthetic, not recorded: the required fields of a successful answer.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "year": 2016,
+                    "make": "Honda",
+                    "model": "Civic"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "ok",
+                    "notice": "x"
+                }
+            }
+        }
+    ]
+}

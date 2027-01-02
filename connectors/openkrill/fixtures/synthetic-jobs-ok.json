@@ -1,0 +1,39 @@
+{
+    "name": "synthetic-jobs-ok",
+    "description": "Synthetic, not recorded: one job with quoted keyword text.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "country": "IN",
+                    "keywords": "rust"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "country": {
+                        "code": "IN",
+                        "name": "India"
+                    },
+                    "jobs": [
+                        {
+                            "title": "Engineer",
+                            "company": "Example Co",
+                            "matched": [
+                                {
+                                    "keyword": "rust",
+                                    "field": "description",
+                                    "text": "Write to hiring@example.com about rust"
+                                }
+                            ]
+                        }
+                    ],
+                    "more": false
+                }
+            }
+        }
+    ]
+}

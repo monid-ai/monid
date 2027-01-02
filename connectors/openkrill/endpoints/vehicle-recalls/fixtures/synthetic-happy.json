@@ -1,0 +1,27 @@
+{
+    "name": "synthetic-happy",
+    "description": "Synthetic, not recorded: the required fields of a successful answer.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "year": 2018,
+                    "make": "Toyota",
+                    "model": "Camry"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "ok",
+                    "year": 1,
+                    "make": "x",
+                    "model": "x",
+                    "notice": "x"
+                }
+            }
+        }
+    ]
+}
