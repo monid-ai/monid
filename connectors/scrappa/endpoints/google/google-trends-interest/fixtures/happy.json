@@ -1,0 +1,65 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /google-trends/interest?q=espresso&geo=US&time_range=30d (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/google-trends/interest?q=espresso&geo=US&time_range=30d"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "search_parameters": {
+                        "keyword": "espresso",
+                        "geo": "US",
+                        "time_range": "today+1-m",
+                        "hl": "en",
+                        "search_type": "web"
+                    },
+                    "timeline_data": [
+                        {
+                            "timestamp": 1794096000,
+                            "date": "Nov 8, 2026",
+                            "value": 61,
+                            "has_data": true,
+                            "is_partial": false
+                        },
+                        {
+                            "timestamp": 1794182400,
+                            "date": "Nov 9, 2026",
+                            "value": 51,
+                            "has_data": true,
+                            "is_partial": false
+                        }
+                    ],
+                    "interest_over_time": {
+                        "average": 64.06,
+                        "max_value": 100,
+                        "min_value": 48,
+                        "data_points": [
+                            {
+                                "timestamp": 1794096000,
+                                "date": "Nov 8, 2026",
+                                "value": 61,
+                                "has_data": true,
+                                "is_partial": false
+                            },
+                            {
+                                "timestamp": 1794182400,
+                                "date": "Nov 9, 2026",
+                                "value": 51,
+                                "has_data": true,
+                                "is_partial": false
+                            }
+                        ]
+                    },
+                    "response_time_ms": 333
+                }
+            }
+        }
+    ]
+}

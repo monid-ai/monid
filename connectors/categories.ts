@@ -406,6 +406,20 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "navigation and actions, and captcha solving.",
     },
     {
+        id: "real-estate",
+        displayName: "Real Estate",
+        description:
+            "Tools to pull property listings, including sales and rentals, " +
+            "prices, locations, and more.",
+    },
+    {
+        id: "product-search",
+        displayName: "Product Search & Price Comparison",
+        description:
+            "Tools to search products and marketplace listings, including " +
+            "offers, prices, price history, and more.",
+    },
+    {
         id: "compensation",
         displayName: "Compensation",
         description:

@@ -1,0 +1,26 @@
+{
+    "name": "validation-error",
+    "description": "Recorded live 2026-12-08 from GET /flights/one-way with a departure_date in the past: Scrappa answered 422 with its Laravel validation body (`message` and `errors` per parameter) and X-Credits-Charged 0. Headers dropped except X-Credits-Charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/flights/one-way?origin=BER&destination=LHR&departure_date=2020-01-01"
+            },
+            "res": {
+                "status": 422,
+                "headers": {
+                    "x-credits-charged": "0"
+                },
+                "body": {
+                    "message": "The request validation failed",
+                    "errors": {
+                        "departure_date": [
+                            "Departure date must be today or a future date."
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}
