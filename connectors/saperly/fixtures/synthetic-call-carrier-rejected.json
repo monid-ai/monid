@@ -1,0 +1,34 @@
+{
+    "name": "synthetic-call-carrier-rejected",
+    "description": "The carrier (Telnyx, behind Saperly) refuses the dial AFTER accepting it: outbound voice profile destination whitelist miss (issue #83, body re-pasted verbatim with the v3 call control id genericized). 502 carries errors[0].code 10010 and the_carrier_error.error_code D13 - the caller must see the carrier code, never the internal call control id. Zero usage: the call never connected.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "fromNumberId": "num-1",
+                    "to": "+966500000036"
+                }
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "data": {
+                        "call_control_id": "v3:SYNTHETIC000000000000000000000000000000000000000000000000000000000000000000000000-0"
+                    },
+                    "errors": [
+                        {
+                            "code": "10010",
+                            "detail": "Dialed number is not included in whitelisted countries D13. This dialed number is not a number from whitelisted countries present in the OB profile associated with the connection making the call. To solve it the customer can add the number country to the whitelist of the given OB profile.",
+                            "title": null
+                        }
+                    ],
+                    "the_carrier_error": {
+                        "error_code": "D13"
+                    }
+                }
+            }
+        }
+    ]
+}

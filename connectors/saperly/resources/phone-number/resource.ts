@@ -36,6 +36,13 @@ export default defineResource({
             "and placing its calls. $2/month flat; release any time — the " +
             "number stays usable until its paid-through date.",
         docsUrl: "https://saperly.com/docs/guides/numbers",
+        notes: [
+            "Rent is flat $2/month with no proration and no refunds, and " +
+            "it continues while a number cannot be used — reachability is " +
+            "bounded by Saperly's outbound voice profile (a destination " +
+            "country outside its whitelist is refused by the carrier with " +
+            "Telnyx D13), not by this resource.",
+        ],
     },
     data: z.strictObject({
         /** E.164 — may lag a degraded provision read; refresh converges. */
