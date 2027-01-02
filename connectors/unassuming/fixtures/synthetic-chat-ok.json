@@ -1,0 +1,36 @@
+{
+    "name": "synthetic-chat-ok",
+    "description": "Multi-model OpenAI-compatible chat completion response with token usage receipt.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "chatcmpl-multi-test-001",
+                    "object": "chat.completion",
+                    "created": 1798815000,
+                    "model": "deepseek-v4.1-flash",
+                    "choices": [
+                        {
+                            "index": 0,
+                            "message": {
+                                "role": "assistant",
+                                "content": "Ready to assist."
+                            },
+                            "finish_reason": "stop"
+                        }
+                    ],
+                    "usage": {
+                        "prompt_tokens": 2000,
+                        "completion_tokens": 500,
+                        "total_tokens": 2500
+                    }
+                }
+            }
+        }
+    ]
+}
