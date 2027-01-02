@@ -1,0 +1,24 @@
+{
+    "name": "payment-required",
+    "description": "Recorded 2026-11-30: a real key on an account with no payment method, same 6-second WAV (body dropped). Function answers 402 only after it has read the body, the model and the audio, so this also shows the request is well formed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "error": {
+                        "code": 402,
+                        "message": "Add a payment method to use the API: https://app.functionvoice.ai/billing",
+                        "metadata": {
+                            "error_type": "payment_required"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

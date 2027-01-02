@@ -1,0 +1,25 @@
+{
+    "name": "transcribe-verbose",
+    "description": "Recorded 2026-11-30 through Monid's engine (the compiled sealed unit, a real spoken clip, synthesized speech) against Function's API worker run on the recording machine: the production code, with the request's origin rewritten at the fetch only and billing approved by a local stand-in, since the test account has no payment method yet. Request body (the base64 audio) dropped. Transcribe, the same 11.09-second WAV with response_format verbose_json and keyterms [\"Superwall\"]: every word as said; the claim is 11.09 s at $0.39/h.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "task": "transcribe",
+                    "language": "en",
+                    "duration": 11.09,
+                    "text": "Um, so can you send the quarterly report to Dana on Tuesday? No, actually Wednesday. And, uh-huh, remind her about the Superwall launch. Thanks.",
+                    "usage": {
+                        "seconds": 11.09,
+                        "cost": 0.00120185
+                    }
+                }
+            }
+        }
+    ]
+}
