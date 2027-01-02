@@ -1,0 +1,25 @@
+{
+    "name": "miss-0-credit",
+    "description": "Recorded miss chain (found: false) settling at 0 credits via X-Credits-Charged: 0.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "0"
+                },
+                "body": {
+                    "found": false,
+                    "source": "linkedin_scrape",
+                    "handle": "wb-nonexistent-profile-999999999",
+                    "canonical_url": "https://www.linkedin.com/in/wb-nonexistent-profile-999999999",
+                    "profile": null
+                }
+            }
+        }
+    ]
+}
