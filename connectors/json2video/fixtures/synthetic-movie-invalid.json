@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-movie-invalid",
+    "description": "A movie JSON that does not validate: 400 on submit, nothing is polled. Shapes follow json2video.com/docs/v2/reference/api-endpoints (read 2026-12-23). Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "success": false,
+                    "message": "Element type 'txt' is not valid in scenes[0].elements[0]."
+                }
+            }
+        }
+    ]
+}

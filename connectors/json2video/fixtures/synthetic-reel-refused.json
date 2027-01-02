@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-reel-refused",
+    "description": "A reel refused on submit: 402 insufficient_credits. Nothing runs and nothing is polled. Shapes follow json2video.com/docs/v2/reference/api-endpoints (read 2026-12-23). Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "success": false,
+                    "code": "insufficient_credits",
+                    "message": "Your balance (40 credits) is below the price of a reel (100 credits).",
+                    "balance": 40
+                }
+            }
+        }
+    ]
+}

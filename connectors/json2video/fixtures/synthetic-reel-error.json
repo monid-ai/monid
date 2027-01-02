@@ -1,0 +1,77 @@
+{
+    "name": "synthetic-reel-error",
+    "description": "A photo reel that fails after its credits were charged: the reel ends in error content_refused and its 100 credits are given back. Shapes follow json2video.com/docs/v2/reference/api-endpoints (read 2026-12-23). Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "success": true,
+                    "reel": {
+                        "id": "r_k3j9x0q2m8tz",
+                        "type": "photo",
+                        "status": "running",
+                        "stage": "script",
+                        "next_stage": null,
+                        "next_charge": null,
+                        "title": null,
+                        "estimated_seconds": 31,
+                        "scenes": [],
+                        "video": null,
+                        "project": null,
+                        "credits": {
+                            "charged": 0,
+                            "refunded": 0
+                        },
+                        "warnings": [],
+                        "error": null,
+                        "client_data": null,
+                        "created_at": "2026-12-23T10:00:00.000Z",
+                        "updated_at": "2026-12-23T10:01:30.000Z"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v2/reels/r_k3j9x0q2m8tz"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "reel": {
+                        "id": "r_k3j9x0q2m8tz",
+                        "type": "photo",
+                        "status": "error",
+                        "stage": "storyboard",
+                        "next_stage": null,
+                        "next_charge": null,
+                        "title": "Why Octopuses Are Smarter Than You Think",
+                        "estimated_seconds": 31,
+                        "scenes": [],
+                        "video": null,
+                        "project": null,
+                        "credits": {
+                            "charged": 100,
+                            "refunded": 100
+                        },
+                        "warnings": [],
+                        "error": {
+                            "code": "content_refused",
+                            "message": "The image model refused the pictures of scenes 2 and 3."
+                        },
+                        "client_data": null,
+                        "created_at": "2026-12-23T10:00:00.000Z",
+                        "updated_at": "2026-12-23T10:01:30.000Z"
+                    }
+                }
+            }
+        }
+    ]
+}

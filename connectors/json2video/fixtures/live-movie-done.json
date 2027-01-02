@@ -1,0 +1,58 @@
+{
+    "name": "live-movie-done",
+    "description": "Live recording 2026-12-29: a 5-second SD render, submit (HTTP 200) and done. Account id and balance scrubbed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "project": "YCkplNcz0DiofVST",
+                    "timestamp": "2026-12-29T21:39:25.828Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v2/movies?project=YCkplNcz0DiofVST&format=simple"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "movie": {
+                        "success": true,
+                        "status": "done",
+                        "message": "",
+                        "project": "YCkplNcz0DiofVST",
+                        "url": "https://json2video-cdn1.s3.amazonaws.com/clients/c0example0/renders/2026-12-29-41910d1721b17d00.mp4",
+                        "thumbnail": "https://json2video-cdn1.s3.amazonaws.com/clients/c0example0/renders/2026-12-29-41910d1721b17d00.jpg",
+                        "audio_url": null,
+                        "ass": false,
+                        "created_at": "2026-12-29T21:39:25.430Z",
+                        "ended_at": "2026-12-29T21:39:29.951Z",
+                        "deleted_at": null,
+                        "duration": 5,
+                        "size": 11096,
+                        "width": 640,
+                        "height": 480,
+                        "rendering_time": 5,
+                        "consumed_credits": [
+                            {
+                                "action": "video-rendering",
+                                "credits": 5,
+                                "description": "Video rendering of 5 seconds"
+                            }
+                        ],
+                        "destinations_result": null
+                    }
+                }
+            }
+        }
+    ]
+}

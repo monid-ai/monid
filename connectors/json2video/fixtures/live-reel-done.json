@@ -1,0 +1,326 @@
+{
+    "name": "live-reel-done",
+    "description": "Live recording 2026-12-29: a 15-second photo reel, submit, a running poll, done. Signed URLs and the account id scrubbed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "success": true,
+                    "reel": {
+                        "id": "r_hj7nkjjbacls",
+                        "type": "photo",
+                        "status": "running",
+                        "stage": "script",
+                        "next_stage": null,
+                        "next_charge": null,
+                        "changes_left": 20,
+                        "title": null,
+                        "estimated_seconds": null,
+                        "settings": {
+                            "language": "en",
+                            "format": "vertical",
+                            "length": 15,
+                            "voice": {
+                                "id": "UgBBYS2sOqTuMpoF3BR0",
+                                "name": "Mark"
+                            },
+                            "pictures": "auto",
+                            "style": "auto",
+                            "music": "auto",
+                            "subtitles": "classic",
+                            "hook": null,
+                            "brand": false,
+                            "subtitle_settings": {
+                                "font-family": "Nunito",
+                                "font-weight": 900,
+                                "font-size": 150,
+                                "line-color": "#FFFFFF",
+                                "word-color": "#B6F8FF",
+                                "outline-width": 5,
+                                "outline-color": "#0369A1",
+                                "shadow-color": "#0369A1",
+                                "shadow-blur": 10
+                            },
+                            "hook_color": null,
+                            "hook_background": null,
+                            "emojis": "none"
+                        },
+                        "scenes": [],
+                        "edited_scenes": [],
+                        "voice_previews_left": 15,
+                        "reexports_left": 5,
+                        "changing": null,
+                        "video": null,
+                        "project": null,
+                        "template_id": null,
+                        "credits": {
+                            "charged": 0,
+                            "refunded": 0
+                        },
+                        "warnings": [],
+                        "problems": [],
+                        "error": null,
+                        "client_data": null,
+                        "created_at": "2026-12-29T21:39:25.138Z",
+                        "updated_at": "2026-12-29T21:39:25.138Z"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v2/reels/r_hj7nkjjbacls"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "reel": {
+                        "id": "r_hj7nkjjbacls",
+                        "type": "photo",
+                        "status": "running",
+                        "stage": "storyboard",
+                        "next_stage": null,
+                        "next_charge": null,
+                        "changes_left": 20,
+                        "title": "Three Surprising Facts About Octopuses",
+                        "estimated_seconds": 16,
+                        "settings": {
+                            "language": "en",
+                            "format": "vertical",
+                            "length": 15,
+                            "voice": {
+                                "id": "UgBBYS2sOqTuMpoF3BR0",
+                                "name": "Mark"
+                            },
+                            "pictures": "stock",
+                            "style": "watercolour",
+                            "music": "mixkit-138-forest-treasure.mp3",
+                            "subtitles": "classic",
+                            "hook": "Octopuses have three hearts",
+                            "brand": false,
+                            "subtitle_settings": {
+                                "font-family": "Nunito",
+                                "font-size": 150,
+                                "font-weight": 900,
+                                "line-color": "#FFFFFF",
+                                "outline-color": "#0369A1",
+                                "outline-width": 5,
+                                "shadow-blur": 10,
+                                "shadow-color": "#0369A1",
+                                "word-color": "#B6F8FF"
+                            },
+                            "hook_color": null,
+                            "hook_background": null,
+                            "emojis": "none"
+                        },
+                        "scenes": [
+                            {
+                                "n": 1,
+                                "voiceover": "An octopus has three hearts, and its blood is blue.",
+                                "picture": {
+                                    "source": "stock",
+                                    "url": null,
+                                    "search": "octopus swimming underwater",
+                                    "credit": null
+                                },
+                                "emoji": null
+                            },
+                            {
+                                "n": 2,
+                                "voiceover": "Second, it can change colour and texture in a fraction of a second to vanish.",
+                                "picture": {
+                                    "source": "stock",
+                                    "url": null,
+                                    "search": "octopus camouflage on reef",
+                                    "credit": null
+                                },
+                                "pictures": [
+                                    {
+                                        "source": "stock",
+                                        "url": null,
+                                        "search": "octopus camouflage on reef",
+                                        "credit": null
+                                    },
+                                    {
+                                        "source": "stock",
+                                        "url": null,
+                                        "search": "octopus swimming underwater",
+                                        "credit": null
+                                    }
+                                ],
+                                "emoji": null
+                            }
+                        ],
+                        "edited_scenes": [],
+                        "voice_previews_left": 15,
+                        "reexports_left": 5,
+                        "changing": null,
+                        "video": null,
+                        "project": null,
+                        "template_id": null,
+                        "credits": {
+                            "charged": 100,
+                            "refunded": 0
+                        },
+                        "warnings": [],
+                        "problems": [],
+                        "error": null,
+                        "client_data": null,
+                        "created_at": "2026-12-29T21:39:25.138Z",
+                        "updated_at": "2026-12-29T21:39:29.860Z"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v2/reels/r_hj7nkjjbacls"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "reel": {
+                        "id": "r_hj7nkjjbacls",
+                        "type": "photo",
+                        "status": "done",
+                        "stage": "export",
+                        "next_stage": null,
+                        "next_charge": null,
+                        "changes_left": 20,
+                        "title": "Three Surprising Facts About Octopuses",
+                        "estimated_seconds": 15,
+                        "settings": {
+                            "language": "en",
+                            "format": "vertical",
+                            "length": 15,
+                            "voice": {
+                                "id": "UgBBYS2sOqTuMpoF3BR0",
+                                "name": "Mark"
+                            },
+                            "pictures": "stock",
+                            "style": "watercolour",
+                            "music": "mixkit-138-forest-treasure.mp3",
+                            "subtitles": "classic",
+                            "hook": "Octopuses have three hearts",
+                            "brand": false,
+                            "subtitle_settings": {
+                                "font-family": "Nunito",
+                                "font-size": 150,
+                                "font-weight": 900,
+                                "line-color": "#FFFFFF",
+                                "outline-color": "#0369A1",
+                                "outline-width": 5,
+                                "shadow-blur": 10,
+                                "shadow-color": "#0369A1",
+                                "word-color": "#B6F8FF"
+                            },
+                            "hook_color": null,
+                            "hook_background": null,
+                            "emojis": "none"
+                        },
+                        "scenes": [
+                            {
+                                "n": 1,
+                                "voiceover": "An octopus has three hearts, and its blood is blue.",
+                                "seconds": 3.71,
+                                "voice": {
+                                    "url": "https://json2video-studio-prod.s3.us-east-1.amazonaws.com/c0example0/r_hj7nkjjbacls/voice/d3f3d6e88ef9.mp3?X-Amz-Signature=REDACTED"
+                                },
+                                "picture": {
+                                    "source": "stock",
+                                    "url": "https://images.pexels.com/photos/17776224/pexels-photo-17776224.jpeg?auto=compress&cs=tinysrgb&w=1080",
+                                    "search": "octopus swimming underwater",
+                                    "credit": {
+                                        "page_url": "https://www.pexels.com/photo/close-up-of-an-octopus-17776224/",
+                                        "photographer": "Marcus Lange",
+                                        "photographer_url": "https://www.pexels.com/@marcusl",
+                                        "source": "Pexels"
+                                    }
+                                },
+                                "emoji": null
+                            },
+                            {
+                                "n": 2,
+                                "voiceover": "Second, it can change colour and texture in a fraction of a second to vanish.",
+                                "seconds": 4.83,
+                                "voice": {
+                                    "url": "https://json2video-studio-prod.s3.us-east-1.amazonaws.com/c0example0/r_hj7nkjjbacls/voice/0cf547510fc1.mp3?X-Amz-Signature=REDACTED"
+                                },
+                                "picture": {
+                                    "source": "stock",
+                                    "url": "https://images.pexels.com/photos/12999371/pexels-photo-12999371.jpeg?auto=compress&cs=tinysrgb&w=1080",
+                                    "search": "octopus camouflage on reef",
+                                    "credit": {
+                                        "page_url": "https://www.pexels.com/photo/common-octopus-and-clam-12999371/",
+                                        "photographer": "Elliot Connor",
+                                        "photographer_url": "https://www.pexels.com/@elliotconnor",
+                                        "source": "Pexels"
+                                    }
+                                },
+                                "pictures": [
+                                    {
+                                        "source": "stock",
+                                        "url": "https://images.pexels.com/photos/12999371/pexels-photo-12999371.jpeg?auto=compress&cs=tinysrgb&w=1080",
+                                        "search": "octopus camouflage on reef",
+                                        "credit": {
+                                            "page_url": "https://www.pexels.com/photo/common-octopus-and-clam-12999371/",
+                                            "photographer": "Elliot Connor",
+                                            "photographer_url": "https://www.pexels.com/@elliotconnor",
+                                            "source": "Pexels"
+                                        }
+                                    },
+                                    {
+                                        "source": "stock",
+                                        "url": "https://images.pexels.com/photos/27583472/pexels-photo-27583472.jpeg?auto=compress&cs=tinysrgb&w=1080",
+                                        "search": "octopus swimming underwater",
+                                        "credit": {
+                                            "page_url": "https://www.pexels.com/photo/an-octopus-is-shown-in-black-and-white-27583472/",
+                                            "photographer": "Diana ✨",
+                                            "photographer_url": "https://www.pexels.com/@didsss",
+                                            "source": "Pexels"
+                                        }
+                                    }
+                                ],
+                                "emoji": null
+                            }
+                        ],
+                        "edited_scenes": [],
+                        "voice_previews_left": 15,
+                        "reexports_left": 5,
+                        "changing": null,
+                        "video": {
+                            "url": "https://json2video-studio-prod.s3.us-east-1.amazonaws.com/c0example0/r_hj7nkjjbacls/video.mp4?X-Amz-Signature=REDACTED",
+                            "download_url": "https://json2video-studio-prod.s3.us-east-1.amazonaws.com/c0example0/r_hj7nkjjbacls/video.mp4?X-Amz-Signature=REDACTED",
+                            "thumbnail": "https://json2video-cdn1.s3.amazonaws.com/clients/c0example0/renders/2026-12-29-d4bc35e507ae2557.jpg",
+                            "duration": 15.88,
+                            "width": 1080,
+                            "height": 1920,
+                            "size": 4162207
+                        },
+                        "project": "tGoz7Xa28FcwGLMs",
+                        "template_id": null,
+                        "credits": {
+                            "charged": 100,
+                            "refunded": 0
+                        },
+                        "warnings": [],
+                        "problems": [],
+                        "error": null,
+                        "client_data": null,
+                        "created_at": "2026-12-29T21:39:25.138Z",
+                        "updated_at": "2026-12-29T21:39:58.924Z"
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -516,6 +516,8 @@
         "jobspipe#technologies",
         "jobspipe#technologies/resolve",
         "jobspipe#technologies/{slug}",
+        "json2video#v2/movies",
+        "json2video#v2/reels",
         "keenable#v1/fetch",
         "keenable#v1/fetch-answer",
         "keenable#v1/search",

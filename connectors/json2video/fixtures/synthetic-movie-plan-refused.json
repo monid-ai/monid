@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-movie-plan-refused",
+    "description": "The operator account's render quota is spent: 401 with a plain message and no code, nothing is polled. Message from json2video.com/docs/v2/reference/errors (read 2026-12-29). Synthetic.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "success": false,
+                    "message": "You exceeded the quota of movies in your plan. Please upgrade your plan to continue."
+                }
+            }
+        }
+    ]
+}
