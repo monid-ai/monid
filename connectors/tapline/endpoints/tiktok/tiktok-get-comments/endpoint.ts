@@ -4,9 +4,13 @@ import { zTiktokGetCommentsQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Get Comments",
-        summary: "Comments on a video, up to 50 per page.",
+        summary: "Get the comments on a TikTok video.",
         description:
-            "Comments on a video, up to 50 per page. Pass a comment's `cid` to `/video/comment/replies` and pass `cursor` back while `has_more` is true. `include_author_region=true` adds commenters' countries.",
+            "Get the comments on a TikTok video, with each comment's author, text, likes, reply count and date.",
+        notes: [
+            "Up to 50 comments per page; pass `cursor` back while `has_more` is true.",
+            "`include_author_region=true` adds commenters' countries.",
+        ],
         docsUrl: "https://tapline.sh/docs/tiktok",
         categories: ["tiktok"],
     },

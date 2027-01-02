@@ -6,9 +6,14 @@ export default defineEndpoint({
     meta: {
         displayName: "TikTok Get Profile Videos",
         summary:
-            "Returns up to 35 videos per page from a profile, named by handle, user ID or secUid, newest or most popular first; send `max_cursor` for the next page.",
+            "Get the videos of a TikTok user, newest or most popular first.",
         description:
-            "Returns up to 35 videos per page from a profile, named by handle, user ID or secUid, newest or most popular first; send `max_cursor` for the next page. `include_exact_stats=true` reads exact counts, downloads and region.",
+            "Get the videos of a TikTok user by username, newest or most popular first, with views, likes, comments, shares and captions.",
+        notes: [
+            "Up to 35 videos per page; send `max_cursor` for the next page.",
+            "The profile can be named by handle, user ID or secUid.",
+            "`include_exact_stats=true` reads exact counts, downloads and region.",
+        ],
         docsUrl: "https://tapline.sh/docs/tiktok",
         categories: ["tiktok"],
     },

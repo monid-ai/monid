@@ -5,8 +5,9 @@ import { zTiktokGetProfileQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Get Profile",
-        summary: "Returns a profile by handle or numeric user ID.",
-        description: "Returns a profile by handle or numeric user ID.",
+        summary: "Get a TikTok profile: bio, followers, following and likes.",
+        description:
+            "Get a TikTok profile by username or user ID: bio, follower, following, like and video counts.",
         docsUrl: "https://tapline.sh/docs/tiktok",
         categories: ["tiktok"],
     },

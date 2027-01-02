@@ -4,9 +4,11 @@ import { zShopifyListProductsQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Shopify List Products",
-        summary: "Lists a Shopify store's catalogue or one of its collections.",
+        summary:
+            "List the products of any Shopify store, with prices and variants.",
         description:
-            "Lists a Shopify store's catalogue or one of its collections, with prices and variants. Filter by vendor, type, tag, title or price. Pass `pagination.next_cursor` back as `cursor`.",
+            "List the products of any Shopify store or collection, with prices, variants, images and availability. Filter by vendor, type, tag, title or price.",
+        notes: ["Pass `pagination.next_cursor` back as `cursor`."],
         docsUrl: "https://tapline.sh/shopify",
         categories: ["shopify"],
     },

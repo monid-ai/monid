@@ -7,8 +7,10 @@ import {
 export default defineEndpoint({
     meta: {
         displayName: "Facebook List Page Posts",
-        summary: "List a page's posts, newest first, 3 per page.",
-        description: "List a page's posts, newest first, 3 per page.",
+        summary: "Get the recent posts of a Facebook page, newest first.",
+        description:
+            "Get the recent posts of a Facebook page, newest first, with text, media, reactions, comments and shares.",
+        notes: ["Returns 3 posts per page."],
         docsUrl: "https://tapline.sh/docs/facebook",
         categories: ["facebook"],
     },

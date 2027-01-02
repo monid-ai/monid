@@ -4,10 +4,10 @@ import { zIndeedSearchJobsQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Indeed Search Jobs",
-        summary:
-            "Search job postings by keywords, place and filters, up to 25 per call; every result carries the full job record.",
+        summary: "Search Indeed job listings by title, keyword and location.",
         description:
-            "Search job postings by keywords, place and filters, up to 25 per call; every result carries the full job record.",
+            "Search Indeed job listings by title, keyword and location, with remote, salary, job type and date filters. Returns the full posting: company, salary, description and date.",
+        notes: ["Up to 25 jobs per call."],
         docsUrl: "https://tapline.sh/docs/indeed",
         categories: ["jobs"],
     },

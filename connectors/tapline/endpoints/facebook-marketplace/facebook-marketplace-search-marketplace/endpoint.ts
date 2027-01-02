@@ -4,9 +4,13 @@ import { zFacebookMarketplaceSearchMarketplaceQueryParams } from "./schema/input
 export default defineEndpoint({
     meta: {
         displayName: "Facebook Marketplace Search Marketplace",
-        summary: "Search Marketplace listings around a point.",
+        summary:
+            "Search Facebook Marketplace listings for sale near a location.",
         description:
-            "Search Marketplace listings around a point. A page can come back empty with a `next_cursor`; keep paging.",
+            "Search Facebook Marketplace listings for sale near a location by keyword. Returns each listing's title, price, photos, location and seller.",
+        notes: [
+            "A page can come back empty with a `next_cursor`; keep paging.",
+        ],
         docsUrl: "https://tapline.sh/docs/facebook-marketplace",
         categories: ["facebook"],
     },

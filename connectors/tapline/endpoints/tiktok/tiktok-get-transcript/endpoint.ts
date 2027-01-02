@@ -4,10 +4,12 @@ import { zTiktokGetTranscriptQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "TikTok Get Transcript",
-        summary:
-            "Returns a video's captions as one WEBVTT string, with its `id` and `url`.",
+        summary: "Get the transcript (subtitles) of a TikTok video.",
         description:
-            "Returns a video's captions as one WEBVTT string, with its `id` and `url`. Without `language` the captions are in the video's original language.",
+            "Get the transcript of a TikTok video by URL, as WEBVTT subtitles with timestamps.",
+        notes: [
+            "Without `language` the captions are in the video's original language.",
+        ],
         docsUrl: "https://tapline.sh/docs/tiktok",
         categories: ["tiktok"],
     },

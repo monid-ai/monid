@@ -4,9 +4,12 @@ import { zInstagramGetPostCommentsQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Instagram Get Post Comments",
-        summary: "Returns normalized comments.",
+        summary: "Get the comments on an Instagram post or reel.",
         description:
-            "Returns normalized comments. Pass `pagination.next_cursor` as `cursor` while `pagination.has_more` is true.",
+            "Get the comments on an Instagram post or reel, with each comment's author, text, likes and date.",
+        notes: [
+            "Pass `pagination.next_cursor` as `cursor` while `pagination.has_more` is true.",
+        ],
         docsUrl: "https://tapline.sh/docs/instagram",
         categories: ["instagram"],
     },

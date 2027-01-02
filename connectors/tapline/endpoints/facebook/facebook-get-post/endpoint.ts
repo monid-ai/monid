@@ -4,8 +4,10 @@ import { zFacebookGetPostPathParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Facebook Get Post",
-        summary: "Get one public post with its first comments.",
-        description: "Get one public post with its first comments.",
+        summary:
+            "Get a public Facebook post with its reactions, shares and first comments.",
+        description:
+            "Get a public Facebook post by ID: text, media, author, reactions, comments, shares, views and its first comments.",
         docsUrl: "https://tapline.sh/docs/facebook",
         categories: ["facebook"],
     },

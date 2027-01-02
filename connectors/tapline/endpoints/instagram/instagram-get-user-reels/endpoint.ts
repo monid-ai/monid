@@ -5,8 +5,9 @@ import { zInstagramGetUserReelsQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Instagram Get User Reels",
-        summary: "Returns an account's reels, one page at a time.",
-        description: "Returns an account's reels, one page at a time.",
+        summary: "Get the reels of an Instagram account, with views and likes.",
+        description:
+            "Get the reels of an Instagram account by username or user ID, with captions, views, plays, likes, comment counts and video URLs.",
         docsUrl: "https://tapline.sh/docs/instagram",
         categories: ["instagram"],
     },

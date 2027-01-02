@@ -4,8 +4,10 @@ import { zZillowGetPropertyPathParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Zillow Get Property",
-        summary: "Returns one home by `zpid`.",
-        description: "Returns one home by `zpid`.",
+        summary:
+            "Get a Zillow home by zpid: price, Zestimate, beds, baths and photos.",
+        description:
+            "Get a Zillow home by its zpid: price, Zestimate, rent Zestimate, last sold price, beds, baths, living area, lot size, year built and photos.",
         docsUrl: "https://tapline.sh/docs/zillow",
         categories: ["real-estate"],
     },

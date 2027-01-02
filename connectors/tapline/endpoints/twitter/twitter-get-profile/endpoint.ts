@@ -5,10 +5,10 @@ import { zTwitterGetProfileQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "X Get Profile",
-        summary:
-            "Returns a profile by `handle` or `user_id`, including its bio, follower counts, profile images, location, verification, and pinned post ID.",
+        summary: "Get an X (Twitter) profile: bio, followers and following.",
         description:
-            "Returns a profile by `handle` or `user_id`, including its bio, follower counts, profile images, location, verification, and pinned post ID. Profile data may be cached for up to two minutes.",
+            "Get an X (Twitter) user profile by username or ID: bio, follower and following counts, location, verification and pinned post.",
+        notes: ["Profile data may be cached for up to two minutes."],
         docsUrl: "https://tapline.sh/docs/twitter",
         categories: ["twitter"],
     },

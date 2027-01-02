@@ -4,10 +4,12 @@ import { zInstagramGetUserPostsQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Instagram Get User Posts",
-        summary:
-            "Returns 12 posts per page with their authors; pass `pagination.next_cursor` as `next_max_id` for the next page.",
+        summary: "Get the posts of an Instagram account, newest first.",
         description:
-            "Returns 12 posts per page with their authors; pass `pagination.next_cursor` as `next_max_id` for the next page.",
+            "Get the posts of an Instagram account by username, newest first, with captions, likes, comment counts, views and media.",
+        notes: [
+            "Returns 12 posts per page; pass `pagination.next_cursor` as `next_max_id` for the next page.",
+        ],
         docsUrl: "https://tapline.sh/docs/instagram",
         categories: ["instagram"],
     },

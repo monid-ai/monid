@@ -4,9 +4,14 @@ import { zInstagramSearchUsersQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Instagram Search Users",
-        summary: "Finds accounts by keyword, such as a name, niche or city.",
+        summary:
+            "Search Instagram accounts and creators by keyword, niche or city.",
         description:
-            "Finds accounts and creators by keyword, such as a name, niche or city. Returns handle, name, bio, follower, following and post counts. Results come from web search. Pass `pagination.next_cursor` back as `cursor`.",
+            "Search Instagram accounts and creators by keyword, niche or city. Returns handle, name, bio and follower, following and post counts.",
+        notes: [
+            "Results come from web search.",
+            "Pass `pagination.next_cursor` back as `cursor`.",
+        ],
         docsUrl: "https://tapline.sh/docs/instagram",
         categories: ["instagram", "influencers"],
     },

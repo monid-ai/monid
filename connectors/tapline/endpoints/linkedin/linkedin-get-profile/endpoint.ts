@@ -5,9 +5,13 @@ export default defineEndpoint({
     meta: {
         displayName: "LinkedIn Get Profile",
         summary:
-            "Returns a public member profile with its jobs, schools, skills, posts, articles, recommendations and similar people.",
+            "Get a LinkedIn person profile: experience, education and skills.",
         description:
-            "Returns a public member profile with its jobs, schools, skills, posts, articles, recommendations and similar people. Missing profiles return 404. The logged-out page can mask the headline, About, connections (`500+`), job titles and dates.",
+            "Get a public LinkedIn person profile by URL: headline, experience, education, skills, posts and recommendations.",
+        notes: [
+            "Missing profiles return 404.",
+            "The logged-out page can mask the headline, About, connections (`500+`), job titles and dates.",
+        ],
         docsUrl: "https://tapline.sh/docs/linkedin",
         categories: ["linkedin"],
     },

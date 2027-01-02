@@ -4,8 +4,9 @@ import { zFacebookListCommentsQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Facebook List Comments",
-        summary: "List the comments on a post, photo, video or reel.",
-        description: "List the comments on a post, photo, video or reel.",
+        summary: "Get the comments on a Facebook post, photo, video or reel.",
+        description:
+            "Get the comments on a Facebook post, photo, video or reel, with each comment's author, text, reactions and date.",
         docsUrl: "https://tapline.sh/docs/facebook",
         categories: ["facebook"],
     },

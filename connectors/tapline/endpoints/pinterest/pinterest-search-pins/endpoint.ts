@@ -4,9 +4,12 @@ import { zPinterestSearchPinsQueryParams } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Pinterest Search Pins",
-        summary: "Searches pins, up to 25 per page.",
+        summary: "Search Pinterest pins and images by keyword.",
         description:
-            "Searches pins, up to 25 per page. Pass `cursor` back until it is `null`.",
+            "Search Pinterest pins and images by keyword, with each pin's images, title, description, link, reactions, pinner and board.",
+        notes: [
+            "Up to 25 pins per page. Pass `cursor` back until it is `null`.",
+        ],
         docsUrl: "https://tapline.sh/docs/pinterest",
         categories: ["pinterest"],
     },

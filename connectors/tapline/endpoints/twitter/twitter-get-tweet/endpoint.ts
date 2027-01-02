@@ -5,9 +5,9 @@ export default defineEndpoint({
     meta: {
         displayName: "X Get Tweet",
         summary:
-            "Returns one post with its text, engagement, media, author, long-form note, article, card, edit history, and quoted-post data.",
+            "Get an X (Twitter) post by URL: text, likes, reposts, replies and views.",
         description:
-            "Returns one post with its text, engagement, media, author, long-form note, article, card, edit history, and quoted-post data.",
+            "Get an X (Twitter) post (tweet) by URL: text, likes, reposts, replies, quotes, bookmarks, views, media, author and quoted post.",
         docsUrl: "https://tapline.sh/docs/twitter",
         categories: ["twitter"],
     },

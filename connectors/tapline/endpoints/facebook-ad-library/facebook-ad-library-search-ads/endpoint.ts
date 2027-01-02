@@ -6,9 +6,10 @@ export default defineEndpoint({
     meta: {
         displayName: "Facebook Ad Library Search Ads",
         summary:
-            "Search the Ad Library by keyword or advertiser, 10 ads per page.",
+            "Search the Facebook (Meta) Ad Library for ads by keyword or advertiser.",
         description:
-            "Search the Ad Library by keyword or advertiser, 10 ads per page.",
+            "Search the Facebook (Meta) Ad Library for ads by keyword or advertiser. Returns each ad's text, images and videos, page, start and end dates, and platforms (Facebook, Instagram).",
+        notes: ["Returns 10 ads per page."],
         docsUrl: "https://tapline.sh/docs/facebook-ad-library",
         categories: ["facebook"],
     },

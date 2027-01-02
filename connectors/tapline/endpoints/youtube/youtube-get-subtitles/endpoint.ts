@@ -7,10 +7,9 @@ import {
 export default defineEndpoint({
     meta: {
         displayName: "YouTube Get Subtitles",
-        summary:
-            "Get subtitles for a video in the requested language and format.",
+        summary: "Get the transcript (subtitles) of a YouTube video.",
         description:
-            "Get subtitles for a video in the requested language and format.",
+            "Get the transcript of a YouTube video by video ID, as subtitles in the language and format you choose, with the video's title, channel and views.",
         docsUrl: "https://tapline.sh/docs/youtube",
         categories: ["youtube"],
     },

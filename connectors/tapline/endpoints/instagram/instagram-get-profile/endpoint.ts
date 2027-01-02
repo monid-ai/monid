@@ -5,9 +5,12 @@ export default defineEndpoint({
     meta: {
         displayName: "Instagram Get Profile",
         summary:
-            "Returns an account's profile with its 12 newest posts, 12 newest reels and story highlights.",
+            "Get an Instagram profile: bio, followers, following and recent posts.",
         description:
-            "Returns an account's profile with its 12 newest posts, 12 newest reels and story highlights. Media holds one image and one video URL per item; set `media=full` for every size.",
+            "Get an Instagram profile by username: bio, follower and following counts, its 12 newest posts and reels, and story highlights.",
+        notes: [
+            "Media holds one image and one video URL per item; set `media=full` for every size.",
+        ],
         docsUrl: "https://tapline.sh/docs/instagram",
         categories: ["instagram"],
     },
