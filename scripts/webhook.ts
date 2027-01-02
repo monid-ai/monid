@@ -85,9 +85,11 @@ function renderPayload(
     timestamp: string,
     rawBody: string,
 ): string {
+    // function replacers: a string replacement would interpret `$$`, `$&`,
+    // `$'` and `` $` `` inside the body and corrupt the signed bytes
     return template
-        .replaceAll("${timestamp}", timestamp)
-        .replaceAll("${rawBody}", rawBody);
+        .replaceAll("${timestamp}", () => timestamp)
+        .replaceAll("${rawBody}", () => rawBody);
 }
 
 /** Sign a synthetic delivery exactly as the vendor would. Exported for

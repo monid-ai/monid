@@ -96,3 +96,33 @@ Deno.test("webhook verify: tampered raw bytes are a mismatch", async () => {
     );
     assertEquals(check, { ok: false, reason: "signature mismatch" });
 });
+
+Deno.test("webhook verify: a body containing `$` replacement patterns still verifies against the vendor's signature", async () => {
+    // The vendor signs `${timestamp}.${rawBody}` over the EXACT bytes. A
+    // body with `$$` / `$&` (prices, templated text) must not be rewritten
+    // by String.replace's replacement-pattern syntax before the HMAC.
+    const raw = JSON.stringify({ note: "price $$ and $& and $' and $`" });
+    const at = new Date("2026-09-17T12:00:00Z");
+    const timestamp = String(Math.floor(at.getTime() / 1000));
+    const key = await crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode(SECRET),
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["sign"],
+    );
+    const mac = await crypto.subtle.sign(
+        "HMAC",
+        key,
+        new TextEncoder().encode(`${timestamp}.${raw}`),
+    );
+    const hex = [...new Uint8Array(mac)]
+        .map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    const headers = {
+        "x-demo-timestamp": timestamp,
+        "x-demo-signature": hex,
+    };
+    assertEquals(await checkDelivery(BASE, SECRET, headers, raw, at), {
+        ok: true,
+    });
+});
