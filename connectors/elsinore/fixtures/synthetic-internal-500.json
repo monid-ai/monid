@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-internal-500",
+    "description": "Synthetic: shaped after the API's top-level error handler, which answers any unhandled failure with 500 {error: \"internal\"}; not captured live because a healthy API does not produce it on demand. Binds {{request.url}}, so it serves every GET with no path or query parameters (elsinore#stores, elsinore#events); no headers kept",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 500,
+                "body": {
+                    "error": "internal"
+                }
+            }
+        }
+    ]
+}
