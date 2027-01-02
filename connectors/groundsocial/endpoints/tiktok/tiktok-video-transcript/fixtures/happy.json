@@ -1,0 +1,49 @@
+{
+    "name": "happy",
+    "description": "raw recording (groundsocial#tiktok/videos/{id}/transcript, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.groundsocial.dev/v1/tiktok/videos/7707446852798549279/transcript"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "itemId": "7707446852798549279",
+                    "language": "eng-US",
+                    "source": "ASR",
+                    "webvtt": "WEBVTT\n\n\n00:00:00.380 --> 00:00:02.740\ngarlic butter steak bites and potatoes\n\n00:00:02.741 --> 00:00:05.861\nlet's make it first you're gonna wash and peel and dice\n\n00:00:05.862 --> 00:00:07.241\nyour russet potatoes\n\n00:00:07.420 --> 00:00:11.000\ninto small pieces like this season it with olive oil salt\n\n00:00:11.060 --> 00:00:15.000\npepper garlic powder onion powder paprika and Italian seasoning\n\n00:00:15.220 --> 00:00:16.860\nmix this really well together\n\n00:00:16.861 --> 00:00:19.301\nand you",
+                    "text": "garlic butter steak bites and potatoes let's make it first you're gonna wash and peel and dice your russet potatoes into small pieces like this season it with olive oil salt pepper garlic powder onion powder paprika and Italian seasoning mix this really well together and you're gonna air Fry this at 400 degrees for about 25 minutes you can also bake it at 425 degrees for about 25 to 30 minutes or you can pan fry it totally up to you cut your steak into bite size pieces like this and you're gonna",
+                    "segments": [
+                        {
+                            "start": 0.38,
+                            "end": 2.74,
+                            "text": "garlic butter steak bites and potatoes"
+                        },
+                        {
+                            "start": 2.741,
+                            "end": 5.861,
+                            "text": "let's make it first you're gonna wash and peel and dice"
+                        }
+                    ],
+                    "subtitleInfos": [
+                        {
+                            "Format": "webvtt",
+                            "LanguageCodeName": "eng-US",
+                            "LanguageID": "2",
+                            "Size": 1639,
+                            "Source": "ASR",
+                            "Url": "https://v16m-webapp.tiktokcdn-us.com/fedd14221784aaeac62252e6405026d0/6b150661/video/tos/useast8/tos-useast8-v-0068-tx2/85d5218e19d24ff38dafb61dfb2da787/?a=1988&bti=ODszNWYuMDE6&&bt=13792&ft=aEKq_qT0mIoPD12AknlS3wUvzBAbMeF~O5&mime_type=video_mp4&rc=amxpaHE5cjk4ZTMzaTczNEBpamxpaHE5cjk4ZTMzaTczNEBhLWNwMmRrZ29hLS1kMTJzYSNhLWNwMmRrZ29hLS1kMTJzcw%3D%3D&l=2026120406522084E3983996ECAB0A83FE&btag=e00050000",
+                            "UrlExpire": 1796540001,
+                            "Version": "1:big_caption"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,106 @@
+{
+    "name": "happy",
+    "description": "raw recording (groundsocial#reddit/subreddits/{name}/posts, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.groundsocial.dev/v1/reddit/subreddits/LocalLLaMA/posts?sort=top&t=day&limit=3"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "kind": "Listing",
+                    "data": {
+                        "after": "t3_1yc3q8w",
+                        "before": null,
+                        "dist": 3,
+                        "modhash": null,
+                        "geo_filter": "",
+                        "children": [
+                            {
+                                "kind": "t3",
+                                "data": {
+                                    "id": "1ycc36w",
+                                    "name": "t3_1ycc36w",
+                                    "title": "Qwen/Qwen4-35B-A3B · Hugging Face",
+                                    "author": "xenovatech",
+                                    "author_fullname": "t2_mizchr3",
+                                    "subreddit": "LocalLLaMA",
+                                    "subreddit_name_prefixed": "r/LocalLLaMA",
+                                    "subreddit_id": "t5_81eyvm",
+                                    "permalink": "/r/LocalLLaMA/comments/1ycc36w/qwenqwen435ba3b_hugging_face/",
+                                    "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+                                    "domain": "huggingface.co",
+                                    "created_utc": 1796349764,
+                                    "score": 2338,
+                                    "upvote_ratio": 0.9708383961117861,
+                                    "ups": 2338,
+                                    "downs": 0,
+                                    "num_comments": 544,
+                                    "selftext": "",
+                                    "selftext_html": null,
+                                    "is_self": false,
+                                    "over_18": false,
+                                    "spoiler": false,
+                                    "stickied": false,
+                                    "locked": false,
+                                    "archived": null,
+                                    "link_flair_text": "New Model",
+                                    "link_flair_template_id": null,
+                                    "post_hint": "link",
+                                    "thumbnail": "https://external-preview.redd.it/-72mrR4VY_qYW25Z5Env6UFbtdC1_eIe07NWOq0pvjA.png?width=140&height=75&auto=webp&s=10531407b21c797a0aac72d2b5619c98542aea50",
+                                    "edited": null,
+                                    "removed_by_category": null,
+                                    "gilded": null,
+                                    "num_crossposts": null
+                                }
+                            },
+                            {
+                                "kind": "t3",
+                                "data": {
+                                    "id": "1ybygn1",
+                                    "name": "t3_1ybygn1",
+                                    "title": "Philipp Emanuel Weidmann - Wikipedia - p-e-w / Heretic",
+                                    "author": "pmttyji",
+                                    "author_fullname": "t2_1deiadfhb1",
+                                    "subreddit": "LocalLLaMA",
+                                    "subreddit_name_prefixed": "r/LocalLLaMA",
+                                    "subreddit_id": "t5_81eyvm",
+                                    "permalink": "/r/LocalLLaMA/comments/1ybygn1/philipp_emanuel_weidmann_wikipedia_pew_heretic/",
+                                    "url": "https://en.wikipedia.org/wiki/Philipp_Emanuel_Weidmann",
+                                    "domain": "en.wikipedia.org",
+                                    "created_utc": 1796315526,
+                                    "score": 733,
+                                    "upvote_ratio": 0.9741267787839586,
+                                    "ups": 733,
+                                    "downs": 0,
+                                    "num_comments": 63,
+                                    "selftext": "",
+                                    "selftext_html": null,
+                                    "is_self": false,
+                                    "over_18": false,
+                                    "spoiler": false,
+                                    "stickied": false,
+                                    "locked": false,
+                                    "archived": null,
+                                    "link_flair_text": "Discussion",
+                                    "link_flair_template_id": null,
+                                    "post_hint": "link",
+                                    "thumbnail": "https://external-preview.redd.it/1TGYnUbiRFC3sKbCc82OF3qpPqp8fhsn0oI2Ultxf3s.jpeg?width=140&height=140&crop=1%3A1%2Csmart&auto=webp&s=b26cf2f3253c4fd24fefa2b9fcccc3db484d18b9",
+                                    "edited": null,
+                                    "removed_by_category": null,
+                                    "gilded": null,
+                                    "num_crossposts": null
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

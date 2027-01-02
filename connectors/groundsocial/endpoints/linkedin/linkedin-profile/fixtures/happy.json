@@ -1,0 +1,244 @@
+{
+    "name": "happy",
+    "description": "raw recording (groundsocial#linkedin/profiles/{profile}, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.groundsocial.dev/v1/linkedin/profiles/williamhgates"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "5"
+                },
+                "body": {
+                    "public_identifier": "williamhgates",
+                    "url": "https://www.linkedin.com/in/williamhgates",
+                    "member_urn": "urn:li:member:251749025",
+                    "name": "Bill Gates",
+                    "first_name": "Bill",
+                    "last_name": "Gates",
+                    "headline": "Chair, Gates Foundation and Founder, Breakthrough Energy",
+                    "location": "Seattle, Washington, United States",
+                    "country": "US",
+                    "avatar_url": "https://media.licdn.com/dms/image/v2/D5603AQF-RYZP55jmXA/profile-displayphoto-shrink_200_200/B56ZRi8g.aGsAY-/0/1736826818802?e=2147483647&v=beta&t=bKWfN6UwwtiCqFWsG7rBELbd48qJOAMLdxhBzzkJV0k",
+                    "about": "Chair of the Gates Foundation. Founder of Breakthrough Energy. Co-founder of Microsoft. Voracious reader. Avid traveler. Active blogger.",
+                    "followers_count": 40888127,
+                    "connections": "8",
+                    "current_companies": [
+                        "Gates Foundation",
+                        "Breakthrough Energy"
+                    ],
+                    "experience": [
+                        {
+                            "title": "Co-chair",
+                            "company": "Gates Foundation",
+                            "company_url": "https://www.linkedin.com/company/gates-foundation",
+                            "date_range": "2000 - Present 26 years",
+                            "location": null,
+                            "description": null
+                        },
+                        {
+                            "title": "Founder",
+                            "company": "Breakthrough Energy",
+                            "company_url": "https://www.linkedin.com/company/breakthrough-energy",
+                            "date_range": "2015 - Present 11 years",
+                            "location": null,
+                            "description": null
+                        }
+                    ],
+                    "education": [
+                        {
+                            "school": "Harvard University",
+                            "school_url": "https://www.linkedin.com/school/harvard-university/",
+                            "degree": null,
+                            "date_range": "1973 - 1975",
+                            "description": null
+                        },
+                        {
+                            "school": "Lakeside School",
+                            "school_url": "https://www.linkedin.com/school/lakeside-school/",
+                            "degree": null,
+                            "date_range": null,
+                            "description": null
+                        }
+                    ],
+                    "websites": [
+                        {
+                            "label": "Blog",
+                            "url": "https://gatesnot.es/sourcecode-li"
+                        }
+                    ],
+                    "sections": {},
+                    "recent_posts": [
+                        {
+                            "@type": "DiscussionForumPosting",
+                            "@context": "https://schema.org",
+                            "author": {
+                                "@type": "Person",
+                                "name": "Bill Gates",
+                                "url": "https://www.linkedin.com/in/williamhgates"
+                            },
+                            "datePublished": "2026-12-03T23:32:54.374Z",
+                            "interactionStatistic": {
+                                "@type": "InteractionCounter",
+                                "interactionType": "http://schema.org/LikeAction",
+                                "userInteractionCount": 568
+                            },
+                            "mainEntityOfPage": "https://www.linkedin.com/posts/williamhgates_an-interview-with-bill-gates-the-economist-activity-7534399295324835842-4dPU",
+                            "text": "The good that AI could unleash—in healthcare, education, and more—is likely even better than we can imagine. But it's impossible to overstate just how important it is to first address the risks and turmoil that the technology is already introducing. I believe this is our country’s, and world’s, most urgent priority. ",
+                            "url": "https://www.linkedin.com/posts/williamhgates_an-interview-with-bill-gates-the-economist-activity-7534399295324835842-4dPU"
+                        },
+                        {
+                            "@type": "DiscussionForumPosting",
+                            "@context": "https://schema.org",
+                            "author": {
+                                "@type": "Person",
+                                "name": "Bill Gates",
+                                "url": "https://www.linkedin.com/in/williamhgates"
+                            },
+                            "datePublished": "2026-12-01T22:32:58.259Z",
+                            "interactionStatistic": {
+                                "@type": "InteractionCounter",
+                                "interactionType": "http://schema.org/LikeAction",
+                                "userInteractionCount": 448
+                            },
+                            "mainEntityOfPage": "https://www.linkedin.com/posts/williamhgates_how-courage-innovation-and-generosity-spur-activity-7533659436398063619-DggV",
+                            "text": "Giving Tuesday always reminds me how much people can accomplish by giving what they can—whether that’s time, money, or expertise. This year, it falls on World AIDS Day, so I’m thinking about how generosity has helped drive progress against HIV.\nNew infections are down 65% since 1994. Over 75% of people living with HIV are getting treatment. We have treatments that allow people to live full, healthy lives and preventatives that only need to be taken twice a year. Millions of people are alive toda",
+                            "url": "https://www.linkedin.com/posts/williamhgates_how-courage-innovation-and-generosity-spur-activity-7533659436398063619-DggV"
+                        }
+                    ],
+                    "articles": [
+                        {
+                            "@type": "Article",
+                            "author": {
+                                "@type": "Person",
+                                "name": "Bill Gates",
+                                "url": "https://www.linkedin.com/in/williamhgates"
+                            },
+                            "dateModified": "",
+                            "datePublished": "2026-11-29T17:15:48.000+00:00",
+                            "headline": "Meet four amazing people leading the fight against AIDS",
+                            "image": {
+                                "@type": "ImageObject",
+                                "url": "https://media.licdn.com/dms/image/v2/D4E12AQGoyZRIbbH5bA/article-cover_image-shrink_720_1280/B4EaIuPR4bGoAQ-/0/1796072087427?e=2147483647&v=beta&t=GAy3oMBsA7xIX6m71XUhghCCiMi7OW35z9Cxjb5uRW0"
+                            },
+                            "interactionStatistic": {
+                                "@type": "InteractionCounter",
+                                "interactionType": "http://schema.org/LikeAction",
+                                "userInteractionCount": 2169
+                            },
+                            "url": "https://www.linkedin.com/pulse/meet-four-amazing-people-leading-fight-against-aids-bill-gates-ko63e"
+                        },
+                        {
+                            "@type": "Article",
+                            "author": {
+                                "@type": "Person",
+                                "name": "Bill Gates",
+                                "url": "https://www.linkedin.com/in/williamhgates"
+                            },
+                            "dateModified": "",
+                            "datePublished": "2026-11-22T18:16:13.000+00:00",
+                            "headline": "How Guinea beat the tsetse fly",
+                            "image": {
+                                "@type": "ImageObject",
+                                "url": "https://media.licdn.com/dms/image/v2/D4E12AQFcEFxrggBZaA/article-cover_image-shrink_720_1280/B4EaIEZSo9IYAU-/0/1795370068830?e=2147483647&v=beta&t=xp8tkGfC9zilVUZpm_S1mQqQY93Xl57Nks7iWzdFsDE"
+                            },
+                            "interactionStatistic": {
+                                "@type": "InteractionCounter",
+                                "interactionType": "http://schema.org/LikeAction",
+                                "userInteractionCount": 2207
+                            },
+                            "url": "https://www.linkedin.com/pulse/how-guinea-beat-tsetse-fly-bill-gates-6mxue"
+                        }
+                    ],
+                    "newsletters": [],
+                    "similar_profiles": [
+                        {
+                            "name": "Barack Obama",
+                            "url": "https://www.linkedin.com/in/barackobama",
+                            "id": "barackobama",
+                            "subtitle": "White House",
+                            "details": [
+                                "8M followers · Washington, DC"
+                            ]
+                        },
+                        {
+                            "name": "Satya Nadella",
+                            "url": "https://www.linkedin.com/in/satyanadella",
+                            "id": "satyanadella",
+                            "subtitle": "Microsoft",
+                            "details": [
+                                "12M followers · Redmond, WA"
+                            ]
+                        }
+                    ],
+                    "person": {
+                        "@type": "Person",
+                        "@context": "http://schema.org",
+                        "address": {
+                            "@type": "PostalAddress",
+                            "addressCountry": "US",
+                            "addressLocality": "Seattle, Washington, United States"
+                        },
+                        "alumniOf": [
+                            {
+                                "@type": "EducationalOrganization",
+                                "name": "Harvard University",
+                                "url": "https://www.linkedin.com/school/harvard-university/",
+                                "member": {
+                                    "@type": "OrganizationRole",
+                                    "startDate": 1973,
+                                    "endDate": 1975
+                                }
+                            }
+                        ],
+                        "awards": [],
+                        "disambiguatingDescription": "Creator, Top Voice",
+                        "image": {
+                            "@type": "ImageObject",
+                            "contentUrl": "https://media.licdn.com/dms/image/v2/D5603AQF-RYZP55jmXA/profile-displayphoto-shrink_200_200/B56ZRi8g.aGsAY-/0/1736826818802?e=2147483647&v=beta&t=bKWfN6UwwtiCqFWsG7rBELbd48qJOAMLdxhBzzkJV0k"
+                        },
+                        "jobTitle": [
+                            "Co-chair",
+                            "Founder"
+                        ],
+                        "knowsLanguage": [],
+                        "memberOf": [],
+                        "name": "Bill Gates",
+                        "sameAs": "https://www.linkedin.com/in/williamhgates",
+                        "url": "https://www.linkedin.com/in/williamhgates",
+                        "worksFor": [
+                            {
+                                "@type": "Organization",
+                                "name": "Gates Foundation",
+                                "url": "https://www.linkedin.com/company/gates-foundation",
+                                "member": {
+                                    "@type": "OrganizationRole",
+                                    "startDate": 2000
+                                }
+                            },
+                            {
+                                "@type": "Organization",
+                                "name": "Breakthrough Energy ",
+                                "url": "https://www.linkedin.com/company/breakthrough-energy",
+                                "member": {
+                                    "@type": "OrganizationRole",
+                                    "startDate": 2015
+                                }
+                            }
+                        ],
+                        "interactionStatistic": {
+                            "@type": "InteractionCounter",
+                            "interactionType": "https://schema.org/FollowAction",
+                            "name": "Follows",
+                            "userInteractionCount": 40888127
+                        },
+                        "description": "Chair of the Gates Foundation. Founder of Breakthrough Energy. Co-founder of Microsoft. Voracious reader. Avid traveler. Active blogger."
+                    }
+                }
+            }
+        }
+    ]
+}

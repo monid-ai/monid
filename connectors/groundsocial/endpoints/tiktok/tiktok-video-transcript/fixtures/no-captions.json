@@ -1,0 +1,28 @@
+{
+    "name": "no-captions",
+    "description": "Recorded 2026-12-04: a video with no caption track answers 404 target_not_found, nothing charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.groundsocial.dev/v1/tiktok/videos/7715242805588774166/transcript"
+            },
+            "res": {
+                "status": 404,
+                "headers": {
+                    "x-credits-charged": "0"
+                },
+                "body": {
+                    "error": {
+                        "code": "target_not_found",
+                        "message": "Video 7715242805588774166 has no captions on TikTok",
+                        "hint": "TikTok has no caption track for this video (it makes them for speech in supported languages). Nothing was charged. Nothing was charged.",
+                        "docs_url": "https://groundsocial.dev/docs/errors#target_not_found",
+                        "retryable": false,
+                        "request_id": "req_01M8ZX05CRKPDGHGNB2SMXB28D"
+                    }
+                }
+            }
+        }
+    ]
+}

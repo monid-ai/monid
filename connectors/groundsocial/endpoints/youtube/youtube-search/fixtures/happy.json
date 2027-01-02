@@ -1,0 +1,169 @@
+{
+    "name": "happy",
+    "description": "raw recording (groundsocial#youtube/search, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.groundsocial.dev/v1/youtube/search?q=mcp+server+tutorial&type=video"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "kind": "youtube#searchListResponse",
+                    "items": [
+                        {
+                            "kind": "youtube#searchResult",
+                            "id": {
+                                "kind": "youtube#video",
+                                "videoId": "tTw1z10yMCI"
+                            },
+                            "snippet": {
+                                "publishedAt": "2025-12-04T06:50:48.763Z",
+                                "publishedAtIsApproximate": true,
+                                "publishedTimeText": "1 year ago",
+                                "channelId": "UCJFMlSxcvlZg5yZUYJT0Pug",
+                                "channelTitle": "corbin",
+                                "title": "MCP Servers Explained in 5 Minutes (for beginners)",
+                                "description": "read more on this topic https://boostmyagent.com/blog/mcp-explained ━━━━━━━━━━━━━━━━━━━━ Boost OS ...",
+                                "thumbnails": {
+                                    "default": {
+                                        "url": "https://i.ytimg.com/vi/tTw1z10yMCI/default.jpg",
+                                        "width": 120,
+                                        "height": 90
+                                    },
+                                    "medium": {
+                                        "url": "https://i.ytimg.com/vi/tTw1z10yMCI/mqdefault.jpg",
+                                        "width": 320,
+                                        "height": 180
+                                    },
+                                    "high": {
+                                        "url": "https://i.ytimg.com/vi/tTw1z10yMCI/hqdefault.jpg",
+                                        "width": 480,
+                                        "height": 360
+                                    },
+                                    "standard": {
+                                        "url": "https://i.ytimg.com/vi/tTw1z10yMCI/sddefault.jpg",
+                                        "width": 640,
+                                        "height": 480
+                                    }
+                                },
+                                "liveBroadcastContent": "none"
+                            },
+                            "contentDetails": {
+                                "duration": "PT5M32S",
+                                "durationSeconds": 332
+                            },
+                            "statistics": {
+                                "viewCount": "250546"
+                            },
+                            "channel": {
+                                "id": "UCJFMlSxcvlZg5yZUYJT0Pug",
+                                "title": "corbin",
+                                "handle": "@Corbin_Brown",
+                                "url": "https://www.youtube.com/@Corbin_Brown",
+                                "thumbnails": {
+                                    "default": {
+                                        "url": "https://yt3.ggpht.com/VPivALVs5h7wBdkSB26ZXpk5qIFR8mZ9elx_dWw9iyfdCkbpbq55c_sVqpKDB46jl9FhOmEZzdA=s88-c-k-c0x00ffffff-no-rj",
+                                        "width": 88,
+                                        "height": 88
+                                    },
+                                    "medium": {
+                                        "url": "https://yt3.ggpht.com/VPivALVs5h7wBdkSB26ZXpk5qIFR8mZ9elx_dWw9iyfdCkbpbq55c_sVqpKDB46jl9FhOmEZzdA=s240-c-k-c0x00ffffff-no-rj",
+                                        "width": 240,
+                                        "height": 240
+                                    },
+                                    "high": {
+                                        "url": "https://yt3.ggpht.com/VPivALVs5h7wBdkSB26ZXpk5qIFR8mZ9elx_dWw9iyfdCkbpbq55c_sVqpKDB46jl9FhOmEZzdA=s800-c-k-c0x00ffffff-no-rj",
+                                        "width": 800,
+                                        "height": 800
+                                    }
+                                },
+                                "isVerified": true
+                            }
+                        },
+                        {
+                            "kind": "youtube#searchResult",
+                            "id": {
+                                "kind": "youtube#video",
+                                "videoId": "RhTiAOGwbYE"
+                            },
+                            "snippet": {
+                                "publishedAt": "2025-12-04T06:50:48.763Z",
+                                "publishedAtIsApproximate": true,
+                                "publishedTimeText": "1 year ago",
+                                "channelId": "UCSWj8mqQCcrcBlXPi4ThRDQ",
+                                "channelTitle": "KodeKloud",
+                                "title": "MCP Tutorial: Build Your First MCP Server and Client from Scratch (Free Labs)",
+                                "description": "MCP Labs for Free: https://kode.wiki/4lFwf5p Ever wondered how AI agents can book flights, check databases, or interact with ...",
+                                "thumbnails": {
+                                    "default": {
+                                        "url": "https://i.ytimg.com/vi/RhTiAOGwbYE/default.jpg",
+                                        "width": 120,
+                                        "height": 90
+                                    },
+                                    "medium": {
+                                        "url": "https://i.ytimg.com/vi/RhTiAOGwbYE/mqdefault.jpg",
+                                        "width": 320,
+                                        "height": 180
+                                    },
+                                    "high": {
+                                        "url": "https://i.ytimg.com/vi/RhTiAOGwbYE/hqdefault.jpg",
+                                        "width": 480,
+                                        "height": 360
+                                    },
+                                    "standard": {
+                                        "url": "https://i.ytimg.com/vi/RhTiAOGwbYE/sddefault.jpg",
+                                        "width": 640,
+                                        "height": 480
+                                    }
+                                },
+                                "liveBroadcastContent": "none"
+                            },
+                            "contentDetails": {
+                                "duration": "PT40M14S",
+                                "durationSeconds": 2414
+                            },
+                            "statistics": {
+                                "viewCount": "444277"
+                            },
+                            "channel": {
+                                "id": "UCSWj8mqQCcrcBlXPi4ThRDQ",
+                                "title": "KodeKloud",
+                                "handle": "@KodeKloud",
+                                "url": "https://www.youtube.com/@KodeKloud",
+                                "thumbnails": {
+                                    "default": {
+                                        "url": "https://yt3.ggpht.com/_pHLjGmYVp9Qv6r57IhDnEsej2tgpxSyBzD8kUUvDetLLPLGSkDlh77JLxtchccZhBwG8iqq=s88-c-k-c0x00ffffff-no-rj",
+                                        "width": 88,
+                                        "height": 88
+                                    },
+                                    "medium": {
+                                        "url": "https://yt3.ggpht.com/_pHLjGmYVp9Qv6r57IhDnEsej2tgpxSyBzD8kUUvDetLLPLGSkDlh77JLxtchccZhBwG8iqq=s240-c-k-c0x00ffffff-no-rj",
+                                        "width": 240,
+                                        "height": 240
+                                    },
+                                    "high": {
+                                        "url": "https://yt3.ggpht.com/_pHLjGmYVp9Qv6r57IhDnEsej2tgpxSyBzD8kUUvDetLLPLGSkDlh77JLxtchccZhBwG8iqq=s800-c-k-c0x00ffffff-no-rj",
+                                        "width": 800,
+                                        "height": 800
+                                    }
+                                },
+                                "isVerified": true
+                            }
+                        }
+                    ],
+                    "nextPageToken": "Xqmwg0vC-aYI8jE5XIlwHx",
+                    "pageInfo": {
+                        "resultsPerPage": 20,
+                        "totalResults": 1952806
+                    },
+                    "estimatedResults": 1952806
+                }
+            }
+        }
+    ]
+}

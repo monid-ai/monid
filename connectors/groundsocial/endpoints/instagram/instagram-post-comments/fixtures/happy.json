@@ -1,0 +1,53 @@
+{
+    "name": "happy",
+    "description": "raw recording (groundsocial#instagram/posts/{shortcode}/comments, scenario happy) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.groundsocial.dev/v1/instagram/posts/Df147tCiAyB/comments"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "2"
+                },
+                "body": {
+                    "comments": [
+                        {
+                            "pk": "18075006806679121",
+                            "text": "Is the third one the same location the moon landing was filmed? 😂",
+                            "created_at": 1796326128,
+                            "user": {
+                                "pk": "71865830258",
+                                "username": "ccoutpost",
+                                "profile_pic_url": "https://scontent-ord5-2.cdninstagram.com/v/t51.2885-19/473818816_1144340593724220_4468368590379849735_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ig_cache_key=GMDmPRw8S5eOxRAEAAeYGvuO1QI_bkULAAAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=xKh_8QcK-fcQ7kNvwHpaoa8&_nc_oc=AdoN2Mr7mlHoKyiA4t5grRSyhCOL7RdCwjBq8DgWu1I_A7gu9KkFUjQoBVw_-sCc2r8&_nc_zt=24&_nc_ht=scontent-ord5-2.cdninstagram.com&_nc_ss=7eb8c&_nc_ct=F",
+                                "is_verified": false
+                            },
+                            "comment_like_count": 0,
+                            "child_comment_count": null,
+                            "parent_comment_id": null
+                        },
+                        {
+                            "pk": "18119200304614113",
+                            "text": "❤️",
+                            "created_at": 1796319883,
+                            "user": {
+                                "pk": "47181700488",
+                                "username": "modaitaliacom",
+                                "profile_pic_url": "https://scontent-ord5-2.cdninstagram.com/v/t51.2885-19/432780034_937055971164836_7402954466072424004_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ig_cache_key=GAKzyxmkwktYP1QDAERuo0bdk7xmbkULAAAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy41MDAuQzMifQ%3D%3D&_nc_ohc=98gua8enjAEQ7kNvwEAzoFk&_nc_oc=AdpXTiTeJMVEWiUpfXYqDbc-FP7Kyvdb-I-TluacqbNP3_ncV0djXF_RBScdVfTKUTk&_nc_zt=24&_nc_ht=scontent-ord5-2.cdninstagram.com&_nc_ss=7eb8c&_nc_ct=",
+                                "is_verified": false
+                            },
+                            "comment_like_count": 0,
+                            "child_comment_count": null,
+                            "parent_comment_id": null
+                        }
+                    ],
+                    "comment_count": null,
+                    "has_more_comments": true,
+                    "next_cursor": "eyJzIjoiY29tbWVudHM6RGYxNDd0Q2lBeUIiLCJjIjoie1wiaXNfc2VydmVyX2N1cnNvcl9pbnZlcnNlXCI6dHJ1ZSxcInNlcnZlcl9jdXJzb3JcIjpcIkFRSFQ3alNKdmxiX0dHUklMaDVhMjVLM2pfVEs1WHhmWnVDbVJRdlBaM2U5Y0E3NGV0c1hzaXgzSE5yTEZqNklKWGJyUUh5R3dRM3B4NVBoeTFXRlBYOGhxUVwifSJ9"
+                }
+            }
+        }
+    ]
+}
