@@ -1,0 +1,72 @@
+{
+    "name": "search-languages",
+    "description": "raw recording (newscatcher#news-api/search, scenario search-languages) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.newscatcherapi.com/news-api/search?q=Nvidia&effort=low&limit=2&languages=en%2Cde"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "query": "Nvidia",
+                    "effort": "low",
+                    "sort_by": "relevancy",
+                    "took_ms": 1391,
+                    "window": {
+                        "search_window": "7d",
+                        "hours": 168,
+                        "from": "2026-12-01T19:29:48.343905+00:00",
+                        "to": "2026-12-08T19:29:48.343905+00:00"
+                    },
+                    "count": 2,
+                    "results": [
+                        {
+                            "id": "b0a7e8c461dc94a4dd81441bc7de1762",
+                            "title": "Executive tied to Megaspeed charged with conspiring to divert Nvidia chips to China",
+                            "language": "en",
+                            "url": "https://www.bbc.com/news/articles/cm3wg2131z7yo",
+                            "source": {
+                                "domain": "bbc.com",
+                                "name": "BBC News"
+                            },
+                            "published_at": "2026-12-08T16:51:10+00:00",
+                            "crawled_at": "2026-12-08T16:53:21+00:00",
+                            "content_type": "news_report",
+                            "story": {
+                                "id": "a2f86b48ae0f6abb2f285e37ed74fbdb",
+                                "newsrooms": 356
+                            },
+                            "score": 82.6795,
+                            "country": "GB",
+                            "snippet": "Megaspeed is a Singaporean firm at the heart of the ngoing scandal surrounding Nvidia.",
+                            "summary": "A tech executive from China faces charges for allegedly conspiring to illegally divert Nvidia computer chips to China in violation of US export restrictions."
+                        },
+                        {
+                            "id": "fcbe82f0a7f27769c46c1cc83dc3a670",
+                            "title": "Nvidia lawyer says Megaspeed raised no 'red flags' during customer review",
+                            "language": "en",
+                            "url": "https://uk.mobile.reuters.com/world/china/nvidia-lawyer-says-megaspeed-raised-no-red-flags-during-customer-review-2026-12-07",
+                            "source": {
+                                "domain": "reuters.com",
+                                "name": "Reuters"
+                            },
+                            "published_at": "2026-12-07T21:48:43+00:00",
+                            "crawled_at": "2026-12-07T21:52:29+00:00",
+                            "content_type": "news_report",
+                            "story": {
+                                "id": "b87fc5cf8e7005cc83acc2664f5eb43c",
+                                "newsrooms": 69
+                            },
+                            "score": 73.7848,
+                            "country": "US",
+                            "snippet": "Nvidia's top lawyer Tim Teter told two ​US lawmakers that cloud company Megaspeed's lack of ‌revenue and ownership structure did not prompt concerns from executives when Nvidia was taking it on as a…",
+                            "summary": "Nvidia lawyer Tim Teter told US lawmakers that the company found no red flags during its 2023 review of cloud firm Megaspeed."
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

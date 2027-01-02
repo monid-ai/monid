@@ -1,0 +1,72 @@
+{
+    "name": "search-low",
+    "description": "raw recording (newscatcher#news-api/search, scenario search-low) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.newscatcherapi.com/news-api/search?q=Nvidia&effort=low&limit=2&search_window=1d"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "query": "Nvidia",
+                    "effort": "low",
+                    "sort_by": "relevancy",
+                    "took_ms": 876,
+                    "window": {
+                        "search_window": "1d",
+                        "hours": 24,
+                        "from": "2026-12-06T19:00:32.595281+00:00",
+                        "to": "2026-12-07T19:00:32.595281+00:00"
+                    },
+                    "count": 2,
+                    "results": [
+                        {
+                            "id": "0d9652e33518b6af6b738fa4482e6ac0",
+                            "title": "No evidence Huang, Nvidia committed a crime but investigation continues, Attorney General Todd Blanche says",
+                            "language": "en",
+                            "url": "https://www.cnbc.com/2026/12/06/no-evidence-huang-nvidia-committed-crime-but-probe-continues-blanche.html",
+                            "source": {
+                                "domain": "cnbc.com",
+                                "name": "CNBC"
+                            },
+                            "published_at": "2026-12-06T20:12:30+00:00",
+                            "crawled_at": "2026-12-06T20:13:26+00:00",
+                            "content_type": "news_report",
+                            "story": {
+                                "id": "da1820a32be56c9736f02411ae346540",
+                                "newsrooms": 52
+                            },
+                            "score": 54.0618,
+                            "country": "US",
+                            "snippet": "Prosecutors are investigating Nvidia, but to date the chipmaker has been a good corporate citizen, Blanche said.",
+                            "summary": "Attorney General Todd Blanche stated that Nvidia and CEO Jensen Huang have not broken laws despite an ongoing investigation into the company's export practices."
+                        },
+                        {
+                            "id": "686b7b7d4507c7a82754be49cd25f919",
+                            "title": "Nvidia shares fall further as Huang's affair delays financial filing",
+                            "language": "en",
+                            "url": "https://www.bbc.com/news/articles/cmvg2ljp9lrdo",
+                            "source": {
+                                "domain": "bbc.com",
+                                "name": "BBC News"
+                            },
+                            "published_at": "2026-12-07T16:46:39+00:00",
+                            "crawled_at": "2026-12-07T16:49:30+00:00",
+                            "content_type": "news_report",
+                            "story": {
+                                "id": "1ea826a8e3799fb44fd38e531ef8bbb5",
+                                "newsrooms": 32
+                            },
+                            "score": 52.8784,
+                            "country": "GB",
+                            "snippet": "The chipmaker said those weaknesses related to Huang's affair and other policy violations.",
+                            "summary": "Nvidia shares fell as much as 7% on Monday after the company delayed its quarterly financial filing due to internal control weaknesses involving CEO Jensen Huang's undisclosed affairs."
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,51 @@
+{
+    "name": "search-empty",
+    "description": "raw recording (newscatcher#news-api/search, scenario search-empty) — hand-minimize into a shared chain before committing",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.newscatcherapi.com/news-api/search?q=zzqxv+nonexistent&effort=medium"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "query": "zzqxv nonexistent",
+                    "effort": "medium",
+                    "sort_by": "relevancy",
+                    "took_ms": 2858,
+                    "window": {
+                        "search_window": "7d",
+                        "hours": 168,
+                        "from": "2026-11-30T19:00:38.098796+00:00",
+                        "to": "2026-12-07T19:00:38.098796+00:00"
+                    },
+                    "count": 1,
+                    "results": [
+                        {
+                            "id": "91adc4d0a14cac0599ad05f074d23bc9",
+                            "title": "ממם ויראלי לאתר משלו ולמטבע מם: איך הבבון ג'קי הפך לכוכב אינטרנט - ואיך Mezha נעשתה חלק מהסיפור שלו",
+                            "language": "he",
+                            "url": "https://mezha.net/he/mysli/fd35e7d8_from_viral_meme_to",
+                            "source": {
+                                "domain": "mezha.net",
+                                "name": "Mezha"
+                            },
+                            "published_at": "2026-12-04T11:01:08+00:00",
+                            "crawled_at": "2026-12-04T11:07:44+00:00",
+                            "content_type": "analysis",
+                            "story": {
+                                "id": "41fdb3d8e04593dfab9358586fa8b4cc",
+                                "newsrooms": 1
+                            },
+                            "score": 0.0054,
+                            "country": "UA",
+                            "snippet": "הבעת פנים חטופה בתצלום מגן חיות התרחקה מאוד מהבדיחות המקוריות. המסלול מ־Threads באוקראינה מוביל כעת למערכת דיגיטלית בלתי צפויה.",
+                            "summary_en": "A viral photo of a baboon named Zhaki from a Macedonian zoo has become an internet phenomenon, gaining its own website and memecoin."
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
